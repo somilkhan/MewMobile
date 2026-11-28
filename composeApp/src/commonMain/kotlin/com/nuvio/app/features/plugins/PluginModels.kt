@@ -103,6 +103,7 @@ data class PluginsUiState(
     val excludedQualities: Set<String> = emptySet(),
     val repositories: List<PluginRepositoryItem> = emptyList(),
     val scrapers: List<PluginScraper> = emptyList(),
+    val seededDefaultRepositoryUrls: Set<String> = emptySet(),
 )
 
 sealed interface AddPluginRepositoryResult {
@@ -117,6 +118,7 @@ internal data class StoredPluginsState(
     val excludedQualities: Set<String> = emptySet(),
     val repositories: List<StoredPluginRepository> = emptyList(),
     val scrapers: List<StoredPluginScraper> = emptyList(),
+    val seededDefaultRepositoryUrls: Set<String> = emptySet(),
 )
 
 @Serializable
@@ -157,6 +159,7 @@ internal fun PluginsUiState.toStoredPluginsState(): StoredPluginsState =
         pluginsEnabled = pluginsEnabled,
         groupStreamsByRepository = groupStreamsByRepository,
         excludedQualities = excludedQualities,
+        seededDefaultRepositoryUrls = seededDefaultRepositoryUrls,
         repositories = repositories.map { repository ->
             StoredPluginRepository(
                 manifestUrl = repository.manifestUrl,

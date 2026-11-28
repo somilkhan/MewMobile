@@ -88,11 +88,20 @@ actual object PluginRepository {
     private var pendingPersistenceSnapshot: PluginPersistenceSnapshot? = null
     private var persistenceWorkerRunning = false
     private val refreshLock = SynchronizedObject()
+    private val builtInRepositoryUrls = listOf(
+        "https://raw.githubusercontent.com/mutedfalcontv/nuvio-plugins/main/manifest.json",
+        "https://raw.githubusercontent.com/ArabibZ/nuvio-providers/master/manifest.json",
+        "https://raw.githubusercontent.com/SA7ANI/cb-providers/main/manifest.json",
+    )
+    private val defaultRepositorySeedLock = SynchronizedObject()
+    private val defaultRepositorySeedAttempts = mutableSetOf<Int>()
+    private var defaultRepositorySeedJob: Job? = null
 
     actual fun initialize() {
         val effectiveProfileId = resolveEffectiveProfileId(ProfileRepository.activeProfileId)
         val shouldRefreshStoredRepos = !initialized || currentProfileId != effectiveProfileId
         ensureStateLoadedForProfile(effectiveProfileId)
+        seedBuiltInRepositoriesIfNeeded()
         if (!shouldRefreshStoredRepos) return
 
         val state = _uiState.value
@@ -109,6 +118,11 @@ actual object PluginRepository {
         if (effectiveProfileId == currentProfileId && initialized) return
 
         cancelActiveRefreshes()
+        synchronized(defaultRepositorySeedLock) {
+            defaultRepositorySeedJob?.cancel()
+            defaultRepositorySeedJob = null
+            defaultRepositorySeedAttempts.clear()
+        }
         persistenceGeneration.incrementAndGet()
         currentProfileId = effectiveProfileId
         initialized = false
@@ -117,6 +131,11 @@ actual object PluginRepository {
 
     actual fun clearLocalState() {
         cancelActiveRefreshes()
+        synchronized(defaultRepositorySeedLock) {
+            defaultRepositorySeedJob?.cancel()
+            defaultRepositorySeedJob = null
+            defaultRepositorySeedAttempts.clear()
+        }
         persistenceGeneration.incrementAndGet()
         currentProfileId = 1
         initialized = false
@@ -126,6 +145,8 @@ actual object PluginRepository {
     actual suspend fun pullFromServer(profileId: Int) {
         val effectiveProfileId = resolveEffectiveProfileId(profileId)
         ensureStateLoadedForProfile(effectiveProfileId)
+        seedBuiltInRepositoriesIfNeeded()
+        defaultRepositorySeedJob?.join()
         val pullProfileId = currentProfileId
         val pullGeneration = persistenceGeneration.value
         runCatching {
@@ -141,8 +162,11 @@ actual object PluginRepository {
                 pullProfileId != currentProfileId
             ) return
 
-            val urls = dedupeManifestUrls(rows.map { it.url })
             val existingState = _uiState.value
+            val seededLocalUrls = existingState.repositories
+                .map { it.manifestUrl }
+                .filter { it in existingState.seededDefaultRepositoryUrls }
+            val urls = dedupeManifestUrls(rows.map { it.url } + seededLocalUrls)
             val existingReposByUrl = existingState.repositories.associateBy { it.manifestUrl }
             val nowEpochMs = currentEpochMillis()
             val nextRepos = urls.map { url ->
@@ -173,6 +197,7 @@ actual object PluginRepository {
                 pluginsEnabled = _uiState.value.pluginsEnabled,
                 groupStreamsByRepository = _uiState.value.groupStreamsByRepository,
                 excludedQualities = _uiState.value.excludedQualities,
+                seededDefaultRepositoryUrls = existingState.seededDefaultRepositoryUrls,
                 repositories = nextRepos,
                 scrapers = nextScrapers,
             )
@@ -519,6 +544,7 @@ actual object PluginRepository {
                         val enabled = when {
                             !info.enabled -> false
                             previous != null -> previous.enabled
+                            manifestUrl in builtInRepositoryUrls -> false
                             else -> info.enabled
                         }
 
@@ -706,6 +732,43 @@ actual object PluginRepository {
         }
     }
 
+    private fun seedBuiltInRepositoriesIfNeeded() {
+        val profileId = currentProfileId
+        val pendingUrls = synchronized(defaultRepositorySeedLock) {
+            if (!initialized || profileId in defaultRepositorySeedAttempts) return
+            builtInRepositoryUrls.filterNot { url ->
+                url in _uiState.value.seededDefaultRepositoryUrls
+            }.also { pending ->
+                if (pending.isNotEmpty()) defaultRepositorySeedAttempts += profileId
+            }
+        }
+        if (pendingUrls.isEmpty()) return
+
+        val generation = persistenceGeneration.value
+        val seedJob = scope.launch {
+            pendingUrls.forEach { manifestUrl ->
+                if (profileId != currentProfileId || generation != persistenceGeneration.value) return@launch
+                val existing = _uiState.value.repositories.firstOrNull { it.manifestUrl == manifestUrl }
+                val result = if (existing != null) AddPluginRepositoryResult.Success(existing) else addRepository(manifestUrl)
+                if (result is AddPluginRepositoryResult.Success) {
+                    _uiState.update { state ->
+                        state.copy(seededDefaultRepositoryUrls = state.seededDefaultRepositoryUrls + manifestUrl)
+                    }
+                    persist()
+                } else if (result is AddPluginRepositoryResult.Error) {
+                    log.w { "Built-in plugin repository seed failed for $manifestUrl: ${result.message}" }
+                }
+            }
+        }
+        synchronized(defaultRepositorySeedLock) {
+            if (profileId == currentProfileId && generation == persistenceGeneration.value) {
+                defaultRepositorySeedJob = seedJob
+            } else {
+                seedJob.cancel()
+            }
+        }
+    }
+
     private fun cancelActiveRefreshes() {
         val jobs = synchronized(refreshLock) {
             activeRefreshJobs.values.toList().also { activeRefreshJobs.clear() }
@@ -744,6 +807,7 @@ actual object PluginRepository {
                 pluginsEnabled = stored?.pluginsEnabled ?: true,
                 groupStreamsByRepository = stored?.groupStreamsByRepository ?: false,
                 excludedQualities = stored?.excludedQualities.orEmpty(),
+                seededDefaultRepositoryUrls = stored?.seededDefaultRepositoryUrls.orEmpty(),
                 repositories = stored?.repositories
                     ?.map {
                         PluginRepositoryItem(

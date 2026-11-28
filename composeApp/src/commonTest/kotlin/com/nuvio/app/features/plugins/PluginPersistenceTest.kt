@@ -1,6 +1,7 @@
 package com.nuvio.app.features.plugins
 
 import kotlinx.serialization.encodeToString
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,6 +35,14 @@ class PluginPersistenceTest {
             ),
         )
         assertTrue(isPluginRepositoryRefreshDue(lastUpdatedEpochMs = 0L, nowEpochMs = now))
+    }
+
+    @Test
+    fun seededBuiltInRepositoryUrlsSurvivePersistence() {
+        val url = "https://plugins.example/manifest.json"
+        val stored = PluginsUiState(seededDefaultRepositoryUrls = setOf(url)).toStoredPluginsState()
+        val restored = json.decodeFromString<StoredPluginsState>(json.encodeToString(stored))
+        assertEquals(setOf(url), restored.seededDefaultRepositoryUrls)
     }
 
     @Test
