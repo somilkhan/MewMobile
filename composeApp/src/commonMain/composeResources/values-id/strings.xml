@@ -3308,4 +3308,14 @@
     <string name="live_tv_programme_detail_status">Status</string>
     <string name="live_tv_programme_watch_live">TONTON LANGSUNG</string>
     <string name="live_tv_programme_open_live">BUKA SALURAN LANGSUNG SEKARANG</string>
+    <string name="compose_player_night_mode">Mode Malam</string>
+    <string name="settings_playback_night_mode">Mode Malam</string>
+    <string name="settings_playback_night_mode_description">Seberapa kuat mode malam menaikkan dialog dan suara pelan, agar volume bisa tetap rendah.</string>
+    <string name="settings_playback_night_mode_off">Mati</string>
+    <string name="settings_playback_night_mode_light">Ringan</string>
+    <string name="settings_playback_night_mode_light_desc">Kenaikan halus, hingga +6 dB</string>
+    <string name="settings_playback_night_mode_medium">Sedang</string>
+    <string name="settings_playback_night_mode_medium_desc">Dialog jelas terangkat, hingga +10 dB</string>
+    <string name="settings_playback_night_mode_strong">Kuat</string>
+    <string name="settings_playback_night_mode_strong_desc">Hingga +15 dB, untuk menonton larut malam dengan volume rendah</string>
 </resources>
