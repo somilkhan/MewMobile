@@ -3987,4 +3987,5 @@
     <string name="mew_settings_telegram_desc">Announcements, support and feature requests</string>
     <string name="mew_support_tyvm">Support on TYVM</string>
     <string name="mew_support_upi">Support via UPI</string>
+    <string name="settings_playback_night_mode_description">How strongly night mode lifts dialogue and quiet sounds, so you can keep the volume low.</string>
 </resources>
