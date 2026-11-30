@@ -12,6 +12,8 @@ data class SubtitleAppearance(
     val shadowOpacity: Int = 75,
     val shadowSize: Int = 2,
     val outlineBlur: Int = 0,
+    val customizeAss: Boolean = false,
+    val backgroundPerLine: Boolean = true,
 ) {
     fun normalized(): SubtitleAppearance = copy(
         fontId = fontId.takeIf { it in BuiltInSubtitleFonts || it.matches(Regex("custom-[a-f0-9-]{36}")) } ?: "default",
