@@ -66,25 +66,12 @@ internal data class EpisodeDownloadSettings(
  * preference (and the other download options) survive reopening the sheet.
  */
 internal object EpisodeDownloadSettingsStorage {
-    fun load(): EpisodeDownloadSettings {
-        val raw = DownloadsStorage.loadEpisodeDownloadSettings() ?: return EpisodeDownloadSettings()
-        val parts = raw.split('|')
-        fun part(index: Int): String? = parts.getOrNull(index)?.trim()?.takeIf { it.isNotBlank() }
-        return EpisodeDownloadSettings(
-            autoSelect = part(0) == "1",
-            preferredQuality = part(1)?.let(::preferredQualityFromKey) ?: DownloadPreferredQuality.Best,
-            downloadMode = part(2)?.let(::downloadModeFromKey) ?: DownloadQueueMode.AllAtOnce,
-        )
-    }
+    private var cachedSettings = EpisodeDownloadSettings()
+
+    fun load(): EpisodeDownloadSettings = cachedSettings
 
     fun save(settings: EpisodeDownloadSettings) {
-        DownloadsStorage.saveEpisodeDownloadSettings(
-            listOf(
-                if (settings.autoSelect) "1" else "0",
-                preferredQualityKey(settings.preferredQuality),
-                downloadModeKey(settings.downloadMode),
-            ).joinToString("|"),
-        )
+        cachedSettings = settings
     }
 
     private fun preferredQualityKey(quality: DownloadPreferredQuality): String = when (quality) {
@@ -733,8 +720,7 @@ internal object EpisodeDownloadCoordinator {
                     episodeThumbnail = target.thumbnail,
                     episodeOverview = target.overview,
                     stream = resolvedStream,
-                    queueMode = queueMode,
-                )
+                    )
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -745,27 +731,9 @@ internal object EpisodeDownloadCoordinator {
             when (enqueueResult) {
                 DownloadEnqueueResult.Started -> {
                     started++
-                    if (removeResolvedPending) {
-                        DownloadsRepository.removePendingSourceSearchForContent(
-                            downloadLogicalContentKey(
-                                parentMetaId = parentMetaId,
-                                seasonNumber = target.seasonNumber,
-                                episodeNumber = target.episodeNumber,
-                            ),
-                        )
-                    }
                 }
                 DownloadEnqueueResult.Replaced -> {
                     replaced++
-                    if (removeResolvedPending) {
-                        DownloadsRepository.removePendingSourceSearchForContent(
-                            downloadLogicalContentKey(
-                                parentMetaId = parentMetaId,
-                                seasonNumber = target.seasonNumber,
-                                episodeNumber = target.episodeNumber,
-                            ),
-                        )
-                    }
                 }
                 DownloadEnqueueResult.MissingUrl,
                 DownloadEnqueueResult.UnsupportedFormat,
@@ -892,8 +860,7 @@ internal object EpisodeDownloadCoordinator {
                     episodeThumbnail = target.thumbnail,
                     episodeOverview = target.overview,
                     stream = resolvedStream,
-                    queueMode = settings.downloadMode,
-                )
+                    )
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -940,107 +907,20 @@ internal object EpisodeDownloadCoordinator {
 
     private fun queuePendingSearch(
         contentType: String,
+        target: EpisodeDownloadTarget,
         parentMetaId: String,
         parentMetaType: String,
         title: String,
         logo: String?,
         poster: String?,
         background: String?,
-        target: EpisodeDownloadTarget,
         providerName: String?,
         providerAddonId: String?,
         providerManifestUrl: String?,
         qualityKey: String?,
-    ) {
-        DownloadsRepository.queuePendingSourceSearch(
-            contentType = contentType,
-            videoId = target.videoId,
-            parentMetaId = parentMetaId,
-            parentMetaType = parentMetaType,
-            title = title,
-            logo = logo,
-            poster = poster,
-            background = background,
-            seasonNumber = target.seasonNumber,
-            episodeNumber = target.episodeNumber,
-            episodeTitle = target.title,
-            episodeThumbnail = target.thumbnail,
-            episodeOverview = target.overview,
-            providerName = providerName ?: "Unknown provider",
-            providerAddonId = providerAddonId ?: "",
-            providerManifestUrl = providerManifestUrl,
-            qualityKey = qualityKey ?: "source",
-        )
-    }
+    ) = Unit
 
-    suspend fun retryPending(searchId: String): Boolean {
-        val pending = DownloadsRepository.pendingSourceSearch(searchId) ?: return false
-        val now = DownloadsClock.nowEpochMs()
-        if (pending.status != PendingSourceSearchStatus.Searching) return false
-        if (now >= pending.expiresAtEpochMs || pending.attemptCount >= MAX_SOURCE_SEARCH_ATTEMPTS) {
-            DownloadsRepository.updatePendingSourceSearch(
-                pending.copy(status = PendingSourceSearchStatus.Expired),
-            )
-            return false
-        }
-        val target = EpisodeDownloadTarget(
-            videoId = pending.videoId,
-            parentMetaId = pending.parentMetaId,
-            parentMetaType = pending.parentMetaType,
-            seasonNumber = pending.seasonNumber,
-            episodeNumber = pending.episodeNumber,
-            title = pending.episodeTitle,
-            thumbnail = pending.episodeThumbnail,
-            overview = pending.episodeOverview,
-        )
-        val stream = DownloadSourceResolver.findMatchingStream(
-            contentType = pending.contentType,
-            target = target,
-            providerAddonId = pending.providerAddonId,
-            providerName = pending.providerName,
-            providerManifestUrl = pending.providerManifestUrl,
-            qualityKey = pending.qualityKey,
-        )?.let { candidate -> resolveForDownload(candidate, pending.seasonNumber, pending.episodeNumber) }
-
-        if (stream == null) {
-            DownloadsRepository.updatePendingSourceSearch(
-                pending.copy(
-                    attemptCount = pending.attemptCount + 1,
-                    nextAttemptAtEpochMs = now + sourceSearchRetryDelay(pending.attemptCount),
-                ),
-            )
-            return false
-        }
-
-        val result = DownloadsRepository.enqueueFromStream(
-            contentType = pending.contentType,
-            videoId = pending.videoId,
-            parentMetaId = pending.parentMetaId,
-            parentMetaType = pending.parentMetaType,
-            title = pending.title,
-            logo = pending.logo,
-            poster = pending.poster,
-            background = pending.background,
-            seasonNumber = pending.seasonNumber,
-            episodeNumber = pending.episodeNumber,
-            episodeTitle = pending.episodeTitle,
-            episodeThumbnail = pending.episodeThumbnail,
-            episodeOverview = pending.episodeOverview,
-            stream = stream,
-        )
-        return if (result == DownloadEnqueueResult.Started || result == DownloadEnqueueResult.Replaced) {
-            DownloadsRepository.removePendingSourceSearch(pending.id)
-            true
-        } else {
-            DownloadsRepository.updatePendingSourceSearch(
-                pending.copy(
-                    attemptCount = pending.attemptCount + 1,
-                    nextAttemptAtEpochMs = now + sourceSearchRetryDelay(pending.attemptCount),
-                ),
-            )
-            false
-        }
-    }
+    suspend fun retryPending(searchId: String): Boolean = false
 
     private suspend fun resolveForDownload(
         stream: StreamItem,

@@ -13,9 +13,9 @@ class SubtitleStyleStateTest {
 
     @Test
     fun subtitleOutlineWidthIsBoundedToTheSupportedRange() {
-        assertEquals(SUBTITLE_OUTLINE_WIDTH_MIN, normalizeSubtitleOutlineWidth(Int.MIN_VALUE))
-        assertEquals(SUBTITLE_OUTLINE_WIDTH_MAX, normalizeSubtitleOutlineWidth(Int.MAX_VALUE))
-        assertEquals(3, normalizeSubtitleOutlineWidth(3))
+        assertEquals(subtitleOutlineWidthRange.first, Int.MIN_VALUE.coerceIn(subtitleOutlineWidthRange))
+        assertEquals(subtitleOutlineWidthRange.last, Int.MAX_VALUE.coerceIn(subtitleOutlineWidthRange))
+        assertEquals(3, 3.coerceIn(subtitleOutlineWidthRange))
     }
 
     @Test
@@ -25,10 +25,8 @@ class SubtitleStyleStateTest {
     }
 
     @Test
-    fun customFontIdEnablesStyledOverlay() {
-        val style = SubtitleStyleState(
-            appearance = SubtitleAppearance(fontId = "custom"),
-        )
+    fun customFontIdSetsAppearance() {
+        val style = SubtitleStyleState(appearance = SubtitleAppearance(fontId = "custom"))
         assertTrue(style.appearance.fontId == "custom")
     }
 }

@@ -82,7 +82,7 @@ internal suspend fun loadCloudStreamDiscoverPage(
 internal suspend fun cloudSearchSections(
     query: String,
     plugins: List<CloudStreamPluginItem>,
-    onSection: (HomeCatalogSection) -> Unit,
+    onSection: suspend (HomeCatalogSection) -> Unit,
 ): List<HomeCatalogSection> = coroutineScope {
     val semaphore = Semaphore(CLOUDSTREAM_SEARCH_CONCURRENCY)
     val sectionMutex = Mutex()

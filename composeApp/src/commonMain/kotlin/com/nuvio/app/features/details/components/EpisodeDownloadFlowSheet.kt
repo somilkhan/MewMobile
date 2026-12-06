@@ -1436,7 +1436,6 @@ private fun AutomaticDownloadButton(
             )
             .clip(shape)
             .clickable(
-                interactionSource = interactionSource,
                 indication = null,
                 enabled = enabled,
                 onClick = onClick,

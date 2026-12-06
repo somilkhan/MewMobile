@@ -355,9 +355,7 @@ internal fun CinematicDetailHeader(
     var trailerReady by remember(trailerSourceUrl) { mutableStateOf(false) }
     var trailerFailed by remember(trailerSourceUrl) { mutableStateOf(false) }
     var manualPlaybackOverride by remember(trailerSourceUrl) { mutableStateOf<Boolean?>(null) }
-    var playbackSnapshot by remember(trailerSourceUrl) { mutableStateOf(HeroTrailerPlaybackSnapshot()) }
-    var seekRequestId by remember(trailerSourceUrl) { mutableIntStateOf(0) }
-    var seekRequest by remember(trailerSourceUrl) { mutableStateOf<HeroTrailerSeekRequest?>(null) }
+    var trailerPositionMs by remember(trailerSourceUrl) { mutableLongStateOf(0L) }
     var scrubProgress by remember(trailerSourceUrl) { mutableStateOf<Float?>(null) }
     var centerControlVisible by remember(trailerSourceUrl) { mutableStateOf(true) }
     var controlInteractionId by remember(trailerSourceUrl) { mutableIntStateOf(0) }
@@ -372,11 +370,7 @@ internal fun CinematicDetailHeader(
         animationSpec = tween(durationMillis = if (centerControlVisible) 140 else 180),
         label = "cinematic_trailer_center_control_alpha",
     )
-    val displayedProgress = scrubProgress ?: if (playbackSnapshot.durationMs > 0L) {
-        (playbackSnapshot.positionMs.toFloat() / playbackSnapshot.durationMs.toFloat()).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
+    val displayedProgress = scrubProgress ?: 0f
     val playLabel = stringResource(Res.string.action_play)
     val pauseLabel = stringResource(Res.string.compose_action_pause)
     val muteLabel = stringResource(Res.string.home_hero_preview_mute)
@@ -475,8 +469,7 @@ internal fun CinematicDetailHeader(
                             trailerReady = false
                             trailerFailed = true
                         },
-                        seekRequest = seekRequest,
-                        onPlaybackStateChanged = { playbackSnapshot = it },
+                        onPositionUpdate = { trailerPositionMs = it },
                     )
                 }
                 Box(
@@ -539,13 +532,7 @@ internal fun CinematicDetailHeader(
                                 if (wantsPlayback) {
                                     manualPlaybackOverride = false
                                 } else {
-                                    if (
-                                        playbackSnapshot.durationMs > 0L &&
-                                        playbackSnapshot.positionMs >= playbackSnapshot.durationMs - 500L
-                                    ) {
-                                        seekRequestId += 1
-                                        seekRequest = HeroTrailerSeekRequest(seekRequestId, 0L)
-                                    }
+
                                     manualPlaybackOverride = true
                                 }
                             },
@@ -574,24 +561,9 @@ internal fun CinematicDetailHeader(
                     }
                     Slider(
                         value = displayedProgress,
-                        onValueChange = { value ->
-                            if (playbackSnapshot.durationMs > 0L) {
-                                scrubProgress = value
-                                centerControlVisible = true
-                                controlInteractionId += 1
-                            }
-                        },
-                        onValueChangeFinished = {
-                            scrubProgress?.let { progress ->
-                                seekRequestId += 1
-                                seekRequest = HeroTrailerSeekRequest(
-                                    id = seekRequestId,
-                                    positionMs = (playbackSnapshot.durationMs * progress).toLong(),
-                                )
-                                scrubProgress = null
-                            }
-                        },
-                        enabled = trailerReady && playbackSnapshot.durationMs > 0L,
+                        onValueChange = { scrubProgress = it },
+                        onValueChangeFinished = { scrubProgress = null },
+                        enabled = false,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
@@ -683,9 +655,9 @@ internal fun CinematicDetailHeader(
                                     )
                                 }
                                 data.imdbRating?.let { rating ->
-                                    DetailImdbRating(
-                                        rating = rating,
-                                        fallbackColor = contentColor.copy(alpha = 0.78f),
+                                    DetailHeroMetaBadge(
+                                        text = "IMDb $rating",
+                                        contentColor = contentColor.copy(alpha = 0.78f),
                                     )
                                 }
                             }

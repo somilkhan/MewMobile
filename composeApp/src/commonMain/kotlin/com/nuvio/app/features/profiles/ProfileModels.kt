@@ -110,5 +110,8 @@ fun profileAvatarImageUrl(profile: NuvioProfile, avatar: AvatarCatalogItem?): St
     normalizedAvatarUrl(profile.avatarUrl)
         ?: avatar?.let(::avatarImageUrl)
 
+fun normalizedRemoteImageUrl(url: String?): String? =
+    url?.trim()?.takeIf { it.isValidAvatarUrl() }
+
 fun profileBackgroundImageUrl(profile: NuvioProfile): String? =
     normalizedRemoteImageUrl(profile.profileBackgroundUrl)
