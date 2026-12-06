@@ -808,7 +808,7 @@ fun LibraryScreen(
                                 )
                                 LibrarySavedControls(
                                     layoutMode = displaySettings.layoutMode,
-                                    sourceMode = uiState.sourceMode,
+                                    sourceMode = if (sourceMode == LibraryViewMode.Downloaded) LibrarySourceMode.LOCAL else uiState.sourceMode,
                                     sortOption = effectiveSortOption,
                                     verticalProjection = verticalProjection,
                                     watchedFilter = libraryWatchedFilter,

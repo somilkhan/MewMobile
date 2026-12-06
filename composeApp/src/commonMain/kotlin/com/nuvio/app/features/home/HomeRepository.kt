@@ -113,6 +113,7 @@ object HomeRepository {
             activeRequestKey = null
             cachedSections = emptyMap()
             cachedCloudSections = emptyList()
+        _selectedCloudStreamProviderId.value = null
             lastErrorMessage = null
             publishCurrentState(
                 isLoading = false,
@@ -201,7 +202,7 @@ object HomeRepository {
 
             cachedCloudSections = cloudResult.sections
             cachedSections = loadedSections.toMap()
-            lastErrorMessage = firstErrorMessage
+            lastErrorMessage = firstErrorMessage ?: cloudResult.errorMessage
             activeRequestKey = null
             publishCurrentState(
                 isLoading = false,
@@ -369,7 +370,11 @@ object HomeRepository {
             ) {
                 visibleHeroItems
             } else {
-                catalogHeroItems.ifEmpty { cachedCollectionHeroItems }
+                val cloudStreamHeroItems = cachedCloudSections
+                    .flatMap { it.items }
+                    .distinctBy { item -> "${item.type}:${item.id}" }
+                    .take(HOME_HERO_ITEM_LIMIT)
+                catalogHeroItems.ifEmpty { cachedCollectionHeroItems }.ifEmpty { cloudStreamHeroItems }
             }
         } else {
             emptyList()
@@ -494,12 +499,16 @@ object HomeRepository {
             val sources = collectionHeroSources(collections)
             val sourceResults = sources.map { source ->
                 async {
-                    runCatching {
+                    try {
                         source.resolveCollectionHeroItems(
                             addons = addons,
                             forceRefresh = forceRefresh,
                         )
-                    }.getOrDefault(emptyList())
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (_: Throwable) {
+                        emptyList()
+                    }
                 }
             }.awaitAll()
             val random = Random((nextRequestKey.hashCode()).absoluteValue + 7)

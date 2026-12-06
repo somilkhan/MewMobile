@@ -19,9 +19,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal fun shouldUseCloudStreamExtensions(tmdbEnabled: Boolean): Boolean = !tmdbEnabled
+internal fun shouldUseCloudStreamExtensions(tmdbEnabled: Boolean): Boolean = isCloudStreamDiscoveryAllowed(tmdbEnabled)
 
 private const val CLOUDSTREAM_SEARCH_MIN_QUERY_LENGTH = 3
 private const val CLOUDSTREAM_SEARCH_CONCURRENCY = 8

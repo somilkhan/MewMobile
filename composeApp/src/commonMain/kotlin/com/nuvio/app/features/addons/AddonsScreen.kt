@@ -541,7 +541,7 @@ private fun InstalledAddonCard(
             AddonIconBadge(
                 imageUrl = manifest?.logoUrl,
                 icon = Icons.Rounded.Extension,
-                tint = if (manifest != null) Color(0xFF71BDE8) else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (manifest != null) MaterialTheme.nuvio.colors.accent else MaterialTheme.nuvio.colors.textMuted,
             )
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -696,7 +696,7 @@ private fun BuiltInUsenetAddonCard(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
         ) {
-            AddonIconBadge(imageUrl = null, icon = Icons.Rounded.Dns, tint = Color(0xFF71BDE8))
+            AddonIconBadge(imageUrl = null, icon = Icons.Rounded.Dns, tint = MaterialTheme.nuvio.colors.accent)
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(

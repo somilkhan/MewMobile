@@ -44,6 +44,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.AppTheme
 import com.nuvio.app.core.ui.CustomThemeColors
 import com.nuvio.app.core.ui.NuvioTokens
+import com.nuvio.app.core.ui.SumiThemeSwatch
+import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
 import com.nuvio.app.core.ui.ThemeColors
 import com.nuvio.app.core.ui.accentBrush
 import com.nuvio.app.core.ui.labelRes
@@ -78,12 +80,19 @@ internal fun AppearanceThemeSelector(
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(if (isTablet) 36.dp else 32.dp)
-                    .clip(CircleShape)
-                    .background(palette.accentBrush()),
-            )
+            if (selectedTheme == AppTheme.SUMI) {
+                SumiThemeSwatch(
+                    isSelected = false,
+                    modifier = Modifier.size(if (isTablet) 36.dp else 32.dp),
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(if (isTablet) 36.dp else 32.dp)
+                        .clip(CircleShape)
+                        .background(palette.accentBrush()),
+                )
+            }
             Spacer(Modifier.width(NuvioTokens.Space.s16))
             Text(
                 text = stringResource(selectedTheme.labelRes),
@@ -183,6 +192,7 @@ private fun ThemeChip(
     Column(
         modifier = modifier
             .clip(tokens.shapes.compactCard)
+            .nuvioKeyboardFocusIndicator(tokens.shapes.compactCard)
             .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = NuvioTokens.Space.s4, vertical = NuvioTokens.Space.s8),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -194,22 +204,38 @@ private fun ThemeChip(
             ),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                modifier = Modifier
-                    .size(NuvioTokens.Space.s40 + NuvioTokens.Space.s4)
-                    .clip(CircleShape)
-                    .background(palette.accentBrush()),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (isSelected || theme == AppTheme.CUSTOM) {
-                    Icon(
-                        imageVector = if (isSelected) Icons.Default.Check else Icons.Default.Edit,
-                        contentDescription = stringResource(
-                            if (isSelected) Res.string.cd_selected else Res.string.custom_theme_edit,
-                        ),
-                        tint = palette.onSecondary,
-                        modifier = Modifier.size(NuvioTokens.Space.s22),
-                    )
+            if (theme == AppTheme.SUMI) {
+                SumiThemeSwatch(
+                    isSelected = isSelected,
+                    modifier = Modifier.size(NuvioTokens.Space.s40 + NuvioTokens.Space.s4),
+                ) {
+                    if (isSelected) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = stringResource(Res.string.cd_selected),
+                            tint = palette.secondary,
+                            modifier = Modifier.size(NuvioTokens.Space.s22),
+                        )
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(NuvioTokens.Space.s40 + NuvioTokens.Space.s4)
+                        .clip(CircleShape)
+                        .background(palette.accentBrush()),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (isSelected || theme == AppTheme.CUSTOM) {
+                        Icon(
+                            imageVector = if (isSelected) Icons.Default.Check else Icons.Default.Edit,
+                            contentDescription = stringResource(
+                                if (isSelected) Res.string.cd_selected else Res.string.custom_theme_edit,
+                            ),
+                            tint = palette.onSecondary,
+                            modifier = Modifier.size(NuvioTokens.Space.s22),
+                        )
+                    }
                 }
             }
         }

@@ -280,6 +280,8 @@ internal fun AppTabHost(
                     onTestUpdateBannerClick = actions.onTestUpdateBannerClick,
                     onCollectionsClick = actions.onCollectionsSettingsClick,
                     onWatchPartyClick = actions.onWatchPartySettingsClick,
+                    onDownloadsClick = actions.onDownloadsClick,
+                    onContinueWatchingItemClick = actions.onContinueWatchingClick,
                 )
             }
         }

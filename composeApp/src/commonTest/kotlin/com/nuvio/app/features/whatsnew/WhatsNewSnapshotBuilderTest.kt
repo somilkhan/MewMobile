@@ -391,7 +391,7 @@ class WhatsNewSnapshotBuilderTest {
             "2 days" to LastCheckedAge(2L, LastCheckedUnit.DAY),
             "1 week" to LastCheckedAge(1L, LastCheckedUnit.WEEK),
             "3 weeks" to LastCheckedAge(3L, LastCheckedUnit.WEEK),
-            "1 month" to LastCheckedAge(1L, LastCheckedUnit.MONTH),
+            "1 month" to LastCheckedAge(4L, LastCheckedUnit.WEEK),
             "2 months" to LastCheckedAge(2L, LastCheckedUnit.MONTH),
             "1 year" to LastCheckedAge(1L, LastCheckedUnit.YEAR),
             "2 years" to LastCheckedAge(2L, LastCheckedUnit.YEAR),

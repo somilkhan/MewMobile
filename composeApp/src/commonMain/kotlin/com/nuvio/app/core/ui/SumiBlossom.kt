@@ -86,7 +86,7 @@ fun Modifier.sumiBlossomVine(
     mirrored: Boolean = false,
     cornerRadius: Dp? = null,
 ): Modifier {
-    if (MaterialTheme.appTheme.name != "SUMI") return this
+    if (MaterialTheme.appTheme != AppTheme.SUMI) return this
     val ink = if (onAccent) SumiBlossomColors.OnWashi else SumiBlossomColors.OnInk
     return this.drawWithCache {
         val radiusPx = cornerRadius?.toPx()?.coerceAtMost(size.height / 2f) ?: (size.height / 2f)
@@ -324,6 +324,42 @@ internal fun DrawScope.drawSumiSprig(
  * the top-right corner and a few drifting petals, leaving the avatars and title on clean ink.
  * Drawn in code so the branch always hugs the real corner on phones, tablets and TVs.
  */
+/** Theme picker swatch for Sumi: an ink circle holding a small blossom sprig. */
+@Composable
+fun SumiThemeSwatch(
+    isSelected: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit = {},
+) {
+    androidx.compose.foundation.layout.Box(
+        modifier = modifier
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(ThemeColors.Sumi.background)
+            .border(1.dp, ThemeColors.Sumi.secondaryVariant.copy(alpha = 0.45f), androidx.compose.foundation.shape.CircleShape)
+            .drawWithCache {
+                val ink = SumiBlossomColors.OnInk
+                onDrawBehind {
+                    val fadeAlpha = if (isSelected) 0.45f else 1f
+                    drawContext.canvas.saveLayer(
+                        androidx.compose.ui.geometry.Rect(Offset.Zero, size),
+                        androidx.compose.ui.graphics.Paint().apply { alpha = fadeAlpha },
+                    )
+                    drawSumiSprig(
+                        start = Offset(size.width * 0.96f, size.height * 0.18f),
+                        end = Offset(size.width * 0.18f, size.height * 0.78f),
+                        thickness = size.minDimension * 0.07f,
+                        ink = ink,
+                        blossomRadius = size.minDimension * 0.15f,
+                    )
+                    drawContext.canvas.restore()
+                }
+            },
+        contentAlignment = androidx.compose.ui.Alignment.Center,
+    ) {
+        content()
+    }
+}
+
 @Composable
 fun SumiProfileBackdrop(modifier: Modifier = Modifier) {
     androidx.compose.foundation.Canvas(modifier = modifier) {

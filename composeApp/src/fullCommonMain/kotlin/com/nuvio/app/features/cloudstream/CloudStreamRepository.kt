@@ -582,6 +582,10 @@ actual object CloudStreamRepository {
         } else {
             val enabledPlugin = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
             if (enabledPlugin?.isRunnable == true) {
+                scope.launch {
+                    runCatching { CloudStreamPlatformRuntime.provider(enabledPlugin) }
+                        .onFailure { if (it is CancellationException) throw it }
+                }
             }
         }
     }

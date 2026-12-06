@@ -101,6 +101,7 @@ internal fun AiAssistantSheet(
                     sources = reply.sources,
                 )
             }.onFailure { throwable ->
+                if (throwable is kotlinx.coroutines.CancellationException) throw throwable
                 error = throwable.message ?: genericError
             }
             isSending = false

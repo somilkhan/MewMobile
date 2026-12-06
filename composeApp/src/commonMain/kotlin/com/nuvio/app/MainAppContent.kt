@@ -94,6 +94,8 @@ import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.platformExitApp
 import com.nuvio.app.features.addons.AddAddonResult
 import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.cloudstream.CloudStreamRepository
+import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.addons.isWaitingForFirstEnabledManifest
 import com.nuvio.app.features.catalog.CatalogTarget
@@ -433,7 +435,16 @@ internal fun MainAppContent(
         ServerRepository.uiState
     }.collectMappedAsState { it.revision }
 
-    LaunchedEffect(appContentGeneration, serversRevision) {
+    val cloudStreamRevision by remember {
+        CloudStreamRepository.initialize()
+        CloudStreamRepository.uiState
+    }.collectMappedAsState { it.registryRevision }
+    val tmdbEnabledForHome by remember {
+        TmdbSettingsRepository.ensureLoaded()
+        TmdbSettingsRepository.uiState
+    }.collectMappedAsState { it.enabled }
+
+    LaunchedEffect(appContentGeneration, serversRevision, cloudStreamRevision, tmdbEnabledForHome) {
         if (!ownsAppRuntime) return@LaunchedEffect
         AddonRepository.uiState
             .map { state -> buildAddonCatalogRefreshSignature(state.addons) }

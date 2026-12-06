@@ -13,80 +13,43 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.material3.MaterialTheme
-import com.nuvio.app.core.ui.appTheme
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
+import com.nuvio.app.core.ui.appTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+import nuvio.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.getDrawableResourceBytes
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.rememberResourceEnvironment
 
+/**
+ * Renders the Mew wordmark through Coil instead of Compose Resources' painterResource.
+ *
+ * Compose Multiplatform's SVG painter is not supported on Android. The wordmark is
+ * intentionally kept as the real Mew SVG asset, while Coil's SVG decoder handles
+ * the file on Android and the other supported targets.
+ */
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun AppBrandWordmark(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     icon: AppIconOption? = null,
 ) {
-    val resource = rememberAppBrandWordmarkResource(icon)
-    val environment = rememberResourceEnvironment()
-
-    Crossfade(
-        targetState = resource,
-        animationSpec = tween(durationMillis = 350),
-        label = "AppBrandWordmarkCrossfade",
+    AsyncImage(
+        model = Res.getUri("drawable/mew_brand_logo.svg"),
+        contentDescription = contentDescription,
         modifier = modifier,
-    ) { targetResource ->
-        val bitmap by produceState(AppBrandWordmarkCache[targetResource], targetResource, environment) {
-            if (value == null) value = AppBrandWordmarkCache.load(targetResource, environment)
-        }
-        val loaded = bitmap
-        val painter = if (loaded != null) {
-            remember(loaded) { BitmapPainter(loaded) }
-        } else {
-            painterResource(targetResource)
-        }
-        Image(
-            painter = painter,
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Fit,
-        )
-    }
+        contentScale = ContentScale.Fit,
+    )
 }
 
 @Composable
-internal fun PreloadAppBrandWordmark() {
-    val resource = rememberAppBrandWordmarkResource(icon = null)
-    val environment = rememberResourceEnvironment()
-    LaunchedEffect(resource, environment) {
-        AppBrandWordmarkCache.load(resource, environment)
-    }
-}
-
-@Composable
-private fun rememberAppBrandWordmarkResource(icon: AppIconOption?): DrawableResource {
-    val state by remember {
-        AppIconRepository.ensureLoaded()
-        AppIconRepository.state
-    }.collectAsStateWithLifecycle()
-    return icon?.wordmarkResource ?: MaterialTheme.appTheme.wordmarkResource(state.selected)
-}
-
-private object AppBrandWordmarkCache {
-    private val bitmaps = MutableStateFlow<Map<DrawableResource, ImageBitmap>>(emptyMap())
-
-    operator fun get(resource: DrawableResource): ImageBitmap? = bitmaps.value[resource]
-
-    suspend fun load(resource: DrawableResource, environment: ResourceEnvironment): ImageBitmap {
-        get(resource)?.let { return it }
-        val bitmap = withContext(Dispatchers.Default) {
-            getDrawableResourceBytes(environment, resource).decodeToImageBitmap()
-        }
-        bitmaps.update { cached -> cached + (resource to bitmap) }
-        return bitmap
-    }
-}
+internal fun PreloadAppBrandWordmark() = Unit

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -63,7 +62,7 @@ class PlayerGestureOverlayTest {
                         .playerSurfaceDragGestures(
                             gestureController = null,
                             playerController = runtime.playerController,
-                            swipeToSeekEnabledState = rememberUpdatedState(true),
+                            swipeToSeekEnabledState = callbacks.swipeToSeekEnabled,
                             layoutSize = IntSize(480, 270),
                             playbackGesturesEnabled = true,
                             sideGestureSystemEdgeExclusionPx = 0f,

@@ -41,6 +41,6 @@ internal suspend fun fetchCloudStreamCatalogPage(
     return CatalogPage(
         items = items,
         rawItemCount = items.size,
-        nextSkip = null,
+        nextSkip = if (target.searchQuery.isNullOrBlank() && items.isNotEmpty()) pageNumber + 1 else null,
     )
 }

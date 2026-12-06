@@ -66,12 +66,32 @@ internal data class EpisodeDownloadSettings(
  * preference (and the other download options) survive reopening the sheet.
  */
 internal object EpisodeDownloadSettingsStorage {
-    private var cachedSettings = EpisodeDownloadSettings()
+    private const val SETTINGS_KEY = "episode_download_settings"
+    private var cachedSettings: EpisodeDownloadSettings? = null
 
-    fun load(): EpisodeDownloadSettings = cachedSettings
+    fun load(): EpisodeDownloadSettings {
+        cachedSettings?.let { return it }
+        val raw = DownloadsSettingsStorage.loadString(SETTINGS_KEY).orEmpty()
+        val parts = raw.split('|')
+        val parsed = if (parts.size >= 3) {
+            EpisodeDownloadSettings(
+                autoSelect = parts[0].toBooleanStrictOrNull() ?: false,
+                preferredQuality = preferredQualityFromKey(parts[1]) ?: DownloadPreferredQuality.Best,
+                downloadMode = downloadModeFromKey(parts[2]) ?: DownloadQueueMode.AllAtOnce,
+            )
+        } else {
+            EpisodeDownloadSettings()
+        }
+        cachedSettings = parsed
+        return parsed
+    }
 
     fun save(settings: EpisodeDownloadSettings) {
         cachedSettings = settings
+        DownloadsSettingsStorage.saveString(
+            SETTINGS_KEY,
+            "${settings.autoSelect}|${preferredQualityKey(settings.preferredQuality)}|${downloadModeKey(settings.downloadMode)}",
+        )
     }
 
     private fun preferredQualityKey(quality: DownloadPreferredQuality): String = when (quality) {

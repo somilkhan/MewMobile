@@ -76,6 +76,7 @@ object MetaDetailsRepository {
         }
         parseCloudStreamRouteId(id)?.let { route ->
             if (!isCloudStreamRouteAllowed(id)) {
+                activeRequestKey = requestKey
                 _uiState.value = MetaDetailsUiState(
                     requestKey = requestKey,
                     errorMessage = "CloudStream detail could not be loaded",
@@ -316,6 +317,16 @@ object MetaDetailsRepository {
         val requestKey = "$type:$id"
         if (useCache) {
             cachedMetaByRequestKey[requestKey]?.let { return it.baseMeta }
+        }
+        parseCloudStreamRouteId(id)?.let { route ->
+            if (!isCloudStreamRouteAllowed(id)) return null
+            return try {
+                loadCloudStreamMetaDetails(route)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                null
+            }?.also { if (cacheResult) cachedMetaByRequestKey[requestKey] = CachedMetaEntry(baseMeta = it) }
         }
         ServerItemRef.parse(id)?.let { ref ->
             return runCatching { ServerCatalog.details(ref).meta }

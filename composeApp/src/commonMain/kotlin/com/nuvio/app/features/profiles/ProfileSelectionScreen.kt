@@ -189,7 +189,7 @@ fun ProfileSelectionScreen(
             .fillMaxSize(),
     ) {
         val isTabletLayout = maxWidth >= 768.dp
-        ProfileBackgroundBackdrop(
+        MewProfileBackdrop(
             profile = backgroundProfile,
             modifier = Modifier.fillMaxSize(),
         )

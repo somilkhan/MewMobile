@@ -272,7 +272,7 @@ internal enum class SettingsPage(
     CloudStream(
         titleRes = Res.string.compose_settings_page_cloudstream,
         category = SettingsCategory.Services,
-        parentPage = Plugins,
+        parentPage = ContentDiscovery,
     ),
     NuvioEnhanced(
         titleRes = Res.string.settings_nuvio_enhanced_title,

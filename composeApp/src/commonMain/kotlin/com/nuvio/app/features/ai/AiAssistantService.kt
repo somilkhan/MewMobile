@@ -31,7 +31,7 @@ object AiAssistantService {
                     meta = meta,
                     question = messages.last().text,
                 )
-            }.getOrNull()
+            }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
         } else {
             null
         }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,7 +43,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
+import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.NuvioIconActionButton
@@ -121,9 +126,11 @@ internal fun CloudStreamSettingsSection() {
 
     NuvioSectionLabel(copy.sectionTitle)
     NuvioSurfaceCard {
-        Row(
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             NuvioInfoBadge(text = copy.repositoryCount(state.repositories.size))
             NuvioInfoBadge(text = copy.installedCount(state.plugins.count { it.isInstalled }))
@@ -380,7 +387,7 @@ internal fun CloudStreamSettingsSection() {
                     scope.launch {
                         bulkInstallMessage = runCatching {
                             CloudStreamRepository.installAndEnablePlugins(targetIds).toUserMessage(copy)
-                        }.getOrElse { error ->
+                        }.onFailure { if (it is CancellationException) throw it }.getOrElse { error ->
                             error.message ?: copy.bulkInstallFailed
                         }
                         isBulkInstalling = false
@@ -792,16 +799,25 @@ private fun CloudStreamFilterChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val tokens = MaterialTheme.nuvio
+    val shape = tokens.shapes.chip
     Surface(
-        modifier = Modifier.clickable(onClick = onClick),
-        shape = RoundedCornerShape(999.dp),
-        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clip(shape)
+            .nuvioKeyboardFocusIndicator(shape)
+            .clickable(role = Role.RadioButton, onClick = onClick),
+        shape = shape,
+        color = if (selected) tokens.colors.accent else tokens.colors.surfaceCard,
+        contentColor = if (selected) tokens.colors.onAccent else tokens.colors.textSecondary,
+        border = BorderStroke(
+            tokens.borders.thin,
+            if (selected) tokens.colors.borderSelected else tokens.colors.borderDefault,
+        ),
     ) {
         Text(
             label,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
         )

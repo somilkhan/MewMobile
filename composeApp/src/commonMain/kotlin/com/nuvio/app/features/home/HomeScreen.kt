@@ -43,6 +43,10 @@ import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
+import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
+import com.nuvio.app.features.home.components.MewHomeHeroSection
+import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
+import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.features.servers.ServerRepository
 import com.nuvio.app.features.addons.firstEnabledManifestError
 import com.nuvio.app.features.calendar.CalendarRepository
@@ -1008,14 +1012,30 @@ fun HomeScreen(
         val homeSectionPadding = homeSectionHorizontalPaddingForWidth(maxWidth.value)
         val posterCardStyle = rememberPosterCardStyleUiState()
         val continueWatchingLayout = rememberContinueWatchingLayout(maxWidth.value, posterCardStyle)
+        val nuvioEnhancedSettings by remember {
+            NuvioEnhancedSettingsRepository.ensureLoaded()
+            NuvioEnhancedSettingsRepository.uiState
+        }.collectAsStateWithLifecycle()
+        val tmdbSettingsUiState by remember {
+            TmdbSettingsRepository.ensureLoaded()
+            TmdbSettingsRepository.uiState
+        }.collectAsStateWithLifecycle()
         val cloudStreamUiState by remember {
             CloudStreamRepository.initialize()
+            CloudStreamRepository.checkForUpdates()
             CloudStreamRepository.uiState
         }.collectAsStateWithLifecycle()
         val selectedCloudStreamProviderId by HomeRepository.selectedCloudStreamProviderId.collectAsStateWithLifecycle()
         var cloudStreamProviderMenuExpanded by remember { mutableStateOf(false) }
-        val runnableCloudStreamProviders = remember(cloudStreamUiState.plugins) {
-            cloudStreamUiState.plugins.filter { it.isRunnable }
+        val runnableCloudStreamProviders = remember(cloudStreamUiState.registryRevision) {
+            cloudStreamUiState.plugins.filter { it.isRunnable }.sortedBy { it.metadata.name.lowercase() }
+        }
+        LaunchedEffect(runnableCloudStreamProviders, selectedCloudStreamProviderId) {
+            if (selectedCloudStreamProviderId != null &&
+                runnableCloudStreamProviders.none { it.metadata.id.value == selectedCloudStreamProviderId }
+            ) {
+                HomeRepository.setSelectedCloudStreamProvider(null)
+            }
         }
         val nativeBottomNavigationOverlayHeight =
             if (LocalNuvioBottomNavigationOverlayPadding.current > 0.dp) {
@@ -1084,26 +1104,54 @@ fun HomeScreen(
                                     heroStyle = homeSettingsUiState.heroStyle,
                                 )
 
-                                homeUiState.heroItems.isNotEmpty() -> HomeHeroSection(
-                                    items = homeHeroState.items,
-                                    modifier = Modifier,
-                                    viewportHeight = maxHeight,
-                                    mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
-                                    heroStyle = homeSettingsUiState.heroStyle,
-                                    listState = homeListState,
-                                    stretchPx = { heroStretchState.stretchPx },
-                                    // animateCollectionGifs doubles as "Home is the visible route" — it already
-                                    // turns false whenever a screen (like Details) is pushed on top of it, which
-                                    // is also exactly when hero trailer playback must stop, not just pause.
-                                    trailerPlaybackEnabled = homeSettingsUiState.heroTrailerPlaybackEnabled &&
-                                        animateCollectionGifs,
-                                    trailerStartDelaySeconds = homeSettingsUiState.heroTrailerStartDelaySeconds,
-                                    trailerStartUnmuted = homeSettingsUiState.heroTrailerStartUnmuted,
-                                    showImdbRating = homeHeroState.showImdbRating,
-                                    showMdbListRatings = homeHeroState.showMdbListRatings,
-                                    onItemClick = onPosterClick,
-                                    onActiveArtworkChange = onActiveHeroArtworkChange,
-                                )
+                                homeUiState.heroItems.isNotEmpty() -> {
+                                    val useUpstreamHero = homeSettingsUiState.heroStyle == HomeHeroStyle.CARD ||
+                                        homeSettingsUiState.heroTrailerPlaybackEnabled
+                                    if (useUpstreamHero) {
+                                        HomeHeroSection(
+                                            items = homeHeroState.items,
+                                            modifier = Modifier,
+                                            viewportHeight = maxHeight,
+                                            mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
+                                            heroStyle = homeSettingsUiState.heroStyle,
+                                            listState = homeListState,
+                                            stretchPx = { heroStretchState.stretchPx },
+                                            trailerPlaybackEnabled = homeSettingsUiState.heroTrailerPlaybackEnabled &&
+                                                animateCollectionGifs,
+                                            trailerStartDelaySeconds = homeSettingsUiState.heroTrailerStartDelaySeconds,
+                                            trailerStartUnmuted = homeSettingsUiState.heroTrailerStartUnmuted,
+                                            showImdbRating = homeHeroState.showImdbRating,
+                                            showMdbListRatings = homeHeroState.showMdbListRatings,
+                                            onItemClick = onPosterClick,
+                                            onActiveArtworkChange = onActiveHeroArtworkChange,
+                                        )
+                                    } else {
+                                        MewHomeHeroSection(
+                                            items = homeHeroState.items,
+                                            modifier = Modifier,
+                                            viewportHeight = maxHeight,
+                                            mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
+                                            listState = homeListState,
+                                            heroDisplayMode = nuvioEnhancedSettings.heroDisplayMode,
+                                            heroArtworkSource = nuvioEnhancedSettings.heroArtworkSource,
+                                            posterArtHeroEnabled = nuvioEnhancedSettings.posterArtHeroEnabled,
+                                            streamingShowcaseHeroEnabled = nuvioEnhancedSettings.streamingShowcaseHeroEnabled,
+                                            streamingShowcaseVideoPreviewEnabled = nuvioEnhancedSettings.streamingShowcaseVideoPreviewEnabled,
+                                            streamingShowcaseVideoPreviewSoundEnabled = nuvioEnhancedSettings.streamingShowcaseVideoPreviewSoundEnabled,
+                                            compactMetadata = nuvioEnhancedSettings.compactHeroMetadata,
+                                            showRatings = nuvioEnhancedSettings.showHeroRatings,
+                                            ratingsAboveMetadata = nuvioEnhancedSettings.ratingsAboveMetadata,
+                                            showOverview = nuvioEnhancedSettings.showHeroOverview,
+                                            showDetailsButton = nuvioEnhancedSettings.showHeroDetailsButton,
+                                            originalNuvioHeroBannerEnabled = nuvioEnhancedSettings.originalNuvioHeroBannerEnabled,
+                                            stretchPx = { heroStretchState.stretchPx },
+                                            onItemClick = onPosterClick,
+                                            onStreamingShowcaseVideoPreviewSoundChange = {
+                                                NuvioEnhancedSettingsRepository.setStreamingShowcaseVideoPreviewSoundEnabled(it)
+                                            },
+                                        )
+                                    }
+                                }
 
                                 else -> HomeHeroReservedSpace(
                                     modifier = Modifier,
@@ -1138,7 +1186,7 @@ fun HomeScreen(
                         }
                     }
 
-                    !hasActiveAddons && !hasServerLibraries && !hasRenderableCollectionRows -> {
+                    !hasActiveAddons && runnableCloudStreamProviders.isEmpty() && !hasServerLibraries && !hasRenderableCollectionRows -> {
                         homeContinueWatchingSections(
                             preferences = continueWatchingPreferences,
                             continueWatchingItems = continueWatchingItems,
@@ -1244,6 +1292,29 @@ fun HomeScreen(
                         disintegrationRequest = continueWatchingDisintegrationRequest,
                         )
 
+                        val cloudStreamHomeSections = homeUiState.sections.filter {
+                            it.key.startsWith("cloudstream:") && it.items.isNotEmpty()
+                        }
+                        cloudStreamHomeSections.forEach { section ->
+                            item(key = "cloudstream-home:${section.key}", contentType = HOME_CATALOG_ROW_CONTENT_TYPE) {
+                                HomeCatalogRowSection(
+                                    section = section,
+                                    entries = section.items.take(HOME_CATALOG_PREVIEW_LIMIT),
+                                    modifier = Modifier.padding(bottom = 12.dp),
+                                    sectionPadding = homeSectionPadding,
+                                    onViewAllClick = if (section.canOpenCatalog(HOME_CATALOG_PREVIEW_LIMIT)) {
+                                        onCatalogClick?.let { { it(section) } }
+                                    } else {
+                                        null
+                                    },
+                                    watchedKeys = watchedUiState.watchedKeys,
+                                    fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+                                    onPosterClick = onPosterClick,
+                                    onPosterLongClick = onPosterLongClick,
+                                )
+                            }
+                        }
+
                         keyedEnabledHomeItems.forEach { keyedSettingsItem ->
                             val settingsItem = keyedSettingsItem.value
                             if (settingsItem.isCollection) {
@@ -1286,7 +1357,7 @@ fun HomeScreen(
                 }
             }
         }
-        if (!addonSignals.hasActiveAddons && runnableCloudStreamProviders.isNotEmpty()) {
+        if (!addonSignals.hasActiveAddons && runnableCloudStreamProviders.isNotEmpty() && isCloudStreamDiscoveryAllowed(tmdbSettingsUiState.enabled)) {
             CloudStreamHomeProviderPicker(
                 runnableCloudStreamProviders = runnableCloudStreamProviders,
                 selectedCloudStreamProviderId = selectedCloudStreamProviderId,
