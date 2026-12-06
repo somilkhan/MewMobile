@@ -30,8 +30,10 @@ class SubtitleStyleStateTest {
     @Test
     fun customFontDisablesLibassToKeepTheSelectedTypeface() {
         val style = SubtitleStyleState(
-            fontFamily = SubtitleFontFamily.Custom,
-            customFontPath = "/private/fonts/custom.ttf",
+            appearance = SubtitleAppearance(
+                fontFamily = SubtitleFontFamily.Custom,
+                customFontPath = "/private/fonts/custom.ttf",
+            ),
         )
 
         assertTrue(style.usesCustomFont())
@@ -40,7 +42,7 @@ class SubtitleStyleStateTest {
 
     @Test
     fun emptyCustomFontPathDoesNotDisableLibass() {
-        val style = SubtitleStyleState(fontFamily = SubtitleFontFamily.Custom)
+        val style = SubtitleStyleState(appearance = SubtitleAppearance(fontFamily = SubtitleFontFamily.Custom))
 
         assertFalse(style.usesCustomFont())
         assertTrue(style.shouldUseLibass(libassEnabled = true))

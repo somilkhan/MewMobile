@@ -3,6 +3,8 @@ package com.nuvio.app.features.ai
 import com.nuvio.app.features.addons.httpRequestRaw
 import com.nuvio.app.features.details.MetaDetails
 import kotlinx.serialization.json.Json
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -16,6 +18,7 @@ internal data class AiWebSearchContext(
 
 internal object AiWebSearchService {
     private val json = Json { ignoreUnknownKeys = true }
+    private val cacheMutex = Mutex()
     private val memoryCache = linkedMapOf<String, AiWebSearchContext>()
 
     suspend fun search(
@@ -25,7 +28,7 @@ internal object AiWebSearchService {
     ): AiWebSearchContext? {
         if (apiKey.isBlank() || !shouldSearchWeb(question)) return null
         val cacheKey = "${meta.id}|${question.trim().lowercase()}"
-        memoryCache[cacheKey]?.let { return it }
+        cacheMutex.withLock { memoryCache[cacheKey] }?.let { return it }
 
         val query = buildString {
             append('"')
@@ -88,10 +91,12 @@ internal object AiWebSearchService {
                 AiWebSource(title = result.title, url = result.url)
             },
         )
-        if (memoryCache.size >= MAX_CACHE_ENTRIES) {
-            memoryCache.remove(memoryCache.keys.first())
+        cacheMutex.withLock {
+            if (memoryCache.size >= MAX_CACHE_ENTRIES) {
+                memoryCache.remove(memoryCache.keys.first())
+            }
+            memoryCache[cacheKey] = context
         }
-        memoryCache[cacheKey] = context
         return context
     }
 

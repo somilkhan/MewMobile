@@ -349,6 +349,7 @@ object ProfileSettingsSync {
 
         TraktCommentsStorage.replaceFromSyncPayload(blob.features.traktCommentsSettings)
         TraktCommentsSettings.onProfileChanged()
+        com.nuvio.app.features.ai.AiAssistantSettingsRepository.onProfileChanged()
 
         EpisodeReleaseNotificationsRepository.applyFromSyncEnabled(blob.features.notificationsSettings.episodeReleaseAlertsEnabled)
     }

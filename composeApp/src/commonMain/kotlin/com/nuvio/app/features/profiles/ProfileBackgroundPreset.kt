@@ -95,7 +95,7 @@ data class EffectiveProfileBackground(
 )
 
 fun profileBackgroundPreset(profile: NuvioProfile): ProfileBackgroundPreset? =
-    ProfileBackgroundPreset.fromStoredValue(profile.backgroundUrl)
+    ProfileBackgroundPreset.fromStoredValue(profile.profileBackgroundUrl)
 
 fun effectiveProfileBackgroundPreset(
     profile: NuvioProfile,

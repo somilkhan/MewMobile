@@ -123,6 +123,7 @@ data class PlayerToolbarLayout(
                     PlayerToolbarButton.EPISODES,
                     PlayerToolbarButton.RATE,
                     PlayerToolbarButton.EXTERNAL_PLAYER,
+                    PlayerToolbarButton.SUBTITLE_SYNC,
                     PlayerToolbarButton.PLAYBACK_INFO,
                     PlayerToolbarButton.SWITCH_ENGINE,
                     PlayerToolbarButton.VIDEO_SETTINGS,

@@ -43,7 +43,6 @@ import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
-import com.nuvio.app.features.cloudstream.isRunnable
 import com.nuvio.app.features.servers.ServerRepository
 import com.nuvio.app.features.addons.firstEnabledManifestError
 import com.nuvio.app.features.calendar.CalendarRepository
@@ -1016,7 +1015,7 @@ fun HomeScreen(
         val selectedCloudStreamProviderId by HomeRepository.selectedCloudStreamProviderId.collectAsStateWithLifecycle()
         var cloudStreamProviderMenuExpanded by remember { mutableStateOf(false) }
         val runnableCloudStreamProviders = remember(cloudStreamUiState.plugins) {
-            cloudStreamUiState.plugins.filter { it.isRunnable() }
+            cloudStreamUiState.plugins.filter { it.isRunnable }
         }
         val nativeBottomNavigationOverlayHeight =
             if (LocalNuvioBottomNavigationOverlayPadding.current > 0.dp) {
@@ -1287,6 +1286,15 @@ fun HomeScreen(
                 }
             }
         }
+        if (!addonSignals.hasActiveAddons && runnableCloudStreamProviders.isNotEmpty()) {
+            CloudStreamHomeProviderPicker(
+                runnableCloudStreamProviders = runnableCloudStreamProviders,
+                selectedCloudStreamProviderId = selectedCloudStreamProviderId,
+                cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
+                onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
+                nativeBottomNavigationOverlayHeight = nativeBottomNavigationOverlayHeight,
+            )
+        }
     }
 }
 
@@ -1321,15 +1329,6 @@ private fun LazyListScope.homeContinueWatchingSections(
                 onItemLongPress = onItemLongPress,
                 disintegrationRequest = disintegrationRequest,
             )
-            if (!addonSignals.hasActiveAddons && runnableCloudStreamProviders.isNotEmpty()) {
-                CloudStreamHomeProviderPicker(
-                    runnableCloudStreamProviders = runnableCloudStreamProviders,
-                    selectedCloudStreamProviderId = selectedCloudStreamProviderId,
-                    cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
-                    onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
-                    nativeBottomNavigationOverlayHeight = nativeBottomNavigationOverlayHeight,
-                )
-            }
         }
     }
 

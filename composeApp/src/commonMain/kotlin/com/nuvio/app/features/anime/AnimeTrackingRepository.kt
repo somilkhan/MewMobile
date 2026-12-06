@@ -76,9 +76,11 @@ abstract class AnimeTrackingRepository(
     private var metadata = AnimeTrackingMetadata()
 
     init {
-        TrackingProviderRegistry.register(this)
-        TrackingProviderRegistry.registerScrobbler(this)
-        TrackingProviderRegistry.registerHistoryWriter(this)
+        if (animeProvider == AnimeTrackingProvider.MY_ANIME_LIST) {
+            TrackingProviderRegistry.register(this)
+            TrackingProviderRegistry.registerScrobbler(this)
+            TrackingProviderRegistry.registerHistoryWriter(this)
+        }
     }
 
     final override fun ensureLoaded() {
@@ -93,7 +95,7 @@ abstract class AnimeTrackingRepository(
     fun onConnectRequested(): String? {
         ensureLoaded()
         if (!credentialsConfigured()) {
-            publish(errorMessage = "Configure o Client ID de ${animeProvider.displayName}.")
+            publish(errorMessage = "Configure the Client ID for ${animeProvider.displayName}.")
             return null
         }
         val state = randomUrlToken(24)
@@ -242,7 +244,7 @@ abstract class AnimeTrackingRepository(
             }
         } ?: AnimeTrackingMutationStatus.FAILED
         handleMutationStatus(status)
-        if (status != AnimeTrackingMutationStatus.SUCCESS) log.w { "Não foi possível atualizar o progresso." }
+        if (status != AnimeTrackingMutationStatus.SUCCESS) log.w { "Failed to update progress." }
     }
 
     final override suspend fun addToHistory(
@@ -301,13 +303,13 @@ abstract class AnimeTrackingRepository(
         val expectedState = AnimeTrackingAuthStorage.loadSecret(animeProvider, STATE_KEY)
         if (expectedState.isNullOrBlank() || authorizationExpired()) {
             clearPendingAuthorization()
-            publish(isLoading = false, errorMessage = "A sessão de autorização expirou.")
+            publish(isLoading = false, errorMessage = "The authorization session expired.")
             return@withLock
         }
         val callback = parseCallback(callbackUrl)
         if (callback.state != expectedState) {
             clearPendingAuthorization()
-            publish(isLoading = false, errorMessage = "A resposta de autorização não é válida.")
+            publish(isLoading = false, errorMessage = "The authorization response is invalid.")
             return@withLock
         }
         val tokenResult = when (animeProvider) {
@@ -325,7 +327,7 @@ abstract class AnimeTrackingRepository(
         }
         if (tokenResult == null) {
             clearPendingAuthorization()
-            publish(isLoading = false, errorMessage = callback.error ?: "Não foi possível concluir a autorização.")
+            publish(isLoading = false, errorMessage = callback.error ?: "Could not complete authorization.")
             return@withLock
         }
         AnimeTrackingAuthStorage.saveSecret(animeProvider, ACCESS_TOKEN_KEY, tokenResult.accessToken)
@@ -449,12 +451,12 @@ abstract class AnimeTrackingRepository(
     private fun handleMutationStatus(status: AnimeTrackingMutationStatus) {
         if (status == AnimeTrackingMutationStatus.UNAUTHORIZED) {
             onDisconnectRequested()
-            publish(errorMessage = "A autorização de ${animeProvider.displayName} foi revogada.")
+            publish(errorMessage = "${animeProvider.displayName} authorization was revoked.")
         }
     }
 
     private fun parseCallback(url: String): AuthCallback {
-        val parsed = runCatching { Url(url) }.getOrNull() ?: return AuthCallback(error = "URL inválido")
+        val parsed = runCatching { Url(url) }.getOrNull() ?: return AuthCallback(error = "Invalid URL")
         val fragment = parsed.fragment.split('&').mapNotNull { part ->
             val pieces = part.split('=', limit = 2)
             if (pieces.size == 2) pieces[0] to pieces[1] else null

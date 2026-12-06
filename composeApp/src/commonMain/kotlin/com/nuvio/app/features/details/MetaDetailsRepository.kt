@@ -85,7 +85,7 @@ object MetaDetailsRepository {
             activeRequestKey = requestKey
             _uiState.value = MetaDetailsUiState(requestKey = requestKey, isLoading = true)
             scope.launch {
-                val meta = runCatching { loadCloudStreamMetaDetails(route) }.getOrNull()
+                val meta = try { loadCloudStreamMetaDetails(route) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Throwable) { null }
                 if (activeRequestKey != requestKey) return@launch
                 _uiState.value = if (meta != null) {
                     MetaDetailsUiState(requestKey = requestKey, isLoading = false, meta = meta)

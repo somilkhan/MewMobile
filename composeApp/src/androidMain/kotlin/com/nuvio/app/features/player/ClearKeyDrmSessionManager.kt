@@ -28,8 +28,10 @@ import kotlin.io.encoding.Base64
  */
 internal class ClearKeyDrmSessionManager(clearKeys: String) : DrmSessionManager {
 
-    private val pairs: List<Pair<ByteArray, ByteArray>> = clearKeys.split(',').map { pair ->
-        pair.substringBefore(':').hexBytes() to pair.substringAfter(':').hexBytes()
+    private val pairs: List<Pair<ByteArray, ByteArray>> = clearKeys.split(',').mapNotNull { raw ->
+        val pair = raw.trim()
+        if (':' !in pair) return@mapNotNull null
+        pair.substringBefore(':').trim().hexBytes() to pair.substringAfter(':').trim().hexBytes()
     }
 
     private val delegate: DrmSessionManager = DefaultDrmSessionManager.Builder()

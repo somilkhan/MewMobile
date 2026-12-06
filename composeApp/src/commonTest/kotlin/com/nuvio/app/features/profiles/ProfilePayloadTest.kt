@@ -14,13 +14,13 @@ class ProfilePayloadTest {
         val payload = NuvioProfile(
             profileIndex = 2,
             name = "Secondary",
-            backgroundUrl = "https://example.com/background.jpg",
+            profileBackgroundUrl = "https://example.com/background.jpg",
             usesPrimaryAddons = false,
             usesPrimaryPlugins = true,
         ).toProfilePushPayload().copy(name = "Edited")
 
         assertEquals("Edited", payload.name)
-        assertEquals("https://example.com/background.jpg", payload.backgroundUrl)
+        assertEquals("https://example.com/background.jpg", payload.profileBackgroundUrl)
         assertTrue(payload.usesPrimaryPlugins)
     }
 
@@ -31,7 +31,7 @@ class ProfilePayloadTest {
             name = "Secondary",
             avatarColorHex = "#123456",
             usesPrimaryPlugins = true,
-            backgroundUrl = "https://example.com/background.jpg",
+            profileBackgroundUrl = "https://example.com/background.jpg",
         ).toUpstreamProfilePushPayload()
 
         val encoded = Json.encodeToString(payload)
@@ -52,8 +52,8 @@ class ProfilePayloadTest {
             backgroundOverrides = mapOf(2 to null),
         )
 
-        assertEquals("https://example.com/background.jpg", preserved.single().backgroundUrl)
-        assertNull(cleared.single().backgroundUrl)
+        assertEquals("https://example.com/background.jpg", preserved.single().profileBackgroundUrl)
+        assertNull(cleared.single().profileBackgroundUrl)
     }
 
     @Test
@@ -63,23 +63,23 @@ class ProfilePayloadTest {
 
         val staleRemote = mergeProfileBackgrounds(
             remoteProfiles = listOf(
-                NuvioProfile(profileIndex = 2, backgroundUrl = "https://example.com/old-background.jpg"),
+                NuvioProfile(profileIndex = 2, profileBackgroundUrl = "https://example.com/old-background.jpg"),
             ),
             localBackgrounds = localBackgrounds,
         )
         val invalidRemote = mergeProfileBackgrounds(
-            remoteProfiles = listOf(NuvioProfile(profileIndex = 2, backgroundUrl = "invalid background")),
+            remoteProfiles = listOf(NuvioProfile(profileIndex = 2, profileBackgroundUrl = "invalid background")),
             localBackgrounds = localBackgrounds,
         )
 
-        assertEquals(localBackground, staleRemote.single().backgroundUrl)
-        assertEquals(localBackground, invalidRemote.single().backgroundUrl)
+        assertEquals(localBackground, staleRemote.single().profileBackgroundUrl)
+        assertEquals(localBackground, invalidRemote.single().profileBackgroundUrl)
     }
 
     @Test
     fun `predefined background round trips locally without becoming an image URL`() {
         val stored = ProfileBackgroundPreset.ARCTIC_BLUE.storedValue
-        val profile = NuvioProfile(profileIndex = 2, backgroundUrl = stored)
+        val profile = NuvioProfile(profileIndex = 2, profileBackgroundUrl = stored)
 
         assertEquals(stored, normalizedProfileBackgroundUrl(stored))
         assertEquals(ProfileBackgroundPreset.ARCTIC_BLUE, profileBackgroundPreset(profile))

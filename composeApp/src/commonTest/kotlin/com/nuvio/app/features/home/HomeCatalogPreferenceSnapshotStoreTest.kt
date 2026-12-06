@@ -70,11 +70,8 @@ class HomeCatalogPreferenceSnapshotStoreTest {
         assertEquals(setOf("first"), profileSnapshot.keys)
         assertTrue(store.value.isEmpty())
         assertTrue(resetState.heroEnabled)
-        assertTrue(resetState.heroAutoScrollEnabled)
-        assertFalse(resetState.heroMotionPreviewEnabled)
         assertTrue(resetState.showCatalogType)
         assertFalse(resetState.hideUnreleasedContent)
-        assertFalse(resetState.hideCatalogUnderline)
     }
 
     @Test
@@ -82,12 +79,8 @@ class HomeCatalogPreferenceSnapshotStoreTest {
         val beforeUpdate = HomeCatalogSettingsSnapshot(
             heroEnabled = false,
             heroStyle = HomeHeroStyle.FULL_BLEED,
-            heroAutoScrollEnabled = false,
-            heroMotionPreviewEnabled = true,
             showCatalogType = false,
             hideUnreleasedContent = true,
-            hideCatalogUnderline = true,
-            cloudStreamProviderId = null,
             preferences = mapOf(
                 "first" to HomeCatalogPreference(
                     customTitle = "Original",

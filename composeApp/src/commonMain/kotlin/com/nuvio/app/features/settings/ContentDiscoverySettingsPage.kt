@@ -85,6 +85,14 @@ internal fun LazyListScope.contentDiscoveryContent(
                         onClick = onPluginsClick,
                     )
                 }
+                if (showCloudStreamEntry) {
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.compose_settings_page_cloudstream),
+                        description = stringResource(Res.string.settings_content_discovery_cloudstream_description),
+                        isTablet = isTablet,
+                        onClick = onCloudStreamClick,
+                    )
+                }
             }
         }
     }

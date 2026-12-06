@@ -111,4 +111,4 @@ fun profileAvatarImageUrl(profile: NuvioProfile, avatar: AvatarCatalogItem?): St
         ?: avatar?.let(::avatarImageUrl)
 
 fun profileBackgroundImageUrl(profile: NuvioProfile): String? =
-    normalizedRemoteImageUrl(profile.backgroundUrl)
+    normalizedRemoteImageUrl(profile.profileBackgroundUrl)

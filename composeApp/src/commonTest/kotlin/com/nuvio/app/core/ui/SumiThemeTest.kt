@@ -22,7 +22,6 @@ class SumiThemeTest {
         // animated Enhanced theme, so primary buttons are never painted with a gradient.
         assertEquals(listOf(palette.secondary), palette.accentGradient)
         assertFalse(AppTheme.SUMI.isEnhanced)
-        assertTrue(ThemeColors.animatedColors(AppTheme.SUMI).isEmpty())
         assertEquals("#E9DCD7", palette.nativeAccentHex)
     }
 

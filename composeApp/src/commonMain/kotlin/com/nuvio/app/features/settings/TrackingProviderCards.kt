@@ -928,7 +928,6 @@ private fun TrackingBrand.cardBrush(): Brush = when (this) {
     TrackingBrand.PUBLICMETADB -> Brush.linearGradient(
         colors = listOf(Color(0xFF0A0A0B), Color(0xFF1C2333), Color(0xFF0A0A0B)),
     )
-    TrackingBrand.MY_ANIME_LIST, // Mew hook
     TrackingBrand.MY_ANIME_LIST -> mewTrackingCardBrush(this)
     TrackingBrand.NUVIO,
     TrackingBrand.TMDB,

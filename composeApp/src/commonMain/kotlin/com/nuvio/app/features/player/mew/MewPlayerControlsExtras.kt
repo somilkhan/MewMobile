@@ -385,7 +385,7 @@ internal fun MutableMap<PlayerToolbarButton, PlayerControlAction>.mewPlayerToolb
             icon = Icons.Rounded.Sync,
         )
     }
-    this[PlayerToolbarButton.STREAM_INFO] = PlayerControlAction(
+    this[PlayerToolbarButton.PLAYBACK_INFO] = PlayerControlAction(
         stringResource(Res.string.player_toolbar_button_stream_info), onStreamInfoClick,
         icon = Icons.Rounded.Info,
     )

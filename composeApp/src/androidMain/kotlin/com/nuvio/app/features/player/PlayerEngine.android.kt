@@ -218,7 +218,10 @@ actual fun PlatformPlayerSurface(
         playbackMediaItemFromUrl(sourceUrl, sanitizePlaybackResponseHeaders(sourceResponseHeaders), normalizeStreamType(streamType))
             .localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8
     }
-    val requestedEngine = if (clearKeysNeedExoPlayer) {
+    val drmNeedsExoPlayer = remember(sourceUrl) {
+        PlaybackDrmRegistry.forUrl(sourceUrl).isUnsupportedByMpv()
+    }
+    val requestedEngine = if (clearKeysNeedExoPlayer || drmNeedsExoPlayer) {
         AndroidPlaybackEngine.ExoPlayer
     } else {
         playbackEngine ?: playerSettings.androidPlaybackEngine
@@ -1696,6 +1699,7 @@ private fun ExoPlayerSurface(
                         val headers = externalSubtitles.firstOrNull { it.url == url }?.headers.orEmpty()
                         subtitleSelectionJob = coroutineScope.launch {
                             if (aiostreamsAss.showExternal(url, headers)) {
+                                attachedAddonSubtitleConfig = null
                                 exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
                                     .buildUpon()
                                     .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)

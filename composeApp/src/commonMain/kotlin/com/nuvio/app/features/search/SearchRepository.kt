@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.getString
 
@@ -140,6 +141,9 @@ object SearchRepository {
                 append("|server:${ref.connection.id}:${ref.kind.contentType}:")
                 append(ref.connection.selectedLibraries(ref.kind).joinToString(",") { it.id })
             }
+            cloudPlugins.forEach { plugin ->
+                append("|cloudstream:${plugin.metadata.id.storageKey}")
+            }
         }
         val loaders: List<suspend () -> HomeCatalogSection> =
             requests.map { request -> suspend { request.toSection(forceRefresh = forceRefresh) } } +
@@ -160,6 +164,8 @@ object SearchRepository {
 
         activeJob = scope.launch {
             val resultChannel = Channel<IndexedSearchResult>(Channel.UNLIMITED)
+            val cloudSectionsLock = kotlinx.coroutines.sync.Mutex()
+            val streamingCloudSections = mutableListOf<HomeCatalogSection>()
             val jobs = loaders.mapIndexed { index, load ->
                 launch {
                     runCatching { load() }
@@ -184,8 +190,26 @@ object SearchRepository {
                         )
                 }
             }
+            val cloudJob = launch {
+                if (cloudPlugins.isNotEmpty()) {
+                    val finalCloud = cloudSearchSections(normalizedQuery, cloudPlugins) { section ->
+                        cloudSectionsLock.withLock {
+                            streamingCloudSections += section
+                            _uiState.value = _uiState.value.copy(
+                                isLoading = true,
+                                sections = _uiState.value.sections.filterNot { it.key == section.key } + section,
+                            )
+                        }
+                    }
+                    cloudSectionsLock.withLock {
+                        streamingCloudSections.clear()
+                        streamingCloudSections.addAll(finalCloud)
+                    }
+                }
+            }
             val closeChannelJob = launch {
                 jobs.joinAll()
+                cloudJob.join()
                 resultChannel.close()
             }
             val results = arrayOfNulls<IndexedSearchResult>(loaders.size)
@@ -193,7 +217,8 @@ object SearchRepository {
             try {
                 for (result in resultChannel) {
                     results[result.index] = result
-                    val sections = results.orderedSections()
+                    val cloudSnapshot = cloudSectionsLock.withLock { streamingCloudSections.toList() }
+                    val sections = results.orderedSections() + cloudSnapshot
                     if (sections.isNotEmpty()) {
                         _uiState.value = SearchUiState(
                             isLoading = true,
@@ -203,11 +228,13 @@ object SearchRepository {
                 }
             } finally {
                 closeChannelJob.cancel()
+                cloudJob.cancel()
                 resultChannel.close()
             }
 
             val completedResults = results.filterNotNull()
-            val sections = results.orderedSections()
+            val cloudSnapshot = cloudSectionsLock.withLock { streamingCloudSections.toList() }
+            val sections = results.orderedSections() + cloudSnapshot
             val firstFailure = completedResults.firstNotNullOfOrNull { result -> result.error?.let { it.serverMessage() ?: it.message } }
             val allFailed = completedResults.isNotEmpty() && completedResults.all { it.error != null }
 
@@ -247,13 +274,13 @@ object SearchRepository {
     ) {
         CloudStreamRepository.initialize()
         val tmdbEnabled = TmdbSettingsRepository.snapshot().enabled
-        val cloudPlugins = cloudStreamSearchPlugins(tmdbEnabled, normalizedQuery)
+        val cloudPlugins = cloudStreamDiscoverPlugins(tmdbEnabled)
         val enabledAddons = addons.enabledAddons()
         val hasPendingAddonManifests = enabledAddons.hasPendingEnabledManifests()
         val addonManifestErrorMessage = enabledAddons.firstEnabledManifestError()
         val activeAddons = enabledAddons.filter { it.manifest != null }
         val serverLibraries = ServerCatalog.titleLibraries()
-        if (activeAddons.isEmpty() && serverLibraries.isEmpty()) {
+        if (activeAddons.isEmpty() && serverLibraries.isEmpty() && cloudPlugins.isEmpty()) {
             activeDiscoverJob?.cancel()
             discoverSources = emptyList()
             lastDiscoverRequestKey = null
@@ -281,7 +308,7 @@ object SearchRepository {
                 supportsPagination = true,
                 server = ref.target,
             )
-        }
+        } + cloudStreamDiscoverSources(cloudPlugins)
         val current = _discoverUiState.value
         val hideUnreleasedContent = HomeCatalogSettingsRepository.snapshot().hideUnreleasedContent
         val requestKey = DiscoverRequestKey(

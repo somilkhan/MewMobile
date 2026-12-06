@@ -11,9 +11,6 @@ import com.nuvio.app.features.updater.ReleaseSelector
 import com.nuvio.app.features.updater.UpdateChannel
 import com.nuvio.app.features.updater.UpdatePreferences
 import com.nuvio.app.features.updater.VersionUtils
-import com.nuvio.app.features.updater.getWhatsNewCache // Mew hook
-import com.nuvio.app.features.updater.setWhatsNewCache // Mew hook
-import com.nuvio.app.features.updater.parse
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString

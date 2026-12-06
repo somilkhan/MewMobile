@@ -9,6 +9,8 @@ import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.plugins.pluginContentId
 import com.nuvio.app.features.servers.ServerStreamSource
 import com.nuvio.app.features.usenet.UsenetStreamSource
+import com.nuvio.app.features.streams.mew.MewStreamSearchExtras
+import com.nuvio.app.features.streams.mew.launchMewStreamSearchTasks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -53,10 +55,11 @@ internal class StreamSearchTargets(
     val usenetSource: UsenetStreamSource? = null,
     /** The debrid account streams are checked with, as the checked streams are kept with the search. */
     val debridConfiguration: String = LocalDebridAvailabilityService.cacheCheckConfiguration(),
+    val mewExtras: MewStreamSearchExtras = MewStreamSearchExtras(),
 ) {
     val totalTasks: Int
         get() = streamAddons.size + serverSources.size + pluginProviderGroups.sumOf { it.scrapers.size } +
-            (if (usenetSource != null) 1 else 0)
+            (if (usenetSource != null) 1 else 0) + mewExtras.taskCount
 
     /** Changes whenever the queried sources or the debrid account change, so a search for an older setup is not reused. */
     val sourceConfiguration: String
@@ -68,6 +71,8 @@ internal class StreamSearchTargets(
                 add("plugin:${group.addonId}:${group.scrapers.joinToString(",") { it.id }}")
             }
             add("debrid:$debridConfiguration")
+            val mewKey = mewExtras.configurationKey
+            if (mewKey.isNotEmpty()) add("mew:$mewKey")
         }.joinToString("|")
 }
 
@@ -331,6 +336,8 @@ private fun CoroutineScope.launchStreamSearchTasks(
             }
         }
     }
+
+    launchMewStreamSearchTasks(targets.mewExtras, onCompletion)
 }
 
 /**

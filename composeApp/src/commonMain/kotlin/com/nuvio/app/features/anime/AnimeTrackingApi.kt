@@ -1,5 +1,7 @@
 package com.nuvio.app.features.anime
 
+import kotlin.math.roundToInt
+
 import com.nuvio.app.features.addons.httpPostJsonWithHeaders
 import com.nuvio.app.features.addons.httpRequestRaw
 import io.ktor.http.encodeURLParameter
@@ -449,13 +451,13 @@ internal fun buildMalEntryPayload(update: AnimeTrackingEntryUpdate): String = bu
     add("status=${update.status.malValue.encodeURLParameter()}")
     add("is_rewatching=${update.status == AnimeTrackingUserStatus.REWATCHING}")
     add("num_watched_episodes=${update.progress.coerceAtLeast(0)}")
-    add("score=${update.score.toInt().coerceIn(0, 10)}")
+    add("score=${update.score.roundToInt().coerceIn(0, 10)}")
     when {
-        update.startDate != null -> add("start_date=${update.startDate.toMalDate()}")
+        update.startDate != null -> runCatching { update.startDate.toMalDate() }.getOrNull()?.let { add("start_date=$it") }
         update.clearStartDate -> add("start_date=")
     }
     when {
-        update.finishDate != null -> add("finish_date=${update.finishDate.toMalDate()}")
+        update.finishDate != null -> runCatching { update.finishDate.toMalDate() }.getOrNull()?.let { add("finish_date=$it") }
         update.clearFinishDate -> add("finish_date=")
     }
     update.repeat?.let { add("num_times_rewatched=${it.coerceAtLeast(0)}") }

@@ -10,11 +10,11 @@ class ProfileBackgroundPresetTest {
     fun `only explicit preset values resolve to a preset`() {
         val explicitPreset = NuvioProfile(
             profileIndex = 1,
-            backgroundUrl = ProfileBackgroundPreset.JADE.storedValue,
+            profileBackgroundUrl = ProfileBackgroundPreset.JADE.storedValue,
         )
         val customImage = NuvioProfile(
             profileIndex = 1,
-            backgroundUrl = "https://example.com/background.jpg",
+            profileBackgroundUrl = "https://example.com/background.jpg",
         )
         val automatic = NuvioProfile(profileIndex = 1)
 
@@ -39,11 +39,11 @@ class ProfileBackgroundPresetTest {
         val automatic = NuvioProfile(profileIndex = 1)
         val explicitPreset = NuvioProfile(
             profileIndex = 1,
-            backgroundUrl = ProfileBackgroundPreset.JADE.storedValue,
+            profileBackgroundUrl = ProfileBackgroundPreset.JADE.storedValue,
         )
         val customImage = NuvioProfile(
             profileIndex = 1,
-            backgroundUrl = "https://example.com/background.jpg",
+            profileBackgroundUrl = "https://example.com/background.jpg",
         )
 
         assertEquals(ProfileBackgroundPreset.GOLD, effectiveProfileBackgroundPreset(automatic, AppTheme.GOLD))
@@ -56,7 +56,7 @@ class ProfileBackgroundPresetTest {
     fun `effective background changes with supporter theme when there is no custom image`() {
         val profile = NuvioProfile(
             profileIndex = 1,
-            backgroundUrl = ProfileBackgroundPreset.JADE.storedValue,
+            profileBackgroundUrl = ProfileBackgroundPreset.JADE.storedValue,
         )
 
         val gold = effectiveProfileBackground(profile, AppTheme.GOLD)
@@ -71,7 +71,7 @@ class ProfileBackgroundPresetTest {
     @Test
     fun `custom image remains unchanged across theme changes`() {
         val customUrl = "https://example.com/custom-background.jpg"
-        val profile = NuvioProfile(profileIndex = 1, backgroundUrl = customUrl)
+        val profile = NuvioProfile(profileIndex = 1, profileBackgroundUrl = customUrl)
 
         AppTheme.entries.forEach { theme ->
             val effective = effectiveProfileBackground(profile, theme)

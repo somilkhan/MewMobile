@@ -22,6 +22,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
+    @get:Optional
     @get:InputFiles
     abstract val localPropertiesFile: RegularFileProperty
 
@@ -181,21 +182,6 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |
                 |object IntroDbConfig {
                 |    const val URL = "${props.getProperty("INTRODB_API_URL", "")}" 
-                |}
-                """.trimMargin()
-            )
-        }
-
-        outDir.resolve("com/nuvio/app/features/details").apply {
-            mkdirs()
-            resolve("ImdbEpisodeRatingsConfig.kt").writeText(
-                """
-                |package com.nuvio.app.features.details
-                |
-                |object ImdbEpisodeRatingsConfig {
-                |    const val IMDB_RATINGS_API_BASE_URL = "${props.getProperty("IMDB_RATINGS_API_BASE_URL", "")}"
-                |    const val IMDB_TAPFRAME_API_BASE_URL = "${props.getProperty("IMDB_TAPFRAME_API_BASE_URL", "")}"
-                |    const val OMDB_API_KEY = "${props.getProperty("OMDB_API_KEY", "")}"
                 |}
                 """.trimMargin()
             )
@@ -698,7 +684,6 @@ kotlin {
                     implementation("androidx.annotation:annotation:1.10.0")
                     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.13.1")
                     implementation("org.jsoup:jsoup:1.22.1")
-                    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.8.0")
                     implementation("com.github.Blatzar:NiceHttp:0.4.18")
                     implementation(libs.conscrypt.android)
                     implementation("me.xdrop:fuzzywuzzy:1.4.0")
