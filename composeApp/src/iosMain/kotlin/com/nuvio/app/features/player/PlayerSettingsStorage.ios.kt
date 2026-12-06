@@ -311,6 +311,28 @@ actual object PlayerSettingsStorage {
     actual fun saveSkipBackwardSeconds(seconds: Int) = saveInt(skipBackwardSecondsKey, seconds)
     actual fun loadSkipForwardSeconds(): Int? = loadInt(skipForwardSecondsKey)
     actual fun saveSkipForwardSeconds(seconds: Int) = saveInt(skipForwardSecondsKey, seconds)
+    actual fun loadStillWatchingEnabled(): Boolean? = loadBoolean(stillWatchingEnabledKey)
+
+    actual fun saveStillWatchingEnabled(enabled: Boolean) {
+        saveBoolean(stillWatchingEnabledKey, enabled)
+    }
+
+    actual fun loadStillWatchingEpisodeThreshold(): Int? {
+        val defaults = NSUserDefaults.standardUserDefaults
+        val key = ProfileScopedKey.of(stillWatchingEpisodeThresholdKey)
+        return if (defaults.objectForKey(key) != null) defaults.integerForKey(key).toInt() else null
+    }
+
+    actual fun saveStillWatchingEpisodeThreshold(threshold: Int) {
+        NSUserDefaults.standardUserDefaults.setInteger(threshold.toLong(), forKey = ProfileScopedKey.of(stillWatchingEpisodeThresholdKey))
+    }
+
+    actual fun loadAvoidDisplayCutout(): Boolean? = loadBoolean(avoidDisplayCutoutKey)
+
+    actual fun saveAvoidDisplayCutout(enabled: Boolean) {
+        saveBoolean(avoidDisplayCutoutKey, enabled)
+    }
+
     actual fun loadToolbarLayout(): String? =
         NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(toolbarLayoutKey))
     actual fun saveToolbarLayout(layout: String) {

@@ -77,6 +77,9 @@ internal fun BoxScope.PlayerPlaybackOverlays(
     movieRecommendationStage: Int = 0,
     onOpenMovieRecommendation: (MetaPreview) -> Unit = {},
     onDismissMovieRecommendations: () -> Unit = {},
+    stillWatchingCountdown: Int? = null,
+    onContinueStillWatching: () -> Unit = {},
+    onExitStillWatching: () -> Unit = {},
     errorMessage: String?,
     onDismissError: () -> Unit,
     onRetryError: () -> Unit,
@@ -159,16 +162,17 @@ internal fun BoxScope.PlayerPlaybackOverlays(
     )
 
 
-    if (isSeries && !playerControlsLocked) {
+    if (isSeries && (!playerControlsLocked || stillWatchingCountdown != null)) {
         NextEpisodeCard(
             nextEpisode = nextEpisodeInfo,
-            visible = showNextEpisodeCard || nextEpisodeAutoPlaySearching || nextEpisodeAutoPlayCountdown != null,
+            visible = showNextEpisodeCard || nextEpisodeAutoPlaySearching || nextEpisodeAutoPlayCountdown != null || stillWatchingCountdown != null,
             isAutoPlaySearching = nextEpisodeAutoPlaySearching,
             isAutoPlayReady = nextEpisodeAutoPlayReady,
             autoPlaySourceName = nextEpisodeAutoPlaySourceName,
             autoPlayCountdownSec = nextEpisodeAutoPlayCountdown,
-            onPlayNext = onPlayNextEpisode,
-            onDismiss = onDismissNextEpisode,
+            stillWatchingCountdownSec = stillWatchingCountdown,
+            onPlayNext = if (stillWatchingCountdown != null) onContinueStillWatching else onPlayNextEpisode,
+            onDismiss = if (stillWatchingCountdown != null) onExitStillWatching else onDismissNextEpisode,
             swipeDismissEnabled = nextEpisodeSwipeDismissEnabled,
             blurred = blurUnwatchedEpisodes && nextEpisodeInfo?.isWatched == false,
             modifier = Modifier

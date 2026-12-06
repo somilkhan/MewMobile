@@ -4908,3 +4908,27 @@ private fun Format.exoBitDepth(): Int? {
         else -> null
     }
 }
+
+internal fun resolveMpvAssForceMargins(
+    resizeMode: PlayerResizeMode,
+    videoZoomScale: Float,
+): Boolean = resizeMode == PlayerResizeMode.Zoom || videoZoomScale > 1.01f
+
+internal fun computeFitVideoBoundsFraction(
+    viewWidth: Float,
+    viewHeight: Float,
+    aspectRatio: Float,
+    resizeMode: PlayerResizeMode,
+): RectF? {
+    if (viewWidth <= 0f || viewHeight <= 0f || aspectRatio <= 0f) return null
+    if (resizeMode == PlayerResizeMode.Fill) return RectF(0f, 0f, 1f, 1f)
+    val viewAspect = viewWidth / viewHeight
+    val (widthFrac, heightFrac) = if (viewAspect > aspectRatio) {
+        (aspectRatio / viewAspect) to 1f
+    } else {
+        1f to (viewAspect / aspectRatio)
+    }
+    val left = (1f - widthFrac) / 2f
+    val top = (1f - heightFrac) / 2f
+    return RectF(left, top, left + widthFrac, top + heightFrac)
+}

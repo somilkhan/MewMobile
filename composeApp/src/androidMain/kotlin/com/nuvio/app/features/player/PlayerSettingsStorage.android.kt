@@ -483,6 +483,36 @@ actual object PlayerSettingsStorage {
         preferences?.edit()?.putInt(ProfileScopedKey.of(keyBase), value)?.apply()
     }
 
+    actual fun loadStillWatchingEnabled(): Boolean? =
+        preferences?.let { prefs ->
+            val key = ProfileScopedKey.of(stillWatchingEnabledKey)
+            if (prefs.contains(key)) prefs.getBoolean(key, false) else null
+        }
+
+    actual fun saveStillWatchingEnabled(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(stillWatchingEnabledKey), enabled)?.apply()
+    }
+
+    actual fun loadStillWatchingEpisodeThreshold(): Int? =
+        preferences?.let { prefs ->
+            val key = ProfileScopedKey.of(stillWatchingEpisodeThresholdKey)
+            if (prefs.contains(key)) prefs.getInt(key, DEFAULT_STILL_WATCHING_EPISODE_THRESHOLD) else null
+        }
+
+    actual fun saveStillWatchingEpisodeThreshold(threshold: Int) {
+        preferences?.edit()?.putInt(ProfileScopedKey.of(stillWatchingEpisodeThresholdKey), threshold)?.apply()
+    }
+
+    actual fun loadAvoidDisplayCutout(): Boolean? =
+        preferences?.let { prefs ->
+            val key = ProfileScopedKey.of(avoidDisplayCutoutKey)
+            if (prefs.contains(key)) prefs.getBoolean(key, false) else null
+        }
+
+    actual fun saveAvoidDisplayCutout(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(avoidDisplayCutoutKey), enabled)?.apply()
+    }
+
     actual fun loadToolbarLayout(): String? =
         preferences?.getString(ProfileScopedKey.of(toolbarLayoutKey), null)
 

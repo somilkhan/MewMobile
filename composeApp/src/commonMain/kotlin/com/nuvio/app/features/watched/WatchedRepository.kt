@@ -1,5 +1,7 @@
 package com.nuvio.app.features.watched
 
+import com.nuvio.app.features.watching.sync.isNuvioSyncEligible
+
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
@@ -1317,15 +1319,14 @@ object WatchedRepository {
     ): WatchedPushOutcome {
         var nuvioSyncSucceeded = false
         val succeededTrackerProviderIds = linkedSetOf<TrackingProviderId>()
-        if (source.providerId == null) {
-            try {
-                syncAdapter.push(profileId = profileId, items = items)
-                nuvioSyncSucceeded = true
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                log.e(error) { "Failed to push watched items to Nuvio Sync" }
-            }
+        try {
+            val nuvioItems = items.filter { it.isNuvioSyncEligible() }
+            if (nuvioItems.isNotEmpty()) syncAdapter.push(profileId = profileId, items = nuvioItems)
+            nuvioSyncSucceeded = true
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            log.e(error) { "Failed to push watched items to Nuvio Sync" }
         }
 
         if (trackerHistorySync == WatchedTrackerHistorySync.Mirror) {
@@ -1373,14 +1374,13 @@ object WatchedRepository {
         items: Collection<WatchedItem>,
         source: WatchProgressSource,
     ) {
-        if (source.providerId == null) {
-            try {
-                syncAdapter.delete(profileId = profileId, items = items)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                log.e(error) { "Failed to delete watched items from Nuvio Sync" }
-            }
+        try {
+            val nuvioItems = items.filter { it.isNuvioSyncEligible() }
+            if (nuvioItems.isNotEmpty()) syncAdapter.delete(profileId = profileId, items = nuvioItems)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            log.e(error) { "Failed to delete watched items from Nuvio Sync" }
         }
 
         TrackingProviderRegistry.connectedWatchedProviders().forEach { provider ->

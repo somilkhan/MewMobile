@@ -147,7 +147,7 @@ internal fun NuvioSubtitleModal(
             addonSubtitles = addonSubtitles,
             preferredLanguage = preferredSubtitleLanguage,
             secondaryPreferredLanguage = secondaryPreferredSubtitleLanguage,
-            showOnlyPreferredLanguages = subtitleStyle.showOnlyPreferredLanguages,
+            showOnlyPreferredLanguages = subtitleStyle.showOnlyPreferredLanguages && (!preferredSubtitleLanguage.isNullOrBlank() || !secondaryPreferredSubtitleLanguage.isNullOrBlank()),
             selectedLanguageKey = playbackLanguageKey,
         )
     }

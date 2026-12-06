@@ -33,10 +33,17 @@ import com.nuvio.app.core.ui.DialogOption
 import com.nuvio.app.core.ui.DialogSurface
 import com.nuvio.app.features.home.components.ContinueWatchingStylePreview
 import com.nuvio.app.features.watchprogress.ContinueWatchingClickAction
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import com.nuvio.app.features.watchprogress.ContinueWatchingCardDisplayRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingSectionStyle
 import com.nuvio.app.features.watchprogress.ContinueWatchingSortMode
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.settings_continue_watching_card_show_badge_description
+import nuvio.composeapp.generated.resources.settings_continue_watching_card_show_badge_title
+import nuvio.composeapp.generated.resources.settings_continue_watching_card_show_title_description
+import nuvio.composeapp.generated.resources.settings_continue_watching_card_show_title_title
 import nuvio.composeapp.generated.resources.settings_continue_watching_click_action_description
 import nuvio.composeapp.generated.resources.settings_continue_watching_click_action_details
 import nuvio.composeapp.generated.resources.settings_continue_watching_click_action_details_desc
@@ -120,6 +127,29 @@ internal fun LazyListScope.continueWatchingSettingsContent(
     }
     item {
         var showClickActionSheet by remember { mutableStateOf(false) }
+        if (style != ContinueWatchingSectionStyle.Wide) {
+            val cardDisplay by ContinueWatchingCardDisplayRepository.uiState.collectAsState()
+            LaunchedEffect(Unit) { ContinueWatchingCardDisplayRepository.ensureLoaded() }
+            SettingsGroup(isTablet = isTablet) {
+                if (style == ContinueWatchingSectionStyle.Card) {
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.settings_continue_watching_card_show_title_title),
+                        description = stringResource(Res.string.settings_continue_watching_card_show_title_description),
+                        checked = cardDisplay.showTitle,
+                        isTablet = isTablet,
+                        onCheckedChange = ContinueWatchingCardDisplayRepository::setShowTitle,
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.settings_continue_watching_card_show_badge_title),
+                    description = stringResource(Res.string.settings_continue_watching_card_show_badge_description),
+                    checked = cardDisplay.showStatusBadge,
+                    isTablet = isTablet,
+                    onCheckedChange = ContinueWatchingCardDisplayRepository::setShowStatusBadge,
+                )
+            }
+        }
         SettingsSection(
             title = stringResource(Res.string.settings_continue_watching_section_up_next_behavior),
             isTablet = isTablet,

@@ -861,6 +861,7 @@ private fun MobileSettingsScreen(
                     onMdbListClick = { onPageChange(SettingsPage.MdbListRatings) },
                     onOmdbClick = { onPageChange(SettingsPage.Omdb) },
                     onLiveTvClick = { onPageChange(SettingsPage.LiveTv) },
+                    onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
                     onAiAssistantClick = { onPageChange(SettingsPage.AiAssistant) }, // Mew hook
                 )
                 SettingsPage.Debrid -> debridSettingsContent(
@@ -892,6 +893,9 @@ private fun MobileSettingsScreen(
                 SettingsPage.LiveTv -> liveTvSettingsContent(
                     isTablet = false,
                     uiState = liveTvUiState,
+                )
+                SettingsPage.DiscordRpc -> discordRpcSettingsContent(
+                    isTablet = false,
                 )
                 else ->
                     mewSettingsPageContent(page, isTablet = false, host = mewHost, onPageChange = onPageChange) // Mew hook
@@ -1329,6 +1333,8 @@ private fun TabletSettingsScreen(
                         onMdbListClick = { onPageChange(SettingsPage.MdbListRatings) },
                         onOmdbClick = { onPageChange(SettingsPage.Omdb) },
                         onLiveTvClick = { onPageChange(SettingsPage.LiveTv) },
+                        onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
+                    onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
                         onAiAssistantClick = { onPageChange(SettingsPage.AiAssistant) }, // Mew hook
                     )
                     SettingsPage.Debrid -> debridSettingsContent(
@@ -1360,6 +1366,9 @@ private fun TabletSettingsScreen(
                     SettingsPage.LiveTv -> liveTvSettingsContent(
                         isTablet = true,
                         uiState = liveTvUiState,
+                    )
+                    SettingsPage.DiscordRpc -> discordRpcSettingsContent(
+                        isTablet = true,
                     )
                     else ->
                         mewSettingsPageContent(page, isTablet = true, host = mewHost, onPageChange = onPageChange) // Mew hook

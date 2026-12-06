@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">Gold</string>
     <string name="theme_jade">Jade</string>
@@ -134,7 +135,7 @@
     <string name="collections_editor_shape_square">Square</string>
     <string name="collections_editor_shape_wide">Wide</string>
     <string name="collections_editor_show_all_tab_desc">Combine all catalogs into one tab</string>
-    <string name="collections_editor_show_all_tab">Show &quot;All&quot; Tab</string>
+    <string name="collections_editor_show_all_tab">Show "All" Tab</string>
     <string name="collections_editor_show_gif_when_configured_desc">Play the configured GIF instead of the static cover when available.</string>
     <string name="collections_editor_show_gif_when_configured">Show GIF When Configured</string>
     <string name="collections_editor_source_count">%1$d source(s) · %2$s</string>
@@ -516,7 +517,7 @@
     <string name="compose_player_tap_to_unlock">Tap to unlock</string>
     <string name="compose_player_track_number">Track %1$d</string>
     <string name="compose_player_unlock_controls">Unlock player controls</string>
-    <string name="compose_player_youre_watching">You&apos;re watching</string>
+    <string name="compose_player_youre_watching">You're watching</string>
     <string name="compose_profile_add_profile">Add Profile</string>
     <string name="compose_search_clear">Clear search</string>
     <string name="compose_search_discover_title">Discover</string>
@@ -646,7 +647,7 @@
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
     <string name="settings_licenses_attributions_tmdb_body">Mew uses the TMDB API for movie and TV metadata, artwork, trailers, cast, production details, collections, and recommendations. This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
     <string name="settings_licenses_attributions_imdb_title">IMDb Non-Commercial Datasets</string>
-    <string name="settings_licenses_attributions_imdb_body">Mew uses IMDb Non-Commercial Datasets, including title.ratings.tsv.gz, for IMDb ratings and vote counts. Information courtesy of IMDb (https://www.imdb.com). Used with permission. IMDb data is for personal and non-commercial use under IMDb&apos;s terms.</string>
+    <string name="settings_licenses_attributions_imdb_body">Mew uses IMDb Non-Commercial Datasets, including title.ratings.tsv.gz, for IMDb ratings and vote counts. Information courtesy of IMDb (https://www.imdb.com). Used with permission. IMDb data is for personal and non-commercial use under IMDb's terms.</string>
     <string name="settings_licenses_attributions_trakt_title">Trakt</string>
     <string name="settings_licenses_attributions_trakt_body">Mew connects to Trakt for account authentication, watched history, progress sync, library data, ratings, lists, and comments. Mew is not affiliated with or endorsed by Trakt.</string>
     <string name="settings_licenses_attributions_simkl_title">Simkl</string>
@@ -692,7 +693,7 @@
     <string name="downloads_empty_message">Long-press a stream and choose Download file to watch it offline.</string>
     <string name="downloads_empty_title">No downloads yet</string>
     <string name="downloads_open_directory">Open downloads folder</string>
-    <string name="downloads_open_directory_failed">Couldn&apos;t open downloads folder</string>
+    <string name="downloads_open_directory_failed">Couldn't open downloads folder</string>
     <string name="downloads_pause_all">Pause all</string>
     <string name="downloads_resume_all">Resume all</string>
     <string name="downloads_section_active">Active</string>
@@ -1026,7 +1027,7 @@
     <string name="live_tv_empty_message">Check your playlists or try refreshing them.</string>
     <string name="live_tv_load_failed">Playlist could not be loaded</string>
     <string name="live_tv_no_playlist_title">No playlist configured</string>
-    <string name="live_tv_no_playlist_message">Add one or more M3U playlists in Settings > Integrations > Live TV to list channels here.</string>
+    <string name="live_tv_no_playlist_message">Add one or more M3U playlists in Settings &gt; Integrations &gt; Live TV to list channels here.</string>
     <string name="live_tv_settings_section_navigation">NAVIGATION</string>
     <string name="live_tv_settings_navigation_title">Show Live TV in navigation</string>
     <string name="live_tv_settings_navigation_description">Display the Live TV tab in the app navigation bar.</string>
@@ -1272,7 +1273,7 @@
     <string name="community_membership_unable_load">Unable to load membership status. Please try again.</string>
     <string name="community_membership_tier_supporter">Supporter</string>
     <string name="community_membership_tier_supporter_plus">Supporter Plus</string>
-    <string name="community_donation_progress_title">This month&apos;s server &amp; maintenance</string>
+    <string name="community_donation_progress_title">This month's server &amp; maintenance</string>
     <string name="community_donation_progress_complete">Covered. Additional support now goes to development.</string>
     <string name="community_donation_progress_remaining">After 100%, additional support goes to development.</string>
     <string name="community_loading_donation_progress">Loading funding progress...</string>
@@ -1284,15 +1285,15 @@
     <string name="community_no_message_attached">No message attached.</string>
     <string name="community_loading_contributors">Loading contributors...</string>
     <string name="community_loading_supporters">Loading supporters...</string>
-    <string name="community_load_contributors_failed">Couldn&apos;t load contributors</string>
-    <string name="community_load_supporters_failed">Couldn&apos;t load supporters</string>
+    <string name="community_load_contributors_failed">Couldn't load contributors</string>
+    <string name="community_load_supporters_failed">Couldn't load supporters</string>
     <string name="community_empty_contributors">No contributors found.</string>
     <string name="community_contributor_contributions">%1$d contributions</string>
     <string name="community_empty_supporters">No supporters found.</string>
     <string name="community_error_unable_load_contributors">Unable to load contributors.</string>
     <string name="community_error_unable_load_supporters">Unable to load supporters.</string>
-    <string name="community_error_contributors_request_failed">Couldn&apos;t load contributors right now.</string>
-    <string name="community_error_supporters_request_failed">Couldn&apos;t load supporters right now.</string>
+    <string name="community_error_contributors_request_failed">Couldn't load contributors right now.</string>
+    <string name="community_error_supporters_request_failed">Couldn't load supporters right now.</string>
     <string name="community_total_commits">%1$d total commits</string>
     <string name="community_month_jan">Jan</string>
     <string name="community_month_feb">Feb</string>
@@ -1335,11 +1336,11 @@
     <string name="settings_playback_duration_hours">%1$d hours</string>
     <string name="settings_playback_enable_libass">Use libass for ASS/SSA subtitles</string>
     <string name="settings_playback_enable_libass_description">Experimental: advanced ASS/SSA rendering (styles, positioning, animations)</string>
-    <string name="settings_playback_enable_libmpv_ass">Use libmpv&apos;s libass for ASS/SSA subtitles</string>
-    <string name="settings_playback_enable_libmpv_ass_description">Experimental: draws ASS/SSA with the libass bundled in libmpv on a frame-synced overlay, replacing ExoPlayer&apos;s ASS rendering</string>
+    <string name="settings_playback_enable_libmpv_ass">Use libmpv's libass for ASS/SSA subtitles</string>
+    <string name="settings_playback_enable_libmpv_ass_description">Experimental: draws ASS/SSA with the libass bundled in libmpv on a frame-synced overlay, replacing ExoPlayer's ASS rendering</string>
     <string name="settings_playback_external_player">External Player</string>
     <string name="settings_playback_external_player_app">External Player App</string>
-    <string name="settings_playback_external_player_description_android">Open new playback with Android&apos;s default video app or system chooser.</string>
+    <string name="settings_playback_external_player_description_android">Open new playback with Android's default video app or system chooser.</string>
     <string name="settings_playback_external_player_description_ios">Open new playback with the selected installed player.</string>
     <string name="settings_playback_external_player_forward_subtitles">Forward Subtitles to External Player</string>
     <string name="settings_playback_external_player_forward_subtitles_description">Fetch addon subtitles in your preferred language and pass them to the external player.</string>
@@ -1975,7 +1976,7 @@
     <string name="profile_custom_avatar_url">Custom avatar URL</string>
     <string name="profile_custom_avatar_url_description">Paste an image link, or leave this empty to use the built-in avatar catalog.</string>
     <string name="profile_custom_avatar_url_placeholder">https://example.com/avatar.png</string>
-    <string name="profile_delete_confirm_message">All data for &quot;%1$s&quot; will be permanently deleted.</string>
+    <string name="profile_delete_confirm_message">All data for "%1$s" will be permanently deleted.</string>
     <string name="profile_delete_title">Delete Profile</string>
     <string name="profile_edit_add_title">Add Profile</string>
     <string name="profile_edit_edit_title">Edit Profile</string>
@@ -1999,8 +2000,8 @@
     <string name="profile_unnamed">Unnamed profile</string>
     <string name="profile_use_primary_addons">Use Primary Addons</string>
     <string name="profile_use_primary_addons_description">Share the main profile's addon setup instead of managing a separate list.</string>
-    <string name="profile_who_is_watching">Who&apos;s watching?</string>
-    <string name="profile_already_active">You&apos;re already on &quot;%1$s&quot;</string>
+    <string name="profile_who_is_watching">Who's watching?</string>
+    <string name="profile_already_active">You're already on "%1$s"</string>
     <string name="provider_downloaded">Downloaded</string>
     <string name="resume_prompt_action">Resume</string>
     <string name="streams_active_scrapers">Active scrapers</string>
@@ -2050,7 +2051,7 @@
     <string name="debrid_not_cached">Not cached on Torbox.</string>
     <string name="debrid_stream_stale">This link expired. Refreshing results.</string>
     <string name="debrid_resolve_failed">Could not open this link.</string>
-    <string name="external_player_failed">Couldn&apos;t open external player</string>
+    <string name="external_player_failed">Couldn't open external player</string>
     <string name="external_player_not_configured">Choose an external player in settings first</string>
     <string name="external_player_unavailable">No external player is available</string>
     <string name="trailer_close">Close trailer</string>
@@ -2074,7 +2075,7 @@
     <string name="updates_debug_test_description">Preview the banner and simulated download progress.</string>
     <string name="updates_debug_test_title">Test update banner</string>
     <string name="updates_install_failed">Unable to start installation</string>
-    <string name="updates_latest_version">You&apos;re using the latest version.</string>
+    <string name="updates_latest_version">You're using the latest version.</string>
     <string name="updates_message_allow_installs">Enable app installs for Mew, then come back and continue.</string>
     <string name="updates_message_downloading">Downloading update...</string>
     <string name="updates_message_no_updates">No updates found.</string>
@@ -2893,8 +2894,8 @@
     <string name="movie_status_rumored">Rumored</string>
     <string name="movie_status_in_production">In Production</string>
     <string name="movie_status_post_production">Post Production</string>
-    <string name="compose_settings_page_whats_new">What&apos;s New</string>
-    <string name="whats_new_root_description">See what&apos;s changed in recent releases</string>
+    <string name="compose_settings_page_whats_new">What's New</string>
+    <string name="whats_new_root_description">See what's changed in recent releases</string>
     <string name="whats_new_current_version">Current version</string>
     <string name="whats_new_latest_release">Latest release</string>
     <string name="whats_new_recent_releases">Recent releases</string>
@@ -2906,10 +2907,10 @@
     <string name="whats_new_no_release_notes">No release notes were provided for this release.</string>
     <string name="whats_new_no_releases">No releases are available right now.</string>
     <string name="whats_new_unavailable">Release history unavailable</string>
-    <string name="whats_new_load_failed">Mew couldn&apos;t load the release history. Check your connection and try again.</string>
+    <string name="whats_new_load_failed">Mew couldn't load the release history. Check your connection and try again.</string>
     <string name="whats_new_retry">Try again</string>
     <string name="whats_new_cached">Showing cached release history.</string>
-    <string name="whats_new_refresh_failed_cached">Couldn&apos;t refresh release history. Showing cached data.</string>
+    <string name="whats_new_refresh_failed_cached">Couldn't refresh release history. Showing cached data.</string>
     <string name="whats_new_channel_format">Showing %1$s releases</string>
     <string name="whats_new_refresh">Refresh release history</string>
     <string name="whats_new_refreshing">Refreshing release history…</string>
@@ -2941,7 +2942,7 @@
     <string name="whats_new_category_performance">Performance</string>
     <string name="whats_new_category_localization">Localization</string>
     <string name="whats_new_category_other">Other changes</string>
-    <string name="whats_new_since_unavailable">Changes since your version can&apos;t be determined from the available release history.</string>
+    <string name="whats_new_since_unavailable">Changes since your version can't be determined from the available release history.</string>
     <string name="whats_new_since_your_version">Since your version</string>
     <string name="whats_new_contributor_credit">Credit: @%1$s</string>
     <string name="cd_switch_player_engine">Switch player engine</string>
@@ -3211,7 +3212,6 @@
     <string name="settings_homescreen_hidden_count">%1$d hidden rows and collections</string>
     <string name="settings_homescreen_no_visible_rows_title">No visible home rows</string>
     <string name="settings_homescreen_no_visible_rows_message">All catalog rows and collections are hidden. Open the hidden section below to restore them.</string>
-    <!-- Mew-specific resources -->
     <string name="addons_version_changed">Version changed: %1$s → %2$s</string>
     <string name="addons_dismiss_version_change">Dismiss version notice</string>
     <string name="compose_about_nuvio_version_format">Based on upstream Nuvio %1$s</string>
@@ -3628,8 +3628,8 @@
     <string name="nuvio_enhanced_external_folder_description">Keep completed downloads in a folder you choose so other apps can access them.</string>
     <string name="nuvio_enhanced_external_folder_unavailable_description">This folder is no longer available. Choose another folder before starting downloads.</string>
     <string name="nuvio_enhanced_external_folder_remove_title">Remove External Download Folder</string>
-    <string name="nuvio_enhanced_external_folder_remove_description">Use Mew&apos;s private storage for new downloads.</string>
-    <string name="nuvio_enhanced_external_folder_failed">Couldn&apos;t select the external download folder.</string>
+    <string name="nuvio_enhanced_external_folder_remove_description">Use Mew's private storage for new downloads.</string>
+    <string name="nuvio_enhanced_external_folder_failed">Couldn't select the external download folder.</string>
     <string name="nuvio_enhanced_section_backup_import">Settings backup</string>
     <string name="nuvio_enhanced_section_feedback">Feedback</string>
     <string name="nuvio_enhanced_section_discovery">Setting highlights</string>
@@ -3735,7 +3735,7 @@
     <string name="nuvio_discord_welcome_description">Updates, polls, feature requests and community feedback now live on the Mew Telegram.</string>
     <string name="nuvio_discord_welcome_join">Open Telegram</string>
     <string name="nuvio_discord_welcome_not_now">Not now</string>
-    <string name="nuvio_discord_welcome_dont_show_again">Don&apos;t show again</string>
+    <string name="nuvio_discord_welcome_dont_show_again">Don't show again</string>
     <string name="nuvio_enhanced_backup_download_title">Download backup</string>
     <string name="nuvio_enhanced_backup_download_desc">Save a portable JSON backup of profile settings, playback preferences and Mew options.</string>
     <string name="nuvio_enhanced_backup_import_file_title">Import backup file</string>
@@ -3964,7 +3964,6 @@
     <string name="settings_tmdb_add_api_key_first">Add your own TMDB API key below before enabling enrichment.</string>
     <string name="settings_tmdb_module_release_dates">Release dates</string>
     <string name="settings_tmdb_module_release_dates_description">Show release dates for upcoming titles.</string>
-    <!-- Mew settings hub -->
     <string name="mew_settings_hub_group_customize">Customize</string>
     <string name="mew_settings_hub_group_app_data">App &amp; data</string>
     <string name="mew_settings_page_home">Home &amp; Concierge</string>
@@ -3988,4 +3987,70 @@
     <string name="mew_support_tyvm">Support on TYVM</string>
     <string name="mew_support_upi">Support via UPI</string>
     <string name="settings_playback_night_mode_description">How strongly night mode lifts dialogue and quiet sounds, so you can keep the volume low.</string>
+    <string name="compose_player_night_mode">Night Mode</string>
+    <string name="settings_appearance_app_icon_gold">Gold</string>
+    <string name="settings_homescreen_follow_addons_order">Follow addons order</string>
+    <string name="settings_homescreen_follow_addons_order_description">Catalogs follow the addon order and each addon's manifest. Collections can still be moved between addons.</string>
+    <plurals name="settings_homescreen_addon_catalog_count">
+        <item quantity="one">%1$d catalog</item>
+        <item quantity="other">%1$d catalogs</item>
+    </plurals>
+    <string name="settings_continue_watching_blur_calendar_title">Blur Unwatched in Calendar</string>
+    <string name="settings_continue_watching_calendar_only_description">Poster cards do not show episode thumbnails, so this applies only to the episode calendar.</string>
+    <string name="settings_continue_watching_use_episode_thumbnails_calendar_title">Prefer Episode Thumbnails in Calendar</string>
+    <string name="settings_playback_still_watching">Are You Still Watching?</string>
+    <string name="settings_playback_still_watching_description">Prompt after consecutive auto-played episodes.</string>
+    <string name="settings_playback_still_watching_threshold">Episode Threshold</string>
+    <string name="settings_playback_subtitle_show_preferred_only_needs_language">Choose a preferred or secondary subtitle language first.</string>
+    <string name="settings_playback_night_mode">Night Mode</string>
+    <string name="settings_playback_night_mode_off">Off</string>
+    <string name="settings_playback_night_mode_light">Light</string>
+    <string name="settings_playback_night_mode_light_desc">Gentle lift, up to +6 dB</string>
+    <string name="settings_playback_night_mode_medium">Medium</string>
+    <string name="settings_playback_night_mode_medium_desc">Dialogue clearly lifted, up to +10 dB</string>
+    <string name="settings_playback_night_mode_strong">Strong</string>
+    <string name="settings_playback_night_mode_strong_desc">Up to +15 dB, for late-night viewing at low volume</string>
+    <string name="player_still_watching_title">Are you still watching?</string>
+    <string name="player_still_watching_countdown">Stopping in %1$d</string>
+    <string name="player_still_watching_exit">Exit</string>
+    <string name="cw_premiere">Premiere</string>
+    <string name="cw_premiere_date">Premieres %1$s</string>
+    <string name="cw_premiere_today">Premieres Today</string>
+    <string name="cw_premiere_tomorrow">Premieres Tomorrow</string>
+    <plurals name="cw_premiere_in_days">
+        <item quantity="one">Premieres in %1$d Day</item>
+        <item quantity="other">Premieres in %1$d Days</item>
+    </plurals>
+    <string name="settings_p2p_cache_memory_only">Memory only</string>
+    <string name="settings_p2p_cache_memory_only_description">Torrent data stays in RAM and is never written to storage. Seeking back downloads it again.</string>
+    <string name="settings_playback_toolbar_align">Align</string>
+    <string name="settings_playback_toolbar_align_left">Left</string>
+    <string name="settings_playback_toolbar_align_center">Center</string>
+    <string name="settings_playback_toolbar_align_right">Right</string>
+    <string name="settings_playback_toolbar_placement_bar">Bar</string>
+    <string name="settings_playback_toolbar_placement_arrow">Arrow</string>
+    <string name="settings_playback_toolbar_placement_off">Off</string>
+    <string name="subtitle_customize_ass">Customize ASS/SSA styling</string>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_tomorrow">Tomorrow</string>
+    <string name="calendar_yesterday">Yesterday</string>
+    <string name="calendar_updating">Updating…</string>
+    <string name="calendar_empty_title">No upcoming episodes</string>
+    <string name="calendar_empty_subtitle">New episodes of series in your library and the shows you are watching appear here</string>
+    <string name="calendar_view_month">Month</string>
+    <string name="calendar_view_agenda">Agenda</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_day_empty">Nothing airing</string>
+    <string name="calendar_aired">Aired</string>
+    <string name="calendar_upcoming">Upcoming</string>
+    <string name="calendar_premiere">Premiere</string>
+    <string name="calendar_next_airing">Next: %1$s</string>
+    <plurals name="calendar_episode_count">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
+    <string name="player_android_libmpv_output_gpu_next_desc">Modern libmpv renderer with higher quality processing.</string>
+    <string name="player_android_libmpv_output_gpu_desc">Compatibility renderer for devices that have issues with GPU next.</string>
 </resources>

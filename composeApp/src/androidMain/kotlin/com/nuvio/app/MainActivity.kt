@@ -39,7 +39,9 @@ import com.nuvio.app.features.collection.CollectionMobileSettingsStorage
 import com.nuvio.app.features.collection.CollectionStorage
 import com.nuvio.app.features.cloudstream.CloudStreamPlatformStorage
 import com.nuvio.app.features.cloudstream.CloudStreamPlatformRuntime
+import com.nuvio.app.features.calendar.CalendarStorage
 import com.nuvio.app.features.debrid.DebridSettingsStorage
+import com.nuvio.app.features.discord.DiscordRpcStorage
 import com.nuvio.app.features.downloads.DownloadNetworkGuard
 import com.nuvio.app.features.downloads.DownloadsLiveStatusPlatform
 import com.nuvio.app.features.downloads.DownloadsExternalFolderPlatform
@@ -204,6 +206,8 @@ open class MainActivity : AppCompatActivity() {
         AnimeTrackingAuthStorage.initialize(applicationContext)
         SimklSyncStorage.initialize(applicationContext)
         LibraryDisplaySettingsStorage.initialize(applicationContext)
+        DiscordRpcStorage.initialize(applicationContext)
+        CalendarStorage.initialize(applicationContext)
         LibraryReleaseScheduleStorage.initialize(applicationContext)
         ContinueWatchingPreferencesStorage.initialize(applicationContext)
         ResumePromptStorage.initialize(applicationContext)

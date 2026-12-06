@@ -60,6 +60,8 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.PlatformBackHandler
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.player_still_watching_countdown
+import nuvio.composeapp.generated.resources.player_still_watching_title
 import nuvio.composeapp.generated.resources.compose_player_episode_title_format
 import nuvio.composeapp.generated.resources.detail_btn_play
 import nuvio.composeapp.generated.resources.player_next_episode
@@ -79,6 +81,7 @@ fun NextEpisodeCard(
     isAutoPlayReady: Boolean,
     autoPlaySourceName: String?,
     autoPlayCountdownSec: Int?,
+    stillWatchingCountdownSec: Int? = null,
     blurred: Boolean,
     onPlayNext: () -> Unit,
     onDismiss: () -> Unit,
@@ -128,7 +131,7 @@ fun NextEpisodeCard(
         val shape = RoundedCornerShape(16.dp)
         Row(
             modifier = Modifier
-                .widthIn(max = 292.dp)
+                .widthIn(max = if (stillWatchingCountdownSec != null) 360.dp else 292.dp)
                 .graphicsLayer { translationX = animatedOffsetX }
                 .clip(shape)
                 .ambientLiquidGlass(
@@ -208,7 +211,11 @@ fun NextEpisodeCard(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    text = stringResource(Res.string.player_next_episode),
+                    text = if (stillWatchingCountdownSec != null) {
+                        stringResource(Res.string.player_still_watching_title)
+                    } else {
+                        stringResource(Res.string.player_next_episode)
+                    },
                     color = Color.White.copy(alpha = 0.8f),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
@@ -228,6 +235,8 @@ fun NextEpisodeCard(
                     fontWeight = FontWeight.SemiBold,
                 )
                 val autoPlayStatus = when {
+                    stillWatchingCountdownSec != null ->
+                        stringResource(Res.string.player_still_watching_countdown, stillWatchingCountdownSec)
                     !isPlayable && !nextEpisode.unairedMessage.isNullOrBlank() -> nextEpisode.unairedMessage
                     isAutoPlaySearching -> stringResource(Res.string.player_next_episode_finding_source)
                     isAutoPlayReady -> stringResource(

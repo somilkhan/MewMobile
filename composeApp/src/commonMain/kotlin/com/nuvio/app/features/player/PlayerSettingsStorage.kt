@@ -41,6 +41,12 @@ internal expect object PlayerSettingsStorage {
     fun saveSkipForwardSeconds(seconds: Int)
     fun loadToolbarLayout(): String?
     fun saveToolbarLayout(layout: String)
+    fun loadAvoidDisplayCutout(): Boolean?
+    fun saveAvoidDisplayCutout(enabled: Boolean)
+    fun loadStillWatchingEnabled(): Boolean?
+    fun saveStillWatchingEnabled(enabled: Boolean)
+    fun loadStillWatchingEpisodeThreshold(): Int?
+    fun saveStillWatchingEpisodeThreshold(threshold: Int)
     fun loadShowParentalGuide(): Boolean?
     fun saveShowParentalGuide(enabled: Boolean)
     fun loadResizeMode(): String?

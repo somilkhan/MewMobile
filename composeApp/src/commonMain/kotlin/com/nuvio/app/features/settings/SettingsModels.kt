@@ -326,6 +326,11 @@ internal enum class SettingsPage(
         category = SettingsCategory.Services,
         parentPage = Integrations,
     ),
+    DiscordRpc(
+        titleRes = Res.string.compose_settings_page_discord_rpc,
+        category = SettingsCategory.Services,
+        parentPage = Integrations,
+    ),
     TraktAuthentication(
         titleRes = Res.string.compose_settings_page_tracking,
         category = SettingsCategory.Services,
@@ -387,6 +392,7 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.DebugLogs -> Icons.Default.BugReport
         SettingsPage.Omdb -> Icons.Default.Link
         SettingsPage.LiveTv -> Icons.Default.LiveTv
+        SettingsPage.DiscordRpc -> Icons.Default.Link
         SettingsPage.FavoriteActors -> Icons.Default.Favorite
         SettingsPage.NuvioEnhanced -> Icons.Rounded.AutoAwesome
         SettingsPage.MewHome -> Icons.Rounded.Home

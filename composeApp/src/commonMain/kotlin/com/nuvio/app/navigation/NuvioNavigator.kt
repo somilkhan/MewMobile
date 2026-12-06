@@ -22,6 +22,8 @@ internal class NuvioNavigator(
         val resolvedOptions = NuvioNavigateOptions().apply(options)
 
         if (resolvedOptions.launchSingleTop && currentRoute == route) return
+        val top = currentRoute
+        if (route is DetailRoute && top is DetailRoute && route.type == top.type && route.id == top.id) return
 
         val popUpToRoute = resolvedOptions.popUpToRoute
         if (popUpToRoute != null) {
