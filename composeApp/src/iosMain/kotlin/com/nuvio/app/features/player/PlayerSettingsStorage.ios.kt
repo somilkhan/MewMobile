@@ -444,6 +444,22 @@ actual object PlayerSettingsStorage {
         NSUserDefaults.standardUserDefaults.setObject(mode, forKey = ProfileScopedKey.of(addonSubtitleStartupModeKey))
     }
 
+    actual fun loadRememberPlayerBrightnessEnabled(): Boolean? = loadBoolean(rememberPlayerBrightnessEnabledKey)
+
+    actual fun saveRememberPlayerBrightnessEnabled(enabled: Boolean) {
+        saveBoolean(rememberPlayerBrightnessEnabledKey, enabled)
+    }
+
+    actual fun loadRememberedPlayerBrightness(): Float? {
+        val defaults = NSUserDefaults.standardUserDefaults
+        val key = ProfileScopedKey.of(rememberedPlayerBrightnessKey)
+        return if (defaults.objectForKey(key) != null) defaults.floatForKey(key) else null
+    }
+
+    actual fun saveRememberedPlayerBrightness(level: Float) {
+        NSUserDefaults.standardUserDefaults.setFloat(level, forKey = ProfileScopedKey.of(rememberedPlayerBrightnessKey))
+    }
+
     actual fun loadAvoidDisplayCutout(): Boolean? = loadBoolean(avoidDisplayCutoutKey)
 
     actual fun saveAvoidDisplayCutout(enabled: Boolean) {

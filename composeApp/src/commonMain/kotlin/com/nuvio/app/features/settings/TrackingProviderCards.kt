@@ -88,6 +88,7 @@ import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.settings_mdblist_disconnect_description
 import nuvio.composeapp.generated.resources.settings_anilist_disconnect_description
 import nuvio.composeapp.generated.resources.anilist_logo
+import nuvio.composeapp.generated.resources.logo_mal
 import nuvio.composeapp.generated.resources.settings_wetrakr_disconnect_description
 import nuvio.composeapp.generated.resources.wetrakr_logo
 import nuvio.composeapp.generated.resources.settings_publicmetadb_disconnect_description
@@ -848,6 +849,7 @@ internal fun TrackingBrandGlyph(
             modifier = modifier,
             contentScale = ContentScale.Fit,
         )
+        TrackingBrand.MY_ANIME_LIST -> MewTrackingBrandGlyph(brand, modifier, contentDescription)
         TrackingBrand.NUVIO -> Icon(
             imageVector = Icons.Rounded.Sync,
             contentDescription = contentDescription,
@@ -867,6 +869,7 @@ private fun TrackingBrandWordmark(
         TrackingBrand.SIMKL -> simklBrandPainter(SimklBrandAsset.Wordmark)
         TrackingBrand.MDBLIST -> integrationLogoPainter(IntegrationLogo.MdbList)
         TrackingBrand.ANILIST -> painterResource(Res.drawable.anilist_logo)
+        TrackingBrand.MY_ANIME_LIST -> painterResource(Res.drawable.logo_mal)
         TrackingBrand.WETRAKR -> painterResource(Res.drawable.wetrakr_logo)
         TrackingBrand.PUBLICMETADB -> painterResource(Res.drawable.publicmetadb_logo)
         TrackingBrand.MY_ANIME_LIST, // Mew hook
@@ -926,6 +929,7 @@ private fun TrackingBrand.cardBrush(): Brush = when (this) {
         colors = listOf(Color(0xFF0A0A0B), Color(0xFF1C2333), Color(0xFF0A0A0B)),
     )
     TrackingBrand.MY_ANIME_LIST, // Mew hook
+    TrackingBrand.MY_ANIME_LIST -> mewTrackingCardBrush(this)
     TrackingBrand.NUVIO,
     TrackingBrand.TMDB,
     -> Brush.linearGradient(colors = listOf(Color(0xFF242424), Color(0xFF111111)))

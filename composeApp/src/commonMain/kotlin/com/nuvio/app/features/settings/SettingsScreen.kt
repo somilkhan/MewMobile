@@ -529,6 +529,7 @@ fun SettingsScreen(
                     )
                 }
             }
+            }
         }
     }
 }

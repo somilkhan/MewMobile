@@ -54,6 +54,8 @@ data class PlayerSettingsUiState(
     /** Round/pill glass backings behind player buttons, time pills and the legacy bottom bar. */
     val playerControlGlassEnabled: Boolean = true,
     val avoidDisplayCutout: Boolean = false,
+    val rememberPlayerBrightnessEnabled: Boolean = true,
+    val rememberedPlayerBrightness: Float? = null,
     val addonSubtitleStartupMode: AddonSubtitleStartupMode = AddonSubtitleStartupMode.FAST_STARTUP,
     val liftSubtitlesWithControls: Boolean = false,
     val showSkipButtons: Boolean = true,
@@ -203,6 +205,8 @@ object PlayerSettingsRepository {
     private var swipeToSeekEnabled = true
     private var playerControlGlassEnabled = true
     private var avoidDisplayCutout = false
+    private var rememberPlayerBrightnessEnabled = true
+    private var rememberedPlayerBrightness: Float? = null
     private var addonSubtitleStartupMode = AddonSubtitleStartupMode.FAST_STARTUP
     private var liftSubtitlesWithControls = false
     private var showSkipButtons = true
@@ -338,6 +342,8 @@ object PlayerSettingsRepository {
         swipeToSeekEnabled = true
         playerControlGlassEnabled = true
         avoidDisplayCutout = false
+        rememberPlayerBrightnessEnabled = true
+        rememberedPlayerBrightness = null
         addonSubtitleStartupMode = AddonSubtitleStartupMode.FAST_STARTUP
         liftSubtitlesWithControls = false
         showSkipButtons = true
@@ -468,6 +474,8 @@ object PlayerSettingsRepository {
         swipeToSeekEnabled = PlayerSettingsStorage.loadSwipeToSeekEnabled() ?: true
         playerControlGlassEnabled = PlayerSettingsStorage.loadPlayerControlGlassEnabled() ?: true
         avoidDisplayCutout = PlayerSettingsStorage.loadAvoidDisplayCutout() ?: false
+        rememberPlayerBrightnessEnabled = PlayerSettingsStorage.loadRememberPlayerBrightnessEnabled() ?: true
+        rememberedPlayerBrightness = PlayerSettingsStorage.loadRememberedPlayerBrightness()
         addonSubtitleStartupMode = PlayerSettingsStorage.loadAddonSubtitleStartupMode()
             ?.let { raw -> AddonSubtitleStartupMode.entries.firstOrNull { it.name == raw } }
             ?: AddonSubtitleStartupMode.FAST_STARTUP
@@ -808,6 +816,23 @@ object PlayerSettingsRepository {
         addonSubtitleStartupMode = mode
         publish()
         PlayerSettingsStorage.saveAddonSubtitleStartupMode(mode.name)
+    }
+
+    fun setRememberPlayerBrightnessEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (rememberPlayerBrightnessEnabled == enabled) return
+        rememberPlayerBrightnessEnabled = enabled
+        publish()
+        PlayerSettingsStorage.saveRememberPlayerBrightnessEnabled(enabled)
+    }
+
+    fun setRememberedPlayerBrightness(level: Float) {
+        ensureLoaded()
+        if (!rememberPlayerBrightnessEnabled) return
+        val normalized = level.coerceIn(0f, 1f)
+        rememberedPlayerBrightness = normalized
+        publish()
+        PlayerSettingsStorage.saveRememberedPlayerBrightness(normalized)
     }
 
     fun setAvoidDisplayCutout(enabled: Boolean) {
@@ -1765,6 +1790,8 @@ object PlayerSettingsRepository {
             swipeToSeekEnabled = swipeToSeekEnabled,
             playerControlGlassEnabled = playerControlGlassEnabled,
             avoidDisplayCutout = avoidDisplayCutout,
+            rememberPlayerBrightnessEnabled = rememberPlayerBrightnessEnabled,
+            rememberedPlayerBrightness = rememberedPlayerBrightness,
             addonSubtitleStartupMode = addonSubtitleStartupMode,
             liftSubtitlesWithControls = liftSubtitlesWithControls,
             showSkipButtons = showSkipButtons,

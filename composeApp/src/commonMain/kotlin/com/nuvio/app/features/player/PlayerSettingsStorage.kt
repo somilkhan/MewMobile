@@ -52,6 +52,10 @@ internal expect object PlayerSettingsStorage {
     fun savePlayerControlGlassEnabled(enabled: Boolean)
     fun loadAddonSubtitleStartupMode(): String?
     fun saveAddonSubtitleStartupMode(mode: String)
+    fun loadRememberPlayerBrightnessEnabled(): Boolean?
+    fun saveRememberPlayerBrightnessEnabled(enabled: Boolean)
+    fun loadRememberedPlayerBrightness(): Float?
+    fun saveRememberedPlayerBrightness(level: Float)
     fun loadAvoidDisplayCutout(): Boolean?
     fun saveAvoidDisplayCutout(enabled: Boolean)
     fun loadLiftSubtitlesWithControls(): Boolean?

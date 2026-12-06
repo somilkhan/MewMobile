@@ -503,6 +503,26 @@ actual object PlayerSettingsStorage {
         preferences?.edit()?.putString(ProfileScopedKey.of(addonSubtitleStartupModeKey), mode)?.apply()
     }
 
+    actual fun loadRememberPlayerBrightnessEnabled(): Boolean? =
+        preferences?.let { prefs ->
+            val key = ProfileScopedKey.of(rememberPlayerBrightnessEnabledKey)
+            if (prefs.contains(key)) prefs.getBoolean(key, true) else null
+        }
+
+    actual fun saveRememberPlayerBrightnessEnabled(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(rememberPlayerBrightnessEnabledKey), enabled)?.apply()
+    }
+
+    actual fun loadRememberedPlayerBrightness(): Float? =
+        preferences?.let { prefs ->
+            val key = ProfileScopedKey.of(rememberedPlayerBrightnessKey)
+            if (prefs.contains(key)) prefs.getFloat(key, 0.5f) else null
+        }
+
+    actual fun saveRememberedPlayerBrightness(level: Float) {
+        preferences?.edit()?.putFloat(ProfileScopedKey.of(rememberedPlayerBrightnessKey), level)?.apply()
+    }
+
     actual fun loadAvoidDisplayCutout(): Boolean? =
         preferences?.let { prefs ->
             val key = ProfileScopedKey.of(avoidDisplayCutoutKey)
