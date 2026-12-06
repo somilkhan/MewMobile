@@ -7,9 +7,6 @@ package com.nuvio.app.features.updater
  * (UpdateChannel.kt, UpdatePreferences.kt, ReleaseSelector.kt), copied verbatim.
  */
 
-internal const val GITHUB_API_BASE = "https://api.github.com"
-internal const val GITHUB_OWNER = AppUpdateConfig.GITHUB_OWNER
-internal const val GITHUB_REPO = AppUpdateConfig.GITHUB_REPO
 
 private object MewWhatsNewCacheHolder {
     var payload: String? = null
