@@ -9,6 +9,7 @@ data class MetaDetails(
     val name: String,
     val imdbId: String? = null,
     val tvdbId: String? = null,
+    val aliases: List<String> = emptyList(),
     val poster: String? = null,
     val background: String? = null,
     val logo: String? = null,
