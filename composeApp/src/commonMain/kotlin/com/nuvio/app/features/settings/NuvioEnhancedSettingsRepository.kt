@@ -431,11 +431,11 @@ internal object NuvioEnhancedSettingsRepository {
     }
 
     fun setLivePreviewEnabled(enabled: Boolean) = update {
-        it.copy(livePreviewEnabled = enabled)
+        copy(livePreviewEnabled = enabled)
     }
 
     fun setLivePreviewPinned(pinned: Boolean) = update {
-        it.copy(livePreviewPinned = pinned)
+        copy(livePreviewPinned = pinned)
     }
 
     fun setFeatureHighlightsEnabled(enabled: Boolean) = update {

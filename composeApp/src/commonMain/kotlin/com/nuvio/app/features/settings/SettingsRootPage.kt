@@ -148,7 +148,7 @@ internal fun LazyListScope.settingsRootContent(
                         )
                     }
                 }
-                MewSettingsRootExtras(group, isTablet, onPageClick, onDownloadsClick) // Mew hook
+                MewSettingsRootExtras(group, isTablet, onPageClick, LocalMewSettingsHost.current.onDownloadsClick) // Mew hook
             }
         }
     }
