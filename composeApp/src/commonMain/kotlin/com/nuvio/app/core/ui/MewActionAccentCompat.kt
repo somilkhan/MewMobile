@@ -17,3 +17,15 @@ internal fun rememberActionAccentStyle(enabled: Boolean = true): ActionAccentSty
     val contentColor = if (enabled) tokens.colors.onAccent else tokens.colors.textMuted
     return ActionAccentStyle(brush = brush, contentColor = contentColor)
 }
+
+internal data class AutomaticActionBrush(
+    val brush: Brush,
+    val glowColor: Color? = null,
+)
+
+@Composable
+internal fun rememberAutomaticActionBrush(): AutomaticActionBrush? =
+    AutomaticActionBrush(
+        brush = MaterialTheme.themePalette.accentBrush(),
+        glowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+    )
