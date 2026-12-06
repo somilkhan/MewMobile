@@ -5,6 +5,12 @@ internal expect object AddonStorage {
     fun saveInstalledAddonUrls(profileId: Int, urls: List<String>)
     fun loadAddonEnabledStates(profileId: Int): Map<String, Boolean>
     fun saveAddonEnabledStates(profileId: Int, states: Map<String, Boolean>)
+    fun loadKnownAddonVersions(profileId: Int): Map<String, String>
+    fun saveKnownAddonVersions(profileId: Int, versions: Map<String, String>)
+    fun loadPendingAddonVersionChanges(profileId: Int): Map<String, String>
+    fun savePendingAddonVersionChanges(profileId: Int, changes: Map<String, String>)
+    fun hasPendingRemoteSync(profileId: Int): Boolean
+    fun setPendingRemoteSync(profileId: Int, pending: Boolean)
 }
 
 data class RawHttpResponse(
@@ -13,7 +19,7 @@ data class RawHttpResponse(
     val url: String,
     val body: String,
     val headers: Map<String, String>,
-    /** The response body before charset decoding. */
+    /** Raw response bytes for plugin fetch(arrayBuffer) compatibility. */
     val bodyBytes: ByteArray = body.encodeToByteArray(),
 )
 
@@ -29,6 +35,12 @@ expect suspend fun httpGetTextWithHeaders(
     headers: Map<String, String>,
 ): String
 
+expect suspend fun httpGetBytesWithHeaders(
+    url: String,
+    headers: Map<String, String> = emptyMap(),
+    maxResponseBodyBytes: Int = Int.MAX_VALUE,
+): ByteArray
+
 expect suspend fun httpPostJsonWithHeaders(
     url: String,
     body: String,
@@ -42,6 +54,5 @@ expect suspend fun httpRequestRaw(
     body: String,
     followRedirects: Boolean = true,
     maxResponseBodyBytes: Int = DefaultRawHttpResponseMaxBytes,
-    /** When present, sends these bytes verbatim instead of UTF-8 encoding [body]. */
     bodyBytes: ByteArray? = null,
 ): RawHttpResponse
