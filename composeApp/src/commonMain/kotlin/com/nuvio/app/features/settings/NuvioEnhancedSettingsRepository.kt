@@ -430,6 +430,14 @@ internal object NuvioEnhancedSettingsRepository {
         copy(releaseRadarContentFilter = filter)
     }
 
+    fun setLivePreviewEnabled(enabled: Boolean) = update {
+        it.copy(livePreviewEnabled = enabled)
+    }
+
+    fun setLivePreviewPinned(pinned: Boolean) = update {
+        it.copy(livePreviewPinned = pinned)
+    }
+
     fun setFeatureHighlightsEnabled(enabled: Boolean) = update {
         copy(featureHighlightsEnabled = enabled)
     }

@@ -86,7 +86,7 @@ fun Modifier.sumiBlossomVine(
     mirrored: Boolean = false,
     cornerRadius: Dp? = null,
 ): Modifier {
-    if (MaterialTheme.appTheme != AppTheme.SUMI) return this
+    if (MaterialTheme.appTheme.name != "SUMI") return this
     val ink = if (onAccent) SumiBlossomColors.OnWashi else SumiBlossomColors.OnInk
     return this.drawWithCache {
         val radiusPx = cornerRadius?.toPx()?.coerceAtMost(size.height / 2f) ?: (size.height / 2f)

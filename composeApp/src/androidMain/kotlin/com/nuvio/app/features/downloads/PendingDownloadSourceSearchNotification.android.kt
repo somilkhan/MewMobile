@@ -54,7 +54,6 @@ internal object PendingDownloadSourceSearchNotification {
                 .setContentIntent(pendingIntent)
                 .build(),
         )
-        DownloadsRepository.markPendingSourceSearchPrompted(searches.map(PendingEpisodeDownload::id))
     }
 
     private fun ensureChannel(context: Context) {

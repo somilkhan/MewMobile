@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
@@ -1127,7 +1128,7 @@ private fun NuvioEnhancedSettingsPageContent(
                     SettingsNavigationRow(
                         title = stringResource(Res.string.nuvio_enhanced_footer_github),
                         description = stringResource(Res.string.mew_settings_github_desc),
-                        iconPainter = appIconPainter(AppIconResource.GithubMark),
+                        icon = Icons.Rounded.Code,
                         isTablet = isTablet,
                         highlighted = isNew(NuvioEnhancedFeature.CommunityLinks),
                         onClick = {

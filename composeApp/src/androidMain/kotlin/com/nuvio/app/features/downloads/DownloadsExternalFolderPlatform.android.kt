@@ -60,10 +60,10 @@ internal actual object DownloadsExternalFolderPlatform {
     }
 
     actual fun selectedFolderUri(): String? =
-        DownloadsStorage.loadExternalFolderUri()?.trim()?.takeIf { it.isNotBlank() }
+        DownloadsStorage.getDownloadLocationUri()?.trim()?.takeIf { it.isNotBlank() }
 
     actual fun clearFolder() {
-        DownloadsStorage.saveExternalFolderUri(null)
+        DownloadsStorage.setDownloadLocationUri(null)
         _state.value = DownloadExternalFolderState()
     }
 
@@ -102,7 +102,7 @@ internal actual object DownloadsExternalFolderPlatform {
                 context.contentResolver.takePersistableUriPermission(uri, takeFlags)
             }
             val displayName = folderDisplayName(context, uri)
-            DownloadsStorage.saveExternalFolderUri(uri.toString())
+            DownloadsStorage.setDownloadLocationUri(uri.toString())
             _state.value = DownloadExternalFolderState(
                 uri = uri.toString(),
                 displayName = displayName,
@@ -116,7 +116,7 @@ internal actual object DownloadsExternalFolderPlatform {
 
     private fun loadCurrentProfile() {
         val context = appContext ?: return
-        val uriString = DownloadsStorage.loadExternalFolderUri()?.trim().orEmpty()
+        val uriString = DownloadsStorage.getDownloadLocationUri()?.trim().orEmpty()
         if (uriString.isBlank()) {
             _state.value = DownloadExternalFolderState()
             return

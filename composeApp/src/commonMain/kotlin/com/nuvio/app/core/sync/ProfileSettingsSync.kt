@@ -234,6 +234,15 @@ object ProfileSettingsSync {
         log.d { "pushToRemoteLocked(profileId=$profileId) — success" }
     }
 
+    fun exportBackupJson(): String =
+        com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository.exportPayload()
+
+    fun importBackupJson(raw: String): Result<Unit> = runCatching {
+        check(com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository.importPayload(raw)) {
+            "Invalid backup payload"
+        }
+    }
+
     private fun exportSettingsBlob(): MobileProfileSettingsBlob {
         ensureRepositoriesLoaded()
         return MobileProfileSettingsBlob(
