@@ -7,7 +7,6 @@ import com.nuvio.app.features.cloud.CloudLibraryProviderState
 import com.nuvio.app.features.cloud.CloudLibraryUiState
 import com.nuvio.app.features.cloud.playbackVideoId
 import com.nuvio.app.features.debrid.DebridProviders
-import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.watchprogress.CachedInProgressItem
 import com.nuvio.app.features.watchprogress.CachedNextUpItem
 import com.nuvio.app.features.watchprogress.ContinueWatchingClickAction
@@ -21,7 +20,6 @@ import com.nuvio.app.features.watchprogress.resolvedProgressKey
 import com.nuvio.app.features.watchprogress.toContinueWatchingItem
 import com.nuvio.app.features.watched.WatchedItem
 import com.nuvio.app.features.watching.domain.WatchingContentRef
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -96,46 +94,6 @@ class HomeScreenTest {
         assertEquals(3, plan.deferredCandidates.size)
         assertEquals("show-1", plan.initialCandidates.first().content.id)
         assertEquals("show-33", plan.deferredCandidates.first().content.id)
-    }
-
-    @Test
-    fun `home next up metadata uses base fetch when cache is empty`() = runBlocking {
-        val baseMeta = MetaDetails(id = "show", type = "series", name = "Show")
-        var baseFetches = 0
-
-        val result = loadHomeNextUpMetadata(
-            type = "series",
-            id = "show",
-            peek = { _, _ -> null },
-            fetchBase = { type, id ->
-                baseFetches += 1
-                assertEquals("series", type)
-                assertEquals("show", id)
-                baseMeta
-            },
-        )
-
-        assertEquals(baseMeta, result)
-        assertEquals(1, baseFetches)
-    }
-
-    @Test
-    fun `home next up metadata prefers cache without fetching base`() = runBlocking {
-        val cachedMeta = MetaDetails(id = "show", type = "series", name = "Cached Show")
-        var baseFetches = 0
-
-        val result = loadHomeNextUpMetadata(
-            type = "series",
-            id = "show",
-            peek = { _, _ -> cachedMeta },
-            fetchBase = { _, _ ->
-                baseFetches += 1
-                null
-            },
-        )
-
-        assertEquals(cachedMeta, result)
-        assertEquals(0, baseFetches)
     }
 
     @Test
@@ -380,7 +338,7 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `build home continue watching items preserves cached in progress artwork fallback`() {
+    fun `build home continue watching items preserves cached in progress identity and metadata`() {
         val progress = progressEntry(
             videoId = "show:1:4",
             title = "Show",
@@ -396,9 +354,9 @@ class HomeScreenTest {
         val cached = ContinueWatchingItem(
             parentMetaId = "show",
             parentMetaType = "series",
-            videoId = "show:1:4",
+            videoId = "stable-show:1:4",
             title = "Cached Show",
-            subtitle = "S1E4",
+            subtitle = "Cached S1E4",
             imageUrl = "https://example.test/cached.jpg",
             logo = "https://example.test/logo.png",
             poster = "https://example.test/poster.jpg",
@@ -416,10 +374,12 @@ class HomeScreenTest {
 
         val result = buildHomeContinueWatchingItems(
             visibleEntries = listOf(progress),
-            cachedInProgressByVideoId = mapOf(progress.resolvedProgressKey() to cached),
+            cachedInProgressByProgressKey = mapOf(progress.resolvedProgressKey() to cached),
             nextUpItemsBySeries = emptyMap(),
         )
 
+        assertEquals("stable-show:1:4", result.single().videoId)
+        assertEquals("Cached S1E4", result.single().subtitle)
         assertEquals("https://example.test/cached.jpg", result.single().imageUrl)
         assertEquals("https://example.test/logo.png", result.single().logo)
         assertEquals("https://example.test/poster.jpg", result.single().poster)
@@ -427,56 +387,6 @@ class HomeScreenTest {
         assertEquals("Cached Episode", result.single().episodeTitle)
         assertEquals("https://example.test/thumb.jpg", result.single().episodeThumbnail)
         assertEquals("Cached description", result.single().pauseDescription)
-    }
-
-    @Test
-    fun `home never displays an unresolved raw imdb id as a title`() {
-        val progress = progressEntry(
-            videoId = "tt283472349",
-            title = "tt283472349",
-            lastUpdatedEpochMs = 500L,
-            seasonNumber = null,
-            episodeNumber = null,
-            episodeTitle = null,
-        ).copy(parentMetaId = "tt283472349")
-
-        val result = buildHomeContinueWatchingItems(
-            visibleEntries = listOf(progress),
-            nextUpItemsBySeries = emptyMap(),
-        )
-
-        assertTrue(result.isEmpty())
-    }
-
-    @Test
-    fun `home preserves rich cached metadata over an incomplete remote row`() {
-        val progress = progressEntry(
-            videoId = "tt283472349",
-            title = "tt283472349",
-            lastUpdatedEpochMs = 500L,
-            seasonNumber = null,
-            episodeNumber = null,
-            episodeTitle = null,
-        ).copy(
-            parentMetaId = "tt283472349",
-            poster = null,
-            background = null,
-        )
-        val cached = progress.toContinueWatchingItem().copy(
-            title = "Resolved cached title",
-            imageUrl = "https://example.test/cached.jpg",
-            poster = "https://example.test/cached.jpg",
-        )
-
-        val result = buildHomeContinueWatchingItems(
-            visibleEntries = listOf(progress),
-            cachedInProgressByVideoId = mapOf(progress.resolvedProgressKey() to cached),
-            nextUpItemsBySeries = emptyMap(),
-        ).single()
-
-        assertEquals("Resolved cached title", result.title)
-        assertEquals("https://example.test/cached.jpg", result.imageUrl)
-        assertEquals("https://example.test/cached.jpg", result.poster)
     }
 
     @Test
@@ -584,7 +494,7 @@ class HomeScreenTest {
 
         val result = buildHomeContinueWatchingItems(
             visibleEntries = listOf(firstProgress, secondProgress),
-            cachedInProgressByVideoId = mapOf(
+            cachedInProgressByProgressKey = mapOf(
                 "opaque-a" to firstCached,
                 "opaque-b" to secondCached,
             ),
@@ -709,93 +619,6 @@ class HomeScreenTest {
 
         assertEquals(4, result.single().seasonNumber)
         assertEquals(14, result.single().episodeNumber)
-    }
-
-    @Test
-    fun `home next up seed dedupes aliases by canonical identity and keeps latest activity`() {
-        val olderAlias = CompletedSeriesCandidate(
-            content = WatchingContentRef(type = "series", id = "mal:123"),
-            seasonNumber = 1,
-            episodeNumber = 12,
-            markedAtEpochMs = 2_000L,
-        )
-        val newerAlias = CompletedSeriesCandidate(
-            content = WatchingContentRef(type = "series", id = "mal:4372"),
-            seasonNumber = 2,
-            episodeNumber = 4,
-            markedAtEpochMs = 3_000L,
-        )
-
-        val result = listOf(newerAlias, olderAlias).distinctBySeedContentIdentity { id ->
-            if (id == "mal:123" || id == "mal:4372") "tt2560140" else id
-        }
-
-        assertEquals(listOf(newerAlias), result)
-    }
-
-    @Test
-    fun `home next up item claimed by another active canonical series is removed`() {
-        val nextUpItems = mapOf(
-            "show-a" to (3_000L to continueWatchingItem(
-                videoId = "show-b:2:1",
-                subtitle = "Next Up • S2E1",
-            )),
-            "show-b" to (2_000L to continueWatchingItem(
-                videoId = "show-b:2:1",
-                subtitle = "Next Up • S2E1",
-            )),
-        )
-
-        val result = dropNextUpItemsClaimedByOtherSeries(nextUpItems, canonicalSeedContentId = { id ->
-            when {
-                id == "show-a" -> "tt-show-a"
-                id == "show-b" || id.startsWith("show-b:") -> "tt-show-b"
-                else -> id
-            }
-        })
-
-        assertEquals(setOf("show-b"), result.keys)
-    }
-
-    @Test
-    fun `furthest next up seed retains the most recent series activity timestamp`() {
-        val oldFurthestEpisode = watchedItem(
-            id = "show",
-            season = 1,
-            episode = 10,
-            markedAtEpochMs = 1_000L,
-        )
-        val recentlyWatchedEarlierEpisode = watchedItem(
-            id = "show",
-            season = 1,
-            episode = 5,
-            markedAtEpochMs = 3_000L,
-        )
-
-        val result = buildHomeNextUpSeedCandidates(
-            progressEntries = emptyList(),
-            watchedItems = listOf(oldFurthestEpisode, recentlyWatchedEarlierEpisode),
-            providerOwnsCompletedHistory = false,
-            preferFurthestEpisode = true,
-            nowEpochMs = 4_000L,
-        )
-
-        assertEquals(10, result.single().episodeNumber)
-        assertEquals(3_000L, result.single().markedAtEpochMs)
-    }
-
-    @Test
-    fun `live episode subtitle is not replaced by stale cached metadata`() {
-        val live = continueWatchingItem(
-            videoId = "show:1:5",
-            subtitle = "S1E5 • Current episode",
-        )
-        val stale = continueWatchingItem(
-            videoId = "show:1:4",
-            subtitle = "S1E4 • Previous episode",
-        )
-
-        assertEquals("S1E5 • Current episode", live.withFallbackMetadata(stale).subtitle)
     }
 
     @Test

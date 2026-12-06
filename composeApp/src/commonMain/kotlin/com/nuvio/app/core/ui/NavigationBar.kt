@@ -44,18 +44,25 @@ import com.nuvio.app.core.ui.glass.liquidGlassSurface
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
+/**
+ * Scroll-aware state for the floating navigation bar.
+ * Tracks scroll direction and exposes a label visibility fraction (1 = fully visible, 0 = hidden).
+ */
 @Stable
 class NuvioNavBarScrollState {
+    /** 1f = labels fully visible (expanded), 0f = labels hidden (collapsed, icons only) */
     var labelVisibility by mutableFloatStateOf(1f)
         private set
 
     private var accumulatedDelta = 0f
 
+    /** Call to expand (show labels) – e.g. when user scrolls back to top */
     fun expand() {
         labelVisibility = 1f
         accumulatedDelta = 0f
     }
 
+    /** Call to collapse (hide labels) */
     fun collapse() {
         labelVisibility = 0f
         accumulatedDelta = 0f
@@ -69,17 +76,20 @@ class NuvioNavBarScrollState {
             accumulatedDelta += deltaY
 
             if (accumulatedDelta < -SCROLL_THRESHOLD && labelVisibility != 0f) {
+                // Scrolling down past threshold → snap collapse
                 labelVisibility = 0f
                 accumulatedDelta = 0f
             } else if (accumulatedDelta > SCROLL_THRESHOLD && labelVisibility != 1f) {
+                // Scrolling up past threshold → snap expand
                 labelVisibility = 1f
                 accumulatedDelta = 0f
             }
 
+            // Reset accumulator if direction changed
             if (deltaY < 0f && accumulatedDelta > 0f) accumulatedDelta = deltaY
             if (deltaY > 0f && accumulatedDelta < 0f) accumulatedDelta = deltaY
 
-            return Offset.Zero
+            return Offset.Zero // Don't consume any scroll
         }
     }
 
@@ -89,8 +99,9 @@ class NuvioNavBarScrollState {
 }
 
 @Composable
-fun rememberNuvioNavBarScrollState(): NuvioNavBarScrollState =
-    androidx.compose.runtime.remember { NuvioNavBarScrollState() }
+fun rememberNuvioNavBarScrollState(): NuvioNavBarScrollState {
+    return androidx.compose.runtime.remember { NuvioNavBarScrollState() }
+}
 
 /** Beyond this the bar stops looking like a floating pill and starts looking like a toolbar. */
 private val NuvioNavigationBarMaxWidth = 560.dp
@@ -124,12 +135,14 @@ fun NuvioNavigationBar(
     val collapsedHorizontalPadding = 58.dp
     val horizontalPadding = expandedHorizontalPadding + (collapsedHorizontalPadding - expandedHorizontalPadding) * (1f - labelFraction)
 
+    // Outer container — no background, just safe padding
     Box(
         modifier = modifier
             .fillMaxWidth()
             .padding(contentPadding),
         contentAlignment = Alignment.BottomCenter,
     ) {
+        // The floating pill
         val pillModifier = Modifier
             .padding(horizontal = horizontalPadding)
             // On a phone the horizontal padding alone shapes the pill, but on a tablet or in
@@ -216,14 +229,15 @@ private class NuvioNavigationBarScopeImpl(
         label: String?,
     ) {
         val tokens = MaterialTheme.nuvio
-        val palette = ThemeColors.getColorPalette(MaterialTheme.appTheme)
-        val useGradient = selected && palette.accentGradient.size >= 2
+        val palette = MaterialTheme.themePalette
         val iconColor by animateColorAsState(
             targetValue = if (selected) tokens.colors.accent else tokens.colors.textMuted,
             label = "nav_icon_color",
         )
+        // Selected item gets a pill-shaped highlight using accent at low opacity
         val selectedBgColor by animateColorAsState(
-            targetValue = if (selected) tokens.colors.accent.copy(alpha = NuvioTokens.Opacity.selected) else Color.Transparent,
+            targetValue = if (selected) tokens.colors.accent.copy(alpha = NuvioTokens.Opacity.selected)
+            else Color.Transparent,
             label = "nav_bg_color",
         )
 
@@ -233,11 +247,6 @@ private class NuvioNavigationBarScopeImpl(
                     .weight(1f)
                     .clip(RoundedCornerShape(NuvioTokens.Radius.full))
                     .background(selectedBgColor)
-                    .nuvioRestoreLastContentFocusOnUp()
-                    .nuvioKeyboardFocusIndicator(
-                        RoundedCornerShape(NuvioTokens.Radius.full),
-                        rememberAsContentFocus = false,
-                    )
                     .selectable(
                         selected = selected,
                         enabled = true,
@@ -250,10 +259,10 @@ private class NuvioNavigationBarScopeImpl(
                 Icon(
                     modifier = Modifier
                         .size(iconSize)
-                        .then(if (useGradient) Modifier.gradientMask(palette.accentBrush()) else Modifier),
+                        .then(if (selected) Modifier.gradientMask(palette.accentBrush()) else Modifier),
                     imageVector = icon,
                     contentDescription = contentDescription,
-                    tint = if (useGradient) Color.White else iconColor,
+                    tint = if (selected) Color.White else iconColor,
                 )
                 NavItemLabel(label = label, labelFraction = labelFraction, iconColor = iconColor, selected = selected, compactSize = compactSize)
             }
@@ -270,14 +279,14 @@ private class NuvioNavigationBarScopeImpl(
         label: String?,
     ) {
         val tokens = MaterialTheme.nuvio
-        val palette = ThemeColors.getColorPalette(MaterialTheme.appTheme)
-        val useGradient = selected && palette.accentGradient.size >= 2
+        val palette = MaterialTheme.themePalette
         val iconColor by animateColorAsState(
             targetValue = if (selected) tokens.colors.accent else tokens.colors.textMuted,
             label = "nav_icon_color",
         )
         val selectedBgColor by animateColorAsState(
-            targetValue = if (selected) tokens.colors.accent.copy(alpha = NuvioTokens.Opacity.selected) else Color.Transparent,
+            targetValue = if (selected) tokens.colors.accent.copy(alpha = NuvioTokens.Opacity.selected)
+            else Color.Transparent,
             label = "nav_bg_color",
         )
 
@@ -287,11 +296,6 @@ private class NuvioNavigationBarScopeImpl(
                     .weight(1f)
                     .clip(RoundedCornerShape(NuvioTokens.Radius.full))
                     .background(selectedBgColor)
-                    .nuvioRestoreLastContentFocusOnUp()
-                    .nuvioKeyboardFocusIndicator(
-                        RoundedCornerShape(NuvioTokens.Radius.full),
-                        rememberAsContentFocus = false,
-                    )
                     .selectable(
                         selected = selected,
                         enabled = true,
@@ -304,10 +308,10 @@ private class NuvioNavigationBarScopeImpl(
                 Icon(
                     modifier = Modifier
                         .size(iconSize)
-                        .then(if (useGradient) Modifier.gradientMask(palette.accentBrush()) else Modifier),
+                        .then(if (selected) Modifier.gradientMask(palette.accentBrush()) else Modifier),
                     painter = painterResource(icon),
                     contentDescription = contentDescription,
-                    tint = if (useGradient) Color.White else iconColor,
+                    tint = if (selected) Color.White else iconColor,
                 )
                 NavItemLabel(label = label, labelFraction = labelFraction, iconColor = iconColor, selected = selected, compactSize = compactSize)
             }
@@ -324,7 +328,8 @@ private class NuvioNavigationBarScopeImpl(
     ) {
         val tokens = MaterialTheme.nuvio
         val selectedBgColor by animateColorAsState(
-            targetValue = if (selected) tokens.colors.accent.copy(alpha = NuvioTokens.Opacity.selected) else Color.Transparent,
+            targetValue = if (selected) tokens.colors.accent.copy(alpha = NuvioTokens.Opacity.selected)
+            else Color.Transparent,
             label = "nav_bg_color",
         )
         val iconColor by animateColorAsState(
@@ -338,11 +343,6 @@ private class NuvioNavigationBarScopeImpl(
                     .weight(1f)
                     .clip(RoundedCornerShape(NuvioTokens.Radius.full))
                     .background(selectedBgColor)
-                    .nuvioRestoreLastContentFocusOnUp()
-                    .nuvioKeyboardFocusIndicator(
-                        RoundedCornerShape(NuvioTokens.Radius.full),
-                        rememberAsContentFocus = false,
-                    )
                     .selectable(
                         selected = selected,
                         enabled = true,
@@ -392,6 +392,11 @@ private fun NavItemLabel(
     }
 }
 
+
+/**
+ * Classic flat navigation bar — the original pre-pill implementation.
+ * No floating pill, no labels, no scroll behavior. Simple icon row with a top divider.
+ */
 @Composable
 fun NuvioClassicNavigationBar(
     modifier: Modifier = Modifier,
@@ -429,8 +434,7 @@ private class NuvioClassicNavigationBarScopeImpl(
         label: String?,
     ) {
         val tokens = MaterialTheme.nuvio
-        val palette = ThemeColors.getColorPalette(MaterialTheme.appTheme)
-        val useGradient = selected && palette.accentGradient.size >= 2
+        val palette = MaterialTheme.themePalette
         val iconColor by animateColorAsState(
             targetValue = if (selected) tokens.colors.accent else tokens.colors.textMuted,
             label = "classic_nav_icon_color",
@@ -442,8 +446,6 @@ private class NuvioClassicNavigationBarScopeImpl(
                     .fillMaxWidth()
                     .weight(1f, fill = false)
                     .clip(tokens.components.navItemShape)
-                    .nuvioRestoreLastContentFocusOnUp()
-                    .nuvioKeyboardFocusIndicator(tokens.components.navItemShape, rememberAsContentFocus = false)
                     .selectable(
                         selected = selected,
                         enabled = true,
@@ -452,10 +454,10 @@ private class NuvioClassicNavigationBarScopeImpl(
                     )
                     .padding(NuvioTokens.Space.s10)
                     .size(tokens.components.navIconSize)
-                    .then(if (useGradient) Modifier.gradientMask(palette.accentBrush()) else Modifier),
+                    .then(if (selected) Modifier.gradientMask(palette.accentBrush()) else Modifier),
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = if (useGradient) Color.White else iconColor,
+                tint = if (selected) Color.White else iconColor,
             )
         }
     }
@@ -470,8 +472,7 @@ private class NuvioClassicNavigationBarScopeImpl(
         label: String?,
     ) {
         val tokens = MaterialTheme.nuvio
-        val palette = ThemeColors.getColorPalette(MaterialTheme.appTheme)
-        val useGradient = selected && palette.accentGradient.size >= 2
+        val palette = MaterialTheme.themePalette
         val iconColor by animateColorAsState(
             targetValue = if (selected) tokens.colors.accent else tokens.colors.textMuted,
             label = "classic_nav_icon_color",
@@ -483,8 +484,6 @@ private class NuvioClassicNavigationBarScopeImpl(
                     .fillMaxWidth()
                     .weight(1f, fill = false)
                     .clip(tokens.components.navItemShape)
-                    .nuvioRestoreLastContentFocusOnUp()
-                    .nuvioKeyboardFocusIndicator(tokens.components.navItemShape, rememberAsContentFocus = false)
                     .selectable(
                         selected = selected,
                         enabled = true,
@@ -493,10 +492,10 @@ private class NuvioClassicNavigationBarScopeImpl(
                     )
                     .padding(NuvioTokens.Space.s10)
                     .size(tokens.components.navIconSize)
-                    .then(if (useGradient) Modifier.gradientMask(palette.accentBrush()) else Modifier),
+                    .then(if (selected) Modifier.gradientMask(palette.accentBrush()) else Modifier),
                 painter = painterResource(icon),
                 contentDescription = contentDescription,
-                tint = if (useGradient) Color.White else iconColor,
+                tint = if (selected) Color.White else iconColor,
             )
         }
     }
@@ -517,8 +516,6 @@ private class NuvioClassicNavigationBarScopeImpl(
                     .fillMaxWidth()
                     .weight(1f, fill = false)
                     .clip(tokens.components.navItemShape)
-                    .nuvioRestoreLastContentFocusOnUp()
-                    .nuvioKeyboardFocusIndicator(tokens.components.navItemShape, rememberAsContentFocus = false)
                     .selectable(
                         selected = selected,
                         enabled = true,

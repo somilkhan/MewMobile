@@ -1,10 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">Zlatna</string>
     <string name="theme_jade">Žad</string>
     <string name="theme_rose_gold">Ružičasto zlato</string>
     <string name="theme_arctic_blue">Arktičko plava</string>
     <string name="theme_graphite">Grafitna</string>
-    <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Odaberite pozadinu profila</string>
     <string name="profile_background_member_note">Prilagođeni URL-ovi pozadine mogu se konfigurirati putem Nuvio web ploče.</string>
     <string name="profile_background_normal">Standardno</string>
@@ -66,8 +66,6 @@
     <string name="addons_modal_failure_title">Instalacija nije uspjela</string>
     <string name="addons_modal_success_message">%1$s je uspješno provjeren i dodan.</string>
     <string name="addons_modal_success_title">Dodatak je instaliran</string>
-    <string name="addons_move_down">Pomakni dodatak dolje</string>
-    <string name="addons_move_up">Pomakni dodatak gore</string>
     <string name="addons_overview_active">Aktivno</string>
     <string name="addons_overview_addons">Dodaci</string>
     <string name="addons_overview_catalogs">Katalozi</string>
@@ -126,7 +124,7 @@
     <string name="collections_editor_shape_square">Kvadrat</string>
     <string name="collections_editor_shape_wide">Široko</string>
     <string name="collections_editor_show_all_tab_desc">Objedini sve kataloge u jednu karticu</string>
-    <string name="collections_editor_show_all_tab">Prikaži karticu &quot;Sve&quot;</string>
+    <string name="collections_editor_show_all_tab">Prikaži karticu "Sve"</string>
     <string name="collections_editor_show_gif_when_configured_desc">Reproduciraj konfigurirani GIF umjesto statične naslovnice kada je dostupan.</string>
     <string name="collections_editor_show_gif_when_configured">Prikaži GIF kada je konfiguriran</string>
     <string name="collections_editor_source_count">%1$d izvor(a) · %2$s</string>
@@ -451,7 +449,6 @@
     <string name="compose_player_panel_streams">Streamovi</string>
     <string name="compose_player_playback_error">Pogreška pri reprodukciji</string>
     <string name="compose_player_playing">Reproducira se</string>
-    <string name="compose_player_fetch_subtitles">Dodirnite za dohvaćanje titlova</string>
     <string name="compose_player_go_back">Idi natrag</string>
     <string name="compose_player_reload">Ponovno učitaj</string>
     <string name="compose_player_reset">Poništi</string>
@@ -786,7 +783,6 @@
     <string name="settings_poster_width_dense">Gusto</string>
     <string name="settings_poster_width_large">Veliko</string>
     <string name="settings_poster_width_standard">Standardno</string>
-    <!-- Prilagođeni URL plakata -->
     <string name="settings_custom_poster_title">PRILAGOĐENI IZVOR PLAKATA</string>
     <string name="settings_custom_poster_description">Navedite predložak URL-a plakata s vanjske usluge. Ako rezervirano mjesto nema vrijednost za zadani naslov, umjesto toga koristi se izvorni plakat.</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -794,7 +790,6 @@
     <string name="settings_custom_poster_none">Nema konfiguriranog predloška</string>
     <string name="settings_custom_poster_save">Spremi</string>
     <string name="settings_custom_poster_clear">Očisti</string>
-    <!-- Prilagođeni URL plakata - Prekidači zaslona -->
     <string name="settings_custom_poster_apply_to">Primijeni prilagođene plakate na</string>
     <string name="settings_custom_poster_screen_home">Početna</string>
     <string name="settings_custom_poster_screen_continue_watching">Nastavi gledati</string>
@@ -1821,7 +1816,6 @@
     <string name="trakt_sign_in_complete_failed">Dovršavanje prijave na Trakt nije uspjelo</string>
     <string name="trakt_user_fallback">Trakt korisnik</string>
     <string name="trakt_watchlist">Popis za gledanje</string>
-    <!-- Pogreške sinkronizacije Trakt medijateke -->
     <string name="trakt_error_authorization_expired">Trakt autorizacija je istekla</string>
     <string name="trakt_error_list_not_found">Trakt popis nije pronađen</string>
     <string name="trakt_error_list_limit_reached">Dosegnuto je ograničenje Trakt popisa</string>
@@ -2019,12 +2013,9 @@
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
-    <!-- Pristupačnost kontrola reproduktora -->
     <string name="player_action_submit_intro">Pošalji uvod</string>
     <string name="player_action_video_settings">Video postavke</string>
-    <!-- Medijateka u oblaku -->
     <string name="cloud_library_provider_unavailable">Medijateka u oblaku nije dostupna za %1$s.</string>
-    <!-- Modalni prozor za iOS video postavke -->
     <string name="player_video_settings_title">Video</string>
     <string name="player_video_settings_reset_tuning">Poništi prilagodbe</string>
     <string name="player_video_settings_output_preset">Predložak izlaza</string>
@@ -2039,7 +2030,6 @@
     <string name="player_video_settings_contrast">Kontrast</string>
     <string name="player_video_settings_saturation">Zasićenost</string>
     <string name="player_video_settings_gamma">Gama</string>
-    <!-- iOS predlošci video izlaza -->
     <string name="player_ios_preset_native_edr_label">Izvorni EDR</string>
     <string name="player_ios_preset_native_edr_desc">Najbolje za iPhone i iPad uređaje s podrškom za HDR.</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR mapiran tonovima</string>
@@ -2049,7 +2039,6 @@
     <string name="player_ios_preset_custom_label">Prilagođeno</string>
     <string name="player_ios_preset_custom_desc">Koristite svoje napredne vrijednosti u nastavku.</string>
     <string name="player_ios_hardware_decoder_off">Isključeno</string>
-    <!-- Postavke reprodukcije za iOS video izlaz -->
     <string name="settings_playback_ios_video_output">iOS VIDEO IZLAZ</string>
     <string name="settings_playback_ios_hardware_decoder">Hardverski dekoder</string>
     <string name="settings_playback_ios_extended_dynamic_range">Prošireni dinamički raspon</string>
@@ -2058,13 +2047,11 @@
     <string name="settings_playback_ios_display_color_hint_desc">Dopusti mpv-u da prema zadanim postavkama cilja aktivni prostor boja zaslona.</string>
     <string name="settings_playback_ios_target_primaries">Ciljne primarne boje</string>
     <string name="settings_playback_ios_target_transfer">Ciljni prijenos</string>
-    <!-- Postavke reprodukcije za iOS audio izlaz -->
     <string name="settings_playback_ios_audio_output_section">iOS AUDIO IZLAZ</string>
     <string name="settings_playback_ios_audio_output">Audio izlaz</string>
     <string name="settings_playback_ios_audio_output_auto_desc">Koristi AudioUnit dok je AVFoundation izlaz privremeno onemogućen.</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">Eksperimentalna podrška za prostorni zvuk i višekanalni izlaz.</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">Koristi standardni AudioUnit izlaz.</string>
-    <!-- Debrid upravljanje rezultatima -->
     <string name="settings_debrid_section_result_management">UPRAVLJANJE REZULTATIMA</string>
     <string name="settings_debrid_max_results">Maksimalan broj rezultata</string>
     <string name="settings_debrid_max_results_desc">Ograničite koliko se rezultata prikazuje.</string>
@@ -2076,83 +2063,69 @@
     <string name="settings_debrid_per_quality_limit_desc">Ograniči ponavljajuće BluRay, WEB-DL, REMUX rezultate nakon sortiranja.</string>
     <string name="settings_debrid_size_range">Raspon veličine</string>
     <string name="settings_debrid_size_range_desc">Filtrirajte rezultate prema veličini datoteke.</string>
-    <!-- Debrid razno -->
     <string name="settings_debrid_learn_more">Saznajte više</string>
     <string name="settings_debrid_template_default_format">Zadani format</string>
     <string name="settings_debrid_template_original_format">Izvorni format</string>
     <string name="settings_debrid_release_groups_hint">Unesite jednu grupu po retku.</string>
-    <!-- Debrid profili sortiranja -->
     <string name="settings_debrid_sort_original">Izvorni redoslijed</string>
     <string name="settings_debrid_sort_best_quality">Najbolja kvaliteta prvo</string>
     <string name="settings_debrid_sort_largest">Najveće prvo</string>
     <string name="settings_debrid_sort_smallest">Najmanje prvo</string>
     <string name="settings_debrid_sort_best_audio">Najbolji zvuk prvo</string>
     <string name="settings_debrid_sort_language">Jezik prvo</string>
-    <!-- Debrid oznake odabira -->
     <string name="settings_debrid_selection_any">Bilo koji</string>
     <string name="settings_debrid_selection_count">%1$d odabrano</string>
-    <!-- Debrid oznake broja rezultata -->
     <string name="settings_debrid_results_all">Svi rezultati</string>
     <string name="settings_debrid_results_count">%1$d rezultata</string>
-    <!-- Debrid oznake raspona veličine -->
     <string name="settings_debrid_size_up_to">Do %1$d GB</string>
     <string name="settings_debrid_size_min">%1$d+ GB</string>
     <string name="settings_debrid_size_range_value">%1$d-%2$d GB</string>
-    <!-- Debrid pravila: rezolucije -->
     <string name="settings_debrid_rule_preferred_resolutions">Željene rezolucije</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">Sortiraj odabrane rezolucije prve, zadanim redoslijedom.</string>
     <string name="settings_debrid_rule_required_resolutions">Obavezne rezolucije</string>
     <string name="settings_debrid_rule_required_resolutions_desc">Prikaži samo odabrane rezolucije.</string>
     <string name="settings_debrid_rule_excluded_resolutions">Isključene rezolucije</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">Sakrij odabrane rezolucije.</string>
-    <!-- Debrid pravila: kvalitete -->
     <string name="settings_debrid_rule_preferred_qualities">Željene kvalitete</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">Sortiraj odabrane kvalitete prve, zadanim redoslijedom.</string>
     <string name="settings_debrid_rule_required_qualities">Obavezne kvalitete</string>
     <string name="settings_debrid_rule_required_qualities_desc">Prikaži samo odabrane kvalitete.</string>
     <string name="settings_debrid_rule_excluded_qualities">Isključene kvalitete</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">Sakrij odabrane kvalitete.</string>
-    <!-- Debrid pravila: vizualne oznake -->
     <string name="settings_debrid_rule_preferred_visual_tags">Željene vizualne oznake</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">Sortiraj DV, HDR, 10bit, IMAX i slične oznake.</string>
     <string name="settings_debrid_rule_required_visual_tags">Obavezne vizualne oznake</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">Zahtijevaj DV, HDR, 10bit, IMAX, SDR i slične oznake.</string>
     <string name="settings_debrid_rule_excluded_visual_tags">Isključene vizualne oznake</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">Sakrij DV, HDR, 10bit, 3D i slične oznake.</string>
-    <!-- Debrid pravila: audio oznake -->
     <string name="settings_debrid_rule_preferred_audio_tags">Željene audio oznake</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Sortiraj Atmos, TrueHD, DTS, AAC i slične oznake.</string>
     <string name="settings_debrid_rule_required_audio_tags">Obavezne audio oznake</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Zahtijevaj Atmos, TrueHD, DTS, AAC i slične oznake.</string>
     <string name="settings_debrid_rule_excluded_audio_tags">Isključene audio oznake</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">Sakrij odabrane audio oznake.</string>
-    <!-- Debrid pravila: kanali -->
     <string name="settings_debrid_rule_preferred_channels">Željeni kanali</string>
     <string name="settings_debrid_rule_preferred_channels_desc">Sortiraj željene rasporede kanala prve.</string>
     <string name="settings_debrid_rule_required_channels">Obavezni kanali</string>
     <string name="settings_debrid_rule_required_channels_desc">Prikaži samo odabrane rasporede kanala.</string>
     <string name="settings_debrid_rule_excluded_channels">Isključeni kanali</string>
     <string name="settings_debrid_rule_excluded_channels_desc">Sakrij odabrane rasporede kanala.</string>
-    <!-- Debrid pravila: enkoderi -->
     <string name="settings_debrid_rule_preferred_encodes">Željeni video kodeci</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">Sortiraj AV1, HEVC, AVC i slične formate.</string>
     <string name="settings_debrid_rule_required_encodes">Obavezni video formati</string>
     <string name="settings_debrid_rule_required_encodes_desc">Zahtijevaj AV1, HEVC, AVC i slične formate.</string>
     <string name="settings_debrid_rule_excluded_encodes">Isključeni video formati</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">Sakrij odabrane video formate.</string>
-    <!-- Debrid pravila: jezici -->
     <string name="settings_debrid_rule_preferred_languages">Željeni jezici</string>
     <string name="settings_debrid_rule_preferred_languages_desc">Sortiraj željene jezike zvuka prve.</string>
     <string name="settings_debrid_rule_required_languages">Obavezni jezici</string>
     <string name="settings_debrid_rule_required_languages_desc">Prikaži samo rezultate s odabranim jezicima.</string>
     <string name="settings_debrid_rule_excluded_languages">Isključeni jezici</string>
     <string name="settings_debrid_rule_excluded_languages_desc">Sakrij rezultate gdje je svaki jezik isključen.</string>
-    <!-- Debrid pravila: grupe izdanja -->
     <string name="settings_debrid_rule_required_release_groups">Obavezne grupe izdanja</string>
     <string name="settings_debrid_rule_required_release_groups_desc">Prikaži samo odabrane grupe izdanja.</string>
     <string name="settings_debrid_rule_excluded_release_groups">Isključene grupe izdanja</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">Sakrij odabrane grupe izdanja.</string>
-    <!-- Dijaloški okvir za slanje uvoda/rekapitulacije/odjave -->
     <string name="submit_intro_title">Slanje vremenskih oznaka</string>
     <string name="submit_intro_segment_type">VRSTA SEGMENTA</string>
     <string name="submit_intro_segment_intro">Uvod</string>
@@ -2162,31 +2135,24 @@
     <string name="submit_intro_end_time">ZAVRŠNO VRIJEME (MM:SS)</string>
     <string name="submit_intro_submit">Pošalji</string>
     <string name="submit_intro_capture">Snimi</string>
-    <!-- iOS napredna reprodukcija -->
     <string name="settings_playback_ios_hw_decoder_dialog">Hardverski dekoder</string>
     <string name="settings_playback_ios_audio_output_dialog">Audio izlaz</string>
     <string name="settings_playback_ios_target_primaries_dialog">Ciljne primarne boje</string>
     <string name="settings_playback_ios_target_transfer_dialog">Ciljni prijenos</string>
-    <!-- Uređivač zbirki -->
     <string name="collections_editor_resolved_trakt_list">Razriješeni Trakt popis</string>
     <string name="collections_editor_tmdb_discover">TMDB otkrivanje</string>
     <string name="collections_editor_watch_region_placeholder">HR, US, KR, JP</string>
-    <!-- Poruke o pogreškama u uređivaču zbirki -->
     <string name="collections_editor_trakt_input_required">Unesite naziv Trakt popisa, URL ili ID</string>
     <string name="collections_editor_tmdb_invalid_id_error">Unesite valjani TMDB ID ili URL.</string>
     <string name="collections_editor_tmdb_load_error">Nije uspjelo učitavanje TMDB izvora</string>
     <string name="collections_editor_trakt_id_url_required">Unesite ID Trakt popisa ili URL</string>
     <string name="collections_editor_trakt_load_error">Nije uspjelo učitavanje Trakt popisa</string>
-    <!-- TMDB oznake zemalja u uređivaču zbirki -->
     <string name="collections_editor_tmdb_country_ca">Kanada</string>
     <string name="collections_editor_tmdb_country_au">Australija</string>
     <string name="collections_editor_tmdb_country_de">Njemačka</string>
-    <!-- Sufiksi vrsta medija u uređivaču zbirki -->
     <string name="collections_editor_media_movies_suffix">Filmovi</string>
     <string name="collections_editor_media_series_suffix">Serije</string>
-    <!-- Medijateka u oblaku -->
     <string name="cloud_library_playback_disabled">Medijateka u oblaku je onemogućena.</string>
-    <!-- Postavke za IntroDB -->
     <string name="settings_playback_introdb_invalid_api_key">Nevaljani API ključ ili veza nije uspjela</string>
     <string name="addons_manifest_missing_field">U manifestu nedostaje „%1$s”</string>
     <string name="collections_editor_tmdb_collection_title_format">TMDB zbirka %1$s</string>
@@ -2310,7 +2276,6 @@
     <string name="updates_channel_beta_description">Rana ažuriranja koja mogu sadržavati pogreške, kvariti značajke ili se ponašati neočekivano.</string>
     <string name="updates_waiting_for_stable">Primit ćete sljedeće stabilno izdanje kada postane dostupno</string>
     <string name="updates_release_missing_title">Izdanje nema oznaku ili naziv</string>
-    <!-- Prikaz datuma emitiranja u Nastavi gledati -->
     <string name="cw_airs_date">Prikazuje se %1$s</string>
     <string name="cw_airs_today">Prikazuje se danas</string>
     <string name="cw_airs_tomorrow">Prikazuje se sutra</string>
@@ -2329,7 +2294,6 @@
     </plurals>
     <string name="cw_new_episode">Nova epizoda</string>
     <string name="cw_new_season">Nova sezona</string>
-    <!-- 4. prolaz — platformski predlošci i dinamičke zamjene naslova -->
     <string name="collections_editor_trakt_list_title_format">Trakt popis %1$s</string>
     <string name="external_player_android_system">Android sistemski reproduktor</string>
     <string name="p2p_consent_title">P2P streaming</string>
@@ -2373,7 +2337,6 @@
     <string name="player_torrent_loading_status">%1$s preuzeto · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">Pokretanje torrenta nije uspjelo: %1$s</string>
     <string name="player_error_torrent">Torrent pogreška: %1$s</string>
-    <!-- Pojedinosti o osobi i TMDB entitetu (7. prolaz) -->
     <string name="person_detail_born">Rođen/a</string>
     <string name="person_detail_place_of_birth">Mjesto rođenja</string>
     <string name="person_detail_credits">Zasluge</string>
@@ -2481,6 +2444,12 @@
     <string name="stream_info_subtitle_source_embedded">Ugrađeno</string>
     <string name="stream_info_player_engine">Pogon reprodukcije</string>
     <string name="stream_info_server">Poslužitelj</string>
+    <string name="player_android_libmpv_output_gpu_next_desc">Moderan libmpv renderer s kvalitetnijom obradom.</string>
+    <string name="player_android_libmpv_output_gpu_desc">Kompatibilnostni renderer za uređaje s problemima s GPU next.</string>
+    <string name="theme_sumi">Sumi</string>
+    <string name="addons_move_down">Pomakni dodatak dolje</string>
+    <string name="addons_move_up">Pomakni dodatak gore</string>
+    <string name="compose_player_fetch_subtitles">Dodirnite za dohvaćanje titlova</string>
     <string name="batch_download_failed_multiple">%1$d episodes could not be queued</string>
     <string name="batch_download_failed_single">%1$d episode could not be queued</string>
     <string name="downloads_action_continue_source_selection">Continue to source selection</string>

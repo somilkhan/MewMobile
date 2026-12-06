@@ -15,14 +15,13 @@ actual object TmdbSettingsStorage {
     private const val preferencesName = "nuvio_tmdb_settings"
     private const val enabledKey = "tmdb_enabled"
     private const val apiKeyKey = "tmdb_api_key"
-    private const val apiKeyUpdatedAtKey = "tmdb_api_key_updated_at"
+    private const val imdbIdCacheKey = "tmdb_imdb_id_cache"
     private const val languageKey = "tmdb_language"
     private const val titleLanguageKey = "tmdb_title_language"
     private const val useTrailersKey = "tmdb_use_trailers"
     private const val useArtworkKey = "tmdb_use_artwork"
     private const val useBasicInfoKey = "tmdb_use_basic_info"
     private const val useDetailsKey = "tmdb_use_details"
-    private const val useReleaseDatesKey = "tmdb_use_release_dates"
     private const val useCreditsKey = "tmdb_use_credits"
     private const val useProductionsKey = "tmdb_use_productions"
     private const val useNetworksKey = "tmdb_use_networks"
@@ -33,14 +32,11 @@ actual object TmdbSettingsStorage {
     private const val useCollectionsKey = "tmdb_use_collections"
     private val syncKeys = listOf(
         enabledKey,
-        apiKeyKey,
         languageKey,
-        titleLanguageKey,
         useTrailersKey,
         useArtworkKey,
         useBasicInfoKey,
         useDetailsKey,
-        useReleaseDatesKey,
         useCreditsKey,
         useProductionsKey,
         useNetworksKey,
@@ -63,19 +59,23 @@ actual object TmdbSettingsStorage {
         saveBoolean(enabledKey, enabled)
     }
 
+    actual fun loadImdbIdCache(): String? =
+        preferences?.getString(imdbIdCacheKey, null)
+
+    actual fun saveImdbIdCache(value: String) {
+        preferences
+            ?.edit()
+            ?.putString(imdbIdCacheKey, value)
+            ?.apply()
+    }
+
     actual fun loadApiKey(): String? =
         preferences?.getString(ProfileScopedKey.of(apiKeyKey), null)
 
-    actual fun loadApiKeyUpdatedAtEpochMs(): Long? = preferences?.let { sharedPreferences ->
-        val key = ProfileScopedKey.of(apiKeyUpdatedAtKey)
-        if (sharedPreferences.contains(key)) sharedPreferences.getLong(key, 0L) else null
-    }
-
-    actual fun saveApiKey(apiKey: String, updatedAtEpochMs: Long) {
+    actual fun saveApiKey(apiKey: String) {
         preferences
             ?.edit()
             ?.putString(ProfileScopedKey.of(apiKeyKey), apiKey)
-            ?.putLong(ProfileScopedKey.of(apiKeyUpdatedAtKey), updatedAtEpochMs)
             ?.apply()
     }
 
@@ -88,9 +88,6 @@ actual object TmdbSettingsStorage {
             ?.putString(ProfileScopedKey.of(languageKey), language)
             ?.apply()
     }
-
-    actual fun loadTitleLanguage(): String? =
-        preferences?.getString(ProfileScopedKey.of(titleLanguageKey), null)
 
     actual fun loadUseTrailers(): Boolean? = loadBoolean(useTrailersKey)
 
@@ -114,12 +111,6 @@ actual object TmdbSettingsStorage {
 
     actual fun saveUseDetails(enabled: Boolean) {
         saveBoolean(useDetailsKey, enabled)
-    }
-
-    actual fun loadUseReleaseDates(): Boolean? = loadBoolean(useReleaseDatesKey)
-
-    actual fun saveUseReleaseDates(enabled: Boolean) {
-        saveBoolean(useReleaseDatesKey, enabled)
     }
 
     actual fun loadUseCredits(): Boolean? = loadBoolean(useCreditsKey)
@@ -187,6 +178,9 @@ actual object TmdbSettingsStorage {
             ?.apply()
     }
 
+    actual fun loadTitleLanguage(): String? =
+        preferences?.getString(ProfileScopedKey.of(titleLanguageKey), null)
+
     actual fun saveTitleLanguage(value: String) {
         preferences
             ?.edit()
@@ -196,14 +190,11 @@ actual object TmdbSettingsStorage {
 
     actual fun exportToSyncPayload(): JsonObject = buildJsonObject {
         loadEnabled()?.let { put(enabledKey, encodeSyncBoolean(it)) }
-        loadApiKey()?.let { put(apiKeyKey, encodeSyncString(it)) }
         loadLanguage()?.let { put(languageKey, encodeSyncString(it)) }
-        loadTitleLanguage()?.let { put(titleLanguageKey, encodeSyncString(it)) }
         loadUseTrailers()?.let { put(useTrailersKey, encodeSyncBoolean(it)) }
         loadUseArtwork()?.let { put(useArtworkKey, encodeSyncBoolean(it)) }
         loadUseBasicInfo()?.let { put(useBasicInfoKey, encodeSyncBoolean(it)) }
         loadUseDetails()?.let { put(useDetailsKey, encodeSyncBoolean(it)) }
-        loadUseReleaseDates()?.let { put(useReleaseDatesKey, encodeSyncBoolean(it)) }
         loadUseCredits()?.let { put(useCreditsKey, encodeSyncBoolean(it)) }
         loadUseProductions()?.let { put(useProductionsKey, encodeSyncBoolean(it)) }
         loadUseNetworks()?.let { put(useNetworksKey, encodeSyncBoolean(it)) }
@@ -216,17 +207,15 @@ actual object TmdbSettingsStorage {
 
     actual fun replaceFromSyncPayload(payload: JsonObject) {
         preferences?.edit()?.apply {
-            syncKeys.filterNot { it == apiKeyKey }.forEach { remove(ProfileScopedKey.of(it)) }
+            syncKeys.forEach { remove(ProfileScopedKey.of(it)) }
         }?.apply()
 
         payload.decodeSyncBoolean(enabledKey)?.let(::saveEnabled)
         payload.decodeSyncString(languageKey)?.let(::saveLanguage)
-        payload.decodeSyncString(titleLanguageKey)?.let(::saveTitleLanguage)
         payload.decodeSyncBoolean(useTrailersKey)?.let(::saveUseTrailers)
         payload.decodeSyncBoolean(useArtworkKey)?.let(::saveUseArtwork)
         payload.decodeSyncBoolean(useBasicInfoKey)?.let(::saveUseBasicInfo)
         payload.decodeSyncBoolean(useDetailsKey)?.let(::saveUseDetails)
-        payload.decodeSyncBoolean(useReleaseDatesKey)?.let(::saveUseReleaseDates)
         payload.decodeSyncBoolean(useCreditsKey)?.let(::saveUseCredits)
         payload.decodeSyncBoolean(useProductionsKey)?.let(::saveUseProductions)
         payload.decodeSyncBoolean(useNetworksKey)?.let(::saveUseNetworks)

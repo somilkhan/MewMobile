@@ -1,8 +1,8 @@
 package com.nuvio.app.features.trakt
 
 import co.touchlab.kermit.Logger
-import com.nuvio.app.features.addons.httpGetTextWithHeaders
 import com.nuvio.app.features.addons.RawHttpResponse
+import com.nuvio.app.features.addons.httpGetTextWithHeaders
 import com.nuvio.app.features.addons.httpRequestRaw
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MetaDetailsRepository
@@ -349,7 +349,8 @@ object TraktProgressRepository {
 
         if (playbackEntries == null) {
             if (!isLatestRefreshRequest(requestId)) return
-            // Retry on the next poll: this failed request must not consume the activity change.
+            // The activity fingerprint already counts this change, so without clearing it the next
+            // poll would see nothing new and the last snapshot would stay until the next activity.
             lastKnownActivityFingerprint = null
             _uiState.value = _uiState.value.copy(
                 isLoading = false,
@@ -382,7 +383,6 @@ object TraktProgressRepository {
                 val hiddenShows = async { fetchHiddenShowIds(headers) }
                 
                 val list = history.await() + watchedShowSeeds.await()
-                // Keep the last complete hidden set when a paged request fails partway through.
                 hiddenShows.await()?.let { hiddenProgressShowIds.value = it }
                 list
             }
@@ -658,6 +658,7 @@ object TraktProgressRepository {
         refreshNow()
     }
 
+    /** Null when a page fails, so the caller keeps the last hidden set instead of a partial one. */
     private suspend fun fetchHiddenShowIds(headers: Map<String, String>): Set<String>? {
         val items = readAllTraktPages(
             pageLimit = 1000,
@@ -735,8 +736,6 @@ object TraktProgressRepository {
     ): List<WatchProgressEntry>? {
         val cutoffMs = recentWatchCutoffMs()
         return collectRecentTraktEpisodeHistory(
-            pageLimit = HISTORY_PAGE_LIMIT,
-            maxEntries = MAX_RECENT_EPISODE_HISTORY_ENTRIES,
             maxPages = if (isAllHistoryWindow()) HISTORY_MAX_PAGES_ALL else HISTORY_MAX_PAGES,
             cutoffMs = cutoffMs,
             fetchPage = { page ->
@@ -890,7 +889,7 @@ object TraktProgressRepository {
         val pathId = resolveToTraktAcceptedId(headers = headers, contentId = contentId)
         val response = httpRequestRaw(
             method = "GET",
-            url = "$BASE_URL/shows/$pathId/progress/watched?hidden=false&specials=true&count_specials=false",
+            url = "$BASE_URL/shows/$pathId/progress/watched?hidden=false&specials=false&count_specials=false",
             headers = headers,
             body = "",
         )
@@ -902,7 +901,7 @@ object TraktProgressRepository {
 
         val completed = mutableListOf<WatchProgressEntry>()
         progress.seasons.orEmpty()
-            .filter { season -> (season.number ?: 0) >= 0 }
+            .filter { season -> (season.number ?: 0) > 0 }
             .forEach { season ->
                 val seasonNumber = season.number ?: return@forEach
                 season.episodes.orEmpty()
@@ -1390,7 +1389,7 @@ object TraktProgressRepository {
 
         val completedEpisode = item.seasons.orEmpty()
             .asSequence()
-            .filter { season -> (season.number ?: 0) >= 0 }
+            .filter { season -> (season.number ?: 0) > 0 }
             .flatMap { season ->
                 val seasonNumber = season.number ?: return@flatMap emptySequence()
                 season.episodes.orEmpty()
@@ -1517,8 +1516,8 @@ object TraktProgressRepository {
 }
 
 /**
- * Reads a paged list completely. A failed request or malformed page returns null rather than
- * treating a partial response as a complete snapshot.
+ * Reads every page of a paged Trakt list. Returns null as soon as a page fails or can't be decoded,
+ * so a partial list is never taken for the full one.
  */
 internal suspend fun <T> readAllTraktPages(
     pageLimit: Int,
@@ -1537,17 +1536,15 @@ internal suspend fun <T> readAllTraktPages(
         }
         items += pageItems
         if (pageItems.size < pageLimit) return items
-        page += 1
+        page++
     }
 }
 
 /**
- * Collects the newest episode entry per show. A failed HTTP page or malformed response returns
- * null so callers preserve the previous Continue Watching snapshot.
+ * Walks the recent episode history pages and keeps the newest entry per show. Returns null when a
+ * page answers with an error or can't be decoded, so a partial history is never taken for the full one.
  */
 internal suspend fun <T> collectRecentTraktEpisodeHistory(
-    pageLimit: Int,
-    maxEntries: Int,
     maxPages: Int,
     cutoffMs: Long?,
     fetchPage: suspend (page: Int) -> RawHttpResponse,
@@ -1558,7 +1555,7 @@ internal suspend fun <T> collectRecentTraktEpisodeHistory(
     var fallbackIndex = 0
     var page = 1
 
-    while (page <= maxPages && resultsByShow.size < maxEntries) {
+    while (page <= maxPages && resultsByShow.size < MAX_RECENT_EPISODE_HISTORY_ENTRIES) {
         val response = fetchPage(page)
         if (response.status !in 200..299) return null
 
@@ -1575,14 +1572,14 @@ internal suspend fun <T> collectRecentTraktEpisodeHistory(
             if (!resultsByShow.containsKey(entry.parentMetaId)) {
                 resultsByShow[entry.parentMetaId] = entry
             }
-            if (resultsByShow.size >= maxEntries) {
+            if (resultsByShow.size >= MAX_RECENT_EPISODE_HISTORY_ENTRIES) {
                 shouldStop = true
                 break
             }
         }
 
         val pageCount = response.headerInt("x-pagination-page-count")
-        if (items.size < pageLimit || shouldStop || (pageCount != null && page >= pageCount)) break
+        if (items.size < HISTORY_PAGE_LIMIT || shouldStop || (pageCount != null && page >= pageCount)) break
         page += 1
     }
 

@@ -7,6 +7,7 @@ object StreamBadgePresentation {
     private val filterCacheLock = SynchronizedObject()
     private var cachedRules: StreamBadgeRules? = null
     private var cachedFilters: List<CompiledStreamBadgeFilter> = emptyList()
+
     fun apply(groups: List<AddonStreamGroup>, rules: StreamBadgeRules): List<AddonStreamGroup> {
         val filters = compiledFilters(rules)
         if (filters.isEmpty()) return groups

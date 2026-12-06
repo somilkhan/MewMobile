@@ -16,7 +16,6 @@ data class NuvioProfile(
     @SerialName("avatar_color_hex") val avatarColorHex: String = "#1E88E5",
     @SerialName("avatar_id") val avatarId: String? = null,
     @SerialName("avatar_url") val avatarUrl: String? = null,
-    @SerialName("background_url") val backgroundUrl: String? = null,
     @SerialName("profile_background_id") val profileBackgroundId: String? = null,
     @SerialName("profile_background_url") val profileBackgroundUrl: String? = null,
     @SerialName("uses_primary_addons") val usesPrimaryAddons: Boolean = false,
@@ -36,63 +35,8 @@ data class ProfilePushPayload(
     @SerialName("uses_primary_plugins") val usesPrimaryPlugins: Boolean = false,
     @SerialName("avatar_id") val avatarId: String? = null,
     @SerialName("avatar_url") val avatarUrl: String? = null,
-    @SerialName("background_url") val backgroundUrl: String? = null,
     @SerialName("profile_background_id") val profileBackgroundId: String? = null,
     @SerialName("profile_background_url") val profileBackgroundUrl: String? = null,
-)
-
-@Serializable
-internal data class UpstreamProfilePushPayload(
-    @SerialName("profile_index") val profileIndex: Int,
-    val name: String,
-    @SerialName("avatar_color_hex") val avatarColorHex: String,
-    @SerialName("uses_primary_addons") val usesPrimaryAddons: Boolean,
-    @SerialName("uses_primary_plugins") val usesPrimaryPlugins: Boolean,
-    @SerialName("avatar_id") val avatarId: String? = null,
-    @SerialName("avatar_url") val avatarUrl: String? = null,
-)
-
-internal fun NuvioProfile.toProfilePushPayload(): ProfilePushPayload =
-    ProfilePushPayload(
-        profileIndex = profileIndex,
-        name = name,
-        avatarColorHex = avatarColorHex,
-        usesPrimaryAddons = usesPrimaryAddons,
-        usesPrimaryPlugins = usesPrimaryPlugins,
-        avatarId = avatarId,
-        avatarUrl = avatarUrl,
-        backgroundUrl = backgroundUrl,
-        profileBackgroundId = profileBackgroundId,
-        profileBackgroundUrl = profileBackgroundUrl,
-    )
-
-internal fun ProfilePushPayload.toUpstreamProfilePushPayload(): UpstreamProfilePushPayload =
-    UpstreamProfilePushPayload(
-        profileIndex = profileIndex,
-        name = name,
-        avatarColorHex = avatarColorHex,
-        usesPrimaryAddons = usesPrimaryAddons,
-        usesPrimaryPlugins = usesPrimaryPlugins,
-        avatarId = avatarId,
-        avatarUrl = normalizedAvatarUrl(avatarUrl),
-    )
-
-internal fun mergeProfileBackgrounds(
-    remoteProfiles: List<NuvioProfile>,
-    localBackgrounds: Map<Int, String?>,
-    backgroundOverrides: Map<Int, String?> = emptyMap(),
-): List<NuvioProfile> = remoteProfiles.map { profile ->
-    val backgroundUrl = when {
-        backgroundOverrides.containsKey(profile.profileIndex) -> backgroundOverrides[profile.profileIndex]
-        else -> normalizedProfileBackgroundUrl(localBackgrounds[profile.profileIndex])
-            ?: normalizedProfileBackgroundUrl(profile.backgroundUrl)
-    }
-    profile.copy(backgroundUrl = backgroundUrl)
-}
-
-data class ProfileMutationResult(
-    val success: Boolean,
-    val message: String? = null,
 )
 
 @Serializable
@@ -109,8 +53,6 @@ data class ProfileState(
     val hasEverSelectedProfile: Boolean = false,
     val rememberLastProfileEnabled: Boolean = false,
 )
-
-const val MAX_PROFILE_SLOTS = 6
 
 @Serializable
 data class AvatarCatalogItem(
@@ -155,15 +97,9 @@ fun avatarImageUrl(avatar: AvatarCatalogItem): String? =
         ?: avatar.storagePath.takeIf { it.isNotBlank() && !avatar.memberOnly }?.let(::avatarStorageUrl)
 
 fun normalizedAvatarUrl(url: String?): String? =
-    normalizedRemoteImageUrl(url)
+    url?.trim()?.takeIf { it.isValidAvatarUrl() }
 
-fun normalizedProfileBackgroundUrl(url: String?): String? =
-    ProfileBackgroundPreset.fromStoredValue(url)?.storedValue ?: normalizedRemoteImageUrl(url)
-
-private fun normalizedRemoteImageUrl(url: String?): String? =
-    url?.trim()?.takeIf { it.isValidRemoteImageUrl() }
-
-fun String.isValidRemoteImageUrl(): Boolean {
+fun String.isValidAvatarUrl(): Boolean {
     val value = trim()
     return value.length <= 2048 &&
         !value.any { it.isWhitespace() } &&

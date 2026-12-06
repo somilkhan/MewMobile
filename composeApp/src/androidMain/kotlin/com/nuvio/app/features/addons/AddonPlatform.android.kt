@@ -2,22 +2,19 @@ package com.nuvio.app.features.addons
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.nuvio.app.core.build.AppVersionConfig
 import com.nuvio.app.core.diagnostics.SentryNetworkBreadcrumbInterceptor
-import com.nuvio.app.core.network.DnsOverHttpsSettingsRepository
-import com.nuvio.app.core.network.ConfiguredDnsOverHttps
+import com.nuvio.app.core.network.API_RESPONSE_MAX_BYTES
 import com.nuvio.app.core.network.IPv4FirstDns
 import com.nuvio.app.core.network.NetworkErrorInterceptor
 import com.nuvio.app.core.network.SharedOkHttpClient
-import com.nuvio.app.core.network.toOkHttpDns
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.runBlocking
-import java.io.IOException
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.network_empty_response_body
 import nuvio.composeapp.generated.resources.network_request_failed_http
@@ -43,9 +40,6 @@ actual object AddonStorage {
     private const val preferencesName = "nuvio_addons"
     private const val addonUrlsKey = "installed_manifest_urls"
     private const val addonEnabledStatesKey = "installed_manifest_enabled_states"
-    private const val addonKnownVersionsKey = "installed_manifest_known_versions"
-    private const val addonPendingVersionsKey = "installed_manifest_pending_version_changes"
-    private const val addonPendingRemoteSyncKey = "pending_remote_sync"
 
     private var preferences: SharedPreferences? = null
 
@@ -81,40 +75,10 @@ actual object AddonStorage {
         val payload = states.entries.joinToString(separator = "\n") { (url, enabled) ->
             "$url\t$enabled"
         }
-        preferences?.edit()?.putString("${addonEnabledStatesKey}_$profileId", payload)?.apply()
-    }
-
-    actual fun loadKnownAddonVersions(profileId: Int): Map<String, String> =
-        preferences?.getString("${addonKnownVersionsKey}_$profileId", null).orEmpty()
-            .lineSequence().mapNotNull { line ->
-                val url = line.substringBefore("\t").trim()
-                val version = line.substringAfter("\t", "").trim()
-                if (url.isNotEmpty() && version.isNotEmpty()) url to version else null
-            }.toMap()
-
-    actual fun saveKnownAddonVersions(profileId: Int, versions: Map<String, String>) {
-        val payload = versions.entries.joinToString(separator = "\n") { (url, version) -> "$url\t$version" }
-        preferences?.edit()?.putString("${addonKnownVersionsKey}_$profileId", payload)?.apply()
-    }
-
-    actual fun loadPendingAddonVersionChanges(profileId: Int): Map<String, String> =
-        preferences?.getString("${addonPendingVersionsKey}_$profileId", null).orEmpty()
-            .lineSequence().mapNotNull { line ->
-                val url = line.substringBefore("\t").trim()
-                val version = line.substringAfter("\t", "").trim()
-                if (url.isNotEmpty() && version.isNotEmpty()) url to version else null
-            }.toMap()
-
-    actual fun savePendingAddonVersionChanges(profileId: Int, changes: Map<String, String>) {
-        val payload = changes.entries.joinToString(separator = "\n") { (url, version) -> "$url\t$version" }
-        preferences?.edit()?.putString("${addonPendingVersionsKey}_$profileId", payload)?.apply()
-    }
-    
-    actual fun hasPendingRemoteSync(profileId: Int): Boolean =
-        preferences?.getBoolean("${addonPendingRemoteSyncKey}_$profileId", false) ?: false
-
-    actual fun setPendingRemoteSync(profileId: Int, pending: Boolean) {
-        preferences?.edit()?.putBoolean("${addonPendingRemoteSyncKey}_$profileId", pending)?.apply()
+        preferences
+            ?.edit()
+            ?.putString("${addonEnabledStatesKey}_$profileId", payload)
+            ?.apply()
     }
 }
 
@@ -130,27 +94,20 @@ private fun parseEnabledStateLine(line: String): Pair<String, Boolean>? {
 
 internal object AddonHttpClientProvider {
     private const val cacheSizeBytes = 50L * 1024L * 1024L
-    @Volatile
     private var client = buildAddonHttpClient()
 
     fun initialize(context: Context) {
         if (client.cache != null) return
-        synchronized(this) {
-            if (client.cache != null) return
-            client = buildAddonHttpClient(
-                cache = Cache(
-                    directory = File(context.cacheDir, "addon_http"),
-                    maxSize = cacheSizeBytes,
-                ),
-            )
-        }
+        client = buildAddonHttpClient(
+            cache = Cache(
+                directory = File(context.cacheDir, "addon_http"),
+                maxSize = cacheSizeBytes,
+            ),
+        )
     }
 
     fun get(): OkHttpClient = client
 }
-
-/** Mew: kept as the call-site entry point; DNS follows the selected DoH provider via [ConfiguredDnsOverHttps]. */
-internal fun addonHttpClient(): OkHttpClient = AddonHttpClientProvider.get()
 
 private val addonDispatcher = Dispatcher().apply {
     maxRequests = 128
@@ -160,12 +117,27 @@ private val addonDispatcher = Dispatcher().apply {
 private fun buildAddonHttpClient(cache: Cache? = null): OkHttpClient =
     SharedOkHttpClient.base.newBuilder()
         .dispatcher(addonDispatcher)
-        .dns(IPv4FirstDns(ConfiguredDnsOverHttps))
+        .dns(IPv4FirstDns())
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
+        .addInterceptor { chain ->
+            val request = chain.request()
+            if (request.header("User-Agent") == null) {
+                chain.proceed(
+                    request.newBuilder()
+                        .header(
+                            "User-Agent",
+                            "Nuvio/${AppVersionConfig.VERSION_NAME.ifBlank { "dev" }}",
+                        )
+                        .build(),
+                )
+            } else {
+                chain.proceed(request)
+            }
+        }
         .addInterceptor(NetworkErrorInterceptor())
         .addInterceptor(SentryNetworkBreadcrumbInterceptor())
         .proxy(Proxy.NO_PROXY)
@@ -197,18 +169,13 @@ private fun Map<String, String>.withoutAcceptEncoding(): Map<String, String> =
 private fun Map<String, String>.getHeaderIgnoreCase(name: String): String? =
     entries.firstOrNull { (key, _) -> key.equals(name, ignoreCase = true) }?.value
 
-private fun readAtMostBytes(
-    stream: InputStream,
-    maxBytes: Int,
-    onProgress: () -> Unit = {},
-): LimitedReadResult {
+private fun readAtMostBytes(stream: InputStream, maxBytes: Int): LimitedReadResult {
     val out = ByteArrayOutputStream(minOf(maxBytes, 16 * 1024))
     val buffer = ByteArray(8 * 1024)
     var remaining = maxBytes
     var truncated = false
 
     while (remaining > 0) {
-        onProgress()
         val read = stream.read(buffer, 0, minOf(buffer.size, remaining))
         if (read <= 0) break
         out.write(buffer, 0, read)
@@ -238,62 +205,15 @@ private fun readResponseBodyLimited(body: ResponseBody?, maxBytes: Int): String 
     return if (readResult.truncated) "$decoded\n...[truncated]" else decoded
 }
 
-private fun readResponseBody(body: ResponseBody?): String {
-    if (body == null) return ""
-    val bytes = body.bytes()
-    return runCatching {
-        val charset = body.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8
-        String(bytes, charset)
-    }.getOrElse {
-        String(bytes, Charsets.UTF_8)
-    }
-}
-
-private suspend fun <T> executeCancellableRequest(
-    call: Call,
-    transform: (Response) -> T,
-): T = suspendCancellableCoroutine { continuation ->
-    continuation.invokeOnCancellation {
-        call.cancel()
-    }
-    call.enqueue(
-        object : Callback {
-            override fun onFailure(call: Call, e: IOException) {
-                if (!continuation.isActive) return
-                val failure = if (call.isCanceled()) {
-                    CancellationException("Cancelled HTTP request", e)
-                } else {
-                    e
-                }
-                continuation.resumeWith(Result.failure(failure))
-            }
-
-            override fun onResponse(call: Call, response: Response) {
-                if (!continuation.isActive) {
-                    response.close()
-                    return
-                }
-                val result = runCatching {
-                    response.use { current -> transform(current) }
-                }
-                if (!continuation.isActive) return
-                val failure = result.exceptionOrNull()
-                if (failure != null && call.isCanceled() && failure !is CancellationException) {
-                    continuation.resumeWith(Result.failure(CancellationException("Cancelled HTTP request", failure)))
-                } else {
-                    continuation.resumeWith(result)
-                }
-            }
-        },
-    )
-}
+private fun readResponseBody(body: ResponseBody?): String =
+    readResponseBodyLimited(body, API_RESPONSE_MAX_BYTES)
 
 private suspend fun executeTextRequest(
     method: String,
     url: String,
     headers: Map<String, String> = emptyMap(),
     body: String = "",
-): String {
+): String = withContext(Dispatchers.IO) {
     val normalizedMethod = method.uppercase()
     val sanitizedHeaders = headers.withoutAcceptEncoding()
     val builder = Request.Builder().url(url)
@@ -311,15 +231,50 @@ private suspend fun executeTextRequest(
         builder.method(normalizedMethod, null)
     }.build()
 
-    return executeCancellableRequest(addonHttpClient().newCall(request)) { response ->
-        val payload = readResponseBody(response.body)
-        if (!response.isSuccessful) {
-            error(runBlocking { getString(Res.string.network_request_failed_http, response.code) })
+    val call = AddonHttpClientProvider.get().newCall(request)
+    suspendCancellableCoroutine { continuation ->
+        continuation.invokeOnCancellation {
+            call.cancel()
         }
-        if (payload.isBlank()) {
-            throw IllegalStateException(runBlocking { getString(Res.string.network_empty_response_body) })
-        }
-        payload
+        call.enqueue(
+            object : Callback {
+                override fun onFailure(call: Call, e: IOException) {
+                    if (!continuation.isActive) return
+                    val failure = if (call.isCanceled()) {
+                        CancellationException("Cancelled HTTP request", e)
+                    } else {
+                        e
+                    }
+                    continuation.resumeWith(Result.failure(failure))
+                }
+
+                override fun onResponse(call: Call, response: Response) {
+                    if (!continuation.isActive) {
+                        response.close()
+                        return
+                    }
+                    val result = runCatching {
+                        response.use { current ->
+                            val payload = readResponseBody(current.body)
+                            if (!current.isSuccessful) {
+                                error(runBlocking { getString(Res.string.network_request_failed_http, current.code) })
+                            }
+                            if (payload.isBlank()) {
+                                throw IllegalStateException(runBlocking { getString(Res.string.network_empty_response_body) })
+                            }
+                            payload
+                        }
+                    }
+                    if (!continuation.isActive) return
+                    val failure = result.exceptionOrNull()
+                    if (failure != null && call.isCanceled() && failure !is CancellationException) {
+                        continuation.resumeWith(Result.failure(CancellationException("Cancelled HTTP request", failure)))
+                    } else {
+                        continuation.resumeWith(result)
+                    }
+                }
+            },
+        )
     }
 }
 
@@ -351,37 +306,6 @@ actual suspend fun httpGetTextWithHeaders(
         headers = mapOf("Accept" to "application/json") + headers,
     )
 
-actual suspend fun httpGetBytesWithHeaders(
-    url: String,
-    headers: Map<String, String>,
-    maxResponseBodyBytes: Int,
-): ByteArray {
-    val requestJob = currentCoroutineContext()[Job]
-    val builder = Request.Builder().url(url)
-    headers.withoutAcceptEncoding().forEach { (key, value) ->
-        builder.header(key, value)
-    }
-    return executeCancellableRequest(addonHttpClient().newCall(builder.get().build())) { response ->
-        if (!response.isSuccessful) {
-            error(runBlocking { getString(Res.string.network_request_failed_http, response.code) })
-        }
-        val responseBody = response.body
-        val contentLength = responseBody.contentLength()
-        require(contentLength < 0L || contentLength <= maxResponseBodyBytes.toLong()) {
-            "HTTP response exceeds the safe size limit."
-        }
-        val readResult = responseBody.byteStream().use { stream ->
-            readAtMostBytes(
-                stream = stream,
-                maxBytes = maxResponseBodyBytes.coerceAtLeast(0),
-                onProgress = { requestJob?.ensureActive() },
-            )
-        }
-        require(!readResult.truncated) { "HTTP response exceeds the safe size limit." }
-        readResult.bytes
-    }
-}
-
 actual suspend fun httpPostJsonWithHeaders(
     url: String,
     body: String,
@@ -405,51 +329,66 @@ actual suspend fun httpRequestRaw(
     followRedirects: Boolean,
     maxResponseBodyBytes: Int,
     bodyBytes: ByteArray?,
-): RawHttpResponse {
-    val normalizedMethod = method.uppercase()
-    val sanitizedHeaders = headers.withoutAcceptEncoding()
-    val builder = Request.Builder().url(url)
-    sanitizedHeaders.forEach { (key, value) ->
-        builder.header(key, value)
-    }
+): RawHttpResponse =
+    withContext(Dispatchers.IO) {
+        val normalizedMethod = method.uppercase()
+        val sanitizedHeaders = headers.withoutAcceptEncoding()
+        val builder = Request.Builder().url(url)
+        sanitizedHeaders.forEach { (key, value) ->
+            builder.header(key, value)
+        }
 
-    val request = if (requestAllowsBody(normalizedMethod)) {
-        val contentType = sanitizedHeaders.getHeaderIgnoreCase("Content-Type")
-            ?: if (normalizedMethod == "POST") "application/x-www-form-urlencoded" else "application/json"
-        val requestBody = (bodyBytes ?: body.toByteArray(Charsets.UTF_8)).toRequestBody(contentType.toMediaType())
-        builder.method(normalizedMethod, requestBody)
-    } else {
-        builder.method(normalizedMethod, null)
-    }.build()
+        val request = if (requestAllowsBody(normalizedMethod)) {
+            val contentType = sanitizedHeaders.getHeaderIgnoreCase("Content-Type")
+                ?: if (normalizedMethod == "POST") "application/x-www-form-urlencoded" else "application/json"
+            val requestBody = (bodyBytes ?: body.toByteArray(Charsets.UTF_8))
+                .toRequestBody(contentType.toMediaType())
+            builder.method(normalizedMethod, requestBody)
+        } else {
+            builder.method(normalizedMethod, null)
+        }.build()
 
-    val client = if (followRedirects) {
-        addonHttpClient()
-    } else {
-        addonHttpClient().newBuilder()
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .build()
-    }
+        val client = if (followRedirects) {
+            AddonHttpClientProvider.get()
+        } else {
+            AddonHttpClientProvider.get().newBuilder()
+                .followRedirects(false)
+                .followSslRedirects(false)
+                .build()
+        }
 
-    return executeCancellableRequest(client.newCall(request)) { response ->
-        val responseBody = response.body
-        val readResult = responseBody?.byteStream()?.use { stream ->
-            readAtMostBytes(stream, maxResponseBodyBytes.coerceAtLeast(0))
-        } ?: LimitedReadResult(ByteArray(0), truncated = false)
-        val charset = responseBody?.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8
-        val decoded = runCatching { String(readResult.bytes, charset) }
-            .getOrElse { String(readResult.bytes, Charsets.UTF_8) }
-        RawHttpResponse(
-            status = response.code,
-            statusText = response.message,
-            url = response.request.url.toString(),
-            body = if (readResult.truncated) "$decoded\n...[truncated]" else decoded,
-            bodyBytes = readResult.bytes,
-            headers = response.headers.toMultimap().mapValues { (_, values) ->
-                values.joinToString(",")
-            }.mapKeys { (name, _) ->
-                name.lowercase()
-            },
-        )
+        val call = client.newCall(request)
+        val cancelHandle = coroutineContext[Job]?.invokeOnCompletion { cause ->
+            if (cause is CancellationException) {
+                call.cancel()
+            }
+        }
+        try {
+            call.execute().use { response ->
+                val contentType = response.body?.contentType()
+                val readResult = response.body?.byteStream()?.use { stream ->
+                    readAtMostBytes(stream, maxResponseBodyBytes.coerceAtLeast(0))
+                } ?: LimitedReadResult(ByteArray(0), truncated = false)
+                val charset = contentType?.charset(Charsets.UTF_8) ?: Charsets.UTF_8
+                val decoded = runCatching { String(readResult.bytes, charset) }
+                    .getOrElse { String(readResult.bytes, Charsets.UTF_8) }
+                RawHttpResponse(
+                    status = response.code,
+                    statusText = response.message,
+                    url = response.request.url.toString(),
+                    body = if (readResult.truncated) "$decoded\n...[truncated]" else decoded,
+                    bodyBytes = readResult.bytes,
+                    headers = response.headers.toMultimap().mapValues { (_, values) ->
+                        values.joinToString(",")
+                    }.mapKeys { (name, _) ->
+                        name.lowercase()
+                    },
+                )
+            }
+        } catch (error: IOException) {
+            if (call.isCanceled()) throw CancellationException("Cancelled HTTP request", error)
+            throw error
+        } finally {
+            cancelHandle?.dispose()
+        }
     }
-}

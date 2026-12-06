@@ -1,7 +1,10 @@
 package com.nuvio.app.features.player
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -12,8 +15,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,97 +31,106 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.navigation.PlayerRoute
+import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.mini_player_close
 import nuvio.composeapp.generated.resources.mini_player_expand
 import nuvio.composeapp.generated.resources.mini_player_pause
 import nuvio.composeapp.generated.resources.mini_player_play
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
-/**
- * Owns the launch whose live engine is kept alive while the full player is left.
- *
- * The engine lives in [MiniPlayerHost], above the navigation host, so leaving the player route
- * does not dispose the runtime. Identity is the [PlayerLaunch] object, so expanding the card
- * re-pushes the same launch and reuses the same engine without restarting playback.
- */
-internal object MiniPlayerController {
-    var hostedLaunch: PlayerLaunch? by mutableStateOf(null)
-        private set
+val LocalPlayerMiniPresentation = compositionLocalOf<Boolean?> { null }
 
-    var minimized: Boolean by mutableStateOf(false)
+object MiniPlayerController {
+    private var ownedRoute by mutableStateOf<PlayerRoute?>(null)
+    private var minimized by mutableStateOf(false)
+    internal var hostedRuntime by mutableStateOf<PlayerScreenRuntime?>(null)
         private set
-
-    var hostedRuntime: PlayerScreenRuntime? by mutableStateOf(null)
-        private set
+    private val hostedLaunchIds = mutableSetOf<Long>()
+    private val placeholderLaunchIds = mutableSetOf<Long>()
 
     var parkedInPictureInPicture by mutableStateOf(false)
         internal set
 
     val isActive: Boolean
-        get() = (minimized && hostedLaunch != null) || parkedInPictureInPicture
+        get() = (minimized && ownedRoute != null) || parkedInPictureInPicture
 
-    /** Runs after each composition with the launch of the top player route, if any. */
-    fun commit(topLaunch: PlayerLaunch?, enabled: Boolean) {
-        if (!enabled) {
-            if (hostedLaunch != null || minimized) reset()
-            return
+    fun hostedRoute(topPlayerRoute: PlayerRoute?, enabled: Boolean): PlayerRoute? {
+        val owned = ownedRoute
+        if (topPlayerRoute != null) {
+            return if (topPlayerRoute == owned || enabled) topPlayerRoute else null
         }
-        if (topLaunch != null) {
-            if (topLaunch !== hostedLaunch) {
-                hostedLaunch = topLaunch
-                minimized = false
-            }
-        } else if (!minimized) {
-            hostedLaunch = null
-        }
+        return if (minimized) owned else null
     }
 
-    fun requestMinimize(): Boolean {
-        if (hostedLaunch == null) return false
+    fun isHostedRoute(route: PlayerRoute, topPlayerRoute: PlayerRoute?, enabled: Boolean): Boolean =
+        route.launchId in hostedLaunchIds || hostedRoute(topPlayerRoute, enabled) == route
+
+    fun close() {
+        minimized = false
+    }
+
+    internal fun commit(topPlayerRoute: PlayerRoute?, hostedRoute: PlayerRoute?) {
+        if (hostedRoute != null) hostedLaunchIds += hostedRoute.launchId
+        val previousOwned = ownedRoute
+        if (previousOwned != hostedRoute) {
+            ownedRoute = hostedRoute
+            if (previousOwned != null && previousOwned.launchId !in placeholderLaunchIds) {
+                hostedLaunchIds -= previousOwned.launchId
+            }
+        }
+        if ((hostedRoute == null || topPlayerRoute != null) && minimized) minimized = false
+    }
+
+    internal fun onPlaceholderEntered(route: PlayerRoute) {
+        placeholderLaunchIds += route.launchId
+    }
+
+    internal fun onPlaceholderDisposed(route: PlayerRoute) {
+        placeholderLaunchIds -= route.launchId
+        if (ownedRoute != route) hostedLaunchIds -= route.launchId
+    }
+
+    internal fun requestMinimize(): Boolean {
+        if (ownedRoute == null) return false
         minimized = true
         return true
     }
 
-    /** Returns the launch to reopen full screen, or null when nothing is hosted. */
-    fun expand(): PlayerLaunch? {
-        val launch = hostedLaunch ?: return null
-        minimized = false
-        return launch
-    }
-
-    fun close() {
-        hostedRuntime?.flushWatchProgress()
-        reset()
-    }
-
-    private fun reset() {
-        minimized = false
-        hostedLaunch = null
-    }
-
-    fun attach(runtime: PlayerScreenRuntime) {
+    internal fun attach(runtime: PlayerScreenRuntime) {
         hostedRuntime = runtime
     }
 
-    fun detach(runtime: PlayerScreenRuntime) {
+    internal fun detach(runtime: PlayerScreenRuntime) {
         if (hostedRuntime === runtime) hostedRuntime = null
     }
 }
@@ -129,60 +143,68 @@ internal fun PlayerScreenRuntime.handOffToMiniPlayer(): Boolean {
     return MiniPlayerController.requestMinimize()
 }
 
-/** Called before leaving the full player. Keeps the engine alive as a mini card when enabled. */
-internal fun PlayerScreenRuntime.handOffToMiniPlayerIfEnabled() {
-    if (!PlayerSettingsRepository.uiState.value.miniPlayerEnabled) return
-    if (isMiniPresentation) return
-    if (MiniPlayerController.hostedRuntime !== this) return
-    MiniPlayerController.requestMinimize()
+@Composable
+internal fun PlayerScreenRuntime.BindMiniPlayerEffects(presentation: Boolean?) {
+    val runtime = this
+    if (presentation != null) {
+        DisposableEffect(runtime) {
+            MiniPlayerController.attach(runtime)
+            onDispose { MiniPlayerController.detach(runtime) }
+        }
+    }
+    PlatformBackHandler(enabled = presentation == false) {
+        if (!handOffToMiniPlayer()) {
+            flushWatchProgress()
+            playerController?.releaseForExit()
+        }
+        args.onBack()
+    }
+}
+
+@Composable
+fun HostedPlayerRoutePlaceholder(route: PlayerRoute) {
+    DisposableEffect(route) {
+        MiniPlayerController.onPlaceholderEntered(route)
+        onDispose { MiniPlayerController.onPlaceholderDisposed(route) }
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black),
+    )
 }
 
 private val MiniPlayerShape = RoundedCornerShape(14.dp)
+private val MiniPlayerVideoShape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
 private val MiniPlayerInfoHeight = 52.dp
 private val MiniPlayerProgressHeight = 2.dp
 private val MiniPlayerEdgeMargin = 12.dp
+private val MiniPlayerBottomClearance = 96.dp
 
-/**
- * Hosts the live player above the navigation host. In full mode it covers the screen. When the
- * player is minimized it shows a card with the live video and a bar of controls, placed above the
- * bottom navigation bar. [content] renders PlayerScreen; its composition position stays fixed so
- * the video surface is not recreated when switching between the two modes.
- */
 @Composable
-internal fun MiniPlayerHost(
-    topLaunch: PlayerLaunch?,
-    enabled: Boolean,
-    bottomBarHeightPx: Int,
-    onExpand: (PlayerLaunch) -> Unit,
-    content: @Composable (launch: PlayerLaunch, modifier: Modifier, miniPresentation: Boolean) -> Unit,
+fun MiniPlayerHost(
+    hostedRoute: PlayerRoute?,
+    topPlayerRoute: PlayerRoute?,
+    onExpand: (PlayerRoute) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable (PlayerRoute) -> Unit,
 ) {
-    SideEffect { MiniPlayerController.commit(topLaunch, enabled) }
-    if (!enabled) return
-
-    val hosted = MiniPlayerController.hostedLaunch
-    val minimized = MiniPlayerController.minimized
-    val isNewTop = topLaunch != null && topLaunch !== hosted
-    val activeLaunch = when {
-        isNewTop -> topLaunch
-        minimized -> hosted
-        topLaunch != null -> topLaunch
-        else -> null
-    } ?: return
-    val mini = !isNewTop && minimized
-
-    val density = LocalDensity.current
-    val bottomClearance = with(density) {
-        maxOf(bottomBarHeightPx, WindowInsets.safeDrawing.getBottom(density)).toDp()
-    } + MiniPlayerEdgeMargin
-
-    key(System.identityHashCode(activeLaunch)) {
+    SideEffect { MiniPlayerController.commit(topPlayerRoute, hostedRoute) }
+    val route = hostedRoute ?: return
+    val mini = topPlayerRoute == null
+    val profileState by ProfileRepository.state.collectAsStateWithLifecycle()
+    LaunchedEffect(route, mini, profileState) {
+        val runtime = MiniPlayerController.hostedRuntime ?: return@LaunchedEffect
+        if (mini && runtime.profileId != ProfileRepository.activeProfileId) {
+            MiniPlayerController.close()
+        }
+    }
+    key(route.launchId) {
         MiniPlayerFrame(
-            launch = activeLaunch,
+            route = route,
             mini = mini,
-            bottomClearance = bottomClearance,
-            onExpand = {
-                MiniPlayerController.expand()?.let(onExpand)
-            },
+            onExpand = onExpand,
+            modifier = modifier,
             content = content,
         )
     }
@@ -190,85 +212,149 @@ internal fun MiniPlayerHost(
 
 @Composable
 private fun MiniPlayerFrame(
-    launch: PlayerLaunch,
+    route: PlayerRoute,
     mini: Boolean,
-    bottomClearance: Dp,
-    onExpand: () -> Unit,
-    content: @Composable (launch: PlayerLaunch, modifier: Modifier, miniPresentation: Boolean) -> Unit,
+    onExpand: (PlayerRoute) -> Unit,
+    modifier: Modifier,
+    content: @Composable (PlayerRoute) -> Unit,
 ) {
     val colors = MaterialTheme.nuvio.colors
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
     val runtime = MiniPlayerController.hostedRuntime
-    val snapshot = runtime?.playbackSnapshot
-    val durationMs = snapshot?.durationMs ?: 0L
-    val progressFraction = if (snapshot != null && durationMs > 0L) {
-        (snapshot.positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
-    val playing = snapshot != null &&
-        (snapshot.isPlaying || (runtime?.shouldPlay == true && snapshot.isLoading))
-    val subtitle = if (launch.seasonNumber != null && launch.episodeNumber != null) {
-        listOfNotNull(
-            "S${launch.seasonNumber} E${launch.episodeNumber}",
-            launch.episodeTitle?.takeIf { it.isNotBlank() },
-        ).joinToString(" · ")
-    } else {
-        launch.streamSubtitle?.takeIf { it.isNotBlank() }
-    }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val cardWidth = when {
-            !mini -> maxWidth
-            maxWidth >= 600.dp -> 320.dp
-            else -> maxWidth * 0.58f
-        }
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val containerWidthPx = constraints.maxWidth.toFloat()
+        val containerHeightPx = constraints.maxHeight.toFloat()
+        val cardWidth = if (maxWidth >= 600.dp) 320.dp else maxWidth * 0.58f
         val videoHeight = cardWidth * 9f / 16f
+        val cardHeight = videoHeight + MiniPlayerProgressHeight + MiniPlayerInfoHeight
+        val cardWidthPx = with(density) { cardWidth.toPx() }
+        val cardHeightPx = with(density) { cardHeight.toPx() }
+        val videoHeightPx = with(density) { videoHeight.toPx() }
+        val marginPx = with(density) { MiniPlayerEdgeMargin.toPx() }
+        val topInsetPx = WindowInsets.safeDrawing.getTop(density).toFloat()
+        val bottomInsetPx = WindowInsets.safeDrawing.getBottom(density).toFloat()
+        val bottomClearancePx = with(density) { MiniPlayerBottomClearance.toPx() }
+        val minX = marginPx
+        val maxX = (containerWidthPx - cardWidthPx - marginPx).coerceAtLeast(minX)
+        val minY = topInsetPx + marginPx
+        val maxY = (containerHeightPx - cardHeightPx - bottomInsetPx - bottomClearancePx).coerceAtLeast(minY)
+        val offsetX = remember { Animatable(maxX) }
+        val offsetY = remember { Animatable(maxY) }
+        var dockedToEnd by remember { mutableStateOf(true) }
 
-        Column(
-            modifier = if (mini) {
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = MiniPlayerEdgeMargin, bottom = bottomClearance)
-                    .width(cardWidth)
+        LaunchedEffect(minX, maxX, minY, maxY) {
+            offsetX.updateBounds(minX, maxX)
+            offsetY.updateBounds(minY, maxY)
+            offsetX.snapTo(if (dockedToEnd) maxX else minX)
+            offsetY.snapTo(offsetY.value.coerceIn(minY, maxY))
+        }
+
+        val dragModifier = Modifier.pointerInput(minX, maxX, minY, maxY) {
+            val dock: () -> Unit = {
+                dockedToEnd = offsetX.value + cardWidthPx / 2f > containerWidthPx / 2f
+                scope.launch {
+                    offsetX.animateTo(if (dockedToEnd) maxX else minX, tween(durationMillis = 220))
+                }
+            }
+            detectDragGestures(
+                onDragEnd = dock,
+                onDragCancel = dock,
+            ) { change, dragAmount ->
+                change.consume()
+                scope.launch {
+                    offsetX.snapTo(offsetX.value + dragAmount.x)
+                    offsetY.snapTo(offsetY.value + dragAmount.y)
+                }
+            }
+        }
+        val cardOffset: () -> IntOffset = {
+            IntOffset(offsetX.value.roundToInt(), offsetY.value.roundToInt())
+        }
+
+        if (mini) {
+            Box(
+                modifier = Modifier
+                    .offset { cardOffset() }
+                    .size(width = cardWidth, height = cardHeight)
                     .shadow(16.dp, MiniPlayerShape)
                     .clip(MiniPlayerShape)
-                    .background(colors.surfaceElevated)
+                    .background(colors.surfaceElevated),
+            )
+        }
+
+        Box(
+            modifier = if (mini) {
+                Modifier
+                    .offset { cardOffset() }
+                    .size(width = cardWidth, height = videoHeight)
+                    .clip(MiniPlayerVideoShape)
             } else {
                 Modifier.fillMaxSize()
             },
         ) {
-            // Stays the first child in both modes so the player keeps its composition position.
-            Box(
-                modifier = if (mini) {
-                    Modifier
-                        .fillMaxWidth()
-                        .height(videoHeight)
-                } else {
-                    Modifier.fillMaxSize()
-                },
-            ) {
-                content(launch, Modifier.fillMaxSize(), mini)
-                if (mini) {
-                    Box(
+            CompositionLocalProvider(LocalPlayerMiniPresentation provides mini) {
+                content(route)
+            }
+            if (mini) {
+                if (runtime != null && runtime.playbackSnapshot.isLoading && runtime.errorMessage == null) {
+                    CircularProgressIndicator(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .clickable(onClickLabel = stringResource(Res.string.mini_player_expand)) {
-                                onExpand()
-                            },
+                            .align(Alignment.Center)
+                            .size(26.dp),
+                        color = Color.White,
+                        strokeWidth = 2.dp,
                     )
-                    if (snapshot?.isLoading == true && runtime?.errorMessage == null) {
-                        CircularProgressIndicator(
-                            modifier = Modifier
-                                .align(Alignment.Center)
-                                .height(26.dp),
-                            color = Color.White,
-                            strokeWidth = 2.dp,
-                        )
-                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .then(dragModifier)
+                        .clickable(onClickLabel = stringResource(Res.string.mini_player_expand)) {
+                            onExpand(route)
+                        },
+                )
+            }
+        }
+
+        if (mini) {
+            val snapshot = runtime?.playbackSnapshot
+            val durationMs = snapshot?.durationMs ?: 0L
+            val progressFraction = if (snapshot != null && durationMs > 0L) {
+                (snapshot.positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+            } else {
+                0f
+            }
+            val title: String
+            val subtitle: String?
+            if (runtime == null) {
+                title = route.title
+                subtitle = null
+            } else {
+                val isLive = runtime.isLiveTvPlayback
+                val seasonNumber = runtime.activeSeasonNumber
+                val episodeNumber = runtime.activeEpisodeNumber
+                title = if (isLive) runtime.activeStreamTitle else runtime.title
+                subtitle = if (seasonNumber != null && episodeNumber != null) {
+                    listOfNotNull(
+                        "S$seasonNumber E$episodeNumber",
+                        runtime.activeEpisodeTitle?.takeIf { it.isNotBlank() },
+                    ).joinToString(" · ")
+                } else if (isLive) {
+                    runtime.activeStreamSubtitle?.takeIf { it.isNotBlank() }
+                } else {
+                    runtime.activeStreamTitle.takeIf { it.isNotBlank() }
                 }
             }
-
-            if (mini) {
+            val playing = snapshot != null &&
+                (snapshot.isPlaying || (runtime?.shouldPlay == true && snapshot.isLoading))
+            Column(
+                modifier = Modifier
+                    .offset { cardOffset() + IntOffset(0, videoHeightPx.roundToInt()) }
+                    .width(cardWidth)
+                    .then(dragModifier),
+            ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -295,10 +381,10 @@ private fun MiniPlayerFrame(
                     Column(
                         modifier = Modifier
                             .weight(1f)
-                            .clickable { onExpand() },
+                            .clickable { onExpand(route) },
                     ) {
                         Text(
-                            text = launch.title,
+                            text = title,
                             color = colors.textPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.SemiBold,

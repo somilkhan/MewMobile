@@ -18,9 +18,6 @@ internal const val SIMKL_OAUTH2_SCOPE = "media:read media:write"
 internal val simklAppVersion: String
     get() = AppVersionConfig.VERSION_NAME.ifBlank { "dev" }
 
-internal val effectiveSimklClientId: String
-    get() = SimklConfig.CLIENT_ID.ifBlank { SimklAuthStorage.loadManualClientId().orEmpty() }.trim()
-
 internal fun buildSimklApiUrl(
     path: String,
     query: Map<String, String> = emptyMap(),
@@ -30,7 +27,7 @@ internal fun buildSimklApiUrl(
     }
     val parameters = linkedMapOf<String, String>().apply {
         putAll(query)
-        put("client_id", effectiveSimklClientId)
+        put("client_id", SimklConfig.CLIENT_ID)
         put("app-name", SimklConfig.APP_NAME)
         put("app-version", simklAppVersion)
     }

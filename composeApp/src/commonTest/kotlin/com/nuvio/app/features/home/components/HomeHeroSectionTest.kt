@@ -24,15 +24,14 @@ class HomeHeroSectionTest {
     }
 
     @Test
-    fun `mobile portrait hero uses the luq poster ratio`() {
+    fun `mobile hero height stays compact without continue watching`() {
         val layout = homeHeroLayout(
             maxWidthDp = 390f,
             viewportHeightDp = 844f,
         )
 
         assertEquals(false, layout.isTablet)
-        // luq 1.1.0: portrait phones get a fixed 1.5x-width poster hero.
-        assertEquals(585f, layout.heroHeight.value, 0.001f)
+        assertEquals(452.4f, layout.heroHeight.value, 0.001f)
     }
 
     @Test
@@ -47,101 +46,37 @@ class HomeHeroSectionTest {
     }
 
     @Test
-    fun `mobile portrait hero keeps its height above continue watching`() {
+    fun `mobile hero height leaves room for continue watching card section`() {
+        val viewportHeight = 844f
         val continueWatchingLayout = rememberContinueWatchingLayout(maxWidthDp = 390f)
+        val continueWatchingHeight = continueWatchingSectionHeightEstimate(
+            style = ContinueWatchingSectionStyle.Card,
+            layout = continueWatchingLayout,
+            basePosterWidthDp = 110,
+        )
         val reserveHeight = continueWatchingHeroViewportReserveHeight(
             style = ContinueWatchingSectionStyle.Card,
             layout = continueWatchingLayout,
             basePosterWidthDp = 110,
-            showHeaderAccent = true,
         )
         val layout = homeHeroLayout(
             maxWidthDp = 390f,
-            viewportHeightDp = 844f,
+            viewportHeightDp = viewportHeight,
             mobileBelowSectionHeightHintDp = reserveHeight.value,
         )
 
-        assertEquals(585f, layout.heroHeight.value, 0.001f)
+        assertEquals(24f, viewportHeight - layout.heroHeight.value - continueWatchingHeight.value, 0.001f)
     }
 
     @Test
-    fun `mobile landscape hero leaves room for the section below`() {
+    fun `mobile hero can shrink below default minimum to fit short viewport`() {
         val layout = homeHeroLayout(
-            maxWidthDp = 560f,
-            viewportHeightDp = 360f,
-            mobileBelowSectionHeightHintDp = 100f,
+            maxWidthDp = 390f,
+            viewportHeightDp = 568f,
+            mobileBelowSectionHeightHintDp = 300f,
         )
 
         assertEquals(false, layout.isTablet)
-        assertEquals(260f, layout.heroHeight.value, 0.001f)
+        assertEquals(268f, layout.heroHeight.value, 0.001f)
     }
-
-    @Test
-    fun `mobile landscape hero can shrink below default minimum to fit short viewport`() {
-        val layout = homeHeroLayout(
-            maxWidthDp = 560f,
-            viewportHeightDp = 300f,
-            mobileBelowSectionHeightHintDp = 100f,
-        )
-
-        assertEquals(false, layout.isTablet)
-        assertEquals(200f, layout.heroHeight.value, 0.001f)
-    }
-
-    @Test
-    fun `original TMDB title mode prefers the title selected for the home item`() {
-        assertEquals(
-            "Original title",
-            selectHomeHeroDisplayTitle(
-                itemTitle = "Original title",
-                detailTitle = "Localized title",
-                preferItemTitle = true,
-            ),
-        )
-        assertEquals(
-            "Localized title",
-            selectHomeHeroDisplayTitle(
-                itemTitle = "Original title",
-                detailTitle = "Localized title",
-                preferItemTitle = false,
-            ),
-        )
-    }
-
-    @Test
-    fun `hero title selection falls back when preferred source is blank`() {
-        assertEquals(
-            "Fallback title",
-            selectHomeHeroDisplayTitle(
-                itemTitle = " ",
-                detailTitle = "Fallback title",
-                preferItemTitle = true,
-            ),
-        )
-        assertEquals(
-            "Fallback title",
-            selectHomeHeroDisplayTitle(
-                itemTitle = "Fallback title",
-                detailTitle = " ",
-                preferItemTitle = false,
-            ),
-        )
-    }
-
-    @Test
-    fun `original title mode prefers matching hero artwork logo`() {
-        assertEquals(
-            "original-logo.png",
-            selectHomeHeroLogoUrl("original-logo.png", "localized-logo.png", preferItemLogo = true),
-        )
-        assertEquals(
-            "localized-logo.png",
-            selectHomeHeroLogoUrl("original-logo.png", "localized-logo.png", preferItemLogo = false),
-        )
-        assertEquals(
-            "detail-logo.png",
-            selectHomeHeroLogoUrl(" ", "detail-logo.png", preferItemLogo = true),
-        )
-    }
-
 }

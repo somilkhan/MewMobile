@@ -38,7 +38,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -70,14 +69,13 @@ fun DetailHero(
     meta: MetaDetails,
     isTablet: Boolean = false,
     scrollOffset: () -> Int = { 0 },
-    scrollOffsetProvider: (() -> Float)? = null,
     stretchPx: () -> Float = { 0f },
     contentMaxWidth: Dp = 560.dp,
     onHeightChanged: (Int) -> Unit = {},
     heroTrailerSourceUrl: String? = null,
     heroTrailerSourceAudioUrl: String? = null,
     heroTrailerReady: Boolean = false,
-    heroTrailerPlayWhenReady: Boolean = false,
+    heroTrailerPlayWhenReady: () -> Boolean = { false },
     heroTrailerMuted: Boolean = true,
     heroGradientColor: Color? = null,
     cinematicBackground: Boolean = false,
@@ -88,7 +86,6 @@ fun DetailHero(
     onHeroTrailerError: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    val resolvedScrollOffset = scrollOffsetProvider ?: { scrollOffset().toFloat() }
     BoxWithConstraints(
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -148,7 +145,7 @@ fun DetailHero(
                                 .heroStretchZoom(stretchPx)
                                 .graphicsLayer {
                                     alpha = backdropFocus.revealAlpha
-                                    translationY = resolvedScrollOffset() * 0.5f
+                                    translationY = scrollOffset() * 0.5f
                                     scaleX = 1.08f
                                     scaleY = 1.08f
                                 },
@@ -176,7 +173,7 @@ fun DetailHero(
                         HeroTrailerPlayerSurface(
                             sourceUrl = heroTrailerSourceUrl,
                             sourceAudioUrl = heroTrailerSourceAudioUrl,
-                            playWhenReady = heroTrailerPlayWhenReady,
+                            playWhenReady = heroTrailerPlayWhenReady(),
                             muted = heroTrailerMuted,
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
@@ -185,7 +182,7 @@ fun DetailHero(
                                 .heroStretchZoom(stretchPx)
                                 .graphicsLayer {
                                     alpha = trailerAlpha
-                                    translationY = resolvedScrollOffset() * 0.5f
+                                    translationY = scrollOffset() * 0.5f
                                     scaleX = 1.08f
                                     scaleY = 1.08f
                                 },
@@ -199,7 +196,6 @@ fun DetailHero(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .focusProperties { canFocus = false }
                             .clickable(
                                 enabled = heroTrailerReady,
                                 interactionSource = remember { MutableInteractionSource() },
@@ -211,6 +207,7 @@ fun DetailHero(
                         targetState = heroTrailerMuted,
                         modifier = Modifier
                             .align(Alignment.TopEnd)
+                            .padding(LocalVerticalBarPadding.current)
                             .padding(
                                 top = heroChromeTopPadding,
                                 end = heroChromeEndPadding,

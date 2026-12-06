@@ -21,10 +21,9 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import com.nuvio.app.MainActivity
 import com.nuvio.app.core.network.NetworkErrorInterceptor
-import com.nuvio.app.core.network.SharedOkHttpClient
 import com.nuvio.app.core.storage.ProfileScopedKey
+import com.nuvio.app.features.settings.AppIconPlatform
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.OkHttp
@@ -77,7 +76,6 @@ internal actual object EpisodeReleaseNotificationPlatform {
     private var pendingPermissionContinuation: kotlin.coroutines.Continuation<Boolean>? = null
     private val httpClient by lazy {
         HttpClient(OkHttp) {
-            engine { preconfigured = SharedOkHttpClient.base }
             install(HttpTimeout) {
                 requestTimeoutMillis = 15_000
                 connectTimeoutMillis = 15_000
@@ -323,42 +321,6 @@ internal actual object EpisodeReleaseNotificationPlatform {
         }
     }
 
-    actual suspend fun showCloudStreamPluginUpdates(pluginNames: List<String>) {
-        val context = appContext ?: return
-        if (pluginNames.isEmpty() || !notificationsAuthorized()) return
-
-        val updatesChannelId = "cloudstream_plugin_updates"
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-                ?: return
-            if (manager.getNotificationChannel(updatesChannelId) == null) {
-                manager.createNotificationChannel(
-                    NotificationChannel(
-                        updatesChannelId,
-                        "CloudStream extension updates",
-                        NotificationManager.IMPORTANCE_LOW,
-                    ).apply {
-                        description = "Updates for installed CloudStream extensions"
-                        setSound(null, null)
-                        enableVibration(false)
-                    },
-                )
-            }
-        }
-
-        val names = pluginNames.distinct()
-        val notification = NotificationCompat.Builder(context, updatesChannelId)
-            .setSmallIcon(com.nuvio.app.R.drawable.ic_notification_small)
-            .setContentTitle("CloudStream extensions updated")
-            .setContentText("${names.size} extension${if (names.size == 1) "" else "s"} updated")
-            .setStyle(NotificationCompat.BigTextStyle().bigText(names.joinToString(separator = "\n")))
-            .setAutoCancel(true)
-            .setSilent(true)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .build()
-        NotificationManagerCompat.from(context).notify(0x4353, notification)
-    }
-
     actual suspend fun showTestNotification(request: EpisodeReleaseNotificationRequest) {
         val context = appContext ?: return
         ensureNotificationChannel()
@@ -375,10 +337,9 @@ internal actual object EpisodeReleaseNotificationPlatform {
     ): android.app.Notification {
         val pendingIntent = buildPendingIntent(context, request)
         val backdropBitmap = loadBackdropBitmap(request.backdropUrl)
-        // Mew: show the launcher icon the user picked, not a leftover Nuvio Enhanced asset.
         val appIconBitmap = ContextCompat.getDrawable(
             context,
-            com.nuvio.app.features.settings.AppIconPlatform.currentLauncherIconResource(context),
+            AppIconPlatform.currentLauncherIconResource(context),
         )?.toBitmap()
 
         return NotificationCompat.Builder(context, channelId)
@@ -414,7 +375,8 @@ internal actual object EpisodeReleaseNotificationPlatform {
         context: Context,
         request: EpisodeReleaseNotificationRequest,
     ): PendingIntent {
-        val launchIntent = Intent(context, MainActivity::class.java).apply {
+        val launchIntent = Intent().apply {
+            component = AppIconPlatform.currentLauncherComponent(context)
             action = Intent.ACTION_VIEW
             data = android.net.Uri.parse(request.deepLinkUrl)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or

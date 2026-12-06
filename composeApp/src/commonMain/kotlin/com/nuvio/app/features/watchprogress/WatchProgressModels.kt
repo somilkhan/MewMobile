@@ -231,6 +231,7 @@ data class ContinueWatchingItem(
     val progressFraction: Float,
     val isReleaseAlert: Boolean = false,
     val isNewSeasonRelease: Boolean = false,
+    val isPremiere: Boolean = false,
     val rawPosterUrl: String? = null,
     val rawBackgroundUrl: String? = null,
     val shufflePlayback: Boolean = false,
@@ -255,24 +256,6 @@ data class ContinueWatchingPreferencesUiState(
     val sortMode: ContinueWatchingSortMode = ContinueWatchingSortMode.DEFAULT,
     val clickAction: ContinueWatchingClickAction = ContinueWatchingClickAction.STREAM,
 )
-
-fun List<WatchProgressEntry>.profileContinueWatchingEntries(limit: Int = Int.MAX_VALUE): List<WatchProgressEntry> =
-    asSequence()
-        .filter { entry -> !entry.isLiveTvProgressEntry() }
-        .filter { entry -> entry.isResumable && entry.progressFraction >= 0.02f }
-        .sortedByDescending { entry -> entry.lastUpdatedEpochMs }
-        .distinctBy { entry -> entry.profileContinueWatchingGroupKey() }
-        .take(limit)
-        .toList()
-
-private fun WatchProgressEntry.profileContinueWatchingGroupKey(): String {
-    val normalizedType = parentMetaType.trim().lowercase()
-    return if (isEpisode || normalizedType in setOf("series", "show", "tv", "tvshow")) {
-        "series:${parentMetaId.trim()}"
-    } else {
-        "item:${parentMetaType.trim().lowercase()}:${videoId.trim().ifBlank { parentMetaId.trim() }}"
-    }
-}
 
 internal fun nextUpDismissKey(
     contentId: String,
@@ -408,3 +391,19 @@ fun buildPlaybackVideoId(
     episodeNumber = episodeNumber,
     fallbackVideoId = fallbackVideoId,
 )
+
+fun List<WatchProgressEntry>.profileContinueWatchingEntries(limit: Int = Int.MAX_VALUE): List<WatchProgressEntry> =
+    asSequence()
+        .filter { entry -> !entry.isLiveTvProgressEntry() }
+        .filter { entry -> entry.isResumable && entry.progressFraction >= 0.02f }
+        .sortedByDescending { entry -> entry.lastUpdatedEpochMs }
+        .distinctBy { entry ->
+            val normalizedType = entry.parentMetaType.trim().lowercase()
+            if (entry.isEpisode || normalizedType in setOf("series", "show", "tv", "tvshow")) {
+                "series:${entry.parentMetaId.trim()}"
+            } else {
+                "item:$normalizedType:${entry.videoId.trim().ifBlank { entry.parentMetaId.trim() }}"
+            }
+        }
+        .take(limit)
+        .toList()

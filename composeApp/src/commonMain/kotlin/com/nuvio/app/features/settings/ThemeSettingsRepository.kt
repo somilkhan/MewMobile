@@ -4,20 +4,20 @@ import com.nuvio.app.core.ui.AppTheme
 import com.nuvio.app.core.ui.CustomThemeColors
 import com.nuvio.app.core.ui.NativeTabBridge
 import com.nuvio.app.core.ui.ThemeColors
-import androidx.compose.ui.graphics.Color
-import com.nuvio.app.core.ui.ThemeAccentColor
-import com.nuvio.app.core.ui.formatHexColor
-import com.nuvio.app.core.ui.glass.LiquidGlassEffectDefaults
-import com.nuvio.app.core.ui.glass.LiquidGlassEffectSettings
 import com.nuvio.app.core.ui.glass.LiquidGlassSettings
 import com.nuvio.app.core.ui.glass.LiquidGlassStyle
+import com.nuvio.app.core.ui.glass.LiquidGlassEffectDefaults
+import com.nuvio.app.core.ui.glass.LiquidGlassEffectSettings
 import com.nuvio.app.core.ui.glass.decodeLiquidGlassEffectSettings
 import com.nuvio.app.core.ui.glass.encodeLiquidGlassEffectSettings
 import com.nuvio.app.core.ui.glass.migrateLegacyNavBarGlassEffects
-import com.nuvio.app.core.ui.nativeAccentGradientHex
+import com.nuvio.app.core.ui.formatHexColor
 import com.nuvio.app.core.ui.parseHexColor
-import com.nuvio.app.core.ui.toThemeColor
-import com.nuvio.app.core.ui.toThemeHex
+import com.nuvio.app.core.ui.nativeAccentGradientHex
+import com.nuvio.app.features.membership.MemberAccessRepository
+import com.nuvio.app.features.membership.resolveCustomThemeColors
+import com.nuvio.app.features.membership.resolveAppTheme
+import com.nuvio.app.features.profiles.ProfileRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,26 +28,18 @@ import kotlinx.coroutines.launch
 
 internal const val DEFAULT_NAV_BAR_ICON_COLOR = 0x969CA3
 
-// Mew: Sumi is the theme for installs (and profiles) that never picked one.
-// A theme the user chose explicitly, including Mew, is always kept.
-internal val DefaultAppTheme = AppTheme.SUMI
-
 object ThemeSettingsRepository {
-    private val _selectedTheme = MutableStateFlow(DefaultAppTheme)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _selectedThemePreference = MutableStateFlow<AppTheme?>(null)
     val selectedThemePreference: StateFlow<AppTheme?> = _selectedThemePreference.asStateFlow()
+    private val _selectedTheme = MutableStateFlow(AppTheme.WHITE)
     val selectedTheme: StateFlow<AppTheme> = _selectedTheme.asStateFlow()
 
-    private val _customThemeFirstColor = MutableStateFlow(ThemeAccentColor.PINK.color)
-    val customThemeFirstColor: StateFlow<Color> = _customThemeFirstColor.asStateFlow()
-
-    private val _customThemeSecondColor = MutableStateFlow(ThemeAccentColor.CYAN.color)
-    val customThemeSecondColor: StateFlow<Color> = _customThemeSecondColor.asStateFlow()
-
-    /** luq-compatible view of Mew's two custom colors (consumed by app background / layout pages). */
-    private val _customThemeColors = MutableStateFlow(mewCustomThemeColors(ThemeAccentColor.PINK.color, ThemeAccentColor.CYAN.color))
+    private val _customThemePreference = MutableStateFlow(CustomThemeColors.Default)
+    val customThemePreference: StateFlow<CustomThemeColors> = _customThemePreference.asStateFlow()
+    private val _customThemeColors = MutableStateFlow(CustomThemeColors.solid(CustomThemeColors.Default.second))
     val customThemeColors: StateFlow<CustomThemeColors> = _customThemeColors.asStateFlow()
-    val customThemePreference: StateFlow<CustomThemeColors> = customThemeColors
+
     private val _amoledEnabled = MutableStateFlow(false)
     val amoledEnabled: StateFlow<Boolean> = _amoledEnabled.asStateFlow()
 
@@ -56,9 +48,6 @@ object ThemeSettingsRepository {
 
     private val _liquidGlassNativeTabBarEnabled = MutableStateFlow(NuvioTabBarBehavior.Default.isEnabled)
     val liquidGlassNativeTabBarEnabled: StateFlow<Boolean> = _liquidGlassNativeTabBarEnabled.asStateFlow()
-
-    private val _liquidGlassAutoHideOnScrollEnabled = MutableStateFlow(false)
-    val liquidGlassAutoHideOnScrollEnabled: StateFlow<Boolean> = _liquidGlassAutoHideOnScrollEnabled.asStateFlow()
 
     private val _dynamicArtworkBackgroundEnabled = MutableStateFlow(false)
     val dynamicArtworkBackgroundEnabled: StateFlow<Boolean> = _dynamicArtworkBackgroundEnabled.asStateFlow()
@@ -104,8 +93,10 @@ object ThemeSettingsRepository {
     val liquidGlassEffectsEnabled: StateFlow<Boolean> = _liquidGlassEffectsEnabled.asStateFlow()
 
     private var hasLoaded = false
+    private var observesMembership = false
 
     fun ensureLoaded() {
+        observeMembership()
         if (hasLoaded) return
         loadFromDisk()
     }
@@ -117,20 +108,21 @@ object ThemeSettingsRepository {
 
     fun clearLocalState() {
         hasLoaded = false
-        _selectedTheme.value = DefaultAppTheme
         _selectedThemePreference.value = null
-        _customThemeFirstColor.value = ThemeAccentColor.PINK.color
-        _customThemeSecondColor.value = ThemeAccentColor.CYAN.color
-        syncCustomThemeColors()
+        _selectedTheme.value = AppTheme.WHITE
+        _customThemePreference.value = CustomThemeColors.Default
+        _customThemeColors.value = CustomThemeColors.solid(CustomThemeColors.Default.second)
         _amoledEnabled.value = false
-        _liquidGlassNativeTabBarEnabled.value = false
-        _liquidGlassAutoHideOnScrollEnabled.value = false
-        _tabBarBehavior.value = NuvioTabBarBehavior.OFF
+        _tabBarBehavior.value = NuvioTabBarBehavior.Default
+        _liquidGlassNativeTabBarEnabled.value = NuvioTabBarBehavior.Default.isEnabled
         _dynamicArtworkBackgroundEnabled.value = false
         _showCatalogAccentEnabled.value = false
-        NativeTabBridge.publishAccentColor(DefaultAppTheme.nativeTabAccentHex())
-        NativeTabBridge.publishTabBarBehavior(NuvioTabBarBehavior.OFF)
-        NativeTabBridge.publishLiquidGlassEnabled(false)
+        NativeTabBridge.publishAccentColor(
+            hexColor = AppTheme.WHITE.nativeTabAccentHex(),
+            gradientHexColors = ThemeColors.getColorPalette(AppTheme.WHITE).nativeAccentGradientHex(),
+        )
+        NativeTabBridge.publishTabBarBehavior(NuvioTabBarBehavior.Default)
+        NativeTabBridge.publishLiquidGlassEnabled(NuvioTabBarBehavior.Default.isEnabled)
         _selectedAppLanguage.value = AppLanguage.DEVICE
         _navBarGlowEnabled.value = true
         _navBarDefaultIconColorEnabled.value = false
@@ -145,28 +137,22 @@ object ThemeSettingsRepository {
         _liquidGlassEffectsEnabled.value = LiquidGlassSettings.enabled
     }
 
+    fun applyProfileTheme(profileId: Int) {
+        val stored = ThemeSettingsStorage.loadSelectedTheme(profileId)
+        _selectedThemePreference.value = AppTheme.entries.firstOrNull { it.name == stored }
+        _customThemePreference.value = CustomThemeColors.decode(ThemeSettingsStorage.loadCustomThemeColors(profileId))
+        applyEffectiveTheme()
+    }
+
     private fun loadFromDisk() {
         hasLoaded = true
-        val stored = ThemeSettingsStorage.loadSelectedTheme()
-        val theme = stored.toAppTheme()
-        _selectedTheme.value = theme
-        _selectedThemePreference.value = stored?.let { theme }
-        _customThemeFirstColor.value = ThemeSettingsStorage.loadCustomThemeFirstColor()
-            .toThemeColor(ThemeAccentColor.PINK.color)
-        _customThemeSecondColor.value = ThemeSettingsStorage.loadCustomThemeSecondColor()
-            .toThemeColor(ThemeAccentColor.CYAN.color)
-        syncCustomThemeColors()
-        NativeTabBridge.publishAccentColor(theme.nativeTabAccentHex(_customThemeFirstColor.value))
+        applyProfileTheme(ProfileRepository.activeProfileId)
         _amoledEnabled.value = ThemeSettingsStorage.loadAmoledEnabled() ?: false
-        val liquidGlassEnabled = ThemeSettingsStorage.loadLiquidGlassNativeTabBarEnabled() ?: false
-        _liquidGlassNativeTabBarEnabled.value = liquidGlassEnabled
-        _liquidGlassAutoHideOnScrollEnabled.value =
-            ThemeSettingsStorage.loadLiquidGlassAutoHideOnScrollEnabled() ?: false
-        NativeTabBridge.publishLiquidGlassEnabled(liquidGlassEnabled)
         val behavior = NuvioTabBarBehavior.fromKey(ThemeSettingsStorage.loadTabBarBehavior())
-            ?: legacyTabBarBehavior()
-        _tabBarBehavior.value = behavior
-        NativeTabBridge.publishTabBarBehavior(behavior)
+            ?: NuvioTabBarBehavior.fromLegacyEnabled(
+                ThemeSettingsStorage.loadLiquidGlassNativeTabBarEnabled(),
+            )
+        applyTabBarBehavior(behavior)
         _dynamicArtworkBackgroundEnabled.value =
             ThemeSettingsStorage.loadDynamicArtworkBackgroundEnabled() ?: false
         _showCatalogAccentEnabled.value =
@@ -198,40 +184,25 @@ object ThemeSettingsRepository {
         _liquidGlassEffectsEnabled.value = LiquidGlassSettings.enabled
     }
 
-    /** luq API: maps the three-stop luq custom theme onto Mew's two custom accent colors. */
     fun setCustomTheme(colors: CustomThemeColors) {
         ensureLoaded()
-        setCustomThemeFirstColor(Color(0xFF000000.toInt() or colors.first))
-        setCustomThemeSecondColor(Color(0xFF000000.toInt() or colors.second))
-        setTheme(AppTheme.CUSTOM)
+        val selectedColors = resolveCustomThemeColors(
+            colors,
+            MemberAccessRepository.access.value.tier,
+        )
+        ThemeSettingsStorage.saveCustomThemeColors(selectedColors.encode())
+        ThemeSettingsStorage.saveSelectedTheme(AppTheme.CUSTOM.name)
+        _customThemePreference.value = selectedColors
+        _selectedThemePreference.value = AppTheme.CUSTOM
+        applyEffectiveTheme()
     }
 
     fun setTheme(theme: AppTheme) {
         ensureLoaded()
-        if (_selectedTheme.value == theme) return
-        _selectedTheme.value = theme
+        if (_selectedThemePreference.value == theme) return
         _selectedThemePreference.value = theme
         ThemeSettingsStorage.saveSelectedTheme(theme.name)
-        NativeTabBridge.publishAccentColor(theme.nativeTabAccentHex(_customThemeFirstColor.value))
-    }
-
-    fun setCustomThemeFirstColor(color: Color) {
-        ensureLoaded()
-        if (_customThemeFirstColor.value == color) return
-        _customThemeFirstColor.value = color
-        ThemeSettingsStorage.saveCustomThemeFirstColor(color.toThemeHex())
-        syncCustomThemeColors()
-        if (_selectedTheme.value == AppTheme.CUSTOM) {
-            NativeTabBridge.publishAccentColor(AppTheme.CUSTOM.nativeTabAccentHex(color))
-        }
-    }
-
-    fun setCustomThemeSecondColor(color: Color) {
-        ensureLoaded()
-        if (_customThemeSecondColor.value == color) return
-        _customThemeSecondColor.value = color
-        ThemeSettingsStorage.saveCustomThemeSecondColor(color.toThemeHex())
-        syncCustomThemeColors()
+        applyEffectiveTheme()
     }
 
     fun setAmoled(enabled: Boolean) {
@@ -254,39 +225,8 @@ object ThemeSettingsRepository {
     private fun applyTabBarBehavior(behavior: NuvioTabBarBehavior) {
         _tabBarBehavior.value = behavior
         _liquidGlassNativeTabBarEnabled.value = behavior.isEnabled
-        val autoHide = behavior.respondsToScroll
-        if (_liquidGlassAutoHideOnScrollEnabled.value != autoHide) {
-            _liquidGlassAutoHideOnScrollEnabled.value = autoHide
-            ThemeSettingsStorage.saveLiquidGlassAutoHideOnScrollEnabled(autoHide)
-        }
         NativeTabBridge.publishTabBarBehavior(behavior)
         NativeTabBridge.publishLiquidGlassEnabled(behavior.isEnabled)
-    }
-
-    /** Mew toggle: Liquid Glass native tab bar on/off. */
-    fun setLiquidGlassNativeTabBar(enabled: Boolean) {
-        ensureLoaded()
-        if (_liquidGlassNativeTabBarEnabled.value == enabled) return
-        _liquidGlassNativeTabBarEnabled.value = enabled
-        ThemeSettingsStorage.saveLiquidGlassNativeTabBarEnabled(enabled)
-        NativeTabBridge.publishLiquidGlassEnabled(enabled)
-        val behavior = legacyTabBarBehavior()
-        _tabBarBehavior.value = behavior
-        ThemeSettingsStorage.saveTabBarBehavior(behavior.key)
-        NativeTabBridge.publishTabBarBehavior(behavior)
-    }
-
-    private fun legacyTabBarBehavior(): NuvioTabBarBehavior = when {
-        !_liquidGlassNativeTabBarEnabled.value -> NuvioTabBarBehavior.OFF
-        _liquidGlassAutoHideOnScrollEnabled.value -> NuvioTabBarBehavior.AUTO_HIDE
-        else -> NuvioTabBarBehavior.STATIC
-    }
-
-    private fun syncCustomThemeColors() {
-        _customThemeColors.value = mewCustomThemeColors(
-            _customThemeFirstColor.value,
-            _customThemeSecondColor.value,
-        )
     }
 
     fun setDynamicArtworkBackground(enabled: Boolean) {
@@ -301,19 +241,6 @@ object ThemeSettingsRepository {
         if (_showCatalogAccentEnabled.value == enabled) return
         _showCatalogAccentEnabled.value = enabled
         ThemeSettingsStorage.saveShowCatalogAccentEnabled(enabled)
-    }
-
-    fun setLiquidGlassAutoHideOnScroll(enabled: Boolean) {
-        ensureLoaded()
-        if (_liquidGlassAutoHideOnScrollEnabled.value == enabled) return
-        _liquidGlassAutoHideOnScrollEnabled.value = enabled
-        ThemeSettingsStorage.saveLiquidGlassAutoHideOnScrollEnabled(enabled)
-        if (_liquidGlassNativeTabBarEnabled.value) {
-            val behavior = legacyTabBarBehavior()
-            _tabBarBehavior.value = behavior
-            ThemeSettingsStorage.saveTabBarBehavior(behavior.key)
-            NativeTabBridge.publishTabBarBehavior(behavior)
-        }
     }
 
     fun setAppLanguage(language: AppLanguage) {
@@ -472,24 +399,32 @@ object ThemeSettingsRepository {
         _liquidGlassEffectsEnabled.value = LiquidGlassSettings.enabled
     }
 
+    private fun observeMembership() {
+        if (observesMembership) return
+        observesMembership = true
+        MemberAccessRepository.ensureStarted()
+        scope.launch {
+            MemberAccessRepository.access.collect {
+                if (hasLoaded) applyEffectiveTheme()
+            }
+        }
+    }
+
+    private fun applyEffectiveTheme() {
+        val access = MemberAccessRepository.access.value
+        val effective = resolveAppTheme(
+            selectedTheme = _selectedThemePreference.value,
+            entitlements = access.entitlements,
+        )
+        _customThemeColors.value = resolveCustomThemeColors(_customThemePreference.value, access.tier)
+        _selectedTheme.value = effective
+        val palette = ThemeColors.getColorPalette(effective, _customThemeColors.value)
+        NativeTabBridge.publishAccentColor(
+            hexColor = palette.nativeAccentHex,
+            gradientHexColors = palette.nativeAccentGradientHex(),
+        )
+    }
 }
 
-private fun AppTheme.nativeTabAccentHex(customFirst: Color = ThemeAccentColor.PINK.color): String =
-    ThemeColors.getColorPalette(this, customFirst = customFirst).nativeAccentHex
-
-internal fun String?.toAppTheme(): AppTheme = when (this) {
-    "AURORA", "LAVENDER" -> AppTheme.MESSENGER
-    "PRISM" -> AppTheme.AMETHYST
-    "NEBULA", "ORCHID" -> AppTheme.BLOSSOM
-    "OPAL", "TWILIGHT" -> AppTheme.LAGOON
-    "ULTRAVIOLET" -> AppTheme.SUNSET
-    else -> this?.let { stored -> AppTheme.entries.firstOrNull { it.name == stored } } ?: DefaultAppTheme
-}
-
-private fun Color.toRgbInt(): Int =
-    ((red * 255f).toInt().coerceIn(0, 255) shl 16) or
-        ((green * 255f).toInt().coerceIn(0, 255) shl 8) or
-        (blue * 255f).toInt().coerceIn(0, 255)
-
-private fun mewCustomThemeColors(first: Color, second: Color): CustomThemeColors =
-    CustomThemeColors(first.toRgbInt(), second.toRgbInt(), second.toRgbInt())
+private fun AppTheme.nativeTabAccentHex(): String =
+    ThemeColors.getColorPalette(this).nativeAccentHex

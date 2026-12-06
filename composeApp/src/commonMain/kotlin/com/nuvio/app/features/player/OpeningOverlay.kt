@@ -59,13 +59,8 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_player_close
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Opening overlay with the title and artwork kept at the centre while the status text and the
- * progress bar below them change. Used only when the stable opening overlay setting is on; the
- * default overlay in PlayerOverlays.kt is unchanged.
- */
 @Composable
-internal fun StableOpeningOverlay(
+internal fun OpeningOverlay(
     artwork: String?,
     logo: String?,
     title: String?,

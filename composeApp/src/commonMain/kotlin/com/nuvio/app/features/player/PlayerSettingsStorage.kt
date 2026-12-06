@@ -25,22 +25,6 @@ internal expect object PlayerSettingsStorage {
     fun saveShowPlayerLoadingStatus(enabled: Boolean)
     fun loadPauseOverlayEnabled(): Boolean?
     fun savePauseOverlayEnabled(enabled: Boolean)
-    fun loadStableOpeningOverlayEnabled(): Boolean?
-    fun saveStableOpeningOverlayEnabled(enabled: Boolean)
-    fun loadChapterTitleEnabled(): Boolean?
-    fun saveChapterTitleEnabled(enabled: Boolean)
-    fun loadPlayerLiquidGlassEnabled(): Boolean?
-    fun savePlayerLiquidGlassEnabled(enabled: Boolean)
-    fun loadNextEpisodeSwipeDismissEnabled(): Boolean?
-    fun saveNextEpisodeSwipeDismissEnabled(enabled: Boolean)
-    fun loadMiniPlayerEnabled(): Boolean?
-    fun saveMiniPlayerEnabled(enabled: Boolean)
-    fun loadSkipBackwardSeconds(): Int?
-    fun saveSkipBackwardSeconds(seconds: Int)
-    fun loadSkipForwardSeconds(): Int?
-    fun saveSkipForwardSeconds(seconds: Int)
-    fun loadToolbarLayout(): String?
-    fun saveToolbarLayout(layout: String)
     fun loadShowParentalGuide(): Boolean?
     fun saveShowParentalGuide(enabled: Boolean)
     fun loadResizeMode(): String?
@@ -49,23 +33,29 @@ internal expect object PlayerSettingsStorage {
     fun saveHoldToSpeedEnabled(enabled: Boolean)
     fun loadHoldToSpeedValue(): Float?
     fun saveHoldToSpeedValue(speed: Float)
+    fun loadSkipBackwardSeconds(): Int?
+    fun saveSkipBackwardSeconds(seconds: Int)
     fun loadSkipIntroOffsetSeconds(): Int?
     fun saveSkipIntroOffsetSeconds(seconds: Int)
+    fun loadSkipForwardSeconds(): Int?
+    fun saveSkipForwardSeconds(seconds: Int)
+    fun loadToolbarLayout(): String?
+    fun saveToolbarLayout(layout: String)
     fun loadLegacyBottomButtons(): String?
     fun saveLegacyBottomButtons(layout: String)
     fun loadLegacyTopButtons(): String?
     fun saveLegacyTopButtons(layout: String)
     fun loadTouchGesturesEnabled(): Boolean?
     fun saveTouchGesturesEnabled(enabled: Boolean)
-    fun loadRememberPlayerBrightnessEnabled(): Boolean?
-    fun saveRememberPlayerBrightnessEnabled(enabled: Boolean)
-    fun loadRememberedPlayerBrightness(): Float?
-    fun saveRememberedPlayerBrightness(level: Float)
-    fun loadVolumeBoostPercent(): Int?
-    fun saveVolumeBoostPercent(percent: Int)
     fun loadSwipeToSeekEnabled(): Boolean?
     fun loadPlayerControlGlassEnabled(): Boolean?
     fun savePlayerControlGlassEnabled(enabled: Boolean)
+    fun loadAddonSubtitleStartupMode(): String?
+    fun saveAddonSubtitleStartupMode(mode: String)
+    fun loadAvoidDisplayCutout(): Boolean?
+    fun saveAvoidDisplayCutout(enabled: Boolean)
+    fun loadLiftSubtitlesWithControls(): Boolean?
+    fun saveLiftSubtitlesWithControls(enabled: Boolean)
     fun loadShowSkipButtons(): Boolean?
     fun saveShowSkipButtons(enabled: Boolean)
     fun loadShowEndTime(): Boolean?
@@ -101,26 +91,18 @@ internal expect object PlayerSettingsStorage {
     fun saveSubtitleBackgroundColor(colorHex: String)
     fun loadSubtitleAppearance(): String?
     fun saveSubtitleAppearance(value: String)
+    fun loadAssSubtitleStyle(): String?
+    fun saveAssSubtitleStyle(value: String)
     fun loadSubtitleOutlineColor(): String?
     fun saveSubtitleOutlineColor(colorHex: String)
     fun loadSubtitleOutlineEnabled(): Boolean?
     fun saveSubtitleOutlineEnabled(enabled: Boolean)
     fun loadSubtitleOutlineWidth(): Int?
     fun saveSubtitleOutlineWidth(width: Int)
-    fun loadSubtitleShadowEnabled(): Boolean?
-    fun saveSubtitleShadowEnabled(enabled: Boolean)
-    fun loadSubtitleShadowStrength(): Int?
-    fun saveSubtitleShadowStrength(strength: Int)
     fun loadSubtitleBold(): Boolean?
     fun saveSubtitleBold(enabled: Boolean)
     fun loadSubtitleFontSizeSp(): Int?
     fun saveSubtitleFontSizeSp(fontSizeSp: Int)
-    fun loadSubtitleFontFamily(): String?
-    fun saveSubtitleFontFamily(fontFamily: String)
-    fun loadSubtitleCustomFontName(): String?
-    fun saveSubtitleCustomFontName(fontName: String?)
-    fun loadSubtitleCustomFontPath(): String?
-    fun saveSubtitleCustomFontPath(fontPath: String?)
     fun loadSubtitleBottomOffset(): Int?
     fun saveSubtitleBottomOffset(bottomOffset: Int)
     fun loadSubtitleStripSdh(): Boolean?
@@ -129,8 +111,6 @@ internal expect object PlayerSettingsStorage {
     fun saveSubtitleUseForcedSubtitles(enabled: Boolean)
     fun loadSubtitleShowOnlyPreferredLanguages(): Boolean?
     fun saveSubtitleShowOnlyPreferredLanguages(enabled: Boolean)
-    fun loadAddonSubtitleStartupMode(): String?
-    fun saveAddonSubtitleStartupMode(mode: String)
     fun loadStreamReuseLastLinkEnabled(): Boolean?
     fun saveStreamReuseLastLinkEnabled(enabled: Boolean)
     fun loadStreamReuseLastLinkCacheHours(): Int?
@@ -145,9 +125,46 @@ internal expect object PlayerSettingsStorage {
     fun loadAndroidAnimeUpscaleEnabled(): Boolean?
     fun loadAndroidAnimeLineSharpenEnabled(): Boolean?
     fun loadAndroidExoChaptersEnabled(): Boolean?
+    fun loadChapterTitleEnabled(): Boolean?
     fun saveAndroidLibmpvYuv420pEnabled(enabled: Boolean)
-    fun loadAndroidMemorySafeBufferEnabled(): Boolean?
-    fun saveAndroidMemorySafeBufferEnabled(enabled: Boolean)
+    fun saveAndroidAnimeUpscaleEnabled(enabled: Boolean)
+    fun saveAndroidAnimeLineSharpenEnabled(enabled: Boolean)
+    fun loadAnimePresetIndex(): Int?
+    fun saveAnimePresetIndex(index: Int)
+    fun loadAnimeAllMedia(): Boolean?
+    fun saveAnimeAllMedia(enabled: Boolean)
+    fun loadIosInterpolationAllMedia(): Boolean?
+    fun saveIosInterpolationAllMedia(enabled: Boolean)
+    fun saveAndroidExoChaptersEnabled(enabled: Boolean)
+    fun saveChapterTitleEnabled(enabled: Boolean)
+    fun loadRememberAudioDelayPerDevice(): Boolean?
+    fun saveRememberAudioDelayPerDevice(enabled: Boolean)
+    fun loadPersistAudioAmplification(): Boolean?
+    fun savePersistAudioAmplification(enabled: Boolean)
+    fun loadAudioAmplificationDb(): Int?
+    fun saveAudioAmplificationDb(db: Int)
+    fun loadDownmixEnabled(): Boolean?
+    fun saveDownmixEnabled(enabled: Boolean)
+    fun loadAudioOutputChannels(): String?
+    fun saveAudioOutputChannels(value: String)
+    fun loadMaintainOriginalAudioOnDownmix(): Boolean?
+    fun saveMaintainOriginalAudioOnDownmix(enabled: Boolean)
+    fun loadCenterMixLevelDb(): Int?
+    fun saveCenterMixLevelDb(db: Int)
+    fun loadNightMode(): String?
+    fun saveNightMode(value: String)
+    fun loadDecoderPriority(): Int?
+    fun saveDecoderPriority(priority: Int)
+    fun loadMapDV7ToHevc(): Boolean?
+    fun saveMapDV7ToHevc(enabled: Boolean)
+    fun loadTunnelingEnabled(): Boolean?
+    fun saveTunnelingEnabled(enabled: Boolean)
+    fun loadAndroidAudioPassthroughEnabled(): Boolean?
+    fun saveAndroidAudioPassthroughEnabled(enabled: Boolean)
+    fun loadNightModeButtonEnabled(): Boolean?
+    fun saveNightModeButtonEnabled(enabled: Boolean)
+    fun loadNightModeEnabled(): Boolean?
+    fun saveNightModeEnabled(enabled: Boolean)
     fun loadExoNativeMemoryEnabled(): Boolean?
     fun saveExoNativeMemoryEnabled(value: Boolean)
     fun loadCustomPlaybackBuffersEnabled(): Boolean?
@@ -170,35 +187,6 @@ internal expect object PlayerSettingsStorage {
     fun savePlaybackTargetBufferMb(value: Int)
     fun loadVodDiskCacheSizeMb(): Int?
     fun saveVodDiskCacheSizeMb(value: Int)
-    fun saveAndroidAnimeUpscaleEnabled(enabled: Boolean)
-    fun saveAndroidAnimeLineSharpenEnabled(enabled: Boolean)
-    fun saveAndroidExoChaptersEnabled(enabled: Boolean)
-    fun loadRememberAudioDelayPerDevice(): Boolean?
-    fun saveRememberAudioDelayPerDevice(enabled: Boolean)
-    fun loadPersistAudioAmplification(): Boolean?
-    fun savePersistAudioAmplification(enabled: Boolean)
-    fun loadAudioAmplificationDb(): Int?
-    fun saveAudioAmplificationDb(db: Int)
-    fun loadDownmixEnabled(): Boolean?
-    fun saveDownmixEnabled(enabled: Boolean)
-    fun loadAudioOutputChannels(): String?
-    fun saveAudioOutputChannels(value: String)
-    fun loadMaintainOriginalAudioOnDownmix(): Boolean?
-    fun saveMaintainOriginalAudioOnDownmix(enabled: Boolean)
-    fun loadCenterMixLevelDb(): Int?
-    fun saveCenterMixLevelDb(db: Int)
-    fun loadDecoderPriority(): Int?
-    fun saveDecoderPriority(priority: Int)
-    fun loadMapDV7ToHevc(): Boolean?
-    fun saveMapDV7ToHevc(enabled: Boolean)
-    fun loadTunnelingEnabled(): Boolean?
-    fun saveTunnelingEnabled(enabled: Boolean)
-    fun loadAndroidAudioPassthroughEnabled(): Boolean?
-    fun saveAndroidAudioPassthroughEnabled(enabled: Boolean)
-    fun loadNightModeButtonEnabled(): Boolean?
-    fun saveNightModeButtonEnabled(enabled: Boolean)
-    fun loadNightModeEnabled(): Boolean?
-    fun saveNightModeEnabled(enabled: Boolean)
     fun loadStreamAutoPlayMode(): String?
     fun saveStreamAutoPlayMode(mode: String)
     fun loadStreamAutoPlaySource(): String?
@@ -232,12 +220,6 @@ internal expect object PlayerSettingsStorage {
     fun saveStreamAutoPlayNextEpisodeEnabled(enabled: Boolean)
     fun loadStreamAutoPlayNextEpisodeFallbackEnabled(): Boolean?
     fun saveStreamAutoPlayNextEpisodeFallbackEnabled(enabled: Boolean)
-    fun loadSubtitleSyncMenuEnabled(): Boolean?
-    fun saveSubtitleSyncMenuEnabled(enabled: Boolean)
-    fun loadPlayerClockEndTimeEnabled(): Boolean?
-    fun savePlayerClockEndTimeEnabled(enabled: Boolean)
-    fun loadRandomNextEpisodeEnabled(): Boolean?
-    fun saveRandomNextEpisodeEnabled(enabled: Boolean)
     fun loadStreamAutoPlayPreferBingeGroup(): Boolean?
     fun saveStreamAutoPlayPreferBingeGroup(enabled: Boolean)
     fun loadStreamAutoPlayReuseBingeGroup(): Boolean?
@@ -250,8 +232,14 @@ internal expect object PlayerSettingsStorage {
     fun saveNextEpisodeThresholdMinutesBeforeEnd(minutes: Float)
     fun loadPreloadNextEpisodeSources(): Boolean?
     fun savePreloadNextEpisodeSources(enabled: Boolean)
+    fun loadMiniPlayerEnabled(): Boolean?
+    fun saveMiniPlayerEnabled(enabled: Boolean)
     fun loadPrivateViewingEnabled(): Boolean?
     fun savePrivateViewingEnabled(enabled: Boolean)
+    fun loadStillWatchingEnabled(): Boolean?
+    fun saveStillWatchingEnabled(enabled: Boolean)
+    fun loadStillWatchingEpisodeThreshold(): Int?
+    fun saveStillWatchingEpisodeThreshold(threshold: Int)
     fun loadUseLibass(): Boolean?
     fun saveUseLibass(enabled: Boolean)
     fun loadLibassRenderType(): String?

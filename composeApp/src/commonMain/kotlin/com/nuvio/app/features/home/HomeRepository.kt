@@ -17,14 +17,8 @@ import com.nuvio.app.features.collection.findCollectionCatalog
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.servers.ServerCatalog
-import com.nuvio.app.features.tmdb.TmdbMetadataService
-import com.nuvio.app.features.tmdb.TmdbSettings
-import com.nuvio.app.features.tmdb.TmdbSettingsRepository
-import com.nuvio.app.features.tmdb.TmdbTitleLanguage
-import com.nuvio.app.features.tmdb.normalizeTmdbLanguage
 import com.nuvio.app.features.trakt.TraktPublicListSourceResolver
 import com.nuvio.app.features.watchprogress.CurrentDateProvider
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -54,33 +48,20 @@ object HomeRepository {
     private val _selectedCloudStreamProviderId = MutableStateFlow<String?>(null)
     val selectedCloudStreamProviderId: StateFlow<String?> = _selectedCloudStreamProviderId.asStateFlow()
 
-    private fun restoreSelectedCloudStreamProvider() {
-        val stored = HomeCatalogSettingsRepository.selectedCloudStreamProviderId()
-        if (_selectedCloudStreamProviderId.value != stored) {
-            _selectedCloudStreamProviderId.value = stored
-        }
-    }
-
     fun setSelectedCloudStreamProvider(providerId: String?) {
         val normalized = providerId?.trim()?.takeIf { it.isNotEmpty() }
         if (_selectedCloudStreamProviderId.value == normalized) return
         _selectedCloudStreamProviderId.value = normalized
-        HomeCatalogSettingsRepository.setCloudStreamProviderId(normalized)
         refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = true)
     }
 
     private var activeJob: Job? = null
     private var activeRequestKey: String? = null
-    private var isVisible = true
-    private var completedRequestKey: String? = null
     private var currentRequestKey: String? = null
     private var currentDefinitions: List<HomeCatalogDefinition> = emptyList()
     private var cachedSections: Map<String, HomeCatalogSection> = emptyMap()
     private var cachedCloudSections: List<HomeCatalogSection> = emptyList()
     private var cachedCollectionHeroItems: List<MetaPreview> = emptyList()
-    private val localizedHeroArtworkCache = mutableMapOf<String, MetaPreview>()
-    private var localizedHeroArtworkJob: Job? = null
-    private var localizedHeroArtworkRequestKey: String? = null
     private var collectionHeroJob: Job? = null
     private var collectionHeroRequestKey: String? = null
     private var lastPublishedCatalogHeroEmpty: Boolean = true
@@ -97,87 +78,32 @@ object HomeRepository {
         preloadedSnapshot = HomeSnapshotStore.load(profileKey)
     }
 
-    fun invalidateLocalizedHeroArtwork() {
-        localizedHeroArtworkCache.clear()
-        localizedHeroArtworkJob?.cancel()
-        localizedHeroArtworkJob = null
-        localizedHeroArtworkRequestKey = null
-        if (!isVisible) return
-        publishCurrentState(
-            isLoading = _uiState.value.isLoading,
-            requestKey = activeRequestKey ?: completedRequestKey,
-        )
-    }
-
-    fun setVisible(visible: Boolean) {
-        if (isVisible == visible) return
-        isVisible = visible
-        if (!visible) {
-            activeJob?.cancel()
-            activeJob = null
-            activeRequestKey = null
-            localizedHeroArtworkJob?.cancel()
-            localizedHeroArtworkJob = null
-            collectionHeroJob?.cancel()
-            collectionHeroJob = null
-        }
-    }
-
-    /**
-     * Recompute Home immediately when TMDB mode changes so stale CloudStream sections and
-     * hero items disappear before another provider scan can publish.
-     */
-    fun onTmdbEnabledChanged() {
-        cachedCloudSections = emptyList()
-        completedRequestKey = null
-        if (!isVisible) return
-        publishCurrentState(
-            isLoading = _uiState.value.isLoading,
-            requestKey = activeRequestKey ?: completedRequestKey,
-        )
-        refresh(AddonRepository.uiState.value.addons.enabledAddons())
-    }
-
-    fun refresh(addons: List<ManagedAddon>, force: Boolean = false) {
-        if (!isVisible) return
-        HomeCatalogSettingsRepository.snapshot()
-        restoreSelectedCloudStreamProvider()
-        CloudStreamRepository.initialize()
-        val cloudState = CloudStreamRepository.uiState.value
+    fun refresh(
+        addons: List<ManagedAddon>,
+        force: Boolean = false,
+        definitions: List<HomeCatalogDefinition>? = null,
+    ) {
         val activeAddons = addons.enabledAddons()
         lastRefreshAddonSignature = buildAddonCatalogRefreshSignature(addons)
-        val hasAddonCatalogs = activeAddons.any { it.manifest != null }
+        val requests = definitions ?: buildHomeCatalogDefinitions(activeAddons)
+        currentDefinitions = requests
+        val requestCacheKeys = requests.mapTo(mutableSetOf(), HomeCatalogDefinition::cacheKey)
+        cachedSections = cachedSections.filterKeys(requestCacheKeys::contains)
+        CloudStreamRepository.initialize()
+        val cloudState = CloudStreamRepository.uiState.value
+        val hasAddonCatalogs = requests.isNotEmpty()
         val selectedProviderId = effectiveHomeCloudStreamProviderId(
             selectedProviderId = _selectedCloudStreamProviderId.value,
             hasAddonCatalogs = hasAddonCatalogs,
         )
-        val cloudPlugins = selectHomeCloudStreamPlugins(cloudState.plugins, hasAddonCatalogs, selectedProviderId) // Mew hook
-        val requests = buildHomeCatalogDefinitions(activeAddons)
-        currentDefinitions = requests
-        val requestCacheKeys = requests.mapTo(mutableSetOf(), HomeCatalogDefinition::cacheKey)
-        cachedSections = cachedSections.filterKeys(requestCacheKeys::contains)
+        val cloudPlugins = selectHomeCloudStreamPlugins(cloudState.plugins, hasAddonCatalogs, selectedProviderId)
         val requestKey = buildString {
             append(requests.joinToString(separator = "|", transform = HomeCatalogDefinition::cacheKey))
-            appendCloudStreamHomeRequestKey(cloudState.registryRevision, cloudPlugins, selectedProviderId) // Mew hook
+            appendCloudStreamHomeRequestKey(cloudState.registryRevision, cloudPlugins, selectedProviderId)
         }
         currentRequestKey = requestKey
 
-        // Never tear down an identical in-flight Home request just because another
-        // state observer asks for a forced refresh. Doing so restarts every CloudStream
-        // MainPage call and can repeatedly reload/initialize extension work.
-        if (activeRequestKey == requestKey && _uiState.value.isLoading) return
-
-        if (
-            !force &&
-            requestKey == completedRequestKey &&
-            requestCacheKeys.all(cachedSections::containsKey) &&
-            (requestCacheKeys.any(::hasRenderableCachedSection) || cachedCloudSections.any { it.items.isNotEmpty() })
-        ) {
-            if (_uiState.value.sections.isEmpty() || _uiState.value.heroItems.isEmpty()) {
-                applyCurrentSettings()
-            }
-            return
-        }
+        if (!force && activeRequestKey == requestKey && _uiState.value.isLoading) return
         activeRequestKey = requestKey
         snapshotGeneration++
 
@@ -186,7 +112,6 @@ object HomeRepository {
             activeJob = null
             activeRequestKey = null
             cachedSections = emptyMap()
-            cachedCloudSections = emptyList()
             lastErrorMessage = null
             publishCurrentState(
                 isLoading = false,
@@ -204,9 +129,6 @@ object HomeRepository {
         activeJob?.cancel()
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         activeJob = scope.launch {
-            // Add-on catalogs should load while CloudStream providers are scanning.
-            // loadCloudSections publishes provider rows progressively; await its final result
-            // only when composing the final Home state.
             val cloudResultDeferred = async {
                 loadCloudSections(cloudPlugins, requestKey)
             }
@@ -215,22 +137,6 @@ object HomeRepository {
                 definitions = requests,
                 snapshot = settingsSnapshot,
             )
-            val pendingRequests = prioritizedRequests.filter { definition ->
-                force || cachedSections[definition.cacheKey] == null
-            }
-            if (pendingRequests.isEmpty()) {
-                val cloudResult = cloudResultDeferred.await()
-                if (activeRequestKey != requestKey) return@launch
-                cachedCloudSections = cloudResult.sections
-                lastErrorMessage = cloudResult.errorMessage
-                completedRequestKey = requestKey.takeIf { cachedCloudSections.isNotEmpty() || cachedSections.isNotEmpty() }
-                activeRequestKey = null
-                publishCurrentState(
-                    isLoading = false,
-                    requestKey = requestKey,
-                )
-                return@launch
-            }
             val loadedSections = linkedMapOf<String, HomeCatalogSection>().apply {
                 putAll(cachedSections)
             }
@@ -248,7 +154,7 @@ object HomeRepository {
             val fetchPermits = Semaphore(HOME_CATALOG_MAX_CONCURRENT_FETCHES)
             val completions = Channel<Pair<HomeCatalogDefinition, Result<HomeCatalogSection>>>(Channel.UNLIMITED)
 
-            pendingRequests.forEach { request ->
+            prioritizedRequests.forEach { request ->
                 launch {
                     val result = fetchPermits.withPermit {
                         runCatching {
@@ -261,7 +167,7 @@ object HomeRepository {
                 }
             }
 
-            repeat(pendingRequests.size) {
+            repeat(prioritizedRequests.size) {
                 val (request, result) = completions.receive()
                 if (activeRequestKey != requestKey) return@launch
 
@@ -289,17 +195,12 @@ object HomeRepository {
                 }
             }
 
-            if (activeRequestKey != requestKey) return@launch
             val cloudResult = cloudResultDeferred.await()
             if (activeRequestKey != requestKey) return@launch
-            cachedCloudSections = cloudResult.sections
-            if (firstErrorMessage == null) firstErrorMessage = cloudResult.errorMessage
 
+            cachedCloudSections = cloudResult.sections
             cachedSections = loadedSections.toMap()
             lastErrorMessage = firstErrorMessage
-            if (cachedSections.values.any { section -> section.items.isNotEmpty() } || cachedCloudSections.isNotEmpty()) {
-                completedRequestKey = requestKey
-            }
             activeRequestKey = null
             publishCurrentState(
                 isLoading = false,
@@ -331,18 +232,12 @@ object HomeRepository {
 
     fun clear() {
         activeJob?.cancel()
-        _selectedCloudStreamProviderId.value = null
         activeJob = null
         activeRequestKey = null
         currentRequestKey = null
         currentDefinitions = emptyList()
         cachedSections = emptyMap()
-        cachedCloudSections = emptyList()
         cachedCollectionHeroItems = emptyList()
-        localizedHeroArtworkCache.clear()
-        localizedHeroArtworkJob?.cancel()
-        localizedHeroArtworkJob = null
-        localizedHeroArtworkRequestKey = null
         collectionHeroJob?.cancel()
         collectionHeroJob = null
         collectionHeroRequestKey = null
@@ -400,10 +295,6 @@ object HomeRepository {
         }
     }
 
-    // Mew hook: completed-request short-circuit needs a non-empty cached section.
-    private fun hasRenderableCachedSection(cacheKey: String): Boolean =
-        cachedSections[cacheKey]?.items?.isNotEmpty() == true
-
     private fun publishCurrentState(
         isLoading: Boolean,
         requestKey: String?,
@@ -440,7 +331,6 @@ object HomeRepository {
         if (entries.isNotEmpty() || currentDefinitions.isNotEmpty()) {
             lastPublishedEntries = entries
         }
-        // Mew hook: CloudStream home shelves are appended after add-on catalogs.
         val sections = entries.map { (_, section) -> section } + cachedCloudSections
 
         if (snapshot.heroEnabled && !heroSourcesResolved) {
@@ -453,47 +343,34 @@ object HomeRepository {
             return
         }
 
-        val catalogHeroItems = if (snapshot.heroEnabled) {
-            val heroRandom = Random((requestKey?.hashCode() ?: 0).absoluteValue + 1)
-            (currentDefinitions
+        val heroSourceItems = if (snapshot.heroEnabled) {
+            currentDefinitions
                 .filter { definition -> preferences[definition.key]?.heroSourceEnabled != false }
                 .mapNotNull { definition -> cachedSections[definition.cacheKey] }
                 .map { section -> section.withPosterOverlay().withReleaseFilter() }
-                .flatMap { section -> section.items })
-                .distinctBy { item -> "${item.type}:${item.id}" }
-                .shuffled(heroRandom)
-                .take(HOME_HERO_ITEM_LIMIT)
-        } else {
-            emptyList()
-        }
-        val cloudStreamHeroItems = if (snapshot.heroEnabled) {
-            val heroRandom = Random((requestKey?.hashCode() ?: 0).absoluteValue + 2)
-            cachedCloudSections
                 .flatMap { section -> section.items }
                 .distinctBy { item -> "${item.type}:${item.id}" }
         } else {
             emptyList()
         }
-        lastPublishedCatalogHeroEmpty =
-            snapshot.heroEnabled && catalogHeroItems.isEmpty() && cloudStreamHeroItems.isEmpty()
-        val resolvedHeroItems = if (snapshot.heroEnabled) {
-            catalogHeroItems
-                .ifEmpty { cloudStreamHeroItems }
-                .ifEmpty { cachedCollectionHeroItems }
-        } else {
-            emptyList()
-        }
+        val catalogHeroItems = heroSourceItems
+            .shuffled(Random((requestKey?.hashCode() ?: 0).absoluteValue + 1))
+            .take(HOME_HERO_ITEM_LIMIT)
+        lastPublishedCatalogHeroEmpty = snapshot.heroEnabled && catalogHeroItems.isEmpty()
         val visibleHeroItems = _uiState.value.heroItems
-        val heroItems = when {
-            !snapshot.heroEnabled -> emptyList()
-            keepVisibleHeroWhilePending &&
+        val heroItems = if (snapshot.heroEnabled) {
+            if (
+                keepVisibleHeroWhilePending &&
                 visibleHeroItems.isNotEmpty() &&
                 isHeroResolutionPending(isLoading) &&
-                resolvedHeroItems.isEmpty() -> visibleHeroItems
-            else -> resolveLocalizedHeroArtwork(
-                items = resolvedHeroItems,
-                requestKey = requestKey,
-            )
+                (catalogHeroItems.isEmpty() || visibleHeroItems.allComeFrom(heroSourceItems))
+            ) {
+                visibleHeroItems
+            } else {
+                catalogHeroItems.ifEmpty { cachedCollectionHeroItems }
+            }
+        } else {
+            emptyList()
         }
 
         _uiState.value = HomeUiState(
@@ -503,106 +380,6 @@ object HomeRepository {
             errorMessage = if (sections.isEmpty()) lastErrorMessage else null,
         )
     }
-
-    private fun resolveLocalizedHeroArtwork(
-        items: List<MetaPreview>,
-        requestKey: String?,
-    ): List<MetaPreview> {
-        if (items.isEmpty()) return emptyList()
-        val settings = TmdbSettingsRepository.snapshot()
-        if (!settings.shouldLocalizeHeroArtwork()) return items
-
-        val localizedItems = items.map { item ->
-            localizedHeroArtworkCache[localizedHeroArtworkCacheKey(item, settings)] ?: item
-        }
-        val missingItems = items.filterNot { item ->
-            localizedHeroArtworkCache.containsKey(localizedHeroArtworkCacheKey(item, settings))
-        }
-        if (missingItems.isNotEmpty()) {
-            ensureLocalizedHeroArtwork(
-                items = items,
-                settings = settings,
-                requestKey = requestKey,
-            )
-        }
-        return localizedItems
-    }
-
-    private fun ensureLocalizedHeroArtwork(
-        items: List<MetaPreview>,
-        settings: TmdbSettings,
-        requestKey: String?,
-    ) {
-        val normalizedLanguage = normalizeTmdbLanguage(settings.language)
-        val nextRequestKey = buildString {
-            append(requestKey.orEmpty())
-            append("|tmdbHeroArtwork=")
-            append(normalizedLanguage)
-            append("|titleLanguage=")
-            append(settings.titleLanguage.storageId)
-            append("|items=")
-            items.forEach { item ->
-                append(item.stableKey())
-                append(';')
-            }
-        }
-        if (localizedHeroArtworkRequestKey == nextRequestKey) return
-
-        localizedHeroArtworkJob?.cancel()
-        localizedHeroArtworkRequestKey = nextRequestKey
-        localizedHeroArtworkJob = scope.launch {
-            val distinctItems = items.distinctBy(MetaPreview::stableKey)
-            distinctItems
-                .chunked(HOME_HERO_LOCALIZED_ARTWORK_BATCH_SIZE)
-                .forEachIndexed { batchIndex, batch ->
-                    if (localizedHeroArtworkRequestKey != nextRequestKey) return@launch
-                    val timeoutMs = if (batchIndex == 0) {
-                        HOME_HERO_INITIAL_LOCALIZED_ARTWORK_TIMEOUT_MS
-                    } else {
-                        HOME_HERO_LOCALIZED_ARTWORK_TIMEOUT_MS
-                    }
-                    val results = batch.map { item ->
-                        async {
-                            val localized = try {
-                                withTimeoutOrNull(timeoutMs) {
-                                    TmdbMetadataService.localizePreviewArtwork(
-                                        item = item,
-                                        settings = settings,
-                                    )
-                                }
-                            } catch (error: Throwable) {
-                                if (error is CancellationException) throw error
-                                null
-                            }
-                            localizedHeroArtworkCacheKey(item, settings) to (localized ?: item)
-                        }
-                    }.awaitAll()
-
-                    if (localizedHeroArtworkRequestKey != nextRequestKey) return@launch
-                    results.forEach { (cacheKey, item) ->
-                        localizedHeroArtworkCache[cacheKey] = item
-                    }
-                    publishCurrentState(
-                        isLoading = _uiState.value.isLoading,
-                        requestKey = requestKey,
-                    )
-                }
-            if (localizedHeroArtworkRequestKey != nextRequestKey) {
-                return@launch
-            }
-            localizedHeroArtworkRequestKey = null
-            publishCurrentState(
-                isLoading = _uiState.value.isLoading,
-                requestKey = requestKey,
-            )
-        }
-    }
-
-    private fun TmdbSettings.shouldLocalizeHeroArtwork(): Boolean =
-        enabled && hasApiKey && (useArtwork || titleLanguage == TmdbTitleLanguage.ORIGINAL)
-
-    private fun localizedHeroArtworkCacheKey(item: MetaPreview, settings: TmdbSettings): String =
-        "${item.stableKey()}:${normalizeTmdbLanguage(settings.language)}:title=${settings.titleLanguage.storageId}"
 
     private fun isHeroResolutionPending(isLoading: Boolean): Boolean {
         if (isLoading || collectionHeroResolving) return true
@@ -663,16 +440,6 @@ object HomeRepository {
         )
     }
 
-    // Mew hook: CloudStream MainPage scan lives in mew/MewCloudStreamHomeSupport.kt.
-    private suspend fun loadCloudSections(
-        plugins: List<CloudStreamPluginItem>,
-        requestKey: String,
-    ): CloudHomeSectionsResult = loadCloudStreamHomeSections(plugins) { sections ->
-        if (activeRequestKey == requestKey) {
-            cachedCloudSections = sections
-            publishCurrentState(isLoading = true, requestKey = requestKey)
-        }
-    }
     private suspend fun HomeCatalogDefinition.toServerSection(connectionId: String): HomeCatalogSection {
         val target = CatalogTarget.Server(connectionId, catalogId, type)
         val page = ServerCatalog.page(target, skip = 0, limit = HOME_CATALOG_PREVIEW_FETCH_LIMIT)
@@ -725,17 +492,12 @@ object HomeRepository {
             val sources = collectionHeroSources(collections)
             val sourceResults = sources.map { source ->
                 async {
-                    try {
-                        withTimeoutOrNull(HOME_COLLECTION_HERO_SOURCE_TIMEOUT_MS) {
-                            source.resolveCollectionHeroItems(
-                                addons = addons,
-                                forceRefresh = forceRefresh,
-                            )
-                        }.orEmpty()
-                    } catch (error: Throwable) {
-                        if (error is CancellationException) throw error
-                        emptyList()
-                    }
+                    runCatching {
+                        source.resolveCollectionHeroItems(
+                            addons = addons,
+                            forceRefresh = forceRefresh,
+                        )
+                    }.getOrDefault(emptyList())
                 }
             }.awaitAll()
             val random = Random((nextRequestKey.hashCode()).absoluteValue + 7)
@@ -774,8 +536,8 @@ object HomeRepository {
         forceRefresh: Boolean,
     ): List<MetaPreview> {
         val page = when {
-            isTmdb -> TmdbCollectionSourceResolver.resolveOrEmpty(source = this, page = 1)
-            isTrakt -> TraktPublicListSourceResolver.resolveOrEmpty(source = this, page = 1)
+            isTmdb -> TmdbCollectionSourceResolver.resolve(source = this, page = 1)
+            isTrakt -> TraktPublicListSourceResolver.resolve(source = this, page = 1)
             else -> {
                 val catalogSource = addonCatalogSource() ?: return emptyList()
                 val resolvedCatalog = addons.findCollectionCatalog(catalogSource) ?: return emptyList()
@@ -861,13 +623,7 @@ private const val HOME_COLLECTION_HERO_SOURCE_LIMIT = 6
 private const val HOME_COLLECTION_HERO_SOURCE_ITEM_LIMIT = 8
 private const val HOME_CATALOG_MAX_CONCURRENT_FETCHES = 6
 private const val HOME_CATALOG_FETCH_TIMEOUT_MS = 30_000L
-internal const val HOME_CATALOG_PREVIEW_FETCH_LIMIT = 18 // Mew hook: used by MewCloudStreamHomeSupport.kt
-private const val HOME_CATALOG_PUBLISH_INTERVAL = 2
-private const val HOME_CATALOG_REQUEST_TIMEOUT_MS = 12_000L
-private const val HOME_COLLECTION_HERO_SOURCE_TIMEOUT_MS = 10_000L
-private const val HOME_HERO_LOCALIZED_ARTWORK_BATCH_SIZE = 3
-private const val HOME_HERO_INITIAL_LOCALIZED_ARTWORK_TIMEOUT_MS = 1_500L
-private const val HOME_HERO_LOCALIZED_ARTWORK_TIMEOUT_MS = 4_000L
+private const val HOME_CATALOG_PREVIEW_FETCH_LIMIT = 18
 private const val HOME_CATALOG_PUBLISH_THROTTLE_MS = 200L
 private const val HOME_SNAPSHOT_SAVE_DELAY_MS = 1_500L
 
@@ -893,3 +649,13 @@ private fun List<MetaPreview>.allComeFrom(sourceItems: List<MetaPreview>): Boole
     val sourceKeys = sourceItems.mapTo(HashSet()) { item -> "${item.type}:${item.id}" }
     return all { item -> "${item.type}:${item.id}" in sourceKeys }
 }
+
+    private suspend fun loadCloudSections(
+        plugins: List<CloudStreamPluginItem>,
+        requestKey: String,
+    ): CloudHomeSectionsResult = loadCloudStreamHomeSections(plugins) { sections ->
+        if (activeRequestKey == requestKey) {
+            cachedCloudSections = sections
+            publishCurrentState(isLoading = true, requestKey = requestKey)
+        }
+    }

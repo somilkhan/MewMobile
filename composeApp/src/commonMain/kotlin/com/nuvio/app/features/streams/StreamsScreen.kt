@@ -215,11 +215,11 @@ fun StreamsScreen(
             type = type,
             videoId = videoId,
             parentMetaId = parentMetaId,
-            parentMetaType = parentMetaType, // Mew hook (CloudStream search)
+            parentMetaType = parentMetaType,
             season = seasonNumber,
+            searchTitle = title,
             episode = episodeNumber,
             manualSelection = manualSelection,
-            searchTitle = title, // Mew hook (CloudStream search)
         )
     }
 
@@ -250,11 +250,11 @@ fun StreamsScreen(
             type = type,
             videoId = videoId,
             parentMetaId = parentMetaId,
-            parentMetaType = parentMetaType, // Mew hook (CloudStream search)
+            parentMetaType = parentMetaType,
             season = seasonNumber,
+            searchTitle = title,
             episode = episodeNumber,
             manualSelection = manualSelection,
-            searchTitle = title, // Mew hook (CloudStream search)
         )
     }
 
@@ -339,7 +339,6 @@ fun StreamsScreen(
                 seasonNumber = seasonNumber,
                 episodeNumber = episodeNumber,
                 episodeTitle = episodeTitle,
-                episodeOverview = episodeOverview, // Mew hook
                 uiState = uiState,
                 debridEnabled = debridSettings.canResolvePlayableLinks,
                 appendInstantServiceToDefaultName = debridSettings.canResolvePlayableLinks && !debridSettings.hasCustomStreamFormatting,
@@ -363,7 +362,6 @@ fun StreamsScreen(
                 seasonNumber = seasonNumber,
                 episodeNumber = episodeNumber,
                 episodeTitle = episodeTitle,
-                episodeOverview = episodeOverview, // Mew hook
                 blurEpisodeThumbnail = blurEpisodeThumbnail,
                 uiState = uiState,
                 debridEnabled = debridSettings.canResolvePlayableLinks,
@@ -445,8 +443,6 @@ fun StreamsScreen(
                 )
             },
         )
-
-        MewDirectAutoPlayOverlay(uiState, type, videoId, seasonNumber, episodeNumber, manualSelection, title, logo) // Mew hook
     }
 }
 
@@ -463,7 +459,6 @@ private fun MobileStreamsLayout(
     seasonNumber: Int?,
     episodeNumber: Int?,
     episodeTitle: String?,
-    episodeOverview: String? = null, // Mew hook
     blurEpisodeThumbnail: Boolean,
     uiState: StreamsUiState,
     debridEnabled: Boolean,
@@ -523,24 +518,29 @@ private fun MobileStreamsLayout(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                         )
                     }
-                    MewEpisodeSynopsisPanel(overview = episodeOverview, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) // Mew hook
                     ProviderFilterRow(
                         groups = uiState.groups,
                         selectedFilter = uiState.selectedFilter,
                         onFilterSelected = { addonId -> StreamsRepository.selectFilter(addonId) },
                         onRefresh = onRefresh,
                     )
-                    val smartStreams = rememberSmartStreams(
-                        listState = rememberStreamSearchResult(uiState, searchQuery, showSearchField).uiState,
-                        allState = uiState,
-                        debridEnabled = debridEnabled,
-                        isEpisode = isEpisode,
-                    )
-                    SmartStreamControls(
-                        state = smartStreams,
-                        onPlay = { stream -> onStreamSelected(stream, resumePositionMs, resumeProgressFraction) },
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
+                    val smartSettings by SmartStreamSettingsRepository.state.collectAsStateWithLifecycle()
+                    val smartStreams = if (smartSettings.smartSorting) {
+                        rememberSmartStreams(
+                            listState = rememberStreamSearchResult(uiState, searchQuery, showSearchField).uiState,
+                            allState = uiState,
+                            debridEnabled = debridEnabled,
+                            isEpisode = isEpisode,
+                        ).also { state ->
+                            SmartStreamControls(
+                                state = state,
+                                onPlay = { stream -> onStreamSelected(stream, resumePositionMs, resumeProgressFraction) },
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                        }
+                    } else {
+                        null
+                    }
 
                     if (showSearchField) {
                         StreamSearchField(
@@ -555,15 +555,15 @@ private fun MobileStreamsLayout(
                         StreamSearchEmptyBlock(modifier = Modifier.weight(1f))
                         return@Column
                     }
-                    if (smartStreams.result?.emptyBecauseOfFilters == true) {
+                    if (smartStreams?.result?.emptyBecauseOfFilters == true) {
                         SmartFiltersEmptyBlock(modifier = Modifier.weight(1f))
                         return@Column
                     }
 
                     StreamList(
-                        uiState = smartStreams.result?.listState ?: listUiState.uiState,
-                        smartStreams = smartStreams.result?.sortedStreams,
-                        bestStream = smartStreams.result?.best?.stream,
+                        uiState = smartStreams?.result?.listState ?: listUiState.uiState,
+                        smartStreams = smartStreams?.result?.sortedStreams,
+                        bestStream = smartStreams?.result?.best?.stream,
                         debridEnabled = debridEnabled,
                         appendInstantServiceToDefaultName = appendInstantServiceToDefaultName,
                         onStreamSelected = onStreamSelected,

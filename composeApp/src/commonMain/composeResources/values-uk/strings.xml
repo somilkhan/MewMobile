@@ -1,10 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">Золото</string>
     <string name="theme_jade">Нефрит</string>
     <string name="theme_rose_gold">Рожеве золото</string>
     <string name="theme_arctic_blue">Арктичний синій</string>
     <string name="theme_graphite">Графіт</string>
-    <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Виберіть фон профілю</string>
     <string name="profile_background_member_note">Власні URL-адреси фону можна налаштувати у вебпанелі Nuvio.</string>
     <string name="profile_background_normal">Звичайний</string>
@@ -66,8 +66,6 @@
     <string name="addons_modal_failure_title">Помилка встановлення</string>
     <string name="addons_modal_success_message">%1$s перевірено та успішно додано.</string>
     <string name="addons_modal_success_title">Аддон встановлено</string>
-    <string name="addons_move_down">Перемістити аддон нижче</string>
-    <string name="addons_move_up">Перемістити аддон вище</string>
     <string name="addons_overview_active">Активні</string>
     <string name="addons_overview_addons">Аддони</string>
     <string name="addons_overview_catalogs">Каталоги</string>
@@ -81,7 +79,7 @@
     <string name="collections_copy_json">Копіювати JSON</string>
     <string name="collections_copy_json_error">Дані колекції завеликі для буфера обміну на цьому пристрої.</string>
     <string name="collections_count_summary">Колекцій: %1$d, папок: %2$d</string>
-    <string name="collections_delete_message">Видалити &quot;%1$s&quot;? Цю дію неможливо скасувати.</string>
+    <string name="collections_delete_message">Видалити "%1$s"? Цю дію неможливо скасувати.</string>
     <string name="collections_delete_title">Видалити колекцію</string>
     <string name="collections_editor_add_catalog">Додати каталог</string>
     <string name="collections_editor_add_folder">Додати папку</string>
@@ -126,7 +124,7 @@
     <string name="collections_editor_shape_square">Квадрат</string>
     <string name="collections_editor_shape_wide">Широка</string>
     <string name="collections_editor_show_all_tab_desc">Об’єднати всі каталоги в одну вкладку</string>
-    <string name="collections_editor_show_all_tab">Показувати вкладку &quot;Усі&quot;</string>
+    <string name="collections_editor_show_all_tab">Показувати вкладку "Усі"</string>
     <string name="collections_editor_show_gif_when_configured_desc">Відтворювати налаштований GIF замість статичної обкладинки, якщо він заданий.</string>
     <string name="collections_editor_show_gif_when_configured">Показувати GIF, якщо налаштовано</string>
     <string name="collections_editor_source_count">Джерел: %1$d · %2$s</string>
@@ -459,7 +457,6 @@
     <string name="compose_player_panel_streams">Потоки</string>
     <string name="compose_player_playback_error">Помилка відтворення</string>
     <string name="compose_player_playing">Відтворюється</string>
-    <string name="compose_player_fetch_subtitles">Торкніться, щоб завантажити субтитри</string>
     <string name="compose_player_go_back">Повернутися назад</string>
     <string name="compose_player_reload">Перезавантажити</string>
     <string name="compose_player_reset">Скинути</string>
@@ -795,7 +792,6 @@
     <string name="settings_poster_width_dense">Щільна</string>
     <string name="settings_poster_width_large">Велика</string>
     <string name="settings_poster_width_standard">Стандартна</string>
-    <!-- Custom Poster URL -->
     <string name="settings_custom_poster_title">ВЛАСНЕ ДЖЕРЕЛО ПОСТЕРІВ</string>
     <string name="settings_custom_poster_description">Вкажіть шаблон URL-адреси постера зі стороннього сервісу. Якщо для певного тайтла підстановка не має значення, використовуватиметься оригінальний постер.</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -803,7 +799,6 @@
     <string name="settings_custom_poster_none">Шаблон не налаштовано</string>
     <string name="settings_custom_poster_save">Зберегти</string>
     <string name="settings_custom_poster_clear">Очистити</string>
-    <!-- Custom Poster URL - Screen Toggles -->
     <string name="settings_custom_poster_apply_to">Застосовувати власні постери до</string>
     <string name="settings_custom_poster_screen_home">Головної</string>
     <string name="settings_custom_poster_screen_continue_watching">Продовжити перегляд</string>
@@ -1678,7 +1673,7 @@
     <string name="profile_custom_avatar_url">Власний URL аватара</string>
     <string name="profile_custom_avatar_url_description">Вставте посилання на зображення або залиште порожнім, щоб використовувати вбудований каталог аватарів.</string>
     <string name="profile_custom_avatar_url_placeholder">https://example.com/avatar.png</string>
-    <string name="profile_delete_confirm_message">Усі дані профілю &quot;%1$s&quot; буде назавжди видалено.</string>
+    <string name="profile_delete_confirm_message">Усі дані профілю "%1$s" буде назавжди видалено.</string>
     <string name="profile_delete_title">Видалити профіль</string>
     <string name="profile_edit_add_title">Додати профіль</string>
     <string name="profile_edit_edit_title">Редагувати профіль</string>
@@ -1703,7 +1698,7 @@
     <string name="profile_use_primary_addons">Використовувати основні аддони</string>
     <string name="profile_use_primary_addons_description">Використовувати набір аддонів головного профілю замість ведення окремого списку.</string>
     <string name="profile_who_is_watching">Хто дивиться?</string>
-    <string name="profile_already_active">Ви вже використовуєте профіль &quot;%1$s&quot;</string>
+    <string name="profile_already_active">Ви вже використовуєте профіль "%1$s"</string>
     <string name="provider_downloaded">Завантажено</string>
     <string name="resume_prompt_action">Продовжити</string>
     <string name="streams_active_scrapers">Активні парсери</string>
@@ -1870,7 +1865,6 @@
     <string name="trakt_sign_in_complete_failed">Не вдалося завершити вхід у Trakt</string>
     <string name="trakt_user_fallback">Користувач Trakt</string>
     <string name="trakt_watchlist">Список перегляду</string>
-    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">Термін дії авторизації Trakt минув</string>
     <string name="trakt_error_list_not_found">Список Trakt не знайдено</string>
     <string name="trakt_error_list_limit_reached">Досягнуто ліміт списків Trakt</string>
@@ -1907,13 +1901,13 @@
     <string name="action_resume_episode">Продовжити %1$s</string>
     <string name="collections_import_error_empty_json">JSON порожній.</string>
     <string name="collections_import_error_collection_blank_id">Колекція %1$d має порожній ID.</string>
-    <string name="collections_import_error_collection_duplicate_id">ID колекції &apos;%1$s&apos; використовується більше одного разу.</string>
-    <string name="collections_import_error_collection_blank_title">Колекція &apos;%1$s&apos; має порожню назву.</string>
-    <string name="collections_import_error_folder_blank_id">Папка %1$d у &apos;%2$s&apos; має порожній ID.</string>
-    <string name="collections_import_error_folder_duplicate_id">ID папки &apos;%1$s&apos; використовується більше одного разу в &apos;%2$s&apos;.</string>
-    <string name="collections_import_error_folder_blank_title">Папка &apos;%1$s&apos; у &apos;%2$s&apos; має порожню назву.</string>
-    <string name="collections_import_error_source_blank_fields">Джерело %1$d у папці &apos;%2$s&apos; має порожні поля.</string>
-    <string name="collections_import_error_trakt_list_id">У джерелі %1$d в папці &apos;%2$s&apos; відсутній ID списку Trakt.</string>
+    <string name="collections_import_error_collection_duplicate_id">ID колекції '%1$s' використовується більше одного разу.</string>
+    <string name="collections_import_error_collection_blank_title">Колекція '%1$s' має порожню назву.</string>
+    <string name="collections_import_error_folder_blank_id">Папка %1$d у '%2$s' має порожній ID.</string>
+    <string name="collections_import_error_folder_duplicate_id">ID папки '%1$s' використовується більше одного разу в '%2$s'.</string>
+    <string name="collections_import_error_folder_blank_title">Папка '%1$s' у '%2$s' має порожню назву.</string>
+    <string name="collections_import_error_source_blank_fields">Джерело %1$d у папці '%2$s' має порожні поля.</string>
+    <string name="collections_import_error_trakt_list_id">У джерелі %1$d в папці '%2$s' відсутній ID списку Trakt.</string>
     <string name="collections_import_error_invalid_json">Недійсний JSON: %1$s</string>
     <string name="collections_folder_addon_not_found">Аддон не знайдено: %1$s</string>
     <string name="collections_folder_trakt_movie_list">Список фільмів Trakt</string>
@@ -2068,12 +2062,9 @@
     <string name="unit_bytes_kb">КБ</string>
     <string name="unit_bytes_mb">МБ</string>
     <string name="unit_bytes_gb">ГБ</string>
-    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">Надіслати мітку заставки</string>
     <string name="player_action_video_settings">Налаштування відео</string>
-    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">Хмарна бібліотека недоступна для %1$s.</string>
-    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">Відео</string>
     <string name="player_video_settings_reset_tuning">Скинути налаштування</string>
     <string name="player_video_settings_output_preset">Профіль виведення</string>
@@ -2088,7 +2079,6 @@
     <string name="player_video_settings_contrast">Контрастність</string>
     <string name="player_video_settings_saturation">Насиченість</string>
     <string name="player_video_settings_gamma">Гамма</string>
-    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">Нативний EDR</string>
     <string name="player_ios_preset_native_edr_desc">Найкраще для iPhone та iPad із підтримкою HDR.</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR із тоновою компресією</string>
@@ -2098,7 +2088,6 @@
     <string name="player_ios_preset_custom_label">Власний</string>
     <string name="player_ios_preset_custom_desc">Використовувати розширені параметри нижче.</string>
     <string name="player_ios_hardware_decoder_off">Вимк.</string>
-    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">ВІДЕОВИХІД iOS</string>
     <string name="settings_playback_ios_hardware_decoder">Апаратний декодер</string>
     <string name="settings_playback_ios_extended_dynamic_range">Розширений динамічний діапазон</string>
@@ -2107,13 +2096,11 @@
     <string name="settings_playback_ios_display_color_hint_desc">Дозволити mpv за замовчуванням орієнтуватися на активний колірний простір дисплея.</string>
     <string name="settings_playback_ios_target_primaries">Цільові основні кольори</string>
     <string name="settings_playback_ios_target_transfer">Цільова крива передавання</string>
-    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">АУДІОВИХІД iOS</string>
     <string name="settings_playback_ios_audio_output">Виведення аудіо</string>
     <string name="settings_playback_ios_audio_output_auto_desc">Використовувати AudioUnit, доки виведення AVFoundation тимчасово вимкнено.</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">Експериментальна підтримка просторового аудіо та багатоканального виведення.</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">Використовувати класичне виведення AudioUnit.</string>
-    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">КЕРУВАННЯ РЕЗУЛЬТАТАМИ</string>
     <string name="settings_debrid_max_results">Максимум результатів</string>
     <string name="settings_debrid_max_results_desc">Обмежити кількість відображуваних результатів.</string>
@@ -2125,83 +2112,69 @@
     <string name="settings_debrid_per_quality_limit_desc">Обмежити кількість повторюваних результатів BluRay, WEB-DL, REMUX після сортування.</string>
     <string name="settings_debrid_size_range">Діапазон розміру</string>
     <string name="settings_debrid_size_range_desc">Фільтрувати результати за розміром файлу.</string>
-    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">Докладніше</string>
     <string name="settings_debrid_template_default_format">Стандартний формат</string>
     <string name="settings_debrid_template_original_format">Оригінальний формат</string>
     <string name="settings_debrid_release_groups_hint">Вводьте по одній реліз-групі в рядок.</string>
-    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">Початковий порядок</string>
     <string name="settings_debrid_sort_best_quality">Спочатку найкраща якість</string>
     <string name="settings_debrid_sort_largest">Спочатку найбільші</string>
     <string name="settings_debrid_sort_smallest">Спочатку найменші</string>
     <string name="settings_debrid_sort_best_audio">Спочатку найкраще аудіо</string>
     <string name="settings_debrid_sort_language">Спочатку за мовою</string>
-    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">Будь-які</string>
     <string name="settings_debrid_selection_count">Вибрано: %1$d</string>
-    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">Усі результати</string>
     <string name="settings_debrid_results_count">Результатів: %1$d</string>
-    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">До %1$d ГБ</string>
     <string name="settings_debrid_size_min">%1$d ГБ+</string>
     <string name="settings_debrid_size_range_value">%1$d-%2$d ГБ</string>
-    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">Бажана роздільна здатність</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">Показувати вибрану роздільну здатність першою у стандартному порядку.</string>
     <string name="settings_debrid_rule_required_resolutions">Обов’язкова роздільна здатність</string>
     <string name="settings_debrid_rule_required_resolutions_desc">Показувати лише вибрану роздільну здатність.</string>
     <string name="settings_debrid_rule_excluded_resolutions">Виключена роздільна здатність</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">Приховувати вибрану роздільну здатність.</string>
-    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">Бажана якість</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">Показувати вибрану якість першою у стандартному порядку.</string>
     <string name="settings_debrid_rule_required_qualities">Обов’язкова якість</string>
     <string name="settings_debrid_rule_required_qualities_desc">Показувати лише вибрану якість.</string>
     <string name="settings_debrid_rule_excluded_qualities">Виключена якість</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">Приховувати вибрану якість.</string>
-    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">Бажані відео-теги</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">Пріоритет для DV, HDR, 10bit, IMAX та подібних тегів.</string>
     <string name="settings_debrid_rule_required_visual_tags">Обов’язкові відео-теги</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">Вимагати теги DV, HDR, 10bit, IMAX, SDR тощо.</string>
     <string name="settings_debrid_rule_excluded_visual_tags">Виключені відео-теги</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">Приховувати DV, HDR, 10bit, 3D та подібні теги.</string>
-    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">Бажані аудіо-теги</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Пріоритет для Atmos, TrueHD, DTS, AAC та подібних тегів.</string>
     <string name="settings_debrid_rule_required_audio_tags">Обов’язкові аудіо-теги</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Вимагати теги Atmos, TrueHD, DTS, AAC тощо.</string>
     <string name="settings_debrid_rule_excluded_audio_tags">Виключені аудіо-теги</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">Приховувати вибрані аудіо-теги.</string>
-    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">Бажані аудіоканали</string>
     <string name="settings_debrid_rule_preferred_channels_desc">Показувати вибрані конфігурації каналів першими.</string>
     <string name="settings_debrid_rule_required_channels">Обов’язкові аудіоканали</string>
     <string name="settings_debrid_rule_required_channels_desc">Показувати лише вибрані конфігурації каналів.</string>
     <string name="settings_debrid_rule_excluded_channels">Виключені аудіоканали</string>
     <string name="settings_debrid_rule_excluded_channels_desc">Приховувати вибрані конфігурації каналів.</string>
-    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">Бажані кодеки</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">Пріоритет для AV1, HEVC, AVC та подібних кодеків.</string>
     <string name="settings_debrid_rule_required_encodes">Обов’язкові кодеки</string>
     <string name="settings_debrid_rule_required_encodes_desc">Вимагати AV1, HEVC, AVC та подібні кодеки.</string>
     <string name="settings_debrid_rule_excluded_encodes">Виключені кодеки</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">Приховувати вибрані кодеки.</string>
-    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">Бажані мови</string>
     <string name="settings_debrid_rule_preferred_languages_desc">Показувати потоки з бажаними мовами аудіо першими.</string>
     <string name="settings_debrid_rule_required_languages">Обов’язкові мови</string>
     <string name="settings_debrid_rule_required_languages_desc">Показувати лише результати з вибраними мовами.</string>
     <string name="settings_debrid_rule_excluded_languages">Виключені мови</string>
     <string name="settings_debrid_rule_excluded_languages_desc">Приховувати результати, де всі мови входять до списку виключених.</string>
-    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">Обов’язкові реліз-групи</string>
     <string name="settings_debrid_rule_required_release_groups_desc">Показувати лише вибрані реліз-групи.</string>
     <string name="settings_debrid_rule_excluded_release_groups">Виключені реліз-групи</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">Приховувати вибрані реліз-групи.</string>
-    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">Надіслати часові мітки</string>
     <string name="submit_intro_segment_type">ТИП СЕГМЕНТА</string>
     <string name="submit_intro_segment_intro">Заставка</string>
@@ -2211,33 +2184,26 @@
     <string name="submit_intro_end_time">ЧАС ЗАВЕРШЕННЯ (ХВ:СС)</string>
     <string name="submit_intro_submit">Надіслати</string>
     <string name="submit_intro_capture">Захопити</string>
-    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">Апаратний декодер</string>
     <string name="settings_playback_ios_audio_output_dialog">Виведення аудіо</string>
     <string name="settings_playback_ios_target_primaries_dialog">Цільові основні кольори</string>
     <string name="settings_playback_ios_target_transfer_dialog">Цільова крива передавання</string>
-    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">Знайдений список Trakt</string>
     <string name="collections_editor_tmdb_discover">TMDB Discover</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
-    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">Введіть назву, URL або ID списку Trakt</string>
     <string name="collections_editor_tmdb_invalid_id_error">Введіть дійсний ID або URL TMDB.</string>
     <string name="collections_editor_tmdb_load_error">Не вдалося завантажити джерело TMDB</string>
     <string name="collections_editor_trakt_id_url_required">Введіть ID або URL списку Trakt</string>
     <string name="collections_editor_trakt_load_error">Не вдалося завантажити список Trakt</string>
-    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">Канада</string>
     <string name="collections_editor_tmdb_country_au">Австралія</string>
     <string name="collections_editor_tmdb_country_de">Німеччина</string>
-    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">Фільми</string>
     <string name="collections_editor_media_series_suffix">Серіали</string>
-    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">Хмарну бібліотеку вимкнено.</string>
-    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">Недійсний API-ключ або помилка з’єднання</string>
-    <string name="addons_manifest_missing_field">У маніфесті відсутнє поле &quot;%1$s&quot;</string>
+    <string name="addons_manifest_missing_field">У маніфесті відсутнє поле "%1$s"</string>
     <string name="collections_editor_tmdb_collection_title_format">Колекція TMDB %1$s</string>
     <string name="collections_editor_tmdb_director_title_format">Режисер TMDB %1$s</string>
     <string name="collections_editor_tmdb_discover_title">TMDB Discover</string>
@@ -2359,7 +2325,6 @@
     <string name="updates_channel_beta_description">Ранні оновлення, які можуть містити помилки, порушувати роботу функцій або працювати нестабільно.</string>
     <string name="updates_waiting_for_stable">Ви отримаєте наступний стабільний випуск, щойно він стане доступним</string>
     <string name="updates_release_missing_title">У випуску відсутній тег або назва</string>
-    <!-- Continue Watching air date display -->
     <string name="cw_airs_date">Вийде %1$s</string>
     <string name="cw_airs_today">Виходить сьогодні</string>
     <string name="cw_airs_tomorrow">Вийде завтра</string>
@@ -2380,7 +2345,6 @@
     </plurals>
     <string name="cw_new_episode">Нова серія</string>
     <string name="cw_new_season">Новий сезон</string>
-    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">Список Trakt %1$s</string>
     <string name="external_player_android_system">Системний плеєр Android</string>
     <string name="p2p_consent_title">P2P-трансляція</string>
@@ -2424,7 +2388,6 @@
     <string name="player_torrent_loading_status">Завантажено %1$s · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">Не вдалося запустити торрент: %1$s</string>
     <string name="player_error_torrent">Помилка торрента: %1$s</string>
-    <!-- Person & TMDB entity detail (pass7) -->
     <string name="person_detail_born">Дата народження</string>
     <string name="person_detail_place_of_birth">Місце народження</string>
     <string name="person_detail_credits">Фільмографія</string>
@@ -2585,6 +2548,10 @@
     <string name="subtitle_shadow_opacity">Непрозорість тіні</string>
     <string name="subtitle_shadow_size">Розмір тіні</string>
     <string name="subtitle_reset_appearance">Скинути вигляд</string>
+    <string name="theme_sumi">Sumi</string>
+    <string name="addons_move_down">Перемістити аддон нижче</string>
+    <string name="addons_move_up">Перемістити аддон вище</string>
+    <string name="compose_player_fetch_subtitles">Торкніться, щоб завантажити субтитри</string>
     <string name="batch_download_failed_multiple">%1$d episodes could not be queued</string>
     <string name="batch_download_failed_single">%1$d episode could not be queued</string>
     <string name="downloads_action_continue_source_selection">Continue to source selection</string>

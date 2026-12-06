@@ -11,12 +11,12 @@ import com.nuvio.app.features.profiles.ProfileBiometricAuth
 import com.nuvio.app.features.autosync.AutoSyncPreferencesIos
 import com.nuvio.app.navigation.AppRoute
 import platform.UIKit.UIColor
+import platform.UIKit.UIViewController
 
 private val nuvioBackgroundColor = UIColor(red = 0.051, green = 0.051, blue = 0.051, alpha = 1.0)
 
-fun MainViewController() = ComposeUIViewController {
-    CrashDiagnostics.initialize(null)
-    CloudStreamPlatformStorage.initialize(null)
+@Suppress("unused")
+fun MainViewController(): UIViewController = nuvioComposeViewController {
     App()
 }
 

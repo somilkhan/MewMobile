@@ -40,12 +40,9 @@ import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.Menu
 import com.nuvio.app.core.ui.MenuItem
 import com.nuvio.app.core.ui.NuvioCardDepthSurface
-import com.nuvio.app.core.ui.CardDepthStyleUiState
 import com.nuvio.app.core.ui.backdropControlColor
-import com.nuvio.app.core.ui.rememberCardDepthStyleUiState
 import com.nuvio.app.core.ui.nuvioCardDepth
 import com.nuvio.app.core.ui.nuvioHorizontalScrollBleed
-import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import com.nuvio.app.features.details.MetaTrailer
 import nuvio.composeapp.generated.resources.*
@@ -86,7 +83,6 @@ fun DetailTrailersSection(
     val selectedTrailers = grouped[selectedCategory].orEmpty()
     val posterCardStyle = rememberPosterCardStyleUiState()
     val userCornerRadius = posterCardStyle.cornerRadiusDp.dp
-    val cardDepthStyle = rememberCardDepthStyleUiState()
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -114,7 +110,6 @@ fun DetailTrailersSection(
                         tonalElevation = 0.dp,
                         modifier = Modifier
                             .clip(RoundedCornerShape(sizing.selectorRadius))
-                            .nuvioKeyboardFocusIndicator(RoundedCornerShape(sizing.selectorRadius))
                             .clickable { menuExpanded = true },
                     ) {
                         Row(
@@ -183,7 +178,6 @@ fun DetailTrailersSection(
                         titleFontSize = sizing.titleFontSize,
                         metaFontSize = sizing.metaFontSize,
                         onClick = { onTrailerClick(trailer) },
-                        cardDepthStyle = cardDepthStyle,
                     )
                 }
             }
@@ -199,7 +193,6 @@ private fun TrailerCard(
     titleFontSize: androidx.compose.ui.unit.TextUnit,
     metaFontSize: androidx.compose.ui.unit.TextUnit,
     onClick: () -> Unit,
-    cardDepthStyle: CardDepthStyleUiState,
 ) {
     Column(
         modifier = Modifier.width(cardWidth),
@@ -212,9 +205,7 @@ private fun TrailerCard(
                 .nuvioCardDepth(
                     shape = RoundedCornerShape(cornerRadius),
                     surface = NuvioCardDepthSurface.Trailers,
-                    stateOverride = cardDepthStyle,
                 )
-                .nuvioKeyboardFocusIndicator(RoundedCornerShape(cornerRadius))
                 .clickable(onClick = onClick),
         ) {
             AsyncImage(

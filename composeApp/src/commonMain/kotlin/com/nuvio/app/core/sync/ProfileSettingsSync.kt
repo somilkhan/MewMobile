@@ -4,8 +4,6 @@ import co.touchlab.kermit.Logger
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.network.SupabaseProvider
-import com.nuvio.app.features.ai.AiAssistantSettingsRepository
-import com.nuvio.app.features.ai.AiProvider
 import com.nuvio.app.features.collection.CollectionMobileSettingsRepository
 import com.nuvio.app.features.collection.CollectionMobileSettingsStorage
 import com.nuvio.app.features.debrid.DebridSettingsRepository
@@ -19,14 +17,12 @@ import com.nuvio.app.features.notifications.EpisodeReleaseNotificationsRepositor
 import com.nuvio.app.features.player.PlayerSettingsStorage
 import com.nuvio.app.features.player.PlayerSettingsRepository
 import com.nuvio.app.features.profiles.ProfileRepository
-import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
 import com.nuvio.app.core.ui.CardDepthStyleRepository
 import com.nuvio.app.core.ui.CardDepthStyleStorage
 import com.nuvio.app.core.ui.PosterCardStyleRepository
 import com.nuvio.app.core.poster.CustomPosterUrlRepository
 import com.nuvio.app.core.poster.CustomPosterUrlStorage
 import com.nuvio.app.core.ui.PosterCardStyleStorage
-import com.nuvio.app.core.ui.toThemeHex
 import com.nuvio.app.features.settings.ThemeSettingsStorage
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.features.streams.StreamBadgeSettingsRepository
@@ -36,7 +32,7 @@ import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.features.trakt.TraktCommentsStorage
 import com.nuvio.app.features.trakt.TraktCommentsSettings
 import com.nuvio.app.features.trakt.TraktSettingsStorage
-import com.nuvio.app.features.trakt.TraktSettingsRepository
+import com.nuvio.app.features.tracking.TrackingSettingsRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesStorage
 import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesRepository
 import io.github.jan.supabase.postgrest.postgrest
@@ -47,7 +43,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -58,7 +53,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -98,6 +92,8 @@ object ProfileSettingsSync {
     }
 
     fun clearAccountState() {
+        observeJob?.cancel()
+        observeJob = null
         skipNextPushSignature = null
         ProviderCredentialSync.clearAccountState()
         MediaServerSync.clearAccountState()
@@ -133,9 +129,6 @@ object ProfileSettingsSync {
 
                 if (remoteJson == null) {
                     log.i { "pull(profileId=$profileId) — no remote settings blob found" }
-                    if (localSignature != defaultSignature()) {
-                        pushToRemoteLocked(profileId, localBlob)
-                    }
                     return@withLock false
                 }
 
@@ -147,7 +140,6 @@ object ProfileSettingsSync {
                         log.e(error) { "pull(profileId=$profileId) — failed to decode remote settings blob" }
                         return@withLock false
                     }
-
                     val remoteSignature = buildSignature(remoteBlob)
                     if (remoteSignature == localSignature) {
                         log.d { "pull(profileId=$profileId) — remote matches local" }
@@ -172,47 +164,28 @@ object ProfileSettingsSync {
         }
     }
 
-    suspend fun pushCurrentProfileToRemote() {
+    suspend fun pushCurrentProfileToRemote(): Boolean {
         ensureRepositoriesLoaded()
-        syncMutex.withLock {
+        return syncMutex.withLock {
             runCatching {
                 val profileId = ProfileRepository.activeProfileId
                 val blob = exportSettingsBlob()
-                if (ProfileRepository.activeProfileId != profileId) return@runCatching
+                if (ProfileRepository.activeProfileId != profileId) return@runCatching false
                 pushToRemoteLocked(profileId, blob)
+                true
             }.onFailure { error ->
                 log.e(error) { "pushCurrentProfileToRemote() — FAILED" }
-            }
+            }.getOrDefault(false)
         }
     }
-
-    fun exportBackupJson(): String {
-        ensureRepositoriesLoaded()
-        return json.encodeToString(MobileProfileSettingsBlob.serializer(), exportSettingsBlob())
-    }
-
-    fun importBackupJson(payload: String): Result<Unit> =
-        runCatching {
-            val blob = json.decodeFromString<MobileProfileSettingsBlob>(payload.trim())
-            ensureRepositoriesLoaded()
-            isApplyingRemoteBlob = true
-            try {
-                applyRemoteBlob(blob)
-                skipNextPushSignature = currentObservedStateSignature()
-            } finally {
-                isApplyingRemoteBlob = false
-            }
-        }
 
     @OptIn(FlowPreview::class)
     private fun observeLocalChangesAndPush() {
         val signatureFlows = listOf(
-            ThemeSettingsRepository.selectedTheme.map { "theme" },
-            ThemeSettingsRepository.customThemeFirstColor.map { "theme_custom_first" },
-            ThemeSettingsRepository.customThemeSecondColor.map { "theme_custom_second" },
+            ThemeSettingsRepository.selectedThemePreference.map { "theme" },
+            ThemeSettingsRepository.customThemePreference.map { "custom_theme_colors" },
             ThemeSettingsRepository.amoledEnabled.map { "amoled" },
             ThemeSettingsRepository.liquidGlassNativeTabBarEnabled.map { "liquid_glass_tab_bar" },
-            ThemeSettingsRepository.liquidGlassAutoHideOnScrollEnabled.map { "liquid_glass_auto_hide" },
             ThemeSettingsRepository.navBarGlowEnabled.map { "nav_bar_glow_enabled" },
             PosterCardStyleRepository.uiState.map { "poster_card_style" },
             CustomPosterUrlRepository.pattern.map { "custom_poster_url" },
@@ -226,11 +199,9 @@ object ProfileSettingsSync {
             MetaScreenSettingsRepository.uiState.map { "meta" },
             CollectionMobileSettingsRepository.uiState.map { "collection_mobile_settings" },
             ContinueWatchingPreferencesRepository.uiState.map { "continue_watching" },
-            TraktSettingsRepository.uiState.map { "trakt_settings" },
+            TrackingSettingsRepository.uiState.map { "trakt_settings" },
             TraktCommentsSettings.enabled.map { "trakt_comments" },
             EpisodeReleaseNotificationsRepository.uiState.map { "episode_release_alerts" },
-            NuvioEnhancedSettingsRepository.uiState.map { "nuvio_enhanced" },
-            AiAssistantSettingsRepository.uiState.map { "ai_assistant" },
         )
 
         observeJob = scope.launch {
@@ -298,11 +269,6 @@ object ProfileSettingsSync {
                 notificationsSettings = NotificationsSettingsPayload(
                     episodeReleaseAlertsEnabled = EpisodeReleaseNotificationsRepository.uiState.value.isEnabled,
                 ),
-                nuvioEnhancedSettingsPayload = NuvioEnhancedSettingsRepository.exportPayload(),
-                aiAssistantSettings = withoutProfileCredentials(
-                    PROFILE_AI_ASSISTANT_SETTINGS_FEATURE,
-                    exportAiAssistantSettingsPayload(),
-                ),
             ),
         )
     }
@@ -326,13 +292,16 @@ object ProfileSettingsSync {
         CardDepthStyleStorage.savePayload(blob.features.cardDepthStyleSettingsPayload)
         CardDepthStyleRepository.onProfileChanged()
 
+        val localPlayerSettings = PlayerSettingsStorage.exportToSyncPayload()
+        val localIntroDbApiKey = PlayerSettingsStorage.loadIntroDbApiKey()
         PlayerSettingsStorage.replaceFromSyncPayload(
             preservingLocalProfileCredentials(
                 PROFILE_PLAYER_SETTINGS_FEATURE,
                 blob.features.playerSettings,
-                PlayerSettingsStorage.exportToSyncPayload(),
+                localPlayerSettings,
             ),
         )
+        localIntroDbApiKey?.let(PlayerSettingsStorage::saveIntroDbApiKey)
         PlayerSettingsRepository.onProfileChanged()
 
         StreamBadgeSettingsStorage.replaceFromSyncPayload(blob.features.streamBadgeSettings)
@@ -376,24 +345,12 @@ object ProfileSettingsSync {
         ContinueWatchingPreferencesRepository.onProfileChanged()
 
         TraktSettingsStorage.savePayload(blob.features.traktSettingsPayload)
-        TraktSettingsRepository.onProfileChanged()
+        TrackingSettingsRepository.onProfileChanged()
 
         TraktCommentsStorage.replaceFromSyncPayload(blob.features.traktCommentsSettings)
         TraktCommentsSettings.onProfileChanged()
 
         EpisodeReleaseNotificationsRepository.applyFromSyncEnabled(blob.features.notificationsSettings.episodeReleaseAlertsEnabled)
-
-        blob.features.nuvioEnhancedSettingsPayload
-            .takeIf { it.isNotBlank() }
-            ?.let(NuvioEnhancedSettingsRepository::replacePayload)
-
-        applyAiAssistantSettingsPayload(
-            preservingLocalProfileCredentials(
-                PROFILE_AI_ASSISTANT_SETTINGS_FEATURE,
-                blob.features.aiAssistantSettings,
-                exportAiAssistantSettingsPayload(),
-            ),
-        )
     }
 
     private fun ensureRepositoriesLoaded() {
@@ -409,78 +366,16 @@ object ProfileSettingsSync {
         MetaScreenSettingsRepository.ensureLoaded()
         CollectionMobileSettingsRepository.ensureLoaded()
         ContinueWatchingPreferencesRepository.ensureLoaded()
-        TraktSettingsRepository.ensureLoaded()
+        TrackingSettingsRepository.ensureLoaded()
         TraktCommentsSettings.ensureLoaded()
         EpisodeReleaseNotificationsRepository.ensureLoaded()
-        NuvioEnhancedSettingsRepository.ensureLoaded()
-        AiAssistantSettingsRepository.ensureLoaded()
     }
 
     private fun buildSignature(blob: MobileProfileSettingsBlob): String =
         json.encodeToString(MobileProfileSettingsBlob.serializer(), blob)
 
-    private fun defaultSignature(): String =
-        buildSignature(MobileProfileSettingsBlob())
+    private fun currentObservedStateSignature(): String = buildSignature(exportSettingsBlob())
 
-    private fun currentObservedStateSignature(): String = listOf(
-        "theme=${ThemeSettingsRepository.selectedTheme.value.name}",
-        "theme_custom_first=${ThemeSettingsRepository.customThemeFirstColor.value.toThemeHex()}",
-        "theme_custom_second=${ThemeSettingsRepository.customThemeSecondColor.value.toThemeHex()}",
-        "amoled=${ThemeSettingsRepository.amoledEnabled.value}",
-        "liquid_glass_tab_bar=${ThemeSettingsRepository.liquidGlassNativeTabBarEnabled.value}",
-        "liquid_glass_auto_hide=${ThemeSettingsRepository.liquidGlassAutoHideOnScrollEnabled.value}",
-        "poster_card_style=${PosterCardStyleRepository.uiState.value}",
-        "card_depth_style=${CardDepthStyleRepository.uiState.value}",
-        "player=${PlayerSettingsRepository.uiState.value}",
-        "stream_badges=${StreamBadgeSettingsRepository.uiState.value}",
-        "debrid=${DebridSettingsRepository.uiState.value}",
-        "tmdb=${TmdbSettingsRepository.uiState.value}",
-        "mdblist=${MdbListSettingsRepository.uiState.value}",
-        "meta=${MetaScreenSettingsRepository.uiState.value}",
-        "collection_mobile_settings=${CollectionMobileSettingsRepository.uiState.value}",
-        "continue=${ContinueWatchingPreferencesRepository.uiState.value}",
-        "trakt_settings=${TraktSettingsRepository.uiState.value}",
-        "trakt_comments=${TraktCommentsSettings.enabled.value}",
-        "episode_release_alerts=${EpisodeReleaseNotificationsRepository.uiState.value.isEnabled}",
-        "nuvio_enhanced=${NuvioEnhancedSettingsRepository.uiState.value}",
-        "ai_assistant=${AiAssistantSettingsRepository.uiState.value}",
-    ).joinToString(separator = "||")
-
-    private fun exportAiAssistantSettingsPayload(): JsonObject {
-        val settings = AiAssistantSettingsRepository.uiState.value
-        return buildJsonObject {
-            put("enabled", encodeSyncBoolean(settings.enabled))
-            put("web_search_enabled", encodeSyncBoolean(settings.webSearchEnabled))
-            put("provider", encodeSyncString(settings.provider.name))
-            put("tavily_api_key", encodeSyncString(settings.tavilyApiKey))
-            put("cerebras_api_key", encodeSyncString(settings.cerebrasApiKey))
-            put("groq_api_key", encodeSyncString(settings.groqApiKey))
-            put("gemini_api_key", encodeSyncString(settings.geminiApiKey))
-            put("openrouter_api_key", encodeSyncString(settings.openRouterApiKey))
-            put("cerebras_model", encodeSyncString(settings.cerebrasModel))
-            put("groq_model", encodeSyncString(settings.groqModel))
-            put("gemini_model", encodeSyncString(settings.geminiModel))
-            put("openrouter_model", encodeSyncString(settings.openRouterModel))
-        }
-    }
-
-    private fun applyAiAssistantSettingsPayload(payload: JsonObject) {
-        if (payload.isEmpty()) return
-        payload.decodeSyncBoolean("enabled")?.let(AiAssistantSettingsRepository::setEnabled)
-        payload.decodeSyncBoolean("web_search_enabled")?.let(AiAssistantSettingsRepository::setWebSearchEnabled)
-        payload.decodeSyncString("provider")
-            ?.let { value -> runCatching { AiProvider.valueOf(value) }.getOrNull() }
-            ?.let(AiAssistantSettingsRepository::setProvider)
-        payload.decodeSyncString("tavily_api_key")?.let(AiAssistantSettingsRepository::setTavilyApiKey)
-        payload.decodeSyncString("cerebras_api_key")?.let(AiAssistantSettingsRepository::setCerebrasApiKey)
-        payload.decodeSyncString("groq_api_key")?.let(AiAssistantSettingsRepository::setGroqApiKey)
-        payload.decodeSyncString("gemini_api_key")?.let(AiAssistantSettingsRepository::setGeminiApiKey)
-        payload.decodeSyncString("openrouter_api_key")?.let(AiAssistantSettingsRepository::setOpenRouterApiKey)
-        payload.decodeSyncString("cerebras_model")?.let(AiAssistantSettingsRepository::setCerebrasModel)
-        payload.decodeSyncString("groq_model")?.let(AiAssistantSettingsRepository::setGroqModel)
-        payload.decodeSyncString("gemini_model")?.let(AiAssistantSettingsRepository::setGeminiModel)
-        payload.decodeSyncString("openrouter_model")?.let(AiAssistantSettingsRepository::setOpenRouterModel)
-    }
 }
 
 @Serializable
@@ -507,8 +402,6 @@ private data class MobileProfileSettingsFeatures(
     @SerialName("trakt_settings_payload") val traktSettingsPayload: String = "",
     @SerialName("trakt_comments_settings") val traktCommentsSettings: JsonObject = JsonObject(emptyMap()),
     @SerialName("notifications_settings") val notificationsSettings: NotificationsSettingsPayload = NotificationsSettingsPayload(),
-    @SerialName("nuvio_enhanced_settings_payload") val nuvioEnhancedSettingsPayload: String = "",
-    @SerialName("ai_assistant_settings") val aiAssistantSettings: JsonObject = JsonObject(emptyMap()),
 )
 
 @Serializable

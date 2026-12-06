@@ -18,13 +18,10 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import com.nuvio.app.R
-import com.nuvio.app.core.network.SharedOkHttpClient
-import okhttp3.Request
 import com.nuvio.app.core.build.AppFeaturePolicy
 import java.io.ByteArrayOutputStream
 import java.lang.ref.WeakReference
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 
@@ -61,7 +58,6 @@ internal class AndroidPlayerNowPlayingController(
     }
     private val artworkGeneration = AtomicInteger(0)
     private val mediaSession = MediaSession(appContext, NOW_PLAYING_TAG).apply {
-        @Suppress("DEPRECATION")
         setFlags(
             MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or
                 MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS,
@@ -380,8 +376,6 @@ private fun createNotificationChannel(context: Context) {
     manager.createNotificationChannel(channel)
 }
 
-// Platform MediaSession and Notification APIs are required for this legacy-compatible player service.
-@Suppress("DEPRECATION")
 private fun buildNotification(
     context: Context,
     sessionToken: MediaSession.Token,
@@ -465,7 +459,7 @@ private fun buildContentIntent(context: Context): PendingIntent? {
 }
 
 private fun downloadArtwork(urlString: String): Bitmap? {
-    val request = Request.Builder()
+    val request = okhttp3.Request.Builder()
         .url(urlString)
         .header("Accept", "image/*")
         .build()
@@ -489,11 +483,10 @@ private fun downloadArtwork(urlString: String): Bitmap? {
 }
 
 private val artworkHttpClient by lazy {
-    SharedOkHttpClient.base.newBuilder()
-        .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(15, TimeUnit.SECONDS)
+    com.nuvio.app.core.network.SharedOkHttpClient.base.newBuilder()
+        .connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
         .followRedirects(true)
-        .followSslRedirects(true)
         .build()
 }
 

@@ -3,10 +3,6 @@ package com.nuvio.app.core.auth
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.network.SupabaseProvider
 import com.nuvio.app.core.storage.LocalAccountDataCleaner
-import com.nuvio.app.core.sync.ProfileSettingsSync
-import com.nuvio.app.core.sync.ProviderCredentialSync
-import com.nuvio.app.core.sync.SyncManager
-import com.nuvio.app.features.profiles.ProfileRepository
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.auth.providers.builtin.Email
@@ -16,11 +12,9 @@ import io.github.jan.supabase.functions.functions
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,7 +41,6 @@ object AuthRepository {
     private var initialized = false
     private var sessionStatusJob: Job? = null
     private var validatedRemoteUserId: String? = null
-    private var remoteValidationJob: Job? = null
     private var trustNextSessionWithoutValidation = false
     private val refreshMutex = Mutex()
 
@@ -57,7 +50,6 @@ object AuthRepository {
 
         val savedAnonId = AuthStorage.loadAnonymousUserId()
         if (savedAnonId != null) {
-            claimLocalAccountDataNow(savedAnonId)
             _state.value = AuthState.Authenticated(
                 userId = savedAnonId,
                 email = null,
@@ -75,42 +67,21 @@ object AuthRepository {
                     is SessionStatus.Authenticated -> {
                         val user = status.session.user
                         val userId = user?.id.orEmpty()
-                        val sessionValidated = validateRemoteSession(userId)
-                        if (sessionValidated == false) return@collect
-                        if (sessionValidated == true) claimLocalAccountData(userId)
+                        if (!validateRemoteSession(userId)) return@collect
                         AuthStorage.saveFlag(KEY_HAD_ACCOUNT_SESSION, true)
                         AuthStorage.saveFlag(KEY_SIGNED_OUT_NOTICE, false)
-                        val previousState = _state.value as? AuthState.Authenticated
                         _state.value = AuthState.Authenticated(
                             userId = userId,
                             email = user?.email,
                             isAnonymous = false,
-                            isRemoteSessionValidated = sessionValidated == true,
                         )
-                        if (sessionValidated == true) {
-                            remoteValidationJob?.cancel()
-                            remoteValidationJob = null
-                            if (
-                                previousState == null ||
-                                previousState.isAnonymous ||
-                                previousState.userId != userId ||
-                                !previousState.isRemoteSessionValidated
-                            ) {
-                                SyncManager.pullAllForProfile(ProfileRepository.activeProfileId)
-                            }
-                        } else {
-                            scheduleRemoteSessionValidation(userId)
-                        }
                     }
                     is SessionStatus.NotAuthenticated -> {
-                        remoteValidationJob?.cancel()
-                        remoteValidationJob = null
                         if (AuthStorage.loadFlag(KEY_HAD_ACCOUNT_SESSION)) {
                             resetAfterLostSession()
                         } else {
-                            validatedRemoteUserId = null
+                            _state.value = AuthState.Unauthenticated
                         }
-                        _state.value = AuthState.Unauthenticated
                     }
                     is SessionStatus.Initializing -> {
                         if (AuthStorage.loadAnonymousUserId() == null) {
@@ -123,14 +94,8 @@ object AuthRepository {
         }
     }
 
-    /**
-     * Returns true for a remotely validated session, false for an invalid session, and
-     * null when validation is temporarily unavailable. Cached auth may remain visible to
-     * the UI while null, but it must not authorize remote writes.
-     */
-    private suspend fun validateRemoteSession(userId: String): Boolean? {
-        if (userId.isBlank()) return false
-        if (validatedRemoteUserId == userId) return true
+    private suspend fun validateRemoteSession(userId: String): Boolean {
+        if (userId.isBlank() || validatedRemoteUserId == userId) return true
         if (trustNextSessionWithoutValidation) {
             trustNextSessionWithoutValidation = false
             validatedRemoteUserId = userId
@@ -138,11 +103,7 @@ object AuthRepository {
         }
 
         return runCatching {
-            val remoteUser = SupabaseProvider.client.auth.retrieveUserForCurrentSession(false)
-            if (remoteUser.id != userId) {
-                log.w { "Supabase session identity changed during validation; remote sync remains paused" }
-                return null
-            }
+            SupabaseProvider.client.auth.retrieveUserForCurrentSession(false)
             validatedRemoteUserId = userId
             true
         }.getOrElse { e ->
@@ -152,62 +113,16 @@ object AuthRepository {
                 clearLocalSessionAfterRemoteInvalidation()
                 false
             } else {
-                log.w(e) { "Unable to validate stored Supabase session; remote sync remains paused" }
-                null
+                log.w(e) { "Unable to validate stored Supabase session; keeping cached auth state" }
+                true
             }
         }
-    }
-
-    private fun scheduleRemoteSessionValidation(userId: String) {
-        remoteValidationJob?.cancel()
-        lateinit var retryJob: Job
-        retryJob = scope.launch(start = CoroutineStart.LAZY) {
-            try {
-                var attempt = 0
-                while (true) {
-                    delay(remoteSessionValidationRetryDelayMs(attempt))
-                    val current = _state.value as? AuthState.Authenticated ?: return@launch
-                    if (
-                        current.userId != userId ||
-                        current.isAnonymous ||
-                        current.isRemoteSessionValidated
-                    ) return@launch
-                    when (validateRemoteSession(userId)) {
-                        true -> {
-                            claimLocalAccountData(userId)
-                            val latest = _state.value as? AuthState.Authenticated ?: return@launch
-                            if (latest.userId != userId || latest.isAnonymous) return@launch
-                            _state.value = latest.copy(isRemoteSessionValidated = true)
-                            SyncManager.pullAllForProfile(ProfileRepository.activeProfileId)
-                            return@launch
-                        }
-                        false -> return@launch
-                        null -> {
-                            attempt++
-                            if (attempt == 5 || attempt % 10 == 0) {
-                                log.w {
-                                    "Remote session still unavailable; retrying validation attempt=$attempt"
-                                }
-                            }
-                        }
-                    }
-                }
-            } finally {
-                if (remoteValidationJob === retryJob) remoteValidationJob = null
-            }
-        }
-        remoteValidationJob = retryJob
-        retryJob.start()
     }
 
     @OptIn(ExperimentalUuidApi::class)
     fun signInAnonymously() {
-        remoteValidationJob?.cancel()
-        remoteValidationJob = null
-        validatedRemoteUserId = null
         _error.value = null
         val userId = Uuid.random().toString()
-        claimLocalAccountDataNow(userId)
         AuthStorage.saveAnonymousUserId(userId)
         _state.value = AuthState.Authenticated(
             userId = userId,
@@ -249,8 +164,6 @@ object AuthRepository {
         val anonymousRead = runCatching { AuthStorage.loadAnonymousUserId() }
         val wasAnonymous = anonymousRead.getOrNull() != null
         val anonymousClear = runCatching { AuthStorage.clearAnonymousUserId() }
-        remoteValidationJob?.cancel()
-        remoteValidationJob = null
         AuthStorage.saveFlag(KEY_HAD_ACCOUNT_SESSION, false)
         AuthStorage.saveFlag(KEY_SIGNED_OUT_NOTICE, false)
         validatedRemoteUserId = null
@@ -267,7 +180,6 @@ object AuthRepository {
             Result.success(Unit)
         }
         val localCleanup = runCatching { LocalAccountDataCleaner.wipe(accountUserId) }
-        val ownerClear = runCatching { AuthStorage.clearLocalDataOwnerUserId() }
         _state.value = AuthState.Unauthenticated
 
         val failure = anonymousRead.exceptionOrNull()
@@ -275,7 +187,6 @@ object AuthRepository {
             ?: remoteSignOut.exceptionOrNull()
             ?: fallbackSessionClear.exceptionOrNull()
             ?: localCleanup.exceptionOrNull()
-            ?: ownerClear.exceptionOrNull()
         val cancellation = remoteSignOut.exceptionOrNull() as? CancellationException
             ?: fallbackSessionClear.exceptionOrNull() as? CancellationException
         if (cancellation != null) throw cancellation
@@ -334,36 +245,30 @@ object AuthRepository {
     }
 
     private suspend fun clearLocalSessionAfterRemoteInvalidation() {
-        AuthStorage.clearAnonymousUserId()
-        remoteValidationJob?.cancel()
-        remoteValidationJob = null
-        validatedRemoteUserId = null
+        val accountUserId = (state.value as? AuthState.Authenticated)?.userId
+        AuthStorage.saveFlag(KEY_HAD_ACCOUNT_SESSION, false)
         runCatching {
             SupabaseProvider.client.auth.clearSession()
         }.onFailure { e ->
             log.w(e) { "Failed to clear Supabase session after remote invalidation; continuing local reset" }
         }
-        resetAfterLostSession()
+        resetAfterLostSession(accountUserId)
     }
 
-    /**
-     * Mew keeps offline/local data when a session is lost (ownership is re-checked by
-     * [claimLocalAccountData] on the next sign-in) and only stops account sync.
-     * luqman's signed-out notice is shown to the user.
-     */
-    private suspend fun resetAfterLostSession() {
+    private suspend fun resetAfterLostSession(
+        accountUserId: String? = (state.value as? AuthState.Authenticated)?.userId,
+    ) {
         val notice = runCatching { getString(Res.string.auth_notice_signed_out) }.getOrNull()
         AuthStorage.clearAnonymousUserId()
-        remoteValidationJob?.cancel()
-        remoteValidationJob = null
         validatedRemoteUserId = null
-        SyncManager.cancelAccountSync()
-        ProfileSettingsSync.clearAccountState()
-        ProviderCredentialSync.clearAccountState()
+        val localCleanup = runCatching { LocalAccountDataCleaner.wipe(accountUserId) }
         AuthStorage.saveFlag(KEY_HAD_ACCOUNT_SESSION, false)
         AuthStorage.saveFlag(KEY_SIGNED_OUT_NOTICE, true)
         _error.value = notice
         _state.value = AuthState.Unauthenticated
+        localCleanup.onFailure { error ->
+            log.e(error) { "Local account cleanup failed after losing the session" }
+        }
     }
 
     suspend fun deleteAccount(): Result<Unit> = runCatching {
@@ -372,13 +277,10 @@ object AuthRepository {
         SupabaseProvider.client.functions.invoke("delete-account")
         AuthStorage.saveFlag(KEY_HAD_ACCOUNT_SESSION, false)
         SupabaseProvider.client.auth.signOut()
-        remoteValidationJob?.cancel()
-        remoteValidationJob = null
         validatedRemoteUserId = null
         try {
             LocalAccountDataCleaner.wipe(accountUserId)
         } finally {
-            AuthStorage.clearLocalDataOwnerUserId()
             _state.value = AuthState.Unauthenticated
         }
     }.onFailure { e ->
@@ -390,29 +292,6 @@ object AuthRepository {
         _error.value = null
     }
 
-    /**
-     * Mew: local data belongs to one account. When a different account signs in on this
-     * device the previous owner's local data is wiped before the new owner is recorded.
-     */
-    private suspend fun claimLocalAccountData(userId: String) {
-        if (userId.isBlank()) return
-        val previousOwner = AuthStorage.loadLocalDataOwnerUserId()
-        if (previousOwner != null && previousOwner != userId) {
-            LocalAccountDataCleaner.wipe(previousOwner)
-        }
-        AuthStorage.saveLocalDataOwnerUserId(userId)
-    }
-
-    /** Non-suspending entry point; the wipe (if any) runs on [scope]. */
-    private fun claimLocalAccountDataNow(userId: String) {
-        if (userId.isBlank()) return
-        val previousOwner = AuthStorage.loadLocalDataOwnerUserId()
-        if (previousOwner == null || previousOwner == userId) {
-            AuthStorage.saveLocalDataOwnerUserId(userId)
-            return
-        }
-        scope.launch { claimLocalAccountData(userId) }
-    }
     private fun Throwable.safeAuthErrorDescription(): String? =
         findCause<AuthRestException>()
             ?.errorDescription

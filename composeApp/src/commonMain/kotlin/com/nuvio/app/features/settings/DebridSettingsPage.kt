@@ -1,5 +1,3 @@
-@file:Suppress("DEPRECATION") // LocalClipboardManager is the clipboard API exposed by this Compose dependency.
-
 package com.nuvio.app.features.settings
 
 import androidx.compose.foundation.clickable
@@ -211,7 +209,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.runBlocking
 
-private const val CLOUD_SERVICES_FAQ_URL = "https://nuvioapp.space/faq#common-cloud-library-and-cloud-services"
+private const val CLOUD_SERVICES_FAQ_URL = "https://nuvio.tv/faq#common-cloud-library-and-connected-accounts"
 
 // Upper bound for device-authorization polling when every redeem keeps throwing. Device codes
 // expire server-side within minutes (TorBox/Premiumize), so this is comfortably beyond any code's

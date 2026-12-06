@@ -187,6 +187,7 @@ internal fun PlayerScreenRuntime.currentPartyStream(): PartyStream? {
         bingeGroup = stream.behaviorHints.bingeGroup,
         streamType = activeStreamType,
         badges = stream.badges,
+        clearKeys = stream.behaviorHints.clearKeys,
     )
 }
 
@@ -565,7 +566,7 @@ internal fun BoxScope.RenderParty(
                 party?.media?.let { media ->
                     showPartyPanel = false
                     flushWatchProgress()
-                    args.onOpenPartyMedia?.invoke(media)
+                    args.onOpenPartyMedia(media)
                 }
             },
             onLeave = {

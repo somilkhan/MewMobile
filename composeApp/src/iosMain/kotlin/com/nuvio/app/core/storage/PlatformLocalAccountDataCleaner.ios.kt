@@ -18,10 +18,6 @@ internal actual object PlatformLocalAccountDataCleaner {
     private val profilePinCachePrefixes = listOf("profile_pin_cache_")
     private val profileIndexedPrefixes = listOf(
         "installed_manifest_urls_",
-        "installed_manifest_enabled_states_",
-        "installed_manifest_known_versions_",
-        "installed_manifest_pending_version_changes_",
-        "pending_remote_sync_",
         "plugins_state_",
         "library_payload_",
         "watched_payload_",
@@ -35,6 +31,8 @@ internal actual object PlatformLocalAccountDataCleaner {
         "poster_card_style_payload",
         "episode_release_notifications_payload",
         "episode_release_notification_scheduled_ids",
+        "calendar_payload",
+        "calendar_view_mode",
         "selected_theme",
         "amoled_enabled",
         "show_loading_overlay",
@@ -57,7 +55,6 @@ internal actual object PlatformLocalAccountDataCleaner {
         "hide_torrent_stats",
         "mdblist_enabled",
         "mdblist_api_key",
-        "mdblist_api_key_updated_at",
         "mdblist_use_imdb",
         "mdblist_use_tmdb",
         "mdblist_use_tomatoes",
@@ -66,22 +63,6 @@ internal actual object PlatformLocalAccountDataCleaner {
         "mdblist_use_letterboxd",
         "mdblist_use_audience",
         "mdblist_use_mal",
-        "tmdb_enabled",
-        "tmdb_api_key",
-        "tmdb_api_key_updated_at",
-        "tmdb_language",
-        "tmdb_use_trailers",
-        "tmdb_use_artwork",
-        "tmdb_use_basic_info",
-        "tmdb_use_details",
-        "tmdb_use_release_dates",
-        "tmdb_use_credits",
-        "tmdb_use_productions",
-        "tmdb_use_networks",
-        "tmdb_use_episodes",
-        "tmdb_use_season_posters",
-        "tmdb_use_more_like_this",
-        "tmdb_use_collections",
         "trakt_auth_payload",
         "simkl_auth_metadata",
         "simkl_sync_snapshot",
@@ -97,6 +78,7 @@ internal actual object PlatformLocalAccountDataCleaner {
     actual fun wipe() {
         val defaults = NSUserDefaults.standardUserDefaults
 
+        com.nuvio.app.features.downloads.DownloadsStorage.clearUnfinishedDownloads()
 
         plainKeys.forEach(defaults::removeObjectForKey)
 

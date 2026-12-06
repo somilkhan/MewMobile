@@ -60,10 +60,6 @@ import androidx.compose.ui.unit.min
 import coil3.compose.AsyncImage
 import com.kyant.backdrop.Backdrop
 import com.nuvio.app.core.ui.glass.liquidGlassBlur
-import dev.chrisbanes.haze.ExperimentalHazeApi
-import dev.chrisbanes.haze.HazeInputScale
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.hazeEffect
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -96,11 +92,20 @@ object PosterZoomAnchorHolder {
     fun consume(): PosterZoomAnchor? = pending.also { pending = null }
 }
 
+enum class PosterZoomOverlayExitAnimation {
+    COLLAPSE,
+    DISINTEGRATE,
+}
+
 class PosterZoomOverlayAction(
     val icon: ImageVector,
     val label: String,
     val isDestructive: Boolean = false,
-    val disintegratesPreview: Boolean = isDestructive,
+    val exitAnimation: PosterZoomOverlayExitAnimation = if (isDestructive) {
+        PosterZoomOverlayExitAnimation.DISINTEGRATE
+    } else {
+        PosterZoomOverlayExitAnimation.COLLAPSE
+    },
     val onSelected: () -> Unit,
 )
 
@@ -133,14 +138,11 @@ private val PosterZoomMenuSpring = spring<Float>(
  * dimmed, and an action menu cascades in underneath. Destructive actions burn
  * the centred poster away with [DisintegratingContainer] instead of zooming back.
  */
-@OptIn(ExperimentalHazeApi::class)
 @Composable
 fun NuvioPosterZoomActionOverlay(
     imageUrl: String?,
-    backgroundImageUrl: String? = imageUrl,
     title: String,
     subtitle: String?,
-    synopsis: String? = null,
     isWatched: Boolean = false,
     blurred: Boolean = false,
     depthSurface: NuvioCardDepthSurface = NuvioCardDepthSurface.Posters,
@@ -210,7 +212,7 @@ fun NuvioPosterZoomActionOverlay(
 
     fun select(action: PosterZoomOverlayAction) {
         if (phase != PosterZoomPhase.Open) return
-        if (action.disintegratesPreview) {
+        if (action.exitAnimation == PosterZoomOverlayExitAnimation.DISINTEGRATE) {
             phase = PosterZoomPhase.Disintegrating
             destructiveAction = action
             hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -242,38 +244,10 @@ fun NuvioPosterZoomActionOverlay(
             ?: 0.675f
         val aspect = anchorAspect.coerceIn(0.35f, 2.4f)
         val maxPosterWidth = if (aspect >= 1f) maxWidth * 0.8f else maxWidth * 0.6f
-        val hasSubtitle = !subtitle.isNullOrBlank()
-        val hasSynopsis = !synopsis.isNullOrBlank()
-        val textReserve = NuvioTokens.Space.s32 +
-            (if (hasSubtitle) NuvioTokens.Space.s20 else NuvioTokens.Space.none) +
-            (if (hasSynopsis) 92.dp else NuvioTokens.Space.none)
-        val menuReserve = (frozenActions.size * 54).dp + NuvioTokens.Space.s40
-        val availablePosterHeight = (maxHeight - textReserve - menuReserve).coerceAtLeast(112.dp)
-        val posterHeight = min(
-            maxPosterWidth / aspect,
-            min(maxHeight * 0.40f, availablePosterHeight),
-        )
+        val posterHeight = min(maxPosterWidth / aspect, maxHeight * 0.44f)
         val posterWidth = posterHeight * aspect
         val menuWidth = min(280.dp, maxWidth - NuvioTokens.Space.s48)
         val columnWidth = max(posterWidth, menuWidth)
-
-        val backdropUrl = backgroundImageUrl?.takeIf { it.isNotBlank() }
-            ?: imageUrl?.takeIf { it.isNotBlank() }
-        if (backdropUrl != null) {
-            AsyncImage(
-                model = backdropUrl,
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = 1.18f
-                        scaleY = 1.18f
-                        alpha = scrim.value.coerceIn(0f, 1f)
-                    }
-                    .blur(34.dp),
-                contentScale = ContentScale.Crop,
-            )
-        }
 
         Box(
             modifier = Modifier
@@ -339,29 +313,6 @@ fun NuvioPosterZoomActionOverlay(
                         modifier = Modifier.padding(horizontal = NuvioTokens.Space.s12),
                     )
                 }
-                synopsis
-                    ?.takeIf { it.isNotBlank() }
-                    ?.let { overview ->
-                        Spacer(modifier = Modifier.height(NuvioTokens.Space.s10))
-                        Text(
-                            text = overview,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = tokens.colors.textSecondary,
-                            textAlign = TextAlign.Center,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    color = tokens.colors.surfaceElevated.copy(alpha = 0.72f),
-                                    shape = RoundedCornerShape(NuvioTokens.Space.s16),
-                                )
-                                .padding(
-                                    horizontal = NuvioTokens.Space.s14,
-                                    vertical = NuvioTokens.Space.s10,
-                                ),
-                        )
-                    }
             }
 
             Spacer(modifier = Modifier.height(NuvioTokens.Space.s14))

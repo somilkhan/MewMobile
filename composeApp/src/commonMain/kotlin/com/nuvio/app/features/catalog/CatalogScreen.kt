@@ -7,17 +7,17 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
@@ -25,14 +25,12 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.nuvio.app.core.ui.NuvioBackButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -51,13 +49,9 @@ import com.nuvio.app.core.network.NetworkCondition
 import com.nuvio.app.core.network.NetworkStatusRepository
 import com.nuvio.app.core.ui.NuvioCardDepthSurface
 import coil3.compose.AsyncImage
-import coil3.compose.LocalPlatformContext
-import coil3.request.ImageRequest
 import com.nuvio.app.core.format.formatReleaseDateForDisplay
-import com.nuvio.app.core.ui.CardDepthStyleUiState
 import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import com.nuvio.app.core.ui.NuvioNetworkOfflineCard
-import com.nuvio.app.core.ui.rememberCardDepthStyleUiState
 import com.nuvio.app.core.ui.NuvioPosterWatchedOverlay
 import com.nuvio.app.core.ui.SkeletonPoster
 import com.nuvio.app.core.ui.nuvioCardDepth
@@ -72,6 +66,7 @@ import com.nuvio.app.features.home.components.HomeEmptyStateCard
 import com.nuvio.app.features.home.stableKey
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.watching.application.WatchingState
+import com.nuvio.app.navigation.LocalUseNativeNavigation
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -91,19 +86,11 @@ fun CatalogScreen(
     val uiState by CatalogRepository.uiState.collectAsStateWithLifecycle()
     val homeCatalogSettingsUiState by HomeCatalogSettingsRepository.uiState.collectAsStateWithLifecycle()
     val posterCardStyle = rememberPosterCardStyleUiState()
-    val cardDepthStyle = rememberCardDepthStyleUiState()
     val networkStatusUiState by NetworkStatusRepository.uiState.collectAsStateWithLifecycle()
     val watchedUiState by remember {
         WatchedRepository.ensureLoaded()
         WatchedRepository.uiState
     }.collectAsStateWithLifecycle()
-    val libraryGroupAllTitle = stringResource(Res.string.library_group_all)
-    val libraryGroupWatchedTitle = stringResource(Res.string.library_group_watched)
-    val libraryGroupUnwatchedTitle = stringResource(Res.string.library_group_unwatched)
-    var selectedLibraryFilterName by remember { mutableStateOf(LibraryFilter.All.name) }
-    val selectedLibraryFilter = remember(selectedLibraryFilterName) {
-        runCatching { LibraryFilter.valueOf(selectedLibraryFilterName) }.getOrDefault(LibraryFilter.All)
-    }
     val fullyWatchedSeriesKeys by WatchedRepository.fullyWatchedSeriesKeys.collectAsStateWithLifecycle()
     val initialScrollPosition = remember(
         target,
@@ -119,30 +106,6 @@ fun CatalogScreen(
     )
     var headerHeightPx by remember { mutableIntStateOf(0) }
     var observedOfflineState by remember { mutableStateOf(false) }
-    val libraryWatchedItems = remember(uiState.items, watchedUiState.watchedKeys, fullyWatchedSeriesKeys) {
-        if (target is CatalogTarget.Library) uiState.items.filter { item -> WatchingState.isPosterWatched(watchedUiState.watchedKeys, item, fullyWatchedSeriesKeys) } else emptyList()
-    }
-    val libraryUnwatchedItems = remember(uiState.items, watchedUiState.watchedKeys, fullyWatchedSeriesKeys) {
-        if (target is CatalogTarget.Library) uiState.items.filterNot { item -> WatchingState.isPosterWatched(watchedUiState.watchedKeys, item, fullyWatchedSeriesKeys) } else emptyList()
-    }
-    val visibleCatalogItems = remember(uiState.items, libraryWatchedItems, libraryUnwatchedItems, selectedLibraryFilter, target) {
-        if (target is CatalogTarget.Library) when (selectedLibraryFilter) {
-            LibraryFilter.All -> uiState.items
-            LibraryFilter.Watched -> libraryWatchedItems
-            LibraryFilter.Unwatched -> libraryUnwatchedItems
-        } else uiState.items
-    }
-    val visibleCatalogItemsWithKeys = remember(visibleCatalogItems) {
-        visibleCatalogItems.withDuplicateSafeLazyKeys { item -> item.stableKey() }
-    }
-    val watchedLibraryCount = libraryWatchedItems.size
-    val unwatchedLibraryCount = libraryUnwatchedItems.size
-
-    LaunchedEffect(target) {
-        if (target is CatalogTarget.Library) {
-            selectedLibraryFilterName = LibraryFilter.All.name
-        }
-    }
 
     LaunchedEffect(target, homeCatalogSettingsUiState.hideUnreleasedContent) {
         CatalogRepository.load(
@@ -150,43 +113,24 @@ fun CatalogScreen(
         )
     }
 
-    // Persist the exact position, but do not observe pixel-level offset changes on every frame.
-    // The item index is the hot-path signal; the final offset is captured when scrolling settles.
     LaunchedEffect(gridState, target, homeCatalogSettingsUiState.hideUnreleasedContent) {
-        snapshotFlow { gridState.firstVisibleItemIndex }
+        snapshotFlow { gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset }
             .distinctUntilChanged()
-            .collect { index ->
+            .collect { (index, offset) ->
                 CatalogRepository.saveScrollPosition(
                     target = target,
                     firstVisibleItemIndex = index,
-                    firstVisibleItemScrollOffset = gridState.firstVisibleItemScrollOffset,
+                    firstVisibleItemScrollOffset = offset,
                 )
             }
-    }
-
-    LaunchedEffect(gridState, target, homeCatalogSettingsUiState.hideUnreleasedContent) {
-        snapshotFlow { gridState.isScrollInProgress }
-            .distinctUntilChanged()
-            .filter { isScrolling -> !isScrolling }
-            .collect {
-                CatalogRepository.saveScrollPosition(
-                    target = target,
-                    firstVisibleItemIndex = gridState.firstVisibleItemIndex,
-                    firstVisibleItemScrollOffset = gridState.firstVisibleItemScrollOffset,
-                )
-            }
-    }
-
-    val shouldLoadMore = remember(gridState) {
-        derivedStateOf {
-            val layoutInfo = gridState.layoutInfo
-            val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-            lastVisible >= layoutInfo.totalItemsCount - 6
-        }
     }
 
     LaunchedEffect(gridState, uiState.canLoadMore, uiState.isLoading) {
-        snapshotFlow { shouldLoadMore.value }
+        snapshotFlow { gridState.layoutInfo }
+            .map { layoutInfo ->
+                val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
+                lastVisible >= layoutInfo.totalItemsCount - 6
+            }
             .distinctUntilChanged()
             .filter { it && uiState.canLoadMore && !uiState.isLoading }
             .collect {
@@ -262,9 +206,8 @@ fun CatalogScreen(
                     }
                 } else {
                     items(
-                        items = visibleCatalogItemsWithKeys,
+                        items = uiState.items.withDuplicateSafeLazyKeys { item -> item.stableKey() },
                         key = { item -> item.lazyKey },
-                        contentType = { "catalog-poster" },
                     ) { keyedItem ->
                         val item = keyedItem.value
                         CatalogPosterTile(
@@ -276,7 +219,6 @@ fun CatalogScreen(
                                 item = item,
                                 fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
                             ),
-                            cardDepthStyle = cardDepthStyle,
                             onClick = onPosterClick?.let { { it(item) } },
                             onLongClick = onPosterLongClick?.let { { it(item) } },
                         )
@@ -293,13 +235,7 @@ fun CatalogScreen(
                 title = title,
                 subtitle = subtitle,
                 modifier = Modifier.onSizeChanged { headerHeightPx = it.height },
-                showLibraryFilters = target is CatalogTarget.Library,
-                selectedLibraryFilter = selectedLibraryFilter,
                 onBack = onBack,
-                onLibraryFilterSelected = { selectedLibraryFilterName = it.name },
-                allLabel = "$libraryGroupAllTitle (${uiState.items.size})",
-                watchedLabel = "$libraryGroupWatchedTitle ($watchedLibraryCount)",
-                unwatchedLabel = "$libraryGroupUnwatchedTitle ($unwatchedLibraryCount)",
             )
         }
     }
@@ -310,14 +246,18 @@ private fun CatalogHeader(
     title: String,
     subtitle: String,
     onBack: () -> Unit,
-    showLibraryFilters: Boolean = false,
-    selectedLibraryFilter: LibraryFilter = LibraryFilter.All,
-    allLabel: String = "",
-    watchedLabel: String = "",
-    unwatchedLabel: String = "",
-    onLibraryFilterSelected: ((LibraryFilter) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
+    if (LocalUseNativeNavigation.current) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .height(44.dp),
+        )
+        return
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -352,28 +292,6 @@ private fun CatalogHeader(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (showLibraryFilters) {
-            Spacer(modifier = Modifier.height(14.dp))
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.72f),
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
-                border = androidx.compose.foundation.BorderStroke(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.16f),
-                ),
-            ) {
-                LibraryFilterRow(
-                    selectedFilter = selectedLibraryFilter,
-                    allLabel = allLabel,
-                    watchedLabel = watchedLabel,
-                    unwatchedLabel = unwatchedLabel,
-                    onSelected = { onLibraryFilterSelected?.invoke(it) },
-                )
-            }
-        }
     }
 }
 
@@ -383,19 +301,9 @@ private fun CatalogPosterTile(
     cornerRadiusDp: Int,
     hideLabels: Boolean,
     isWatched: Boolean,
-    cardDepthStyle: CardDepthStyleUiState,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val context = LocalPlatformContext.current
-    val imageRequest = remember(context, item.poster) {
-        item.poster?.let { posterUrl ->
-            ImageRequest.Builder(context)
-                .data(posterUrl)
-                .build()
-        }
-    }
-
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -408,7 +316,6 @@ private fun CatalogPosterTile(
                 .nuvioCardDepth(
                     shape = RoundedCornerShape(cornerRadiusDp.dp),
                     surface = NuvioCardDepthSurface.Posters,
-                    stateOverride = cardDepthStyle,
                 )
                 .posterCardClickable(
                     onClick = onClick,
@@ -522,78 +429,3 @@ private fun catalogGridColumnsForWidth(screenWidth: Dp): Int =
         screenWidth >= 840.dp -> 4
         else -> 3
     }
-
-private enum class LibraryFilter {
-    All,
-    Watched,
-    Unwatched,
-}
-
-@Composable
-private fun LibraryFilterRow(
-    selectedFilter: LibraryFilter,
-    allLabel: String,
-    watchedLabel: String,
-    unwatchedLabel: String,
-    onSelected: (LibraryFilter) -> Unit,
-) {
-    LazyRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        item {
-            LibraryFilterChip(
-                label = allLabel,
-                selected = selectedFilter == LibraryFilter.All,
-                onClick = { onSelected(LibraryFilter.All) },
-            )
-        }
-        item {
-            LibraryFilterChip(
-                label = watchedLabel,
-                selected = selectedFilter == LibraryFilter.Watched,
-                onClick = { onSelected(LibraryFilter.Watched) },
-            )
-        }
-        item {
-            LibraryFilterChip(
-                label = unwatchedLabel,
-                selected = selectedFilter == LibraryFilter.Unwatched,
-                onClick = { onSelected(LibraryFilter.Unwatched) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun LibraryFilterChip(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(999.dp),
-        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
-        else MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.78f),
-        tonalElevation = 0.dp,
-        shadowElevation = if (selected) 2.dp else 0.dp,
-        border = if (selected) null else androidx.compose.foundation.BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.18f),
-        ),
-    ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) MaterialTheme.colorScheme.onPrimary
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
@@ -44,7 +43,6 @@ import coil3.compose.AsyncImage
 import androidx.compose.ui.graphics.Brush
 import com.nuvio.app.core.ui.ArtworkBackdrop
 import com.nuvio.app.core.ui.NuvioBackButton
-import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
 import com.nuvio.app.core.ui.platformPhysicalTopInset
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.isIos
@@ -69,9 +67,7 @@ internal fun detailFloatingHeaderHeight(): Dp {
 fun DetailFloatingHeader(
     meta: MetaDetails,
     isSaved: Boolean,
-    progress: Float = 0f,
-    progressProvider: (() -> Float)? = null,
-    interactive: Boolean? = null,
+    progress: Float,
     backgroundColor: Color? = null,
     background: (@Composable () -> Unit)? = null,
     onBack: () -> Unit,
@@ -80,14 +76,13 @@ fun DetailFloatingHeader(
     glassBackdrop: Backdrop? = null,
 ) {
     val useNativeNavigation = LocalUseNativeNavigation.current
-    val resolvedProgress = progressProvider?.invoke() ?: progress
     val safeAreaTop = if (useNativeNavigation) {
         platformPhysicalTopInset()
     } else {
         WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     }
     val headerTopPadding = (safeAreaTop - 6.dp).coerceAtLeast(safeAreaTop * 0.8f)
-    val resolvedInteractive = interactive ?: (resolvedProgress > 0.05f)
+    val interactive = progress > 0.05f
     val surfaceColor = backgroundColor ?: if (isIos) {
         MaterialTheme.colorScheme.surface.copy(alpha = 1.0f)
     } else {
@@ -101,8 +96,8 @@ fun DetailFloatingHeader(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer {
-                alpha = resolvedProgress
-                translationY = lerp((-20).dp, 0.dp, resolvedProgress).toPx()
+                alpha = progress
+                translationY = lerp((-20).dp, 0.dp, progress).toPx()
                 shadowElevation = 4.dp.toPx()
                 shape = RectangleShape
             },
@@ -136,11 +131,11 @@ fun DetailFloatingHeader(
                     .fillMaxWidth()
                     .padding(top = headerTopPadding, start = 16.dp, end = 16.dp)
                     .height(56.dp)
-                    .graphicsLayer { alpha = resolvedProgress },
+                    .graphicsLayer { alpha = progress },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (resolvedInteractive && !useNativeNavigation) {
+                if (interactive && !useNativeNavigation) {
                     NuvioBackButton(
                         onClick = onBack,
                         modifier = Modifier.size(40.dp),
@@ -184,7 +179,7 @@ fun DetailFloatingHeader(
 
                 DetailFloatingHeaderAction(
                     isSaved = isSaved,
-                    enabled = resolvedInteractive,
+                    enabled = interactive,
                     onClick = onToggleSaved,
                 )
             }
@@ -228,7 +223,6 @@ private fun DetailFloatingHeaderAction(
     Box(
         modifier = Modifier
             .size(40.dp)
-            .nuvioKeyboardFocusIndicator(CircleShape, enabled)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

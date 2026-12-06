@@ -1,15 +1,10 @@
-<!--
-Hebrew: Android looks for values-iw (it reports Hebrew with the legacy language code "iw"),
-while iOS and desktop look for values-he.
-Therefore, duplicate the values-he directory as values-iw. Keep both directories in the project.
--->
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">זהב</string>
     <string name="theme_jade">ירקן</string>
     <string name="theme_rose_gold">זהב ורוד</string>
     <string name="theme_arctic_blue">כחול ארקטי</string>
     <string name="theme_graphite">גרפיט</string>
-    <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">בחירת רקע פרופיל</string>
     <string name="profile_background_member_note">ניתן להגדיר כתובות רקע מותאמות אישית מלוח הבקרה המקוון של Nuvio.</string>
     <string name="profile_background_normal">רגיל</string>
@@ -50,13 +45,14 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="addons_badge_refreshing">מתרענן</string>
     <string name="addons_badge_resources">%1$d משאבים</string>
     <string name="addons_badge_unavailable">לא זמין</string>
-    <string name="addons_configure">הגדר תוסף</string>
-    <string name="addons_delete">מחק תוסף</string>
-    <string name="addons_appstore_add_description">הבא את הספרייה שלך אל Mew עם התוספים שבהם אתה משתמש.</string>
-    <string name="addons_appstore_empty_subtitle">הוסף תוסף כדי להתחיל לבנות את הספרייה שלך.</string>
-    <string name="addons_appstore_empty_title">הפוך את Mew לשלך.</string>
-    <string name="addons_appstore_input_placeholder">כתובת URL של תוסף</string>
-    <string name="addons_appstore_install_button">הוסף תוסף</string>
+    <string name="addons_configure">הגדרת תוסף</string>
+    <string name="addons_delete">מחיקת תוסף</string>
+    <string name="addons_delete_confirm_title">למחוק את התוסף?</string>
+    <string name="addons_appstore_add_description">הבאת הספרייה שלך אל Nuvio באמצעות התוספים שלך.</string>
+    <string name="addons_appstore_empty_subtitle">יש להוסיף תוסף כדי להתחיל לבנות את הספרייה.</string>
+    <string name="addons_appstore_empty_title">להפוך את Nuvio לשלך.</string>
+    <string name="addons_appstore_input_placeholder">כתובת התוסף</string>
+    <string name="addons_appstore_install_button">הוספת תוסף</string>
     <string name="store_empty_unavailable_title">אין כאן עדיין כלום</string>
     <string name="store_empty_unavailable_message">לתוספים הנוכחיים שלך אין מה להציג כאן.</string>
     <string name="addons_empty_subtitle">יש להוסיף כתובת manifest כדי להתחיל לטעון קטלוגים, מטא-דאטה, זרמים או כתוביות אל Nuvio.</string>
@@ -64,14 +60,15 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="addons_error_enter_url">יש להזין כתובת תוסף.</string>
     <string name="addons_input_placeholder">כתובת התוסף</string>
     <string name="addons_install_button">התקנת תוסף</string>
+    <string name="addons_tracking_consent_title">תוסף מעקב</string>
+    <string name="addons_tracking_consent_body">%1$s הוא תוסף מעקב. Nuvio תשלח אליו את הפעילות שלך: מה שמופעל, מושהה ומופסק יחד עם מיקום ההפעלה, מה שנוסף לספרייה שלך או מוסר ממנה, ומה שסומן כנצפה או כלא נצפה. הנתונים האלה יוצאים מ-Nuvio ומטופלים על ידי מפתח התוסף ועל ידי השירות שאליו הוא מתחבר.</string>
+    <string name="addons_tracking_consent_checkbox">הסכמה לשיתוף פעילות הצפייה והספרייה שלי עם התוסף הזה</string>
     <string name="addons_loading_manifest_details">טוען פרטי manifest…</string>
     <string name="addons_modal_checking_message">מאמת את כתובת ה-manifest וטוען את פרטי התוסף לפני ההתקנה.</string>
     <string name="addons_modal_checking_title">בדיקת התוסף</string>
     <string name="addons_modal_failure_title">ההתקנה נכשלה</string>
     <string name="addons_modal_success_message">%1$s אומת ונוסף בהצלחה.</string>
     <string name="addons_modal_success_title">התוסף הותקן</string>
-    <string name="addons_move_down">הזזת התוסף למטה</string>
-    <string name="addons_move_up">הזזת התוסף למעלה</string>
     <string name="addons_overview_active">פעיל</string>
     <string name="addons_overview_addons">תוספים</string>
     <string name="addons_overview_catalogs">קטלוגים</string>
@@ -82,11 +79,13 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="addons_summary_id_rules">%1$d כללי מזהים</string>
     <string name="addons_version_format">גרסה %1$s</string>
     <string name="cd_selected">נבחר</string>
-    <string name="collections_copy_json">העתק JSON</string>
-    <string name="collections_copy_json_error">נתוני האוסף גדולים מדי ללוח של המכשיר הזה.</string>
-    <string name="collections_delete_title">מחק אוסף</string>
-    <string name="collections_editor_add_catalog">הוסף קטלוג</string>
-    <string name="collections_editor_add_folder">הוסף תיקייה</string>
+    <string name="collections_copy_json">העתקת JSON</string>
+    <string name="collections_copy_json_error">נתוני האוסף גדולים מדי עבור הלוח במכשיר זה.</string>
+    <string name="collections_count_summary">%1$d אוספים, %2$d תיקיות</string>
+    <string name="collections_delete_message">למחוק את "%1$s"? לא ניתן לבטל פעולה זו.</string>
+    <string name="collections_delete_title">מחיקת אוסף</string>
+    <string name="collections_editor_add_catalog">הוספת קטלוג</string>
+    <string name="collections_editor_add_folder">הוספת תיקייה</string>
     <string name="collections_editor_all_genres">כל הז׳אנרים</string>
     <string name="collections_editor_catalog_sources_empty_subtitle">יש להוסיף קטלוגים מהתוספים המותקנים כדי להגדיר מה התיקייה מציגה.</string>
     <string name="collections_editor_catalog_sources_empty_title">עדיין אין מקורות קטלוג</string>
@@ -128,7 +127,7 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="collections_editor_shape_square">ריבוע</string>
     <string name="collections_editor_shape_wide">רוחב</string>
     <string name="collections_editor_show_all_tab_desc">שילוב כל הקטלוגים בכרטיסייה אחת</string>
-    <string name="collections_editor_show_all_tab">הצגת לשונית &quot;הכול&quot;</string>
+    <string name="collections_editor_show_all_tab">הצגת לשונית "הכול"</string>
     <string name="collections_editor_show_gif_when_configured_desc">הפעלת ה-GIF שהוגדר במקום תמונת השער הסטטית כשהוא זמין.</string>
     <string name="collections_editor_show_gif_when_configured">הצגת GIF כשהוגדר</string>
     <string name="collections_editor_source_count">%1$d מקורות · %2$s</string>
@@ -461,7 +460,6 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="compose_player_panel_streams">מקורות</string>
     <string name="compose_player_playback_error">שגיאת הפעלה</string>
     <string name="compose_player_playing">מופעל</string>
-    <string name="compose_player_fetch_subtitles">יש להקיש כדי להביא כתוביות</string>
     <string name="compose_player_go_back">חזרה</string>
     <string name="compose_player_reload">טעינה מחדש</string>
     <string name="compose_player_reset">איפוס</string>
@@ -541,10 +539,10 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="compose_settings_root_appearance_description">מסך הבית, מקורות, אוספים ודפי פרטים</string>
     <string name="compose_settings_root_check_updates_description">הורדת הגרסה האחרונה</string>
     <string name="compose_settings_root_check_updates_title">בדיקת עדכונים</string>
-    <string name="compose_settings_root_content_discovery_description">נהל תוספים ומקורות גילוי.</string>
-    <string name="compose_settings_root_content_discovery_description_appstore">נהל תוספים ובחר מה יופיע ב-Mew.</string>
-    <string name="compose_settings_root_downloads_description">נהל את הסרטים והפרקים שהורדת.</string>
-    <string name="compose_settings_root_downloads_description_appstore">נהל את מה ששמרת במכשיר זה.</string>
+    <string name="compose_settings_root_content_discovery_description">ניהול תוספים ומקורות גילוי.</string>
+    <string name="compose_settings_root_content_discovery_description_appstore">ניהול תוספים ובחירת מה שמופיע ב-Nuvio.</string>
+    <string name="compose_settings_root_downloads_description">ניהול הסרטים והפרקים שהורדו.</string>
+    <string name="compose_settings_root_downloads_description_appstore">ניהול התכנים שנשמרו במכשיר זה.</string>
     <string name="compose_settings_root_downloads_title">הורדות</string>
     <string name="compose_settings_root_general_section">כללי</string>
     <string name="compose_settings_root_integrations_description">ניהול אינטגרציות זמינות</string>
@@ -634,19 +632,33 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="detail_tab_trailer">טריילר</string>
     <string name="detail_trailer_category_count">%1$s (%2$d)</string>
     <string name="detail_trailers_title">טריילרים</string>
-    <string name="downloads_empty_episodes">אין פרקים שהושלמו</string>
+    <string name="downloads_delete_message">הפעולה תפנה %1$s במכשיר הזה.</string>
+    <string name="downloads_delete_title">למחוק את %1$s?</string>
+    <string name="downloads_downloading_count">%1$d בהורדה</string>
+    <string name="downloads_empty_message">יש ללחוץ לחיצה ארוכה על מקור ולבחור “הורדת קובץ” כדי לצפות בו במצב לא מקוון.</string>
     <string name="downloads_empty_title">עדיין אין הורדות</string>
-    <string name="downloads_episode_count">%1$d פרקים שהורדו</string>
     <string name="downloads_open_directory">פתיחת תיקיית ההורדות</string>
     <string name="downloads_open_directory_failed">לא ניתן לפתוח את תיקיית ההורדות</string>
+    <string name="downloads_pause_all">השהיית הכול</string>
+    <string name="downloads_resume_all">חידוש הכול</string>
     <string name="downloads_section_active">פעילות</string>
-    <string name="downloads_section_movies">סרטים</string>
-    <string name="downloads_section_shows">סדרות</string>
+    <string name="downloads_section_downloaded">הורדו</string>
     <string name="downloads_show_downloads">הצגת הורדות</string>
-    <string name="downloads_status_completed">הושלם • %1$s</string>
+    <string name="downloads_speed">%1$s/s</string>
     <string name="downloads_status_downloading">בהורדה • %1$s</string>
     <string name="downloads_status_failed">נכשל</string>
     <string name="downloads_status_paused">מושהה • %1$s</string>
+    <string name="downloads_watched_count">%1$d נצפו</string>
+    <plurals name="downloads_episodes">
+        <item quantity="one">פרק אחד</item>
+        <item quantity="two">שתי פרקים</item>
+        <item quantity="other">%1$d פרקים</item>
+    </plurals>
+    <plurals name="downloads_titles">
+        <item quantity="one">כותרת אחת</item>
+        <item quantity="two">שתי כותרות</item>
+        <item quantity="other">%1$d כותרות</item>
+    </plurals>
     <string name="episodes_cd_watched">נצפה</string>
     <string name="episodes_unavailable">לא זמין</string>
     <string name="episodes_season">עונה %1$d</string>
@@ -797,7 +809,6 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="settings_poster_width_dense">צפוף</string>
     <string name="settings_poster_width_large">גדול</string>
     <string name="settings_poster_width_standard">רגיל</string>
-    <!-- Custom Poster URL -->
     <string name="settings_custom_poster_title">מקור פוסטר מותאם אישית</string>
     <string name="settings_custom_poster_description">אפשר לספק תבנית כתובת URL לפוסטרים משירות חיצוני. אם לתבנית אין ערך עבור כותרת מסוימת, נעשה שימוש בפוסטר המקורי במקום.</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -805,7 +816,6 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="settings_custom_poster_none">לא הוגדרה תבנית</string>
     <string name="settings_custom_poster_save">שמירה</string>
     <string name="settings_custom_poster_clear">ניקוי</string>
-    <!-- Custom Poster URL - Screen Toggles -->
     <string name="settings_custom_poster_apply_to">החלת פוסטרים מותאמים אישית על</string>
     <string name="settings_custom_poster_screen_home">מסך הבית</string>
     <string name="settings_custom_poster_screen_continue_watching">המשך צפייה</string>
@@ -828,6 +838,14 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="settings_continue_watching_sort_mode_streaming_desc">פריטים שיצאו תחילה, עתידיים בסוף</string>
     <string name="settings_continue_watching_sort_mode_split_upcoming">שורת "עתידי" נפרדת</string>
     <string name="settings_continue_watching_sort_mode_split_upcoming_desc">העברת פרקים שטרם שודרו לשורת "עתידי" נפרדת</string>
+    <string name="settings_continue_watching_click_action_title">בעת בחירה</string>
+    <string name="settings_continue_watching_click_action_description">מה נפתח בעת בחירת פריט ב-“המשך צפייה”</string>
+    <string name="settings_continue_watching_click_action_stream">פתיחת הזרם</string>
+    <string name="settings_continue_watching_click_action_stream_desc">בחירת מקור או חידוש ההפעלה</string>
+    <string name="settings_continue_watching_click_action_details">פתיחת פרטים</string>
+    <string name="settings_continue_watching_click_action_details_desc">פתיחת דף הפרטים של הכותרת</string>
+    <string name="settings_continue_watching_click_action_details_upcoming">פרטים רק לפריטים קרובים</string>
+    <string name="settings_continue_watching_click_action_details_upcoming_desc">פתיחת הפרטים לפרקים שטרם שודרו, ופתיחת הזרם לשאר</string>
     <string name="upcoming_section_title">עתידי</string>
     <string name="settings_continue_watching_section_card_style">סגנון כרטיס פוסטר</string>
     <string name="settings_continue_watching_section_on_launch">בעת הפעלה</string>
@@ -1321,9 +1339,91 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="settings_tmdb_preferred_language">שפה</string>
     <string name="settings_tmdb_preferred_language_description">שפת מטא-דאטה מ-TMDB עבור כותרת, לוגו ושדות מופעלים (מומלץ לשנות לעברית).</string>
     <string name="settings_tmdb_section_localization">לוקליזציה</string>
-    <string name="settings_tmdb_original_title_language">שפת המקור</string>
-    <string name="settings_tmdb_original_title_language_description">העדפת כותרים, סמלים, פוסטרים ותמונות רקע בשפת המקור. אם הם אינם זמינים, תיעשה שימוש בשפה המועדפת עליך.</string>
-    <string name="settings_tmdb_section_modules">מודלים</string>
+    <string name="settings_tmdb_section_modules">מודולים</string>
+    <string name="settings_tmdb_section_title">העשרת TMDB</string>
+    <string name="settings_trakt_approval_redirect">לאחר האישור, תוחזרו אוטומטית לאפליקציה.</string>
+    <string name="settings_trakt_authentication">אימות</string>
+    <string name="settings_trakt_comments">תגובות</string>
+    <string name="settings_trakt_comments_description">הצגת ביקורות Trakt בעמודי הפרטים</string>
+    <string name="settings_trakt_connect">חיבור Trakt</string>
+    <string name="settings_trakt_connected_as">מחוברים בתור %1$s</string>
+    <string name="settings_trakt_default_user">משתמש Trakt</string>
+    <string name="settings_trakt_disconnect">ניתוק</string>
+    <string name="settings_trakt_failed_open_browser">פתיחת הדפדפן נכשלה</string>
+    <string name="settings_trakt_features">תכונות</string>
+    <string name="settings_trakt_finish_sign_in">השלמת אישור החיבור</string>
+    <string name="settings_trakt_intro_description">סנכרון רשימת הצפייה, ההתקדמות, המשך הצפייה, הסקרובלינג והרשימות האישיות עם Trakt.</string>
+    <string name="settings_trakt_missing_credentials">חסר TRAKT_CLIENT_ID / TRAKT_CLIENT_SECRET ב-local.properties.</string>
+    <string name="settings_trakt_open_login">פתיחת התחברות ל-Trakt</string>
+    <string name="settings_trakt_save_actions_description">סנכרון רשימת הצפייה, ההתקדמות, המשך הצפייה, הסקרובלינג והרשימות האישיות עם Trakt.</string>
+    <string name="settings_trakt_sign_in_description">סנכרון רשימת הצפייה, ההתקדמות, המשך הצפייה, הסקרובלינג והרשימות האישיות עם Trakt.</string>
+    <string name="settings_tracking_data_sources">מקורות</string>
+    <string name="settings_tracking_features">העדפות מקור</string>
+    <string name="settings_tracking_viewing_discovery">תכונות Trakt</string>
+    <string name="settings_tracking_services">חשבונות</string>
+    <string name="settings_tracking_approval_redirect">לאחר האישור, תוחזרו אוטומטית לאפליקציה.</string>
+    <string name="settings_tracking_connect_first">יש לחבר את %1$s תחילה</string>
+    <string name="settings_tracking_disconnect_title">לנתק את %1$s?</string>
+    <string name="settings_tracking_disconnect_description">פעולה זו מסירה את החיבור מ-Nuvio. הנתונים שלך ב-%1$s נשמרים, ומקורות ספרייה או התקדמות שאינם זמינים יחזרו זמנית ל-Nuvio.</string>
+    <string name="settings_trakt_disconnect_description">פעולה זו תנתק את חשבון Trakt שלך מ-Nuvio.</string>
+    <string name="settings_simkl_disconnect_description">פעולה זו תסיר את חשבון ה-Simkl ואת נתוני ה-Simkl השמורים בפרופיל זה.</string>
+    <string name="settings_tracking_source_fallback">%1$s אינו זמין. משתמשים ב-%2$s עד לחיבור מחדש.</string>
+    <string name="settings_tracking_progress_refresh_failed">המקור השתנה, אך לא ניתן היה לרענן את התקדמות הצפייה העדכנית ביותר.</string>
+    <string name="settings_tracking_nuvio_library_description">שמירת כותרות שמורות בספריית Nuvio.</string>
+    <string name="settings_tracking_trakt_library_description">שימוש ברשימת הצפייה וברשימות האישיות שלך ב-Trakt.</string>
+    <string name="settings_tracking_simkl_library_description">שימוש ברשימות "מתוכנן לצפייה" והסטטוס של Simkl.</string>
+    <string name="settings_tracking_nuvio_progress_description">המשך עם התקדמות שנשמרה על ידי Nuvio Sync.</string>
+    <string name="settings_tracking_trakt_progress_description">המשך עם התקדמות הפעלה מ-Trakt.</string>
+    <string name="settings_tracking_trakt_progress_required">זמין כאשר Trakt הוא מקור התקדמות הצפייה</string>
+    <string name="settings_tracking_simkl_progress_description">המשך עם התקדמות הפעלה מ-Simkl.</string>
+    <string name="settings_tracking_tmdb_recommendations_description">שימוש בהמלצות TMDB בדפי הפרטים.</string>
+    <string name="settings_tracking_trakt_recommendations_description">שימוש בכותרות קשורות מותאמות אישית מ-Trakt.</string>
+    <string name="settings_tracking_simkl_recommendations_description">שימוש בכותרות דומות ובהמלצות קהילה מ-Simkl.</string>
+    <string name="settings_tracking_anime_id_title">העדפת מזהה אנימה</string>
+    <string name="settings_tracking_anime_id_subtitle">בחירת המזהה החיצוני ששימש כמזהה הראשי של פריטי אנימה.</string>
+    <string name="settings_tracking_anime_id_dialog_title">העדפת מזהה אנימה</string>
+    <string name="settings_tracking_anime_id_dialog_subtitle">קובע כיצד סדרות אנימה מזוהות. בחירה ב-MAL או ב-Kitsu מקצה לכל עונה פריט נפרד במקום קיבוץ תחת מזהה IMDB אחד.</string>
+    <string name="settings_tracking_anime_id_imdb">העדפת IMDB</string>
+    <string name="settings_tracking_anime_id_imdb_description">קיבוץ עונות אנימה תחת מזהה IMDB משותף (התנהגות ברירת מחדל).</string>
+    <string name="settings_tracking_anime_id_mal">העדפת MyAnimeList</string>
+    <string name="settings_tracking_anime_id_mal_description">כל עונת אנימה מקבלת מזהה MAL משלה כמזהה ראשי.</string>
+    <string name="settings_tracking_anime_id_kitsu">העדפת Kitsu</string>
+    <string name="settings_tracking_anime_id_kitsu_description">כל עונת אנימה מקבלת מזהה Kitsu משלה כמזהה ראשי.</string>
+    <string name="settings_tracking_anime_id_tvdb">העדפת TVDB</string>
+    <string name="settings_tracking_anime_id_tvdb_description">שימוש במזהה TVDB לקיבוץ עונות. יציב יותר מ-IMDB באנימה שבה ל-IMDB יש פיצול לפי עונות.</string>
+    <string name="settings_tracking_anime_section">תכונות Simkl</string>
+    <string name="settings_tracking_mdblist_section">תכונות MDBList</string>
+    <string name="settings_mdblist_library_lists">רשימות ספרייה</string>
+    <string name="settings_mdblist_library_lists_description">בחירת רשימות ה-MDBList שיוצגו בספרייה ובניהול רשימות. רשימת הצפייה מוצגת תמיד.</string>
+    <string name="settings_mdblist_library_lists_summary">%1$d מתוך %2$d מוצגות</string>
+    <string name="settings_mdblist_library_lists_empty">עדיין לא נמצאו רשימות בחשבון ה-MDBList. יש לסנכרן כדי לטעון אותן.</string>
+    <string name="settings_simkl_connect">חיבור Simkl</string>
+    <string name="settings_simkl_connected_as">מחוברים בתור %1$s</string>
+    <string name="settings_simkl_default_user">משתמש Simkl</string>
+    <string name="settings_simkl_connected_description">חיבור Simkl לסנכרון רשימות, היסטוריית צפייה, התקדמות צפייה וסקרובלינג.</string>
+    <string name="settings_simkl_disconnect">ניתוק</string>
+    <string name="settings_simkl_finish_sign_in">השלמת אישור החיבור</string>
+    <string name="settings_simkl_open_login">פתיחת התחברות ל-Simkl</string>
+    <string name="settings_simkl_sign_in_description">חיבור Simkl לסנכרון רשימות, היסטוריית צפייה, התקדמות צפייה וסקרובלינג.</string>
+    <string name="settings_simkl_missing_credentials">חסר SIMKL_CLIENT_ID</string>
+    <string name="settings_simkl_visit">מעבר אל Simkl</string>
+    <string name="settings_simkl_invalid_callback">Simkl לא קיבל את החזרת ההתחברות. יש לנסות שוב.</string>
+    <string name="settings_simkl_authorization_expired">קוד ה-Simkl פג תוקף. יש להתחיל מחדש.</string>
+    <string name="settings_simkl_sign_in_failed">לא ניתן להשלים את ההתחברות ל-Simkl. יש לנסות שוב.</string>
+    <string name="settings_simkl_sync_now">סנכרון עכשיו</string>
+    <string name="settings_simkl_sync_info_action">איך הסנכרון עובד</string>
+    <string name="settings_simkl_sync_info_title">איך סנכרון Simkl עובד</string>
+    <string name="settings_simkl_sync_info_description">Nuvio בודקת את Simkl באופן אוטומטי לכל היותר פעם ב-%1$d דקות. שינויים שנעשו דרך אפליקציה אחרת או אתר Simkl עשויים להופיע רק לאחר זמן זה.</string>
+    <string name="settings_simkl_sync_info_activity">כל ריענון בודק תחילה אם Simkl מדווחת על שינויים ומוריד רק את העדכונים. כך מתקיימים כללי ה-API של Simkl, מצטמצם שימוש מיותר בנתונים והשירות נשאר יציב יותר.</string>
+    <string name="settings_simkl_sync_info_manual">שינויים שנעשים ב-Nuvio נשלחים ל-Simkl באופן מיידי. אפשר להשתמש ב"סנכרון עכשיו" כדי לגרום ל-Nuvio לבדוק שינויים מרוחקים מוקדם יותר.</string>
+    <string name="settings_simkl_sync_info_library_statuses">פריטים שנמצאים ברשימות On Hold או Dropped של Simkl מוסתרים מהמשך צפייה. הם יישארו מוסתרים כל עוד הם נמצאים באחת מהרשימות הללו.</string>
+    <string name="settings_simkl_sync_info_docs">מדריך הסנכרון של Simkl</string>
+    <string name="settings_simkl_authorization_revoked">האישור ל-Simkl בוטל. יש להתחבר שוב.</string>
+    <string name="settings_tracking_not_connected">לא מחובר</string>
+    <string name="tracking_source_simkl">Simkl</string>
+    <string name="tracking_library_source_simkl_selected">רשימת הצפייה של Simkl נבחרה</string>
+    <string name="tracking_watch_progress_simkl_selected">מקור התקדמות הצפייה הוגדר ל-Simkl</string>
+    <string name="tracking_watch_progress_dialog_subtitle">יש לבחור את השירות ש-Nuvio קוראת ממנו להמשך צפייה. הסקרובלינג נשאר פעיל עבור כל שירות מחובר.</string>
     <string name="trakt_library_source_title">מקור ספרייה</string>
     <string name="trakt_library_source_subtitle">בחירת הספרייה שתשמש לשמירה וצפייה באוסף שלך</string>
     <string name="trakt_library_source_dialog_title">מקור ספרייה</string>
@@ -1331,15 +1431,23 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="trakt_library_source_trakt">Trakt</string>
     <string name="trakt_library_source_nuvio">ספריית Nuvio</string>
     <string name="trakt_library_source_trakt_selected">ספריית Trakt נבחרה</string>
-    <string name="trakt_library_source_nuvio_selected">ספריית Mew נבחרה</string>
+    <string name="trakt_library_source_nuvio_selected">ספריית Nuvio נבחרה</string>
     <string name="trakt_watch_progress_title">התקדמות צפייה</string>
     <string name="trakt_watch_progress_subtitle">בחירת מקור ההתקדמות שמנהל את חידוש הצפייה ואת המשך הצפייה</string>
     <string name="trakt_watch_progress_dialog_title">התקדמות צפייה</string>
-    <string name="trakt_watch_progress_dialog_subtitle">בחר איפה לשמור את התקדמות הצפייה שלך. ב-Trakt או בשרת של Mew.</string>
+    <string name="trakt_watch_progress_dialog_subtitle">בחירת מקום לשמירת התקדמות הצפייה: ב-Trakt או בשרת של Nuvio.</string>
+    <string name="trakt_watch_progress_source_trakt">Trakt</string>
+    <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
     <string name="trakt_watch_progress_trakt_selected">מקור התקדמות צפייה הוגדר ל-Trakt</string>
-    <string name="trakt_watch_progress_nuvio_selected">מקור התקדמות צפייה הוגדר ל-Mew Sync</string>
-    <string name="trakt_more_like_this_source_title">מקור \"עוד כמו זה\"</string>
-    <string name="trakt_continue_watching_window">חלון  \"המשך צפייה\"</string>
+    <string name="trakt_watch_progress_nuvio_selected">מקור התקדמות צפייה הוגדר ל-Nuvio Sync</string>
+    <string name="trakt_more_like_this_source_title">מקור "עוד כמו זה"</string>
+    <string name="trakt_more_like_this_source_subtitle">בחירת מקור ההמלצות בדפי הפרטים</string>
+    <string name="trakt_more_like_this_source_dialog_title">מקור "עוד כמו זה"</string>
+    <string name="trakt_more_like_this_source_dialog_subtitle">בחירת המקור להמלצות המוצגות בדפי הפרטים.</string>
+    <string name="trakt_more_like_this_source_trakt">Trakt</string>
+    <string name="trakt_more_like_this_source_tmdb">TMDB</string>
+    <string name="trakt_more_like_this_source_simkl">Simkl</string>
+    <string name="trakt_continue_watching_window">חלון "המשך בצפייה"</string>
     <string name="trakt_continue_watching_subtitle">היסטוריית Trakt הנחשבת להמשך צפייה</string>
     <string name="trakt_cw_window_title">חלון המשך צפייה</string>
     <string name="trakt_cw_window_subtitle">בחירת היקף פעילות ה-Trakt שתופיע בהמשך צפייה.</string>
@@ -1580,7 +1688,7 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="profile_custom_avatar_url">כתובת אווטאר מותאמת אישית</string>
     <string name="profile_custom_avatar_url_description">יש להדביק קישור לתמונה, או להשאיר ריק כדי להשתמש בקטלוג האווטארים המובנה.</string>
     <string name="profile_custom_avatar_url_placeholder">https://example.com/avatar.png</string>
-    <string name="profile_delete_confirm_message">כל הנתונים של &quot;%1$s&quot; יימחקו לצמיתות.</string>
+    <string name="profile_delete_confirm_message">כל הנתונים של "%1$s" יימחקו לצמיתות.</string>
     <string name="profile_delete_title">מחיקת פרופיל</string>
     <string name="profile_edit_add_title">הוספת פרופיל</string>
     <string name="profile_edit_edit_title">עריכת פרופיל</string>
@@ -1605,7 +1713,7 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="profile_use_primary_addons">שימוש בתוספים ראשיים</string>
     <string name="profile_use_primary_addons_description">שיתוף הגדרת התוספים של הפרופיל הראשי במקום ניהול רשימה נפרדת.</string>
     <string name="profile_who_is_watching">מי צופה?</string>
-    <string name="profile_already_active">הפרופיל &quot;%1$s&quot; כבר פעיל</string>
+    <string name="profile_already_active">הפרופיל "%1$s" כבר פעיל</string>
     <string name="provider_downloaded">הורד</string>
     <string name="resume_prompt_action">המשך</string>
     <string name="streams_active_scrapers">סקרייפרים פעילים</string>
@@ -1770,7 +1878,6 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="trakt_sign_in_complete_failed">השלמת ההתחברות ל-Trakt נכשלה</string>
     <string name="trakt_user_fallback">משתמש Trakt</string>
     <string name="trakt_watchlist">רשימת צפייה</string>
-    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">ההרשאה של Trakt פגה</string>
     <string name="trakt_error_list_not_found">רשימת Trakt לא נמצאה</string>
     <string name="trakt_error_list_limit_reached">הושגה מגבלת הרשימות של Trakt</string>
@@ -1877,9 +1984,16 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="library_empty_message">כותרות שמורות יופיעו כאן לאחר הקשה על "שמירה" במסך הפרטים.</string>
     <string name="library_empty_title">הספרייה שלך ריקה</string>
     <string name="library_filter_all_types">כל הסוגים</string>
+    <string name="library_filter_genre">ז׳אנר</string>
     <string name="library_filter_list">בחירת רשימה</string>
     <string name="library_filter_sort">מיון הספרייה</string>
     <string name="library_filter_type">בחירת סוג</string>
+    <string name="library_filter_watched">נצפה</string>
+    <string name="library_filter_year">שנה</string>
+    <string name="library_type_all">הכול</string>
+    <string name="library_watched_filter_all">הכול</string>
+    <string name="library_watched_filter_watched">נצפה</string>
+    <string name="library_watched_filter_unwatched">לא נצפה</string>
     <string name="library_layout_show_horizontal">הצגת מדפים אופקיים</string>
     <string name="library_layout_show_vertical">הצגת רשת אנכית</string>
     <string name="library_load_failed">לא ניתן לטעון את הספרייה</string>
@@ -1968,12 +2082,9 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
-    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">שליחת מבוא</string>
     <string name="player_action_video_settings">הגדרות וידאו</string>
-    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">ספריית הענן אינה זמינה עבור %1$s.</string>
-    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">וידאו</string>
     <string name="player_video_settings_reset_tuning">איפוס כוונון</string>
     <string name="player_video_settings_output_preset">הגדרה מוכנה לפלט</string>
@@ -1988,7 +2099,6 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="player_video_settings_contrast">ניגודיות</string>
     <string name="player_video_settings_saturation">רוויה</string>
     <string name="player_video_settings_gamma">גמא</string>
-    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">Native EDR</string>
     <string name="player_ios_preset_native_edr_desc">הטוב ביותר ל-iPhone ול-iPad התומכים ב-HDR.</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR עם מיפוי גוונים</string>
@@ -1998,7 +2108,6 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="player_ios_preset_custom_label">מותאם אישית</string>
     <string name="player_ios_preset_custom_desc">שימוש בערכים המתקדמים שלך למטה.</string>
     <string name="player_ios_hardware_decoder_off">כבוי</string>
-    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">פלט וידאו ב-iOS</string>
     <string name="settings_playback_ios_hardware_decoder">מפענח חומרה</string>
     <string name="settings_playback_ios_extended_dynamic_range">טווח דינמי מורחב</string>
@@ -2007,13 +2116,11 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="settings_playback_ios_display_color_hint_desc">מאפשר ל-mpv לכוון כברירת מחדל למרחב הצבעים של התצוגה הפעילה.</string>
     <string name="settings_playback_ios_target_primaries">צבעי יסוד של היעד</string>
     <string name="settings_playback_ios_target_transfer">פונקציית העברה ליעד</string>
-    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">פלט שמע ב-iOS</string>
     <string name="settings_playback_ios_audio_output">פלט שמע</string>
     <string name="settings_playback_ios_audio_output_auto_desc">שימוש ב-AudioUnit בזמן שפלט AVFoundation מושבת זמנית.</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">תמיכה ניסיונית ב-Spatial Audio ובפלט מרובה ערוצים.</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">שימוש בפלט AudioUnit הישן.</string>
-    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">ניהול תוצאות</string>
     <string name="settings_debrid_max_results">מספר תוצאות מקסימלי</string>
     <string name="settings_debrid_max_results_desc">הגבלת מספר התוצאות שמוצגות.</string>
@@ -2025,83 +2132,69 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="settings_debrid_per_quality_limit_desc">הגבלת תוצאות חוזרות של BluRay, WEB-DL, REMUX אחרי המיון.</string>
     <string name="settings_debrid_size_range">טווח גדלים</string>
     <string name="settings_debrid_size_range_desc">סינון תוצאות לפי גודל קובץ.</string>
-    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">מידע נוסף</string>
     <string name="settings_debrid_template_default_format">פורמט ברירת מחדל</string>
     <string name="settings_debrid_template_original_format">הפורמט המקורי</string>
     <string name="settings_debrid_release_groups_hint">יש להזין קבוצה אחת בכל שורה.</string>
-    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">סדר מקורי</string>
     <string name="settings_debrid_sort_best_quality">האיכות הטובה ביותר קודם</string>
     <string name="settings_debrid_sort_largest">הגדול ביותר קודם</string>
     <string name="settings_debrid_sort_smallest">הקטן ביותר קודם</string>
     <string name="settings_debrid_sort_best_audio">השמע הטוב ביותר קודם</string>
     <string name="settings_debrid_sort_language">שפה תחילה</string>
-    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">כלשהו</string>
     <string name="settings_debrid_selection_count">%1$d נבחרו</string>
-    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">כל התוצאות</string>
     <string name="settings_debrid_results_count">%1$d תוצאות</string>
-    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">עד %1$dGB</string>
     <string name="settings_debrid_size_min">%1$dGB+</string>
     <string name="settings_debrid_size_range_value">%1$d-%2$dGB</string>
-    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">רזולוציות מועדפות</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">הרזולוציות שנבחרו יופיעו ראשונות, לפי סדר ברירת המחדל.</string>
     <string name="settings_debrid_rule_required_resolutions">רזולוציות נדרשות</string>
     <string name="settings_debrid_rule_required_resolutions_desc">הצגת הרזולוציות שנבחרו בלבד.</string>
     <string name="settings_debrid_rule_excluded_resolutions">רזולוציות מוחרגות</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">הסתרת הרזולוציות שנבחרו.</string>
-    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">איכויות מועדפות</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">האיכויות שנבחרו יופיעו ראשונות, לפי סדר ברירת המחדל.</string>
     <string name="settings_debrid_rule_required_qualities">איכויות נדרשות</string>
     <string name="settings_debrid_rule_required_qualities_desc">הצגת האיכויות שנבחרו בלבד.</string>
     <string name="settings_debrid_rule_excluded_qualities">איכויות מוחרגות</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">הסתרת האיכויות שנבחרו.</string>
-    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">תגי וידאו מועדפים</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">מיון תגי DV, HDR, 10bit, IMAX ותגים דומים.</string>
     <string name="settings_debrid_rule_required_visual_tags">תגי וידאו נדרשים</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">דרישת DV, HDR, 10bit, IMAX, SDR ותגים דומים.</string>
     <string name="settings_debrid_rule_excluded_visual_tags">תגי תמונה מוחרגים</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">הסתרת DV, HDR, 10bit, 3D ותגים דומים.</string>
-    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">תגי שמע מועדפים</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">מיון תגי Atmos, TrueHD, DTS, AAC ותגים דומים.</string>
     <string name="settings_debrid_rule_required_audio_tags">תגי שמע נדרשים</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">דרישת Atmos, TrueHD, DTS, AAC ותגים דומים.</string>
     <string name="settings_debrid_rule_excluded_audio_tags">תגי שמע מוחרגים</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">הסתרת תגי שמע שנבחרו.</string>
-    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">ערוצים מועדפים</string>
     <string name="settings_debrid_rule_preferred_channels_desc">תצוגות הערוצים המועדפות יופיעו ראשונות.</string>
     <string name="settings_debrid_rule_required_channels">ערוצים נדרשים</string>
     <string name="settings_debrid_rule_required_channels_desc">הצגת תצוגות הערוצים שנבחרו בלבד.</string>
     <string name="settings_debrid_rule_excluded_channels">ערוצים מוחרגים</string>
     <string name="settings_debrid_rule_excluded_channels_desc">הסתרת תצוגות הערוצים שנבחרו.</string>
-    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">קידודים מועדפים</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">מיון קידודי AV1, HEVC, AVC וקידודים דומים.</string>
     <string name="settings_debrid_rule_required_encodes">קידודים נדרשים</string>
     <string name="settings_debrid_rule_required_encodes_desc">דרישת AV1, HEVC, AVC וקידודים דומים.</string>
     <string name="settings_debrid_rule_excluded_encodes">קידודים מוחרגים</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">הסתרת קידודים שנבחרו.</string>
-    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">שפות מועדפות</string>
     <string name="settings_debrid_rule_preferred_languages_desc">שפות השמע המועדפות יופיעו ראשונות.</string>
     <string name="settings_debrid_rule_required_languages">שפות נדרשות</string>
     <string name="settings_debrid_rule_required_languages_desc">הצגת תוצאות עם השפות שנבחרו בלבד.</string>
     <string name="settings_debrid_rule_excluded_languages">שפות שהוחרגו</string>
     <string name="settings_debrid_rule_excluded_languages_desc">הסתרת תוצאות שבהן כל השפות מוחרגות.</string>
-    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">קבוצות שחרור נדרשות</string>
     <string name="settings_debrid_rule_required_release_groups_desc">הצגת קבוצות שחרור שנבחרו בלבד.</string>
     <string name="settings_debrid_rule_excluded_release_groups">קבוצות שחרור מוחרגות</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">הסתרת קבוצות שחרור שנבחרו.</string>
-    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">שליחת חותמות זמן</string>
     <string name="submit_intro_segment_type">סוג קטע</string>
     <string name="submit_intro_segment_intro">מבוא</string>
@@ -2111,31 +2204,24 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="submit_intro_end_time">זמן סיום (MM:SS)</string>
     <string name="submit_intro_submit">שליחה</string>
     <string name="submit_intro_capture">לכידה</string>
-    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">מפענח חומרה</string>
     <string name="settings_playback_ios_audio_output_dialog">פלט שמע</string>
     <string name="settings_playback_ios_target_primaries_dialog">צבעי יסוד של היעד</string>
     <string name="settings_playback_ios_target_transfer_dialog">פונקציית העברה ליעד</string>
-    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">רשימת Trakt שזוהתה</string>
     <string name="collections_editor_tmdb_discover">גילוי TMDB</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
-    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">הזנת שם רשימת Trakt, כתובת URL, או מזהה</string>
     <string name="collections_editor_tmdb_invalid_id_error">יש להזין מזהה או כתובת תקינים של TMDB.</string>
     <string name="collections_editor_tmdb_load_error">לא ניתן לטעון את מקור TMDB.</string>
     <string name="collections_editor_trakt_id_url_required">הזנת מזהה רשימת Trakt או כתובת URL</string>
     <string name="collections_editor_trakt_load_error">לא ניתן היה לטעון את רשימת ה-Trakt</string>
-    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">קנדה</string>
     <string name="collections_editor_tmdb_country_au">אוסטרליה</string>
     <string name="collections_editor_tmdb_country_de">גרמניה</string>
-    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">סרטים</string>
     <string name="collections_editor_media_series_suffix">סדרות</string>
-    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">ספריית הענן מושבתת</string>
-    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">מפתח API לא תקין או שהחיבור נכשל</string>
     <string name="addons_manifest_missing_field">ב-manifest חסר \"%1$s\"</string>
     <string name="collections_editor_tmdb_collection_title_format">אוסף TMDB %1$s</string>
@@ -2259,24 +2345,24 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="updates_channel_beta_description">עדכונים מוקדמים שעלולים לכלול תקלות, לפגוע בתכונות או להתנהג בצורה לא צפויה.</string>
     <string name="updates_waiting_for_stable">הגרסה היציבה הבאה תתקבל כשתהיה זמינה</string>
     <string name="updates_release_missing_title">לגרסה אין תג או שם</string>
-    <!-- Continue Watching air date display -->
     <string name="cw_airs_date">שידור ב-%1$s</string>
     <string name="cw_airs_today">עולה היום</string>
     <string name="cw_airs_tomorrow">עולה מחר</string>
     <plurals name="cw_airs_in_days">
-        <item quantity="one">משודר בעוד %1$d יום</item>
+        <item quantity="one">משודר מחר</item>
+        <item quantity="two">משודר מוחרתיים</item>
         <item quantity="other">משודר בעוד %1$d ימים</item>
     </plurals>
     <string name="cw_airs_date_short">%1$s</string>
     <string name="cw_airs_today_short">היום</string>
     <string name="cw_airs_tomorrow_short">מחר</string>
     <plurals name="cw_airs_in_days_short">
-        <item quantity="one">בעוד %1$d יום</item>
+        <item quantity="one">בעוד יום</item>
+        <item quantity="two">בעוד יומיים</item>
         <item quantity="other">בעוד %1$d ימים</item>
     </plurals>
     <string name="cw_new_episode">פרק חדש</string>
     <string name="cw_new_season">עונה חדשה</string>
-    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">רשימת Trakt %1$s</string>
     <string name="external_player_android_system">נגן המערכת של Android</string>
     <string name="p2p_consent_title">סטרימינג P2P</string>
@@ -2320,7 +2406,6 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="player_torrent_loading_status">%1$s ירדו · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">התחלת הטורנט נכשלה: %1$s</string>
     <string name="player_error_torrent">שגיאת טורנט: %1$s</string>
-    <!-- Person & TMDB entity detail (pass7) -->
     <string name="person_detail_born">תאריך לידה</string>
     <string name="person_detail_place_of_birth">מקום לידה</string>
     <string name="person_detail_credits">קרדיטים</string>
@@ -2329,6 +2414,170 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="entity_browse_type">סוג</string>
     <string name="entity_browse_catalogue">קטלוג</string>
     <string name="entity_browse_about">אודות</string>
+    <string name="player_external_loading_subtitles">טוען כתוביות מתוספים…</string>
+    <string name="player_external_downloading_subtitles">מוריד כתוביות...</string>
+    <plurals name="entity_browse_title_count">
+        <item quantity="one">%d כותרת</item>
+        <item quantity="other">%d כותרות</item>
+    </plurals>
+    <string name="settings_playback_auto_skip_segments">דילוג אוטומטי</string>
+    <string name="settings_playback_auto_skip_none">ללא</string>
+    <string name="settings_playback_auto_skip_intro">פתיח</string>
+    <string name="settings_playback_auto_skip_intro_description">דילוג אוטומטי על פתיחים.</string>
+    <string name="settings_playback_auto_skip_recap">תקציר</string>
+    <string name="settings_playback_auto_skip_recap_description">דילוג אוטומטי על קטעי תקציר.</string>
+    <string name="settings_playback_auto_skip_outro">קטע סיום</string>
+    <string name="settings_playback_auto_skip_outro_description">דילוג אוטומטי על קטעי סיום.</string>
+    <string name="settings_playback_auto_skip_movie_credits">קרדיטים סופיים</string>
+    <string name="settings_playback_auto_skip_movie_credits_description">דילוג על קרדיטים בסרטים, תוך שמירה על סצנות אחרי הקרדיטים.</string>
+    <string name="player_skip_movie_credits">דילוג על הקרדיטים</string>
+    <string name="player_skip_to_post_credits">דילוג לסצנה שאחרי הקרדיטים</string>
+    <string name="layout_overall_ratings">דירוגים כלליים</string>
+    <string name="layout_overall_ratings_sub_on">הדירוגים הרגילים ודירוגי TMDB מוצגים.</string>
+    <string name="layout_overall_ratings_sub_off">הדירוגים הרגילים ודירוגי TMDB מוסתרים. הגדרות ספק MDBList מקבלות עדיפות בעמודי הפרטים.</string>
+    <string name="layout_episode_ratings">דירוגי פרקים</string>
+    <string name="layout_episode_ratings_sub">קביעת מיקום הדירוגים בפרקים</string>
+    <string name="layout_ratings_show">הצגה</string>
+    <string name="layout_ratings_hide">הסתרה</string>
+    <string name="layout_ratings_hide_unwatched">הסתרה רק על פרקים שלא נצפו</string>
+    <string name="settings_playback_legacy_layout">פריסה קלאסית</string>
+    <string name="settings_playback_legacy_layout_description">שימוש בפקדי הנגן המקוריים.</string>
+    <string name="compose_player_episode_code">S%1$d E%2$d</string>
+    <string name="compose_player_more_actions">פקדים נוספים</string>
+    <string name="compose_player_fewer_actions">פחות פקדים</string>
+    <string name="compose_player_speed">מהירות הפעלה</string>
+    <string name="compose_player_show_elapsed_time">הצגת זמן שחלף</string>
+    <string name="compose_player_show_remaining_time">הצגת זמן שנותר</string>
+    <string name="compose_player_brightness">בהירות</string>
+    <string name="compose_player_volume">עוצמת קול</string>
+    <string name="random_episode_title">ערבוב</string>
+    <string name="layout_random_episode_sub">ערבוב פרקים מכל סדרה. כיבוי האפשרות לא מאפשר ערבוב.</string>
+    <string name="random_episode_unwatched">פרקים שלא נצפו</string>
+    <string name="random_episode_include_watched">כל הפרקים</string>
+    <string name="random_episode_empty_subtitle">אין פרקים זמינים לערבוב.</string>
+    <string name="random_episode_caught_up">כל הפרקים כבר נצפו. ניתן לבחור באפשרות "כל הפרקים" כדי לצפות שוב.</string>
+    <string name="random_episode_loading">טוען פרקים…</string>
+    <string name="shuffle_starting">מתחיל ערבוב…</string>
+    <string name="shuffle_choose_episodes">בחירת הפרקים לערבוב.</string>
+    <string name="shuffle_preview_title">הפרק שלך</string>
+    <string name="shuffle_play_episode">הפעלת פרק</string>
+    <string name="shuffle_again">ערבוב מחדש</string>
+    <string name="shuffle_only_episode">זהו הפרק היחיד שתואם את הבחירה שלך.</string>
+    <string name="shuffle_artwork_hidden">התמונה הוסתרה כדי למנוע ספוילרים</string>
+    <string name="shuffle_stop">עצירת ערבוב</string>
+    <string name="shuffle_enabled_all">ערבוב פעיל · כל הפרקים</string>
+    <string name="shuffle_enabled_unwatched">ערבוב פעיל · פרקים שלא נצפו</string>
+    <string name="shuffle_disabled">ערבוב כבוי</string>
+    <string name="shuffle_save_failed">לא ניתן היה לעדכן את הערבוב. כדאי לנסות שוב.</string>
+    <string name="shuffle_change_selection">בחירת פרקים</string>
+    <string name="shuffle_badge">ערבוב פרקים פעיל</string>
+    <string name="shuffle_unwatched">לא נצפה</string>
+    <string name="series_status_ended">הסתיימה</string>
+    <string name="series_status_continuing">מתמשכת</string>
+    <string name="series_status_current">נוכחית</string>
+    <string name="series_status_cancelled">בוטלה</string>
+    <string name="series_status_released">עלתה לשידור</string>
+    <string name="series_status_planned">מתוכננת</string>
+    <string name="series_status_rumored">בשמועות</string>
+    <string name="series_status_in_production">בהפקה</string>
+    <string name="series_status_post_production">בשלבי גימור</string>
+    <string name="movie_status_ended">הסתיים</string>
+    <string name="movie_status_continuing">עדיין בקולנוע</string>
+    <string name="movie_status_current">נוכחי</string>
+    <string name="movie_status_cancelled">בוטל</string>
+    <string name="movie_status_released">יצא לאקרנים</string>
+    <string name="movie_status_planned">מתוכנן</string>
+    <string name="movie_status_rumored">בשמועות</string>
+    <string name="movie_status_in_production">בהפקה</string>
+    <string name="movie_status_post_production">בשלבי גימור</string>
+    <string name="cd_switch_player_engine">החלפת מנוע נגן</string>
+    <string name="cd_stream_info">מידע על המקור</string>
+    <string name="player_engine_switching_manual_message">מחליף ל-%1$s…</string>
+    <string name="player_engine_switching_automatic_message">ההפעלה נכשלה – מעבר ל-%1$s...</string>
+    <string name="player_engine_switch_title">לעבור ל-%1$s?</string>
+    <string name="player_engine_switch_message">הווידאו ייטען מחדש מהנקודה שאליה הגעת.</string>
+    <string name="stream_info_section_source">מקור</string>
+    <string name="stream_info_section_video">וידאו</string>
+    <string name="stream_info_section_audio">שמע</string>
+    <string name="stream_info_section_subtitle">כתוביות</string>
+    <string name="stream_info_codec">קודק</string>
+    <string name="stream_info_resolution">רזולוציה</string>
+    <string name="stream_info_frame_rate">קצב פריימים</string>
+    <string name="stream_info_bitrate">קצב סיביות</string>
+    <string name="stream_info_channels">ערוצים</string>
+    <string name="stream_info_sample_rate">קצב דגימה</string>
+    <string name="stream_info_language">שפה</string>
+    <string name="stream_info_name">שם</string>
+    <string name="stream_info_source">מקור</string>
+    <string name="stream_info_subtitle_source_addon">תוסף</string>
+    <string name="stream_info_subtitle_source_embedded">מוטמע</string>
+    <string name="stream_info_player_engine">מנוע נגן</string>
+    <string name="stream_info_server">שרת</string>
+    <string name="settings_group_you">אני</string>
+    <string name="settings_group_look">מראה</string>
+    <string name="settings_group_watch">מדיה</string>
+    <string name="settings_group_services">שירותים</string>
+    <string name="settings_group_system">מערכת</string>
+    <string name="compose_settings_page_layout">פריסה</string>
+    <string name="compose_settings_root_layout_description">מסך הבית, כרטיסים, פרטים, מקורות וניווט</string>
+    <string name="compose_settings_root_about_description">מידע על האפליקציה, עדכונים והוקרות</string>
+    <string name="settings_playback_page_player">נגן</string>
+    <string name="settings_playback_page_player_description">נגן ברירת מחדל ומנוע הפעלה</string>
+    <string name="settings_playback_page_stream_selection">בחירת מקור</string>
+    <string name="settings_playback_page_stream_selection_description">בחירת מקורות אוטומטית או שימוש חוזר בקישור האחרון</string>
+    <string name="settings_playback_page_up_next">הבא בתור</string>
+    <string name="settings_playback_page_up_next_description">הפעלה אוטומטית של הפרק הבא ומתי להציג את ההודעה</string>
+    <string name="settings_playback_page_skip">דילוג על קטעים</string>
+    <string name="settings_playback_page_skip_description">דילוג על מבואות, תקצירים וקרדיטים</string>
+    <string name="settings_playback_page_interface">ממשק הנגן</string>
+    <string name="settings_playback_page_interface_description">פקדים, שכבות, מחוות מגע והחזקה להאצה</string>
+    <string name="settings_playback_page_audio">שמע</string>
+    <string name="settings_playback_page_audio_description">שפות מועדפות ופלט שמע</string>
+    <string name="settings_playback_page_subtitles">כתוביות</string>
+    <string name="settings_playback_page_subtitles_description">שפות, סגנון ועיבוד</string>
+    <string name="settings_playback_page_video">וידאו</string>
+    <string name="settings_playback_page_video_description">פענוח, פלט וידאו ו-HDR</string>
+    <string name="settings_playback_page_buffer">מאגר ומטמון</string>
+    <string name="settings_playback_page_buffer_description">זיכרון, אגירה ומטמון דיסק</string>
+    <string name="settings_playback_page_p2p">סטרימינג P2P</string>
+    <string name="settings_playback_page_p2p_description">הפעלת טורנטים, פרופיל ומטמון</string>
+    <string name="settings_appearance_description">ערכות נושא, סמל אפליקציה ושפה</string>
+    <string name="settings_appearance_title">מראה</string>
+    <string name="subtitle_appearance">מראה</string>
+    <string name="subtitle_preview">תצוגה מקדימה</string>
+    <string name="subtitle_preview_text">כל סיפור מתחיל בקצת סקרנות.</string>
+    <string name="subtitle_appearance_hint">חל על כתוביות טקסט. כתוביות ASS מעוצבות וכתוביות תמונה שומרות על מראן המקורי.</string>
+    <string name="subtitle_font">גופן</string>
+    <string name="subtitle_font_default">ברירת מחדל</string>
+    <string name="subtitle_font_sans">סנס סריף</string>
+    <string name="subtitle_font_serif">סריף</string>
+    <string name="subtitle_font_mono">מונוספייס</string>
+    <string name="subtitle_font_import">ייבוא גופן</string>
+    <string name="subtitle_font_import_hint">יש לבחור קובץ ttf או otf בגודל של עד 10MB. גופנים שיובאו נשארים במכשיר זה.</string>
+    <string name="subtitle_font_import_error">לא ניתן לייבא גופן זה. יש לבחור קובץ ttf או otf תקין בגודל של פחות מ-10MB.</string>
+    <string name="subtitle_font_missing">הגופן אינו זמין במכשיר זה. משתמשים בגופן ברירת המחדל.</string>
+    <string name="subtitle_font_remove">הסרת %1$s</string>
+    <string name="subtitle_background_opacity">שקיפות הרקע</string>
+    <string name="subtitle_background_roundness">עיגול פינות</string>
+    <string name="subtitle_shadow">צל</string>
+    <string name="subtitle_shadow_description">הפרדת הטקסט מסצנות בהירות.</string>
+    <string name="subtitle_shadow_opacity">שקיפות הצל</string>
+    <string name="subtitle_shadow_size">גודל הצל</string>
+    <string name="subtitle_outline_width">עובי המתאר</string>
+    <string name="subtitle_reset_appearance">איפוס מראה</string>
+    <string name="player_android_libmpv_output_gpu_next_desc">רנדרר libmpv מודרני עם עיבוד באיכות גבוהה יותר.</string>
+    <string name="player_android_libmpv_output_gpu_desc">רנדרר תאימות למכשירים עם בעיות ב-GPU next.</string>
+    <string name="theme_sumi">Sumi</string>
+    <string name="addons_move_down">הזזת התוסף למטה</string>
+    <string name="addons_move_up">הזזת התוסף למעלה</string>
+    <string name="compose_player_fetch_subtitles">יש להקיש כדי להביא כתוביות</string>
+    <string name="downloads_empty_episodes">אין פרקים שהושלמו</string>
+    <string name="downloads_episode_count">%1$d פרקים שהורדו</string>
+    <string name="downloads_section_movies">סרטים</string>
+    <string name="downloads_section_shows">סדרות</string>
+    <string name="downloads_status_completed">הושלם • %1$s</string>
+    <string name="settings_tmdb_original_title_language">שפת המקור</string>
+    <string name="settings_tmdb_original_title_language_description">העדפת כותרים, סמלים, פוסטרים ותמונות רקע בשפת המקור. אם הם אינם זמינים, תיעשה שימוש בשפה המועדפת עליך.</string>
     <string name="nuvio_enhanced_category_all">הכל</string>
     <string name="nuvio_enhanced_category_core">עיקרי</string>
     <string name="nuvio_enhanced_category_home">בית</string>
@@ -2336,7 +2585,6 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="nuvio_enhanced_category_system">מערכת</string>
     <string name="nuvio_enhanced_category_new">חדש</string>
     <string name="nuvio_enhanced_section_player_tools">נגן וכתוביות</string>
-    <string name="settings_trakt_missing_credentials">Trakt אינו מוגדר בגרסה זו. מנהל האפליקציה חייב להוסיף פרטי Trakt לפני הפרסום.</string>
     <string name="nuvio_enhanced_subtitle_selector_title">בורר כתוביות</string>
     <string name="nuvio_enhanced_subtitle_selector_desc">Choose the Mew language-grouped selector or the Standard layout.</string>
     <string name="nuvio_enhanced_subtitle_selector_enhanced">Mew</string>

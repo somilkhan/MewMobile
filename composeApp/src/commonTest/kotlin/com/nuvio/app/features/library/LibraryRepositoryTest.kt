@@ -17,7 +17,7 @@ class LibraryRepositoryTest {
 
     @Test
     fun `display title uses exact type formatting`() {
-        assertEquals("Movies", "movie".toLibraryDisplayTitle())
+        assertEquals("Movie", "movie".toLibraryDisplayTitle())
         assertEquals("Anime Series", "anime-series".toLibraryDisplayTitle())
         assertEquals("Tv", "tv".toLibraryDisplayTitle())
         assertEquals("Other", "".toLibraryDisplayTitle())

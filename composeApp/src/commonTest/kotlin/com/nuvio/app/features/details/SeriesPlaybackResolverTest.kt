@@ -6,12 +6,8 @@ import com.nuvio.app.features.watched.toEpisodeWatchedItem
 import com.nuvio.app.features.watched.toSeriesWatchedItem
 import com.nuvio.app.features.watchprogress.WatchProgressEntry
 import com.nuvio.app.features.watching.domain.WatchingContentRef
-import com.nuvio.app.core.i18n.localizedPlayLabel
-import com.nuvio.app.core.i18n.localizedResumeLabel
-import com.nuvio.app.core.i18n.localizedUpNextLabel
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -79,7 +75,7 @@ class SeriesPlaybackResolverTest {
         )
 
         assertNotNull(action)
-        assertEquals(localizedUpNextLabel(1, 3), action.label)
+        assertEquals("Next Up • S1 E3", action.label)
         assertEquals("show:1:3", action.videoId)
         assertEquals(1, action.seasonNumber)
         assertEquals(3, action.episodeNumber)
@@ -128,7 +124,7 @@ class SeriesPlaybackResolverTest {
         )
 
         assertNotNull(action)
-        assertEquals(localizedUpNextLabel(1, 3), action.label)
+        assertEquals("Next Up • S1 E3", action.label)
         assertEquals("show:1:3", action.videoId)
     }
 
@@ -166,7 +162,7 @@ class SeriesPlaybackResolverTest {
         )
 
         assertNotNull(action)
-        assertEquals(localizedUpNextLabel(4, 15), action.label)
+        assertEquals("Next Up • S4 E15", action.label)
         assertEquals("tmdb:98765:4:15", action.videoId)
         assertEquals(4, action.seasonNumber)
         assertEquals(15, action.episodeNumber)
@@ -194,7 +190,7 @@ class SeriesPlaybackResolverTest {
         )
 
         assertNotNull(action)
-        assertEquals(localizedPlayLabel(1, 2), action.label)
+        assertEquals("Play S1 E2", action.label)
         assertEquals("show:1:2", action.videoId)
         assertEquals(1, action.seasonNumber)
         assertEquals(2, action.episodeNumber)
@@ -235,7 +231,7 @@ class SeriesPlaybackResolverTest {
         )
 
         assertNotNull(action)
-        assertEquals(localizedResumeLabel(1, 1), action.label)
+        assertEquals("Resume S1 E1", action.label)
         assertEquals("show:1:1", action.videoId)
     }
 
@@ -264,35 +260,6 @@ class SeriesPlaybackResolverTest {
         assertEquals(2, nextEpisode.season)
         assertEquals(2, nextEpisode.episode)
         assertEquals("s2e2", nextEpisode.id)
-    }
-
-    @Test
-    fun randomReleasedPlayableEpisode_is_stable_and_skips_current_episode_when_possible() {
-        val meta = MetaDetails(
-            id = "show",
-            type = "series",
-            name = "Show",
-            videos = listOf(
-                MetaVideo(id = "s1e1", title = "Episode 1", season = 1, episode = 1, released = "2026-03-01"),
-                MetaVideo(id = "s1e2", title = "Episode 2", season = 1, episode = 2, released = "2026-03-08"),
-                MetaVideo(id = "s1e3", title = "Episode 3", season = 1, episode = 3, released = "2026-03-15"),
-            ),
-        )
-
-        val first = meta.randomReleasedPlayableEpisode(
-            todayIsoDate = "2026-03-30",
-            currentSeason = 1,
-            currentEpisode = 2,
-        )
-        val second = meta.randomReleasedPlayableEpisode(
-            todayIsoDate = "2026-03-30",
-            currentSeason = 1,
-            currentEpisode = 2,
-        )
-
-        assertNotNull(first)
-        assertEquals(first, second)
-        assertNotEquals("s1e2", first.id)
     }
 
     @Test

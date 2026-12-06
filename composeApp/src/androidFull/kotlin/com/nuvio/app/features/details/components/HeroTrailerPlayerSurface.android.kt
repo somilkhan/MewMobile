@@ -25,7 +25,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.MediaItem
-import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
@@ -52,8 +51,6 @@ actual fun HeroTrailerPlayerSurface(
     onReady: () -> Unit,
     onEnded: () -> Unit,
     onError: () -> Unit,
-    seekRequest: HeroTrailerSeekRequest?,
-    onPlaybackStateChanged: (HeroTrailerPlaybackSnapshot) -> Unit,
     onPositionUpdate: (Long) -> Unit,
 ) {
     val context = LocalContext.current
@@ -62,10 +59,6 @@ actual fun HeroTrailerPlayerSurface(
     val latestOnReady = rememberUpdatedState(onReady)
     val latestOnEnded = rememberUpdatedState(onEnded)
     val latestOnError = rememberUpdatedState(onError)
-    val latestOnPlaybackStateChanged = rememberUpdatedState(onPlaybackStateChanged)
-    var lifecycleAllowsPlayback by remember {
-        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
-    }
     val latestOnPositionUpdate = rememberUpdatedState(onPositionUpdate)
     var playerContainer by remember { mutableStateOf<HeroTrailerTextureContainer?>(null) }
 
@@ -107,21 +100,15 @@ actual fun HeroTrailerPlayerSurface(
         label = "heroTrailerLetterboxZoom",
     )
 
-    fun detachVideoSurface() {
-        playerContainer?.detachPlayer(exoPlayer)
-        playerContainer?.alpha = 0f
-    }
-
-    fun pauseOffscreenPlayback() {
-        exoPlayer.playWhenReady = false
-        exoPlayer.pause()
-        exoPlayer.volume = 0f
-        detachVideoSurface()
-    }
-
     DisposableEffect(exoPlayer, lifecycleOwner) {
+        fun detachVideoSurface() {
+            playerContainer?.detachPlayer(exoPlayer)
+            playerContainer?.alpha = 0f
+        }
+
         val listener = object : Player.Listener {
             private var readyReported = false
+            private var endedReported = false
 
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
@@ -132,18 +119,21 @@ actual fun HeroTrailerPlayerSurface(
                         }
                     }
                     Player.STATE_ENDED -> {
-                        latestOnEnded.value()
+                        if (!endedReported) {
+                            endedReported = true
+                            latestOnEnded.value()
+                        }
                     }
                     else -> Unit
                 }
             }
 
-            override fun onRenderedFirstFrame() {
-                hasRenderedFirstFrame = true
-            }
-
             override fun onVideoSizeChanged(videoSize: VideoSize) {
                 playerContainer?.setVideoSize(videoSize)
+            }
+
+            override fun onRenderedFirstFrame() {
+                hasRenderedFirstFrame = true
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -154,19 +144,15 @@ actual fun HeroTrailerPlayerSurface(
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> {
-                    lifecycleAllowsPlayback = true
-                    exoPlayer.volume = if (muted) 0f else 1f
-                    playerContainer?.attachPlayer(exoPlayer)
-                    playerContainer?.alpha = 1f
                     if (latestPlayWhenReady.value && exoPlayer.playbackState != Player.STATE_ENDED) {
-                        exoPlayer.playWhenReady = true
+                        playerContainer?.attachPlayer(exoPlayer)
+                        playerContainer?.alpha = 1f
                         exoPlayer.play()
                     }
                 }
-                Lifecycle.Event.ON_PAUSE,
                 Lifecycle.Event.ON_STOP -> {
-                    lifecycleAllowsPlayback = false
-                    pauseOffscreenPlayback()
+                    exoPlayer.pause()
+                    detachVideoSurface()
                 }
                 else -> Unit
             }
@@ -184,52 +170,29 @@ actual fun HeroTrailerPlayerSurface(
         }
     }
 
-    LaunchedEffect(exoPlayer, playWhenReady, lifecycleAllowsPlayback) {
+    LaunchedEffect(exoPlayer, playWhenReady) {
         if (exoPlayer.playbackState == Player.STATE_ENDED) {
             return@LaunchedEffect
         }
-        val shouldPlay = playWhenReady && lifecycleAllowsPlayback
-        exoPlayer.playWhenReady = shouldPlay
-        if (shouldPlay) {
+        exoPlayer.playWhenReady = playWhenReady
+        if (playWhenReady) {
             playerContainer?.attachPlayer(exoPlayer)
             playerContainer?.alpha = 1f
-            exoPlayer.volume = if (muted) 0f else 1f
             exoPlayer.play()
         } else {
             exoPlayer.pause()
-            if (!lifecycleAllowsPlayback) {
-                detachVideoSurface()
-            }
         }
     }
 
-    LaunchedEffect(exoPlayer, seekRequest?.id) {
-        val request = seekRequest ?: return@LaunchedEffect
-        exoPlayer.seekTo(request.positionMs.coerceAtLeast(0L))
-        if (playWhenReady && lifecycleAllowsPlayback) {
-            exoPlayer.playWhenReady = true
-            exoPlayer.play()
-        }
+    LaunchedEffect(exoPlayer, muted) {
+        exoPlayer.volume = if (muted) 0f else 1f
     }
 
     LaunchedEffect(exoPlayer) {
         while (isActive) {
-            val durationMs = exoPlayer.duration
-                .takeUnless { it == C.TIME_UNSET || it < 0L }
-                ?: 0L
-            latestOnPlaybackStateChanged.value(
-                HeroTrailerPlaybackSnapshot(
-                    positionMs = exoPlayer.currentPosition.coerceAtLeast(0L),
-                    durationMs = durationMs,
-                    isPlaying = exoPlayer.isPlaying,
-                ),
-            )
-            delay(250L)
+            latestOnPositionUpdate.value(exoPlayer.currentPosition)
+            delay(500L)
         }
-    }
-
-    LaunchedEffect(exoPlayer, muted, lifecycleAllowsPlayback) {
-        exoPlayer.volume = if (muted || !lifecycleAllowsPlayback) 0f else 1f
     }
 
     LaunchedEffect(exoPlayer, hasRenderedFirstFrame) {
@@ -238,7 +201,7 @@ actual fun HeroTrailerPlayerSurface(
         val tracker = LetterboxTracker()
         val sampler = LetterboxSampler()
         try {
-            while (isActive) {
+            while (true) {
                 delay(LetterboxDetector.SAMPLE_INTERVAL_MS)
                 if (LetterboxDetector.isSampleWindowOver(exoPlayer.currentPosition, exoPlayer.duration)) break
                 if (!exoPlayer.isPlaying) continue
@@ -249,13 +212,6 @@ actual fun HeroTrailerPlayerSurface(
             }
         } finally {
             sampler.release()
-        }
-    }
-
-    LaunchedEffect(exoPlayer) {
-        while (isActive) {
-            latestOnPositionUpdate.value(exoPlayer.currentPosition)
-            delay(500L)
         }
     }
 
@@ -275,12 +231,8 @@ actual fun HeroTrailerPlayerSurface(
         },
         update = { container ->
             playerContainer = container
-            if (lifecycleAllowsPlayback) {
+            if (playWhenReady) {
                 container.attachPlayer(exoPlayer)
-                container.alpha = 1f
-            } else {
-                container.detachPlayer(exoPlayer)
-                container.alpha = 0f
             }
         },
     )

@@ -1,11 +1,8 @@
 package com.nuvio.app.features.tmdb
 
-import com.nuvio.app.core.time.EpisodeReleaseDatePlatform
 import com.nuvio.app.features.details.MetaDetailsRepository
-import com.nuvio.app.features.home.HomeRepository
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingEnrichmentCache
-import com.nuvio.app.features.player.DeviceLanguagePreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,9 +13,6 @@ object TmdbSettingsRepository {
 
     private var hasLoaded = false
 
-    private val _enableAfterConfigRequested = MutableStateFlow(false)
-    val enableAfterConfigRequested: StateFlow<Boolean> = _enableAfterConfigRequested.asStateFlow()
-
     private var enabled = false
     private var apiKey = ""
     private var language = "en"
@@ -26,7 +20,6 @@ object TmdbSettingsRepository {
     private var useArtwork = true
     private var useBasicInfo = true
     private var useDetails = true
-    private var useReleaseDates = false // Mew
     private var useCredits = true
     private var useProductions = true
     private var useNetworks = true
@@ -46,52 +39,29 @@ object TmdbSettingsRepository {
         loadFromDisk()
     }
 
-    fun requestEnableAfterConfig() {
-        _enableAfterConfigRequested.value = true
-    }
-
-    fun completeEnableAfterConfigIfPossible() {
-        ensureLoaded()
-        if (!_enableAfterConfigRequested.value || apiKey.isBlank()) return
-        _enableAfterConfigRequested.value = false
-        setEnabled(true)
-    }
-
     fun snapshot(): TmdbSettings {
         ensureLoaded()
         return _uiState.value
     }
 
-    /** Matches Enhanced: plugin requests use the configured key, then the bundled build key. */
-    fun effectiveApiKey(): String = snapshot().apiKey
-        .takeIf(String::isNotBlank)
-        ?: TmdbConfig.API_KEY
+    fun effectiveApiKey(): String = snapshot().apiKey.ifBlank { TmdbConfig.API_KEY }
 
     fun setEnabled(value: Boolean) {
         ensureLoaded()
-        if (value && apiKey.isBlank()) return
         if (enabled == value) return
         enabled = value
         publish()
         TmdbSettingsStorage.saveEnabled(value)
-        invalidateMetadata()
-        HomeRepository.onTmdbEnabledChanged()
     }
 
     fun setApiKey(value: String) {
         ensureLoaded()
-        val wasEnabled = enabled
         val normalized = value.trim()
         if (apiKey == normalized) return
         apiKey = normalized
-        if (apiKey.isBlank()) {
-            enabled = false
-            TmdbSettingsStorage.saveEnabled(false)
-        }
         publish()
-        TmdbSettingsStorage.saveApiKey(normalized, EpisodeReleaseDatePlatform.nowEpochMs())
+        TmdbSettingsStorage.saveApiKey(normalized)
         invalidateMetadata()
-        if (wasEnabled != enabled) HomeRepository.onTmdbEnabledChanged()
     }
 
     fun setLanguage(value: String) {
@@ -101,17 +71,6 @@ object TmdbSettingsRepository {
         language = normalized
         publish()
         TmdbSettingsStorage.saveLanguage(normalized)
-    }
-
-    fun setTitleLanguage(value: TmdbTitleLanguage) {
-        ensureLoaded()
-        if (titleLanguage == value) return
-        titleLanguage = value
-        publish()
-        TmdbSettingsStorage.saveTitleLanguage(value.storageId)
-        TmdbMetadataService.clearEnrichmentCache()
-        invalidateMetadata()
-        HomeRepository.invalidateLocalizedHeroArtwork()
     }
 
     fun setUseTrailers(value: Boolean) = setBoolean(
@@ -140,13 +99,6 @@ object TmdbSettingsRepository {
         next = value,
         update = { useDetails = it },
         persist = TmdbSettingsStorage::saveUseDetails,
-    )
-
-    fun setUseReleaseDates(value: Boolean) = setBoolean(
-        current = useReleaseDates,
-        next = value,
-        update = { useReleaseDates = it },
-        persist = TmdbSettingsStorage::saveUseReleaseDates,
     )
 
     fun setUseCredits(value: Boolean) = setBoolean(
@@ -207,6 +159,16 @@ object TmdbSettingsRepository {
         persist = TmdbSettingsStorage::saveUseCollections,
     )
 
+    fun setTitleLanguage(value: TmdbTitleLanguage) {
+        ensureLoaded()
+        if (titleLanguage == value) return
+        titleLanguage = value
+        publish()
+        TmdbSettingsStorage.saveTitleLanguage(value.storageId)
+        TmdbMetadataService.clearEnrichmentCache()
+        invalidateMetadata()
+    }
+
     private fun setBoolean(
         current: Boolean,
         next: Boolean,
@@ -225,20 +187,14 @@ object TmdbSettingsRepository {
         val previousApiKey = apiKey
         val previousUseEpisodeRatings = useEpisodeRatings
         hasLoaded = true
+        enabled = TmdbSettingsStorage.loadEnabled() ?: false
         apiKey = TmdbSettingsStorage.loadApiKey()?.trim().orEmpty()
-        if (apiKey.isNotBlank() && TmdbSettingsStorage.loadApiKeyUpdatedAtEpochMs() == null) {
-            TmdbSettingsStorage.saveApiKey(apiKey, EpisodeReleaseDatePlatform.nowEpochMs())
-        }
-        enabled = (TmdbSettingsStorage.loadEnabled() ?: false) && apiKey.isNotBlank()
         val storedLanguage = TmdbSettingsStorage.loadLanguage()
-        language = storedLanguage?.let(::normalizeLanguage)
-            ?.takeIf(String::isNotBlank)
-            ?: defaultTmdbLanguage()
+        language = if (storedLanguage == null) "en" else normalizeLanguage(storedLanguage)
         useTrailers = TmdbSettingsStorage.loadUseTrailers() ?: true
         useArtwork = TmdbSettingsStorage.loadUseArtwork() ?: true
         useBasicInfo = TmdbSettingsStorage.loadUseBasicInfo() ?: true
         useDetails = TmdbSettingsStorage.loadUseDetails() ?: true
-        useReleaseDates = TmdbSettingsStorage.loadUseReleaseDates() ?: false // Mew
         useCredits = TmdbSettingsStorage.loadUseCredits() ?: true
         useProductions = TmdbSettingsStorage.loadUseProductions() ?: true
         useNetworks = TmdbSettingsStorage.loadUseNetworks() ?: true
@@ -257,11 +213,6 @@ object TmdbSettingsRepository {
         }
     }
 
-    private fun invalidateMetadata() {
-        MetaDetailsRepository.invalidateTmdbEnrichment()
-        ContinueWatchingEnrichmentCache.clearAll(ProfileRepository.activeProfileId)
-    }
-
     private fun publish() {
         _uiState.value = TmdbSettings(
             enabled = enabled,
@@ -271,7 +222,6 @@ object TmdbSettingsRepository {
             useArtwork = useArtwork,
             useBasicInfo = useBasicInfo,
             useDetails = useDetails,
-            useReleaseDates = useReleaseDates, // Mew
             useCredits = useCredits,
             useProductions = useProductions,
             useNetworks = useNetworks,
@@ -284,9 +234,9 @@ object TmdbSettingsRepository {
         )
     }
 
-    private fun defaultTmdbLanguage(): String {
-        val preferred = DeviceLanguagePreferences.preferredLanguageCodes().firstOrNull()
-        return normalizeLanguage(preferred).ifBlank { "en" }
+    private fun invalidateMetadata() {
+        MetaDetailsRepository.clear()
+        ContinueWatchingEnrichmentCache.clearAll(ProfileRepository.activeProfileId)
     }
 
     private fun invalidateEpisodeRatingMetadata() {

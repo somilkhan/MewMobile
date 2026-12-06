@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,6 +35,7 @@ import com.nuvio.app.core.ui.SurfaceEdge
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_close
+import nuvio.composeapp.generated.resources.cd_selected
 import org.jetbrains.compose.resources.stringResource
 
 internal data class TrackingPickerOption<T>(
@@ -232,16 +235,26 @@ private fun <T> TrackingPickerOptionRow(
     isTablet: Boolean,
     onClick: () -> Unit,
 ) {
+    val tokens = MaterialTheme.nuvio
     val description = listOfNotNull(
         option.description?.takeIf(String::isNotBlank),
         option.unavailableReason?.takeIf(String::isNotBlank),
     ).joinToString("\n").takeIf(String::isNotBlank)
     SettingsNavigationRow(
         title = option.title,
-        description = description.orEmpty(),
-        icon = Icons.Rounded.Check.takeIf { selected },
+        description = description,
         enabled = option.enabled,
         isTablet = isTablet,
+        trailingContent = {
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Rounded.Check,
+                    contentDescription = stringResource(Res.string.cd_selected),
+                    tint = tokens.colors.accent,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        },
         onClick = onClick,
     )
 }

@@ -1,6 +1,5 @@
 package com.nuvio.app.features.tmdb
 
-import com.nuvio.app.features.addons.RawHttpResponse
 import com.nuvio.app.features.details.MetaCompany
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MetaPerson
@@ -10,33 +9,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.runBlocking
 
 class TmdbMetadataServiceTest {
-    @Test
-    fun originalTitleModePrefersOriginalTitleAndFallsBackToLocalizedTitle() {
-        assertEquals("Spirited Away", selectTmdbDisplayTitle(TmdbTitleLanguage.ORIGINAL, "Chihiro's Journey", "Spirited Away"))
-        assertEquals("Localized title", selectTmdbDisplayTitle(TmdbTitleLanguage.ORIGINAL, "Localized title", null))
-        assertEquals("Localized title", selectTmdbDisplayTitle(TmdbTitleLanguage.APP, "Localized title", "Original title"))
-    }
-
-    @Test
-    fun `TMDB disabled prevents metadata use even with an API key`() {
-        assertEquals(false, TmdbSettings(enabled = false, apiKey = "configured-key").canUseMetadata)
-        assertEquals(true, TmdbSettings(enabled = true, apiKey = "configured-key").canUseMetadata)
-    }
-
-    @Test
-    fun `standalone TMDB metadata returns null when disabled even with an API key`() = runBlocking {
-        val result = TmdbMetadataService.fetchStandaloneMeta(
-            type = "movie",
-            id = "tmdb:123",
-            settings = TmdbSettings(enabled = false, apiKey = "configured-key"),
-        )
-
-        assertNull(result)
-    }
-
     @Test
     fun `buildStandaloneMeta maps tmdb enrichment without addon meta`() {
         val enrichment = TmdbEnrichment(
@@ -379,117 +353,6 @@ class TmdbMetadataServiceTest {
         assertEquals(base.cast, result.cast)
         assertEquals(base.productionCompanies, result.productionCompanies)
     }
-
-    @Test
-    fun `applyEnrichment exposes episodes from every requested season`() {
-        val base = MetaDetails(
-            id = "tt1234567",
-            type = "series",
-            name = "Series",
-            videos = (1..3).map { season ->
-                MetaVideo(id = "s${season}e1", title = "Addon S$season", season = season, episode = 1)
-            },
-        )
-        val episodes = (1..3).associate { season ->
-            (season to 1) to TmdbEpisodeEnrichment(
-                title = "TMDB S$season",
-                overview = null,
-                thumbnail = null,
-                airDate = null,
-                runtimeMinutes = null,
-            )
-        }
-
-        val result = TmdbMetadataService.applyEnrichment(
-            meta = base,
-            enrichment = null,
-            episodeMap = episodes,
-            settings = TmdbSettings(enabled = true, useEpisodes = true),
-        )
-
-        assertEquals(listOf("TMDB S1", "TMDB S2", "TMDB S3"), result.videos.map { it.title })
-    }
-
-    @Test
-    fun `partial season cache refreshes every missing season without an eight season cap`() {
-        val requested = (1..12).toList()
-
-        assertEquals((2..12).toList(), requestedSeasonsNeedingRefresh(requested, setOf(1)))
-        assertEquals(listOf(2), requestedSeasonsNeedingRefresh((1..3).toList(), setOf(1, 3)))
-    }
-
-    @Test
-    fun `enrichment cache key changes for conditionally fetched modules`() {
-        val base = TmdbSettings(useMoreLikeThis = false, useTrailers = false, useCollections = false)
-        val baseKey = tmdbEnrichmentCacheKey("1", "tv", "fr-FR", base)
-
-        assertEquals(false, baseKey == tmdbEnrichmentCacheKey("1", "tv", "fr-FR", base.copy(useMoreLikeThis = true)))
-        assertEquals(false, baseKey == tmdbEnrichmentCacheKey("1", "tv", "fr-FR", base.copy(useTrailers = true)))
-        assertEquals(false, baseKey == tmdbEnrichmentCacheKey("1", "tv", "fr-FR", base.copy(useCollections = true)))
-        assertEquals(false, baseKey == tmdbEnrichmentCacheKey("1", "tv", "fr-FR", base.copy(titleLanguage = TmdbTitleLanguage.ORIGINAL)))
-    }
-
-    @Test
-    fun `watch provider region follows device locale and sensible language fallbacks`() {
-        assertEquals("PT", resolveTmdbWatchProviderRegion(listOf("pt"), null))
-        assertEquals("PT", resolveTmdbWatchProviderRegion(listOf("pt-PT"), "en-US"))
-        assertEquals("BR", resolveTmdbWatchProviderRegion(listOf("pt-BR"), "pt-PT"))
-        assertEquals("DE", resolveTmdbWatchProviderRegion(listOf("de"), null))
-        assertEquals("US", resolveTmdbWatchProviderRegion(emptyList(), null))
-    }
-
-    @Test
-    fun `watch provider merge only combines streaming buckets deduplicated by priority`() {
-        val netflix = TmdbWatchProvider(8, "Netflix", "netflix", 2)
-        val max = TmdbWatchProvider(1899, "Max", "max", 1)
-        val duplicateNetflix = netflix.copy(logo = "duplicate")
-        val pluto = TmdbWatchProvider(300, "Pluto TV", "pluto", 3)
-
-        val result = mergeStreamingWatchProviders(
-            flatrate = listOf(netflix, max),
-            free = listOf(duplicateNetflix),
-            ads = listOf(pluto),
-        )
-
-        assertEquals(listOf("Max", "Netflix", "Pluto TV"), result.map(TmdbWatchProvider::name))
-        assertEquals("netflix", result.first { it.id == netflix.id }.logo)
-    }
-
-    @Test
-    fun `tmdb request retries transient statuses`() = runBlocking {
-        var calls = 0
-        val pauses = mutableListOf<Long>()
-
-        val body = requestTmdbText(pause = pauses::add) {
-            calls += 1
-            rawResponse(status = if (calls == 1) 429 else if (calls == 2) 503 else 200)
-        }
-
-        assertEquals("{}", body)
-        assertEquals(3, calls)
-        assertEquals(listOf(250L, 500L), pauses)
-    }
-
-    @Test
-    fun `tmdb request does not retry permanent client errors`() = runBlocking {
-        var calls = 0
-
-        val body = requestTmdbText(pause = {}) {
-            calls += 1
-            rawResponse(status = 404)
-        }
-
-        assertEquals(null, body)
-        assertEquals(1, calls)
-    }
-
-    private fun rawResponse(status: Int) = RawHttpResponse(
-        status = status,
-        statusText = "",
-        url = "https://api.themoviedb.org/test",
-        body = "{}",
-        headers = emptyMap(),
-    )
 
     @Test
     fun `containsCjkOrHangul detects Japanese Chinese and Korean scripts`() {

@@ -41,7 +41,7 @@ internal object MetaDetailsParser {
             poster = meta.string("poster"),
             background = meta.string("background") ?: meta.string("landscapePoster")?.takeIf(String::isNotBlank),
             logo = meta.string("logo"),
-            description = meta.string("description") ?: meta.string("overview"),
+            description = meta.string("description"),
             releaseInfo = meta.string("releaseInfo"),
             lastAirDate = meta.string("lastAirDate"),
             status = meta.string("status"),
@@ -52,8 +52,6 @@ internal object MetaDetailsParser {
             director = meta.directors(links),
             writer = meta.writers(links),
             cast = meta.cast(links),
-            productionCompanies = meta.companies("productionCompanies", "production_companies"),
-            networks = meta.companies("networks"),
             country = meta.string("country"),
             awards = meta.string("awards"),
             language = meta.string("language"),
@@ -103,59 +101,6 @@ internal object MetaDetailsParser {
 
     private fun JsonObject.int(name: String): Int? =
         this[name]?.jsonPrimitive?.intOrNull
-
-    private fun JsonObject.companies(vararg names: String): List<MetaCompany> {
-        val appExtras = this["app_extras"] as? JsonObject
-        return names
-            .flatMap { name -> companyList(name) + appExtras.companyList(name) }
-            .distinctBy { company -> company.name.trim().lowercase() }
-    }
-
-    private fun JsonObject?.companyList(name: String): List<MetaCompany> {
-        val value = this?.get(name) ?: return emptyList()
-        return when (value) {
-            is JsonArray -> value.mapNotNull { element ->
-                when (element) {
-                    is JsonObject -> {
-                        val companyName = element.string("name")?.trim()?.takeIf(String::isNotBlank)
-                            ?: return@mapNotNull null
-                        val rawLogo = listOf("logo", "logoUrl", "logo_url", "logo_path")
-                            .firstNotNullOfOrNull { field -> element.string(field) }
-                        val tmdbId = element.int("tmdbId")
-                            ?: element.int("tmdb_id")
-                            ?: element.int("id")
-                            ?: element.string("id")?.toIntOrNull()
-                        MetaCompany(
-                            name = companyName,
-                            logo = rawLogo?.normalizeCompanyLogo(),
-                            tmdbId = tmdbId,
-                        )
-                    }
-                    is JsonPrimitive -> element.contentOrNull
-                        ?.trim()
-                        ?.takeIf(String::isNotBlank)
-                        ?.let(::MetaCompany)
-                    else -> null
-                }
-            }
-            is JsonPrimitive -> value.contentOrNull
-                ?.split(',')
-                ?.map(String::trim)
-                ?.filter(String::isNotBlank)
-                ?.map(::MetaCompany)
-                .orEmpty()
-            else -> emptyList()
-        }
-    }
-
-    private fun String.normalizeCompanyLogo(): String? {
-        val logo = trim().takeIf(String::isNotBlank) ?: return null
-        return if (logo.startsWith('/')) {
-            "https://image.tmdb.org/t/p/w300$logo"
-        } else {
-            logo
-        }
-    }
 
     private fun JsonObject.boolean(name: String): Boolean? =
         this[name]?.jsonPrimitive?.booleanOrNull
@@ -252,6 +197,7 @@ internal object MetaDetailsParser {
                             name = personName,
                             role = element.string("character")?.trim()?.takeIf(String::isNotBlank),
                             photo = element.string("photo")?.trim()?.takeIf(String::isNotBlank),
+                            tmdbId = (element["tmdbId"] as? JsonPrimitive)?.intOrNull?.takeIf { it > 0 },
                         )
                     }
                     is JsonPrimitive -> element.contentOrNull
@@ -285,6 +231,7 @@ internal object MetaDetailsParser {
                     existing.copy(
                         role = existing.role ?: person.role,
                         photo = existing.photo ?: person.photo,
+                        tmdbId = existing.tmdbId ?: person.tmdbId,
                     )
                 }
             }
@@ -310,11 +257,22 @@ internal object MetaDetailsParser {
                 runtime = parseRuntimeMinutes((video["runtime"] as? JsonPrimitive)?.contentOrNull),
                 rating = video.string("rating")?.trim()?.toDoubleOrNull()?.takeIf { it > 0.0 },
                 streams = video.embeddedStreams(),
-                imdbId = video.string("imdb_id") ?: video.string("imdbId"),
-                imdbSeason = video.int("imdbSeason") ?: video.int("imdb_season"),
-                imdbEpisode = video.int("imdbEpisode") ?: video.int("imdb_episode"),
+                imdbId = ((video["imdb_id"] ?: video["imdbId"]) as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()
+                    ?.takeIf { IMDB_ID.matches(it) },
+                imdbSeason = video.wholeNumber("imdbSeason") ?: video.wholeNumber("imdb_season"),
+                imdbEpisode = video.wholeNumber("imdbEpisode") ?: video.wholeNumber("imdb_episode"),
             )
         }
+
+    private val IMDB_ID = Regex("tt\\d+")
+
+    /** A whole number sent as a number or as text; null for anything else. */
+    private fun JsonObject.wholeNumber(name: String): Int? {
+        val value = this[name] as? JsonPrimitive ?: return null
+        val text = value.contentOrNull?.trim() ?: return null
+        if (value.isString) return text.toIntOrNull()?.takeIf { it >= 0 }
+        return text.toDoubleOrNull()?.takeIf { it % 1.0 == 0.0 && it >= 0.0 && it <= Int.MAX_VALUE }?.toInt()
+    }
 
     private fun JsonObject.seasonPosters(videos: List<MetaVideo>): Map<Int, String> {
         val appExtras = this["app_extras"] as? JsonObject ?: return emptyMap()

@@ -1,6 +1,5 @@
 package com.nuvio.app.features.mdblist
 
-import com.nuvio.app.core.time.EpisodeReleaseDatePlatform
 import com.nuvio.app.features.profiles.ProfileRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -61,7 +60,7 @@ object MdbListSettingsRepository {
         if (apiKey == normalized) return
         apiKey = normalized
         publish()
-        MdbListSettingsStorage.saveApiKey(normalized, EpisodeReleaseDatePlatform.nowEpochMs())
+        MdbListSettingsStorage.saveApiKey(normalized)
         MdbListMetadataService.clearCache()
     }
 
@@ -116,9 +115,6 @@ object MdbListSettingsRepository {
     private fun loadFromDisk() {
         hasLoaded = true
         apiKey = MdbListSettingsStorage.loadApiKey().orEmpty().trim()
-        if (apiKey.isNotBlank() && MdbListSettingsStorage.loadApiKeyUpdatedAtEpochMs() == null) {
-            MdbListSettingsStorage.saveApiKey(apiKey, EpisodeReleaseDatePlatform.nowEpochMs())
-        }
         enabled = MdbListSettingsStorage.loadEnabled() ?: false
         useImdb = MdbListSettingsStorage.loadUseImdb() ?: true
         useTmdb = MdbListSettingsStorage.loadUseTmdb() ?: true

@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import com.nuvio.app.features.tracking.TrackingLibraryTab
+import com.nuvio.app.features.tracking.membershipTitle
 import com.nuvio.app.features.tracking.trackingMembershipDestinations
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
@@ -23,7 +24,6 @@ import nuvio.composeapp.generated.resources.action_save
 import nuvio.composeapp.generated.resources.compose_tracking_list_picker_loading
 import nuvio.composeapp.generated.resources.compose_tracking_list_picker_subtitle
 import org.jetbrains.compose.resources.stringResource
-import com.nuvio.app.features.tracking.membershipTitle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

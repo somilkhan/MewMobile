@@ -4,20 +4,16 @@ import android.net.Uri
 import android.os.Looper
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
-import com.nuvio.app.core.network.SharedOkHttpClient
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.io.FileInputStream
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLDecoder
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
-import okhttp3.Request
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 
 internal fun playbackMediaItemFromUrl(
     url: String,
@@ -29,50 +25,18 @@ internal fun playbackMediaItemFromUrl(
         url = url,
         responseHeaders = responseHeaders,
         streamType = streamType,
-        includeLocalContent = false,
     )?.let(builder::setMimeType)
     return builder.build()
-}
-
-internal suspend fun playbackMediaItemFromUrlAsync(
-    url: String,
-    responseHeaders: Map<String, String> = emptyMap(),
-    streamType: String? = null,
-): MediaItem = withContext(Dispatchers.IO) {
-    val builder = MediaItem.Builder().setUri(url)
-    inferPlaybackMimeType(
-        url = url,
-        responseHeaders = responseHeaders,
-        streamType = streamType,
-        includeLocalContent = true,
-    )?.let(builder::setMimeType)
-    builder.build()
-}
-
-internal fun isLocalPlaybackUri(url: String): Boolean = isLocalUri(url)
-
-internal suspend fun resolvePlaybackMimeTypeAsync(
-    url: String,
-    responseHeaders: Map<String, String> = emptyMap(),
-    streamType: String? = null,
-): String? = withContext(Dispatchers.IO) {
-    inferPlaybackMimeType(
-        url = url,
-        responseHeaders = responseHeaders,
-        streamType = streamType,
-        includeLocalContent = true,
-    )
 }
 
 private fun inferPlaybackMimeType(
     url: String,
     responseHeaders: Map<String, String>,
     streamType: String?,
-    includeLocalContent: Boolean,
 ): String? =
     inferMimeTypeFromStreamType(streamType)
         ?: inferMimeTypeFromResponseHeaders(responseHeaders)
-        ?: (if (includeLocalContent) inferMimeTypeFromLocalContent(url) else null)
+        ?: inferMimeTypeFromLocalContent(url)
         ?: inferMimeTypeFromPath(url)
 
 /**
@@ -124,7 +88,7 @@ private fun InputStream.readHeaderBytes(): ByteArray {
     return buffer.copyOf(offset)
 }
 
-internal fun mimeTypeFromHeader(header: ByteArray): String? = when {
+private fun mimeTypeFromHeader(header: ByteArray): String? = when {
     header.startsWithBytes(EBML_HEADER) -> MimeTypes.VIDEO_MATROSKA
     header.matchesBytesAt(4, MP4_FTYP_HEADER) -> MimeTypes.VIDEO_MP4
     header.size > MPEG_TS_PACKET_OFFSET &&

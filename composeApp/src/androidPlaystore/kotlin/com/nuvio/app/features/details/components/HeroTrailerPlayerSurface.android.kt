@@ -15,8 +15,6 @@ actual fun HeroTrailerPlayerSurface(
     onReady: () -> Unit,
     onEnded: () -> Unit,
     onError: () -> Unit,
-    seekRequest: HeroTrailerSeekRequest?,
-    onPlaybackStateChanged: (HeroTrailerPlaybackSnapshot) -> Unit,
     onPositionUpdate: (Long) -> Unit,
 ) {
     LaunchedEffect(sourceUrl) {

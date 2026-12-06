@@ -48,8 +48,6 @@ data class MetaScreenSettingsUiState(
     val heroTrailerStartDelaySeconds: Int = MetaScreenSettingsRepository.DEFAULT_HERO_TRAILER_START_DELAY_SECONDS,
     val heroTrailerStartUnmuted: Boolean = false,
     val iconActionRow: Boolean = true,
-    val heroTrailerSoundEnabled: Boolean = false,
-    val randomEpisodeButton: Boolean = false,
     val tabLayout: Boolean = false,
     val episodeCardStyle: MetaEpisodeCardStyle = MetaEpisodeCardStyle.Horizontal,
     val blurUnwatchedEpisodes: Boolean = false,
@@ -57,9 +55,6 @@ data class MetaScreenSettingsUiState(
     val showOverallRatings: Boolean = true,
     val episodeRatingsVisibility: EpisodeRatingsVisibility = EpisodeRatingsVisibility.SHOW_ALL,
     val showRatingMap: Boolean = true,
-    val showEpisodeRatings: Boolean = true,
-    val showDownloadAction: Boolean = false,
-    val showAnimeTrackingPencil: Boolean = false,
 )
 
 enum class MetaScreenBackgroundMode {
@@ -93,21 +88,18 @@ enum class MetaScreenBackgroundMode {
 enum class MetaEpisodeCardStyle {
     Horizontal,
     List,
-    VerticalHorizontal,
     ;
 
     companion object {
         fun parse(raw: String?): MetaEpisodeCardStyle? = when (raw?.lowercase()) {
             "horizontal" -> Horizontal
             "list" -> List
-            "vertical_horizontal", "verticalhorizontal", "vertical_cards" -> VerticalHorizontal
             else -> null
         }
 
         fun persist(style: MetaEpisodeCardStyle): String = when (style) {
             Horizontal -> "horizontal"
             List -> "list"
-            VerticalHorizontal -> "vertical_horizontal"
         }
     }
 }
@@ -142,10 +134,6 @@ private data class StoredMetaScreenSettingsPayload(
     val heroTrailerStartDelaySeconds: Int = MetaScreenSettingsRepository.DEFAULT_HERO_TRAILER_START_DELAY_SECONDS,
     val heroTrailerStartUnmuted: Boolean = false,
     val iconActionRow: Boolean = true,
-    @SerialName("hero_trailer_sound_enabled")
-    val heroTrailerSoundEnabled: Boolean = false,
-    @SerialName("random_episode_button")
-    val randomEpisodeButton: Boolean = false,
     @SerialName("tvStyleLayout")
     val tabLayout: Boolean = false,
     val episodeCardStyle: String = "horizontal",
@@ -159,12 +147,6 @@ private data class StoredMetaScreenSettingsPayload(
     val episodeRatingsVisibility: String = EpisodeRatingsVisibility.SHOW_ALL.name,
     @SerialName("show_rating_map")
     val showRatingMap: Boolean = true,
-    @SerialName("show_episode_ratings")
-    val showEpisodeRatings: Boolean = true,
-    @SerialName("show_download_action")
-    val showDownloadAction: Boolean = false,
-    @SerialName("show_anime_tracking_pencil")
-    val showAnimeTrackingPencil: Boolean = false,
 )
 
 private data class MetaScreenSectionDefinition(
@@ -247,8 +229,6 @@ object MetaScreenSettingsRepository {
     private var heroTrailerStartDelaySeconds: Int = DEFAULT_HERO_TRAILER_START_DELAY_SECONDS
     private var heroTrailerStartUnmuted: Boolean = false
     private var iconActionRow: Boolean = true
-    private var heroTrailerSoundEnabled: Boolean = false
-    private var randomEpisodeButton: Boolean = false
     private var tabLayout: Boolean = false
     private var episodeCardStyle: MetaEpisodeCardStyle = MetaEpisodeCardStyle.Horizontal
     private var blurUnwatchedEpisodes: Boolean = false
@@ -256,9 +236,6 @@ object MetaScreenSettingsRepository {
     private var episodeRatingsVisibility: EpisodeRatingsVisibility = EpisodeRatingsVisibility.SHOW_ALL
     private var showRatingMap: Boolean = true
     private var posterTransitionEnabled: Boolean = false
-    private var showEpisodeRatings: Boolean = true
-    private var showDownloadAction: Boolean = false
-    private var showAnimeTrackingPencil: Boolean = false
     private fun localizedString(resource: StringResource): String = runBlocking { getString(resource) }
 
     fun ensureLoaded() {
@@ -280,8 +257,6 @@ object MetaScreenSettingsRepository {
                 )
                 heroTrailerStartUnmuted = parsed.heroTrailerStartUnmuted
                 iconActionRow = parsed.iconActionRow
-                heroTrailerSoundEnabled = parsed.heroTrailerSoundEnabled
-                randomEpisodeButton = parsed.randomEpisodeButton
                 tabLayout = parsed.tabLayout
                 episodeCardStyle = MetaEpisodeCardStyle.parse(parsed.episodeCardStyle)
                     ?: MetaEpisodeCardStyle.Horizontal
@@ -290,9 +265,6 @@ object MetaScreenSettingsRepository {
                 showOverallRatings = parsed.showOverallRatings
                 episodeRatingsVisibility = EpisodeRatingsVisibility.parse(parsed.episodeRatingsVisibility)
                 showRatingMap = parsed.showRatingMap
-                showEpisodeRatings = parsed.showEpisodeRatings
-                showDownloadAction = parsed.showDownloadAction
-                showAnimeTrackingPencil = parsed.showAnimeTrackingPencil
                 preferences = parsed.items.mapNotNull { item ->
                     val key = runCatching { MetaScreenSectionKey.valueOf(item.key) }.getOrNull() ?: return@mapNotNull null
                     key to item
@@ -313,8 +285,6 @@ object MetaScreenSettingsRepository {
         heroTrailerStartDelaySeconds = DEFAULT_HERO_TRAILER_START_DELAY_SECONDS
         heroTrailerStartUnmuted = false
         iconActionRow = true
-        heroTrailerSoundEnabled = false
-        randomEpisodeButton = false
         tabLayout = false
         episodeCardStyle = MetaEpisodeCardStyle.Horizontal
         blurUnwatchedEpisodes = false
@@ -322,9 +292,6 @@ object MetaScreenSettingsRepository {
         showOverallRatings = true
         episodeRatingsVisibility = EpisodeRatingsVisibility.SHOW_ALL
         showRatingMap = true
-        showEpisodeRatings = true
-        showDownloadAction = false
-        showAnimeTrackingPencil = false
         _uiState.value = MetaScreenSettingsUiState()
         ensureLoaded()
     }
@@ -380,20 +347,6 @@ object MetaScreenSettingsRepository {
         persist()
     }
 
-    fun setHeroTrailerSoundEnabled(enabled: Boolean) {
-        ensureLoaded()
-        heroTrailerSoundEnabled = enabled
-        publish()
-        persist()
-    }
-
-    fun setRandomEpisodeButton(enabled: Boolean) {
-        ensureLoaded()
-        randomEpisodeButton = enabled
-        publish()
-        persist()
-    }
-
     fun setTabLayout(enabled: Boolean) {
         ensureLoaded()
         tabLayout = enabled
@@ -444,27 +397,6 @@ object MetaScreenSettingsRepository {
         persist()
     }
 
-    fun setShowEpisodeRatings(enabled: Boolean) {
-        ensureLoaded()
-        showEpisodeRatings = enabled
-        publish()
-        persist()
-    }
-
-    fun setShowDownloadAction(enabled: Boolean) {
-        ensureLoaded()
-        showDownloadAction = enabled
-        publish()
-        persist()
-    }
-
-    fun setShowAnimeTrackingPencil(enabled: Boolean) {
-        ensureLoaded()
-        showAnimeTrackingPencil = enabled
-        publish()
-        persist()
-    }
-
     fun setTabGroup(key: MetaScreenSectionKey, groupId: Int?) {
         ensureLoaded()
         if (!key.canBeTabbed) return
@@ -486,8 +418,6 @@ object MetaScreenSettingsRepository {
         heroTrailerStartDelaySeconds = DEFAULT_HERO_TRAILER_START_DELAY_SECONDS
         heroTrailerStartUnmuted = false
         iconActionRow = true
-        heroTrailerSoundEnabled = false
-        randomEpisodeButton = false
         tabLayout = false
         episodeCardStyle = MetaEpisodeCardStyle.Horizontal
         blurUnwatchedEpisodes = false
@@ -495,9 +425,6 @@ object MetaScreenSettingsRepository {
         showOverallRatings = true
         episodeRatingsVisibility = EpisodeRatingsVisibility.SHOW_ALL
         showRatingMap = true
-        showEpisodeRatings = true
-        showDownloadAction = false
-        showAnimeTrackingPencil = false
         _uiState.value = MetaScreenSettingsUiState()
     }
 
@@ -508,14 +435,9 @@ object MetaScreenSettingsRepository {
         heroTrailerStartDelaySeconds: Int = DEFAULT_HERO_TRAILER_START_DELAY_SECONDS,
         heroTrailerStartUnmuted: Boolean = false,
         iconActionRow: Boolean = true,
-        heroTrailerSoundEnabled: Boolean = false,
-        randomEpisodeButton: Boolean = false,
         tabLayout: Boolean,
         episodeCardStyle: MetaEpisodeCardStyle = MetaEpisodeCardStyle.Horizontal,
         blurUnwatchedEpisodes: Boolean = false,
-        showEpisodeRatings: Boolean = true,
-        showDownloadAction: Boolean = false,
-        showAnimeTrackingPencil: Boolean = false,
         backgroundMode: MetaScreenBackgroundMode? = null,
         posterTransitionEnabled: Boolean = false,
         showOverallRatings: Boolean = true,
@@ -531,8 +453,6 @@ object MetaScreenSettingsRepository {
         )
         this.heroTrailerStartUnmuted = heroTrailerStartUnmuted
         this.iconActionRow = iconActionRow
-        this.heroTrailerSoundEnabled = heroTrailerSoundEnabled
-        this.randomEpisodeButton = randomEpisodeButton
         this.tabLayout = tabLayout
         this.episodeCardStyle = episodeCardStyle
         this.blurUnwatchedEpisodes = blurUnwatchedEpisodes
@@ -540,9 +460,6 @@ object MetaScreenSettingsRepository {
         this.showOverallRatings = showOverallRatings
         this.episodeRatingsVisibility = episodeRatingsVisibility
         this.showRatingMap = showRatingMap
-        this.showEpisodeRatings = showEpisodeRatings
-        this.showDownloadAction = showDownloadAction
-        this.showAnimeTrackingPencil = showAnimeTrackingPencil
         preferences = items.associate { item ->
             item.key to StoredMetaScreenSectionPreference(
                 key = item.key.name,
@@ -570,8 +487,6 @@ object MetaScreenSettingsRepository {
         heroTrailerStartDelaySeconds = DEFAULT_HERO_TRAILER_START_DELAY_SECONDS
         heroTrailerStartUnmuted = false
         iconActionRow = true
-        heroTrailerSoundEnabled = false
-        randomEpisodeButton = false
         tabLayout = false
         episodeCardStyle = MetaEpisodeCardStyle.Horizontal
         blurUnwatchedEpisodes = false
@@ -579,9 +494,6 @@ object MetaScreenSettingsRepository {
         showOverallRatings = true
         episodeRatingsVisibility = EpisodeRatingsVisibility.SHOW_ALL
         showRatingMap = true
-        showEpisodeRatings = true
-        showDownloadAction = false
-        showAnimeTrackingPencil = false
         normalizePreferences()
         publish()
         persist()
@@ -651,8 +563,6 @@ object MetaScreenSettingsRepository {
             heroTrailerStartDelaySeconds = heroTrailerStartDelaySeconds,
             heroTrailerStartUnmuted = heroTrailerStartUnmuted,
             iconActionRow = iconActionRow,
-            heroTrailerSoundEnabled = heroTrailerSoundEnabled,
-            randomEpisodeButton = randomEpisodeButton,
             tabLayout = tabLayout,
             episodeCardStyle = episodeCardStyle,
             blurUnwatchedEpisodes = blurUnwatchedEpisodes,
@@ -660,9 +570,6 @@ object MetaScreenSettingsRepository {
             showOverallRatings = showOverallRatings,
             episodeRatingsVisibility = episodeRatingsVisibility,
             showRatingMap = showRatingMap,
-            showEpisodeRatings = showEpisodeRatings,
-            showDownloadAction = showDownloadAction,
-            showAnimeTrackingPencil = showAnimeTrackingPencil,
         )
     }
 
@@ -677,8 +584,6 @@ object MetaScreenSettingsRepository {
                     heroTrailerStartDelaySeconds = heroTrailerStartDelaySeconds,
                     heroTrailerStartUnmuted = heroTrailerStartUnmuted,
                     iconActionRow = iconActionRow,
-                    heroTrailerSoundEnabled = heroTrailerSoundEnabled,
-                    randomEpisodeButton = randomEpisodeButton,
                     tabLayout = tabLayout,
                     episodeCardStyle = MetaEpisodeCardStyle.persist(episodeCardStyle),
                     blurUnwatchedEpisodes = blurUnwatchedEpisodes,
@@ -686,9 +591,6 @@ object MetaScreenSettingsRepository {
                     showOverallRatings = showOverallRatings,
                     episodeRatingsVisibility = episodeRatingsVisibility.name,
                     showRatingMap = showRatingMap,
-                    showEpisodeRatings = showEpisodeRatings,
-                    showDownloadAction = showDownloadAction,
-                    showAnimeTrackingPencil = showAnimeTrackingPencil,
                 ),
             ),
         )

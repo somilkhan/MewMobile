@@ -1,17 +1,16 @@
 package com.nuvio.app.features.player
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 import com.nuvio.app.core.network.NetworkCondition
 import com.nuvio.app.core.network.NetworkStatusRepository
 import com.nuvio.app.core.ui.LocalFold
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.party.PartyRepository
-import com.nuvio.app.features.player.skip.selectActiveSkipInterval
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.shuffle.EpisodeShuffleRepository
 import com.nuvio.app.features.shuffle.ShuffleSurface
-import com.nuvio.app.features.shuffle.shuffleEpisodeProgress
 import com.nuvio.app.features.shuffle.watchedShuffleEpisodes
+import com.nuvio.app.features.shuffle.shuffleEpisodeProgress
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -20,9 +19,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.nuvio.app.core.ui.AppSystemUiController
 import com.nuvio.app.features.addons.AddonPlayerAction
 import com.nuvio.app.features.details.MetaDetailsRepository
+import com.nuvio.app.features.downloads.SmartDownloadsManager
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.features.p2p.P2pStreamRequest
 import com.nuvio.app.features.p2p.P2pStreamingEngine
@@ -30,16 +29,13 @@ import com.nuvio.app.features.p2p.P2pStreamingState
 import com.nuvio.app.features.player.skip.NextEpisodeInfo
 import com.nuvio.app.features.player.skip.PlayerNextEpisodeRules
 import com.nuvio.app.features.player.skip.SkipIntroRepository
-import com.nuvio.app.core.network.NetworkStatusUiState
 import com.nuvio.app.features.player.skip.SkipInterval
-import com.nuvio.app.features.player.skip.categoryKey
-import com.nuvio.app.features.player.skip.internalSkipAction
-import com.nuvio.app.features.player.skip.intervalsAtSeekPositions
 import com.nuvio.app.features.player.skip.segmentCategory
 import com.nuvio.app.features.player.skip.shouldAutoSkip
+import com.nuvio.app.features.player.skip.internalSkipAction
+import com.nuvio.app.features.player.skip.intervalsAtSeekPositions
 import com.nuvio.app.features.servers.ServerPlayback
 import com.nuvio.app.features.servers.ServerStreams
-import kotlinx.coroutines.withTimeoutOrNull
 import com.nuvio.app.features.streams.BingeGroupCacheRepository
 import com.nuvio.app.features.streams.StreamLinkCacheRepository
 import com.nuvio.app.features.debrid.DirectDebridPlayableResult
@@ -47,12 +43,14 @@ import com.nuvio.app.features.debrid.DirectDebridPlaybackResolver
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.hasLikelyExpiringPlaybackCredentials
 import com.nuvio.app.features.tracking.TrackingScrobbleAction
+import com.nuvio.app.features.usenet.UsenetPlayback
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import com.nuvio.app.features.watchprogress.buildPlaybackVideoId
 import com.nuvio.app.features.watching.application.WatchingState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.getString
 
@@ -75,7 +73,7 @@ private data class PlayerSnapshotSignals(
  * treated as "not offline" so we never suppress work we are not sure about.
  */
 internal fun isNetworkOffline(): Boolean =
-    NetworkStatusRepository.uiState.value.isOfflineLike
+    NetworkStatusRepository.uiState.value.condition == NetworkCondition.NoInternet
 
 @Composable
 private fun rememberNetworkCondition(): NetworkCondition {
@@ -91,10 +89,6 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         if (currentFeedback != null) {
             renderedGestureFeedback = currentFeedback
         }
-    }
-
-    LaunchedEffect(playerController, playerSettingsUiState.volumeBoostPercent) {
-        playerController?.setVolumeBoost(playerSettingsUiState.volumeBoostPercent / 100f)
     }
 
     LaunchedEffect(parentMetaType, parentMetaId) {
@@ -140,8 +134,6 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         credentialRefreshAttemptedSourceUrl = null
         initialLoadCompleted = false
         lastProgressPersistEpochMs = 0L
-        lastProgressRemoteSyncEpochMs = 0L
-        lastProgressRemoteSyncPositionMs = 0L
         previousIsPlaying = false
         pendingSeekScrobbleRestart = false
         seekProgressSyncJob?.cancel()
@@ -150,13 +142,12 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         accumulatedSeekResetJob = null
         accumulatedSeekState = null
         speedBoostRestoreSpeed = null
-        trackPreferenceRestoreApplied = false
         preferredAudioSelectionApplied = false
         appliedAudioPreferences = null
         preferredSubtitleSelectionApplied = false
-        manualSubtitleSelectionLocked = false
         isUserExplicitAudioSelection = false
         isUserExplicitSubtitleSelection = false
+        hasScannedTextTracksOnce = false
         clearAutoSubtitleState()
         wasAutoSubtitleVolumeMuted = false
         selectedSubtitleIndex = -1
@@ -164,20 +155,12 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         useCustomSubtitles = false
         showSourcesPanel = false
         showEpisodesPanel = false
-        showQualityPanel = false
         showChaptersPanel = false
         showDiscTitlesPanel = false
         chapters = emptyList()
         chaptersLoadedForSourceUrl = null
         clearChapterSkipState()
         episodeStreamsPanelState = EpisodeStreamsPanelState()
-        preloadedNextEpisodeVideoId = null
-        nextEpisodePreparationJob?.cancel()
-        nextEpisodePreparationJob = null
-        preloadedNextEpisodeStream = null
-        pendingNextEpisodeLaunch = false
-        pendingNextEpisodeLaunchWithCountdown = false
-        nextEpisodeAutoPlayReady = false
         PlayerStreamsRepository.clearEpisodeStreams()
         resetAddonSubtitlesIfSourceChanged()
         WatchProgressRepository.ensureLoaded()
@@ -191,54 +174,6 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
                 getString(Res.string.player_error_source_startup_timeout, startupTimeoutSeconds),
             )
         }
-    }
-
-    LaunchedEffect(activeSourceUrl, activeSourceAudioUrl, activeSourceHeaders, activeStreamType, activeTorrentInfoHash) {
-        val resolvingSourceUrl = activeSourceUrl
-        val resolvingAudioUrl = activeSourceAudioUrl
-        val resolvingHeaders = activeSourceHeaders
-        val resolvingStreamType = activeStreamType
-        val resolvingTorrentInfoHash = activeTorrentInfoHash
-        val shouldInspectHls = resolvingTorrentInfoHash == null &&
-            resolvingAudioUrl == null &&
-            (resolvingStreamType.equals("hls", ignoreCase = true) || resolvingSourceUrl.contains(".m3u8", ignoreCase = true))
-
-        selectedPlayerQualityId = null
-        showQualityPanel = false
-        activePlaybackSourceUrl = if (shouldInspectHls) null else resolvingSourceUrl
-        playerQualityState = PlayerQualitySelectionState(
-            isLoading = shouldInspectHls,
-            sourceUrl = resolvingSourceUrl,
-        )
-
-        if (!shouldInspectHls) {
-            return@LaunchedEffect
-        }
-
-        val resolved = runCatching {
-            PlayerQualityResolver.resolve(
-                sourceUrl = resolvingSourceUrl,
-                requestHeaders = resolvingHeaders,
-                forceHls = resolvingStreamType.equals("hls", ignoreCase = true),
-            )
-        }.getOrElse { error ->
-            PlayerQualitySelectionState(
-                sourceUrl = resolvingSourceUrl,
-                errorMessage = error.message ?: "Unable to inspect HLS quality variants.",
-            )
-        }
-
-        if (
-            activeSourceUrl != resolvingSourceUrl ||
-            activeSourceAudioUrl != resolvingAudioUrl ||
-            activeStreamType != resolvingStreamType ||
-            activeTorrentInfoHash != resolvingTorrentInfoHash
-        ) {
-            return@LaunchedEffect
-        }
-
-        playerQualityState = resolved
-        activePlaybackSourceUrl = resolved.playbackUrlFor(null) ?: resolvingSourceUrl
     }
 
     LaunchedEffect(
@@ -315,30 +250,21 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         subtitleAutoSyncState = SubtitleAutoSyncUiState()
     }
 
-    LaunchedEffect(activeVideoId) {
-        // External add-on tracks are tied to one episode and must not leak into the next
-        // one, even when a provider reuses the same playback URL.
-        if (useCustomSubtitles) playerController?.clearExternalSubtitle()
-        selectedAddonSubtitleId = null
-        selectedSubtitleIndex = -1
-        useCustomSubtitles = false
-        manualSubtitleSelectionLocked = false
-        autoAddonFallbackPending = false
-    }
-
     LaunchedEffect(playerController, subtitleDelayMs) {
         playerController?.setSubtitleDelayMs(subtitleDelayMs)
     }
 
     BindAudioDelayEffects()
     BindAudioAmplificationEffects()
+    BindNightModeEffects()
 
     LaunchedEffect(selectedAddonSubtitleId, useCustomSubtitles, activeSourceUrl) {
         subtitleAutoSyncState = SubtitleAutoSyncUiState()
     }
 
-    LaunchedEffect(playerController, subtitleStyle) {
-        playerController?.applySubtitleStyle(subtitleStyle)
+    val activeStyle = activeSubtitleStyle
+    LaunchedEffect(playerController, activeStyle) {
+        playerController?.applySubtitleStyle(activeStyle)
     }
 
     // iOS recognises hardware keys in the mpv view controller, because its UIKit view can hold
@@ -391,36 +317,6 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
 
     LaunchedEffect(
         playerController,
-        playerSettingsUiState.preferredSubtitleLanguage,
-        playerSettingsUiState.secondaryPreferredSubtitleLanguage,
-        subtitleStyle.useForcedSubtitles,
-    ) {
-        val controller = playerController ?: return@LaunchedEffect
-        val preferenceKey = listOf(
-            playerSettingsUiState.preferredSubtitleLanguage,
-            playerSettingsUiState.secondaryPreferredSubtitleLanguage.orEmpty(),
-            subtitleStyle.useForcedSubtitles,
-        ).joinToString("|")
-        val preferenceChanged = lastAppliedSubtitlePreferenceKey != null &&
-            lastAppliedSubtitlePreferenceKey != preferenceKey
-        lastAppliedSubtitlePreferenceKey = preferenceKey
-        controller.applySubtitlePreferences(
-            preferredLanguage = playerSettingsUiState.preferredSubtitleLanguage,
-            secondaryPreferredLanguage = playerSettingsUiState.secondaryPreferredSubtitleLanguage,
-            useForcedSubtitles = subtitleStyle.useForcedSubtitles,
-            autoSelectionApplied = preferredSubtitleSelectionApplied,
-            hasActiveSubtitle = manualSubtitleSelectionLocked &&
-                (selectedSubtitleIndex >= 0 || selectedAddonSubtitleId != null),
-            useCustomSubtitles = useCustomSubtitles,
-        )
-        if (preferenceChanged && !manualSubtitleSelectionLocked) {
-            preferredSubtitleSelectionApplied = false
-            refreshTracks()
-        }
-    }
-
-    LaunchedEffect(
-        playerController,
         playerControllerSourceUrl,
         activeSourceUrl,
         activePlaybackSourceUrl,
@@ -444,28 +340,10 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         activeSourceUrl,
         p2pResolvedSourceUrl,
         addonSubtitleFetchKey,
-        playerSettingsUiState.addonSubtitleStartupMode, // Mew hook
-        playerController,
-        playerControllerSourceUrl,
-        activeExternalSubtitles,
         networkCondition,
     ) {
         if (activeSourceUrl.startsWith("file:") && externalSubtitles.isNotEmpty()) return@LaunchedEffect
         val fetchKey = addonSubtitleFetchKey ?: return@LaunchedEffect
-        // Mew: honour the addon-subtitle startup policy (wait for player init when configured).
-        val playbackSurfaceUrl = currentPlaybackSurfaceSourceUrl
-        val playerInitialized = playerController != null && (
-            playerControllerSourceUrl == activeSourceUrl ||
-                playerControllerSourceUrl == playbackSurfaceUrl
-            )
-        if (!canAutomaticallyFetchAddonSubtitles(
-                mode = playerSettingsUiState.addonSubtitleStartupMode,
-                playerInitialized = playerInitialized,
-            )
-        ) return@LaunchedEffect
-        if (activeSourceUrl.startsWith("file:", ignoreCase = true) && activeExternalSubtitles.isNotEmpty()) {
-            return@LaunchedEffect
-        }
         // For P2P streams, wait until the local engine URL is available before
         // triggering the fetch so that hash computation can use the real HTTP URL.
         if (activeTorrentInfoHash != null && p2pResolvedSourceUrl == null) return@LaunchedEffect
@@ -475,48 +353,6 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         if (isNetworkOffline()) return@LaunchedEffect
         autoFetchedAddonSubtitlesForKey = effectiveFetchKey
         fetchAddonSubtitlesForActiveItem()
-    }
-
-    // Mew: add-on subtitle fallback after the built-in pass found no preferred track.
-    LaunchedEffect(autoAddonFallbackPending, visibleAddonSubtitles, activeVideoId) {
-        if (!autoAddonFallbackPending || useCustomSubtitles || manualSubtitleSelectionLocked) {
-            return@LaunchedEffect
-        }
-        val selectedAudioTrack = audioTracks.firstOrNull { it.index == selectedAudioIndex }
-            ?: audioTracks.firstOrNull { it.isSelected }
-        val configuredTargets = preferredSubtitleTargetsForSettings(playerSettingsUiState)
-        val targets = configuredTargets.ifEmpty {
-            if (subtitleStyle.useForcedSubtitles) {
-                listOfNotNull(selectedAudioTrack?.let(::selectedAudioLanguageTarget))
-            } else {
-                emptyList()
-            }
-        }
-        val forcedOnly = subtitleStyle.useForcedSubtitles && selectedAudioTrack != null &&
-            targets.firstOrNull()?.let { target ->
-                audioMatchesSubtitleTargetForForced(selectedAudioTrack, target)
-            } == true
-        val currentEpisodeSubtitle = targets.firstNotNullOfOrNull { target ->
-            visibleAddonSubtitles.firstOrNull { subtitle ->
-                if (forcedOnly) {
-                    addonSubtitleIsForced(subtitle) &&
-                        addonSubtitleMatchesLanguage(subtitle, target) &&
-                        addonSubtitleMatchesSelectedAudioLanguage(subtitle, selectedAudioTrack)
-                } else {
-                    !addonSubtitleIsForced(subtitle) && addonSubtitleMatchesLanguage(subtitle, target)
-                }
-            }
-        } ?: return@LaunchedEffect
-
-        // visibleAddonSubtitles preserves the installed add-on order. A matching add-on
-        // is selected only after the built-in pass has failed for this episode.
-        selectedAddonSubtitleId = currentEpisodeSubtitle.selectionKey
-        selectedSubtitleIndex = -1
-        useCustomSubtitles = true
-        autoAddonFallbackPending = false
-        if (!maybeAutoSyncPreferredSubtitleAtStart(currentEpisodeSubtitle)) {
-            playerController?.setSubtitleUri(currentEpisodeSubtitle.url)
-        }
     }
 
     LaunchedEffect(
@@ -537,19 +373,6 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         if (!playbackSnapshot.isLoading && playerController != null) {
             refreshTracks()
         }
-    }
-
-    LaunchedEffect(addonSubtitles, isLoadingAddonSubtitles, playerController, activeVideoId) {
-        if (isLoadingAddonSubtitles || playerController == null || manualSubtitleSelectionLocked) {
-            return@LaunchedEffect
-        }
-        if (selectedAddonSubtitleId != null) return@LaunchedEffect
-        val preference = PlayerTrackPreferenceStorage.load(parentMetaId) ?: return@LaunchedEffect
-        if (preference.subtitleType != PersistedSubtitleSelectionType.ADDON) return@LaunchedEffect
-        // Persisted add-on choices are resolved only after this episode's add-on list
-        // settles; the stored URL is intentionally not reused across episodes.
-        trackPreferenceRestoreApplied = false
-        refreshTracks()
     }
 
     LaunchedEffect(
@@ -580,6 +403,8 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
             return@LaunchedEffect
         }
         if (trackPreferenceRestoreApplied && preferredAudioSelectionApplied && preferredSubtitleSelectionApplied) {
+            // Addon subtitles usually arrive after the first selection pass; one of them may rank higher.
+            if (addonSubtitles.isNotEmpty() && !isLoadingAddonSubtitles) refreshTracks()
             return@LaunchedEffect
         }
 
@@ -651,34 +476,31 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         initialSeekApplied = true
     }
 
-    BindPartyEffects()
     BindPlayerUiVisibilityEffects()
     BindPlayerMetadataAndSkipEffects()
     BindPartyEffects()
+    BindDiscordRpcEffects()
 
     DisposableEffect(activeSourceUrl) {
         val effectSourceUrl = activeSourceUrl
-        onDispose { ServerPlayback.stop(effectSourceUrl) }
-    }
-
-    DisposableEffect(playbackSession.videoId, activeSourceUrl, activeSourceAudioUrl) {
-        val effectVideoId = playbackSession.videoId
-        val effectSourceUrl = activeSourceUrl
-        val effectSourceAudioUrl = activeSourceAudioUrl
         onDispose {
-            if (
-                playbackSession.videoId == effectVideoId &&
-                activeSourceUrl == effectSourceUrl &&
-                activeSourceAudioUrl == effectSourceAudioUrl
-            ) {
-                flushWatchProgress()
-            }
+            ServerPlayback.stop(effectSourceUrl)
+            // Only the session that still plays this URL is closed; a newer one keeps playing.
+            UsenetPlayback.release(effectSourceUrl)
         }
     }
 
     DisposableEffect(Unit) {
+        SmartDownloadsManager.onPlayerEntered(
+            sourceUrl = activeSourceUrl,
+            parentMetaId = playbackSession.parentMetaId,
+            season = activeSeasonNumber,
+            episode = activeEpisodeNumber,
+            videoId = playbackSession.videoId,
+        )
         PlayerStreamsRepository.pauseSearchForPlayback()
         onDispose {
+            SmartDownloadsManager.scheduleExitFlush()
             args.launchId?.let { launchId ->
                 PlayerLaunchStore.update(launchId) { currentLaunch(it) }
                 // The player is gone: release the launch payload once the restore window has
@@ -692,52 +514,27 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
             PlayerStreamsRepository.clearAll()
         }
     }
+
+    DisposableEffect(playbackSession.videoId, activeSourceUrl, activeSourceAudioUrl) {
+        val effectVideoId = playbackSession.videoId
+        val effectSourceUrl = activeSourceUrl
+        val effectSourceAudioUrl = activeSourceAudioUrl
+        onDispose {
+            if (
+                playbackSession.videoId == effectVideoId &&
+                activeSourceUrl == effectSourceUrl &&
+                activeSourceAudioUrl == effectSourceAudioUrl
+            ) {
+                flushWatchProgress()
+            } else if (playbackSession.videoId != effectVideoId) {
+                SmartDownloadsManager.flushPendingWatchedDeletions()
+            }
+        }
+    }
 }
 
 @Composable
 private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
-    // Mew: status-bar visibility preference while watching.
-    val statusBarVisiblePreference = nuvioEnhancedSettingsUiState.statusBarVisible
-    DisposableEffect(statusBarVisiblePreference) {
-        onDispose {
-            AppSystemUiController.setStatusBarVisible(statusBarVisiblePreference)
-        }
-    }
-
-    LaunchedEffect(
-        statusBarVisiblePreference,
-        controlsVisible,
-        playerControlsLocked,
-        playbackSnapshot.isPlaying,
-        playbackSnapshot.isLoading,
-        showParentalGuide,
-        errorMessage,
-    ) {
-        if (!statusBarVisiblePreference) {
-            AppSystemUiController.setStatusBarVisible(false)
-            return@LaunchedEffect
-        }
-
-        val isActivelyWatching = playbackSnapshot.isPlaying &&
-            !playbackSnapshot.isLoading &&
-            errorMessage == null &&
-            !showParentalGuide
-
-        if (!isActivelyWatching) {
-            AppSystemUiController.setStatusBarVisible(true)
-            return@LaunchedEffect
-        }
-
-        if (!controlsVisible || playerControlsLocked) {
-            AppSystemUiController.setStatusBarVisible(false)
-            return@LaunchedEffect
-        }
-
-        AppSystemUiController.setStatusBarVisible(true)
-        delay(2_000)
-        AppSystemUiController.setStatusBarVisible(false)
-    }
-
     val folded = LocalFold.current != null
 
     // The engine publishes a playback snapshot every 250ms. Reading the raw snapshot here
@@ -766,6 +563,7 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
         snapshotSignals.isLoading,
         showParentalGuide,
         showSpeedPanel,
+        showToolbarCustomizer,
         errorMessage,
     ) {
         if (
@@ -776,6 +574,7 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
             playbackSnapshot.isLoading ||
             showParentalGuide ||
             showSpeedPanel ||
+            showToolbarCustomizer ||
             errorMessage != null
         ) {
             return@LaunchedEffect
@@ -796,9 +595,12 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
         snapshotSignals.isLoading,
         snapshotSignals.durationMs,
         errorMessage,
+        stillWatchingCountdown != null,
     ) {
         pausedOverlayVisible = false
-        if (!playerSettingsUiState.pauseOverlayEnabled || playbackSnapshot.isPlaying || playbackSnapshot.isLoading || playbackSnapshot.durationMs <= 0L || errorMessage != null) {
+        if (!playerSettingsUiState.pauseOverlayEnabled || playbackSnapshot.isPlaying || playbackSnapshot.isLoading || playbackSnapshot.durationMs <= 0L || errorMessage != null ||
+            stillWatchingCountdown != null
+        ) {
             return@LaunchedEffect
         }
         delay(5000)
@@ -854,7 +656,6 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
         }
         if (playbackSnapshot.isPlaying) {
             persistPlaybackProgressTick()
-            syncPlaybackProgressTick()
         }
     }
 }
@@ -919,11 +720,6 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         showNextEpisodeCard = false
         nextEpisodeCardDismissed = false
         cancelNextEpisodeAutoPlay()
-        nextEpisodePreparationJob?.cancel() // Mew: prepared next-episode stream state
-        nextEpisodeAutoPlayReady = false
-        preloadedNextEpisodeVideoId = null
-        preloadedNextEpisodeStream = null
-        pendingNextEpisodeLaunch = false
 
         val season = activeSeasonNumber
         val episode = activeEpisodeNumber
@@ -1045,37 +841,6 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         }
     }
 
-    // Mew: pre-resolve the next episode stream for the Next button.
-    LaunchedEffect(
-        nextEpisodeInfo,
-        nuvioEnhancedSettingsUiState.nextEpisodeButtonEnabled,
-        playerSettingsUiState.streamAutoPlayMode,
-        playerSettingsUiState.streamAutoPlaySource,
-        playerSettingsUiState.streamAutoPlaySelectedAddons,
-        playerSettingsUiState.streamAutoPlaySelectedPlugins,
-        playerSettingsUiState.streamAutoPlayRegex,
-        playerSettingsUiState.streamAutoPlayTimeoutSeconds,
-        playerSettingsUiState.streamAutoPlayPreferBingeGroup,
-        playerSettingsUiState.streamAutoPlayNextEpisodeFallbackEnabled,
-        activeProviderAddonId,
-        activeProviderName,
-        currentStreamBingeGroup,
-    ) {
-        if (
-            !nuvioEnhancedSettingsUiState.nextEpisodeButtonEnabled ||
-            nextEpisodeInfo?.hasAired != true
-        ) {
-            nextEpisodePreparationJob?.cancel()
-            nextEpisodePreparationJob = null
-            nextEpisodeAutoPlaySearching = false
-            nextEpisodeAutoPlayReady = false
-            nextEpisodeAutoPlaySourceName = null
-            preloadedNextEpisodeStream = null
-            return@LaunchedEffect
-        }
-        prepareNextEpisodeStream(force = true)
-    }
-
     LaunchedEffect(
         playerMetaVideos,
         shuffleSettings,
@@ -1085,8 +850,6 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         activeEpisodeNumber,
         watchProgressUiState.entries,
         watchedUiState.watchedKeys,
-        randomNextEpisodeMode, // Mew hook
-        playerSettingsUiState.randomNextEpisodeEnabled,
     ) {
         if (!isSeries || playerMetaVideos.isEmpty()) {
             nextEpisodeInfo = null
@@ -1107,9 +870,6 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
                 videos = playerMetaVideos,
                 currentSeason = curSeason,
                 currentEpisode = curEpisode,
-                randomMode = randomNextEpisodeMode && // Mew hook: in-player random mode
-                    playerSettingsUiState.randomNextEpisodeEnabled,
-                randomHistoryKey = parentMetaId,
             )
         }
         val nextSeason = nextVideo?.season
@@ -1181,13 +941,24 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             cancelNextEpisodeAutoPlay()
         }
         if (shouldShow && !showNextEpisodeCard) {
-            preloadNextEpisodeStreams()
             showNextEpisodeCard = true
-            if (playerSettingsUiState.streamAutoPlayNextEpisodeEnabled && nextEpisodeInfo?.hasAired == true && !isPartyControlLocked) {
-                if (hasPreparedNextEpisodeSource()) playPreparedNextEpisode(withCountdown = true) else playNextEpisode(automatic = true) // Mew hook
+            val autoPlayNextEpisode = playerSettingsUiState.streamAutoPlayNextEpisodeEnabled
+            val nextEpisodeHasAired = nextEpisodeInfo?.hasAired == true
+            when {
+                // Only the party host advances episodes, so guests get neither autoplay nor the prompt.
+                isPartyControlLocked -> Unit
+                shouldEnterStillWatchingPrompt(
+                    stillWatchingEnabled = playerSettingsUiState.stillWatchingEnabled,
+                    autoPlayNextEpisodeEnabled = autoPlayNextEpisode,
+                    nextEpisodeHasAired = nextEpisodeHasAired,
+                    consecutiveAutoPlayCount = consecutiveAutoPlayCount,
+                    threshold = playerSettingsUiState.stillWatchingEpisodeThreshold,
+                ) -> enterStillWatchingPrompt()
+                autoPlayNextEpisode && nextEpisodeHasAired -> playNextEpisode(automatic = true)
             }
-        } else if (!shouldShow) {
+        } else if (!shouldShow && (stillWatchingCountdown == null || nextEpisodeInfo == null)) {
             showNextEpisodeCard = false
+            cancelStillWatchingPrompt()
         }
     }
 
@@ -1232,6 +1003,10 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         }
         movieRecommendationStage = stage
         showMovieRecommendationCard = stage > movieRecommendationDismissedStage
+    }
+
+    LaunchedEffect(stillWatchingCountdown != null, playbackSnapshot.isPlaying) {
+        onStillWatchingPlaybackChanged(playbackSnapshot.isPlaying)
     }
 }
 
@@ -1327,9 +1102,8 @@ internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String
         try {
             PlayerStreamsRepository.loadSources(
                 type = type,
+                parentMetaId = parentMetaId,
                 videoId = currentVideoId,
-                parentMetaId = parentMetaId, // Mew hook
-                parentMetaType = parentMetaType,
                 season = season,
                 episode = episode,
                 forceRefresh = true,

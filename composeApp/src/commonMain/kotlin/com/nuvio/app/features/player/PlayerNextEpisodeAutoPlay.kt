@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.features.downloads.DownloadsSettingsRepository
 import com.nuvio.app.features.streams.SmartStreamRanking
 import com.nuvio.app.features.streams.SmartStreamSettingsRepository
 import com.nuvio.app.features.streams.currentSmartDeviceProfile
@@ -19,6 +20,7 @@ import com.nuvio.app.features.streams.StreamAutoPlayMode
 import com.nuvio.app.features.streams.StreamAutoPlaySelector
 import com.nuvio.app.features.streams.StreamAutoPlaySource
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.usenet.UsenetPlayback
 import com.nuvio.app.features.watching.domain.isShortPlaceholderDuration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -28,62 +30,15 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-
-
-internal fun cancelPreviousNextEpisodeSearch(
-    previousJob: Job?,
-    onSearchingChanged: (Boolean) -> Unit,
-    onSourceNameChanged: (String?) -> Unit,
-    onCountdownChanged: (Int?) -> Unit,
-) {
-    previousJob?.cancel()
-    onSearchingChanged(false)
-    onSourceNameChanged(null)
-    onCountdownChanged(null)
-}
-
-internal fun shouldRestrictNextEpisodeAutoPlayToBingeGroup(
-    mode: StreamAutoPlayMode,
-    autoPlayNextEpisodeEnabled: Boolean,
-    fallbackEnabled: Boolean,
-    preferBingeGroup: Boolean,
-): Boolean {
-    val shouldAutoSelectInManualMode = mode == StreamAutoPlayMode.MANUAL &&
-        (autoPlayNextEpisodeEnabled || preferBingeGroup)
-    return shouldAutoSelectInManualMode &&
-        (!autoPlayNextEpisodeEnabled || !fallbackEnabled) &&
-        preferBingeGroup
-}
-
-internal fun currentProviderNextEpisodeCandidates(
-    streams: List<StreamItem>,
-    currentProviderAddonId: String?,
-    currentProviderName: String?,
-    preferredBingeGroup: String?,
-    bingeGroupOnly: Boolean,
-): List<StreamItem> {
-    val providerStreams = streams.filter { stream ->
-        (!currentProviderAddonId.isNullOrBlank() && stream.addonId == currentProviderAddonId) ||
-            currentProviderName
-                ?.takeIf { it.isNotBlank() }
-                ?.let { stream.addonName.equals(it, ignoreCase = true) } == true
-    }
-    val providerBingeStreams = preferredBingeGroup
-        ?.takeIf { it.isNotBlank() }
-        ?.let { bingeGroup ->
-            providerStreams.filter { stream -> stream.behaviorHints.bingeGroup == bingeGroup }
-        }
-        .orEmpty()
-    return if (bingeGroupOnly) providerBingeStreams else providerBingeStreams.ifEmpty { providerStreams }
-}
-
 internal fun PlayerScreenRuntime.isAtNextEpisodeThreshold(): Boolean {
     if (playbackSnapshotKey != activePlaybackKey || playbackSnapshot.isLoading ||
         !initialSeekApplied || isScrubbingTimeline || errorMessage != null ||
         isShortPlaceholderDuration(playbackSnapshot.durationMs)
     ) return false
     // Preload: trigger source fetch before the button appears
-    if (playerSettingsUiState.preloadNextEpisodeSources && !nextEpisodePreloadTriggered && nextEpisodeInfo != null && !isNetworkOffline()) {
+    if (playerSettingsUiState.preloadNextEpisodeSources && !DownloadsSettingsRepository.smartDownloads.value.autoDownloadNext &&
+        !nextEpisodePreloadTriggered && nextEpisodeInfo != null && !isNetworkOffline()
+    ) {
         val preloadLeadMs = maxOf(playerSettingsUiState.streamAutoPlayTimeoutSeconds.toLong() * 1_000L, 10_000L)
             .coerceAtMost(30_000L)
         val shouldPreloadByCard = PlayerNextEpisodeRules.shouldShowNextEpisodeCard(
@@ -127,8 +82,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
     parentMetaType: String,
     contentType: String?,
     settings: PlayerSettingsUiState,
-    currentProviderAddonId: String?,
-    currentProviderName: String?,
     currentStreamBingeGroup: String?,
     onDownloadedEpisodeSelected: (DownloadItem, MetaVideo) -> Unit,
     /** The source auto-play picked, the episode, and the sources tried before the source. */
@@ -138,20 +91,10 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
     onSourceNameChanged: (String?) -> Unit,
     onCountdownChanged: (Int?) -> Unit,
     onNextEpisodeCardVisibleChanged: (Boolean) -> Unit,
-    prepareOnly: Boolean = false,
-    onPrepared: (StreamItem?, MetaVideo) -> Unit = { _, _ -> },
 ): Job? {
     val nextVideoId = nextEpisodeInfo?.videoId ?: return null
     val nextVideo = allEpisodes.firstOrNull { video -> video.id == nextVideoId } ?: return null
     if (nextEpisodeInfo.hasAired != true) return null
-
-    // Cancel only after validating a playable next episode; preserve current search on invalid targets.
-    cancelPreviousNextEpisodeSearch(
-        previousJob = previousJob,
-        onSearchingChanged = onSearchingChanged,
-        onSourceNameChanged = onSourceNameChanged,
-        onCountdownChanged = onCountdownChanged,
-    )
 
     val downloadedNextEpisode = DownloadsRepository.findPlayableDownload(
         parentMetaId = parentMetaId,
@@ -160,10 +103,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
         videoId = nextVideo.id,
     )
     if (downloadedNextEpisode != null) {
-        if (prepareOnly) {
-            onPrepared(null, nextVideo)
-            return null
-        }
         onDownloadedEpisodeSelected(downloadedNextEpisode, nextVideo)
         return null
     }
@@ -188,12 +127,11 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                     settings.streamReuseLastLinkEnabled
                 )
 
-    val bingeGroupOnlyManualMode = shouldRestrictNextEpisodeAutoPlayToBingeGroup(
-        mode = settings.streamAutoPlayMode,
-        autoPlayNextEpisodeEnabled = settings.streamAutoPlayNextEpisodeEnabled,
-        fallbackEnabled = settings.streamAutoPlayNextEpisodeFallbackEnabled,
-        preferBingeGroup = settings.streamAutoPlayPreferBingeGroup,
-    )
+    val bingeGroupOnlyManualMode =
+        shouldAutoSelectInManualMode &&
+            (!settings.streamAutoPlayNextEpisodeEnabled ||
+                !settings.streamAutoPlayNextEpisodeFallbackEnabled) &&
+            settings.streamAutoPlayPreferBingeGroup
 
     val effectiveMode = if (shouldAutoSelectInManualMode) {
         StreamAutoPlayMode.FIRST_STREAM
@@ -235,9 +173,8 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
 
         PlayerStreamsRepository.loadEpisodeStreams(
             type = type,
-            videoId = nextVideo.id,
             parentMetaId = parentMetaId,
-            parentMetaType = parentMetaType,
+            videoId = nextVideo.id,
             season = nextVideo.season,
             episode = nextVideo.episode,
         )
@@ -253,7 +190,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
         val installedAddonNames = AddonRepository.uiState.value.addons
             .enabledAddons()
             .map { it.displayTitle }
-            .toSet()
+            .toSet() + UsenetPlayback.autoPlayAddonNames()
         val debridSettings = DebridSettingsRepository.snapshot()
 
         val timeoutSeconds = settings.streamAutoPlayTimeoutSeconds
@@ -304,17 +241,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                 activeResolverProviderId = debridSettings.activeResolverProviderId,
             )
 
-        fun tryCurrentProviderFirst(streams: List<StreamItem>): StreamItem? {
-            val candidates = currentProviderNextEpisodeCandidates(
-                streams = streams,
-                currentProviderAddonId = currentProviderAddonId,
-                currentProviderName = currentProviderName,
-                preferredBingeGroup = preferredBingeGroup,
-                bingeGroupOnly = bingeGroupOnlyManualMode,
-            )
-            return trySelectStream(candidates)
-        }
-
         fun tryBingeGroupOnly(streams: List<StreamItem>): StreamItem? {
             if (preferredBingeGroup == null || !settings.streamAutoPlayPreferBingeGroup) return null
             return StreamAutoPlaySelector.selectAutoPlayStream(
@@ -343,13 +269,13 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                     // Already resolved.
                 } else if (timeoutElapsed) {
                     if (allStreams.isNotEmpty()) {
-                        val candidate = tryCurrentProviderFirst(allStreams) ?: trySelectStream(allStreams)
+                        val candidate = trySelectStream(allStreams)
                         if (candidate != null) {
                             selectStream(candidate)
                         }
                     }
                 } else if (allStreams.isNotEmpty()) {
-                    val earlyMatch = tryCurrentProviderFirst(allStreams) ?: tryBingeGroupOnly(allStreams)
+                    val earlyMatch = tryBingeGroupOnly(allStreams)
                     if (earlyMatch != null) {
                         selectStream(earlyMatch)
                     }
@@ -357,7 +283,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
 
                 if (!autoSelectTriggered && !state.isAnyLoading) {
                     if (allStreams.isNotEmpty()) {
-                        val candidate = tryCurrentProviderFirst(allStreams) ?: trySelectStream(allStreams)
+                        val candidate = trySelectStream(allStreams)
                         if (candidate != null) {
                             selectStream(candidate)
                         }
@@ -384,7 +310,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
                 if (!autoSelectTriggered) {
                     val allStreams = PlayerStreamsRepository.episodeStreamsState.value.groups.flatMap { it.streams }
                     if (allStreams.isNotEmpty()) {
-                        val candidate = tryCurrentProviderFirst(allStreams) ?: trySelectStream(allStreams)
+                        val candidate = trySelectStream(allStreams)
                         if (candidate != null) {
                             selectStream(candidate)
                         }
@@ -400,7 +326,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
             if (!autoSelectTriggered) {
                 val allStreams = PlayerStreamsRepository.episodeStreamsState.value.groups.flatMap { it.streams }
                 if (allStreams.isNotEmpty()) {
-                    (tryCurrentProviderFirst(allStreams) ?: trySelectStream(allStreams))?.let(::selectStream)
+                    trySelectStream(allStreams)?.let(::selectStream)
                 }
             }
             val completed = withTimeoutOrNull(NEXT_EPISODE_HARD_TIMEOUT_MS) { autoSelectSettled.await() }
@@ -408,7 +334,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
             if (completed == null && !autoSelectTriggered) {
                 val allStreams = PlayerStreamsRepository.episodeStreamsState.value.groups.flatMap { it.streams }
                 if (allStreams.isNotEmpty()) {
-                    selectedStream = tryCurrentProviderFirst(allStreams) ?: trySelectStream(allStreams)
+                    selectedStream = trySelectStream(allStreams)
                 }
                 finishWithoutSelection()
             }
@@ -449,6 +375,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
             result.toastMessage()?.let { NuvioToastController.show(it) }
             PlayerStreamsRepository.loadEpisodeStreams(
                 type = type,
+                parentMetaId = parentMetaId,
                 videoId = nextVideo.id,
                 season = nextVideo.season,
                 episode = nextVideo.episode,
@@ -459,10 +386,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
         onSearchingChanged(false)
         if (selected != null) {
             onSourceNameChanged((selected.name?.takeIf { it.isNotBlank() } ?: selected.addonName).trim())
-            if (prepareOnly) {
-                onPrepared(selected, nextVideo)
-                return@launch
-            }
             for (i in 3 downTo 1) {
                 onCountdownChanged(i)
                 delay(1000)
@@ -472,10 +395,6 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
             onCountdownChanged(null)
             onSourceNameChanged(null)
         } else {
-            if (prepareOnly) {
-                onPrepared(null, nextVideo)
-                return@launch
-            }
             onManualSelectionRequired(nextVideo)
             onNextEpisodeCardVisibleChanged(false)
         }
@@ -484,6 +403,7 @@ internal fun CoroutineScope.launchPlayerNextEpisodeAutoPlay(
 
 internal fun PlayerScreenRuntime.preloadNextEpisodeSources() {
     if (nextEpisodePreloadTriggered) return
+    if (DownloadsSettingsRepository.smartDownloads.value.autoDownloadNext) return
     val nextEp = nextEpisodeInfo ?: return
     if (nextEp.hasAired != true) return
     val type = contentType ?: return
@@ -495,6 +415,7 @@ internal fun PlayerScreenRuntime.preloadNextEpisodeSources() {
     nextEpisodePreloadJob = scope.launch {
         PlayerStreamsRepository.loadEpisodeStreams(
             type = type,
+            parentMetaId = parentMetaId,
             videoId = nextEp.videoId,
             season = nextEp.season,
             episode = nextEp.episode

@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.NuvioScreen
 import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.addons.rememberAddonListRows
 import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.addons.firstEnabledManifestError
 import com.nuvio.app.features.addons.hasPendingEnabledManifests
@@ -24,7 +25,6 @@ import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesRepositor
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_account
 import nuvio.composeapp.generated.resources.compose_settings_page_addons
-import nuvio.composeapp.generated.resources.compose_settings_page_cloudstream
 import nuvio.composeapp.generated.resources.compose_settings_page_continue_watching
 import nuvio.composeapp.generated.resources.compose_settings_page_homescreen
 import nuvio.composeapp.generated.resources.compose_settings_page_meta_screen
@@ -65,6 +65,7 @@ fun HomescreenSettingsScreen(
 
     NuvioScreen(
         modifier = Modifier.fillMaxSize(),
+        onReorder = ::moveSettingsListRow,
     ) {
         stickyHeader {
             NuvioScreenHeader(
@@ -80,7 +81,7 @@ fun HomescreenSettingsScreen(
             heroTrailerStartUnmuted = homescreenSettingsUiState.heroTrailerStartUnmuted,
             showCatalogType = homescreenSettingsUiState.showCatalogType,
             hideUnreleasedContent = homescreenSettingsUiState.hideUnreleasedContent,
-            hideCatalogUnderline = homescreenSettingsUiState.hideCatalogUnderline,
+            followAddonsOrder = homescreenSettingsUiState.followAddonsOrder,
             items = homescreenSettingsUiState.items,
             isCatalogLoading = addonManifestsLoading,
             catalogErrorMessage = addonManifestErrorMessage,
@@ -151,12 +152,11 @@ fun ContinueWatchingSettingsScreen(
 fun AddonsSettingsScreen(
     onBack: () -> Unit,
 ) {
-    LaunchedEffect(Unit) {
-        AddonRepository.initialize()
-    }
+    val addonListRows = rememberAddonListRows()
 
     NuvioScreen(
         modifier = Modifier.fillMaxSize(),
+        onReorder = ::moveSettingsListRow,
     ) {
         stickyHeader {
             NuvioScreenHeader(
@@ -164,7 +164,7 @@ fun AddonsSettingsScreen(
                 onBack = onBack,
             )
         }
-        addonsSettingsContent()
+        addonsSettingsContent(addonListRows)
     }
 }
 
@@ -191,28 +191,6 @@ fun PluginsSettingsScreen(
             )
         }
         pluginsSettingsContent()
-    }
-}
-
-@Composable
-fun CloudStreamSettingsScreen(
-    onBack: () -> Unit,
-) {
-    if (!AppFeaturePolicy.pluginsEnabled) {
-        AddonsSettingsScreen(onBack = onBack)
-        return
-    }
-
-    NuvioScreen(
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        stickyHeader {
-            NuvioScreenHeader(
-                title = stringResource(Res.string.compose_settings_page_cloudstream),
-                onBack = onBack,
-            )
-        }
-        cloudStreamSettingsContent()
     }
 }
 

@@ -19,8 +19,8 @@ import nuvio.composeapp.generated.resources.lang_italian
 import nuvio.composeapp.generated.resources.lang_polish
 import nuvio.composeapp.generated.resources.lang_portuguese_brazil
 import nuvio.composeapp.generated.resources.lang_portuguese_portugal
-import nuvio.composeapp.generated.resources.lang_russian
 import nuvio.composeapp.generated.resources.lang_romanian
+import nuvio.composeapp.generated.resources.lang_russian
 import nuvio.composeapp.generated.resources.lang_slovak
 import nuvio.composeapp.generated.resources.lang_spanish
 import nuvio.composeapp.generated.resources.lang_turkish
@@ -31,6 +31,7 @@ import nuvio.composeapp.generated.resources.lang_norwegian
 import nuvio.composeapp.generated.resources.lang_japanese
 import nuvio.composeapp.generated.resources.lang_vietnamese
 import nuvio.composeapp.generated.resources.lang_chinese
+import nuvio.composeapp.generated.resources.lang_chinese_traditional
 import nuvio.composeapp.generated.resources.settings_appearance_app_language_device
 import org.jetbrains.compose.resources.StringResource
 
@@ -56,8 +57,8 @@ enum class AppLanguage(
     POLISH("pl", Res.string.lang_polish),
     PORTUGUESE_BRAZIL("pt-BR", Res.string.lang_portuguese_brazil),
     PORTUGUESE("pt", Res.string.lang_portuguese_portugal),
-    RUSSIAN("ru", Res.string.lang_russian),
     ROMANIAN("ro", Res.string.lang_romanian),
+    RUSSIAN("ru", Res.string.lang_russian),
     SLOVAK("sk", Res.string.lang_slovak),
     SPANISH("es", Res.string.lang_spanish),
     TAMIL("ta", Res.string.lang_tamil),
@@ -68,6 +69,7 @@ enum class AppLanguage(
     JAPANESE("ja", Res.string.lang_japanese),
     VIETNAMESE("vi", Res.string.lang_vietnamese),
     CHINESE("zh", Res.string.lang_chinese),
+    CHINESE_TRADITIONAL("zh-Hant", Res.string.lang_chinese_traditional),
     ;
 
     fun isRightToLeft(): Boolean {

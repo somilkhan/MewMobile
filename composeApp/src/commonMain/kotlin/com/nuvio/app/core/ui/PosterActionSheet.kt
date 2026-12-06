@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.episodes_cd_watched
@@ -29,18 +28,17 @@ fun NuvioWatchedBadge(
 ) {
     val tokens = MaterialTheme.nuvio
     val palette = MaterialTheme.themePalette
-    val useGradient = palette.accentGradient.size >= 2
     Box(
         modifier = modifier
             .size(NuvioTokens.Icon.md)
             .clip(tokens.shapes.avatar)
-            .background(if (useGradient) palette.accentBrush() else SolidColor(tokens.colors.accent)),
+            .background(palette.accentBrush()),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = Icons.Default.Visibility,
             contentDescription = stringResource(Res.string.episodes_cd_watched),
-            tint = if (useGradient) palette.onSecondary else tokens.colors.onAccent,
+            tint = palette.onSecondary,
             modifier = Modifier.size(NuvioTokens.Icon.xs),
         )
     }

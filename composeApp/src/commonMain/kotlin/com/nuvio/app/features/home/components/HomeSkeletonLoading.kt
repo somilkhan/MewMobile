@@ -35,14 +35,31 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.landscapePosterHeightForWidth
-import com.nuvio.app.core.ui.LocalTvLayoutProfile
 import com.nuvio.app.core.ui.landscapePosterWidth
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import com.nuvio.app.core.ui.rememberScreenActiveInfiniteFloat
 
 @Composable
 private fun rememberHomeSkeletonBrush(): Brush {
-    return MaterialTheme.colorScheme.surface.let { Brush.linearGradient(listOf(it, it.copy(alpha = 0.5f), it)) }
+    val shimmerColors = listOf(
+        MaterialTheme.colorScheme.surface,
+        MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
+        MaterialTheme.colorScheme.surface,
+    )
+    val translateAnim by rememberScreenActiveInfiniteFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+    )
+    val brush = Brush.linearGradient(
+        colors = shimmerColors,
+        start = Offset(translateAnim - 200f, 0f),
+        end = Offset(translateAnim, 0f),
+    )
+    return brush
 }
 
 @Composable
@@ -50,8 +67,6 @@ internal fun HomeSkeletonHero(
     modifier: Modifier = Modifier,
     viewportHeight: Dp? = null,
     mobileBelowSectionHeightHint: Dp? = null,
-    posterArtHeroEnabled: Boolean = false,
-    streamingShowcaseHeroEnabled: Boolean = false,
     heroStyle: HomeHeroStyle = HomeHeroStyle.FULL_BLEED,
 ) {
     val brush = rememberHomeSkeletonBrush()
@@ -85,32 +100,16 @@ internal fun HomeSkeletonHero(
             viewportHeightDp = viewportHeight?.value,
             mobileBelowSectionHeightHintDp = mobileBelowSectionHeightHint?.value,
         )
-        val baseHeroHeight = when {
-            streamingShowcaseHeroEnabled -> streamingShowcaseHeroHeight(
-                maxWidthDp = maxWidth.value,
-                viewportHeightDp = viewportHeight?.value,
-                layout = layout,
-            )
-            posterArtHeroEnabled -> posterArtHeroHeight(
-                maxWidthDp = maxWidth.value,
-                viewportHeightDp = viewportHeight?.value,
-                layout = layout,
-            )
-            else -> layout.heroHeight
-        }
-        val heroHeight = when {
-            isCardStyle -> cardHeroHeight(
+        val containerWidth = maxWidth
+        val heroHeight = if (isCardStyle) {
+            cardHeroHeight(
                 maxWidth = maxWidth,
                 viewportHeight = viewportHeight,
                 isTablet = layout.isTablet,
             )
-            LocalTvLayoutProfile.current.enabled -> maxOf(
-                baseHeroHeight,
-                ((viewportHeight?.value ?: 900f) * 0.78f).dp.coerceIn(640.dp, 840.dp),
-            )
-            else -> baseHeroHeight
+        } else {
+            layout.heroHeight
         }
-        val containerWidth = maxWidth
 
         Box(
             modifier = Modifier
@@ -219,7 +218,6 @@ internal fun HomeSkeletonHero(
 fun HomeSkeletonRow(
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = 0.dp,
-    showHeaderAccent: Boolean = false, // Mew hook: catalog underline placeholder
 ) {
     val brush = rememberHomeSkeletonBrush()
     val posterCardStyle = rememberPosterCardStyleUiState()
@@ -245,16 +243,6 @@ fun HomeSkeletonRow(
                 .clip(RoundedCornerShape(6.dp))
                 .background(brush),
         )
-        if (showHeaderAccent) {
-            Box(
-                modifier = Modifier
-                    .width(60.dp)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(brush),
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-        }
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {

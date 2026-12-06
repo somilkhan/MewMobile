@@ -1,5 +1,9 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.features.streams.StreamItem
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.logging.InAppLogger
 import com.nuvio.app.core.build.AppFeaturePolicy
@@ -15,7 +19,6 @@ import com.nuvio.app.features.plugins.PluginsUiState
 import com.nuvio.app.features.servers.ServerStreams
 import com.nuvio.app.features.streams.AddonStreamGroup
 import com.nuvio.app.features.streams.InstalledStreamAddonTarget
-import com.nuvio.app.features.streams.mewStreamSearchExtras
 import com.nuvio.app.features.streams.StreamAutoPlaySelector
 import com.nuvio.app.features.streams.StreamBadgePresentation
 import com.nuvio.app.features.streams.StreamBadgeSettingsRepository
@@ -29,6 +32,10 @@ import com.nuvio.app.features.streams.streamAddonInstanceId
 import com.nuvio.app.features.streams.supportsStream
 import com.nuvio.app.features.streams.toEmptyStateReason
 import com.nuvio.app.features.streams.toPluginProviderGroups
+import com.nuvio.app.features.usenet.BuiltInUsenetOrder
+import com.nuvio.app.features.usenet.UsenetPlayback
+import com.nuvio.app.features.usenet.UsenetRepository
+import com.nuvio.app.features.usenet.UsenetStreamSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -36,6 +43,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -59,25 +67,36 @@ object PlayerStreamsRepository {
     private var episodeStreamsJob: Job? = null
     private var episodeStreamsRequestKey: String? = null
 
+    init {
+        // A release that just failed for good, or played, is relabelled and moved in both panels.
+        scope.launch {
+            UsenetPlayback.outcomeChanges.drop(1).collect {
+                for (state in listOf(_sourceState, _episodeStreamsState)) {
+                    state.update { current ->
+                        val groups = UsenetPlayback.arrangeOutcomes(current.groups)
+                        if (groups === current.groups) current else current.copy(groups = groups)
+                    }
+                }
+            }
+        }
+    }
+
+    /** [parentMetaId] is the title's own id, which built-in Usenet maps an anime catalog's episode by. */
     fun loadSources(
         type: String,
         videoId: String,
-        parentMetaId: String? = null, // Mew hook (CloudStream search)
-        parentMetaType: String? = null, // Mew hook (CloudStream search)
         season: Int? = null,
         episode: Int? = null,
-        searchTitle: String? = null, // Mew hook (CloudStream search)
         forceRefresh: Boolean = false,
+        parentMetaId: String? = null,
     ) {
         fetchStreams(
             type = type,
             videoId = videoId,
-            parentMetaId = parentMetaId,
-            parentMetaType = parentMetaType,
-            searchTitle = searchTitle,
             season = season,
             episode = episode,
             forceRefresh = forceRefresh,
+            parentMetaId = parentMetaId,
             stateFlow = _sourceState,
             requestKeyHolder = { sourceRequestKey },
             setRequestKey = { sourceRequestKey = it },
@@ -89,28 +108,53 @@ object PlayerStreamsRepository {
     fun loadEpisodeStreams(
         type: String,
         videoId: String,
-        parentMetaId: String? = null, // Mew hook (CloudStream search)
-        parentMetaType: String? = null, // Mew hook (CloudStream search)
         season: Int? = null,
         episode: Int? = null,
-        searchTitle: String? = null, // Mew hook (CloudStream search)
         forceRefresh: Boolean = false,
+        parentMetaId: String? = null,
     ) {
         fetchStreams(
             type = type,
             videoId = videoId,
-            parentMetaId = parentMetaId,
-            parentMetaType = parentMetaType,
-            searchTitle = searchTitle,
             season = season,
             episode = episode,
             forceRefresh = forceRefresh,
+            parentMetaId = parentMetaId,
             stateFlow = _episodeStreamsState,
             requestKeyHolder = { episodeStreamsRequestKey },
             setRequestKey = { episodeStreamsRequestKey = it },
             jobHolder = { episodeStreamsJob },
             setJob = { episodeStreamsJob = it },
         )
+    }
+
+    suspend fun awaitEpisodeStreams(
+        type: String,
+        videoId: String,
+        season: Int?,
+        episode: Int?,
+        parentMetaId: String?,
+        timeoutMs: Long,
+    ): List<StreamItem> {
+        val requestKey = withContext(Dispatchers.Main.immediate) {
+            loadEpisodeStreams(
+                type = type,
+                videoId = videoId,
+                season = season,
+                episode = episode,
+                parentMetaId = parentMetaId,
+            )
+            episodeStreamsRequestKey
+        }
+        withTimeoutOrNull(timeoutMs) {
+            _episodeStreamsState.first { state ->
+                episodeStreamsRequestKey != requestKey ||
+                    state.emptyStateReason != null ||
+                    (state.groups.isNotEmpty() && !state.isAnyLoading)
+            }
+        }
+        if (episodeStreamsRequestKey != requestKey) return emptyList()
+        return _episodeStreamsState.value.groups.flatMap { it.streams }
     }
 
     fun stopSourcesLoading() {
@@ -186,12 +230,10 @@ object PlayerStreamsRepository {
     private fun fetchStreams(
         type: String,
         videoId: String,
-        parentMetaId: String?,
-        parentMetaType: String?,
-        searchTitle: String?,
         season: Int?,
         episode: Int?,
         forceRefresh: Boolean,
+        parentMetaId: String?,
         stateFlow: MutableStateFlow<StreamsUiState>,
         requestKeyHolder: () -> String?,
         setRequestKey: (String?) -> Unit,
@@ -204,19 +246,7 @@ object PlayerStreamsRepository {
         } else {
             PluginsUiState(pluginsEnabled = false)
         }
-        val mewExtras = mewStreamSearchExtras( // Mew hook
-            type = type,
-            videoId = videoId,
-            parentMetaId = parentMetaId,
-            parentMetaType = parentMetaType,
-            season = season,
-            episode = episode,
-            searchTitle = searchTitle,
-            groupByRepository = pluginUiState.groupStreamsByRepository,
-            excludedPluginQualities = pluginUiState.excludedQualities,
-        )
-        val requestKey = "$type::$videoId::$season::$episode::pluginsGrouped=${pluginUiState.groupStreamsByRepository}" +
-            "::${mewExtras.configurationKey}" // Mew hook
+        val requestKey = "$type::$videoId::$season::$episode::pluginsGrouped=${pluginUiState.groupStreamsByRepository}"
         PluginRepository.setLocalPluginSearchPaused(false)
         val current = stateFlow.value
         val cachedKey = requestKeyHolder()
@@ -276,8 +306,10 @@ object PlayerStreamsRepository {
             repositories = pluginUiState.repositories,
             groupByRepository = pluginUiState.groupStreamsByRepository,
         )
+        // The same targets as the stream screen, so both share one search.
+        val usenetSource = if (isNativeServerRequest) null else UsenetStreamSource.create(type, videoId, season, episode, parentMetaId)
 
-        if (installedAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && mewExtras.isEmpty) { // Mew hook
+        if (installedAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && usenetSource == null) {
             InAppLogger.warn("Streams/PlayerStreamsRepository", "No stream addons or plugin scrapers installed for type=$type id=$videoId")
             stateFlow.value = StreamsUiState(
                 isAnyLoading = false,
@@ -289,12 +321,13 @@ object PlayerStreamsRepository {
         val streamAddons = installedAddons
             .mapNotNull { addon ->
                 val manifest = addon.manifest ?: return@mapNotNull null
-                if (!mewExtras.supportsAddon(manifest, type, videoId)) return@mapNotNull null // Mew hook
+                if (!manifest.supportsStream(type, videoId)) return@mapNotNull null
 
                 InstalledStreamAddonTarget(
                     addonName = addon.displayTitle.ifBlank { manifest.name },
                     addonId = addon.streamAddonInstanceId(manifest.id),
                     manifest = manifest,
+                    manifestUrl = addon.manifestUrl,
                 )
             }
 
@@ -304,7 +337,7 @@ object PlayerStreamsRepository {
                 "for type=$type id=$videoId",
         )
 
-        if (streamAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && mewExtras.isEmpty) { // Mew hook
+        if (streamAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && usenetSource == null) {
             InAppLogger.warn("Streams/PlayerStreamsRepository", "No compatible stream addon/plugin for type=$type id=$videoId")
             stateFlow.value = StreamsUiState(
                 isAnyLoading = false,
@@ -321,9 +354,14 @@ object PlayerStreamsRepository {
             streamAddons = streamAddons,
             serverSources = serverSources,
             pluginProviderGroups = pluginProviderGroups,
-            mewExtras = mewExtras, // Mew hook
+            usenetSource = usenetSource,
         )
-        val installedAddonOrder = streamAddons.map { it.addonName }
+        val installedAddonOrder = BuiltInUsenetOrder.sourceOrder(
+            addonNames = streamAddons.map { it.addonName },
+            addonUrls = streamAddons.map { it.manifestUrl },
+            usenetName = usenetSource?.addonName,
+            addonsAbove = UsenetRepository.sources().addonsAbove,
+        )
         val initialGroups = StreamAutoPlaySelector.orderAddonStreams(streamAddons.map { addon ->
             AddonStreamGroup(
                 addonName = addon.addonName,
@@ -338,7 +376,8 @@ object PlayerStreamsRepository {
                 streams = emptyList(),
                 isLoading = true,
             )
-        } + serverSources.map { it.loadingGroup() } + mewExtras.loadingGroups(), installedAddonOrder, preferredGroupIds) // Mew hook
+        } + serverSources.map { it.loadingGroup() } + listOfNotNull(usenetSource?.loadingGroup()),
+            installedAddonOrder, preferredGroupIds)
         val isInitiallyLoading = initialGroups.any { it.isLoading }
         stateFlow.value = StreamsUiState(
             groups = initialGroups,
@@ -355,10 +394,11 @@ object PlayerStreamsRepository {
             val pluginFirstErrorByAddonId = mutableMapOf<String, String>()
 
             fun presentStreamGroup(group: AddonStreamGroup): AddonStreamGroup {
+                val arrangedGroup = UsenetPlayback.arrangeOutcomes(group)
                 val badgeGroup = StreamBadgePresentation.apply(
-                    groups = listOf(group),
+                    groups = listOf(arrangedGroup),
                     rules = streamBadgeRules,
-                ).firstOrNull() ?: group
+                ).firstOrNull() ?: arrangedGroup
                 return DebridStreamPresentation.apply(
                     groups = listOf(badgeGroup),
                     settings = debridSettings,

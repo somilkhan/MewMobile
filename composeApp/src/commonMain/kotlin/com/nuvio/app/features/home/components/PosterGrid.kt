@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.format.formatReleaseDateForDisplay
 import com.nuvio.app.core.ui.NuvioCardDepthSurface
-import com.nuvio.app.core.ui.rememberCardDepthStyleUiState
 import com.nuvio.app.core.ui.NuvioPosterWatchedOverlay
 import com.nuvio.app.core.ui.SkeletonPoster
 import com.nuvio.app.core.ui.nuvioCardDepth
@@ -40,14 +39,13 @@ import com.nuvio.app.features.home.PosterShape
 import com.nuvio.app.features.watching.application.WatchingState
 
 @Composable
-internal fun rememberPosterGridColumnCount(availableWidth: Dp, tvLayout: Boolean = false): Int {
+internal fun rememberPosterGridColumnCount(availableWidth: Dp): Int {
     val windowSize = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
-    return remember(availableWidth, windowSize, density, tvLayout) {
+    return remember(availableWidth, windowSize, density) {
         val windowWidth = with(density) { windowSize.width.toDp() }
         val windowHeight = with(density) { windowSize.height.toDp() }
         when {
-            tvLayout -> posterGridColumnCountForWidth(availableWidth, tvLayout = true)
             windowWidth <= windowHeight -> posterGridColumnCountForWidth(availableWidth)
             minOf(windowWidth, windowHeight) >= 600.dp -> 7
             else -> 6
@@ -55,18 +53,14 @@ internal fun rememberPosterGridColumnCount(availableWidth: Dp, tvLayout: Boolean
     }
 }
 
-internal fun posterGridColumnCountForWidth(screenWidth: Dp, tvLayout: Boolean = false): Int {
-    if (tvLayout) {
-        return ((screenWidth.value - 96f) / 144f).toInt().coerceIn(5, 10)
-    }
-    return when {
+internal fun posterGridColumnCountForWidth(screenWidth: Dp): Int =
+    when {
         screenWidth >= 1400.dp -> 7
         screenWidth >= 1200.dp -> 6
         screenWidth >= 1000.dp -> 5
         screenWidth >= 840.dp -> 4
         else -> 3
     }
-}
 
 @Composable
 internal fun PosterGridRow(
@@ -80,7 +74,6 @@ internal fun PosterGridRow(
     cellOverride: (@Composable (index: Int, modifier: Modifier) -> (@Composable () -> Unit)?)? = null,
 ) {
     val posterCardStyle = rememberPosterCardStyleUiState()
-    val cardDepthStyle = rememberCardDepthStyleUiState()
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -104,7 +97,6 @@ internal fun PosterGridRow(
                 ),
                 onClick = onPosterClick?.let { { it(item) } },
                 onLongClick = onPosterLongClick?.let { { it(item) } },
-                cardDepthStyle = cardDepthStyle,
             )
         }
         repeat(columns - items.size) {
@@ -142,7 +134,6 @@ private fun PosterGridTile(
     hideLabels: Boolean,
     modifier: Modifier = Modifier,
     isWatched: Boolean = false,
-    cardDepthStyle: com.nuvio.app.core.ui.CardDepthStyleUiState,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
 ) {
@@ -159,7 +150,6 @@ private fun PosterGridTile(
                 .nuvioCardDepth(
                     shape = RoundedCornerShape(cornerRadiusDp.dp),
                     surface = NuvioCardDepthSurface.Posters,
-                    stateOverride = cardDepthStyle,
                 )
                 .posterCardClickable(
                     onClick = onClick,

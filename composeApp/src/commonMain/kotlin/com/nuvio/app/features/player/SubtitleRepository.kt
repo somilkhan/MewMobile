@@ -30,7 +30,6 @@ object SubtitleRepository {
     val error: StateFlow<String?> = _error.asStateFlow()
 
     private var activeFetchJob: Job? = null
-    private var fetchGeneration = 0L
 
     fun fetchAddonSubtitles(
         type: String,
@@ -38,10 +37,9 @@ object SubtitleRepository {
         extras: SubtitleRequestExtras? = null,
     ) {
         activeFetchJob?.cancel()
-        val generation = ++fetchGeneration
         _loadingProgress.value = null
         activeFetchJob = scope.launch {
-            executeSubtitleFetch(type, videoId, extras, generation)
+            executeSubtitleFetch(type, videoId, extras)
         }
     }
 
@@ -58,7 +56,6 @@ object SubtitleRepository {
         onExtrasUpdated: (SubtitleRequestExtras) -> Unit,
     ) {
         activeFetchJob?.cancel()
-        val generation = ++fetchGeneration
         _loadingProgress.value = null
         activeFetchJob = scope.launch {
             _isLoading.value = true
@@ -73,7 +70,7 @@ object SubtitleRepository {
                         videoHash = hash,
                         videoSize = extras?.videoSize ?: fileSize,
                     )
-                    if (generation == fetchGeneration) onExtrasUpdated(updated)
+                    onExtrasUpdated(updated)
                     updated
                 } else extras
             } catch (e: CancellationException) {
@@ -82,14 +79,12 @@ object SubtitleRepository {
                 extras
             }
 
-            if (generation != fetchGeneration) return@launch
-            executeSubtitleLoad(type, videoId, enrichedExtras, generation)
+            executeSubtitleLoad(type, videoId, enrichedExtras)
         }
     }
 
     fun clear() {
         activeFetchJob?.cancel()
-        fetchGeneration += 1L
         _loadingProgress.value = null
         _addonSubtitles.value = emptyList()
         _isLoading.value = false
@@ -100,20 +95,17 @@ object SubtitleRepository {
         type: String,
         videoId: String,
         extras: SubtitleRequestExtras?,
-        generation: Long,
     ) {
-        if (generation != fetchGeneration) return
         _isLoading.value = true
         _error.value = null
         _addonSubtitles.value = emptyList()
-        executeSubtitleLoad(type, videoId, extras, generation)
+        executeSubtitleLoad(type, videoId, extras)
     }
 
     private suspend fun executeSubtitleLoad(
         type: String,
         videoId: String,
         extras: SubtitleRequestExtras?,
-        generation: Long,
     ) {
         val requests = addonSubtitleRequests(type, videoId, extras)
         if (requests.isEmpty()) {
@@ -122,23 +114,17 @@ object SubtitleRepository {
         }
 
         _loadingProgress.value = SubtitleLoadingProgress(total = requests.size)
-        // Mew: keep add-on order stable while results arrive, and drop stale generations.
-        val completedBlocks = arrayOfNulls<List<AddonSubtitle>>(requests.size)
-        loadAddonSubtitles(requests) { request, subtitles ->
-            if (generation != fetchGeneration) return@loadAddonSubtitles
-            val index = requests.indexOf(request)
-            if (index >= 0) completedBlocks[index] = subtitles
-            _addonSubtitles.value = aggregateOrderedSubtitleBlocks(
-                blocks = completedBlocks.toList(),
-                generation = generation,
-                activeGeneration = fetchGeneration,
-            ) ?: return@loadAddonSubtitles
+        val addonOrder = requests.map { it.addonName }.distinct().withIndex().associate { (index, name) -> name to index }
+        val ordered = loadAddonSubtitles(requests) { request, subtitles ->
+            _addonSubtitles.update { current ->
+                (current + subtitles).sortedBy { addonOrder[it.addonName] ?: Int.MAX_VALUE }
+            }
             _loadingProgress.update { progress ->
                 progress?.copy(completed = progress.completed + 1, addonName = request.addonName)
             }
         }
 
-        if (generation != fetchGeneration) return
+        _addonSubtitles.value = ordered
         if (_addonSubtitles.value.isEmpty()) {
             _error.value = getString(Res.string.compose_player_no_subtitles_found)
         }
@@ -151,26 +137,3 @@ internal data class SubtitleLoadingProgress(
     val completed: Int = 0,
     val addonName: String? = null,
 )
-
-internal fun <T> aggregateOrderedSubtitleBlocks(
-    blocks: List<List<T>?>,
-    generation: Long,
-    activeGeneration: Long,
-): List<T>? {
-    if (generation != activeGeneration) return null
-    return blocks.filterNotNull().flatten()
-}
-
-/**
- * Add-on subtitle URLs are untrusted input and are forwarded to external players.
- * Accept only absolute HTTP(S) URLs; file/content/data schemes could expose local data.
- */
-internal fun isSupportedAddonSubtitleUrl(url: String): Boolean {
-    if (url != url.trim()) return false
-    val schemeSeparator = url.indexOf("://")
-    if (schemeSeparator <= 0) return false
-    return when (url.substring(0, schemeSeparator).lowercase()) {
-        "http", "https" -> true
-        else -> false
-    }
-}

@@ -8,8 +8,6 @@ import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.features.livetv.LiveTvChannel
 import com.nuvio.app.features.p2p.P2pConsentDialog
 import com.nuvio.app.features.p2p.P2pSettingsRepository
-import com.nuvio.app.features.settings.NuvioAudioSelectorStyle
-import com.nuvio.app.features.settings.NuvioSubtitleSelectorStyle
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.StreamsUiState
 import com.nuvio.app.features.watchprogress.WatchProgressEntry
@@ -26,7 +24,6 @@ internal fun PlayerScreenModalHosts(
     showAudioModal: Boolean,
     audioTracks: List<AudioTrack>,
     selectedAudioIndex: Int,
-    audioSelectorStyle: NuvioAudioSelectorStyle,
     onAudioTrackSelected: (Int) -> Unit,
     onAudioModalDismissed: () -> Unit,
     showAudioDelay: Boolean,
@@ -40,33 +37,29 @@ internal fun PlayerScreenModalHosts(
     showCenterMix: Boolean,
     centerMixLevelDb: Int,
     onCenterMixLevelChanged: (Int) -> Unit,
+    showNightMode: Boolean,
+    nightMode: NightMode,
+    onNightModeChanged: (NightMode) -> Unit,
     showSubtitleModal: Boolean,
-    activeSubtitleTab: SubtitleTab,
-    subtitleSelectorStyle: NuvioSubtitleSelectorStyle,
     subtitleTracks: List<SubtitleTrack>,
     selectedSubtitleIndex: Int,
     addonSubtitles: List<AddonSubtitle>,
     selectedAddonSubtitleId: String?,
     isLoadingAddonSubtitles: Boolean,
     subtitleStyle: SubtitleStyleState,
+    supportsAssStyleCustomization: Boolean,
     subtitleDelayMs: Int,
     selectedAddonSubtitle: AddonSubtitle?,
     subtitleAutoSyncState: SubtitleAutoSyncUiState,
-    onSubtitleTabSelected: (SubtitleTab) -> Unit,
-    subtitleSyncEnabled: Boolean,
-    currentPlaybackPositionMs: Long,
-    isPlaying: Boolean,
     onBuiltInSubtitleTrackSelected: (Int) -> Unit,
     onAddonSubtitleSelected: (AddonSubtitle) -> Unit,
-    onFetchAddonSubtitles: () -> Unit,
-    onSubtitleStyleChanged: ((SubtitleStyleState) -> SubtitleStyleState) -> Unit,
+    onSubtitleStyleChanged: (SubtitleStyleState) -> Unit,
     onSubtitleDelayChanged: (Int) -> Unit,
     onSubtitleDelayReset: () -> Unit,
     onSyncByEarClick: () -> Unit,
     onAutoSyncCapture: () -> Unit,
     onAutoSyncCueSelected: (SubtitleSyncCue) -> Unit,
     onAutoSyncReload: () -> Unit,
-    onTogglePlayback: () -> Unit,
     onSubtitleModalDismissed: () -> Unit,
     showVideoSettingsModal: Boolean,
     playerSettings: PlayerSettingsUiState,
@@ -158,7 +151,6 @@ internal fun PlayerScreenModalHosts(
         visible = showAudioModal,
         audioTracks = audioTracks,
         selectedIndex = selectedAudioIndex,
-        selectorStyle = audioSelectorStyle,
         onTrackSelected = onAudioTrackSelected,
         onDismiss = onAudioModalDismissed,
         showAudioDelay = showAudioDelay,
@@ -172,12 +164,13 @@ internal fun PlayerScreenModalHosts(
         showCenterMix = showCenterMix,
         centerMixLevelDb = centerMixLevelDb,
         onCenterMixLevelChanged = onCenterMixLevelChanged,
+        showNightMode = showNightMode,
+        nightMode = nightMode,
+        onNightModeChanged = onNightModeChanged,
     )
 
     SubtitleModal(
         visible = showSubtitleModal,
-        activeTab = activeSubtitleTab,
-        selectorStyle = subtitleSelectorStyle,
         subtitleTracks = subtitleTracks,
         selectedSubtitleIndex = selectedSubtitleIndex,
         addonSubtitles = addonSubtitles,
@@ -186,16 +179,12 @@ internal fun PlayerScreenModalHosts(
         preferredSubtitleLanguage = playerSettings.preferredSubtitleLanguage,
         secondaryPreferredSubtitleLanguage = playerSettings.secondaryPreferredSubtitleLanguage,
         subtitleStyle = subtitleStyle,
+        supportsAssStyleCustomization = supportsAssStyleCustomization,
         subtitleDelayMs = subtitleDelayMs,
         selectedAddonSubtitle = selectedAddonSubtitle,
         subtitleAutoSyncState = subtitleAutoSyncState,
-        onTabSelected = onSubtitleTabSelected,
-        subtitleSyncEnabled = subtitleSyncEnabled,
-        currentPlaybackPositionMs = currentPlaybackPositionMs,
-        isPlaying = isPlaying,
         onBuiltInTrackSelected = onBuiltInSubtitleTrackSelected,
         onAddonSubtitleSelected = onAddonSubtitleSelected,
-        onFetchAddonSubtitles = onFetchAddonSubtitles,
         onStyleChanged = onSubtitleStyleChanged,
         onSubtitleDelayChanged = onSubtitleDelayChanged,
         onSubtitleDelayReset = onSubtitleDelayReset,
@@ -203,13 +192,13 @@ internal fun PlayerScreenModalHosts(
         onAutoSyncCapture = onAutoSyncCapture,
         onAutoSyncCueSelected = onAutoSyncCueSelected,
         onAutoSyncReload = onAutoSyncReload,
-        onTogglePlayback = onTogglePlayback,
         onDismiss = onSubtitleModalDismissed,
     )
 
     IosVideoSettingsModal(
         visible = showVideoSettingsModal && isIos,
         settings = playerSettings,
+        animeStatus = animeEnhancementStatus,
         onSettingsChanged = onVideoSettingsChanged,
         onDismiss = onVideoSettingsModalDismissed,
     )

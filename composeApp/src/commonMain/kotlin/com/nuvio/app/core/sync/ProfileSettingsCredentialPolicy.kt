@@ -6,7 +6,6 @@ internal const val PROFILE_PLAYER_SETTINGS_FEATURE = "player_settings"
 internal const val PROFILE_DEBRID_SETTINGS_FEATURE = "debrid_settings"
 internal const val PROFILE_TMDB_SETTINGS_FEATURE = "tmdb_settings"
 internal const val PROFILE_MDBLIST_SETTINGS_FEATURE = "mdblist_settings"
-internal const val PROFILE_AI_ASSISTANT_SETTINGS_FEATURE = "ai_assistant_settings"
 
 private val profileCredentialKeys = mapOf(
     PROFILE_PLAYER_SETTINGS_FEATURE to setOf(
@@ -20,13 +19,6 @@ private val profileCredentialKeys = mapOf(
     ),
     PROFILE_TMDB_SETTINGS_FEATURE to setOf("tmdb_api_key"),
     PROFILE_MDBLIST_SETTINGS_FEATURE to setOf("mdblist_api_key"),
-    PROFILE_AI_ASSISTANT_SETTINGS_FEATURE to setOf(
-        "tavily_api_key",
-        "cerebras_api_key",
-        "groq_api_key",
-        "gemini_api_key",
-        "openrouter_api_key",
-    ),
 )
 
 internal fun withoutProfileCredentials(feature: String, payload: JsonObject): JsonObject {
@@ -40,7 +32,6 @@ internal fun preservingLocalProfileCredentials(
     remotePayload: JsonObject,
     localPayload: JsonObject,
 ): JsonObject {
-    // luq: the TMDB key syncs only through ProviderCredentialSync; legacy profile copies are dropped.
     if (feature == PROFILE_TMDB_SETTINGS_FEATURE) return withoutProfileCredentials(feature, remotePayload)
     val keys = profileCredentialKeys[feature].orEmpty()
     if (keys.isEmpty()) return remotePayload

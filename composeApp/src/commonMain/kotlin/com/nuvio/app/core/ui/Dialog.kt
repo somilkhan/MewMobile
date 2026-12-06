@@ -29,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
@@ -64,7 +63,7 @@ fun DialogSurface(
             shape = tokens.shapes.dialog,
             color = tokens.colors.surfaceDialog,
             contentColor = tokens.colors.textPrimary,
-            border = BorderStroke(tokens.borders.thin, tokens.colors.borderSubtle),
+            border = BorderStroke(tokens.borders.thin, SurfaceEdge),
         ) {
             Column(
                 modifier = Modifier.padding(tokens.spacing.dialogPadding),
@@ -141,23 +140,13 @@ fun DialogButton(
         DialogButtonStyle.Destructive -> tokens.colors.danger
     }
     val contentColor = if (style == DialogButtonStyle.Secondary) tokens.colors.textPrimary else tokens.colors.onAccent
-    // Mew: primary buttons follow the animated theme gradient when one is active.
-    val accentBrush = if (style == DialogButtonStyle.Primary) rememberAnimatedAccentBrush() else null
     Button(
         onClick = onClick,
-        modifier = modifier
-            .heightIn(min = NuvioTokens.Space.s48)
-            .then(
-                if (accentBrush != null && enabled && !loading) {
-                    Modifier.clip(tokens.shapes.button).background(accentBrush)
-                } else {
-                    Modifier
-                },
-            ),
+        modifier = modifier.heightIn(min = NuvioTokens.Space.s48),
         enabled = enabled && !loading,
         shape = tokens.shapes.button,
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (accentBrush != null && enabled && !loading) Color.Transparent else containerColor,
+            containerColor = containerColor,
             contentColor = contentColor,
             disabledContainerColor = containerColor.copy(alpha = containerColor.alpha * tokens.opacity.disabled),
             disabledContentColor = contentColor.copy(alpha = tokens.opacity.disabled),

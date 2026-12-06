@@ -10,14 +10,13 @@ internal fun routeProfileSelection(
     isEditMode: Boolean,
     activeProfileIndex: Int? = null,
     onEditProfile: (NuvioProfile) -> Unit,
-    onActiveProfileSelected: ((NuvioProfile) -> Unit)? = null,
+    onActiveProfileSelected: (NuvioProfile) -> Unit,
     onPinRequired: (NuvioProfile) -> Unit,
     onProfileSelected: (NuvioProfile) -> Unit,
 ) {
     when {
         isEditMode -> onEditProfile(profile)
-        activeProfileIndex != null && profile.profileIndex == activeProfileIndex && onActiveProfileSelected != null ->
-            onActiveProfileSelected(profile)
+        profile.profileIndex == activeProfileIndex -> onActiveProfileSelected(profile)
         profile.pinEnabled -> onPinRequired(profile)
         else -> onProfileSelected(profile)
     }

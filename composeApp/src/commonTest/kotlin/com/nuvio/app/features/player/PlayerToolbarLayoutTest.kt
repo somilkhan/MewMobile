@@ -2,57 +2,50 @@ package com.nuvio.app.features.player
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class PlayerToolbarLayoutTest {
     @Test
-    fun defaultsPreserveExistingMewActionPills() {
-        // luq's layout keeps six primary pills and moves the rest to the overflow; every action,
-        // including Mew's subtitle sync and stream info, must still be reachable.
-        val defaults = PlayerToolbarLayout.Default
-        assertEquals(PlayerToolbarButton.entries.toSet(), defaults.entries.map(PlayerToolbarEntry::button).toSet())
-        assertEquals(PlayerToolbarButton.entries.size, defaults.entries.size)
-        assertEquals(
-            listOf(
-                PlayerToolbarButton.NEXT_EPISODE,
-                PlayerToolbarButton.SPEED,
-                PlayerToolbarButton.RESIZE,
-                PlayerToolbarButton.SUBTITLES,
-                PlayerToolbarButton.CHAPTERS,
-                PlayerToolbarButton.NIGHT_MODE,
-            ),
-            defaults.visibleButtons,
-        )
-        assertEquals(true, PlayerToolbarButton.SUBTITLE_SYNC in defaults.hiddenButtons)
-        assertEquals(true, PlayerToolbarButton.STREAM_INFO in defaults.hiddenButtons)
-    }
+    fun toolbarLayoutRoundTripsThreeStatePlacementAlignmentAndOrder() {
+        assertTrue(PlayerToolbarLayout.Default.showOverflowArrow)
+        assertTrue(PlayerToolbarButton.EPISODES in PlayerToolbarLayout.Default.overflowButtons)
 
-    @Test
-    fun encodeDecodePreservesVisibilityAndOrder() {
-        val layout = PlayerToolbarLayout.Default
-            .withVisibility(PlayerToolbarButton.STREAM_INFO, false)
-            .moved(0, 3)
-        assertEquals(layout, PlayerToolbarLayout.decode(layout.encode()))
-    }
+        val custom = PlayerToolbarLayout.Default
+            .withPlacement(PlayerToolbarButton.EPISODES, PlayerToolbarPlacement.BAR)
+            .withPlacement(PlayerToolbarButton.NIGHT_MODE, PlayerToolbarPlacement.HIDDEN)
+            .withAlignment(PlayerControlBarAlignment.CENTER)
+            .moved(0, 2)
 
-    @Test
-    fun unknownAndDuplicateStorageEntriesAreIgnoredAndMissingButtonsAreRestored() {
-        val decoded = PlayerToolbarLayout.decode("speed:h,unknown:v,speed:v")
-        assertEquals(PlayerToolbarButton.entries.toSet(), decoded.entries.map(PlayerToolbarEntry::button).toSet())
-        assertEquals(false, decoded.entries.first { it.button == PlayerToolbarButton.SPEED }.visible)
-    }
+        val encoded = custom.encode()
+        val decoded = PlayerToolbarLayout.decode(encoded)
 
-    @Test
-    fun streamInfoVisibilityPersistsInToolbarLayout() {
-        val layout = PlayerToolbarLayout.Default.withVisibility(PlayerToolbarButton.STREAM_INFO, false)
-        assertEquals(false, layout.entries.first { it.button == PlayerToolbarButton.STREAM_INFO }.visible)
-        assertEquals(layout, PlayerToolbarLayout.decode(layout.encode()))
-    }
+        assertEquals(PlayerControlBarAlignment.CENTER, decoded.alignment)
+        assertTrue(decoded.showOverflowArrow)
+        assertTrue(PlayerToolbarButton.EPISODES in decoded.visibleButtons)
+        assertTrue(PlayerToolbarButton.NIGHT_MODE in decoded.hiddenButtons)
+        assertFalse(PlayerToolbarButton.NIGHT_MODE in decoded.visibleButtons)
+        assertFalse(PlayerToolbarButton.NIGHT_MODE in decoded.overflowButtons)
+        assertEquals(custom.entries, decoded.entries)
 
-    @Test
-    fun moveAndVisibilityReturnNewLayouts() {
-        val defaults = PlayerToolbarLayout.Default
-        assertNotEquals(defaults, defaults.withVisibility(PlayerToolbarButton.SPEED, false))
-        assertNotEquals(defaults, defaults.moved(0, 1))
+        val allOff = decoded.entries.fold(decoded) { acc, entry ->
+            if (entry.placement == PlayerToolbarPlacement.OVERFLOW) {
+                acc.withPlacement(entry.button, PlayerToolbarPlacement.HIDDEN)
+            } else {
+                acc
+            }
+        }
+        val decodedAllOff = PlayerToolbarLayout.decode(allOff.encode())
+        assertFalse(decodedAllOff.showOverflowArrow)
+
+        val legacyOverflowDecoded = PlayerToolbarLayout.decode("speed:v,subtitles:v,resize:h")
+        assertEquals(PlayerControlBarAlignment.LEFT, legacyOverflowDecoded.alignment)
+        assertTrue(legacyOverflowDecoded.showOverflowArrow)
+        assertTrue(PlayerToolbarButton.RESIZE in legacyOverflowDecoded.overflowButtons)
+        assertEquals(PlayerToolbarButton.SPEED, legacyOverflowDecoded.visibleButtons.first())
+
+        val legacyHiddenDecoded = PlayerToolbarLayout.decode("speed:v,subtitles:v,resize:h;align=right;overflow=0")
+        assertEquals(PlayerControlBarAlignment.RIGHT, legacyHiddenDecoded.alignment)
+        assertTrue(PlayerToolbarButton.RESIZE in legacyHiddenDecoded.hiddenButtons)
     }
 }

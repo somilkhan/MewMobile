@@ -6,6 +6,7 @@ import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Dashboard
@@ -35,16 +36,6 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.BugReport
-import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Movie
-import androidx.compose.material.icons.rounded.PlayCircle
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.ViewCarousel
-import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 import nuvio.composeapp.generated.resources.*
@@ -90,12 +81,6 @@ internal enum class SettingsPage(
         titleRes = Res.string.compose_settings_page_profile,
         category = SettingsCategory.You,
         parentPage = Root,
-    ),
-    // Mew: favourite people page lives under the profile page.
-    FavoriteActors(
-        titleRes = Res.string.profile_insights_favorite_people_title,
-        category = SettingsCategory.You,
-        parentPage = Profile,
     ),
     SupportersContributors(
         titleRes = Res.string.compose_settings_page_supporters_contributors,
@@ -187,13 +172,111 @@ internal enum class SettingsPage(
         category = SettingsCategory.System,
         parentPage = Advanced,
     ),
-    // Mew: Mew Enhanced feature page.
+    Notifications(
+        titleRes = Res.string.compose_settings_page_notifications,
+        category = SettingsCategory.System,
+        parentPage = Root,
+    ),
+    Downloads(
+        titleRes = Res.string.compose_settings_root_downloads_title,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    ContinueWatching(
+        titleRes = Res.string.compose_settings_page_continue_watching,
+        category = SettingsCategory.Look,
+        parentPage = Layout,
+    ),
+    PosterCustomization(
+        titleRes = Res.string.compose_settings_page_poster_customization,
+        category = SettingsCategory.Look,
+        parentPage = Layout,
+    ),
+    ContentDiscovery(
+        titleRes = Res.string.compose_settings_page_content_discovery,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    Addons(
+        titleRes = Res.string.compose_settings_page_addons,
+        category = SettingsCategory.Watch,
+        parentPage = ContentDiscovery,
+    ),
+    Plugins(
+        titleRes = Res.string.compose_settings_page_plugins,
+        category = SettingsCategory.Watch,
+        parentPage = ContentDiscovery,
+    ),
+    MediaServers(
+        titleRes = Res.string.compose_settings_page_media_servers,
+        category = SettingsCategory.Watch,
+        parentPage = ContentDiscovery,
+    ),
+    MediaServer(
+        titleRes = Res.string.compose_settings_page_media_server,
+        category = SettingsCategory.Watch,
+        parentPage = MediaServers,
+    ),
+    Homescreen(
+        titleRes = Res.string.compose_settings_page_homescreen,
+        category = SettingsCategory.Look,
+        parentPage = Layout,
+    ),
+    MetaScreen(
+        titleRes = Res.string.compose_settings_page_meta_screen,
+        category = SettingsCategory.Look,
+        parentPage = Layout,
+    ),
+    Integrations(
+        titleRes = Res.string.compose_settings_page_integrations,
+        category = SettingsCategory.Services,
+        parentPage = Root,
+    ),
+    TmdbEnrichment(
+        titleRes = Res.string.compose_settings_page_tmdb_enrichment,
+        category = SettingsCategory.Services,
+        parentPage = Integrations,
+    ),
+    MdbListRatings(
+        titleRes = Res.string.compose_settings_page_mdblist_ratings,
+        category = SettingsCategory.Services,
+        parentPage = Integrations,
+    ),
+    Omdb(
+        titleRes = Res.string.compose_settings_page_omdb,
+        category = SettingsCategory.Services,
+        parentPage = Integrations,
+    ),
+    Debrid(
+        titleRes = Res.string.compose_settings_page_debrid,
+        category = SettingsCategory.Services,
+        parentPage = Integrations,
+    ),
+    LiveTv(
+        titleRes = Res.string.compose_settings_page_live_tv,
+        category = SettingsCategory.Services,
+        parentPage = Integrations,
+    ),
+    FavoriteActors(
+        titleRes = Res.string.profile_insights_favorite_people_title,
+        category = SettingsCategory.You,
+        parentPage = Profile,
+    ),
+    AiAssistant(
+        titleRes = Res.string.compose_settings_page_ai_assistant,
+        category = SettingsCategory.Services,
+        parentPage = Integrations,
+    ),
+    CloudStream(
+        titleRes = Res.string.compose_settings_page_cloudstream,
+        category = SettingsCategory.Services,
+        parentPage = Plugins,
+    ),
     NuvioEnhanced(
         titleRes = Res.string.settings_nuvio_enhanced_title,
         category = SettingsCategory.System,
         parentPage = Root,
     ),
-    // Mew: sub-pages of the Mew hub (see mew/MewSettingsHub.kt).
     MewHome(
         titleRes = Res.string.mew_settings_page_home,
         category = SettingsCategory.System,
@@ -224,107 +307,40 @@ internal enum class SettingsPage(
         category = SettingsCategory.System,
         parentPage = NuvioEnhanced,
     ),
-    MewBackup(
-        titleRes = Res.string.mew_settings_page_backup,
-        category = SettingsCategory.System,
-        parentPage = NuvioEnhanced,
-    ),
     MewDiagnostics(
         titleRes = Res.string.mew_settings_page_diagnostics,
         category = SettingsCategory.System,
         parentPage = NuvioEnhanced,
     ),
-    Notifications(
-        titleRes = Res.string.compose_settings_page_notifications,
+    MewBackup(
+        titleRes = Res.string.mew_settings_page_backup,
         category = SettingsCategory.System,
-        parentPage = Root,
+        parentPage = NuvioEnhanced,
     ),
-    ContinueWatching(
-        titleRes = Res.string.compose_settings_page_continue_watching,
-        category = SettingsCategory.Look,
-        parentPage = Layout,
-    ),
-    PosterCustomization(
-        titleRes = Res.string.compose_settings_page_poster_customization,
-        category = SettingsCategory.Look,
-        parentPage = Layout,
-    ),
-    ContentDiscovery(
-        titleRes = Res.string.compose_settings_page_content_discovery,
-        category = SettingsCategory.Watch,
-        parentPage = Root,
-    ),
-    Addons(
-        titleRes = Res.string.compose_settings_page_addons,
-        category = SettingsCategory.Watch,
-        parentPage = ContentDiscovery,
-    ),
-    Plugins(
-        titleRes = Res.string.compose_settings_page_plugins,
-        category = SettingsCategory.Watch,
-        parentPage = ContentDiscovery,
-    ),
-    // Mew: CloudStream extension support.
-    CloudStream(
-        titleRes = Res.string.compose_settings_page_cloudstream,
-        category = SettingsCategory.Watch,
-        parentPage = ContentDiscovery,
-    ),
-    MediaServers(
-        titleRes = Res.string.compose_settings_page_media_servers,
-        category = SettingsCategory.Watch,
-        parentPage = ContentDiscovery,
-    ),
-    MediaServer(
-        titleRes = Res.string.compose_settings_page_media_server,
-        category = SettingsCategory.Watch,
-        parentPage = MediaServers,
-    ),
-    Homescreen(
-        titleRes = Res.string.compose_settings_page_homescreen,
-        category = SettingsCategory.Look,
-        parentPage = Layout,
-    ),
-    MetaScreen(
-        titleRes = Res.string.compose_settings_page_meta_screen,
-        category = SettingsCategory.Look,
-        parentPage = Layout,
-    ),
-    Integrations(
-        titleRes = Res.string.compose_settings_page_integrations,
-        category = SettingsCategory.Services,
-        parentPage = Root,
-    ),
-    // Mew: AI assistant integration.
-    AiAssistant(
-        titleRes = Res.string.compose_settings_page_ai_assistant,
+    DiscordRpc(
+        titleRes = Res.string.compose_settings_page_discord_rpc,
         category = SettingsCategory.Services,
         parentPage = Integrations,
     ),
-    TmdbEnrichment(
-        titleRes = Res.string.compose_settings_page_tmdb_enrichment,
+    Usenet(
+        titleRes = Res.string.compose_settings_page_usenet,
         category = SettingsCategory.Services,
         parentPage = Integrations,
     ),
-    MdbListRatings(
-        titleRes = Res.string.compose_settings_page_mdblist_ratings,
-        category = SettingsCategory.Services,
-        parentPage = Integrations,
+    UsenetSorting(
+        titleRes = Res.string.compose_settings_page_usenet_sorting,
+        category = SettingsCategory.Watch,
+        parentPage = Usenet,
     ),
-    Omdb(
-        titleRes = Res.string.compose_settings_page_omdb,
-        category = SettingsCategory.Services,
-        parentPage = Integrations,
+    UsenetDiagnostics(
+        titleRes = Res.string.compose_settings_page_usenet_diagnostics,
+        category = SettingsCategory.Watch,
+        parentPage = Usenet,
     ),
-    Debrid(
-        titleRes = Res.string.compose_settings_page_debrid,
-        category = SettingsCategory.Services,
-        parentPage = Integrations,
-    ),
-    LiveTv(
-        titleRes = Res.string.compose_settings_page_live_tv,
-        category = SettingsCategory.Services,
-        parentPage = Integrations,
+    UsenetStats(
+        titleRes = Res.string.compose_settings_page_usenet_stats,
+        category = SettingsCategory.Watch,
+        parentPage = Usenet,
     ),
     TraktAuthentication(
         titleRes = Res.string.compose_settings_page_tracking,
@@ -341,7 +357,7 @@ internal fun SettingsPage.previousPage(): SettingsPage? = parentPage
 internal fun settingsCategoryForName(name: String): SettingsCategory = when (name) {
     "Account" -> SettingsCategory.You
     "General" -> SettingsCategory.Look
-    "About", "Advanced", "Enhanced" -> SettingsCategory.System
+    "About", "Advanced" -> SettingsCategory.System
     else -> SettingsCategory.entries.firstOrNull { it.name == name } ?: SettingsCategory.Look
 }
 
@@ -365,6 +381,10 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.Plugins -> Icons.Default.Power
         SettingsPage.MediaServers -> Icons.Default.Dns
         SettingsPage.MediaServer -> Icons.Default.Dns
+        SettingsPage.Usenet -> Icons.Default.Dns
+        SettingsPage.UsenetSorting -> Icons.Default.Dns
+        SettingsPage.UsenetDiagnostics -> Icons.Default.Dns
+        SettingsPage.UsenetStats -> Icons.Default.Dns
         SettingsPage.Homescreen -> Icons.Default.Dashboard
         SettingsPage.MetaScreen -> Icons.Default.Description
         SettingsPage.Integrations -> Icons.Default.Link
@@ -385,18 +405,20 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.Profile -> Icons.Default.Person
         SettingsPage.WhatsNew -> Icons.Default.NewReleases
         SettingsPage.DebugLogs -> Icons.Default.BugReport
+        SettingsPage.Downloads -> Icons.Default.Download
         SettingsPage.Omdb -> Icons.Default.Link
         SettingsPage.LiveTv -> Icons.Default.LiveTv
-        SettingsPage.FavoriteActors -> Icons.Default.Favorite
-        SettingsPage.NuvioEnhanced -> Icons.Rounded.AutoAwesome
-        SettingsPage.MewHome -> Icons.Rounded.Home
-        SettingsPage.MewHero -> Icons.Rounded.ViewCarousel
-        SettingsPage.MewDetails -> Icons.Rounded.Movie
-        SettingsPage.MewPlayer -> Icons.Rounded.PlayCircle
-        SettingsPage.MewApp -> Icons.Rounded.Tune
-        SettingsPage.MewDownloads -> Icons.Rounded.Download
-        SettingsPage.MewBackup -> Icons.Rounded.Backup
-        SettingsPage.MewDiagnostics -> Icons.Rounded.BugReport
-        SettingsPage.CloudStream -> Icons.Default.Cloud
-        SettingsPage.AiAssistant -> Icons.Rounded.AutoAwesome
+        SettingsPage.DiscordRpc -> Icons.Default.Link
+        SettingsPage.FavoriteActors -> Icons.Default.Person
+        SettingsPage.AiAssistant -> Icons.Default.AutoAwesome
+        SettingsPage.CloudStream -> Icons.Default.Extension
+        SettingsPage.NuvioEnhanced,
+        SettingsPage.MewHome,
+        SettingsPage.MewHero,
+        SettingsPage.MewDetails,
+        SettingsPage.MewPlayer,
+        SettingsPage.MewApp,
+        SettingsPage.MewDownloads,
+        SettingsPage.MewDiagnostics,
+        SettingsPage.MewBackup -> Icons.Default.Tune
     }

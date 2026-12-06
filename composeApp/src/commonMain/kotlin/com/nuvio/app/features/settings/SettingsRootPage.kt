@@ -44,7 +44,6 @@ internal fun LazyListScope.settingsRootContent(
     onSwitchProfileClick: (() -> Unit)? = null,
     onWatchPartyClick: (() -> Unit)? = null,
     category: SettingsCategory? = null,
-    onDownloadsClick: (() -> Unit)? = null,
 ) {
     // Fork: profile card at the top replaces upstream's "Switch profile" row.
     if (onSwitchProfileClick != null && (category == null || category == SettingsCategory.You)) {
@@ -100,6 +99,13 @@ internal fun LazyListScope.settingsRootContent(
                         SettingsPageRow(
                             page = SettingsPage.Playback,
                             description = Res.string.settings_playback_subtitle,
+                            isTablet = isTablet,
+                            onPageClick = onPageClick,
+                        )
+                        SettingsGroupDivider(isTablet = isTablet)
+                        SettingsPageRow(
+                            page = SettingsPage.Downloads,
+                            description = Res.string.compose_settings_root_downloads_description,
                             isTablet = isTablet,
                             onPageClick = onPageClick,
                         )

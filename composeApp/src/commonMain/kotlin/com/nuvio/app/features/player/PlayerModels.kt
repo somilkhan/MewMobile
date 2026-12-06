@@ -1,9 +1,10 @@
 package com.nuvio.app.features.player
 
 import androidx.compose.runtime.Composable
-import kotlinx.serialization.Serializable
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.player_ios_hardware_decoder_off
+import nuvio.composeapp.generated.resources.player_android_libmpv_output_gpu_desc
+import nuvio.composeapp.generated.resources.player_android_libmpv_output_gpu_next_desc
 import nuvio.composeapp.generated.resources.player_ios_preset_compatibility_desc
 import nuvio.composeapp.generated.resources.player_ios_preset_compatibility_label
 import nuvio.composeapp.generated.resources.player_ios_preset_custom_desc
@@ -16,11 +17,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
-
-@Serializable
-data class PlayerRoute(
-    val launchId: Long,
-)
 
 data class PlayerLaunch(
     val profileId: Int,
@@ -55,9 +51,6 @@ data class PlayerLaunch(
     val initialPositionMs: Long = 0L,
     val initialProgressFraction: Float? = null,
     val contentLanguage: String? = null,
-    val randomEpisodeMode: Boolean = false,
-    val initialStreamFilename: String? = null,
-    val initialStreamInfoHash: String? = null,
     val subtitleExtras: SubtitleRequestExtras? = null,
     val sourceFilename: String? = null,
     val stream: com.nuvio.app.features.streams.StreamItem? = null,
@@ -170,21 +163,6 @@ enum class AndroidPlaybackEngine(
     Libmpv("libmpv"),
 }
 
-/**
- * Auto prefers libmpv for Matroska, while explicit engine choices always win.
- * This lets the in-player switch override Auto's stream-specific default.
- */
-internal fun AndroidPlaybackEngine.resolveForStream(streamType: String?): AndroidPlaybackEngine =
-    when (this) {
-        AndroidPlaybackEngine.Auto -> if (streamType == "matroska" || streamType == "mkv") {
-            AndroidPlaybackEngine.Libmpv
-        } else {
-            AndroidPlaybackEngine.ExoPlayer
-        }
-        AndroidPlaybackEngine.ExoPlayer, AndroidPlaybackEngine.Libmpv -> this
-    }
-
-
 enum class AndroidLibmpvVideoOutput(
     val mpvValue: String,
     val label: String,
@@ -222,6 +200,13 @@ enum class IosVideoOutputPreset(
         label = "Custom",
         description = "Use your advanced values below.",
     ),
+}
+
+enum class AnimeUpscalerPreset {
+    Off,
+    Fast,
+    SoftClear,
+    SharpDetailed,
 }
 
 enum class IosToneMappingMode(
@@ -264,8 +249,8 @@ enum class IosHardwareDecoderMode(
     val mpvValue: String,
     val label: String,
 ) {
-    Auto("auto-copy", "Auto"),
-    VideoToolbox("videotoolbox-copy", "VideoToolbox"),
+    Auto("auto", "Auto"),
+    VideoToolbox("videotoolbox", "VideoToolbox"),
     Off("no", "Off"),
 }
 
@@ -286,6 +271,12 @@ enum class IosAudioOutputMode(
                 ?.takeUnless { it == AvFoundation }
                 ?: Auto
     }
+}
+
+@Composable
+fun AndroidLibmpvVideoOutput.localizedDescription(): String = when (this) {
+    AndroidLibmpvVideoOutput.GpuNext -> stringResource(Res.string.player_android_libmpv_output_gpu_next_desc)
+    AndroidLibmpvVideoOutput.Gpu -> stringResource(Res.string.player_android_libmpv_output_gpu_desc)
 }
 
 @Composable
@@ -328,15 +319,8 @@ data class PlayerPlaybackSnapshot(
     val positionMs: Long = 0L,
     val bufferedPositionMs: Long = 0L,
     val playbackSpeed: Float = 1f,
-    val videoWidth: Int? = null,
-    val videoHeight: Int? = null,
-    val videoCodec: String? = null,
-    val videoFrameRate: Float? = null,
-    val videoBitrate: Int? = null,
-    val audioCodec: String? = null,
-    val audioChannels: Int? = null,
-    val audioSampleRate: Int? = null,
-    val hdrFormat: String? = null,
+    val videoWidth: Int = 0,
+    val videoHeight: Int = 0,
     val mediaInfoJson: String = "{}",
     val chapters: List<PlayerChapter> = emptyList(),
     val castAvailable: Boolean = false,

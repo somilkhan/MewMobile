@@ -8,8 +8,6 @@ internal actual fun publishNativeTabBarBehavior(behaviorKey: String) = Unit
 
 internal actual fun publishNativeTabBarVisible(visible: Boolean) = Unit
 
-internal actual fun publishNativeLiveTvEnabled(enabled: Boolean) = Unit
-
 internal actual fun publishNativeSelectedTab(tabName: String) = Unit
 
 internal actual fun publishNativeTabAccentColor(hexColor: String, gradientHexColors: List<String>) = Unit
@@ -17,7 +15,6 @@ internal actual fun publishNativeTabAccentColor(hexColor: String, gradientHexCol
 internal actual fun publishNativeTabTitles(
     home: String,
     search: String,
-    liveTv: String,
     library: String,
     profile: String,
 ) = Unit

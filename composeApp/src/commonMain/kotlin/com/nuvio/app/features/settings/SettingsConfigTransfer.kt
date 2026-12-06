@@ -2,8 +2,7 @@ package com.nuvio.app.features.settings
 
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.build.AppVersionConfig
-import com.nuvio.app.core.network.DnsOverHttpsProvider
-import com.nuvio.app.core.network.DnsOverHttpsSettingsRepository
+import com.nuvio.app.core.network.DnsProvider
 import com.nuvio.app.core.network.DnsSettingsRepository
 import com.nuvio.app.core.poster.CustomPosterUrlRepository
 import com.nuvio.app.core.poster.CustomPosterUrlStorage
@@ -32,6 +31,13 @@ import com.nuvio.app.features.details.MetaScreenSettingsStorage
 import com.nuvio.app.features.details.OmdbSettingsRepository
 import com.nuvio.app.features.details.SeasonViewMode
 import com.nuvio.app.features.details.SeasonViewModeStorage
+import com.nuvio.app.features.discord.DiscordRpcActivityType
+import com.nuvio.app.features.discord.DiscordRpcRepository
+import com.nuvio.app.features.discord.DiscordRpcSettings
+import com.nuvio.app.features.discord.DiscordRpcStatus
+import com.nuvio.app.features.downloads.DownloadConcurrencyLimit
+import com.nuvio.app.features.downloads.DownloadPreferredResolution
+import com.nuvio.app.features.downloads.DownloadsSettingsRepository
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.HomeCatalogSettingsSyncService
 import com.nuvio.app.features.home.HomeHeroStyle
@@ -101,7 +107,6 @@ import nuvio.composeapp.generated.resources.settings_backup_import_failed
 import nuvio.composeapp.generated.resources.settings_backup_import_partial
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
-import com.nuvio.app.core.time.EpisodeReleaseDatePlatform
 
 internal object SettingsConfigTransfer {
     private const val PREFERRED_DOWNLOAD_RESOLUTION_KEY = "preferred_download_resolution"
@@ -157,6 +162,7 @@ internal object SettingsConfigTransfer {
                     put("home", exportHomeSettings())
                     put("general", exportGeneralSettings())
                     put("p2p", exportP2pSettings())
+                    put("discord_rpc", exportDiscordSettings(includeCredentials))
                     if (includeCredentials) {
                         put("live_tv", exportLiveTvSettings())
                         put("addons", exportAddons())
@@ -271,6 +277,7 @@ internal object SettingsConfigTransfer {
         }
         section("general") { value -> importGeneralSettings(value.jsonObject) }
         section("p2p") { value -> importP2pSettings(value.jsonObject) }
+        section("discord_rpc") { value -> importDiscordSettings(value.jsonObject) }
         section("live_tv") { value -> importLiveTvSettings(value.jsonObject) }
         section("addons") { value -> importAddons(value as JsonArray) }
         if (AppFeaturePolicy.pluginsEnabled) {
@@ -298,9 +305,11 @@ internal object SettingsConfigTransfer {
         ContinueWatchingPreferencesRepository.ensureLoaded()
         LibraryDisplaySettingsRepository.ensureLoaded()
         EpisodeReleaseNotificationsRepository.ensureLoaded()
+        DownloadsSettingsRepository.ensureLoaded()
         SearchHistoryRepository.ensureLoaded()
-        DnsOverHttpsSettingsRepository.ensureLoaded()
+        DnsSettingsRepository.ensureLoaded()
         P2pSettingsRepository.ensureLoaded()
+        DiscordRpcRepository.ensureLoaded()
         LiveTvRepository.ensureLoaded()
     }
 
@@ -449,11 +458,19 @@ internal object SettingsConfigTransfer {
 
     private fun exportGeneralSettings(): JsonObject = buildJsonObject {
         put("episode_release_alerts_enabled", EpisodeReleaseNotificationsRepository.uiState.value.isEnabled)
+        put("allow_mobile_data_downloads", DownloadsSettingsRepository.allowMobileDataDownloads.value)
+        put("show_download_button", DownloadsSettingsRepository.showDownloadButton.value)
+        put("smart_downloads_enabled", DownloadsSettingsRepository.smartDownloadsPreferences.value.enabled)
+        put("smart_downloads_auto_delete_watched", DownloadsSettingsRepository.smartDownloadsPreferences.value.autoDeleteWatched)
+        put("smart_downloads_auto_download_next", DownloadsSettingsRepository.smartDownloadsPreferences.value.autoDownloadNext)
+        put("smart_downloads_auto_download_trigger_percent", DownloadsSettingsRepository.smartDownloadsPreferences.value.autoDownloadTriggerPercent)
+        put(PREFERRED_DOWNLOAD_RESOLUTION_KEY, DownloadsSettingsRepository.preferredResolution.value.name)
+        DownloadConcurrencyLimit.entries.forEach { limit ->
+            put(limit.storageKey, DownloadsSettingsRepository.concurrencyLimit(limit))
+        }
         put("search_history_enabled", SearchHistoryRepository.enabled.value)
         if (DnsSettingsRepository.isSupported) {
-            // "system" keeps backups readable by older builds; other ids match both resolvers.
-            val provider = DnsOverHttpsSettingsRepository.snapshot().provider
-            put("dns_provider", if (provider == DnsOverHttpsProvider.None) "system" else provider.id)
+            put("dns_provider", DnsSettingsRepository.provider.value.storageId)
         }
         if (AppUpdaterPlatform.isSupported) {
             put("update_channel", UpdatePreferences.shared.channel.value.storedValue)
@@ -462,9 +479,21 @@ internal object SettingsConfigTransfer {
 
     private fun importGeneralSettings(payload: JsonObject) {
         payload.boolean("episode_release_alerts_enabled")?.let(EpisodeReleaseNotificationsRepository::applyFromSyncEnabled)
+        payload.boolean("allow_mobile_data_downloads")?.let(DownloadsSettingsRepository::setAllowMobileDataDownloads)
+        payload.boolean("show_download_button")?.let(DownloadsSettingsRepository::setShowDownloadButton)
+        payload.boolean("smart_downloads_enabled")?.let(DownloadsSettingsRepository::setSmartDownloadsEnabled)
+        payload.boolean("smart_downloads_auto_delete_watched")?.let(DownloadsSettingsRepository::setSmartAutoDeleteWatched)
+        payload.boolean("smart_downloads_auto_download_next")?.let(DownloadsSettingsRepository::setSmartAutoDownloadNext)
+        payload.int("smart_downloads_auto_download_trigger_percent")?.let(DownloadsSettingsRepository::setSmartAutoDownloadTriggerPercent)
+        payload.string(PREFERRED_DOWNLOAD_RESOLUTION_KEY)?.let {
+            DownloadsSettingsRepository.setPreferredResolution(DownloadPreferredResolution.fromStorage(it))
+        }
+        DownloadConcurrencyLimit.entries.forEach { limit ->
+            payload.int(limit.storageKey)?.let { DownloadsSettingsRepository.setConcurrencyLimit(limit, it) }
+        }
         payload.boolean("search_history_enabled")?.let(SearchHistoryRepository::setEnabled)
         if (DnsSettingsRepository.isSupported) {
-            payload.string("dns_provider")?.let { DnsOverHttpsSettingsRepository.setProvider(DnsOverHttpsProvider.fromId(it)) }
+            payload.string("dns_provider")?.let { DnsSettingsRepository.setProvider(DnsProvider.fromStorage(it)) }
         }
         if (AppUpdaterPlatform.isSupported) {
             UpdateChannel.fromStoredValue(payload.string("update_channel"))?.let(UpdatePreferences.shared::setChannel)
@@ -488,7 +517,26 @@ internal object SettingsConfigTransfer {
         P2pSettingsRepository.onProfileChanged()
     }
 
+    private fun exportDiscordSettings(includeCredentials: Boolean): JsonElement {
+        val settings = json.encodeToJsonElement(DiscordRpcSettings.serializer(), DiscordRpcRepository.uiState.value.settings).jsonObject
+        return if (includeCredentials) settings else JsonObject(settings - DISCORD_APPLICATION_ID_KEY)
+    }
 
+    private fun importDiscordSettings(payload: JsonObject) {
+        val settings = json.decodeFromJsonElement(DiscordRpcSettings.serializer(), payload)
+        DiscordRpcRepository.setActivityType(DiscordRpcActivityType.fromValue(settings.activityType))
+        DiscordRpcRepository.setStatus(DiscordRpcStatus.fromValue(settings.status))
+        DiscordRpcRepository.setShowTitleAsName(settings.showTitleAsName)
+        DiscordRpcRepository.setShowPoster(settings.showPoster)
+        DiscordRpcRepository.setShowPlaybackState(settings.showPlaybackState)
+        DiscordRpcRepository.setShowTimestamps(settings.showTimestamps)
+        DiscordRpcRepository.setHideOnPause(settings.hideOnPause)
+        DiscordRpcRepository.setShowImdbButton(settings.showImdbButton)
+        if (payload.containsKey(DISCORD_APPLICATION_ID_KEY)) {
+            DiscordRpcRepository.setApplicationId(settings.applicationId)
+        }
+        DiscordRpcRepository.setEnabled(settings.enabled)
+    }
 
     private fun exportLiveTvSettings(): JsonObject {
         val state = LiveTvRepository.uiState.value
@@ -915,9 +963,7 @@ internal object SettingsConfigTransfer {
 
     private fun exportThemeSettings(): JsonObject = buildJsonObject {
         ThemeSettingsStorage.loadSelectedTheme()?.let { put("selected_theme", encodeSyncString(it)) }
-        // Mew hook: Mew custom theme stores two named colors instead of luq's color list.
-        ThemeSettingsStorage.loadCustomThemeFirstColor()?.let { put("custom_theme_first_color", encodeSyncString(it)) }
-        ThemeSettingsStorage.loadCustomThemeSecondColor()?.let { put("custom_theme_second_color", encodeSyncString(it)) }
+        ThemeSettingsStorage.loadCustomThemeColors()?.let { put("custom_theme_colors", encodeSyncString(it)) }
         ThemeSettingsStorage.loadAmoledEnabled()?.let { put("amoled_enabled", encodeSyncBoolean(it)) }
         ThemeSettingsStorage.loadLiquidGlassNativeTabBarEnabled()?.let { put("liquid_glass_native_tab_bar_enabled", encodeSyncBoolean(it)) }
         ThemeSettingsStorage.loadTabBarBehavior()?.let { put("tab_bar_behavior", encodeSyncString(it)) }
@@ -937,8 +983,7 @@ internal object SettingsConfigTransfer {
 
     private fun importThemeSettings(payload: JsonObject) {
         payload.decodeSyncString("selected_theme")?.let { ThemeSettingsStorage.saveSelectedTheme(it) }
-        payload.decodeSyncString("custom_theme_first_color")?.let { ThemeSettingsStorage.saveCustomThemeFirstColor(it) }
-        payload.decodeSyncString("custom_theme_second_color")?.let { ThemeSettingsStorage.saveCustomThemeSecondColor(it) }
+        payload.decodeSyncString("custom_theme_colors")?.let { ThemeSettingsStorage.saveCustomThemeColors(it) }
         payload.decodeSyncBoolean("amoled_enabled")?.let { ThemeSettingsStorage.saveAmoledEnabled(it) }
         payload.decodeSyncBoolean("liquid_glass_native_tab_bar_enabled")?.let { ThemeSettingsStorage.saveLiquidGlassNativeTabBarEnabled(it) }
         payload.decodeSyncString("tab_bar_behavior")?.let { ThemeSettingsStorage.saveTabBarBehavior(it) }
@@ -1039,7 +1084,7 @@ internal object SettingsConfigTransfer {
 
     private fun importTmdbSettings(payload: JsonObject) {
         payload.decodeSyncBoolean("enabled")?.let { TmdbSettingsStorage.saveEnabled(it) }
-        payload.decodeSyncString("api_key")?.let { TmdbSettingsStorage.saveApiKey(it, EpisodeReleaseDatePlatform.nowEpochMs()) }
+        payload.decodeSyncString("api_key")?.let { TmdbSettingsStorage.saveApiKey(it) }
         payload.decodeSyncString("language")?.let { TmdbSettingsStorage.saveLanguage(it) }
         payload.decodeSyncBoolean("use_trailers")?.let { TmdbSettingsStorage.saveUseTrailers(it) }
         payload.decodeSyncBoolean("use_artwork")?.let { TmdbSettingsStorage.saveUseArtwork(it) }
@@ -1071,7 +1116,7 @@ internal object SettingsConfigTransfer {
 
     private fun importMdbListSettings(payload: JsonObject) {
         payload.decodeSyncBoolean("enabled")?.let { MdbListSettingsStorage.saveEnabled(it) }
-        payload.decodeSyncString("api_key")?.let { MdbListSettingsStorage.saveApiKey(it, EpisodeReleaseDatePlatform.nowEpochMs()) }
+        payload.decodeSyncString("api_key")?.let { MdbListSettingsStorage.saveApiKey(it) }
         payload.decodeSyncBoolean("use_imdb")?.let { MdbListSettingsStorage.saveUseImdb(it) }
         payload.decodeSyncBoolean("use_tmdb")?.let { MdbListSettingsStorage.saveUseTmdb(it) }
         payload.decodeSyncBoolean("use_tomatoes")?.let { MdbListSettingsStorage.saveUseTomatoes(it) }

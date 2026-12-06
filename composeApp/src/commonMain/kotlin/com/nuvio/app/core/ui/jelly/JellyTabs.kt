@@ -40,8 +40,7 @@ import com.nuvio.app.core.ui.FloatingNavigationItem
 import com.nuvio.app.core.ui.accentBrush
 import com.nuvio.app.core.ui.gradientMask
 import com.nuvio.app.core.ui.nuvio
-import com.nuvio.app.core.ui.ThemeColors
-import com.nuvio.app.core.ui.appTheme
+import com.nuvio.app.core.ui.themePalette
 import com.nuvio.app.core.ui.visualNavIndex
 import org.jetbrains.compose.resources.painterResource
 import kotlin.math.abs
@@ -59,7 +58,7 @@ internal fun JellyTabRow(
     inactiveColorOverride: Color? = null,
 ) {
     val tokens = MaterialTheme.nuvio
-    val palette = ThemeColors.getColorPalette(MaterialTheme.appTheme)
+    val palette = MaterialTheme.themePalette
     // The override applies to both inactive icon glyphs and their labels; selected styling stays themed.
     val color = if (active) tokens.colors.accent else inactiveColorOverride ?: tokens.colors.textMuted
     val iconSize = if (compactSize) 24.dp else 28.dp

@@ -8,6 +8,7 @@ import com.nuvio.app.features.debrid.LocalDebridAvailabilityService
 import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.plugins.pluginContentId
 import com.nuvio.app.features.servers.ServerStreamSource
+import com.nuvio.app.features.usenet.UsenetStreamSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -48,24 +49,25 @@ internal class StreamSearchTargets(
     val streamAddons: List<InstalledStreamAddonTarget>,
     val serverSources: List<ServerStreamSource>,
     val pluginProviderGroups: List<PluginProviderGroup>,
+    /** The built-in Usenet search, when it is set up and can search this title. */
+    val usenetSource: UsenetStreamSource? = null,
     /** The debrid account streams are checked with, as the checked streams are kept with the search. */
     val debridConfiguration: String = LocalDebridAvailabilityService.cacheCheckConfiguration(),
-    val mewExtras: MewStreamSearchExtras = MewStreamSearchExtras.None, // Mew hook
 ) {
     val totalTasks: Int
         get() = streamAddons.size + serverSources.size + pluginProviderGroups.sumOf { it.scrapers.size } +
-            mewExtras.taskCount // Mew hook
+            (if (usenetSource != null) 1 else 0)
 
     /** Changes whenever the queried sources or the debrid account change, so a search for an older setup is not reused. */
     val sourceConfiguration: String
         get() = buildList {
             streamAddons.forEach { add("addon:${it.addonId}") }
             serverSources.forEach { add("server:${it.addonId}") }
+            usenetSource?.let { add("usenet:${it.configurationKey}") }
             pluginProviderGroups.forEach { group ->
                 add("plugin:${group.addonId}:${group.scrapers.joinToString(",") { it.id }}")
             }
             add("debrid:$debridConfiguration")
-            add(mewExtras.configurationKey) // Mew hook
         }.joinToString("|")
 }
 
@@ -242,7 +244,7 @@ private fun CoroutineScope.launchStreamSearchTasks(
                 manifestUrl = addon.manifest.transportUrl,
                 resource = "stream",
                 type = targets.type,
-                id = targets.mewExtras.addonLookupId(targets.videoId) ?: targets.videoId, // Mew hook
+                id = targets.videoId,
             )
             log.d { "Fetching streams from: $url" }
             InAppLogger.info(
@@ -277,6 +279,11 @@ private fun CoroutineScope.launchStreamSearchTasks(
         launch { onCompletion(StreamLoadCompletion.Addon(source.load())) }
     }
 
+    targets.usenetSource?.let { source ->
+        // Each update replaces the group; it stays loading until every indexer answered.
+        launch { source.search().collect { group -> onCompletion(StreamLoadCompletion.Addon(group)) } }
+    }
+
     targets.pluginProviderGroups.forEach { providerGroup ->
         providerGroup.scrapers.forEach { scraper ->
             launch {
@@ -284,7 +291,7 @@ private fun CoroutineScope.launchStreamSearchTasks(
                     "Streams/PluginFetch",
                     "Executing scraper=${scraper.name} provider=${providerGroup.addonName} type=${targets.type} id=${targets.videoId} season=${targets.season ?: -1} episode=${targets.episode ?: -1}",
                 )
-                val completion = mewPluginScraperGate(scraper.name) { PluginRepository.executeScraper( // Mew hook
+                val completion = PluginRepository.executeScraper(
                     scraper = scraper,
                     tmdbId = pluginContentId(
                         videoId = targets.videoId,
@@ -294,9 +301,8 @@ private fun CoroutineScope.launchStreamSearchTasks(
                     mediaType = targets.type,
                     season = targets.season,
                     episode = targets.episode,
-                ) }.fold(
-                    onSuccess = { rawResults ->
-                        val results = targets.mewExtras.filterPluginResults(rawResults) // Mew hook
+                ).fold(
+                    onSuccess = { results ->
                         InAppLogger.info("Streams/PluginFetch", "Scraper loaded scraper=${scraper.name} provider=${providerGroup.addonName} count=${results.size}")
                         StreamLoadCompletion.PluginScraper(
                             addonId = providerGroup.addonId,
@@ -325,8 +331,6 @@ private fun CoroutineScope.launchStreamSearchTasks(
             }
         }
     }
-
-    launchMewStreamSearchTasks(targets.mewExtras, onCompletion) // Mew hook
 }
 
 /**

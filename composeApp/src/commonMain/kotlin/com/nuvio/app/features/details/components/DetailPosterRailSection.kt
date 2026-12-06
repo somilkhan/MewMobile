@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.nuvioHorizontalScrollBleed
 import com.nuvio.app.core.ui.NuvioShelfSection
-import com.nuvio.app.core.ui.NuvioViewAllPillSize
 import com.nuvio.app.core.ui.PosterLandscapeAspectRatio
 import com.nuvio.app.core.ui.SkeletonPoster
 import com.nuvio.app.core.ui.landscapePosterWidth
@@ -65,9 +64,7 @@ fun DetailPosterRailSection(
                 horizontal = headerHorizontalPadding + horizontalScrollPadding,
             ),
             rowModifier = Modifier.nuvioHorizontalScrollBleed(horizontalScrollPadding),
-            showHeaderAccent = false,
-            onViewAllClick = onViewAllClick,
-            viewAllPillSize = NuvioViewAllPillSize.Compact,
+            onViewAllClick = onViewAllClick.takeIf { showHeader },
             key = { item -> item.stableKey() },
         ) { item ->
             val landscape = posterCardStyle.catalogLandscapeModeEnabled || item.posterShape == PosterShape.Landscape

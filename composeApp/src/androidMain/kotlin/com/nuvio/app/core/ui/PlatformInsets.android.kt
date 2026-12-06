@@ -1,5 +1,9 @@
 package com.nuvio.app.core.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.view.WindowManager
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
@@ -7,10 +11,6 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
-import android.view.WindowManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -39,7 +39,9 @@ internal actual fun ResizeForKeyboard() {
                     WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
             )
         }
-        onDispose { if (window != null && previous != null) window.setSoftInputMode(previous) }
+        onDispose {
+            if (window != null && previous != null) window.setSoftInputMode(previous)
+        }
     }
 }
 

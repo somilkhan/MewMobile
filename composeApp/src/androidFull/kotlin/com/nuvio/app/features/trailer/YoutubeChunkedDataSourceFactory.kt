@@ -9,15 +9,15 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import com.nuvio.app.core.network.SharedOkHttpClient
+import java.util.concurrent.TimeUnit
 import androidx.media3.datasource.TransferListener
 import kotlinx.coroutines.runBlocking
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.player_error_unable_to_play_stream
 import org.jetbrains.compose.resources.getString
-import java.util.concurrent.TimeUnit
 
 /**
- * A DataSource.Factory that wraps an OkHttp data source and appends YouTube's
+ * A DataSource.Factory that wraps an OkHttp data source (so it uses the app's DNS) and appends YouTube's
  * `&range=start-end` query parameter on each request. YouTube throttles (and
  * kills) connections that try to download full adaptive streams in one shot,
  * but honours chunked range-param requests at full speed.
@@ -152,8 +152,7 @@ class YoutubeChunkedDataSourceFactory(
     }
 }
 
-
-/** Keep the previous redirect/timeout behavior while routing trailer traffic through selected DNS. */
+/** Follows redirects across protocols like the DefaultHttpDataSource it replaced. */
 private val trailerHttpClient by lazy {
     SharedOkHttpClient.base.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)

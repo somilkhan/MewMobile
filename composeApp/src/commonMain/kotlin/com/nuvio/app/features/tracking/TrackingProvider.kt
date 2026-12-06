@@ -21,7 +21,6 @@ enum class TrackingProviderId(
     SIMKL("simkl", "Simkl"),
     MDBLIST("mdblist", "MDBList"),
     ANILIST("anilist", "AniList"),
-    MY_ANIME_LIST("myanimelist", "MyAnimeList"),
     WETRAKR("wetrakr", "WeTrakr"),
     PUBLICMETADB("publicmetadb", "PublicMetaDB");
 

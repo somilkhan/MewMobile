@@ -13,24 +13,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nuvio.app.core.diagnostics.RuntimeDiagnostics
-import com.nuvio.app.core.network.DnsOverHttpsProvider
-import com.nuvio.app.core.network.DnsOverHttpsSettingsRepository
+import com.nuvio.app.core.network.DnsProvider
 import com.nuvio.app.core.network.DnsSettingsRepository
 import com.nuvio.app.core.ui.DialogButton
-import com.nuvio.app.core.ui.DialogButtonStyle
 import com.nuvio.app.core.ui.DialogButtons
+import com.nuvio.app.core.ui.DialogButtonStyle
 import com.nuvio.app.core.ui.DialogOption
 import com.nuvio.app.core.ui.DialogSurface
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.library.clearLibraryReleaseScheduleCache
+import com.nuvio.app.features.calendar.CalendarRepository
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.watched.WatchedClock
 import com.nuvio.app.features.watchprogress.ContinueWatchingEnrichmentCache
@@ -76,17 +72,7 @@ import nuvio.composeapp.generated.resources.sentry_sent_title
 import nuvio.composeapp.generated.resources.sentry_turn_off
 import nuvio.composeapp.generated.resources.sentry_turn_on
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Surface
 
-@OptIn(ExperimentalMaterial3Api::class)
 internal fun LazyListScope.advancedSettingsContent(
     isTablet: Boolean,
     rememberLastProfileEnabled: Boolean,
@@ -110,11 +96,10 @@ internal fun LazyListScope.advancedSettingsContent(
     }
     if (DnsSettingsRepository.isSupported) {
         item {
-            val dnsSettings by remember {
-                DnsOverHttpsSettingsRepository.ensureLoaded()
-                DnsOverHttpsSettingsRepository.uiState
+            val dnsProvider by remember {
+                DnsSettingsRepository.ensureLoaded()
+                DnsSettingsRepository.provider
             }.collectAsStateWithLifecycle()
-            val dnsProvider = dnsSettings.provider
             var showDnsDialog by rememberSaveable { mutableStateOf(false) }
             SettingsSection(
                 title = stringResource(Res.string.settings_advanced_section_network),
@@ -133,7 +118,7 @@ internal fun LazyListScope.advancedSettingsContent(
                 DnsProviderDialog(
                     selected = dnsProvider,
                     onSelected = { provider ->
-                        DnsOverHttpsSettingsRepository.setProvider(provider)
+                        DnsSettingsRepository.setProvider(provider)
                         showDnsDialog = false
                     },
                     onDismiss = { showDnsDialog = false },
@@ -179,111 +164,6 @@ internal fun LazyListScope.advancedSettingsContent(
         }
     }
     item {
-        val clipboard = LocalClipboardManager.current
-        var showLogs by rememberSaveable { mutableStateOf(false) }
-        var copied by rememberSaveable { mutableStateOf(false) }
-        var exported by rememberSaveable { mutableStateOf(false) }
-        var logs by remember { mutableStateOf(RuntimeDiagnostics.snapshotText()) }
-
-        SettingsSection(
-            title = "Logs",
-            isTablet = isTablet,
-        ) {
-            SettingsGroup(isTablet = isTablet) {
-                SettingsNavigationRow(
-                    title = "View logs",
-                    description = "Open recent runtime and CloudStream diagnostics.",
-                    isTablet = isTablet,
-                    onClick = {
-                        logs = RuntimeDiagnostics.snapshotText()
-                        showLogs = true
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsNavigationRow(
-                    title = if (copied) "Logs copied" else "Copy logs",
-                    description = "Copy diagnostics to the clipboard.",
-                    isTablet = isTablet,
-                    onClick = {
-                        logs = RuntimeDiagnostics.snapshotText()
-                        clipboard.setText(AnnotatedString(logs))
-                        copied = true
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsNavigationRow(
-                    title = if (exported) "Export started" else "Export logs",
-                    description = "Save diagnostics as a file for debugging or support.",
-                    isTablet = isTablet,
-                    onClick = {
-                        logs = RuntimeDiagnostics.snapshotText()
-                        NuvioEnhancedBackupFileBridge.exportBackup(
-                            fileName = "mew-diagnostics.txt",
-                            payload = logs,
-                        ) { result ->
-                            exported = result.isSuccess
-                        }
-                    },
-                )
-            }
-        }
-
-        if (showLogs) {
-            BasicAlertDialog(onDismissRequest = { showLogs = false }) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.nuvio.colors.surfaceDialog,
-                    shape = MaterialTheme.nuvio.shapes.dialog,
-                ) {
-                    Column(modifier = Modifier.padding(MaterialTheme.nuvio.spacing.dialogPadding)) {
-                        Text(
-                            text = "Runtime logs",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.nuvio.colors.textPrimary,
-                        )
-                        Spacer(modifier = Modifier.height(NuvioTokens.Space.s12))
-                        Text(
-                            text = logs,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.nuvio.colors.textMuted,
-                        )
-                        Spacer(modifier = Modifier.height(NuvioTokens.Space.s12))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
-                        ) {
-                            Button(
-                                onClick = {
-                                    logs = RuntimeDiagnostics.snapshotText()
-                                    clipboard.setText(AnnotatedString(logs))
-                                    copied = true
-                                },
-                                shape = MaterialTheme.nuvio.shapes.button,
-                            ) {
-                                Text("Copy")
-                            }
-                            Spacer(modifier = Modifier.width(NuvioTokens.Space.s10))
-                            Button(
-                                onClick = {
-                                    logs = RuntimeDiagnostics.snapshotText()
-                                    NuvioEnhancedBackupFileBridge.exportBackup(
-                                        fileName = "mew-diagnostics.txt",
-                                        payload = logs,
-                                    ) { result ->
-                                        exported = result.isSuccess
-                                    }
-                                },
-                                shape = MaterialTheme.nuvio.shapes.button,
-                            ) {
-                                Text("Export")
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-    item {
         SettingsConfigBackupSection(isTablet = isTablet)
     }
     item {
@@ -306,6 +186,9 @@ internal fun LazyListScope.advancedSettingsContent(
                         if (!cleared) {
                             ContinueWatchingEnrichmentCache.clearAll(ProfileRepository.activeProfileId)
                             cleared = true
+                            scope.launch {
+                                CalendarRepository.expireAll()
+                            }
                             scope.launch {
                                 WatchProgressRepository.clearLocalAndForceSnapshotRefreshFromServer(
                                     ProfileRepository.activeProfileId,
@@ -456,6 +339,7 @@ private fun SentryInfoSection(
             text = title,
             style = MaterialTheme.typography.titleSmall,
             color = tokens.colors.textPrimary,
+            fontWeight = FontWeight.SemiBold,
         )
         Text(
             text = body,
@@ -466,17 +350,17 @@ private fun SentryInfoSection(
 }
 
 @Composable
-private fun dnsProviderLabel(provider: DnsOverHttpsProvider): String =
-    if (provider == DnsOverHttpsProvider.None) {
+private fun dnsProviderLabel(provider: DnsProvider): String =
+    if (provider == DnsProvider.SYSTEM) {
         stringResource(Res.string.settings_advanced_dns_system)
     } else {
-        stringResource(Res.string.settings_advanced_dns_doh_format, provider.label)
+        stringResource(Res.string.settings_advanced_dns_doh_format, provider.displayName)
     }
 
 @Composable
 private fun DnsProviderDialog(
-    selected: DnsOverHttpsProvider,
-    onSelected: (DnsOverHttpsProvider) -> Unit,
+    selected: DnsProvider,
+    onSelected: (DnsProvider) -> Unit,
     onDismiss: () -> Unit,
 ) {
     DialogSurface(
@@ -485,12 +369,12 @@ private fun DnsProviderDialog(
         message = stringResource(Res.string.settings_advanced_dns_note),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
-            DnsOverHttpsProvider.entries.forEach { provider ->
+            DnsProvider.entries.forEach { provider ->
                 DialogOption(
-                    text = if (provider == DnsOverHttpsProvider.None) {
+                    text = if (provider == DnsProvider.SYSTEM) {
                         stringResource(Res.string.settings_advanced_dns_system)
                     } else {
-                        provider.label
+                        provider.displayName
                     },
                     selected = provider == selected,
                     onClick = { onSelected(provider) },

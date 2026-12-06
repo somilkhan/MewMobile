@@ -14,11 +14,9 @@ internal expect object SimklAuthStorage {
     fun saveMetadataPayload(payload: String)
     fun loadAccessToken(): String?
     fun saveAccessToken(value: String?)
-    fun loadCodeVerifier(): String?
-    fun saveCodeVerifier(value: String?)
     fun loadRefreshToken(): String?
     fun saveRefreshToken(value: String?)
-    fun loadManualClientId(): String?
-    fun saveManualClientId(value: String?)
+    fun loadCodeVerifier(): String?
+    fun saveCodeVerifier(value: String?)
     fun removeProfile(profileId: Int)
 }

@@ -8,6 +8,7 @@ internal actual object PlatformLocalAccountDataCleaner {
         "nuvio_addons",
         "nuvio_library",
         "nuvio_library_display_settings",
+        "nuvio_library_release_schedule",
         "nuvio_home_catalog_settings",
         "nuvio_player_settings",
         "torrent_settings",
@@ -17,7 +18,6 @@ internal actual object PlatformLocalAccountDataCleaner {
         "nuvio_theme_settings",
         "nuvio_poster_card_style",
         "nuvio_debrid_settings",
-        "nuvio_tmdb_settings",
         "nuvio_mdblist_settings",
         "nuvio_mdblist_auth",
         "nuvio_mdblist_sync",
@@ -40,11 +40,13 @@ internal actual object PlatformLocalAccountDataCleaner {
         "nuvio_cw_enrichment",
         "nuvio_episode_release_notifications",
         "nuvio_episode_release_notifications_platform",
+        "nuvio_calendar",
         "nuvio_watch_progress",
         "nuvio_discover_selection",
         "nuvio_collection_mobile_settings",
         "nuvio_collections",
         "nuvio_plugins",
+        "nuvio_member_access",
     )
 
     private var appContext: Context? = null
@@ -61,6 +63,8 @@ internal actual object PlatformLocalAccountDataCleaner {
                 .clear()
                 .apply()
         }
+        com.nuvio.app.features.downloads.DownloadsStorage.clearUnfinishedDownloads()
+        com.nuvio.app.features.downloads.DownloadsPlatformDownloader.clearUnfinishedTransfers()
         context.filesDir.resolve("nuvio_plugin_scrapers").deleteRecursively()
     }
 }

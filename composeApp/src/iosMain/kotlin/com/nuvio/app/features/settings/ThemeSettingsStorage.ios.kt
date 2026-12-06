@@ -14,9 +14,7 @@ import platform.UIKit.UIUserInterfaceIdiomPad
 
 actual object ThemeSettingsStorage {
     private const val selectedThemeKey = "selected_theme"
-    private const val customThemeFirstColorKey = "custom_theme_first_color"
-    private const val customThemeSecondColorKey = "custom_theme_second_color"
-    private const val liquidGlassAutoHideOnScrollEnabledKey = "liquid_glass_auto_hide_on_scroll_enabled"
+    private const val customThemeColorsKey = "custom_theme_colors"
     private const val amoledEnabledKey = "amoled_enabled"
     private const val liquidGlassNativeTabBarEnabledKey = "liquid_glass_native_tab_bar_enabled"
     private const val dynamicArtworkBackgroundEnabledKey = "dynamic_artwork_background_enabled"
@@ -39,9 +37,7 @@ actual object ThemeSettingsStorage {
     private const val navBarLiquidGlassSelectionEffectsKey = "enhanced_local_nav_bar_liquid_glass_selection_effects"
     private val profileScopedSyncKeys = listOf(
         selectedThemeKey,
-        customThemeFirstColorKey,
-        customThemeSecondColorKey,
-        liquidGlassAutoHideOnScrollEnabledKey,
+        customThemeColorsKey,
         amoledEnabledKey,
         navBarGlowEnabledKey,
         liquidGlassNativeTabBarEnabledKey,
@@ -49,38 +45,18 @@ actual object ThemeSettingsStorage {
         navBarPositionKey,
     )
 
-    actual fun loadSelectedTheme(): String? =
-        NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(selectedThemeKey))
+    actual fun loadSelectedTheme(profileId: Int): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(selectedThemeKey, profileId))
 
     actual fun saveSelectedTheme(themeName: String) {
         NSUserDefaults.standardUserDefaults.setObject(themeName, forKey = ProfileScopedKey.of(selectedThemeKey))
     }
 
-    actual fun loadCustomThemeFirstColor(): String? =
-        NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(customThemeFirstColorKey))
+    actual fun loadCustomThemeColors(profileId: Int): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(customThemeColorsKey, profileId))
 
-    actual fun saveCustomThemeFirstColor(colorName: String) {
-        NSUserDefaults.standardUserDefaults.setObject(colorName, forKey = ProfileScopedKey.of(customThemeFirstColorKey))
-    }
-
-    actual fun loadCustomThemeSecondColor(): String? =
-        NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(customThemeSecondColorKey))
-
-    actual fun saveCustomThemeSecondColor(colorName: String) {
-        NSUserDefaults.standardUserDefaults.setObject(colorName, forKey = ProfileScopedKey.of(customThemeSecondColorKey))
-    }
-
-    actual fun loadLiquidGlassAutoHideOnScrollEnabled(): Boolean? {
-        val defaults = NSUserDefaults.standardUserDefaults
-        val key = ProfileScopedKey.of(liquidGlassAutoHideOnScrollEnabledKey)
-        return if (defaults.objectForKey(key) != null) defaults.boolForKey(key) else null
-    }
-
-    actual fun saveLiquidGlassAutoHideOnScrollEnabled(enabled: Boolean) {
-        NSUserDefaults.standardUserDefaults.setBool(
-            enabled,
-            forKey = ProfileScopedKey.of(liquidGlassAutoHideOnScrollEnabledKey),
-        )
+    actual fun saveCustomThemeColors(colors: String) {
+        NSUserDefaults.standardUserDefaults.setObject(colors, forKey = ProfileScopedKey.of(customThemeColorsKey))
     }
 
     actual fun loadAmoledEnabled(): Boolean? {
@@ -293,9 +269,7 @@ actual object ThemeSettingsStorage {
 
     actual fun exportToSyncPayload(): JsonObject = buildJsonObject {
         loadSelectedTheme()?.let { put(selectedThemeKey, encodeSyncString(it)) }
-        loadCustomThemeFirstColor()?.let { put(customThemeFirstColorKey, encodeSyncString(it)) }
-        loadCustomThemeSecondColor()?.let { put(customThemeSecondColorKey, encodeSyncString(it)) }
-        loadLiquidGlassAutoHideOnScrollEnabled()?.let { put(liquidGlassAutoHideOnScrollEnabledKey, encodeSyncBoolean(it)) }
+        loadCustomThemeColors()?.let { put(customThemeColorsKey, encodeSyncString(it)) }
         loadNavBarGlowEnabled()?.let { put(navBarGlowEnabledKey, encodeSyncBoolean(it)) }
         loadAmoledEnabled()?.let { put(amoledEnabledKey, encodeSyncBoolean(it)) }
         loadLiquidGlassNativeTabBarEnabled()?.let { put(liquidGlassNativeTabBarEnabledKey, encodeSyncBoolean(it)) }
@@ -309,9 +283,7 @@ actual object ThemeSettingsStorage {
         }
 
         payload.decodeSyncString(selectedThemeKey)?.let(::saveSelectedTheme)
-        payload.decodeSyncString(customThemeFirstColorKey)?.let(::saveCustomThemeFirstColor)
-        payload.decodeSyncString(customThemeSecondColorKey)?.let(::saveCustomThemeSecondColor)
-        payload.decodeSyncBoolean(liquidGlassAutoHideOnScrollEnabledKey)?.let(::saveLiquidGlassAutoHideOnScrollEnabled)
+        payload.decodeSyncString(customThemeColorsKey)?.let(::saveCustomThemeColors)
         payload.decodeSyncBoolean(navBarGlowEnabledKey)?.let(::saveNavBarGlowEnabled)
         payload.decodeSyncBoolean(amoledEnabledKey)?.let(::saveAmoledEnabled)
         payload.decodeSyncBoolean(liquidGlassNativeTabBarEnabledKey)?.let(::saveLiquidGlassNativeTabBarEnabled)

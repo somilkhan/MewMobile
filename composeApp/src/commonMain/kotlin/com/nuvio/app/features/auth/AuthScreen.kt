@@ -84,7 +84,6 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -106,7 +105,6 @@ import kotlin.math.sin
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_auth_already_have_account
-import nuvio.composeapp.generated.resources.compose_auth_brand_name
 import nuvio.composeapp.generated.resources.compose_auth_continue_without_account
 import nuvio.composeapp.generated.resources.compose_auth_create_account
 import nuvio.composeapp.generated.resources.compose_auth_dont_have_account
@@ -548,8 +546,9 @@ private fun AuthLargeLayout(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.Start,
         ) {
-            AuthBrandWordmark(
-                height = 60.dp * scale,
+            AppBrandWordmark(
+                contentDescription = null,
+                modifier = Modifier.height(60.dp * scale),
             )
             Spacer(modifier = Modifier.height(32.dp * scale))
             Text(
@@ -647,7 +646,10 @@ private fun AuthBrandLockup(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        AuthBrandWordmark(height = logoHeight)
+        AppBrandWordmark(
+            contentDescription = null,
+            modifier = Modifier.height(logoHeight),
+        )
         Spacer(modifier = Modifier.height(14.dp))
         Text(
             text = stringResource(Res.string.compose_auth_tagline),
@@ -657,25 +659,6 @@ private fun AuthBrandLockup(
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.Normal,
             ),
-        )
-    }
-}
-
-@Composable
-private fun AuthBrandWordmark(
-    height: Dp,
-    modifier: Modifier = Modifier,
-) {
-    val brandName = stringResource(Res.string.compose_auth_brand_name)
-    Row(
-        modifier = modifier
-            .height(height)
-            .semantics(mergeDescendants = true) { contentDescription = brandName },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AppBrandWordmark(
-            contentDescription = null,
-            modifier = Modifier.height(height),
         )
     }
 }
@@ -1207,23 +1190,23 @@ private fun Modifier.authGradientBackground(largeScreen: Boolean): Modifier = dr
     )
     val colorStops = if (largeScreen) {
         arrayOf(
-            0f to Color(0xFF151515),
-            0.14f to Color(0xFF151515),
-            0.26f to Color(0xFF111111),
-            0.36f to Color(0xFF0C0C0C),
-            0.48f to Color(0xFF070707),
-            0.60f to Color(0xFF030303),
+            0f to Color(0xFF21113B),
+            0.14f to Color(0xFF21113B),
+            0.26f to Color(0xFF1A0E2F),
+            0.36f to Color(0xFF130A23),
+            0.48f to Color(0xFF0A060F),
+            0.60f to Color(0xFF050408),
             0.70f to Color.Black,
             1f to Color.Black,
         )
     } else {
         arrayOf(
-            0f to Color(0xFF151515),
-            0.12f to Color(0xFF151515),
-            0.24f to Color(0xFF111111),
-            0.34f to Color(0xFF0C0C0C),
-            0.44f to Color(0xFF070707),
-            0.58f to Color(0xFF030303),
+            0f to Color(0xFF21113B),
+            0.12f to Color(0xFF21113B),
+            0.24f to Color(0xFF1A0E2F),
+            0.34f to Color(0xFF130A23),
+            0.44f to Color(0xFF0A060F),
+            0.58f to Color(0xFF050408),
             0.64f to Color.Black,
             1f to Color.Black,
         )

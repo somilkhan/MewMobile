@@ -1,10 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">金色</string>
     <string name="theme_jade">玉色</string>
     <string name="theme_rose_gold">玫瑰金</string>
     <string name="theme_arctic_blue">极地蓝</string>
     <string name="theme_graphite">石墨灰</string>
-    <string name="theme_sumi">墨</string>
     <string name="profile_choose_background">选择个人资料背景</string>
     <string name="profile_background_member_note">自定义背景网址可从 Nuvio 网页面板配置。</string>
     <string name="profile_background_normal">普通</string>
@@ -66,8 +66,6 @@
     <string name="addons_modal_failure_title">安装失败</string>
     <string name="addons_modal_success_message">%1$s 已验证并成功添加。</string>
     <string name="addons_modal_success_title">扩展已安装</string>
-    <string name="addons_move_down">下移扩展</string>
-    <string name="addons_move_up">上移扩展</string>
     <string name="addons_overview_active">已启用</string>
     <string name="addons_overview_addons">扩展</string>
     <string name="addons_overview_catalogs">目录</string>
@@ -455,7 +453,6 @@
     <string name="compose_player_panel_streams">播放源</string>
     <string name="compose_player_playback_error">播放出错</string>
     <string name="compose_player_playing">播放中</string>
-    <string name="compose_player_fetch_subtitles">点按获取字幕</string>
     <string name="compose_player_go_back">返回</string>
     <string name="compose_player_reload">重新加载</string>
     <string name="compose_player_reset">重置</string>
@@ -791,7 +788,6 @@
     <string name="settings_poster_width_dense">密集</string>
     <string name="settings_poster_width_large">大</string>
     <string name="settings_poster_width_standard">标准</string>
-    <!-- Custom Poster URL -->
     <string name="settings_custom_poster_title">自定义海报来源</string>
     <string name="settings_custom_poster_description">提供外部服务的海报链接模板。若某部作品缺少对应占位符的值，则改用原始海报。</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -799,7 +795,6 @@
     <string name="settings_custom_poster_none">未配置模板</string>
     <string name="settings_custom_poster_save">保存</string>
     <string name="settings_custom_poster_clear">清除</string>
-    <!-- Custom Poster URL - Screen Toggles -->
     <string name="settings_custom_poster_apply_to">应用自定义海报的位置</string>
     <string name="settings_custom_poster_screen_home">首页</string>
     <string name="settings_custom_poster_screen_continue_watching">继续观看</string>
@@ -1829,7 +1824,6 @@
     <string name="trakt_sign_in_complete_failed">完成 Trakt 登录失败</string>
     <string name="trakt_user_fallback">Trakt 用户</string>
     <string name="trakt_watchlist">待看清单</string>
-    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">Trakt 授权已过期</string>
     <string name="trakt_error_list_not_found">未找到 Trakt 列表</string>
     <string name="trakt_error_list_limit_reached">已达 Trakt 列表数量上限</string>
@@ -2027,12 +2021,9 @@
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
-    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">提交片头</string>
     <string name="player_action_video_settings">视频设置</string>
-    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">%1$s 无法使用云媒体库。</string>
-    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">视频</string>
     <string name="player_video_settings_reset_tuning">恢复默认调校</string>
     <string name="player_video_settings_output_preset">输出预设</string>
@@ -2047,7 +2038,6 @@
     <string name="player_video_settings_contrast">对比度</string>
     <string name="player_video_settings_saturation">饱和度</string>
     <string name="player_video_settings_gamma">伽马</string>
-    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">原生 EDR</string>
     <string name="player_ios_preset_native_edr_desc">最适合支持 HDR 的 iPhone 和 iPad。</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR 色调映射</string>
@@ -2057,7 +2047,6 @@
     <string name="player_ios_preset_custom_label">自定义</string>
     <string name="player_ios_preset_custom_desc">使用下方的自定义高级参数。</string>
     <string name="player_ios_hardware_decoder_off">关闭</string>
-    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">iOS 视频输出</string>
     <string name="settings_playback_ios_hardware_decoder">硬件解码器</string>
     <string name="settings_playback_ios_extended_dynamic_range">扩展动态范围</string>
@@ -2066,13 +2055,11 @@
     <string name="settings_playback_ios_display_color_hint_desc">默认让 mpv 以当前显示器的色彩空间为目标。</string>
     <string name="settings_playback_ios_target_primaries">目标原色</string>
     <string name="settings_playback_ios_target_transfer">目标传输函数</string>
-    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">iOS 音频输出</string>
     <string name="settings_playback_ios_audio_output">音频输出</string>
     <string name="settings_playback_ios_audio_output_auto_desc">在 AVFoundation 输出被临时禁用时使用 AudioUnit。</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">实验性支持空间音频与多声道输出。</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">使用旧版 AudioUnit 输出。</string>
-    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">结果管理</string>
     <string name="settings_debrid_max_results">最大结果数</string>
     <string name="settings_debrid_max_results_desc">限制显示的结果数量。</string>
@@ -2084,83 +2071,69 @@
     <string name="settings_debrid_per_quality_limit_desc">排序后限制重复的 BluRay、WEB-DL、REMUX 结果数量。</string>
     <string name="settings_debrid_size_range">大小范围</string>
     <string name="settings_debrid_size_range_desc">按文件大小筛选结果。</string>
-    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">了解更多</string>
     <string name="settings_debrid_template_default_format">默认格式</string>
     <string name="settings_debrid_template_original_format">原始格式</string>
     <string name="settings_debrid_release_groups_hint">每行输入一个制作组。</string>
-    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">原始顺序</string>
     <string name="settings_debrid_sort_best_quality">画质优先</string>
     <string name="settings_debrid_sort_largest">从大到小</string>
     <string name="settings_debrid_sort_smallest">从小到大</string>
     <string name="settings_debrid_sort_best_audio">音质优先</string>
     <string name="settings_debrid_sort_language">语言优先</string>
-    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">任意</string>
     <string name="settings_debrid_selection_count">已选 %1$d 项</string>
-    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">全部结果</string>
     <string name="settings_debrid_results_count">%1$d 条结果</string>
-    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">不超过 %1$dGB</string>
     <string name="settings_debrid_size_min">%1$dGB 以上</string>
     <string name="settings_debrid_size_range_value">%1$d-%2$dGB</string>
-    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">偏好的分辨率</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">按默认顺序优先排序选中的分辨率。</string>
     <string name="settings_debrid_rule_required_resolutions">必需的分辨率</string>
     <string name="settings_debrid_rule_required_resolutions_desc">仅显示选中的分辨率。</string>
     <string name="settings_debrid_rule_excluded_resolutions">排除的分辨率</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">隐藏选中的分辨率。</string>
-    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">偏好的画质</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">按默认顺序优先排序选中的画质。</string>
     <string name="settings_debrid_rule_required_qualities">必需的画质</string>
     <string name="settings_debrid_rule_required_qualities_desc">仅显示选中的画质。</string>
     <string name="settings_debrid_rule_excluded_qualities">排除的画质</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">隐藏选中的画质。</string>
-    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">偏好的画面标签</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">对 DV、HDR、10bit、IMAX 等标签优先排序。</string>
     <string name="settings_debrid_rule_required_visual_tags">必需的画面标签</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">仅保留包含 DV、HDR、10bit、IMAX、SDR 等标签的结果。</string>
     <string name="settings_debrid_rule_excluded_visual_tags">排除的画面标签</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">隐藏 DV、HDR、10bit、3D 等标签。</string>
-    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">偏好的音频标签</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">对 Atmos、TrueHD、DTS、AAC 等标签优先排序。</string>
     <string name="settings_debrid_rule_required_audio_tags">必需的音频标签</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">仅保留包含 Atmos、TrueHD、DTS、AAC 等标签的结果。</string>
     <string name="settings_debrid_rule_excluded_audio_tags">排除的音频标签</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">隐藏选中的音频标签。</string>
-    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">偏好的声道</string>
     <string name="settings_debrid_rule_preferred_channels_desc">优先排序偏好的声道布局。</string>
     <string name="settings_debrid_rule_required_channels">必需的声道</string>
     <string name="settings_debrid_rule_required_channels_desc">仅显示选中的声道布局。</string>
     <string name="settings_debrid_rule_excluded_channels">排除的声道</string>
     <string name="settings_debrid_rule_excluded_channels_desc">隐藏选中的声道布局。</string>
-    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">偏好的编码</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">对 AV1、HEVC、AVC 等编码优先排序。</string>
     <string name="settings_debrid_rule_required_encodes">必需的编码</string>
     <string name="settings_debrid_rule_required_encodes_desc">仅保留 AV1、HEVC、AVC 等编码。</string>
     <string name="settings_debrid_rule_excluded_encodes">排除的编码</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">隐藏选中的编码格式。</string>
-    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">偏好的语言</string>
     <string name="settings_debrid_rule_preferred_languages_desc">优先排序偏好的音频语言。</string>
     <string name="settings_debrid_rule_required_languages">必需的语言</string>
     <string name="settings_debrid_rule_required_languages_desc">仅显示包含所选语言的结果。</string>
     <string name="settings_debrid_rule_excluded_languages">排除的语言</string>
     <string name="settings_debrid_rule_excluded_languages_desc">隐藏所有语言都被排除的结果。</string>
-    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">必需的制作组</string>
     <string name="settings_debrid_rule_required_release_groups_desc">仅显示选中的制作组。</string>
     <string name="settings_debrid_rule_excluded_release_groups">排除的制作组</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">隐藏选中的制作组。</string>
-    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">提交时间点</string>
     <string name="submit_intro_segment_type">片段类型</string>
     <string name="submit_intro_segment_intro">片头</string>
@@ -2170,31 +2143,24 @@
     <string name="submit_intro_end_time">结束时间（MM:SS）</string>
     <string name="submit_intro_submit">提交</string>
     <string name="submit_intro_capture">抓取</string>
-    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">硬件解码器</string>
     <string name="settings_playback_ios_audio_output_dialog">音频输出</string>
     <string name="settings_playback_ios_target_primaries_dialog">目标原色</string>
     <string name="settings_playback_ios_target_transfer_dialog">目标传输函数</string>
-    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">已解析的 Trakt 列表</string>
     <string name="collections_editor_tmdb_discover">TMDB 发现</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
-    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">请输入 Trakt 列表名称、链接或 ID</string>
     <string name="collections_editor_tmdb_invalid_id_error">请输入有效的 TMDB ID 或链接。</string>
     <string name="collections_editor_tmdb_load_error">无法加载 TMDB 来源</string>
     <string name="collections_editor_trakt_id_url_required">请输入 Trakt 列表 ID 或链接</string>
     <string name="collections_editor_trakt_load_error">无法加载 Trakt 列表</string>
-    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">加拿大</string>
     <string name="collections_editor_tmdb_country_au">澳大利亚</string>
     <string name="collections_editor_tmdb_country_de">德国</string>
-    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">电影</string>
     <string name="collections_editor_media_series_suffix">剧集</string>
-    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">云媒体库已禁用。</string>
-    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">API 密钥无效或连接失败</string>
     <string name="addons_manifest_missing_field">清单缺少“%1$s”</string>
     <string name="collections_editor_tmdb_collection_title_format">TMDB 合集 %1$s</string>
@@ -2318,7 +2284,6 @@
     <string name="updates_channel_beta_description">早期更新，可能存在缺陷、功能异常或表现不稳定。</string>
     <string name="updates_waiting_for_stable">下一个稳定版发布后你会收到通知</string>
     <string name="updates_release_missing_title">该版本没有标签或名称</string>
-    <!-- Continue Watching air date display -->
     <string name="cw_airs_date">播出时间 %1$s</string>
     <string name="cw_airs_today">今日播出</string>
     <string name="cw_airs_tomorrow">明日播出</string>
@@ -2335,7 +2300,6 @@
     </plurals>
     <string name="cw_new_episode">新剧集</string>
     <string name="cw_new_season">新季</string>
-    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">Trakt 列表 %1$s</string>
     <string name="external_player_android_system">Android 系统播放器</string>
     <string name="p2p_consent_title">P2P 流</string>
@@ -2379,7 +2343,6 @@
     <string name="player_torrent_loading_status">已下载 %1$s · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">启动 torrent 失败：%1$s</string>
     <string name="player_error_torrent">Torrent 错误：%1$s</string>
-    <!-- Person & TMDB entity detail (pass7) -->
     <string name="person_detail_born">出生日期</string>
     <string name="person_detail_place_of_birth">出生地</string>
     <string name="person_detail_credits">参与作品</string>
@@ -2538,6 +2501,10 @@
     <string name="subtitle_shadow_opacity">阴影不透明度</string>
     <string name="subtitle_shadow_size">阴影大小</string>
     <string name="subtitle_reset_appearance">重置外观</string>
+    <string name="theme_sumi">墨</string>
+    <string name="addons_move_down">下移扩展</string>
+    <string name="addons_move_up">上移扩展</string>
+    <string name="compose_player_fetch_subtitles">点按获取字幕</string>
     <string name="batch_download_failed_multiple">%1$d episodes could not be queued</string>
     <string name="batch_download_failed_single">%1$d episode could not be queued</string>
     <string name="downloads_action_continue_source_selection">Continue to source selection</string>

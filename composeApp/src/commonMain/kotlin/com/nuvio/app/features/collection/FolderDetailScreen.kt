@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.LocalRippleConfiguration
 import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,6 +64,7 @@ import com.nuvio.app.features.home.stableKey
 import com.nuvio.app.features.home.components.HomeCatalogRowSection
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.watching.application.WatchingState
+import com.nuvio.app.navigation.LocalUseNativeNavigation
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
@@ -87,21 +88,19 @@ fun FolderDetailScreen(
         WatchedRepository.uiState
     }.collectAsState()
     val folder = uiState.folder
+    val useNativeNavigation = LocalUseNativeNavigation.current
     val coverImageUrl = folder?.coverImageUrl?.takeIf { it.isNotBlank() }
-    val heroImageUrl = folder?.heroBackdropUrl?.takeIf { it.isNotBlank() } ?: coverImageUrl
-    val titleLogoUrl = folder?.titleLogoUrl?.takeIf { it.isNotBlank() }
-    val hasHeroBanner = heroImageUrl != null || titleLogoUrl != null
     val density = LocalDensity.current
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val maxHeroHeightPx = with(density) { FolderCoverHeight.toPx() }
-    var heroHeightPx by remember(hasHeroBanner, maxHeroHeightPx) {
-        mutableFloatStateOf(if (hasHeroBanner) maxHeroHeightPx else 0f)
+    var heroHeightPx by remember(coverImageUrl, maxHeroHeightPx) {
+        mutableFloatStateOf(if (coverImageUrl != null) maxHeroHeightPx else 0f)
     }
 
-    val heroScrollConnection = remember(hasHeroBanner, maxHeroHeightPx) {
+    val heroScrollConnection = remember(coverImageUrl, maxHeroHeightPx) {
         object : NestedScrollConnection {
             fun consumeHeroDelta(deltaY: Float): Float {
-                if (!hasHeroBanner || deltaY == 0f) return 0f
+                if (coverImageUrl == null || deltaY == 0f) return 0f
                 val previousHeight = heroHeightPx
                 val nextHeight = (previousHeight + deltaY).coerceIn(0f, maxHeroHeightPx)
                 heroHeightPx = nextHeight
@@ -121,12 +120,12 @@ fun FolderDetailScreen(
     }
 
     val heroHeight = with(density) { heroHeightPx.toDp() }
-    val heroCollapseFraction = if (!hasHeroBanner || maxHeroHeightPx == 0f) {
+    val heroCollapseFraction = if (coverImageUrl == null || maxHeroHeightPx == 0f) {
         1f
     } else {
         1f - (heroHeightPx / maxHeroHeightPx)
     }
-    val contentModifier = if (hasHeroBanner) {
+    val contentModifier = if (coverImageUrl != null) {
         Modifier.nestedScroll(heroScrollConnection)
     } else {
         Modifier
@@ -137,23 +136,28 @@ fun FolderDetailScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background),
     ) {
-        if (hasHeroBanner && heroHeight > 0.dp) {
+        if (coverImageUrl != null && heroHeight > 0.dp) {
             FolderCoverImage(
-                imageUrl = heroImageUrl,
-                titleLogoUrl = titleLogoUrl,
-                title = folder?.title ?: uiState.collectionTitle,
+                imageUrl = coverImageUrl,
+                title = folder.title,
                 modifier = Modifier.height(heroHeight),
             )
         }
 
-        NuvioScreenHeader(
-            title = folder?.title ?: uiState.collectionTitle,
-            modifier = Modifier.padding(horizontal = 16.dp),
-            includeStatusBarPadding = !hasHeroBanner,
-            topPadding = if (hasHeroBanner) statusBarTop * heroCollapseFraction else null,
-            onBack = onBack,
-            coverAbove = !hasHeroBanner,
-        )
+        if (useNativeNavigation) {
+            val nativeBarSpace = maxOf(statusBarTop, platformPhysicalTopInset() + NativeNavigationBarHeight) *
+                if (coverImageUrl != null) heroCollapseFraction else 1f
+            if (nativeBarSpace > 0.dp) Spacer(modifier = Modifier.height(nativeBarSpace))
+        } else {
+            NuvioScreenHeader(
+                title = folder?.title ?: uiState.collectionTitle,
+                modifier = Modifier.padding(horizontal = 16.dp),
+                includeStatusBarPadding = coverImageUrl == null,
+                topPadding = if (coverImageUrl != null) statusBarTop * heroCollapseFraction else null,
+                onBack = onBack,
+                coverAbove = coverImageUrl == null,
+            )
+        }
 
         if (folder == null && !uiState.isLoading) {
             Box(
@@ -199,37 +203,18 @@ private val NativeNavigationBarHeight = 44.dp
 
 @Composable
 private fun FolderCoverImage(
-    imageUrl: String?,
-    titleLogoUrl: String?,
+    imageUrl: String,
     title: String,
     modifier: Modifier = Modifier,
 ) {
-    Box(
+    AsyncImage(
+        model = imageUrl,
+        contentDescription = title,
         modifier = modifier
             .fillMaxWidth()
-            .height(FolderCoverHeight)
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.28f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (imageUrl != null) {
-            AsyncImage(
-                model = imageUrl,
-                contentDescription = title,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-        }
-        if (titleLogoUrl != null) {
-            AsyncImage(
-                model = titleLogoUrl,
-                contentDescription = title,
-                modifier = Modifier
-                    .fillMaxWidth(0.58f)
-                    .height(88.dp),
-                contentScale = ContentScale.Fit,
-            )
-        }
-    }
+            .height(FolderCoverHeight),
+        contentScale = ContentScale.Crop,
+    )
 }
 
 @Composable
@@ -258,7 +243,7 @@ private fun TabbedGridContent(
     Column(modifier = modifier.fillMaxSize()) {
         if (uiState.tabs.size > 1) {
             CompositionLocalProvider(LocalRippleConfiguration provides null) {
-                PrimaryScrollableTabRow(
+                ScrollableTabRow(
                     selectedTabIndex = uiState.selectedTabIndex,
                     modifier = Modifier.fillMaxWidth(),
                     edgePadding = 16.dp,
@@ -320,6 +305,7 @@ private fun TabbedGridContent(
                             NuvioPosterCard(
                                 title = item.name,
                                 imageUrl = item.poster,
+                                fallbackImageUrl = item.rawPosterUrl,
                                 shape = NuvioPosterShape.Poster,
                                 detailLine = item.releaseInfo,
                                 isWatched = WatchingState.isPosterWatched(
@@ -399,7 +385,6 @@ private fun PaginationLoadingFooter() {
     ) {
         NuvioLoadingIndicator(
             modifier = Modifier.size(28.dp),
-            color = MaterialTheme.colorScheme.primary,
         )
     }
 }
@@ -412,7 +397,6 @@ private fun LoadingIndicator() {
     ) {
         NuvioLoadingIndicator(
             modifier = Modifier.size(32.dp),
-            color = MaterialTheme.colorScheme.primary,
         )
     }
 }

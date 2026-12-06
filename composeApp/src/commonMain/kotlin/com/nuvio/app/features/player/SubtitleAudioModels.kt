@@ -24,7 +24,24 @@ data class SubtitleTrack(
     val language: String? = null,
     val isSelected: Boolean = false,
     val isForced: Boolean = false,
+    val formatBadge: SubtitleFormatBadge? = null,
 )
+
+enum class SubtitleFormatBadge(val label: String) {
+    ASS("ASS"),
+    PGS("PGS"),
+    VOBSUB("VobSub"),
+    DVB("DVB"),
+}
+
+internal fun subtitleFormatBadgeForCodec(codec: String?): SubtitleFormatBadge? =
+    when (codec?.trim()?.lowercase()) {
+        "ass", "ssa" -> SubtitleFormatBadge.ASS
+        "hdmv_pgs_subtitle", "pgssub" -> SubtitleFormatBadge.PGS
+        "dvd_subtitle", "dvdsub" -> SubtitleFormatBadge.VOBSUB
+        "dvb_subtitle", "dvbsub" -> SubtitleFormatBadge.DVB
+        else -> null
+    }
 
 data class AddonSubtitle(
     val id: String,
@@ -37,37 +54,9 @@ data class AddonSubtitle(
     val title: String? = null,
 )
 
-enum class SubtitleTab {
-    BuiltIn,
-    Addons,
-    Sync,
-    Style,
-}
-
-enum class AddonSubtitleStartupMode {
-    FAST_STARTUP,
-    PREFERRED_ONLY,
-    ALL_SUBTITLES,
-}
-
-enum class SubtitleFontFamily {
-    System,
-    SansSerif,
-    Serif,
-    Monospace,
-    Rounded,
-    Custom,
-}
-
-const val SUBTITLE_DELAY_MIN_MS = -600_000
-const val SUBTITLE_DELAY_MAX_MS = 600_000
+const val SUBTITLE_DELAY_MIN_MS = -60_000
+const val SUBTITLE_DELAY_MAX_MS = 60_000
 const val SUBTITLE_DELAY_STEP_MS = 100
-
-const val SUBTITLE_SHADOW_STRENGTH_MIN = 1
-const val SUBTITLE_SHADOW_STRENGTH_MAX = 5
-const val SUBTITLE_SHADOW_STRENGTH_DEFAULT = 2
-const val SUBTITLE_OUTLINE_WIDTH_MIN = 1
-const val SUBTITLE_OUTLINE_WIDTH_MAX = 5
 const val SUBTITLE_AUTO_SYNC_REACTION_COMPENSATION_MS = 300L
 const val AUDIO_DELAY_MIN_MS = -60_000
 const val AUDIO_DELAY_MAX_MS = 60_000
@@ -104,6 +93,19 @@ enum class AudioOutputChannels(
     }
 }
 
+/** Night mode level: how far dialogue and quiet sounds are lifted, from off to strong. */
+enum class NightMode(val settingValue: String) {
+    OFF("off"),
+    LIGHT("light"),
+    MEDIUM("medium"),
+    STRONG("strong");
+
+    companion object {
+        fun fromSettingValue(value: String?): NightMode =
+            entries.firstOrNull { it.settingValue == value } ?: OFF
+    }
+}
+
 /** The downmix setting only works through the app's FFmpeg audio decoder ("Prefer app decoders"). */
 val PlayerSettingsUiState.effectiveDownmixEnabled: Boolean
     get() = downmixEnabled && decoderPriority == 2
@@ -112,12 +114,11 @@ val PlayerSettingsUiState.effectiveDownmixEnabled: Boolean
 internal fun audioAmplificationGain(db: Int): Double =
     10.0.pow(db.coerceIn(AUDIO_AMPLIFICATION_MIN_DB, AUDIO_AMPLIFICATION_MAX_DB) / 20.0)
 
-// Mew keeps a 1-step outline as its default look; luq's native-outline checks compare against this.
-internal const val SUBTITLE_OUTLINE_WIDTH_DEFAULT = 1
+internal const val SUBTITLE_OUTLINE_WIDTH_DEFAULT = 2
 internal val subtitleOutlineWidthRange: IntRange = 1..5
 
 internal val subtitleFontSizeRangeSp: IntRange
-    get() = if (isIos) 6..40 else 12..40
+    get() = if (isIos) 6..40 else 12..60
 
 data class SubtitleStyleState(
     val textColor: Color = Color.White,
@@ -125,13 +126,8 @@ data class SubtitleStyleState(
     val outlineColor: Color = Color.Black,
     val outlineEnabled: Boolean = true,
     val outlineWidth: Int = SUBTITLE_OUTLINE_WIDTH_DEFAULT,
-    val shadowEnabled: Boolean = false,
-    val shadowStrength: Int = SUBTITLE_SHADOW_STRENGTH_DEFAULT,
     val bold: Boolean = false,
     val fontSizeSp: Int = 18,
-    val fontFamily: SubtitleFontFamily = SubtitleFontFamily.System,
-    val customFontName: String? = null,
-    val customFontPath: String? = null,
     val bottomOffset: Int = 20,
     val stripSdh: Boolean = false,
     val useForcedSubtitles: Boolean = true,
@@ -142,23 +138,6 @@ data class SubtitleStyleState(
         val DEFAULT = SubtitleStyleState()
     }
 }
-
-fun normalizeSubtitleShadowStrength(value: Int): Int =
-    value.coerceIn(SUBTITLE_SHADOW_STRENGTH_MIN, SUBTITLE_SHADOW_STRENGTH_MAX)
-
-fun normalizeSubtitleOutlineWidth(value: Int): Int =
-    value.coerceIn(SUBTITLE_OUTLINE_WIDTH_MIN, SUBTITLE_OUTLINE_WIDTH_MAX)
-
-fun SubtitleStyleState.usesCustomFont(): Boolean =
-    fontFamily == SubtitleFontFamily.Custom && !customFontPath.isNullOrBlank()
-
-fun SubtitleStyleState.shouldUseLibass(libassEnabled: Boolean): Boolean =
-    libassEnabled && !usesCustomFont()
-
-data class SubtitleFontImportResult(
-    val displayName: String,
-    val path: String,
-)
 
 data class SubtitleSyncCue(
     val startTimeMs: Long,
@@ -243,7 +222,6 @@ data class SubtitleAudioUiState(
     val subtitleStyle: SubtitleStyleState = SubtitleStyleState.DEFAULT,
     val showAudioModal: Boolean = false,
     val showSubtitleModal: Boolean = false,
-    val activeSubtitleTab: SubtitleTab = SubtitleTab.BuiltIn,
 )
 
 @Composable
@@ -251,4 +229,10 @@ fun localizedTrackDisplayName(label: String?, language: String?, index: Int): St
     if (!label.isNullOrBlank()) return label
     if (!language.isNullOrBlank()) return languageLabelForCode(language)
     return stringResource(Res.string.compose_player_track_number, index + 1)
+}
+
+enum class AddonSubtitleStartupMode {
+    FAST_STARTUP,
+    PREFERRED_ONLY,
+    ALL_SUBTITLES,
 }

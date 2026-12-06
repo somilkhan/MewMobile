@@ -20,13 +20,12 @@ import com.nuvio.app.features.p2p.P2pSettingsUiState
 import com.nuvio.app.features.p2p.P2pStreamingState
 import com.nuvio.app.features.player.skip.NextEpisodeInfo
 import com.nuvio.app.features.player.skip.SkipInterval
-import com.nuvio.app.features.settings.NuvioEnhancedSettingsUiState
-import com.nuvio.app.features.streams.StreamSubtitle
 import com.nuvio.app.features.streams.StreamsUiState
 import com.nuvio.app.features.tracking.TrackingMediaReference
 import com.nuvio.app.features.watched.WatchedUiState
 import com.nuvio.app.features.watchprogress.WatchProgressUiState
 import kotlinx.coroutines.CoroutineScope
+import com.nuvio.app.features.usenet.UsenetFallbackSession
 import kotlinx.coroutines.Job
 import kotlin.time.TimeMark
 
@@ -78,21 +77,16 @@ internal class PlayerScreenRuntime(
     val torrentFileIdx: Int? get() = args.torrentFileIdx
     val torrentFilename: String? get() = args.torrentFilename
     val torrentTrackers: List<String> get() = args.torrentTrackers
-    val initialStreamFilename: String? get() = args.initialStreamFilename
-    val initialStreamInfoHash: String? get() = args.initialStreamInfoHash
     val initialPositionMs: Long get() = args.initialPositionMs
     val initialProgressFraction: Float? get() = args.initialProgressFraction
     var externalSubtitles by mutableStateOf(args.externalSubtitles)
-    val randomEpisodeMode: Boolean get() = args.randomEpisodeMode
     val isSeries: Boolean get() = parentMetaType == "series"
     val isLiveTvPlayback: Boolean get() = contentType == "live"
-    val isLiveTv: Boolean get() = contentType == "live" || contentType == "live-tv"
 
     lateinit var scope: CoroutineScope
     lateinit var hapticFeedback: HapticFeedback
 
     var playerSettingsUiState by mutableStateOf(PlayerSettingsUiState())
-    var nuvioEnhancedSettingsUiState: NuvioEnhancedSettingsUiState = NuvioEnhancedSettingsUiState()
     var p2pSettingsUiState by mutableStateOf(P2pSettingsUiState())
     var p2pStreamingState by mutableStateOf<P2pStreamingState>(P2pStreamingState.Idle)
     var metaScreenSettingsUiState: MetaScreenSettingsUiState = MetaScreenSettingsUiState()
@@ -102,9 +96,9 @@ internal class PlayerScreenRuntime(
     var sourceStreamsState by mutableStateOf(StreamsUiState())
     var episodeStreamsRepoState by mutableStateOf(StreamsUiState())
     var metaUiState: MetaDetailsUiState = MetaDetailsUiState()
-    var addonsUiState: AddonsUiState = AddonsUiState()
-    var addonSubtitles: List<AddonSubtitle> = emptyList()
-    var isLoadingAddonSubtitles: Boolean = false
+    var addonsUiState by mutableStateOf(AddonsUiState())
+    var addonSubtitles by mutableStateOf<List<AddonSubtitle>>(emptyList())
+    var isLoadingAddonSubtitles by mutableStateOf(false)
 
     var horizontalSafePadding: Dp = 0.dp
     var metrics: PlayerLayoutMetrics = PlayerLayoutMetrics.fromWidth(0.dp)
@@ -147,10 +141,7 @@ internal class PlayerScreenRuntime(
 
     var activeSourceHeaders by mutableStateOf(sanitizePlaybackHeaders(sourceHeaders))
     var activeSourceResponseHeaders by mutableStateOf(sanitizePlaybackResponseHeaders(sourceResponseHeaders))
-    var activeExternalSubtitles by mutableStateOf(externalSubtitles)
-    var activeStreamType by mutableStateOf(
-        if (torrentInfoHash != null) p2pPlaybackStreamType(streamType, torrentFilename) else streamType,
-    )
+    var activeStreamType by mutableStateOf(streamType)
     var activeTorrentInfoHash by mutableStateOf(torrentInfoHash)
     var activeTorrentFileIdx by mutableStateOf(torrentFileIdx)
     var activeTorrentFilename by mutableStateOf(torrentFilename)
@@ -171,15 +162,13 @@ internal class PlayerScreenRuntime(
     var activeLogo by mutableStateOf(logo)
     var activeStream by mutableStateOf(args.stream)
     var currentStreamBingeGroup by mutableStateOf(initialBingeGroup)
-    // Preserve source identity before the first cache write. Torrent metadata remains
-    // authoritative for P2P sources; direct addon/debrid links use separate arguments.
-    var currentStreamFilename by mutableStateOf(torrentFilename ?: initialStreamFilename)
-    var currentStreamInfoHash by mutableStateOf(torrentInfoHash ?: initialStreamInfoHash)
+    var currentStreamFilename by mutableStateOf(args.stream?.behaviorHints?.filename)
+    var currentStreamInfoHash by mutableStateOf(args.stream?.infoHash)
     var activeSeasonNumber by mutableStateOf(seasonNumber)
     var activeEpisodeNumber by mutableStateOf(episodeNumber)
     var activeEpisodeTitle by mutableStateOf(episodeTitle)
-    var activePauseDescription by mutableStateOf(pauseDescription)
     var activeEpisodeThumbnail by mutableStateOf(episodeThumbnail)
+    var activePauseDescription by mutableStateOf(pauseDescription)
     var activeVideoId by mutableStateOf(videoId)
     var activeSubtitleExtras by mutableStateOf(args.subtitleExtras)
     var activeInitialPositionMs by mutableStateOf(initialPositionMs)
@@ -191,7 +180,6 @@ internal class PlayerScreenRuntime(
     var layoutSize by mutableStateOf(IntSize.Zero)
     var playbackSnapshot by mutableStateOf(PlayerPlaybackSnapshot())
     var playbackSnapshotKey by mutableStateOf<PlaybackKey?>(null)
-    var randomNextEpisodeMode by mutableStateOf(randomEpisodeMode)
     var playerController by mutableStateOf<PlayerEngineController?>(null)
     var playerControllerSourceUrl by mutableStateOf<String?>(null)
     var errorMessage by mutableStateOf<String?>(null)
@@ -210,14 +198,11 @@ internal class PlayerScreenRuntime(
     var initialLoadCompleted by mutableStateOf(false)
     var isMiniPresentation by mutableStateOf(false)
     var speedBoostRestoreSpeed by mutableStateOf<Float?>(null)
-    var pendingPlaybackSpeedRestore by mutableStateOf<Float?>(null)
     var isHoldToSpeedGestureActive by mutableStateOf(false)
     var initialSeekApplied by mutableStateOf(
         initialPositionMs <= 0L && ((initialProgressFraction ?: 0f) <= 0f),
     )
     var lastProgressPersistEpochMs by mutableStateOf(0L)
-    var lastProgressRemoteSyncEpochMs by mutableStateOf(0L)
-    var lastProgressRemoteSyncPositionMs by mutableStateOf(0L)
     var previousIsPlaying by mutableStateOf(false)
     var hasRequestedScrobbleStartForCurrentItem by mutableStateOf(false)
     var scrobbleStartRequestGeneration by mutableStateOf(0L)
@@ -275,17 +260,15 @@ internal class PlayerScreenRuntime(
     val isMoviePlayback: Boolean get() = parentMetaType == "movie" && !isLiveTvPlayback
     var nextEpisodeAutoPlaySearching by mutableStateOf(false)
     var nextEpisodeAutoPlaySourceName by mutableStateOf<String?>(null)
-    var nextEpisodeAutoPlayReady by mutableStateOf(false)
     var nextEpisodeAutoPlayCountdown by mutableStateOf<Int?>(null)
     var nextEpisodeAutoPlayJob by mutableStateOf<Job?>(null)
     var nextEpisodeAutoPlayAutomatic by mutableStateOf(false)
     var nextEpisodePreloadJob by mutableStateOf<Job?>(null)
     var nextEpisodePreloadTriggered by mutableStateOf(false)
-    var nextEpisodePreparationJob by mutableStateOf<Job?>(null)
-    var preloadedNextEpisodeStream by mutableStateOf<com.nuvio.app.features.streams.StreamItem?>(null)
-    var pendingNextEpisodeLaunch by mutableStateOf(false)
-    var pendingNextEpisodeLaunchWithCountdown by mutableStateOf(false)
-    var preloadedNextEpisodeVideoId by mutableStateOf<String?>(null)
+    var consecutiveAutoPlayCount by mutableStateOf(0)
+    var stillWatchingCountdown by mutableStateOf<Int?>(null)
+    var stillWatchingJob by mutableStateOf<Job?>(null)
+    var stillWatchingPlaybackPaused by mutableStateOf(false)
     var pendingP2pSwitch by mutableStateOf<PendingPlayerP2pSwitch?>(null)
     var credentialRefreshJob by mutableStateOf<Job?>(null)
     var credentialRefreshAttemptedSourceUrl by mutableStateOf<String?>(null)
@@ -296,18 +279,22 @@ internal class PlayerScreenRuntime(
     var sourceFallbackAttempts = 0
     val sourceFallbackTriedKeys = mutableSetOf<String>()
     var sourceFallbackJob: Job? = null
+    /** Automatic Usenet fallback of the release playing now, from the stream screen or a source switch. */
+    var usenetFallbackSession: UsenetFallbackSession? = null
+    var usenetFallbackJob: Job? = null
 
     var showAudioModal by mutableStateOf(false)
     var showSubtitleModal by mutableStateOf(false)
     var showVideoSettingsModal by mutableStateOf(false)
+    var showToolbarCustomizer by mutableStateOf(false)
     var showStreamInfoModal by mutableStateOf(false)
     var showUserRatingSheet by mutableStateOf(false)
     var showStreamInfo by mutableStateOf(false)
     var showPartyPanel by mutableStateOf(false)
     var showPartyChat by mutableStateOf(false)
     val isPanelOpen: Boolean
-        get() = showAudioModal || showSubtitleModal || showVideoSettingsModal || showStreamInfo ||
-            showPartyPanel || showSourcesPanel || showEpisodesPanel || showSubmitIntroModal ||
+        get() = showAudioModal || showSubtitleModal || showVideoSettingsModal || showToolbarCustomizer ||
+            showStreamInfo || showPartyPanel || showSourcesPanel || showEpisodesPanel || showSubmitIntroModal ||
             // Fork panels
             showChaptersPanel || showQualityPanel || showSpeedPanel || showLiveChannelsPanel ||
             showDiscTitlesPanel || showStreamInfoModal || showUserRatingSheet
@@ -324,7 +311,6 @@ internal class PlayerScreenRuntime(
     var engineFailoverDisarmed by mutableStateOf(false)
     var engineFailoverSourceIdentity: String? = null
     var pendingEngineSwitchTrackPreference by mutableStateOf<PendingEngineSwitchTrackPreference?>(null)
-    var showLiveTvChannelsPanel by mutableStateOf(false)
     var audioTracks by mutableStateOf<List<AudioTrack>>(emptyList())
     var serverAudioTracks by mutableStateOf<List<AudioTrack>>(emptyList())
     var serverSubtitleTracks by mutableStateOf<List<SubtitleTrack>>(emptyList())
@@ -335,15 +321,12 @@ internal class PlayerScreenRuntime(
     var selectedSubtitleIndex by mutableStateOf(-1)
     var selectedAddonSubtitleId by mutableStateOf<String?>(null)
     var useCustomSubtitles by mutableStateOf(false)
-    var autoAddonFallbackPending by mutableStateOf(false)
     var preferredAudioSelectionApplied by mutableStateOf(false)
     var appliedAudioPreferences: AppliedAudioPreferences? = null
     var preferredSubtitleSelectionApplied by mutableStateOf(false)
     var isUserExplicitAudioSelection by mutableStateOf(false)
     var isUserExplicitSubtitleSelection by mutableStateOf(false)
-    var manualSubtitleSelectionLocked by mutableStateOf(false)
-    var lastAppliedSubtitlePreferenceKey: String? = null
-    var activeSubtitleTab by mutableStateOf(SubtitleTab.BuiltIn)
+    var hasScannedTextTracksOnce by mutableStateOf(false)
     var autoFetchedAddonSubtitlesForKey by mutableStateOf<String?>(null)
     var trackPreferenceRestoreApplied by mutableStateOf(false)
     var subtitleDelayMs by mutableStateOf(0)
@@ -367,6 +350,7 @@ internal class PlayerScreenRuntime(
         get() = showAudioModal ||
             showSubtitleModal ||
             showVideoSettingsModal ||
+            showToolbarCustomizer ||
             showStreamInfoModal ||
             showStreamInfo ||
             showUserRatingSheet ||
@@ -380,9 +364,6 @@ internal class PlayerScreenRuntime(
             showSubmitIntroModal ||
             showParentalGuide ||
             episodeStreamsPanelState.showStreams
-    var visibleAddonSubtitlesCacheSource: List<AddonSubtitle>? = null
-    var visibleAddonSubtitlesCacheSettings: PlayerSettingsUiState? = null
-    var visibleAddonSubtitlesCache: List<AddonSubtitle> = emptyList()
 
     var lastSyncedSettingsResizeMode: PlayerResizeMode? = null
     var lastResetPlaybackIdentity: PlaybackKey? = null

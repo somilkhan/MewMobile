@@ -11,16 +11,16 @@ import io.github.jan.supabase.realtime.Realtime
 import io.github.jan.supabase.realtime.websocket.KtorRealtimeWebsocketFactory
 import io.github.jan.supabase.storage.Storage
 import io.github.jan.supabase.supabaseJson
-import io.ktor.client.plugins.websocket.WebSockets
-import io.ktor.serialization.kotlinx.KotlinxWebsocketSerializationConverter
-import kotlin.time.Duration.Companion.seconds
 import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.http.HttpHeaders
 import io.ktor.http.takeFrom
+import io.ktor.serialization.kotlinx.KotlinxWebsocketSerializationConverter
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import kotlin.time.Duration.Companion.seconds
 
 object SupabaseProvider {
     private val clientLock = SynchronizedObject()
@@ -109,10 +109,8 @@ object SupabaseProvider {
                     headers.append(HttpHeaders.UserAgent, userAgent)
                 }
                 install(HttpTimeout) {
-                    // Mew: longer timeouts for slow/mobile networks.
-                    requestTimeoutMillis = 60_000L
-                    connectTimeoutMillis = 30_000L
-                    socketTimeoutMillis = 60_000L
+                    requestTimeoutMillis = 30_000L
+                    connectTimeoutMillis = 15_000L
                 }
                 install(WebSockets) {
                     contentConverter = KotlinxWebsocketSerializationConverter(supabaseJson)

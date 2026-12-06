@@ -1,10 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">سنہری</string>
     <string name="theme_jade">جیڈ</string>
     <string name="theme_rose_gold">روز گولڈ</string>
     <string name="theme_arctic_blue">آرکٹک بلیو</string>
     <string name="theme_graphite">گریفائٹ</string>
-    <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">پروفائل کا پس منظر منتخب کریں</string>
     <string name="profile_background_member_note">Custom background URLs کو Nuvio web panel سے ترتیب دیا جا سکتا ہے۔</string>
     <string name="profile_background_normal">عام</string>
@@ -66,8 +66,6 @@
     <string name="addons_modal_failure_title">انسٹالیشن ناکام</string>
     <string name="addons_modal_success_message">%1$s کی تصدیق ہو گئی اور کامیابی سے شامل کر دیا گیا۔</string>
     <string name="addons_modal_success_title">Addon انسٹال ہو گیا</string>
-    <string name="addons_move_down">Addon کو نیچے منتقل کریں</string>
-    <string name="addons_move_up">Addon کو اوپر منتقل کریں</string>
     <string name="addons_overview_active">فعال</string>
     <string name="addons_overview_addons">Addons</string>
     <string name="addons_overview_catalogs">کیٹلاگز</string>
@@ -451,7 +449,6 @@
     <string name="compose_player_panel_streams">اسٹریمز</string>
     <string name="compose_player_playback_error">پلے بیک میں خرابی</string>
     <string name="compose_player_playing">چل رہا ہے</string>
-    <string name="compose_player_fetch_subtitles">سب ٹائٹلز حاصل کرنے کے لیے ٹیپ کریں</string>
     <string name="compose_player_go_back">واپس جائیں</string>
     <string name="compose_player_reload">دوبارہ لوڈ کریں</string>
     <string name="compose_player_reset">ری سیٹ کریں</string>
@@ -783,7 +780,6 @@
     <string name="settings_poster_width_dense">گھنا</string>
     <string name="settings_poster_width_large">بڑا</string>
     <string name="settings_poster_width_standard">معیاری</string>
-    <!-- Custom Poster URL -->
     <string name="settings_custom_poster_title">حسبِ ضرورت پوسٹر سورس</string>
     <string name="settings_custom_poster_description">کسی بیرونی سروس سے پوسٹر حاصل کرنے کے لیے URL پیٹرن فراہم کریں۔ اگر کسی عنوان کے لیے کسی placeholder کی ویلیو موجود نہ ہو تو اصل پوسٹر استعمال کیا جائے گا۔</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -1759,7 +1755,6 @@
     <string name="trakt_sign_in_complete_failed">Trakt سائن اِن مکمل نہیں ہو سکا</string>
     <string name="trakt_user_fallback">Trakt صارف</string>
     <string name="trakt_watchlist">واچ لسٹ</string>
-    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">Trakt اجازت کی مدت ختم ہو گئی</string>
     <string name="trakt_error_list_not_found">Trakt فہرست نہیں ملی</string>
     <string name="trakt_error_list_limit_reached">Trakt فہرستوں کی حد پوری ہو گئی</string>
@@ -1950,12 +1945,9 @@
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
-    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">انٹرو جمع کریں</string>
     <string name="player_action_video_settings">ویڈیو ترتیبات</string>
-    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">%1$s کے لیے Cloud Library دستیاب نہیں ہے۔</string>
-    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">ویڈیو</string>
     <string name="player_video_settings_reset_tuning">ٹیوننگ ری سیٹ کریں</string>
     <string name="player_video_settings_output_preset">آؤٹ پٹ پری سیٹ</string>
@@ -1970,7 +1962,6 @@
     <string name="player_video_settings_contrast">کنٹراسٹ</string>
     <string name="player_video_settings_saturation">رنگوں کی شدت</string>
     <string name="player_video_settings_gamma">Gamma</string>
-    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">Native EDR</string>
     <string name="player_ios_preset_native_edr_desc">HDR سپورٹ کرنے والے iPhones اور iPads کے لیے موزوں۔</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR tone mapped</string>
@@ -1980,7 +1971,6 @@
     <string name="player_ios_preset_custom_label">حسبِ ضرورت</string>
     <string name="player_ios_preset_custom_desc">نیچے اپنی advanced values استعمال کریں۔</string>
     <string name="player_ios_hardware_decoder_off">بند</string>
-    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">iOS ویڈیو آؤٹ پٹ</string>
     <string name="settings_playback_ios_hardware_decoder">ہارڈویئر Decoder</string>
     <string name="settings_playback_ios_extended_dynamic_range">Extended Dynamic Range</string>
@@ -1989,13 +1979,11 @@
     <string name="settings_playback_ios_display_color_hint_desc">mpv کو بطور ڈیفالٹ فعال display color space کے مطابق output دینے دیں۔</string>
     <string name="settings_playback_ios_target_primaries">Target primaries</string>
     <string name="settings_playback_ios_target_transfer">Target transfer</string>
-    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">iOS آڈیو آؤٹ پٹ</string>
     <string name="settings_playback_ios_audio_output">آڈیو آؤٹ پٹ</string>
     <string name="settings_playback_ios_audio_output_auto_desc">جب AVFoundation output عارضی طور پر بند ہو تو AudioUnit استعمال کریں۔</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">Spatial Audio اور multichannel output کے لیے تجرباتی support۔</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">پرانا AudioUnit output استعمال کریں۔</string>
-    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">نتائج کا انتظام</string>
     <string name="settings_debrid_max_results">زیادہ سے زیادہ نتائج</string>
     <string name="settings_debrid_max_results_desc">دکھائے جانے والے نتائج کی تعداد محدود کریں۔</string>
@@ -2007,83 +1995,69 @@
     <string name="settings_debrid_per_quality_limit_desc">ترتیب کے بعد بار بار آنے والے BluRay، WEB-DL اور REMUX results کی تعداد محدود کریں۔</string>
     <string name="settings_debrid_size_range">فائل سائز کی حد</string>
     <string name="settings_debrid_size_range_desc">فائل سائز کے مطابق نتائج فلٹر کریں۔</string>
-    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">مزید جانیں</string>
     <string name="settings_debrid_template_default_format">ڈیفالٹ Format</string>
     <string name="settings_debrid_template_original_format">اصل Format</string>
     <string name="settings_debrid_release_groups_hint">ہر لائن میں ایک Release Group درج کریں۔</string>
-    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">اصل ترتیب</string>
     <string name="settings_debrid_sort_best_quality">بہترین Quality پہلے</string>
     <string name="settings_debrid_sort_largest">بڑی فائل پہلے</string>
     <string name="settings_debrid_sort_smallest">چھوٹی فائل پہلے</string>
     <string name="settings_debrid_sort_best_audio">بہترین Audio پہلے</string>
     <string name="settings_debrid_sort_language">پسندیدہ زبان پہلے</string>
-    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">کوئی بھی</string>
     <string name="settings_debrid_selection_count">%1$d منتخب</string>
-    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">تمام نتائج</string>
     <string name="settings_debrid_results_count">%1$d نتائج</string>
-    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">%1$dGB تک</string>
     <string name="settings_debrid_size_min">%1$dGB یا زیادہ</string>
     <string name="settings_debrid_size_range_value">%1$d-%2$dGB</string>
-    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">ترجیحی Resolutions</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">منتخب Resolutions کو ڈیفالٹ ترتیب میں پہلے دکھائیں۔</string>
     <string name="settings_debrid_rule_required_resolutions">لازمی Resolutions</string>
     <string name="settings_debrid_rule_required_resolutions_desc">صرف منتخب Resolutions دکھائیں۔</string>
     <string name="settings_debrid_rule_excluded_resolutions">خارج شدہ Resolutions</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">منتخب Resolutions چھپائیں۔</string>
-    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">ترجیحی Qualities</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">منتخب Qualities کو ڈیفالٹ ترتیب میں پہلے دکھائیں۔</string>
     <string name="settings_debrid_rule_required_qualities">لازمی Qualities</string>
     <string name="settings_debrid_rule_required_qualities_desc">صرف منتخب Qualities دکھائیں۔</string>
     <string name="settings_debrid_rule_excluded_qualities">خارج شدہ Qualities</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">منتخب Qualities چھپائیں۔</string>
-    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">ترجیحی Visual Tags</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">DV، HDR، 10bit، IMAX اور ملتے جلتے tags کو ترجیح دیں۔</string>
     <string name="settings_debrid_rule_required_visual_tags">لازمی Visual Tags</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">DV، HDR، 10bit، IMAX، SDR اور ملتے جلتے tags لازمی رکھیں۔</string>
     <string name="settings_debrid_rule_excluded_visual_tags">خارج شدہ Visual Tags</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">DV، HDR، 10bit، 3D اور ملتے جلتے tags والے نتائج چھپائیں۔</string>
-    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">ترجیحی Audio Tags</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Atmos، TrueHD، DTS، AAC اور ملتے جلتے tags کو ترجیح دیں۔</string>
     <string name="settings_debrid_rule_required_audio_tags">لازمی Audio Tags</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Atmos، TrueHD، DTS، AAC اور ملتے جلتے tags لازمی رکھیں۔</string>
     <string name="settings_debrid_rule_excluded_audio_tags">خارج شدہ Audio Tags</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">منتخب Audio Tags چھپائیں۔</string>
-    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">ترجیحی Channels</string>
     <string name="settings_debrid_rule_preferred_channels_desc">پسندیدہ channel layouts کو پہلے دکھائیں۔</string>
     <string name="settings_debrid_rule_required_channels">لازمی Channels</string>
     <string name="settings_debrid_rule_required_channels_desc">صرف منتخب channel layouts دکھائیں۔</string>
     <string name="settings_debrid_rule_excluded_channels">خارج شدہ Channels</string>
     <string name="settings_debrid_rule_excluded_channels_desc">منتخب channel layouts چھپائیں۔</string>
-    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">ترجیحی Encodes</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">AV1، HEVC، AVC اور ملتے جلتے encodes کو ترجیح دیں۔</string>
     <string name="settings_debrid_rule_required_encodes">لازمی Encodes</string>
     <string name="settings_debrid_rule_required_encodes_desc">AV1، HEVC، AVC اور ملتے جلتے encodes لازمی رکھیں۔</string>
     <string name="settings_debrid_rule_excluded_encodes">خارج شدہ Encodes</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">منتخب Encodes چھپائیں۔</string>
-    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">ترجیحی زبانیں</string>
     <string name="settings_debrid_rule_preferred_languages_desc">پسندیدہ Audio زبانوں کو پہلے دکھائیں۔</string>
     <string name="settings_debrid_rule_required_languages">لازمی زبانیں</string>
     <string name="settings_debrid_rule_required_languages_desc">صرف منتخب زبانوں والے نتائج دکھائیں۔</string>
     <string name="settings_debrid_rule_excluded_languages">خارج شدہ زبانیں</string>
     <string name="settings_debrid_rule_excluded_languages_desc">وہ نتائج چھپائیں جن کی تمام زبانیں خارج شدہ ہوں۔</string>
-    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">لازمی Release Groups</string>
     <string name="settings_debrid_rule_required_release_groups_desc">صرف منتخب Release Groups دکھائیں۔</string>
     <string name="settings_debrid_rule_excluded_release_groups">خارج شدہ Release Groups</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">منتخب Release Groups چھپائیں۔</string>
-    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">ٹائم اسٹیمپس جمع کریں</string>
     <string name="submit_intro_segment_type">حصے کی قسم</string>
     <string name="submit_intro_segment_intro">انٹرو</string>
@@ -2093,31 +2067,24 @@
     <string name="submit_intro_end_time">اختتام کا وقت (MM:SS)</string>
     <string name="submit_intro_submit">جمع کریں</string>
     <string name="submit_intro_capture">کیپچر کریں</string>
-    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">ہارڈویئر Decoder</string>
     <string name="settings_playback_ios_audio_output_dialog">آڈیو آؤٹ پٹ</string>
     <string name="settings_playback_ios_target_primaries_dialog">Target primaries</string>
     <string name="settings_playback_ios_target_transfer_dialog">Target transfer</string>
-    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">شناخت شدہ Trakt فہرست</string>
     <string name="collections_editor_tmdb_discover">TMDB Discover</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
-    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">Trakt فہرست کا نام، URL یا ID درج کریں</string>
     <string name="collections_editor_tmdb_invalid_id_error">درست TMDB ID یا URL درج کریں۔</string>
     <string name="collections_editor_tmdb_load_error">TMDB ماخذ لوڈ نہیں ہو سکا</string>
     <string name="collections_editor_trakt_id_url_required">Trakt فہرست کا ID یا URL درج کریں</string>
     <string name="collections_editor_trakt_load_error">Trakt فہرست لوڈ نہیں ہو سکی</string>
-    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">کینیڈا</string>
     <string name="collections_editor_tmdb_country_au">آسٹریلیا</string>
     <string name="collections_editor_tmdb_country_de">جرمنی</string>
-    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">فلمیں</string>
     <string name="collections_editor_media_series_suffix">سیریز</string>
-    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">Cloud Library غیر فعال ہے۔</string>
-    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">غلط API Key یا connection ناکام رہا</string>
     <string name="addons_manifest_missing_field">Manifest میں %1$s فیلڈ موجود نہیں ہے</string>
     <string name="collections_editor_tmdb_collection_title_format">TMDB کلیکشن %1$s</string>
@@ -2241,7 +2208,6 @@
     <string name="updates_channel_beta_description">ابتدائی اپ ڈیٹس جن میں خرابیاں ہو سکتی ہیں، فیچرز کام کرنا چھوڑ سکتے ہیں یا ایپ غیر متوقع انداز میں چل سکتی ہے۔</string>
     <string name="updates_waiting_for_stable">اگلی Stable ریلیز دستیاب ہوتے ہی آپ کو مل جائے گی</string>
     <string name="updates_release_missing_title">ریلیز کا کوئی tag یا نام نہیں ہے</string>
-    <!-- Continue Watching air date display -->
     <string name="cw_airs_date">%1$s کو نشر ہوگی</string>
     <string name="cw_airs_today">آج نشر ہوگی</string>
     <string name="cw_airs_tomorrow">کل نشر ہوگی</string>
@@ -2258,7 +2224,6 @@
     </plurals>
     <string name="cw_new_episode">نئی قسط</string>
     <string name="cw_new_season">نیا سیزن</string>
-    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">Trakt فہرست %1$s</string>
     <string name="external_player_android_system">Android سسٹم پلیئر</string>
     <string name="p2p_consent_title">P2P اسٹریمنگ</string>
@@ -2302,7 +2267,6 @@
     <string name="player_torrent_loading_status">%1$s ڈاؤن لوڈ ہو چکا · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">Torrent شروع نہیں ہو سکا: %1$s</string>
     <string name="player_error_torrent">Torrent خرابی: %1$s</string>
-    <!-- Person & TMDB entity detail (pass7) -->
     <string name="person_detail_born">پیدائش</string>
     <string name="person_detail_place_of_birth">جائے پیدائش</string>
     <string name="person_detail_credits">کریڈٹس</string>
@@ -2387,6 +2351,17 @@
     <string name="shuffle_starting">بے ترتیب چلانا شروع ہو رہا ہے…</string>
     <string name="shuffle_stop">بے ترتیب چلانا بند کریں</string>
     <string name="shuffle_unwatched">نہ دیکھی گئی</string>
+    <string name="library_status_watching">دیکھ رہے ہیں</string>
+    <string name="library_status_plan_to_watch">دیکھنے کا ارادہ</string>
+    <string name="library_status_on_hold">روکا گیا</string>
+    <string name="library_status_completed">مکمل</string>
+    <string name="library_status_dropped">چھوڑ دیا</string>
+    <string name="player_android_libmpv_output_gpu_next_desc">بہتر معیار کی پروسیسنگ کے ساتھ جدید libmpv رینڈرر۔</string>
+    <string name="player_android_libmpv_output_gpu_desc">GPU next میں مسائل رکھنے والے آلات کے لیے مطابقت پذیر رینڈرر۔</string>
+    <string name="theme_sumi">Sumi</string>
+    <string name="addons_move_down">Addon کو نیچے منتقل کریں</string>
+    <string name="addons_move_up">Addon کو اوپر منتقل کریں</string>
+    <string name="compose_player_fetch_subtitles">سب ٹائٹلز حاصل کرنے کے لیے ٹیپ کریں</string>
     <string name="batch_download_failed_multiple">%1$d episodes could not be queued</string>
     <string name="batch_download_failed_single">%1$d episode could not be queued</string>
     <string name="downloads_action_continue_source_selection">Continue to source selection</string>

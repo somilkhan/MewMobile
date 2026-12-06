@@ -6,8 +6,7 @@ internal expect object MdbListSettingsStorage {
     fun loadEnabled(): Boolean?
     fun saveEnabled(enabled: Boolean)
     fun loadApiKey(): String?
-    fun loadApiKeyUpdatedAtEpochMs(): Long?
-    fun saveApiKey(apiKey: String, updatedAtEpochMs: Long)
+    fun saveApiKey(apiKey: String)
     fun loadUseImdb(): Boolean?
     fun saveUseImdb(enabled: Boolean)
     fun loadUseTmdb(): Boolean?

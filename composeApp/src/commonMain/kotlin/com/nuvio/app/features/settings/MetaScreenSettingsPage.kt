@@ -57,7 +57,6 @@ import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.build.TrailerPlaybackMode
 import com.nuvio.app.core.ui.Chip
 import com.nuvio.app.core.ui.NuvioActionLabel
-import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
 import com.nuvio.app.features.details.MetaEpisodeCardStyle
 import com.nuvio.app.features.details.MetaScreenBackgroundMode
 import com.nuvio.app.features.details.MetaScreenSectionItem
@@ -81,23 +80,21 @@ import nuvio.composeapp.generated.resources.settings_meta_comments_description
 import nuvio.composeapp.generated.resources.settings_meta_details
 import nuvio.composeapp.generated.resources.settings_meta_details_description
 import nuvio.composeapp.generated.resources.settings_hero_trailer_start_delay
+import nuvio.composeapp.generated.resources.settings_hero_trailer_start_unmuted
+import nuvio.composeapp.generated.resources.settings_hero_trailer_start_unmuted_description
 import nuvio.composeapp.generated.resources.settings_hero_trailer_start_delay_description
 import nuvio.composeapp.generated.resources.settings_hero_trailer_start_delay_instant
 import nuvio.composeapp.generated.resources.settings_hero_trailer_start_delay_value
-import nuvio.composeapp.generated.resources.settings_hero_trailer_start_unmuted
-import nuvio.composeapp.generated.resources.settings_hero_trailer_start_unmuted_description
 import nuvio.composeapp.generated.resources.settings_meta_hero_trailer_playback
-import nuvio.composeapp.generated.resources.settings_meta_hero_trailer_playback_description
 import nuvio.composeapp.generated.resources.settings_meta_icon_action_row
 import nuvio.composeapp.generated.resources.settings_meta_icon_action_row_description
+import nuvio.composeapp.generated.resources.settings_meta_hero_trailer_playback_description
 import nuvio.composeapp.generated.resources.settings_meta_episode_cards
 import nuvio.composeapp.generated.resources.settings_meta_episode_cards_description
 import nuvio.composeapp.generated.resources.settings_meta_episode_style_horizontal
 import nuvio.composeapp.generated.resources.settings_meta_episode_style_horizontal_description
 import nuvio.composeapp.generated.resources.settings_meta_episode_style_list
 import nuvio.composeapp.generated.resources.settings_meta_episode_style_list_description
-import nuvio.composeapp.generated.resources.settings_meta_episode_style_vertical
-import nuvio.composeapp.generated.resources.settings_meta_episode_style_vertical_description
 import nuvio.composeapp.generated.resources.settings_meta_episodes
 import nuvio.composeapp.generated.resources.settings_meta_episodes_description
 import nuvio.composeapp.generated.resources.settings_meta_blur_unwatched_episodes
@@ -127,7 +124,6 @@ import nuvio.composeapp.generated.resources.settings_meta_tab_layout
 import nuvio.composeapp.generated.resources.settings_meta_tab_layout_description
 import nuvio.composeapp.generated.resources.settings_meta_trailers
 import nuvio.composeapp.generated.resources.settings_meta_trailers_description
-import nuvio.composeapp.generated.resources.streams_download_file
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableCollectionItemScope
@@ -398,7 +394,7 @@ private fun MetaSectionRow(
                                 .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
                         )
                         Text(
-                            text = stringResource(Res.string.settings_meta_tab_group_format, item.tabGroup),
+                            text = stringResource(Res.string.settings_meta_tab_group_format, item.tabGroup ?: 0),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Medium,
@@ -534,7 +530,6 @@ private fun MetaEpisodeCardStyleOption(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .nuvioKeyboardFocusIndicator(RoundedCornerShape(12.dp))
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         color = if (selected) {
             MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
@@ -585,14 +580,12 @@ private val MetaEpisodeCardStyle.labelRes: StringResource
     get() = when (this) {
         MetaEpisodeCardStyle.Horizontal -> Res.string.settings_meta_episode_style_horizontal
         MetaEpisodeCardStyle.List -> Res.string.settings_meta_episode_style_list
-        MetaEpisodeCardStyle.VerticalHorizontal -> Res.string.settings_meta_episode_style_vertical
     }
 
 private val MetaEpisodeCardStyle.descriptionRes: StringResource
     get() = when (this) {
         MetaEpisodeCardStyle.Horizontal -> Res.string.settings_meta_episode_style_horizontal_description
         MetaEpisodeCardStyle.List -> Res.string.settings_meta_episode_style_list_description
-        MetaEpisodeCardStyle.VerticalHorizontal -> Res.string.settings_meta_episode_style_vertical_description
     }
 
 private val MetaScreenSectionKey.titleRes: StringResource
@@ -636,7 +629,7 @@ private fun MetaEpisodeCardStylePreview(
         verticalArrangement = Arrangement.Center,
     ) {
         when (style) {
-            MetaEpisodeCardStyle.Horizontal, MetaEpisodeCardStyle.VerticalHorizontal -> {
+            MetaEpisodeCardStyle.Horizontal -> {
                 Box(
                     modifier = Modifier
                         .width(128.dp)

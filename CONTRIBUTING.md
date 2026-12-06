@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve Mew.
+Thanks for helping improve Nuvio.
 
 ## Strict rules - read before opening anything
 

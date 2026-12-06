@@ -136,10 +136,10 @@ internal fun pluginAesDecrypt(
 }
 
 internal fun pluginSign(algorithm: String, privateKey: ByteArray, data: ByteArray): ByteArray {
-    val (keyAlgo, sigAlgo) = when (algorithm.normalizedAlgorithmToken()) {
-        "RSASSAPKCS1V15SHA256", "RSASSAPKCS1V15" -> "RSA" to "SHA256withRSA"
-        "ECDSASHA256", "ECDSA" -> "EC" to "SHA256withECDSA"
-        else -> error("Unsupported signature algorithm: $algorithm")
+    val (keyAlgo, sigAlgo) = when (algorithm.uppercase()) {
+        "RSASSA-PKCS1-V1_5-SHA256", "RSASSA-PKCS1-V1_5" -> "RSA" to "SHA256withRSA"
+        "ECDSA-SHA256", "ECDSA" -> "EC" to "SHA256withECDSA"
+        else -> "RSA" to "SHA256withRSA"
     }
     val factory = KeyFactory.getInstance(keyAlgo)
     val privKey = factory.generatePrivate(PKCS8EncodedKeySpec(privateKey))
@@ -150,10 +150,10 @@ internal fun pluginSign(algorithm: String, privateKey: ByteArray, data: ByteArra
 }
 
 internal fun pluginVerify(algorithm: String, publicKey: ByteArray, signature: ByteArray, data: ByteArray): Boolean {
-    val (keyAlgo, sigAlgo) = when (algorithm.normalizedAlgorithmToken()) {
-        "RSASSAPKCS1V15SHA256", "RSASSAPKCS1V15" -> "RSA" to "SHA256withRSA"
-        "ECDSASHA256", "ECDSA" -> "EC" to "SHA256withECDSA"
-        else -> error("Unsupported signature algorithm: $algorithm")
+    val (keyAlgo, sigAlgo) = when (algorithm.uppercase()) {
+        "RSASSA-PKCS1-V1_5-SHA256", "RSASSA-PKCS1-V1_5" -> "RSA" to "SHA256withRSA"
+        "ECDSA-SHA256", "ECDSA" -> "EC" to "SHA256withECDSA"
+        else -> "RSA" to "SHA256withRSA"
     }
     val factory = KeyFactory.getInstance(keyAlgo)
     val pubKey = factory.generatePublic(X509EncodedKeySpec(publicKey))
@@ -211,10 +211,10 @@ private fun normalizeAesTransformation(mode: String): String {
     val noPadding = normalized.contains("NOPADDING")
     val padding = if (noPadding) "NoPadding" else "PKCS5Padding"
     return when {
-        normalized == "AESGCM" || normalized == "AESGCMNOPADDING" -> "AES/GCM/NoPadding"
-        normalized == "AESECB" || normalized == "AESECBPKCS5PADDING" || normalized == "AESECBNOPADDING" -> "AES/ECB/$padding"
-        normalized == "AESCBC" || normalized == "AESCBCPKCS5PADDING" || normalized == "AESCBCNOPADDING" -> "AES/CBC/$padding"
-        else -> error("Unsupported AES mode: $mode")
+        normalized.contains("GCM") -> "AES/GCM/NoPadding"
+        normalized.contains("ECB") -> "AES/ECB/$padding"
+        normalized.contains("CBC") -> "AES/CBC/$padding"
+        else -> "AES/CBC/$padding"
     }
 }
 
@@ -238,15 +238,14 @@ internal fun pluginBase64Encode(data: String): String =
 @OptIn(ExperimentalEncodingApi::class)
 internal fun pluginBase64Decode(data: String): String {
     var normalized = data.trim().replace("\n", "").replace("\r", "").replace(" ", "")
-    if (normalized.isEmpty() || normalized.length % 4 == 1) return ""
+    // Robust URL-safe base64 decoding fallback
     normalized = normalized.replace("-", "+").replace("_", "/")
     val padNeeded = (4 - (normalized.length % 4)) % 4
     if (padNeeded > 0) {
         normalized += "=".repeat(padNeeded)
     }
-    return runCatching {
-        Base64.decode(normalized).decodeToString()
-    }.getOrDefault("")
+    val decoded = Base64.decode(normalized)
+    return decoded.decodeToString()
 }
 
 internal fun pluginUtf8ToHex(value: String): String =

@@ -120,13 +120,7 @@ object SimklAuthRepository : TrackingAuthProvider {
         return uiState.value
     }
 
-    fun hasRequiredCredentials(): Boolean = effectiveSimklClientId.isNotBlank()
-
-    fun saveManualClientId(value: String) {
-        ensureLoaded()
-        SimklAuthStorage.saveManualClientId(value.trim().takeIf(String::isNotBlank))
-        publish(error = null)
-    }
+    fun hasRequiredCredentials(): Boolean = SimklConfig.CLIENT_ID.isNotBlank()
 
     fun onConnectRequested(): String? {
         ensureLoaded()
@@ -500,7 +494,7 @@ object SimklAuthRepository : TrackingAuthProvider {
 
             val request = SimklTokenRequest(
                 grantType = SIMKL_GRANT_AUTHORIZATION_CODE,
-                clientId = effectiveSimklClientId,
+                clientId = SimklConfig.CLIENT_ID,
                 code = callback.code,
                 redirectUri = SimklConfig.REDIRECT_URI,
                 codeVerifier = verifier,
@@ -700,7 +694,6 @@ object SimklAuthRepository : TrackingAuthProvider {
                 else -> SimklConnectionMode.DISCONNECTED
             },
             credentialsConfigured = hasRequiredCredentials(),
-            manualClientId = SimklAuthStorage.loadManualClientId().orEmpty(),
             isLoading = isLoading,
             username = storedState.username,
             accountId = storedState.accountId,
@@ -712,7 +705,7 @@ object SimklAuthRepository : TrackingAuthProvider {
 
     private fun authorizationUrl(material: SimklPkceMaterial): String =
         buildSimklAuthorizationUrl(
-            clientId = effectiveSimklClientId,
+            clientId = SimklConfig.CLIENT_ID,
             redirectUri = SimklConfig.REDIRECT_URI,
             appName = SimklConfig.APP_NAME,
             appVersion = simklAppVersion,

@@ -170,14 +170,3 @@ internal fun PlayerStreamList(
         }
     }
 }
-
-private fun StreamItem.isCurrentPlayerStream(
-    currentStreamUrl: String?,
-    currentStreamName: String?,
-): Boolean {
-    val normalizedCurrentUrl = currentStreamUrl?.trim()?.takeIf { it.isNotEmpty() }
-    if (normalizedCurrentUrl != null && normalizedCurrentUrl == url?.trim()) return true
-    val normalizedCurrentName = currentStreamName?.trim()?.takeIf { it.isNotEmpty() }
-    return normalizedCurrentName != null &&
-        (normalizedCurrentName == name?.trim() || normalizedCurrentName == title?.trim())
-}

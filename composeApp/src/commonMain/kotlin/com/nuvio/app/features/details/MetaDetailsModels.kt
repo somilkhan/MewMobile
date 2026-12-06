@@ -7,7 +7,6 @@ data class MetaDetails(
     val id: String,
     val type: String,
     val name: String,
-    val aliases: List<String> = emptyList(),
     val imdbId: String? = null,
     val tvdbId: String? = null,
     val poster: String? = null,
@@ -117,7 +116,6 @@ data class MetaVideo(
 )
 
 data class MetaDetailsUiState(
-    val requestKey: String? = null,
     val isLoading: Boolean = false,
     val meta: MetaDetails? = null,
     val errorMessage: String? = null,

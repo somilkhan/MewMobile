@@ -4,10 +4,11 @@ import android.graphics.Bitmap
 import android.view.TextureView
 
 class LetterboxSampler {
+
     private val bitmap = Bitmap.createBitmap(
         LetterboxDetector.SAMPLE_WIDTH,
         LetterboxDetector.SAMPLE_HEIGHT,
-        Bitmap.Config.ARGB_8888,
+        Bitmap.Config.ARGB_8888
     )
     private val pixels = IntArray(LetterboxDetector.SAMPLE_WIDTH * LetterboxDetector.SAMPLE_HEIGHT)
 
@@ -18,5 +19,7 @@ class LetterboxSampler {
         return LetterboxDetector.detectBar(pixels, bitmap.width, bitmap.height)
     }
 
-    fun release() = bitmap.recycle()
+    fun release() {
+        bitmap.recycle()
+    }
 }

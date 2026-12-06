@@ -47,11 +47,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nuvio.app.core.network.DnsSettingsRepository
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.features.player.PlayerSettingsRepository
+import com.nuvio.app.features.usenet.UsenetRepository
 import com.nuvio.app.isIos
 import com.nuvio.app.supportsPosterNavigationMotion
 import nuvio.composeapp.generated.resources.*
@@ -275,6 +275,46 @@ internal fun settingsSearchEntries(
         pageLabel = contentDiscoveryPage,
         section = stringResource(Res.string.settings_content_discovery_section_search),
     )
+    addRow(
+        page = SettingsPage.Downloads,
+        key = "download-location",
+        title = stringResource(Res.string.settings_downloads_location_title),
+        description = stringResource(Res.string.compose_settings_root_downloads_description),
+        pageLabel = downloadsPage,
+        section = downloadsPage,
+    )
+    addRow(
+        page = SettingsPage.Downloads,
+        key = "preferred-resolution",
+        title = stringResource(Res.string.downloads_preferred_resolution_title),
+        description = stringResource(Res.string.downloads_preferred_resolution_description),
+        pageLabel = downloadsPage,
+        section = downloadsPage,
+    )
+    addRow(
+        page = SettingsPage.Downloads,
+        key = "max-concurrent-downloads",
+        title = stringResource(Res.string.downloads_max_concurrent_title),
+        description = stringResource(Res.string.downloads_max_concurrent_description),
+        pageLabel = downloadsPage,
+        section = downloadsPage,
+    )
+    addRow(
+        page = SettingsPage.Downloads,
+        key = "max-episodes-per-show",
+        title = stringResource(Res.string.downloads_max_series_episode_concurrent_title),
+        description = stringResource(Res.string.downloads_max_series_episode_concurrent_description),
+        pageLabel = downloadsPage,
+        section = downloadsPage,
+    )
+    addRow(
+        page = SettingsPage.Downloads,
+        key = "max-concurrent-shows",
+        title = stringResource(Res.string.downloads_max_concurrent_shows_title),
+        description = stringResource(Res.string.downloads_max_concurrent_shows_description),
+        pageLabel = downloadsPage,
+        section = downloadsPage,
+    )
     addPage(
         page = SettingsPage.Playback,
         key = "playback",
@@ -484,17 +524,6 @@ internal fun settingsSearchEntries(
         section = stringResource(Res.string.settings_advanced_section_startup),
         category = advancedCategory,
     )
-    if (DnsSettingsRepository.isSupported) {
-        addRow(
-            page = SettingsPage.Advanced,
-            key = "dns-provider",
-            title = stringResource(Res.string.settings_advanced_dns),
-            description = stringResource(Res.string.settings_advanced_dns_note),
-            pageLabel = advancedPage,
-            section = stringResource(Res.string.settings_advanced_section_network),
-            category = advancedCategory,
-        )
-    }
     if (SentrySettingsRepository.isSupported) {
         addRow(
             page = SettingsPage.Advanced,
@@ -774,6 +803,7 @@ internal fun settingsSearchEntries(
                 PlaybackSearchRow("custom-buffers", stringResource(Res.string.settings_playback_custom_buffers), stringResource(Res.string.settings_playback_custom_buffers_description), page = SettingsPage.PlaybackBuffer),
                 PlaybackSearchRow("vod-cache", stringResource(Res.string.settings_playback_vod_disk_cache), stringResource(Res.string.settings_playback_vod_disk_cache_description), page = SettingsPage.PlaybackBuffer),
                 PlaybackSearchRow("exo-chapters", stringResource(Res.string.settings_playback_exo_chapters), stringResource(Res.string.settings_playback_exo_chapters_description), page = SettingsPage.PlaybackInterface),
+                PlaybackSearchRow("night-mode", stringResource(Res.string.settings_playback_night_mode), stringResource(Res.string.settings_playback_night_mode_description), page = SettingsPage.PlaybackAudio),
                 PlaybackSearchRow("remember-audio-delay", stringResource(Res.string.settings_playback_remember_audio_delay), stringResource(Res.string.settings_playback_remember_audio_delay_description), page = SettingsPage.PlaybackAudio),
                 PlaybackSearchRow("downmix", stringResource(Res.string.settings_playback_downmix), stringResource(Res.string.settings_playback_downmix_description), page = SettingsPage.PlaybackAudio),
             ),
@@ -811,6 +841,8 @@ internal fun settingsSearchEntries(
         page = SettingsPage.PlaybackUpNext,
         rows = listOf(
             PlaybackSearchRow("auto-play-next", stringResource(Res.string.settings_playback_auto_play_next_episode), stringResource(Res.string.settings_playback_auto_play_next_episode_description)),
+            PlaybackSearchRow("still-watching", stringResource(Res.string.settings_playback_still_watching), stringResource(Res.string.settings_playback_still_watching_description)),
+            PlaybackSearchRow("still-watching-threshold", stringResource(Res.string.settings_playback_still_watching_threshold)),
             PlaybackSearchRow("prefer-binge", stringResource(Res.string.settings_playback_prefer_binge_group), stringResource(Res.string.settings_playback_prefer_binge_group_description)),
             PlaybackSearchRow("threshold-mode", stringResource(Res.string.settings_playback_threshold_mode)),
             PlaybackSearchRow("threshold-percent", stringResource(Res.string.settings_playback_threshold_percentage), stringResource(Res.string.settings_playback_threshold_percentage_description)),
@@ -986,6 +1018,14 @@ internal fun settingsSearchEntries(
         title = omdbPage,
         description = stringResource(Res.string.settings_integrations_omdb_description),
     )
+    if (UsenetRepository.isSupported) {
+        addPage(
+            page = SettingsPage.Usenet,
+            key = "usenet",
+            title = stringResource(Res.string.compose_settings_page_usenet),
+            description = stringResource(Res.string.settings_integrations_usenet_description),
+        )
+    }
     val tmdbModulesSection = stringResource(Res.string.settings_tmdb_section_modules)
     listOf(
         PlaybackSearchRow("tmdb-enable", stringResource(Res.string.settings_tmdb_enable_enrichment), stringResource(Res.string.settings_tmdb_enable_enrichment_description), stringResource(Res.string.settings_tmdb_section_title)),

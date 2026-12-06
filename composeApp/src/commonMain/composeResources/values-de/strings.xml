@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="about_supporters_contributors_subtitle">Anerkennung und Projekt-Credits öffnen</string>
     <string name="action_back">Zurück</string>
@@ -27,14 +28,14 @@
     <string name="addons_badge_unavailable">Nicht verfügbar</string>
     <string name="addons_configure">Addon konfigurieren</string>
     <string name="addons_delete">Addon löschen</string>
-    <string name="addons_appstore_add_description">Bring deine Mediathek mit den Addons, die du nutzt, zu Mew.</string>
+    <string name="addons_appstore_add_description">Bring deine Mediathek mit den Addons, die du nutzt, zu Nuvio.</string>
     <string name="addons_appstore_empty_subtitle">Füge ein Addon hinzu, um deine Mediathek aufzubauen.</string>
-    <string name="addons_appstore_empty_title">Richte Mew für dich ein.</string>
+    <string name="addons_appstore_empty_title">Richte Nuvio für dich ein.</string>
     <string name="addons_appstore_input_placeholder">Addon-URL</string>
     <string name="addons_appstore_install_button">Addon hinzufügen</string>
     <string name="store_empty_unavailable_title">Hier gibt es noch nichts</string>
     <string name="store_empty_unavailable_message">Deine aktuellen Addons zeigen hier noch nichts an.</string>
-    <string name="addons_empty_subtitle">Füge eine Manifest-URL hinzu, um Kataloge, Metadaten, Streams oder Untertitel in Mew zu laden.</string>
+    <string name="addons_empty_subtitle">Füge eine Manifest-URL hinzu, um Kataloge, Metadaten, Streams oder Untertitel in Nuvio zu laden.</string>
     <string name="addons_empty_title">Noch keine Addons installiert.</string>
     <string name="addons_error_enter_url">Gib eine Addon-URL ein.</string>
     <string name="addons_input_placeholder">Addon-URL</string>
@@ -45,8 +46,6 @@
     <string name="addons_modal_failure_title">Installation fehlgeschlagen</string>
     <string name="addons_modal_success_message">%1$s wurde erfolgreich geprüft und hinzugefügt.</string>
     <string name="addons_modal_success_title">Addon installiert</string>
-    <string name="addons_move_down">Addon nach unten verschieben</string>
-    <string name="addons_move_up">Addon nach oben verschieben</string>
     <string name="addons_overview_active">Aktiv</string>
     <string name="addons_overview_addons">Addons</string>
     <string name="addons_overview_catalogs">Kataloge</string>
@@ -59,7 +58,7 @@
     <string name="cd_selected">Ausgewählt</string>
     <string name="collections_copy_json">JSON kopieren</string>
     <string name="collections_count_summary">%1$d Sammlung(en), %2$d Ordner</string>
-    <string name="collections_delete_message">&quot;%1$s&quot; löschen? Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="collections_delete_message">"%1$s" löschen? Dies kann nicht rückgängig gemacht werden.</string>
     <string name="collections_delete_title">Sammlung löschen</string>
     <string name="collections_editor_add_catalog">Katalog hinzufügen</string>
     <string name="collections_editor_add_folder">Ordner hinzufügen</string>
@@ -145,7 +144,7 @@
     <string name="collections_editor_tmdb_list_helper">Beispiel: https://www.themoviedb.org/list/8504994 oder 8504994.</string>
     <string name="collections_editor_tmdb_person_helper">Beispiel: https://www.themoviedb.org/person/31-tom-hanks oder 31.</string>
     <string name="collections_editor_tmdb_display_title">Anzeigetitel</string>
-    <string name="collections_editor_tmdb_title_helper">Wird als Reihen-/Tab-Name angezeigt. Wenn leer, erstellt Mew einen aus der Quelle.</string>
+    <string name="collections_editor_tmdb_title_helper">Wird als Reihen-/Tab-Name angezeigt. Wenn leer, erstellt Nuvio einen aus der Quelle.</string>
     <string name="collections_editor_tmdb_title_placeholder">Marvel-Filme, Netflix Originals, Pixar</string>
     <string name="collections_editor_tmdb_person_title_placeholder">Tom-Hanks-Filme, Lieblingsschauspieler</string>
     <string name="collections_editor_tmdb_director_title_placeholder">Christopher-Nolan-Filme, Lieblingsregisseure</string>
@@ -324,7 +323,6 @@
     <string name="compose_player_panel_streams">Streams</string>
     <string name="compose_player_playback_error">Wiedergabefehler</string>
     <string name="compose_player_playing">Wird abgespielt</string>
-    <string name="compose_player_fetch_subtitles">Tippen, um Untertitel zu laden</string>
     <string name="compose_player_go_back">Zurück</string>
     <string name="compose_player_reset_defaults">Standard wiederherstellen</string>
     <string name="compose_player_resize_fill">Ausfüllen</string>
@@ -391,7 +389,7 @@
     <string name="compose_settings_root_check_updates_description">Suche nach neuen Versionen der App.</string>
     <string name="compose_settings_root_check_updates_title">Nach Updates suchen</string>
     <string name="compose_settings_root_content_discovery_description">Verwalte Addons und Entdeckungsquellen.</string>
-    <string name="compose_settings_root_content_discovery_description_appstore">Verwalte Addons und wähle aus, was in Mew angezeigt wird.</string>
+    <string name="compose_settings_root_content_discovery_description_appstore">Verwalte Addons und wähle aus, was in Nuvio angezeigt wird.</string>
     <string name="compose_settings_root_downloads_description">Verwalte deine heruntergeladenen Filme und Episoden.</string>
     <string name="compose_settings_root_downloads_description_appstore">Verwalte, was du auf diesem Gerät gespeichert hast.</string>
     <string name="compose_settings_root_downloads_title">Downloads</string>
@@ -529,7 +527,7 @@
     <string name="settings_content_discovery_section_home">START</string>
     <string name="settings_content_discovery_section_sources">QUELLEN</string>
     <string name="settings_content_discovery_addons_description">Installiere, entferne, aktualisiere und sortiere deine Inhaltsquellen.</string>
-    <string name="settings_content_discovery_addons_description_appstore">Füge die Addons hinzu, die du mit Mew nutzt, und verwalte sie.</string>
+    <string name="settings_content_discovery_addons_description_appstore">Füge die Addons hinzu, die du mit Nuvio nutzt, und verwalte sie.</string>
     <string name="settings_content_discovery_plugins_description">Installiere JavaScript-Scraper-Repositories und teste Anbieter intern.</string>
     <string name="settings_content_discovery_homescreen_description">Lege fest, welche Kataloge auf der Startseite und in welcher Reihenfolge erscheinen.</string>
     <string name="settings_content_discovery_meta_screen_description">Detail-Abschnitte deaktivieren und alles unterhalb des Hero neu anordnen.</string>
@@ -581,10 +579,10 @@
     <string name="settings_meta_tab_layout_description">Abschnitte wie in der TV-App in Tabs gruppieren. Weise bis zu 3 Abschnitte pro Tab-Gruppe zu.</string>
     <string name="settings_meta_trailers">Trailer</string>
     <string name="settings_meta_trailers_description">Trailer-Reihe und Wiedergabe-Verknüpfungen.</string>
-    <string name="settings_notifications_disabled_in_app">Benachrichtigungen sind in Mew derzeit deaktiviert.</string>
+    <string name="settings_notifications_disabled_in_app">Benachrichtigungen sind in Nuvio derzeit deaktiviert.</string>
     <string name="settings_notifications_episode_release_alerts">Episode-Release-Benachrichtigungen</string>
     <string name="settings_notifications_episode_release_alerts_description">Lokale Benachrichtigungen planen, wenn eine neue Episode für eine gespeicherte Serie verfügbar wird.</string>
-    <string name="settings_notifications_permission_disabled">System-Benachrichtigungen sind für Mew deaktiviert. Aktiviere sie, um Benachrichtigungen und Tests zu erhalten.</string>
+    <string name="settings_notifications_permission_disabled">System-Benachrichtigungen sind für Nuvio deaktiviert. Aktiviere sie, um Benachrichtigungen und Tests zu erhalten.</string>
     <string name="settings_notifications_scheduled_count">%1$d Release-Benachrichtigungen sind derzeit auf diesem Gerät geplant.</string>
     <string name="settings_notifications_section_alerts">BENACHRICHTIGUNGEN</string>
     <string name="settings_notifications_section_test">TEST</string>
@@ -594,7 +592,7 @@
     <string name="settings_notifications_test_requires_saved_show">Speichere zuerst eine Serie in deiner Bibliothek, um Benachrichtigungen zu testen.</string>
     <string name="settings_notifications_test_title">Test-Benachrichtigung</string>
     <string name="community_section_title">Community</string>
-    <string name="community_section_description">Sieh dir die Menschen an, die Mew auf Mobile, TV und Web entwickeln und unterstützen.</string>
+    <string name="community_section_description">Sieh dir die Menschen an, die Nuvio auf Mobile, TV und Web entwickeln und unterstützen.</string>
     <string name="community_supporters_not_configured">Supporters-API ist nicht konfiguriert. Füge DONATIONS_BASE_URL zu local.properties hinzu.</string>
     <string name="community_tab_contributors">Mitwirkende</string>
     <string name="community_tab_supporters">Unterstützer</string>
@@ -785,7 +783,7 @@
     <string name="settings_trakt_features">FUNKTIONEN</string>
     <string name="settings_trakt_finish_sign_in">Trakt-Anmeldung in deinem Browser abschließen</string>
     <string name="settings_trakt_intro_description">Verfolge, was du anschaust, speichere in der Watchlist oder in benutzerdefinierten Listen und halte deine Bibliothek mit Trakt synchron.</string>
-    <string name="settings_trakt_missing_credentials">Trakt ist in diesem Build nicht eingerichtet. Die App-Verwaltung muss vor der Veröffentlichung Trakt-Zugangsdaten hinzufügen.</string>
+    <string name="settings_trakt_missing_credentials">Fehlende Trakt-Anmeldedaten in local.properties (TRAKT_CLIENT_ID / TRAKT_CLIENT_SECRET).</string>
     <string name="settings_trakt_open_login">Trakt-Login öffnen</string>
     <string name="settings_trakt_save_actions_description">Deine Speichern-Aktionen können jetzt auf Trakt-Watchlist und persönliche Listen abzielen.</string>
     <string name="settings_trakt_sign_in_description">Mit Trakt anmelden, um listenbasiertes Speichern und Trakt-Bibliotheksmodus zu aktivieren.</string>
@@ -813,6 +811,14 @@
     <string name="player_skip_intro">Intro überspringen</string>
     <string name="player_skip_outro">Outro überspringen</string>
     <string name="player_skip_recap">Rückblick überspringen</string>
+    <string name="player_ios_preset_native_edr_label">Natives EDR</string>
+    <string name="player_ios_preset_native_edr_desc">Am besten für HDR-fähige iPhones und iPads.</string>
+    <string name="player_ios_preset_sdr_tone_mapped_label">SDR-Tonemapping</string>
+    <string name="player_ios_preset_sdr_tone_mapped_desc">Vorhersehbarere Weiß- und Schwarztöne bei SDR-Ausgabe.</string>
+    <string name="player_ios_preset_compatibility_label">Kompatibilität</string>
+    <string name="player_ios_preset_compatibility_desc">Am nächsten am bisherigen MPV-Verhalten unter iOS.</string>
+    <string name="player_ios_preset_custom_label">Benutzerdefiniert</string>
+    <string name="player_ios_preset_custom_desc">Verwende die erweiterten Werte unten.</string>
     <string name="compose_player_no_subtitles_found">Keine Untertitel gefunden</string>
     <string name="lang_afrikaans">Afrikaans</string>
     <string name="lang_albanian">Albanisch</string>
@@ -912,7 +918,7 @@
     <string name="details_series_missing_numbers">Dieses Addon hat Videos für die Serie zurückgegeben, aber keines enthielt Staffel- oder Episodennummern.</string>
     <string name="details_series_no_metadata">Dieses Addon hat keine Episoden-Metadaten für diese Serie bereitgestellt.</string>
     <string name="details_series_unpublished">Episoden wurden von diesem Addon noch nicht veröffentlicht.</string>
-    <string name="details_servers_unreachable">Dein Gerät ist online, aber Mew konnte die erforderlichen Server nicht erreichen.</string>
+    <string name="details_servers_unreachable">Dein Gerät ist online, aber Nuvio konnte die erforderlichen Server nicht erreichen.</string>
     <string name="details_show_less">Weniger anzeigen</string>
     <string name="details_show_more">Mehr anzeigen ▾</string>
     <string name="details_writer">Drehbuchautor</string>
@@ -982,7 +988,7 @@
     <string name="profile_choose_avatar">Avatar auswählen</string>
     <string name="profile_choose_avatar_below">Wähle unten einen Avatar.</string>
     <string name="profile_create_profile">Profil erstellen</string>
-    <string name="profile_delete_confirm_message">Alle Daten für &quot;%1$s&quot; werden dauerhaft gelöscht.</string>
+    <string name="profile_delete_confirm_message">Alle Daten für "%1$s" werden dauerhaft gelöscht.</string>
     <string name="profile_delete_title">Profil löschen</string>
     <string name="profile_edit_add_title">Profil hinzufügen</string>
     <string name="profile_edit_edit_title">Profil bearbeiten</string>
@@ -1042,7 +1048,7 @@
     <string name="updates_downloading_progress">Wird heruntergeladen %1$d%</string>
     <string name="updates_install_failed">Installation kann nicht gestartet werden</string>
     <string name="updates_latest_version">Du verwendest die neueste Version.</string>
-    <string name="updates_message_allow_installs">Aktiviere App-Installationen für Mew und komm dann zurück, um fortzufahren.</string>
+    <string name="updates_message_allow_installs">Aktiviere App-Installationen für Nuvio und komm dann zurück, um fortzufahren.</string>
     <string name="updates_message_downloading">Update wird heruntergeladen...</string>
     <string name="updates_message_no_updates">Keine Updates gefunden.</string>
     <string name="updates_message_ready">Eine neue Version ist bereit zur Installation.</string>
@@ -1055,7 +1061,7 @@
     <string name="addon_already_installed">Dieses Addon ist bereits installiert.</string>
     <string name="addon_invalid_url">Gib eine gültige Addon-URL ein</string>
     <string name="addon_load_manifest_failed">Manifest konnte nicht geladen werden</string>
-    <string name="app_brand_name">Mew</string>
+    <string name="app_brand_name">Nuvio</string>
     <string name="auth_account_deletion_failed">Kontolöschung fehlgeschlagen</string>
     <string name="auth_sign_in_failed">Anmeldung fehlgeschlagen</string>
     <string name="auth_sign_out_failed">Abmeldung fehlgeschlagen</string>
@@ -1123,11 +1129,11 @@
     <string name="action_resume_episode">%1$s fortsetzen</string>
     <string name="collections_import_error_empty_json">JSON ist leer.</string>
     <string name="collections_import_error_collection_blank_id">Sammlung %1$d hat eine leere ID.</string>
-    <string name="collections_import_error_collection_blank_title">Sammlung &apos;%1$s&apos; hat einen leeren Titel.</string>
-    <string name="collections_import_error_folder_blank_id">Ordner %1$d in &apos;%2$s&apos; hat eine leere ID.</string>
-    <string name="collections_import_error_folder_blank_title">Ordner &apos;%1$s&apos; in &apos;%2$s&apos; hat einen leeren Titel.</string>
-    <string name="collections_import_error_source_blank_fields">Quelle %1$d in Ordner &apos;%2$s&apos; hat leere Felder.</string>
-    <string name="collections_import_error_trakt_list_id">Quelle %1$d in Ordner &apos;%2$s&apos; fehlt eine Trakt-Listen-ID.</string>
+    <string name="collections_import_error_collection_blank_title">Sammlung '%1$s' hat einen leeren Titel.</string>
+    <string name="collections_import_error_folder_blank_id">Ordner %1$d in '%2$s' hat eine leere ID.</string>
+    <string name="collections_import_error_folder_blank_title">Ordner '%1$s' in '%2$s' hat einen leeren Titel.</string>
+    <string name="collections_import_error_source_blank_fields">Quelle %1$d in Ordner '%2$s' hat leere Felder.</string>
+    <string name="collections_import_error_trakt_list_id">Quelle %1$d in Ordner '%2$s' fehlt eine Trakt-Listen-ID.</string>
     <string name="collections_import_error_invalid_json">Ungültiges JSON: %1$s</string>
     <string name="collections_folder_addon_not_found">Addon nicht gefunden: %1$s</string>
     <string name="date_month_january">Januar</string>
@@ -1187,6 +1193,11 @@
     <string name="library_load_failed">Bibliothek konnte nicht geladen werden</string>
     <string name="library_other">Andere</string>
     <string name="library_title">Bibliothek</string>
+    <string name="library_status_watching">Wird angesehen</string>
+    <string name="library_status_plan_to_watch">Geplant</string>
+    <string name="library_status_on_hold">Pausiert</string>
+    <string name="library_status_completed">Abgeschlossen</string>
+    <string name="library_status_dropped">Abgebrochen</string>
     <string name="library_trakt_empty_message">Verbinde Trakt und speichere Titel in deiner Watchlist oder in persönlichen Listen.</string>
     <string name="library_trakt_empty_title">Deine Trakt-Bibliothek ist leer</string>
     <string name="library_trakt_load_failed">Trakt-Bibliothek konnte nicht geladen werden</string>
@@ -1268,7 +1279,11 @@
     <string name="settings_nav_bar_glass_lens_affect_tab_icons_description">Die Tab-Symbole und Beschriftungen werden beim Bewegen der Linse mit gebrochen und vergrößert.</string>
     <string name="settings_nav_bar_glass_lens_affect_floating_bar">Linse beeinflusst die schwebende Leiste</string>
     <string name="settings_nav_bar_glass_lens_affect_floating_bar_description">Die Linse bricht das Glas der schwebenden Leiste beim Bewegen.</string>
-    <!-- Mew-specific resources -->
+    <string name="player_android_libmpv_output_gpu_next_desc">Moderner libmpv-Renderer mit hochwertigerer Verarbeitung.</string>
+    <string name="player_android_libmpv_output_gpu_desc">Kompatibilitäts-Renderer für Geräte mit Problemen bei GPU next.</string>
+    <string name="addons_move_down">Addon nach unten verschieben</string>
+    <string name="addons_move_up">Addon nach oben verschieben</string>
+    <string name="compose_player_fetch_subtitles">Tippen, um Untertitel zu laden</string>
     <string name="collections_copy_json_error">Die Sammlungsdaten sind zu groß für die Zwischenablage dieses Geräts.</string>
     <string name="settings_tmdb_original_title_language">Originalsprache</string>
     <string name="settings_tmdb_original_title_language_description">Originaltitel, Logos, Poster und Hintergrundbilder bevorzugen. Wenn nicht verfügbar, wird deine bevorzugte Sprache verwendet.</string>

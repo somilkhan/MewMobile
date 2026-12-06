@@ -5,12 +5,17 @@ import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+import java.net.URI
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
 import java.util.Properties
 
 abstract class GenerateRuntimeConfigsTask : DefaultTask() {
@@ -25,9 +30,6 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
 
     @get:Input
     abstract val appVersionCode: Property<Int>
-
-    @get:Input
-    abstract val nuvioVersionName: Property<String>
 
     @get:Input
     abstract val supabaseUrl: Property<String>
@@ -48,6 +50,9 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     abstract val tmdbApiKey: Property<String>
 
     @get:Input
+    abstract val nuvioVersionName: Property<String>
+
+    @get:Input
     abstract val realtimeSyncEnabled: Property<Boolean>
 
     @get:Input
@@ -60,24 +65,6 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     abstract val gifSearchEndpoint: Property<String>
 
     @get:Input
-    abstract val traktClientId: Property<String>
-
-    @get:Input
-    abstract val traktClientSecret: Property<String>
-
-    @get:Input
-    abstract val traktRedirectUri: Property<String>
-
-    @get:Input
-    abstract val simklClientId: Property<String>
-
-    @get:Input
-    abstract val simklRedirectUri: Property<String>
-
-    @get:Input
-    abstract val simklAppName: Property<String>
-
-    @get:Input
     abstract val aniListClientId: Property<String>
 
     @get:Input
@@ -88,9 +75,6 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
 
     @get:Input
     abstract val malRedirectUri: Property<String>
-
-    @get:Input
-    abstract val premiumizeClientId: Property<String>
 
     @get:Input
     abstract val updateGithubOwner: Property<String>
@@ -133,19 +117,6 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
             )
         }
 
-        outDir.resolve("com/nuvio/app/core/sync").apply {
-            mkdirs()
-            resolve("RealtimeSyncConfig.kt").writeText(
-                """
-                |package com.nuvio.app.core.sync
-                |
-                |object RealtimeSyncConfig {
-                |    const val ENABLED = ${realtimeSyncEnabled.get()}
-                |}
-                """.trimMargin()
-            )
-        }
-
         outDir.resolve("com/nuvio/app/features/tmdb").apply {
             mkdirs()
             resolve("TmdbConfig.kt").writeText(
@@ -166,9 +137,9 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |package com.nuvio.app.features.trakt
                 |
                 |object TraktConfig {
-                |    const val CLIENT_ID = "${traktClientId.get()}"
-                |    const val CLIENT_SECRET = "${traktClientSecret.get()}"
-                |    const val REDIRECT_URI = "${traktRedirectUri.get()}"
+                |    const val CLIENT_ID = "${props.getProperty("TRAKT_CLIENT_ID", "")}" 
+                |    const val CLIENT_SECRET = "${props.getProperty("TRAKT_CLIENT_SECRET", "")}" 
+                |    const val REDIRECT_URI = "${props.getProperty("TRAKT_REDIRECT_URI", "nuvio://auth/trakt")}" 
                 |}
                 """.trimMargin()
             )
@@ -181,9 +152,76 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |package com.nuvio.app.features.simkl
                 |
                 |object SimklConfig {
-                |    const val CLIENT_ID = "${simklClientId.get()}"
-                |    const val REDIRECT_URI = "${simklRedirectUri.get()}"
-                |    const val APP_NAME = "${simklAppName.get()}"
+                |    const val CLIENT_ID = "${props.getProperty("SIMKL_CLIENT_ID", "")}"
+                |    const val REDIRECT_URI = "${props.getProperty("SIMKL_REDIRECT_URI", "nuvio://auth/simkl")}"
+                |    const val APP_NAME = "${props.getProperty("SIMKL_APP_NAME", "nuvio")}"
+                |}
+                """.trimMargin()
+            )
+        }
+
+        outDir.resolve("com/nuvio/app/features/mdblist").apply {
+            mkdirs()
+            resolve("MdbListConfig.kt").writeText(
+                """
+                |package com.nuvio.app.features.mdblist
+                |
+                |object MdbListConfig {
+                |    const val CLIENT_ID = "${props.getProperty("MDBLIST_CLIENT_ID", "")}"
+                |}
+                """.trimMargin()
+            )
+        }
+
+        outDir.resolve("com/nuvio/app/features/player/skip").apply {
+            mkdirs()
+            resolve("IntroDbConfig.kt").writeText(
+                """
+                |package com.nuvio.app.features.player.skip
+                |
+                |object IntroDbConfig {
+                |    const val URL = "${props.getProperty("INTRODB_API_URL", "")}" 
+                |}
+                """.trimMargin()
+            )
+        }
+
+        outDir.resolve("com/nuvio/app/features/details").apply {
+            mkdirs()
+            resolve("ImdbEpisodeRatingsConfig.kt").writeText(
+                """
+                |package com.nuvio.app.features.details
+                |
+                |object ImdbEpisodeRatingsConfig {
+                |    const val IMDB_RATINGS_API_BASE_URL = "${props.getProperty("IMDB_RATINGS_API_BASE_URL", "")}"
+                |    const val IMDB_TAPFRAME_API_BASE_URL = "${props.getProperty("IMDB_TAPFRAME_API_BASE_URL", "")}"
+                |    const val OMDB_API_KEY = "${props.getProperty("OMDB_API_KEY", "")}"
+                |}
+                """.trimMargin()
+            )
+        }
+
+        outDir.resolve("com/nuvio/app/features/debrid").apply {
+            mkdirs()
+            resolve("PremiumizeConfig.kt").writeText(
+                """
+                |package com.nuvio.app.features.debrid
+                |
+                |object PremiumizeConfig {
+                |    const val CLIENT_ID = "${props.getProperty("PREMIUMIZE_CLIENT_ID", "")}"
+                |}
+                """.trimMargin()
+            )
+        }
+
+        outDir.resolve("com/nuvio/app/core/sync").apply {
+            mkdirs()
+            resolve("RealtimeSyncConfig.kt").writeText(
+                """
+                |package com.nuvio.app.core.sync
+                |
+                |object RealtimeSyncConfig {
+                |    const val ENABLED = ${realtimeSyncEnabled.get()}
                 |}
                 """.trimMargin()
             )
@@ -219,38 +257,6 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
             )
         }
 
-        val introDbApiUrl = props.getProperty("INTRODB_API_URL")
-            ?.trim()
-            ?.takeIf { it.isNotBlank() }
-            ?.replace("http://api.introdb.app", "https://api.introdb.app")
-            ?: "https://api.introdb.app"
-
-        outDir.resolve("com/nuvio/app/features/mdblist").apply {
-            mkdirs()
-            resolve("MdbListConfig.kt").writeText(
-                """
-                |package com.nuvio.app.features.mdblist
-                |
-                |object MdbListConfig {
-                |    const val CLIENT_ID = "${props.getProperty("MDBLIST_CLIENT_ID", "")}"
-                |}
-                """.trimMargin()
-            )
-        }
-
-        outDir.resolve("com/nuvio/app/features/player/skip").apply {
-            mkdirs()
-            resolve("IntroDbConfig.kt").writeText(
-                """
-                |package com.nuvio.app.features.player.skip
-                |
-                |object IntroDbConfig {
-                |    const val URL = "$introDbApiUrl"
-                |}
-                """.trimMargin()
-            )
-        }
-
         outDir.resolve("com/nuvio/app/features/details").apply {
             mkdirs()
             resolve("ImdbEpisodeRatingsConfig.kt").writeText(
@@ -261,19 +267,6 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |    const val IMDB_RATINGS_API_BASE_URL = "${props.getProperty("IMDB_RATINGS_API_BASE_URL", "https://seriesgraph.com/")}"
                 |    const val IMDB_TAPFRAME_API_BASE_URL = "${props.getProperty("IMDB_TAPFRAME_API_BASE_URL", "https://imdb.tapframe.space/")}"
                 |    const val OMDB_API_KEY = "${props.getProperty("OMDB_API_KEY", "")}"
-                |}
-                """.trimMargin()
-            )
-        }
-
-        outDir.resolve("com/nuvio/app/features/debrid").apply {
-            mkdirs()
-            resolve("PremiumizeConfig.kt").writeText(
-                """
-                |package com.nuvio.app.features.debrid
-                |
-                |object PremiumizeConfig {
-                |    const val CLIENT_ID = "${premiumizeClientId.get()}"
                 |}
                 """.trimMargin()
             )
@@ -316,9 +309,10 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |package com.nuvio.app.features.settings
                 |
                 |object CommunityConfig {
-                |    const val CONTRIBUTIONS_URL = "${props.getProperty("CONTRIBUTIONS_URL", "https://nuvio-enhanced-supporters.bim0russo.workers.dev/api/contributors")}"
-                |    const val DONATIONS_BASE_URL = "${props.getProperty("DONATIONS_BASE_URL", "https://nuvio-enhanced-supporters.bim0russo.workers.dev")}"
-                |    const val DONATIONS_DONATE_URL = "${props.getProperty("DONATIONS_DONATE_URL", "https://ko-fi.com/nuvioenhanced")}"
+                |    const val CONTRIBUTIONS_URL = "${props.getProperty("CONTRIBUTIONS_URL", "")}" 
+                |    const val SUPPORTERS_WALL_URL = "${props.getProperty("SUPPORTERS_WALL_URL", "https://nuvio.tv/api/supporters/wall")}"
+                |    const val DONATIONS_BASE_URL = "${props.getProperty("DONATIONS_BASE_URL", "")}" 
+                |    const val DONATIONS_DONATE_URL = "${props.getProperty("DONATIONS_DONATE_URL", "")}" 
                 |}
                 """.trimMargin()
             )
@@ -366,7 +360,7 @@ val iosDistribution = (
     providers.gradleProperty("nuvio.ios.distribution").orNull
         ?: System.getenv("NUVIO_IOS_DISTRIBUTION")
         ?: supabaseProps.getProperty("NUVIO_IOS_DISTRIBUTION")
-        ?: "full"
+        ?: "appstore"
     ).trim().lowercase()
 require(iosDistribution == "appstore" || iosDistribution == "full") {
     "NUVIO_IOS_DISTRIBUTION must be 'appstore' or 'full'."
@@ -390,10 +384,6 @@ val requestedAndroidDistributions = requestedGradleTasks.mapNotNull { taskName -
         else -> null
     }
 }.toSet()
-val isAndroidHostTestRequested = requestedGradleTasks.any { taskName ->
-    "androidhosttest" in taskName
-}
-
 require(requestedAndroidDistributions.size <= 1) {
     "Build Android full and playstore distributions separately, or set -Pnuvio.android.distribution=full|playstore."
 }
@@ -410,7 +400,7 @@ require(configuredAndroidDistribution != null || !isAmbiguousAndroidPackageTask)
 val androidDistribution = (
     configuredAndroidDistribution
         ?: requestedAndroidDistributions.singleOrNull()
-        ?: if (isAndroidHostTestRequested) "full" else "playstore"
+        ?: "playstore"
     ).trim().lowercase()
 require(androidDistribution == "playstore" || androidDistribution == "full") {
     "nuvio.android.distribution must be 'playstore' or 'full'."
@@ -427,17 +417,10 @@ val runtimeLocalProperties = Properties().apply {
     }
 }
 
-fun runtimeConfigValue(vararg keys: String, fallback: String = ""): String =
-    keys.asSequence()
-        .mapNotNull { key ->
-            runtimeLocalProperties.getProperty(key)?.trim()?.takeIf { it.isNotBlank() }
-                ?: providers.environmentVariable(key).orNull?.trim()?.takeIf { it.isNotBlank() }
-        }
-        .firstOrNull()
+fun runtimeConfigValue(key: String, fallback: String = ""): String =
+    runtimeLocalProperties.getProperty(key)?.trim()?.takeIf { it.isNotBlank() }
+        ?: providers.environmentVariable(key).orNull?.trim()?.takeIf { it.isNotBlank() }
         ?: fallback
-
-val publicNuvioApiUrl = "https://api.nuvio.tv"
-val publicNuvioApiKey = "sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN"
 
 fun runtimeConfigBoolean(key: String, default: Boolean): Boolean =
     when (runtimeConfigValue(key).lowercase()) {
@@ -451,19 +434,12 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     localPropertiesFile.set(rootProject.layout.projectDirectory.file("local.properties"))
     appVersionName.set(releaseAppVersionName)
     appVersionCode.set(releaseAppVersionCode)
-    nuvioVersionName.set("0.4.11")
-    supabaseUrl.set(runtimeConfigValue("NUVIO_SUPABASE_URL", "SUPABASE_URL", fallback = publicNuvioApiUrl))
-    supabaseAnonKey.set(runtimeConfigValue("NUVIO_SUPABASE_ANON_KEY", "SUPABASE_ANON_KEY", fallback = publicNuvioApiKey))
+    supabaseUrl.set(runtimeConfigValue("NUVIO_SUPABASE_URL"))
+    supabaseAnonKey.set(runtimeConfigValue("NUVIO_SUPABASE_ANON_KEY"))
     supabaseFallbackUrl.set(runtimeConfigValue("NUVIO_SUPABASE_FALLBACK_URL"))
     sentryDsn.set(runtimeConfigValue("SENTRY_DSN"))
     tmdbApiKey.set(runtimeConfigValue("TMDB_API_KEY"))
-    sentryEnvironment.set(
-        when {
-            requestedGradleTasks.any { "benchmark" in it } -> "benchmark"
-            requestedGradleTasks.any { "debug" in it } -> "debug"
-            else -> "production"
-        }
-    )
+    nuvioVersionName.set("0.4.11")
     realtimeSyncEnabled.set(runtimeConfigBoolean("NUVIO_REALTIME_SYNC_ENABLED", true))
     val configuredGifSearchEndpoint = runtimeConfigValue("NUVIO_GIF_SEARCH_ENDPOINT", "GIF_SEARCH_ENDPOINT")
     val configuredGifSearchApiKey = runtimeConfigValue(
@@ -485,32 +461,23 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     )
     gifSearchApiKey.set(configuredGifSearchApiKey)
     gifSearchEndpoint.set(configuredGifSearchEndpoint)
-    traktClientId.set(runtimeConfigValue("TRAKT_CLIENT_ID"))
-    traktClientSecret.set(runtimeConfigValue("TRAKT_CLIENT_SECRET"))
-    traktRedirectUri.set(runtimeConfigValue("TRAKT_REDIRECT_URI", fallback = "nuvioenhanced://auth/trakt"))
-    simklClientId.set(runtimeConfigValue("SIMKL_CLIENT_ID"))
-    simklRedirectUri.set(runtimeConfigValue("SIMKL_REDIRECT_URI", fallback = "nuvioenhanced://auth/simkl"))
-    simklAppName.set(runtimeConfigValue("SIMKL_APP_NAME", fallback = "Mew"))
-    aniListClientId.set(runtimeConfigValue("ANILIST_CLIENT_ID"))
-    aniListRedirectUri.set(runtimeConfigValue("ANILIST_REDIRECT_URI", fallback = "nuvioenhanced://auth/anilist"))
-    malClientId.set(runtimeConfigValue("MAL_CLIENT_ID"))
-    malRedirectUri.set(runtimeConfigValue("MAL_REDIRECT_URI", fallback = "nuvioenhanced://auth/mal"))
-    premiumizeClientId.set(runtimeConfigValue("PREMIUMIZE_CLIENT_ID"))
-    updateGithubOwner.set(
-        runtimeConfigValue(
-            "NUVIO_UPDATE_GITHUB_OWNER",
-            "GITHUB_REPOSITORY_OWNER",
-            fallback = "somilkhan",
-        )
+    aniListClientId.set(runtimeConfigValue("ANILIST_CLIENT_ID", "NUVIO_ANILIST_CLIENT_ID"))
+    aniListRedirectUri.set(runtimeConfigValue("ANILIST_REDIRECT_URI", "NUVIO_ANILIST_REDIRECT_URI", fallback = "nuvio://auth/anilist"))
+    malClientId.set(runtimeConfigValue("MAL_CLIENT_ID", "NUVIO_MAL_CLIENT_ID"))
+    malRedirectUri.set(runtimeConfigValue("MAL_REDIRECT_URI", "NUVIO_MAL_REDIRECT_URI", fallback = "nuvio://auth/mal"))
+    updateGithubOwner.set(runtimeConfigValue("MEW_UPDATE_GITHUB_OWNER", "UPDATE_GITHUB_OWNER", fallback = "Somilkhan"))
+    updateGithubRepo.set(runtimeConfigValue("MEW_UPDATE_GITHUB_REPO", "UPDATE_GITHUB_REPO", fallback = "MewMobile"))
+    sentryEnvironment.set(
+        when {
+            requestedGradleTasks.any { "benchmark" in it } -> "benchmark"
+            requestedGradleTasks.any { "debug" in it } -> "debug"
+            else -> "production"
+        }
     )
-    updateGithubRepo.set(runtimeConfigValue("NUVIO_UPDATE_GITHUB_REPO", fallback = "MewMobile"))
 }
 
 tasks.withType<KotlinCompilationTask<*>>().configureEach {
     dependsOn(generateRuntimeConfigs)
-    compilerOptions {
-        freeCompilerArgs.add("-Xexpect-actual-classes")
-    }
 }
 
 composeCompiler {
@@ -519,6 +486,48 @@ composeCompiler {
         reportsDestination.set(layout.buildDirectory.dir("compose_compiler"))
         metricsDestination.set(layout.buildDirectory.dir("compose_compiler"))
     }
+}
+
+abstract class DownloadAudioSyncRuntimeTask : DefaultTask() {
+    @get:Input
+    abstract val version: Property<String>
+
+    @get:Input
+    abstract val sha256: Property<String>
+
+    @get:OutputFile
+    abstract val outputFile: RegularFileProperty
+
+    @TaskAction
+    fun download() {
+        val aar = outputFile.get().asFile
+        aar.parentFile.mkdirs()
+        val partial = File(aar.path + ".part")
+        val url = URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v${version.get()}/sherpa-onnx-${version.get()}.aar")
+        try {
+            url.toURL().openConnection().apply {
+                connectTimeout = 30_000
+                readTimeout = 60_000
+            }.getInputStream().use { input -> partial.outputStream().use { input.copyTo(it) } }
+            val digest = MessageDigest.getInstance("SHA-256")
+                .digest(partial.readBytes()).joinToString("") { "%02x".format(it) }
+            check(digest == sha256.get()) { "Checksum mismatch for $url" }
+            Files.move(partial.toPath(), aar.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            partial.delete()
+        }
+    }
+}
+
+// Same pinned speech runtime as NuvioTV. Download only during a build, never at
+// configuration time, and verify the upstream release before adding it to the classpath.
+val sherpaOnnxVersion = "1.13.8"
+val sherpaOnnxSha256 = "633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96"
+val sherpaOnnxAar = layout.buildDirectory.file("audio-sync/sherpa-onnx-$sherpaOnnxVersion.aar")
+val downloadAudioSyncRuntime = tasks.register<DownloadAudioSyncRuntimeTask>("downloadAudioSyncRuntime") {
+    version.set(sherpaOnnxVersion)
+    sha256.set(sherpaOnnxSha256)
+    outputFile.set(sherpaOnnxAar)
 }
 
 kotlin {
@@ -556,20 +565,22 @@ kotlin {
                     defFile(project.file("src/nativeInterop/cinterop/commoncrypto.def"))
                     compilerOpts("-I${project.projectDir}/src/nativeInterop/cinterop")
                 }
-                create("iospowersource") {
-                    defFile(project.file("src/nativeInterop/cinterop/iospowersource.def"))
-                    compilerOpts("-I${project.projectDir}/src/nativeInterop/cinterop")
-                }
                 create("appicon") {
                     defFile(project.file("src/nativeInterop/cinterop/appicon.def"))
                     compilerOpts("-I${project.projectDir}/src/nativeInterop/cinterop")
                 }
-                if (iosDistribution == "full" && nuvioEngineSliceDirectory.resolve("libCNuvioEngine.a").isFile) {
+                if (iosDistribution == "full") {
+                    check(nuvioEngineSliceDirectory.resolve("libCNuvioEngine.a").isFile) {
+                        "Build the local Nuvio Engine Apple XCFramework before compiling iOS Full."
+                    }
                     create("nuvioengine") {
                         defFile(project.file("src/nativeInterop/cinterop/nuvioengine.def"))
                         compilerOpts("-I${nuvioEngineSliceDirectory.resolve("Headers").absolutePath}")
                         extraOpts("-libraryPath", nuvioEngineSliceDirectory.absolutePath)
                     }
+                }
+                configureEach {
+                    extraOpts("-Xccall-mode", "direct")
                 }
             }
 
@@ -641,6 +652,7 @@ kotlin {
             }
 
             dependencies {
+                implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))
                 implementation(libs.compose.uiToolingPreview)
                 implementation(libs.androidx.appcompat)
                 implementation(libs.androidx.documentfile)
@@ -651,9 +663,11 @@ kotlin {
                 implementation(libs.coil.gif)
                 implementation("androidx.recyclerview:recyclerview:1.4.0")
                 implementation("com.squareup.okhttp3:okhttp:4.12.0")
+                // Bounded-time matching for the user-written rules of Usenet sorting profiles.
+                implementation("com.google.re2j:re2j:1.8")
                 implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0")
-                implementation("com.google.code.gson:gson:2.11.0")
                 implementation("org.tukaani:xz:1.10")
+                implementation("com.google.code.gson:gson:2.11.0")
                 // libass - atlas-based subtitle rendering (from NuvioMedia/nuvio-libass)
                 implementation(files("libs/nuvio-libass-release.aar"))
                 implementation(libs.ktor.client.okhttp)
@@ -673,8 +687,9 @@ kotlin {
                 implementation(libs.androidx.media3.common)
                 implementation(libs.androidx.media3.container)
                 implementation(libs.androidx.media3.extractor)
+                implementation("com.google.guava:guava:33.3.1-android")
+                implementation("androidx.annotation:annotation-experimental:1.3.1")
                 implementation(libs.mpv.android.lib)
-                implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
                 implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("lib-*.aar"))))
                 if (androidDistribution == "full") {
                     implementation(files("libs/quickjs-kt-android-1.0.5-nuvio.aar"))
@@ -700,10 +715,12 @@ kotlin {
         }
         val androidHostTest = getByName("androidHostTest") {
             dependencies {
-                implementation(libs.androidx.activity.compose)
                 implementation("org.robolectric:robolectric:4.16")
                 implementation("androidx.compose.ui:ui-test-junit4:${libs.versions.composeMultiplatform.get()}")
-                implementation("com.squareup.okhttp3:mockwebserver:5.3.2") // luq AutoSync HTTP tests
+                implementation("androidx.compose.ui:ui-test-manifest:${libs.versions.composeMultiplatform.get()}")
+                implementation("androidx.work:work-testing:${libs.versions.androidx.work.get()}")
+                implementation("com.squareup.okhttp3:mockwebserver:5.3.2")
+                implementation("io.mockk:mockk:1.13.12")
             }
             if (androidDistribution == "full") {
                 kotlin.srcDir(project.file("src/androidFullHostTest/kotlin"))
@@ -722,35 +739,38 @@ kotlin {
             implementation("io.coil-kt.coil3:coil-svg:${libs.versions.coil.get()}") {
                 exclude(group = "org.jetbrains.skiko", module = "skiko")
             }
-            implementation("dev.chrisbanes.haze:haze:1.7.2")
             implementation(libs.kyant.backdrop)
+            implementation("dev.chrisbanes.haze:haze:1.7.2")
+            implementation(libs.compottie)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.compose.materialRipple)
-            implementation(libs.compose.materialIconsExtended)
+            implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation(libs.androidx.savedstate)
+            implementation(libs.androidx.savedstate.compose)
+            implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.atomicfu)
             implementation(libs.kmpalette.core)
-            implementation(libs.androidx.navigation.compose)
             implementation(libs.androidx.navigation3.ui)
             implementation(libs.kermit)
             implementation(libs.supabase.postgrest)
-            implementation(libs.supabase.realtime)
             implementation(libs.supabase.auth)
             implementation(libs.supabase.functions)
             implementation(libs.supabase.storage)
+            implementation(libs.supabase.realtime)
             implementation(libs.reorderable)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-            implementation(libs.kotlinx.coroutines.test)
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:${libs.versions.kotlinx.coroutines.get()}")
             implementation("io.ktor:ktor-client-mock:${libs.versions.ktor.get()}")
         }
     }
@@ -774,5 +794,10 @@ configurations.matching { it.name == "iosMainImplementation" }.configureEach {
 
 configurations.all {
     exclude(group = "androidx.media3", module = "media3-exoplayer")
+    exclude(group = "androidx.media3", module = "media3-exoplayer-hls")
     exclude(group = "androidx.media3", module = "media3-ui")
+    exclude(group = "androidx.media3", module = "media3-common")
+    exclude(group = "androidx.media3", module = "media3-datasource")
+    exclude(group = "androidx.media3", module = "media3-datasource-okhttp")
+    exclude(group = "androidx.media3", module = "media3-extractor")
 }

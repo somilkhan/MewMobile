@@ -6,7 +6,6 @@ import com.nuvio.app.features.watching.sync.WatchedSyncAdapter
 import com.nuvio.app.features.watchprogress.WatchProgressEntry
 import com.nuvio.app.features.watchprogress.shouldUseAsCompletedSeedForContinueWatching
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 enum class TrackingLibraryTabKind {
     WATCHLIST,
@@ -113,19 +112,9 @@ interface TrackingLibraryProvider {
     ): TrackingMembershipResolution?
 }
 
-/** A provider-owned watched projection that can be applied without a network refresh. */
-data class TrackingWatchedSnapshot(
-    val items: List<com.nuvio.app.features.watched.WatchedItem>,
-    val fullyWatchedSeriesKeys: Set<String>? = null,
-    val extraWatchedKeys: Set<String> = emptySet(),
-)
-
 /** Provider adapter for watched-history projection and explicit history mutations. */
 interface TrackingWatchedProvider : WatchedSyncAdapter {
     val providerId: TrackingProviderId
-
-    /** Emits cached watched-history changes made by the provider, such as a completed scrobble. */
-    fun observeWatchedSnapshot(profileId: Int): Flow<TrackingWatchedSnapshot> = emptyFlow()
 }
 
 data class TrackingProgressSnapshot(
@@ -156,9 +145,6 @@ interface TrackingProgressProvider {
     fun shouldUseAsNextUpSeed(entry: WatchProgressEntry, nowEpochMs: Long): Boolean =
         entry.shouldUseAsCompletedSeedForContinueWatching()
 
-    /** Canonical content identity for suppressing duplicate Next Up entries across provider aliases. */
-    fun nextUpSeedContentId(contentId: String): String = contentId
-
     /** Maps provider episode numbering into the application's metadata numbering when needed. */
     suspend fun prepareNextUpProgressEntries(
         entries: List<WatchProgressEntry>,
@@ -175,6 +161,7 @@ interface TrackingProgressProvider {
     fun applyOptimisticRemoval(entries: Collection<WatchProgressEntry>) = Unit
     fun applyOptimisticProgress(entry: WatchProgressEntry) = Unit
     fun normalizeParentContentId(parentContentId: String, videoId: String?): String = parentContentId
+    fun nextUpSeedContentId(contentId: String): String = contentId
     suspend fun refreshEpisodeProgress(contentId: String, forceRefresh: Boolean) = Unit
     fun isHiddenFromProgress(contentId: String): Boolean = false
 }

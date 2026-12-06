@@ -67,21 +67,20 @@ fun localizedMediaTypeLabel(type: String): String {
     }
 }
 
+fun localizedMovieTypeLabel(): String = resourceString("Movie") { getString(Res.string.media_movie) }
+
 
 private val genericEpisodeTitleRegex = Regex("""(?i)^Episode\s+(\d+)$""")
 
-/** Localizes generic episode labels such as "Episode 12" without changing real episode titles. */
+/** Same idea as NuvioTV localizeEpisodeTitle: "Episode 12" -> localized word + number. */
 fun localizedEpisodeTitle(episodeTitle: String?, episodeNumber: Int? = null): String? {
     val title = episodeTitle?.trim()?.takeIf { it.isNotBlank() } ?: return null
     val match = genericEpisodeTitleRegex.matchEntire(title) ?: return title
-    val number = match.groupValues[1].toIntOrNull() ?: episodeNumber ?: return title
-    return resourceString("Episode $number") {
-        "${getString(Res.string.streams_episode_fallback_title)} $number"
+    val n = match.groupValues[1].toIntOrNull() ?: episodeNumber ?: return title
+    return resourceString("Episode $n") {
+        "${getString(Res.string.streams_episode_fallback_title)} $n"
     }
 }
-
-fun localizedMovieTypeLabel(): String = resourceString("Movie") { getString(Res.string.media_movie) }
-
 
 fun localizedSeasonEpisodeCode(seasonNumber: Int?, episodeNumber: Int?): String? =
     when {
@@ -116,7 +115,7 @@ fun localizedResumeLabel(seasonNumber: Int?, episodeNumber: Int?): String {
 
 fun localizedUpNextLabel(seasonNumber: Int?, episodeNumber: Int?): String =
     if (seasonNumber != null && episodeNumber != null) {
-        resourceString("Next Up • S${seasonNumber}E${episodeNumber}") {
+        resourceString("Next Up • S${seasonNumber} E${episodeNumber}") {
             getString(Res.string.continue_watching_up_next_episode, seasonNumber, episodeNumber)
         }
     } else {

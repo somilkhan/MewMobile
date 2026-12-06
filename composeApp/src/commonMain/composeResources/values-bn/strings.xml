@@ -1,11 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">গোল্ড</string>
     <string name="theme_jade">জেড</string>
     <string name="theme_rose_gold">রোজ গোল্ড</string>
     <string name="theme_arctic_blue">আর্কটিক ব্লু</string>
     <string name="theme_graphite">গ্রাফাইট</string>
-    <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">প্রোফাইল ব্যাকগ্রাউন্ড বাছুন</string>
     <string name="profile_background_member_note">কাস্টম ব্যাকগ্রাউন্ড URL Nuvio ওয়েব প্যানেল থেকে কনফিগার করা যাবে।</string>
     <string name="profile_background_normal">স্বাভাবিক</string>
@@ -67,8 +66,6 @@
     <string name="addons_modal_failure_title">ইনস্টল ব্যর্থ হয়েছে</string>
     <string name="addons_modal_success_message">%1$s যাচাই করা হয়েছে এবং সফলভাবে যোগ করা হয়েছে।</string>
     <string name="addons_modal_success_title">অ্যাডন ইনস্টল করা হয়েছে</string>
-    <string name="addons_move_down">অ্যাডন নিচে সরান</string>
-    <string name="addons_move_up">অ্যাডন উপরে সরান</string>
     <string name="addons_overview_active">সক্রিয়</string>
     <string name="addons_overview_addons">অ্যাডন</string>
     <string name="addons_overview_catalogs">ক্যাটালগ</string>
@@ -452,7 +449,6 @@
     <string name="compose_player_panel_streams">স্ট্রিম</string>
     <string name="compose_player_playback_error">প্লেব্যাক এরর</string>
     <string name="compose_player_playing">চলছে</string>
-    <string name="compose_player_fetch_subtitles">সাবটাইটেল আনতে ট্যাপ করুন</string>
     <string name="compose_player_go_back">ফিরে যান</string>
     <string name="compose_player_reload">আবার লোড করুন</string>
     <string name="compose_player_reset">রিসেট</string>
@@ -2524,6 +2520,12 @@
     <string name="subtitle_shadow_opacity">শ্যাডো অপাসিটি</string>
     <string name="subtitle_shadow_size">শ্যাডোর আকার</string>
     <string name="subtitle_reset_appearance">অ্যাপিয়ারেন্স রিসেট করুন</string>
+    <string name="player_android_libmpv_output_gpu_next_desc">উচ্চমানের প্রসেসিং সহ আধুনিক libmpv রেন্ডারার।</string>
+    <string name="player_android_libmpv_output_gpu_desc">GPU next-এ সমস্যা থাকা ডিভাইসের জন্য সামঞ্জস্যপূর্ণ রেন্ডারার।</string>
+    <string name="theme_sumi">Sumi</string>
+    <string name="addons_move_down">অ্যাডন নিচে সরান</string>
+    <string name="addons_move_up">অ্যাডন উপরে সরান</string>
+    <string name="compose_player_fetch_subtitles">সাবটাইটেল আনতে ট্যাপ করুন</string>
     <string name="batch_download_failed_multiple">%1$d episodes could not be queued</string>
     <string name="batch_download_failed_single">%1$d episode could not be queued</string>
     <string name="downloads_action_continue_source_selection">Continue to source selection</string>

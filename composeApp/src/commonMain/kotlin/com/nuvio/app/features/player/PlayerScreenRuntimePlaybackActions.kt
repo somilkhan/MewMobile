@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import com.nuvio.app.features.addons.AddonEventDispatcher
 import com.nuvio.app.features.addons.AddonPlayerAction
 import com.nuvio.app.features.addons.AddonPlayerEventTarget
+import com.nuvio.app.features.downloads.SmartDownloadsManager
 import com.nuvio.app.features.servers.ServerItemRef
 import com.nuvio.app.features.servers.ServerStreams
 import com.nuvio.app.features.tmdb.TmdbService
@@ -61,21 +62,6 @@ internal val PlayerScreenRuntime.activePlaybackIdentity: String
     get() = activeTorrentInfoHash
         ?.let { hash -> "torrent:$hash:${activeTorrentFileIdx ?: -1}" }
         ?: activeSourceUrl
-
-internal val PlayerScreenRuntime.currentPlaybackSurfaceSourceUrl: String?
-    get() {
-        if (activeTorrentInfoHash != null) {
-            return p2pResolvedSourceUrl
-        }
-        if (playerQualityState.sourceUrl == activeSourceUrl) {
-            return activePlaybackSourceUrl
-        }
-        return if (activeSourceAudioUrl == null && activeSourceUrl.contains(".m3u8", ignoreCase = true)) {
-            null
-        } else {
-            activeSourceUrl
-        }
-    }
 
 internal val PlayerScreenRuntime.shouldTrackWatchProgress: Boolean
     get() = !isLiveTvPlayback && !parentMetaType.equals("live", ignoreCase = true) &&
@@ -174,18 +160,11 @@ internal fun PlayerScreenRuntime.resetIdentityStateIfNeeded() {
         lastResetPlaybackIdentity = identity
         shouldPlay = true
         initialLoadCompleted = false
-        playbackEngineOverride = null
-        engineFailoverTriggered = false
-        engineFailoverDisarmed = false
-        pendingEngineSwitchTrackPreference = null
-        showStreamInfo = false
         speedBoostRestoreSpeed = null
         isHoldToSpeedGestureActive = false
         initialSeekApplied = activeInitialPositionMs <= 0L &&
             (activeInitialProgressFraction == null || activeInitialProgressFraction!! <= 0f)
         lastProgressPersistEpochMs = 0L
-        lastProgressRemoteSyncEpochMs = 0L
-        lastProgressRemoteSyncPositionMs = 0L
         previousIsPlaying = false
         pendingSeekScrobbleRestart = false
         trackPreferenceRestoreApplied = false
@@ -194,8 +173,7 @@ internal fun PlayerScreenRuntime.resetIdentityStateIfNeeded() {
         preferredSubtitleSelectionApplied = false
         isUserExplicitAudioSelection = false
         isUserExplicitSubtitleSelection = false
-        manualSubtitleSelectionLocked = false
-        autoAddonFallbackPending = false
+        hasScannedTextTracksOnce = false
         clearAutoSubtitleState()
         wasAutoSubtitleVolumeMuted = false
     }
@@ -325,9 +303,10 @@ private fun PlayerScreenRuntime.emitTrackingScrobbleTerminal(
     val percent = provided ?: currentPlaybackProgressPercent()
     val mediaSnapshot = currentTrackingMedia
     val inputsSnapshot = snapshotTrackingScrobbleItemInputs()
-    val media = mediaSnapshot ?: inputsSnapshot.buildMedia()
-    if (media.hasResolvableIdentity) {
-        TrackingScrobbleCoordinator.enqueueScrobble(
+    CoroutineScope(scope.coroutineContext.minusKey(Job) + SupervisorJob()).launch {
+        val media = mediaSnapshot ?: inputsSnapshot.buildMedia()
+        if (!media.hasResolvableIdentity) return@launch
+        TrackingScrobbleCoordinator.scrobble(
             profileId = profileId,
             action = action,
             event = TrackingScrobbleEvent(media = media, progressPercent = percent.toDouble()),
@@ -387,11 +366,7 @@ internal fun PlayerScreenRuntime.emitTrackingSeekScrobbleStart() {
 
 internal fun PlayerScreenRuntime.tryShowParentalGuide() {
     if (!playerSettingsUiState.showParentalGuide) return
-    if (
-        !parentalGuideHasShown &&
-        parentalWarnings.isNotEmpty() &&
-        !playbackStartedForParentalGuide
-    ) {
+    if (!parentalGuideHasShown && parentalWarnings.isNotEmpty() && !playbackStartedForParentalGuide) {
         playbackStartedForParentalGuide = true
         showParentalGuide = true
         parentalGuideHasShown = true
@@ -444,10 +419,38 @@ internal fun PlayerScreenRuntime.resendAddonPlayerStateAfterSeek() {
     emitAddonPlayerEvent(action)
 }
 
+internal fun PlayerScreenRuntime.exitPlayer() {
+    flushWatchProgress()
+    playerController?.releaseForExit()
+    SmartDownloadsManager.flushPendingWatchedDeletions()
+    args.onBack()
+}
+
+internal fun PlayerScreenRuntime.notifySmartDownloadsProgress() {
+    SmartDownloadsManager.onPlaybackProgress(
+        sourceUrl = activeSourceUrl,
+        videoId = playbackSession.videoId,
+        parentMetaId = playbackSession.parentMetaId,
+        contentType = playbackSession.contentType,
+        season = activeSeasonNumber,
+        episode = activeEpisodeNumber,
+        positionMs = playbackSnapshot.positionMs,
+        durationMs = playbackSnapshot.durationMs,
+        isEnded = playbackSnapshot.isEnded,
+        fallbackNextEpisode = nextEpisodeInfo,
+        title = playbackSession.title,
+        poster = playbackSession.poster,
+        background = playbackSession.background,
+        logo = playbackSession.logo,
+        currentBingeGroup = currentStreamBingeGroup,
+    )
+}
+
 internal fun PlayerScreenRuntime.flushWatchProgress(
     scrobbleAction: TrackingScrobbleAction = TrackingScrobbleAction.STOP,
 ) {
     if (!shouldTrackWatchProgress) return
+    notifySmartDownloadsProgress()
     when (scrobbleAction) {
         TrackingScrobbleAction.PAUSE -> emitTrackingScrobblePause()
         TrackingScrobbleAction.STOP -> emitStopScrobbleForCurrentProgress()
@@ -475,6 +478,7 @@ internal fun PlayerScreenRuntime.scheduleProgressSyncAfterSeek() {
             session = playbackSession,
             snapshot = playbackSnapshot,
         )
+        notifySmartDownloadsProgress()
         resendAddonPlayerStateAfterSeek()
 
         val progressPercent = currentPlaybackProgressPercent()
@@ -521,6 +525,7 @@ internal fun PlayerScreenRuntime.scheduleProgressSyncAfterSeek() {
 
 internal fun PlayerScreenRuntime.persistPlaybackProgressTick() {
     if (!shouldTrackWatchProgress) return
+    notifySmartDownloadsProgress()
     val now = WatchProgressClock.nowEpochMs()
     if (now - lastProgressPersistEpochMs < PlaybackProgressPersistIntervalMs) return
     lastProgressPersistEpochMs = now
@@ -531,35 +536,17 @@ internal fun PlayerScreenRuntime.persistPlaybackProgressTick() {
     )
 }
 
-internal fun PlayerScreenRuntime.syncPlaybackProgressTick() {
-    if (isLiveTv) return
-    if (playbackSnapshot.isLoading || !playbackSnapshot.isPlaying) return
-    val positionMs = playbackSnapshot.positionMs.coerceAtLeast(0L)
-    if (positionMs <= 0L || playbackSnapshot.durationMs <= 0L) return
-
-    val now = WatchProgressClock.nowEpochMs()
-    val elapsedSinceRemoteSync = now - lastProgressRemoteSyncEpochMs
-    val advancedSinceRemoteSync = positionMs - lastProgressRemoteSyncPositionMs
-    if (elapsedSinceRemoteSync < PlaybackProgressRemoteSyncIntervalMs &&
-        advancedSinceRemoteSync < PlaybackProgressRemoteSyncMinAdvanceMs
-    ) {
-        return
-    }
-
-    lastProgressRemoteSyncEpochMs = now
-    lastProgressRemoteSyncPositionMs = positionMs
-    WatchProgressRepository.upsertPlaybackProgress(
-        session = playbackSession,
-        snapshot = playbackSnapshot,
-        syncRemote = true,
-    )
-}
-
 internal val AndroidPlaybackEngine.switchTarget: AndroidPlaybackEngine
     get() = if (this == AndroidPlaybackEngine.Libmpv) AndroidPlaybackEngine.ExoPlayer else AndroidPlaybackEngine.Libmpv
 
+// Encrypted HLS stays on ExoPlayer (libmpv's FFmpeg cannot decrypt it), so a switch to libmpv would do nothing.
+private val PlayerScreenRuntime.clearKeyHlsNeedsExoPlayer: Boolean
+    get() = activeStream?.behaviorHints?.clearKeys != null &&
+        (activeStreamType == "hls" || activeSourceUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true))
+
 internal fun PlayerScreenRuntime.switchPlaybackEngine() {
     val target = playerController?.playbackEngine?.switchTarget ?: return
+    if (target == AndroidPlaybackEngine.Libmpv && clearKeyHlsNeedsExoPlayer) return
     flushWatchProgress()
     if (initialSeekApplied) {
         activeInitialPositionMs = playbackSnapshot.itemPositionMs.coerceAtLeast(0L)
@@ -579,18 +566,41 @@ internal fun PlayerScreenRuntime.switchPlaybackEngine() {
     )
 }
 
-internal fun PlayerScreenRuntime.maybeFailoverPlaybackEngine(message: String?): Boolean {
-    if (message == null || message.startsWith("audio-route:")) return false
-    if (playerSettingsUiState.androidPlaybackEngine != AndroidPlaybackEngine.Auto) return false
-    if (engineFailoverDisarmed || engineFailoverTriggered) return false
-    val current = playerController?.playbackEngine ?: playbackEngineOverride ?: AndroidPlaybackEngine.ExoPlayer
-    val target = current.switchTarget
+/**
+ * Switches to the opposite playback engine after a playback error, when the
+ * "auto-switch engine on playback error" setting is enabled. Applies whichever engine is
+ * selected; fires at most once per source, after the engine's own retries, and never after a
+ * manual engine switch.
+ *
+ * @return true when the failover was started and the caller should swallow the error.
+ */
+internal fun PlayerScreenRuntime.maybeFailoverPlaybackEngine(
+    resolvedAutoEngine: AndroidPlaybackEngine?,
+): Boolean {
+    if (!playerSettingsUiState.autoSwitchPlaybackEngineOnError) return false
+    if (engineFailoverDisarmed) return false
+    val sourceIdentity = activePlaybackIdentity
+    if (engineFailoverSourceIdentity == sourceIdentity) return false
+
+    val current = playerController?.playbackEngine
+        ?: playbackEngineOverride
+        ?: resolvedAutoEngine
+        ?: playerSettingsUiState.androidPlaybackEngine
+    val target = if (current == AndroidPlaybackEngine.Libmpv) {
+        AndroidPlaybackEngine.ExoPlayer
+    } else {
+        AndroidPlaybackEngine.Libmpv
+    }
+    if (target == AndroidPlaybackEngine.Libmpv && clearKeyHlsNeedsExoPlayer) return false
+
     engineFailoverTriggered = true
+    engineFailoverSourceIdentity = sourceIdentity
     flushWatchProgress()
     if (initialSeekApplied) {
-        activeInitialPositionMs = playbackSnapshot.positionMs.coerceAtLeast(0L)
+        activeInitialPositionMs = playbackSnapshot.itemPositionMs.coerceAtLeast(0L)
         activeInitialProgressFraction = null
     }
+    // Capture the current track selection so it can be restored on the new engine.
     rememberCurrentTrackPreferenceForEngineSwitch(target)
     playbackEngineOverride = target
     showGestureFeedback(

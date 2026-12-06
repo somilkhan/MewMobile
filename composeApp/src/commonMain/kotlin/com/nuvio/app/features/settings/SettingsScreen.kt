@@ -1,7 +1,5 @@
 package com.nuvio.app.features.settings
 
-import com.nuvio.app.features.watchprogress.ContinueWatchingItem
-import com.nuvio.app.features.details.FavoritePerson
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.rememberScrollState
@@ -26,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
@@ -60,10 +57,12 @@ import com.nuvio.app.core.ui.LocalScreenActive
 import com.nuvio.app.core.ui.ScreenActivityEffect
 import com.nuvio.app.core.ui.AppTheme
 import com.nuvio.app.core.ui.LocalNuvioBottomNavigationOverlayPadding
+import com.nuvio.app.core.ui.NuvioReorderableLazyColumn
 import com.nuvio.app.core.ui.NuvioScreen
 import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.isLiquidGlassNativeTabBarSupported
+import com.nuvio.app.features.addons.AddonListRow
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.details.MetaScreenSettingsRepository
 import com.nuvio.app.features.details.MetaScreenSettingsUiState
@@ -74,10 +73,13 @@ import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.addons.firstEnabledManifestError
 import com.nuvio.app.features.addons.hasPendingEnabledManifests
 import com.nuvio.app.features.addons.isWaitingForFirstEnabledManifest
+import com.nuvio.app.features.addons.rememberAddonListRows
 import com.nuvio.app.features.debrid.DebridSettings
 import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.home.HomeCatalogSettingsItem
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
+import com.nuvio.app.features.details.FavoritePerson
+import com.nuvio.app.features.home.ContinueWatchingItem
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
 import com.nuvio.app.features.livetv.LiveTvRepository
@@ -98,6 +100,7 @@ import com.nuvio.app.features.tracking.TrackingSettingsUiState
 import com.nuvio.app.features.tmdb.TmdbSettings
 import com.nuvio.app.features.details.OmdbSettingsRepository
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
+import com.nuvio.app.features.usenet.UsenetRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesRepository
 import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesUiState
 import com.nuvio.app.features.party.PartyRepository
@@ -126,6 +129,8 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
     when (this) {
         SettingsPage.SupportersContributors -> AppFeaturePolicy.supportersContributorsPageEnabled
         SettingsPage.PlaybackP2p -> P2pSettingsRepository.isVisible
+        SettingsPage.Usenet, SettingsPage.UsenetSorting, SettingsPage.UsenetDiagnostics, SettingsPage.UsenetStats ->
+            UsenetRepository.isSupported
         SettingsPage.PlaybackBuffer -> !isIos
         else -> true
     }
@@ -167,11 +172,6 @@ fun SettingsScreen(
     onTestUpdateBannerClick: (() -> Unit)? = null,
     onCollectionsClick: () -> Unit = {},
     onWatchPartyClick: () -> Unit = {},
-    // Mew: extra entry points supplied by Mew's app shell (see mew/MewSettingsHost.kt).
-    onCloudStreamClick: () -> Unit = {},
-    onDownloadsClick: () -> Unit = {},
-    onContinueWatchingItemClick: ((ContinueWatchingItem) -> Unit)? = null,
-    onFavoritePersonClick: ((FavoritePerson) -> Unit)? = null,
 ) {
     BoxWithConstraints(
         modifier = modifier.fillMaxSize(),
@@ -246,6 +246,7 @@ fun SettingsScreen(
             HomeCatalogSettingsRepository.uiState
         }.collectAsStateWithLifecycle()
         val collections by CollectionRepository.collections.collectAsStateWithLifecycle()
+        val addonListRows = rememberAddonListRows()
         val metaScreenSettingsUiState by remember {
             MetaScreenSettingsRepository.ensureLoaded()
             MetaScreenSettingsRepository.uiState
@@ -410,7 +411,7 @@ fun SettingsScreen(
         )
 
         if (isSelectedTab || page == SettingsPage.Root) {
-            ProvideMewSettingsHost(onDownloadsClick, onContinueWatchingItemClick, onFavoritePersonClick) { // Mew hook
+            ProvideMewSettingsHost(onDownloadsClick, onContinueWatchingItemClick, onFavoritePersonClick) {
             pageStateHolder.SaveableStateProvider("content") {
                 if (maxWidth >= 768.dp) {
                     TabletSettingsScreen(
@@ -447,9 +448,11 @@ fun SettingsScreen(
                         homescreenHeroTrailerStartUnmuted = homescreenSettingsUiState.heroTrailerStartUnmuted,
                         homescreenShowCatalogType = homescreenSettingsUiState.showCatalogType,
                         homescreenHideUnreleasedContent = homescreenSettingsUiState.hideUnreleasedContent,
+                        homescreenFollowAddonsOrder = homescreenSettingsUiState.followAddonsOrder,
                         homescreenItems = homescreenSettingsUiState.items,
                         homescreenCatalogLoading = addonManifestsLoading,
                         homescreenCatalogErrorMessage = addonManifestErrorMessage,
+                        addonListRows = addonListRows,
                         metaScreenSettingsUiState = metaScreenSettingsUiState,
                         continueWatchingPreferencesUiState = continueWatchingPreferencesUiState,
                         posterCardStyleUiState = posterCardStyleUiState,
@@ -499,9 +502,11 @@ fun SettingsScreen(
                         homescreenHeroTrailerStartUnmuted = homescreenSettingsUiState.heroTrailerStartUnmuted,
                         homescreenShowCatalogType = homescreenSettingsUiState.showCatalogType,
                         homescreenHideUnreleasedContent = homescreenSettingsUiState.hideUnreleasedContent,
+                        homescreenFollowAddonsOrder = homescreenSettingsUiState.followAddonsOrder,
                         homescreenItems = homescreenSettingsUiState.items,
                         homescreenCatalogLoading = addonManifestsLoading,
                         homescreenCatalogErrorMessage = addonManifestErrorMessage,
+                        addonListRows = addonListRows,
                         metaScreenSettingsUiState = metaScreenSettingsUiState,
                         continueWatchingPreferencesUiState = continueWatchingPreferencesUiState,
                         posterCardStyleUiState = posterCardStyleUiState,
@@ -524,7 +529,6 @@ fun SettingsScreen(
                     )
                 }
             }
-            } // Mew hook
         }
     }
 }
@@ -564,9 +568,11 @@ private fun MobileSettingsScreen(
     homescreenHeroTrailerStartUnmuted: Boolean,
     homescreenShowCatalogType: Boolean,
     homescreenHideUnreleasedContent: Boolean,
+    homescreenFollowAddonsOrder: Boolean,
     homescreenItems: List<HomeCatalogSettingsItem>,
     homescreenCatalogLoading: Boolean,
     homescreenCatalogErrorMessage: String?,
+    addonListRows: List<AddonListRow>,
     metaScreenSettingsUiState: MetaScreenSettingsUiState,
     continueWatchingPreferencesUiState: ContinueWatchingPreferencesUiState,
     posterCardStyleUiState: PosterCardStyleUiState,
@@ -587,7 +593,6 @@ private fun MobileSettingsScreen(
     onCollectionsClick: () -> Unit = {},
     onWatchPartyClick: () -> Unit = {},
 ) {
-    val mewHost = LocalMewSettingsHost.current // Mew hook
     val saveableStateHolder = rememberSaveableStateHolder()
     saveableStateHolder.SaveableStateProvider(page.name) {
         if (page == SettingsPage.WhatsNew) {
@@ -635,6 +640,7 @@ private fun MobileSettingsScreen(
                     }
                     SettingsPage.Homescreen -> onHomescreenClick()
                     SettingsPage.MetaScreen -> onMetaScreenClick()
+                    SettingsPage.Downloads -> onPageChange(SettingsPage.Downloads)
                     else -> onPageChange(target.page)
                 }
                 SettingsSearchTarget.Collections -> onCollectionsClick()
@@ -664,6 +670,7 @@ private fun MobileSettingsScreen(
             listState = listState,
             autoHidesNativeTabBar = true,
             topPadding = if (page == SettingsPage.Profile) 0.dp else null,
+            onReorder = ::moveSettingsListRow,
         ) {
             if (profileDrawsOwnChrome) {
             } else if (showInternalHeader) {
@@ -671,7 +678,6 @@ private fun MobileSettingsScreen(
                     val previousPage = page.previousPage()
                     NuvioScreenHeader(
                         title = stringResource(page.titleRes),
-                        titleStyle = mewSettingsHeaderTitleStyle(page), // Mew hook
                         onBack = previousPage?.let { { onNavigateBack() } },
                     )
                 }
@@ -711,7 +717,6 @@ private fun MobileSettingsScreen(
                                 null
                             },
                             onWatchPartyClick = watchPartyRowClick,
-                            onDownloadsClick = mewHost.onDownloadsClick, // Mew hook
                         )
                     }
                 }
@@ -723,9 +728,6 @@ private fun MobileSettingsScreen(
                     onSwitchProfile = onSwitchProfile,
                     onEditProfile = onEditProfile,
                     onPosterClick = onPosterClick,
-                    onContinueWatchingClick = mewHost.onContinueWatchingItemClick, // Mew hook
-                    onFavoritePersonClick = mewHost.onFavoritePersonClick, // Mew hook
-                    onFavoritePeopleViewAllClick = { onPageChange(SettingsPage.FavoriteActors) }, // Mew hook
                     onBack = if (profileDrawsOwnChrome) onNavigateBack else null,
                 )
                 SettingsPage.SupportersContributors -> {
@@ -798,6 +800,9 @@ private fun MobileSettingsScreen(
                     isTablet = false,
                     uiState = episodeReleaseNotificationsUiState,
                 )
+                SettingsPage.Downloads -> downloadsSettingsContent(
+                    isTablet = false,
+                )
                 SettingsPage.ContinueWatching -> continueWatchingSettingsContent(
                     isTablet = false,
                     isVisible = continueWatchingPreferencesUiState.isVisible,
@@ -817,17 +822,22 @@ private fun MobileSettingsScreen(
                 SettingsPage.ContentDiscovery -> contentDiscoveryContent(
                     isTablet = false,
                     showPluginsEntry = AppFeaturePolicy.pluginsEnabled,
-                    showCloudStreamEntry = AppFeaturePolicy.pluginsEnabled, // Mew hook
-                    tmdbEnabled = tmdbSettings.enabled, // Mew hook
-                    tmdbHasApiKey = tmdbSettings.hasApiKey, // Mew hook
-                    onTmdbEnabledChange = TmdbSettingsRepository::setEnabled, // Mew hook
-                    onTmdbSettingsClick = { onPageChange(SettingsPage.TmdbEnrichment) }, // Mew hook
-                    onCloudStreamClick = { onPageChange(SettingsPage.CloudStream) }, // Mew hook
                     onAddonsClick = onAddonsClick,
                     onPluginsClick = onPluginsClick,
                     onMediaServersClick = { onPageChange(SettingsPage.MediaServers) },
+                    showCloudStreamEntry = AppFeaturePolicy.pluginsEnabled,
+                    onCloudStreamClick = { onPageChange(SettingsPage.CloudStream) },
                 )
-                SettingsPage.Addons -> addonsSettingsContent()
+                SettingsPage.Usenet -> usenetSettingsContent(
+                    isTablet = false,
+                    onSortingClick = { onPageChange(SettingsPage.UsenetSorting) },
+                    onDiagnosticsClick = { onPageChange(SettingsPage.UsenetDiagnostics) },
+                    onStatsClick = { onPageChange(SettingsPage.UsenetStats) },
+                )
+                SettingsPage.UsenetSorting -> usenetSortingContent(isTablet = false)
+                SettingsPage.UsenetDiagnostics -> usenetDiagnosticsContent(isTablet = false)
+                SettingsPage.UsenetStats -> usenetStatsContent(isTablet = false)
+                SettingsPage.Addons -> addonsSettingsContent(addonListRows)
                 SettingsPage.MediaServers -> mediaServersSettingsContent(
                     isTablet = false,
                     onServerClick = { onPageChange(SettingsPage.MediaServer) },
@@ -836,7 +846,7 @@ private fun MobileSettingsScreen(
                     isTablet = false,
                     onBack = onNavigateBack,
                 )
-                SettingsPage.Plugins -> if (AppFeaturePolicy.pluginsEnabled) pluginsSettingsContent() else addonsSettingsContent()
+                SettingsPage.Plugins -> if (AppFeaturePolicy.pluginsEnabled) pluginsSettingsContent() else addonsSettingsContent(addonListRows)
                 SettingsPage.Homescreen -> homescreenSettingsContent(
                     isTablet = false,
                     heroEnabled = homescreenHeroEnabled,
@@ -845,7 +855,7 @@ private fun MobileSettingsScreen(
                     heroTrailerStartUnmuted = homescreenHeroTrailerStartUnmuted,
                     showCatalogType = homescreenShowCatalogType,
                     hideUnreleasedContent = homescreenHideUnreleasedContent,
-                    hideCatalogUnderline = mewHost.homescreenHideCatalogUnderline, // Mew hook
+                    followAddonsOrder = homescreenFollowAddonsOrder,
                     items = homescreenItems,
                     isCatalogLoading = homescreenCatalogLoading,
                     catalogErrorMessage = homescreenCatalogErrorMessage,
@@ -856,12 +866,14 @@ private fun MobileSettingsScreen(
                 )
                 SettingsPage.Integrations -> integrationsContent(
                     isTablet = false,
+                    onAiAssistantClick = { onPageChange(SettingsPage.AiAssistant) },
                     onDebridClick = { onPageChange(SettingsPage.Debrid) },
                     onTmdbClick = { onPageChange(SettingsPage.TmdbEnrichment) },
                     onMdbListClick = { onPageChange(SettingsPage.MdbListRatings) },
                     onOmdbClick = { onPageChange(SettingsPage.Omdb) },
                     onLiveTvClick = { onPageChange(SettingsPage.LiveTv) },
-                    onAiAssistantClick = { onPageChange(SettingsPage.AiAssistant) }, // Mew hook
+                    onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
+                    onUsenetClick = { onPageChange(SettingsPage.Usenet) },
                 )
                 SettingsPage.Debrid -> debridSettingsContent(
                     isTablet = false,
@@ -875,7 +887,6 @@ private fun MobileSettingsScreen(
                     commentsEnabled = traktCommentsEnabled,
                     mdbListConnected = mdbListConnected,
                     onCommentsEnabledChange = TraktCommentsSettings::setEnabled,
-                    onSupportersClick = onSupportersContributorsClick, // Mew hook
                 )
                 SettingsPage.TmdbEnrichment -> tmdbSettingsContent(
                     isTablet = false,
@@ -893,8 +904,10 @@ private fun MobileSettingsScreen(
                     isTablet = false,
                     uiState = liveTvUiState,
                 )
-                else ->
-                    mewSettingsPageContent(page, isTablet = false, host = mewHost, onPageChange = onPageChange) // Mew hook
+                SettingsPage.DiscordRpc -> discordRpcSettingsContent(
+                    isTablet = false,
+                )
+                else -> mewSettingsPageContent(page, isTablet = false, host = mewHost, onPageChange = onPageChange)
             }
         }
         }
@@ -979,9 +992,11 @@ private fun TabletSettingsScreen(
     homescreenHeroTrailerStartUnmuted: Boolean,
     homescreenShowCatalogType: Boolean,
     homescreenHideUnreleasedContent: Boolean,
+    homescreenFollowAddonsOrder: Boolean,
     homescreenItems: List<HomeCatalogSettingsItem>,
     homescreenCatalogLoading: Boolean,
     homescreenCatalogErrorMessage: String?,
+    addonListRows: List<AddonListRow>,
     metaScreenSettingsUiState: MetaScreenSettingsUiState,
     continueWatchingPreferencesUiState: ContinueWatchingPreferencesUiState,
     posterCardStyleUiState: PosterCardStyleUiState,
@@ -996,7 +1011,6 @@ private fun TabletSettingsScreen(
     onCollectionsClick: () -> Unit = {},
     onWatchPartyClick: () -> Unit = {},
 ) {
-    val mewHost = LocalMewSettingsHost.current // Mew hook
     var selectedCategory by rememberSaveable { mutableStateOf(SettingsCategory.Look.name) }
     val activeCategory = settingsCategoryForName(selectedCategory)
     val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -1116,8 +1130,10 @@ private fun TabletSettingsScreen(
             }
             val watchPartyRowClick = watchPartyRow(onWatchPartyClick)
             ProfileInsightsPullToRefresh(enabled = page == SettingsPage.Profile) {
-            LazyColumn(
+            NuvioReorderableLazyColumn(
                 state = listState,
+                onReorder = ::moveSettingsListRow,
+                itemSpacing = 18.dp,
                 modifier = Modifier
                     .fillMaxSize()
                     .nestedScroll(rootSearchRevealConnection),
@@ -1127,7 +1143,7 @@ private fun TabletSettingsScreen(
                     end = 40.dp,
                     bottom = 40.dp + bottomOverlayPadding,
                 ),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
+                scrollThresholdPadding = PaddingValues(top = topOffset, bottom = bottomOverlayPadding),
             ) {
                 if (showInternalHeader) {
                     item {
@@ -1179,7 +1195,6 @@ private fun TabletSettingsScreen(
                                     null
                                 },
                                 onWatchPartyClick = watchPartyRowClick,
-                                onDownloadsClick = mewHost.onDownloadsClick, // Mew hook
                                 category = activeCategory,
                             )
                         }
@@ -1192,9 +1207,6 @@ private fun TabletSettingsScreen(
                         onSwitchProfile = onSwitchProfile,
                         onEditProfile = onEditProfile,
                         onPosterClick = onPosterClick,
-                        onContinueWatchingClick = mewHost.onContinueWatchingItemClick, // Mew hook
-                        onFavoritePersonClick = mewHost.onFavoritePersonClick, // Mew hook
-                        onFavoritePeopleViewAllClick = { onPageChange(SettingsPage.FavoriteActors) }, // Mew hook
                     )
                     SettingsPage.SupportersContributors -> {
                         if (AppFeaturePolicy.supportersContributorsPageEnabled) {
@@ -1266,6 +1278,9 @@ private fun TabletSettingsScreen(
                         isTablet = true,
                         uiState = episodeReleaseNotificationsUiState,
                     )
+                    SettingsPage.Downloads -> downloadsSettingsContent(
+                        isTablet = true,
+                    )
                     SettingsPage.ContinueWatching -> continueWatchingSettingsContent(
                         isTablet = true,
                         isVisible = continueWatchingPreferencesUiState.isVisible,
@@ -1285,17 +1300,22 @@ private fun TabletSettingsScreen(
                     SettingsPage.ContentDiscovery -> contentDiscoveryContent(
                         isTablet = true,
                         showPluginsEntry = AppFeaturePolicy.pluginsEnabled,
-                        showCloudStreamEntry = AppFeaturePolicy.pluginsEnabled, // Mew hook
-                        tmdbEnabled = tmdbSettings.enabled, // Mew hook
-                        tmdbHasApiKey = tmdbSettings.hasApiKey, // Mew hook
-                        onTmdbEnabledChange = TmdbSettingsRepository::setEnabled, // Mew hook
-                        onTmdbSettingsClick = { onPageChange(SettingsPage.TmdbEnrichment) }, // Mew hook
-                        onCloudStreamClick = { onPageChange(SettingsPage.CloudStream) }, // Mew hook
                         onAddonsClick = { openInlinePage(SettingsPage.Addons) },
                         onPluginsClick = { openInlinePage(SettingsPage.Plugins) },
                         onMediaServersClick = { openInlinePage(SettingsPage.MediaServers) },
+                        showCloudStreamEntry = AppFeaturePolicy.pluginsEnabled,
+                        onCloudStreamClick = { onPageChange(SettingsPage.CloudStream) },
                     )
-                    SettingsPage.Addons -> addonsSettingsContent()
+                    SettingsPage.Usenet -> usenetSettingsContent(
+                        isTablet = true,
+                        onSortingClick = { openInlinePage(SettingsPage.UsenetSorting) },
+                        onDiagnosticsClick = { openInlinePage(SettingsPage.UsenetDiagnostics) },
+                        onStatsClick = { openInlinePage(SettingsPage.UsenetStats) },
+                    )
+                    SettingsPage.UsenetSorting -> usenetSortingContent(isTablet = true)
+                    SettingsPage.UsenetDiagnostics -> usenetDiagnosticsContent(isTablet = true)
+                    SettingsPage.UsenetStats -> usenetStatsContent(isTablet = true)
+                    SettingsPage.Addons -> addonsSettingsContent(addonListRows)
                     SettingsPage.MediaServers -> mediaServersSettingsContent(
                         isTablet = true,
                         onServerClick = { openInlinePage(SettingsPage.MediaServer) },
@@ -1304,7 +1324,7 @@ private fun TabletSettingsScreen(
                         isTablet = true,
                         onBack = onNavigateBack,
                     )
-                    SettingsPage.Plugins -> if (AppFeaturePolicy.pluginsEnabled) pluginsSettingsContent() else addonsSettingsContent()
+                    SettingsPage.Plugins -> if (AppFeaturePolicy.pluginsEnabled) pluginsSettingsContent() else addonsSettingsContent(addonListRows)
                     SettingsPage.Homescreen -> homescreenSettingsContent(
                         isTablet = true,
                         heroEnabled = homescreenHeroEnabled,
@@ -1313,7 +1333,7 @@ private fun TabletSettingsScreen(
                         heroTrailerStartUnmuted = homescreenHeroTrailerStartUnmuted,
                         showCatalogType = homescreenShowCatalogType,
                         hideUnreleasedContent = homescreenHideUnreleasedContent,
-                        hideCatalogUnderline = mewHost.homescreenHideCatalogUnderline, // Mew hook
+                        followAddonsOrder = homescreenFollowAddonsOrder,
                         items = homescreenItems,
                         isCatalogLoading = homescreenCatalogLoading,
                         catalogErrorMessage = homescreenCatalogErrorMessage,
@@ -1324,12 +1344,14 @@ private fun TabletSettingsScreen(
                     )
                     SettingsPage.Integrations -> integrationsContent(
                         isTablet = true,
-                        onDebridClick = { onPageChange(SettingsPage.Debrid) },
+                        onAiAssistantClick = { onPageChange(SettingsPage.AiAssistant) },
+                    onDebridClick = { onPageChange(SettingsPage.Debrid) },
                         onTmdbClick = { onPageChange(SettingsPage.TmdbEnrichment) },
                         onMdbListClick = { onPageChange(SettingsPage.MdbListRatings) },
                         onOmdbClick = { onPageChange(SettingsPage.Omdb) },
                         onLiveTvClick = { onPageChange(SettingsPage.LiveTv) },
-                        onAiAssistantClick = { onPageChange(SettingsPage.AiAssistant) }, // Mew hook
+                        onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
+                        onUsenetClick = { onPageChange(SettingsPage.Usenet) },
                     )
                     SettingsPage.Debrid -> debridSettingsContent(
                         isTablet = true,
@@ -1343,7 +1365,6 @@ private fun TabletSettingsScreen(
                         commentsEnabled = traktCommentsEnabled,
                         mdbListConnected = mdbListConnected,
                         onCommentsEnabledChange = TraktCommentsSettings::setEnabled,
-                        onSupportersClick = onSupportersContributorsClick, // Mew hook
                     )
                     SettingsPage.TmdbEnrichment -> tmdbSettingsContent(
                         isTablet = true,
@@ -1361,8 +1382,10 @@ private fun TabletSettingsScreen(
                         isTablet = true,
                         uiState = liveTvUiState,
                     )
-                    else ->
-                        mewSettingsPageContent(page, isTablet = true, host = mewHost, onPageChange = onPageChange) // Mew hook
+                    SettingsPage.DiscordRpc -> discordRpcSettingsContent(
+                        isTablet = true,
+                    )
+                    else -> mewSettingsPageContent(page, isTablet = true, host = mewHost, onPageChange = onPageChange)
                 }
             }
             }
