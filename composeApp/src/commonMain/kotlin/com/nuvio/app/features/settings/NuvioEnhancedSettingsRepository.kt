@@ -51,6 +51,8 @@ internal data class NuvioEnhancedSettingsUiState(
     val releaseRadarWindowDays: Int = 30,
     val releaseRadarContentFilter: NuvioReleaseRadarContentFilter = NuvioReleaseRadarContentFilter.All,
     val featureHighlightsEnabled: Boolean = true,
+    val livePreviewEnabled: Boolean = true,
+    val livePreviewPinned: Boolean = true,
     val discordWelcomeSeen: Boolean = false,
     val seenFeatureIds: Set<String> = emptySet(),
 ) {
@@ -190,6 +192,8 @@ private data class StoredNuvioEnhancedSettings(
     val releaseRadarWindowDays: Int = 30,
     val releaseRadarContentFilter: NuvioReleaseRadarContentFilter = NuvioReleaseRadarContentFilter.All,
     val featureHighlightsEnabled: Boolean = true,
+    val livePreviewEnabled: Boolean = true,
+    val livePreviewPinned: Boolean = true,
     val discordWelcomeSeen: Boolean = false,
     val seenFeatureIds: Set<String> = previouslyReleasedFeatureIds,
 )
@@ -500,6 +504,8 @@ internal object NuvioEnhancedSettingsRepository {
             releaseRadarWindowDays = stored.releaseRadarWindowDays.coerceIn(7, 45),
             releaseRadarContentFilter = stored.releaseRadarContentFilter,
             featureHighlightsEnabled = stored.featureHighlightsEnabled,
+            livePreviewEnabled = stored.livePreviewEnabled,
+            livePreviewPinned = stored.livePreviewPinned,
             discordWelcomeSeen = stored.discordWelcomeSeen,
             seenFeatureIds = stored.seenFeatureIds,
         )

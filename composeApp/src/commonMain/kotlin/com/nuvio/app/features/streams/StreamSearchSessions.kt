@@ -9,8 +9,6 @@ import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.plugins.pluginContentId
 import com.nuvio.app.features.servers.ServerStreamSource
 import com.nuvio.app.features.usenet.UsenetStreamSource
-import com.nuvio.app.features.streams.mew.MewStreamSearchExtras
-import com.nuvio.app.features.streams.mew.launchMewStreamSearchTasks
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers

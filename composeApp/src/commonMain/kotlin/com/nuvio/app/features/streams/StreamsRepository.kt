@@ -246,7 +246,6 @@ object StreamsRepository {
             episode = episode,
             searchTitle = searchTitle,
             groupByRepository = pluginUiState.groupStreamsByRepository,
-            excludedPluginQualities = pluginUiState.excludedQualities,
         )
         if (installedAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && usenetSource == null && mewExtras.isEmpty) {
             showOnlyDownloadedOrEmpty(

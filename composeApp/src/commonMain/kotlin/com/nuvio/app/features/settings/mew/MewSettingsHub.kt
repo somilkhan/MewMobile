@@ -81,6 +81,9 @@ internal enum class MewSettingsSection(
     Backup(SettingsPage.MewBackup, Res.string.mew_settings_page_backup_desc, setOf(NuvioEnhancedFeature.BackupImport)),
     Diagnostics(SettingsPage.MewDiagnostics, Res.string.mew_settings_page_diagnostics_desc, emptySet());
 
+    val supportsLivePreview: Boolean
+        get() = this == Home || this == Hero || this == Details || this == Player || this == App
+
     val isAvailable: Boolean
         get() = this != Diagnostics || CrashDiagnostics.reportsSupported
 

@@ -78,6 +78,21 @@ internal fun LazyListScope.nuvioEnhancedSettingsContent(
     section: MewSettingsSection = MewSettingsSection.Hub,
     onPageChange: (SettingsPage) -> Unit = {},
 ) {
+    if (section.supportsLivePreview) {
+        item(key = "mew_live_preview_${section.name}") {
+            val previewState = rememberMewLivePreviewState()
+            MewLivePreviewStage(
+                section = section,
+                state = previewState,
+                isTablet = isTablet,
+                showPinControl = false,
+                pinned = previewState.enhanced.livePreviewPinned,
+                onTogglePinned = {
+                    NuvioEnhancedSettingsRepository.setLivePreviewPinned(!previewState.enhanced.livePreviewPinned)
+                },
+            )
+        }
+    }
     item {
         NuvioEnhancedSettingsPageContent(
             isTablet = isTablet,
@@ -802,10 +817,6 @@ private fun NuvioEnhancedSettingsPageContent(
                                 MetaEpisodeCardStyle.List,
                                 stringResource(Res.string.nuvio_enhanced_episode_cards_layout_compact_list),
                             ),
-                            EnhancedChoiceOption(
-                                MetaEpisodeCardStyle.VerticalHorizontal,
-                                stringResource(Res.string.nuvio_enhanced_episode_cards_layout_vertical),
-                            ),
                         ),
                         isTablet = isTablet,
                         highlighted = isNew(NuvioEnhancedFeature.DetailPresentationControlsV2),
@@ -1094,6 +1105,14 @@ private fun NuvioEnhancedSettingsPageContent(
                             markSeen(NuvioEnhancedFeature.FeatureHighlights)
                             NuvioEnhancedSettingsRepository.setFeatureHighlightsEnabled(it)
                         },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.mew_live_preview_title),
+                        description = stringResource(Res.string.mew_live_preview_desc),
+                        checked = settings.livePreviewEnabled,
+                        isTablet = isTablet,
+                        onCheckedChange = NuvioEnhancedSettingsRepository::setLivePreviewEnabled,
                     )
                 }
             }

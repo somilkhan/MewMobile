@@ -25,7 +25,7 @@ import com.nuvio.app.features.streams.StreamBadgeSettingsRepository
 import com.nuvio.app.features.streams.StreamLoadCompletion
 import com.nuvio.app.features.streams.StreamSearchSessions
 import com.nuvio.app.features.streams.StreamSearchTargets
-import com.nuvio.app.features.streams.mew.mewStreamSearchExtras
+import com.nuvio.app.features.streams.mewStreamSearchExtras
 import com.nuvio.app.features.streams.withoutPendingGroups
 import com.nuvio.app.features.streams.StreamsUiState
 import com.nuvio.app.features.streams.sortedForGroupedDisplay
@@ -318,7 +318,6 @@ object PlayerStreamsRepository {
             episode = episode,
             searchTitle = null,
             groupByRepository = pluginUiState.groupStreamsByRepository,
-            excludedPluginQualities = pluginUiState.excludedQualities,
         )
 
         if (installedAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && usenetSource == null && mewExtras.isEmpty) {

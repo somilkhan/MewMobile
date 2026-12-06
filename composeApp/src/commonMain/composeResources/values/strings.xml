@@ -4049,6 +4049,13 @@
     <string name="mew_settings_page_backup_desc">Save all Mew settings to a file or restore them</string>
     <string name="mew_settings_page_diagnostics">Diagnostics</string>
     <string name="mew_settings_page_diagnostics_desc">Copy diagnostics or the last crash report for support</string>
+    <string name="mew_live_preview_badge">Live Preview</string>
+    <string name="mew_live_preview_title">Live preview stage</string>
+    <string name="mew_live_preview_desc">Show a reactive miniature preview at the top of Hero, Home, Details, Player, and App settings.</string>
+    <string name="mew_live_preview_pin">Pin preview</string>
+    <string name="mew_live_preview_unpin">Unpin preview</string>
+    <string name="mew_live_preview_collapse">Collapse preview</string>
+    <string name="mew_live_preview_expand">Expand preview</string>
     <string name="mew_settings_github_desc">Releases, changelog and source code</string>
     <string name="mew_settings_telegram_desc">Announcements, support and feature requests</string>
     <string name="mew_support_tyvm">Support on TYVM</string>
