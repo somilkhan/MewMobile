@@ -417,10 +417,11 @@ val runtimeLocalProperties = Properties().apply {
     }
 }
 
-fun runtimeConfigValue(key: String, fallback: String = ""): String =
-    runtimeLocalProperties.getProperty(key)?.trim()?.takeIf { it.isNotBlank() }
-        ?: providers.environmentVariable(key).orNull?.trim()?.takeIf { it.isNotBlank() }
-        ?: fallback
+fun runtimeConfigValue(vararg keys: String, fallback: String = ""): String =
+    keys.firstNotNullOfOrNull { key ->
+        runtimeLocalProperties.getProperty(key)?.trim()?.takeIf { it.isNotBlank() }
+            ?: providers.environmentVariable(key).orNull?.trim()?.takeIf { it.isNotBlank() }
+    } ?: fallback
 
 fun runtimeConfigBoolean(key: String, default: Boolean): Boolean =
     when (runtimeConfigValue(key).lowercase()) {
