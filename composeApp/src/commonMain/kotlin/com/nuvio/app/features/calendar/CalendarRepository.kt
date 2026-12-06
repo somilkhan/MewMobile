@@ -103,7 +103,7 @@ object CalendarRepository {
             library = library,
             progressContentIds = progressContentIds,
             watchedContentIds = watchedContentIds,
-            siblings = WatchProgressRepository.showIdSiblings(),
+            siblings = emptyMap(),
             isDropped = WatchProgressRepository::isDroppedShow,
             currentYear = CurrentDateProvider.todayIsoDate().take(4).toIntOrNull() ?: 0,
         )
@@ -130,8 +130,7 @@ object CalendarRepository {
             syncScope,
             WatchProgressRepository.activeSourceState,
             ContinueWatchingEnrichmentCache.generation,
-            ContinueWatchingEnrichmentCache.savedVersion,
-        ) { current, source, _, _ ->
+        ) { current, source, _ ->
             ContinueWatchingEnrichmentCache.getNextUpSnapshot(current.profileId, source).asSequence()
                 .filterNot { it.hasAired }
                 .mapTo(HashSet()) { it.contentId }
@@ -146,7 +145,7 @@ object CalendarRepository {
         premiereTargets,
         upcomingIds,
     ) { library, progress, watched, premieres, upcoming ->
-        val siblings = WatchProgressRepository.showIdSiblings()
+        val siblings = emptyMap()
         val followed = calendarTargets(
             library,
             progress,

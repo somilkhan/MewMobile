@@ -1157,7 +1157,7 @@ private fun ContinueWatchingPosterCard(
                 )
             }
             if (item.shufflePlayback) ShuffleBadge(Modifier.align(Alignment.TopStart).padding(8.dp))
-            if (showStatusBadge && item.progressFraction <= 0f && item.seasonNumber != null && item.episodeNumber != null) {
+            if (item.progressFraction <= 0f && item.seasonNumber != null && item.episodeNumber != null) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopEnd)

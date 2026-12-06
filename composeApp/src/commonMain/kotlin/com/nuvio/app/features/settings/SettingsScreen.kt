@@ -1334,7 +1334,6 @@ private fun TabletSettingsScreen(
                         onOmdbClick = { onPageChange(SettingsPage.Omdb) },
                         onLiveTvClick = { onPageChange(SettingsPage.LiveTv) },
                         onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
-                    onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
                         onAiAssistantClick = { onPageChange(SettingsPage.AiAssistant) }, // Mew hook
                     )
                     SettingsPage.Debrid -> debridSettingsContent(

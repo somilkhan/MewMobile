@@ -3,16 +3,6 @@ package com.nuvio.app.features.player
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeContent
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.union
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.navigationBars
@@ -22,6 +12,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -283,15 +274,6 @@ internal fun formatPlaybackSpeedLabel(speed: Float): String {
 }
 
 internal val LocalPlayerAvoidDisplayCutout = staticCompositionLocalOf { false }
-
-@Composable
-internal fun playerHorizontalSafePadding(): Dp {
-    val layoutDirection = LocalLayoutDirection.current
-    val safePadding = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
-    val left = safePadding.calculateLeftPadding(layoutDirection)
-    val right = safePadding.calculateRightPadding(layoutDirection)
-    return if (left > right) left else right
-}
 
 @Composable
 internal fun playerControlsHorizontalPadding(metrics: PlayerLayoutMetrics): Dp {
