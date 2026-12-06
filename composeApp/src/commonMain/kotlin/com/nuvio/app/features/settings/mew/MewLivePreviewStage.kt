@@ -302,17 +302,15 @@ private fun sectionPreviewKey(section: MewSettingsSection, state: MewLivePreview
             state.enhanced.cinematicHeaderContentMode,
             state.enhanced.nuvioReadEnabled,
             state.details.episodeCardStyle,
-            state.details.showDownloadAction,
-            state.details.showEpisodeRatings,
+                        state.details.episodeRatingsVisibility,
         )
         MewSettingsSection.Player -> listOf(
             state.enhanced.playerStatusOverlayEnabled,
-            state.player.playerClockEndTimeEnabled,
+            state.player.showEndTime,
             state.enhanced.nextEpisodeButtonEnabled,
             state.enhanced.subtitleSelectorStyle,
             state.enhanced.audioSelectorStyle,
-            state.player.subtitleSyncMenuEnabled,
-        )
+                    )
         MewSettingsSection.App -> listOf(
             state.enhanced.statusBarVisible,
             state.enhanced.liveTvEnabled,

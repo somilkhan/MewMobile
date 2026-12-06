@@ -195,7 +195,7 @@ internal fun MewDetailsLivePreview(
                     fontWeight = FontWeight.Bold,
                     color = tokens.colors.textPrimary,
                 )
-                if (details.showDownloadAction) {
+                if (details.iconActionRow) {
                     Icon(
                         imageVector = Icons.Rounded.Download,
                         contentDescription = null,

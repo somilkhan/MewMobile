@@ -74,7 +74,7 @@ internal fun MewPlayerLivePreview(
                 Icon(Icons.Rounded.Wifi, null, tint = Color.White, modifier = Modifier.size(11.dp))
                 Text("10:42", style = MaterialTheme.nuvioTypeScale.labelXs, color = Color.White)
                 Icon(Icons.Rounded.BatteryFull, null, tint = Color.White, modifier = Modifier.size(11.dp))
-                if (player.playerClockEndTimeEnabled) {
+                if (player.showEndTime) {
                     Icon(Icons.Rounded.AccessTime, null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(11.dp))
                     Text("Ends 11:24", style = MaterialTheme.nuvioTypeScale.labelXs, color = Color.White.copy(alpha = 0.85f))
                 }
@@ -155,13 +155,7 @@ internal fun MewPlayerLivePreview(
                             Text("Next", style = MaterialTheme.nuvioTypeScale.labelXs, color = Color.White)
                         }
                     }
-                    if (player.subtitleSyncMenuEnabled) {
-                        Text(
-                            text = "Sync",
-                            style = MaterialTheme.nuvioTypeScale.labelXs,
-                            color = tokens.colors.textSecondary,
-                        )
-                    }
+
                 }
             }
         }

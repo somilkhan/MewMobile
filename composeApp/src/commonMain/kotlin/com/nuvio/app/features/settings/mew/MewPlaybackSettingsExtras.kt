@@ -61,19 +61,11 @@ internal fun MewPlaybackInterfaceExtras(isTablet: Boolean, settings: PlayerSetti
     SettingsSection(title = stringResource(Res.string.settings_nuvio_enhanced_title), isTablet = isTablet) {
         SettingsGroup(isTablet = isTablet) {
             SettingsSwitchRow(
-                title = stringResource(Res.string.settings_playback_stable_opening_overlay),
-                description = stringResource(Res.string.settings_playback_stable_opening_overlay_description),
-                checked = settings.stableOpeningOverlayEnabled,
-                isTablet = isTablet,
-                onCheckedChange = PlayerSettingsRepository::setStableOpeningOverlayEnabled,
-            )
-            SettingsGroupDivider(isTablet = isTablet)
-            SettingsSwitchRow(
                 title = stringResource(Res.string.settings_playback_player_liquid_glass),
                 description = stringResource(Res.string.settings_playback_player_liquid_glass_description),
-                checked = settings.playerLiquidGlassEnabled,
+                checked = settings.playerControlGlassEnabled,
                 isTablet = isTablet,
-                onCheckedChange = PlayerSettingsRepository::setPlayerLiquidGlassEnabled,
+                onCheckedChange = PlayerSettingsRepository::setPlayerControlGlassEnabled,
             )
         }
     }
@@ -81,19 +73,7 @@ internal fun MewPlaybackInterfaceExtras(isTablet: Boolean, settings: PlayerSetti
 
 /** Mew: extra rows for Settings > Playback > Up Next. */
 @Composable
-internal fun MewPlaybackUpNextExtras(isTablet: Boolean, settings: PlayerSettingsUiState) {
-    SettingsSection(title = stringResource(Res.string.settings_nuvio_enhanced_title), isTablet = isTablet) {
-        SettingsGroup(isTablet = isTablet) {
-            SettingsSwitchRow(
-                title = stringResource(Res.string.settings_playback_next_episode_swipe_dismiss),
-                description = stringResource(Res.string.settings_playback_next_episode_swipe_dismiss_description),
-                checked = settings.nextEpisodeSwipeDismissEnabled,
-                isTablet = isTablet,
-                onCheckedChange = PlayerSettingsRepository::setNextEpisodeSwipeDismissEnabled,
-            )
-        }
-    }
-}
+internal fun MewPlaybackUpNextExtras(isTablet: Boolean, settings: PlayerSettingsUiState) = Unit
 
 /** Mew: extra rows for Settings > Playback > Subtitles. */
 @Composable
