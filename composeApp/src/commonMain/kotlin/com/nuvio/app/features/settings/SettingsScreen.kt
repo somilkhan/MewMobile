@@ -172,6 +172,9 @@ fun SettingsScreen(
     onTestUpdateBannerClick: (() -> Unit)? = null,
     onCollectionsClick: () -> Unit = {},
     onWatchPartyClick: () -> Unit = {},
+    onDownloadsClick: (() -> Unit)? = null,
+    onContinueWatchingItemClick: ((ContinueWatchingItem) -> Unit)? = null,
+    onFavoritePersonClick: ((FavoritePerson) -> Unit)? = null,
 ) {
     BoxWithConstraints(
         modifier = modifier.fillMaxSize(),
@@ -663,6 +666,7 @@ private fun MobileSettingsScreen(
             }
         }
 
+        val mewHost = LocalMewSettingsHost.current
         val watchPartyRowClick = watchPartyRow(onWatchPartyClick)
         val profileDrawsOwnChrome = page == SettingsPage.Profile && showInternalHeader && !LocalUseNativeNavigation.current
         ProfileInsightsPullToRefresh(enabled = page == SettingsPage.Profile) {
@@ -908,7 +912,7 @@ private fun MobileSettingsScreen(
                 SettingsPage.DiscordRpc -> discordRpcSettingsContent(
                     isTablet = false,
                 )
-                else -> mewSettingsPageContent(page, isTablet = false, host = LocalMewSettingsHost.current, addonListRows = addonListRows, onPageChange = onPageChange)
+                else -> mewSettingsPageContent(page, isTablet = false, host = mewHost, addonListRows = addonListRows, onPageChange = onPageChange)
             }
         }
         }
@@ -1129,6 +1133,7 @@ private fun TabletSettingsScreen(
                     listState.animateScrollToItem(0)
                 }
             }
+            val mewHost = LocalMewSettingsHost.current
             val watchPartyRowClick = watchPartyRow(onWatchPartyClick)
             ProfileInsightsPullToRefresh(enabled = page == SettingsPage.Profile) {
             NuvioReorderableLazyColumn(
@@ -1386,7 +1391,7 @@ private fun TabletSettingsScreen(
                     SettingsPage.DiscordRpc -> discordRpcSettingsContent(
                         isTablet = true,
                     )
-                    else -> mewSettingsPageContent(page, isTablet = true, host = LocalMewSettingsHost.current, addonListRows = addonListRows, onPageChange = onPageChange)
+                    else -> mewSettingsPageContent(page, isTablet = true, host = mewHost, addonListRows = addonListRows, onPageChange = onPageChange)
                 }
             }
             }
