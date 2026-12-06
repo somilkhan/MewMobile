@@ -24,7 +24,6 @@ import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.features.addons.AddonListRow
 import com.nuvio.app.features.ai.AiAssistantSettings
 import com.nuvio.app.features.ai.AiAssistantSettingsRepository
-import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.details.FavoritePerson
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 
@@ -50,12 +49,10 @@ internal fun ProvideMewSettingsHost(
         AiAssistantSettingsRepository.ensureLoaded()
         AiAssistantSettingsRepository.uiState
     }.collectAsState()
-    val homeCatalogSettings by HomeCatalogSettingsRepository.uiState.collectAsState()
     val host = MewSettingsHost(
         onDownloadsClick = onDownloadsClick,
         onContinueWatchingItemClick = onContinueWatchingItemClick,
         onFavoritePersonClick = onFavoritePersonClick,
-        homescreenHideCatalogUnderline = homeCatalogSettings.hideCatalogUnderline,
         aiAssistantSettings = aiAssistantSettings,
     )
     CompositionLocalProvider(LocalMewSettingsHost provides host, content = content)

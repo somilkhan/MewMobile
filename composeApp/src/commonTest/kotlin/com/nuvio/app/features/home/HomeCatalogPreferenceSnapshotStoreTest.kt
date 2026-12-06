@@ -102,7 +102,6 @@ class HomeCatalogPreferenceSnapshotStoreTest {
         assertTrue(afterUpdate.heroMotionPreviewEnabled)
         assertFalse(afterUpdate.showCatalogType)
         assertTrue(afterUpdate.hideUnreleasedContent)
-        assertTrue(afterUpdate.hideCatalogUnderline)
         assertFalse(afterUpdate.preferences.getValue("first").heroSourceEnabled)
         assertEquals("Updated", afterUpdate.preferences.getValue("first").customTitle)
     }
