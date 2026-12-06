@@ -23,7 +23,10 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,12 +72,18 @@ internal fun MewHeroLivePreview(
         !enhanced.originalNuvioHeroBannerEnabled &&
         enhanced.heroArtworkSource == NuvioHeroArtworkSource.Poster
 
-    val height = when (mode) {
+    val targetHeight = when (mode) {
         HeroPreviewMode.StreamingShowcase -> 196.dp
         HeroPreviewMode.PosterArt -> 224.dp
         HeroPreviewMode.UpstreamFallback -> 188.dp
         HeroPreviewMode.Default -> if (usePosterFraming) 216.dp else 196.dp
     }
+    val tokens = MaterialTheme.nuvio
+    val height by animateDpAsState(
+        targetValue = targetHeight,
+        animationSpec = tween(durationMillis = tokens.motion.normalMillis, easing = tokens.motion.standard),
+        label = "mew_hero_preview_height",
+    )
 
     Box(
         modifier = modifier
@@ -526,7 +535,7 @@ private fun StreamingShowcaseHeroPreview(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(6.dp))
-                        .background(Color(0xFF2B2D34).copy(alpha = 0.76f))
+                        .background(MaterialTheme.nuvio.colors.surfaceCard.copy(alpha = 0.85f))
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(3.dp),
                     verticalAlignment = Alignment.CenterVertically,

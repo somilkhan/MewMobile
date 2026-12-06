@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -164,7 +165,7 @@ internal fun MewLivePreviewStage(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { collapsed = !collapsed }
+                    .clickable(role = Role.Button) { collapsed = !collapsed }
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -199,7 +200,7 @@ internal fun MewLivePreviewStage(
                     if (showPinControl) {
                         IconButton(
                             onClick = onTogglePinned,
-                            modifier = Modifier.size(28.dp),
+                            modifier = Modifier.size(40.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.PushPin,
@@ -215,7 +216,7 @@ internal fun MewLivePreviewStage(
                     }
                     IconButton(
                         onClick = { collapsed = !collapsed },
-                        modifier = Modifier.size(28.dp),
+                        modifier = Modifier.size(40.dp),
                     ) {
                         Icon(
                             imageVector = if (collapsed) Icons.Rounded.KeyboardArrowDown else Icons.Rounded.KeyboardArrowUp,
