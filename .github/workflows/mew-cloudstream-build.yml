@@ -68,7 +68,7 @@ jobs:
 
       - name: Run Android host tests
         id: android_host_tests
-        run: ./gradlew :composeApp:testAndroidHostTest -Pnuvio.android.distribution=full --stacktrace
+        run: ./gradlew :composeApp:testAndroidHostTest -Pnuvio.android.distribution=full --stacktrace --continue
 
       - name: Upload Android host test reports on failure
         if: failure() && steps.android_host_tests.outcome == 'failure'
@@ -82,7 +82,7 @@ jobs:
           retention-days: 3
 
       - name: Compile Android Kotlin sources without packaging an APK
-        run: ./gradlew :composeApp:compileAndroidMain -Pnuvio.android.distribution=full --stacktrace
+        run: ./gradlew :composeApp:compileAndroidMain -Pnuvio.android.distribution=full --stacktrace --continue
 
       - name: Set up Rust for native Android libraries
         if: (github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
@@ -97,7 +97,7 @@ jobs:
           MEW_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.MEW_DEBUG_KEYSTORE_PASSWORD }}
           MEW_DEBUG_KEY_ALIAS: ${{ secrets.MEW_DEBUG_KEY_ALIAS }}
           MEW_DEBUG_KEY_PASSWORD: ${{ secrets.MEW_DEBUG_KEY_PASSWORD }}
-        run: ./gradlew :androidApp:assembleFullDebug -Pnuvio.android.distribution=full --stacktrace
+        run: ./gradlew :androidApp:assembleFullDebug -Pnuvio.android.distribution=full --stacktrace --continue
 
       - name: Verify Mew package ID
         if: (github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[build-apk]'))
