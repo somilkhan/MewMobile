@@ -187,6 +187,6 @@ class CinematicDetailHeaderTest {
 
     @Test
     fun `detail trailer sound is off by default`() {
-        assertFalse(MetaScreenSettingsUiState().heroTrailerSoundEnabled)
+        assertFalse(MetaScreenSettingsUiState().heroTrailerStartUnmuted)
     }
 }

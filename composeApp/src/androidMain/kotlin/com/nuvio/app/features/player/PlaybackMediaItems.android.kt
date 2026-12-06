@@ -53,6 +53,8 @@ private fun inferMimeTypeFromLocalContent(url: String): String? {
     return detected
 }
 
+internal fun isLocalPlaybackUri(url: String): Boolean = isLocalUri(url)
+
 private fun isLocalUri(url: String): Boolean {
     val scheme = url.substringBefore(':', missingDelimiterValue = "").lowercase(Locale.US)
     return scheme == "file" || scheme == "content"

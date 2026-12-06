@@ -245,6 +245,21 @@ internal object NuvioEnhancedSettingsRepository {
         return json.encodeToString(stored)
     }
 
+    fun importPayload(payload: String): Boolean {
+        val decoded = payload
+            .takeIf { it.isNotBlank() }
+            ?.let { runCatching { json.decodeFromString<StoredNuvioEnhancedSettings>(it) }.getOrNull() }
+            ?: return false
+        stored = decoded.copy(
+            seenFeatureIds = decoded.seenFeatureIds + previouslyReleasedFeatureIds,
+            nuvioReadEnabled = decoded.nuvioReadEnabled && !decoded.cinematicDetailHeaderEnabled,
+        )
+        hasLoaded = true
+        publish()
+        persist()
+        return true
+    }
+
     fun replacePayload(payload: String) {
         val decoded = payload
             .takeIf { it.isNotBlank() }

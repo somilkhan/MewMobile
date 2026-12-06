@@ -34,7 +34,6 @@ import com.nuvio.app.features.cloudstream.CloudStreamPlatformRuntime
 import com.nuvio.app.features.cloudstream.CloudStreamPlatformStorage
 import com.nuvio.app.features.details.FavoritePeopleStorage
 import com.nuvio.app.features.downloads.DownloadsExternalFolderPlatform
-import com.nuvio.app.features.downloads.PendingDownloadSourceSearchPlatform
 import com.nuvio.app.features.settings.NuvioEnhancedSettingsStorage
 import com.nuvio.app.features.streams.StreamSourcePreferencesStorage
 import com.nuvio.app.features.tmdb.TmdbEpisodeEnrichmentStorage
@@ -220,7 +219,6 @@ open class MainActivity : AppCompatActivity() {
         CollectionStorage.initialize(applicationContext)
         DownloadsStorage.initialize(applicationContext)
         DownloadsExternalFolderPlatform.initialize(applicationContext)
-        PendingDownloadSourceSearchPlatform.initialize(applicationContext)
         DownloadsStoragePlatform.initialize(applicationContext)
         DownloadsPlatformDownloader.initialize(applicationContext)
         DownloadsLiveStatusPlatform.initialize(applicationContext)

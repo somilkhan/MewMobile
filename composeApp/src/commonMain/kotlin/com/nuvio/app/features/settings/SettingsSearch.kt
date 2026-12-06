@@ -1159,7 +1159,7 @@ internal fun settingsSearchEntries(
     }
 
     entries += mewSettingsSearchEntries() // Mew hook
-    return entries
+    return entries.distinctBy { it.key }
 }
 
 private data class PlaybackSearchRow(

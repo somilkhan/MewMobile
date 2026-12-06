@@ -1359,7 +1359,6 @@ private fun DownloadPrimaryButton(
             onClick = onClick,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             enabled = enabled,
-            interactionSource = interactionSource,
         )
         if (isLoading) {
             CircularProgressIndicator(
@@ -1436,6 +1435,7 @@ private fun AutomaticDownloadButton(
             )
             .clip(shape)
             .clickable(
+                interactionSource = interactionSource,
                 indication = null,
                 enabled = enabled,
                 onClick = onClick,

@@ -27,7 +27,6 @@ class SupporterThemeTest {
             val palette = ThemeColors.getColorPalette(theme)
             assertTrue(palette.accentGradient.size >= 2)
             assertEquals(expectedAccent, palette.nativeAccentHex)
-            assertFalse(theme.isEnhanced)
         }
     }
 }

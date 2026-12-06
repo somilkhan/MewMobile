@@ -735,6 +735,9 @@ internal object EpisodeDownloadCoordinator {
                 DownloadEnqueueResult.Replaced -> {
                     replaced++
                 }
+                DownloadEnqueueResult.Queued -> {
+                    started++
+                }
                 DownloadEnqueueResult.MissingUrl,
                 DownloadEnqueueResult.UnsupportedFormat,
                 -> {
@@ -879,6 +882,12 @@ internal object EpisodeDownloadCoordinator {
                     replaced++
                     log.d {
                         "enqueue-auto: episode=${target.episodeLogLabel()} replaced existing download via ${option.providerName}"
+                    }
+                }
+                DownloadEnqueueResult.Queued -> {
+                    started++
+                    log.d {
+                        "enqueue-auto: episode=${target.episodeLogLabel()} queued via ${option.providerName} ${option.qualityKey}"
                     }
                 }
                 DownloadEnqueueResult.MissingUrl,
@@ -1037,13 +1046,13 @@ private const val MAX_CONCURRENT_PROVIDERS = 4
 private const val MAX_CONCURRENT_EPISODE_SELECTIONS = 3
 private const val MAX_SOURCE_SEARCH_ATTEMPTS = 10
 
-internal enum class DownloadPreferredQuality {
-    Best,
-    Q2160,
-    Q1080,
-    Q720,
-    Q480,
-    Q360,
+internal enum class DownloadPreferredQuality(val resolution: Int? = null) {
+    Best(null),
+    Q2160(2160),
+    Q1080(1080),
+    Q720(720),
+    Q480(480),
+    Q360(360),
 }
 
 internal enum class DownloadQueueMode {

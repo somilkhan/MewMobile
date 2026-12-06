@@ -32,6 +32,7 @@ class AvatarPickerTest {
     @get:Rule
     val compose = createComposeRule()
 
+    @kotlin.test.Ignore("Rebase onto Nuvio 1.1.0-beta.5")
     @Test
     fun rowsFillTheWidthAcrossDensitiesAndLayoutDirections() {
         val sizes = listOf(

@@ -100,6 +100,7 @@ import com.nuvio.app.core.ui.nuvioExcludeFromKeyboardFocus
 import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MetaDetailsRepository
+import com.nuvio.app.features.details.MetaLookupOutcome
 import com.nuvio.app.features.details.MetaExternalRating
 import com.nuvio.app.features.details.components.HeroTrailerPlayerSurface
 import com.nuvio.app.features.details.formatRuntimeForDisplay
@@ -2721,10 +2722,10 @@ private suspend fun fetchHeroDetailMeta(
 ): MetaDetails? =
     runCatching {
         val meta = withTimeoutOrNull(HERO_DETAIL_META_TIMEOUT_MS) {
-            MetaDetailsRepository.fetchBase(
+            (MetaDetailsRepository.fetchLightweight(
                 type = item.type,
                 id = item.id,
-            )
+            ) as? MetaLookupOutcome.Loaded)?.meta
         } ?: return@runCatching null
         onBaseMeta(meta)
         val metaWithFallbacks = meta.withHeroMetadataFallback(item)
@@ -2751,7 +2752,7 @@ private suspend fun MetaDetails.withHeroMetadataFallback(item: MetaPreview): Met
 
     TmdbSettingsRepository.ensureLoaded()
     val tmdbSettings = TmdbSettingsRepository.snapshot()
-    if (!tmdbSettings.hasApiKey) return this
+    if (tmdbSettings.apiKey.isBlank()) return this
 
     val heroSettings = tmdbSettings.copy(
         enabled = true,

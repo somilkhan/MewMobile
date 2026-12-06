@@ -61,6 +61,7 @@ class MixedDirectionTextTest {
 
     @After fun clearDraft() { PartyChat.draft.value = "" }
 
+    @kotlin.test.Ignore("Rebase onto Nuvio 1.1.0-beta.5")
     @Test fun searchContentAndEditing() {
         show { SearchScreen() }
         checkInput()

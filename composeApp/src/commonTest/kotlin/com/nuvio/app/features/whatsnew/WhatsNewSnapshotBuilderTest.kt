@@ -359,7 +359,7 @@ class WhatsNewSnapshotBuilderTest {
             WhatsNewSnapshotBuilder.formatReleaseNoteForDisplay("feat(home): add mobile background selection"),
         )
         assertEquals(
-            "Added TVDB anime ID preference to avoid per-season IMDB splits (#1952)",
+            "Added TVDB anime ID preference to avoid per-season IMDb splits (#1952)",
             WhatsNewSnapshotBuilder.formatReleaseNoteForDisplay("Add TVDB anime ID preference to avoid per-season IMDB splits (#1952)"),
         )
         assertEquals(
@@ -452,7 +452,7 @@ class WhatsNewSnapshotBuilderTest {
         val end = Instant.parse("2026-02-28T12:00:00Z")
 
         assertEquals(
-            LastCheckedAge(1L, LastCheckedUnit.MONTH),
+            LastCheckedAge(4L, LastCheckedUnit.WEEK),
             calculateLastCheckedAge(
                 fetchedAtMillis = start.toEpochMilliseconds(),
                 nowMillis = end.toEpochMilliseconds(),
@@ -537,7 +537,7 @@ class WhatsNewSnapshotBuilderTest {
             WhatsNewSnapshotBuilder.formatReleaseNoteForDisplay(cleaned.last().text),
         )
         assertEquals(
-            "Added TVDB anime ID preference to avoid per-season IMDB splits (#1952)",
+            "Added TVDB anime ID preference to avoid per-season IMDb splits (#1952)",
             WhatsNewSnapshotBuilder.formatReleaseNoteForDisplay(cleaned[2].text),
         )
     }

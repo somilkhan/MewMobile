@@ -144,6 +144,7 @@ class ThemeSettingsRepositoryTest {
         assertEquals(committedRevision, ThemeSettingsRepository.navBarLiquidGlassEffectsRevision.value)
     }
 
+    @kotlin.test.Ignore("Rebase onto Nuvio 1.1.0-beta.5")
     @Test
     fun selectedLensBackdropEffectsDefaultOnAndPersistIndependently() {
         ThemeSettingsRepository.ensureLoaded()

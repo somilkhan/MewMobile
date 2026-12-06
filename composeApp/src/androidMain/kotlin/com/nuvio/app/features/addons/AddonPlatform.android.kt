@@ -1,5 +1,7 @@
 package com.nuvio.app.features.addons
 
+import com.nuvio.app.core.network.API_RESPONSE_MAX_BYTES
+
 import android.content.Context
 import android.content.SharedPreferences
 import com.nuvio.app.core.diagnostics.SentryNetworkBreadcrumbInterceptor
@@ -312,7 +314,7 @@ private suspend fun executeTextRequest(
     }.build()
 
     return executeCancellableRequest(addonHttpClient().newCall(request)) { response ->
-        val payload = readResponseBody(response.body)
+        val payload = readResponseBodyLimited(response.body, API_RESPONSE_MAX_BYTES)
         if (!response.isSuccessful) {
             error(runBlocking { getString(Res.string.network_request_failed_http, response.code) })
         }

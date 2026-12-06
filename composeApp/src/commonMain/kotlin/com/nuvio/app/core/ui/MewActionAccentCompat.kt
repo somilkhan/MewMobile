@@ -29,3 +29,9 @@ internal fun rememberAutomaticActionBrush(): AutomaticActionBrush? =
         brush = MaterialTheme.themePalette.accentBrush(),
         glowColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
     )
+
+@Composable
+internal fun rememberAnimatedSoftBrush(): Brush? = null
+
+@Composable
+internal fun rememberAnimatedLineBrush(): Brush? = null

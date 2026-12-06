@@ -25,6 +25,26 @@ import kotlin.test.assertTrue
 class AndroidDownloadTransferTest {
     @get:Rule val temporary = TemporaryFolder()
 
+    private suspend fun transferAndroidDownload(
+        item: DownloadItem,
+        directory: File,
+        validator: String?,
+        onHeaders: (totalBytes: Long?, validator: String?) -> Unit,
+        onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
+    ): File {
+        val part = File(directory, "${item.fileName}.part")
+        val target = File(directory, item.fileName)
+        transferAndroidDownload(
+            item = item,
+            sink = FileDownloadSink(part),
+            validator = validator,
+            onHeaders = onHeaders,
+            onProgress = onProgress,
+        )
+        check(part.renameTo(target)) { "Failed to rename ${part.name} to ${target.name}" }
+        return target
+    }
+
     @Test
     fun resumesPartialFileWithRangeAndValidator(): Unit = runBlocking {
         MockWebServer().use { server ->

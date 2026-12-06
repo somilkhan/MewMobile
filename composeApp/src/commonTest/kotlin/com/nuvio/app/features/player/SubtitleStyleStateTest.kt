@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 class SubtitleStyleStateTest {
     @Test
     fun defaultOutlineIsThin() {
-        assertEquals(1, SubtitleStyleState.DEFAULT.outlineWidth)
+        assertEquals(SUBTITLE_OUTLINE_WIDTH_DEFAULT, SubtitleStyleState.DEFAULT.outlineWidth)
     }
 
     @Test

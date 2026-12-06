@@ -1,7 +1,9 @@
 package com.nuvio.app.features.plugins
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 internal const val PLUGIN_REPOSITORY_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1_000L
 
@@ -17,6 +19,8 @@ data class PluginManifest(
     val version: String,
     val description: String? = null,
     val author: String? = null,
+    @OptIn(ExperimentalSerializationApi::class)
+    @JsonNames("providers")
     val scrapers: List<PluginManifestScraper> = emptyList(),
 )
 

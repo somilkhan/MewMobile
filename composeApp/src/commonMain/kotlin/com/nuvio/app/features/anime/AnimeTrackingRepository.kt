@@ -273,7 +273,7 @@ abstract class AnimeTrackingRepository(
             consolidateProgressUpdates(
                 items.mapNotNull { media ->
                     media.episode?.let { episode ->
-                        media to (episode.continuousProgressAfterRemoval ?: episode.number - 1).coerceAtLeast(0)
+                        media to (episode.number - 1).coerceAtLeast(0)
                     }
                 },
                 selectProgress = { values -> values.minOf { (_, progress) -> progress } },
