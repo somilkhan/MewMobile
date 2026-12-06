@@ -145,7 +145,7 @@ object CalendarRepository {
         premiereTargets,
         upcomingIds,
     ) { library, progress, watched, premieres, upcoming ->
-        val siblings = emptyMap()
+        val siblings = emptyMap<String, Set<String>>()
         val followed = calendarTargets(
             library,
             progress,

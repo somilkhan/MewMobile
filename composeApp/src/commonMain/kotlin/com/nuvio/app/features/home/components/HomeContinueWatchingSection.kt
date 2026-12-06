@@ -1034,7 +1034,7 @@ private fun ContinueWatchingWideCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (item.shufflePlayback) ShuffleBadge()
-                    if (showStatusBadge && item.progressFraction <= 0f && item.seasonNumber != null && item.episodeNumber != null) {
+                    if (item.progressFraction <= 0f && item.seasonNumber != null && item.episodeNumber != null) {
                         val todayIsoDate = CurrentDateProvider.todayIsoDate()
                         val badgeText = when {
                             item.isReleaseAlert -> {
