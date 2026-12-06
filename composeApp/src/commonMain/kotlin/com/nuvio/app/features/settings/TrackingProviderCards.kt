@@ -777,8 +777,8 @@ private fun TrackingDisconnectDialog(
                 TrackingBrand.ANILIST -> stringResource(Res.string.settings_anilist_disconnect_description)
                 TrackingBrand.WETRAKR -> stringResource(Res.string.settings_wetrakr_disconnect_description)
                 TrackingBrand.PUBLICMETADB -> stringResource(Res.string.settings_publicmetadb_disconnect_description)
-                TrackingBrand.MY_ANIME_LIST,
-                TrackingBrand.NUVIO,
+                TrackingBrand.MY_ANIME_LIST, // Mew hook
+    TrackingBrand.NUVIO,
                 TrackingBrand.TMDB,
                 -> stringResource(
                     Res.string.settings_tracking_disconnect_description,
@@ -874,7 +874,8 @@ private fun TrackingBrandWordmark(
         TrackingBrand.MY_ANIME_LIST -> painterResource(Res.drawable.logo_mal)
         TrackingBrand.WETRAKR -> painterResource(Res.drawable.wetrakr_logo)
         TrackingBrand.PUBLICMETADB -> painterResource(Res.drawable.publicmetadb_logo)
-        TrackingBrand.NUVIO,
+        TrackingBrand.MY_ANIME_LIST, // Mew hook
+    TrackingBrand.NUVIO,
         TrackingBrand.TMDB,
         -> return
     }
@@ -900,8 +901,8 @@ private fun TrackingBrandWordmark(
             TrackingBrand.WETRAKR,
             TrackingBrand.PUBLICMETADB,
             -> Modifier.width(130.dp).height(32.dp)
-            TrackingBrand.MY_ANIME_LIST -> Modifier.width(130.dp).height(32.dp)
-            TrackingBrand.NUVIO,
+            TrackingBrand.MY_ANIME_LIST, // Mew hook
+    TrackingBrand.NUVIO,
             TrackingBrand.TMDB,
             -> Modifier
         },

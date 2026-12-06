@@ -31,22 +31,7 @@ internal fun rememberAutomaticActionBrush(): AutomaticActionBrush? =
     )
 
 @Composable
-internal fun rememberAnimatedSoftBrush(): Brush? {
-    val theme = MaterialTheme.appTheme
-    if (!theme.isEnhanced && theme != AppTheme.CUSTOM) return null
-    val palette = MaterialTheme.themePalette
-    return Brush.horizontalGradient(
-        colors = listOf(
-            palette.secondary.copy(alpha = 0.24f),
-            palette.secondaryVariant.copy(alpha = 0.14f),
-            Color.Transparent,
-        ),
-    )
-}
+internal fun rememberAnimatedSoftBrush(): Brush? = null
 
 @Composable
-internal fun rememberAnimatedLineBrush(): Brush? {
-    val theme = MaterialTheme.appTheme
-    if (!theme.isEnhanced && theme != AppTheme.CUSTOM) return null
-    return MaterialTheme.themePalette.accentBrush()
-}
+internal fun rememberAnimatedLineBrush(): Brush? = null

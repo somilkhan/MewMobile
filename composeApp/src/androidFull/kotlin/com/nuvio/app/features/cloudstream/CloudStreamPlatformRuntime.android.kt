@@ -91,14 +91,13 @@ internal actual object CloudStreamPlatformRuntime {
     actual fun initialize(context: Any?) {
         val androidContext = context as? Context ?: return
         val applicationContext = androidContext.applicationContext
-        (androidContext as? Activity)?.let { activity ->
-            activityReference = WeakReference(activity)
+        if (appContext === applicationContext) {
+            activityReference = (androidContext as? Activity)?.let(::WeakReference)
+            return
         }
-        if (appContext !== applicationContext) {
-            appContext = applicationContext
-            hostInitialized = false
-        }
-        prepareHostContext(applicationContext)
+        appContext = applicationContext
+        activityReference = (androidContext as? Activity)?.let(::WeakReference)
+        hostInitialized = false
     }
 
     actual fun validatePackage(bytes: ByteArray, inspection: CloudStreamPackageInspection) {

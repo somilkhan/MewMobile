@@ -378,7 +378,7 @@ private fun PosterArtHeroPreview(
             Text(
                 text = "Sci-Fi \u2022 2024 \u2022 2h 46m \u2022 PG-13",
                 style = MaterialTheme.nuvioTypeScale.labelXs,
-                color = MaterialTheme.nuvio.colors.textSecondary,
+                color = Color.White.copy(alpha = 0.72f),
                 maxLines = 1,
             )
             if (showOverview) {
@@ -510,7 +510,7 @@ private fun StreamingShowcaseHeroPreview(
                 Text(
                     text = "Employees surgically divide work and personal memories.",
                     style = MaterialTheme.nuvioTypeScale.labelXs,
-                    color = MaterialTheme.nuvio.colors.textSecondary,
+                    color = Color.White.copy(alpha = 0.78f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )

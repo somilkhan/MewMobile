@@ -80,8 +80,6 @@ enum class ProfileBackgroundPreset(
             AppTheme.ROSE_GOLD -> ROSE_GOLD
             AppTheme.ARCTIC_BLUE -> ARCTIC_BLUE
             AppTheme.GRAPHITE -> GRAPHITE
-            AppTheme.MEW -> MEW
-            AppTheme.SUMI -> SUMI
             else -> null
         }
     }

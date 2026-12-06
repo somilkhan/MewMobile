@@ -139,7 +139,7 @@ object ThemeSettingsRepository {
 
     fun applyProfileTheme(profileId: Int) {
         val stored = ThemeSettingsStorage.loadSelectedTheme(profileId)
-        _selectedThemePreference.value = stored.toLegacyAppTheme()
+        _selectedThemePreference.value = AppTheme.entries.firstOrNull { it.name == stored }
         _customThemePreference.value = CustomThemeColors.decode(ThemeSettingsStorage.loadCustomThemeColors(profileId))
         applyEffectiveTheme()
     }
@@ -428,13 +428,3 @@ object ThemeSettingsRepository {
 
 private fun AppTheme.nativeTabAccentHex(): String =
     ThemeColors.getColorPalette(this).nativeAccentHex
-
-private fun String?.toLegacyAppTheme(): AppTheme? = when (this?.trim()?.uppercase()) {
-    null, "" -> null
-    "AURORA", "LAVENDER" -> AppTheme.MESSENGER
-    "PRISM" -> AppTheme.AMETHYST
-    "NEBULA", "ORCHID" -> AppTheme.BLOSSOM
-    "OPAL", "TWILIGHT" -> AppTheme.LAGOON
-    "ULTRAVIOLET" -> AppTheme.SUNSET
-    else -> AppTheme.entries.firstOrNull { it.name == this.trim().uppercase() }
-}

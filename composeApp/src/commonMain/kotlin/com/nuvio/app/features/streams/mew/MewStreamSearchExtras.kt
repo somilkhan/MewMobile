@@ -27,7 +27,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val MEW_CLOUDSTREAM_PROVIDER_CONCURRENCY = 8
-private const val MEW_CLOUDSTREAM_PROVIDER_TIMEOUT_MS = 120_000L
+private const val MEW_CLOUDSTREAM_PROVIDER_TIMEOUT_MS = 25_000L
 private const val MEW_PLUGIN_SCRAPER_CONCURRENCY = 4
 private const val MEW_PLUGIN_SCRAPER_TIMEOUT_MS = 65_000L
 

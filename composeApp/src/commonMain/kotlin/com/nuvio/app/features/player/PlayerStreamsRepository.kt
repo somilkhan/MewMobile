@@ -316,7 +316,7 @@ object PlayerStreamsRepository {
             parentMetaType = null,
             season = season,
             episode = episode,
-            searchTitle = com.nuvio.app.features.details.MetaDetailsRepository.peek(type, parentMetaId ?: videoId)?.name,
+            searchTitle = null,
             groupByRepository = pluginUiState.groupStreamsByRepository,
         )
 

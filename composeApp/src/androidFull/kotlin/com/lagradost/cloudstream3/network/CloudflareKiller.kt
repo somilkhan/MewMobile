@@ -40,7 +40,7 @@ class CloudflareKiller : Interceptor {
     }
 
     init {
-        // Do not wipe global WebView cookies across unrelated providers.
+        safe { CookieManager.getInstance().removeAllCookies(null) }
     }
 
     val savedCookies: MutableMap<String, Map<String, String>> = mutableMapOf()

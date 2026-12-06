@@ -160,93 +160,6 @@ object ThemeColors {
         backgroundCard = Color(0xFF241A1F),
     )
 
-    val Mew = ThemeColorPalette(
-        secondary = Color(0xFFF4F4F4),
-        secondaryVariant = Color(0xFFAEB2B6),
-        accentGradient = listOf(
-            Color(0xFFF4F4F4),
-            Color(0xFFD8DADC),
-            Color(0xFFAEB2B6),
-            Color(0xFF72767A),
-        ),
-        nativeAccentHex = "#F4F4F4",
-        onSecondary = Color(0xFF0B0C0C),
-        onSecondaryVariant = Color(0xFF111111),
-        focusRing = Color(0xFFF4F4F4),
-        focusBackground = Color(0xFF1B1D1F),
-        background = Color(0xFF050607),
-        backgroundElevated = Color(0xFF0D0F11),
-        backgroundCard = Color(0xFF14171A),
-    )
-
-    val Messenger = ThemeColorPalette(
-        secondary = Color(0xFF168AFF),
-        secondaryVariant = Color(0xFF0072FF),
-        nativeAccentHex = "#168AFF",
-        focusRing = Color(0xFF38BDF8),
-        focusBackground = Color(0xFF132B45),
-        background = Color(0xFF090E15),
-        backgroundElevated = Color(0xFF131A23),
-        backgroundCard = Color(0xFF192432),
-    )
-
-    val Amethyst = ThemeColorPalette(
-        secondary = Color(0xFF8B5CF6),
-        secondaryVariant = Color(0xFF7C3AED),
-        nativeAccentHex = "#8B5CF6",
-        focusRing = Color(0xFFA855F7),
-        focusBackground = Color(0xFF281A3D),
-        background = Color(0xFF0F0B14),
-        backgroundElevated = Color(0xFF1B1522),
-        backgroundCard = Color(0xFF251B2F),
-    )
-
-    val Blossom = ThemeColorPalette(
-        secondary = Color(0xFFEC4899),
-        secondaryVariant = Color(0xFFDB2777),
-        nativeAccentHex = "#EC4899",
-        focusRing = Color(0xFFF472B6),
-        focusBackground = Color(0xFF3D1830),
-        background = Color(0xFF120A10),
-        backgroundElevated = Color(0xFF21141D),
-        backgroundCard = Color(0xFF2D1926),
-    )
-
-    val Lagoon = ThemeColorPalette(
-        secondary = Color(0xFF14B8A6),
-        secondaryVariant = Color(0xFF0891B2),
-        nativeAccentHex = "#14B8A6",
-        focusRing = Color(0xFF2DD4BF),
-        focusBackground = Color(0xFF123A3A),
-        background = Color(0xFF081110),
-        backgroundElevated = Color(0xFF121E1D),
-        backgroundCard = Color(0xFF182A28),
-    )
-
-    val Sunset = ThemeColorPalette(
-        secondary = Color(0xFFF97316),
-        secondaryVariant = Color(0xFFF43F5E),
-        nativeAccentHex = "#F97316",
-        focusRing = Color(0xFFFB7185),
-        focusBackground = Color(0xFF402019),
-        background = Color(0xFF120C09),
-        backgroundElevated = Color(0xFF211713),
-        backgroundCard = Color(0xFF2D1E18),
-    )
-
-    val Sumi = ThemeColorPalette(
-        secondary = Color(0xFFE9DCD7),
-        secondaryVariant = Color(0xFFC7B3B0),
-        nativeAccentHex = "#E9DCD7",
-        onSecondary = Color(0xFF1C1718),
-        onSecondaryVariant = Color(0xFF1C1718),
-        focusRing = Color(0xFFF3E9E5),
-        focusBackground = Color(0xFF2E2629),
-        background = Color(0xFF0F0D0E),
-        backgroundElevated = Color(0xFF1A1719),
-        backgroundCard = Color(0xFF241F22),
-    )
-
     val White = ThemeColorPalette(
         secondary = Color(0xFFF5F5F5),
         secondaryVariant = Color(0xFFE0E0E0),
@@ -276,13 +189,6 @@ object ThemeColors {
         AppTheme.EMERALD -> Emerald
         AppTheme.AMBER -> Amber
         AppTheme.ROSE -> Rose
-        AppTheme.SUMI -> Sumi
-        AppTheme.MEW -> Mew
-        AppTheme.MESSENGER -> Messenger
-        AppTheme.AMETHYST -> Amethyst
-        AppTheme.BLOSSOM -> Blossom
-        AppTheme.LAGOON -> Lagoon
-        AppTheme.SUNSET -> Sunset
         AppTheme.WHITE -> White
     }
 }

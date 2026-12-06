@@ -37,7 +37,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
@@ -143,7 +142,6 @@ object SearchRepository {
                 append("|server:${ref.connection.id}:${ref.kind.contentType}:")
                 append(ref.connection.selectedLibraries(ref.kind).joinToString(",") { it.id })
             }
-            append("|tmdbEnabled=$tmdbEnabled|csRev=${CloudStreamRepository.uiState.value.registryRevision}")
             cloudPlugins.forEach { plugin ->
                 append("|cloudstream:${plugin.metadata.id.storageKey}")
             }
@@ -198,12 +196,10 @@ object SearchRepository {
                     val finalCloud = cloudSearchSections(normalizedQuery, cloudPlugins) { section ->
                         cloudSectionsLock.withLock {
                             streamingCloudSections += section
-                            _uiState.update { current ->
-                                current.copy(
-                                    isLoading = true,
-                                    sections = current.sections.filterNot { it.key == section.key } + section,
-                                )
-                            }
+                            _uiState.value = _uiState.value.copy(
+                                isLoading = true,
+                                sections = _uiState.value.sections.filterNot { it.key == section.key } + section,
+                            )
                         }
                     }
                     cloudSectionsLock.withLock {
@@ -558,8 +554,6 @@ object SearchRepository {
         val requestedSkip = if (reset) 0 else current.nextSkip ?: return
         val requestUrl = if (selectedCatalog.server != null) {
             selectedCatalog.key
-        } else if (selectedCatalog.cloudStreamProviderId != null) {
-            "cloudstream://${selectedCatalog.cloudStreamProviderId}/main-page"
         } else {
             buildCatalogUrl(
                 manifestUrl = selectedCatalog.manifestUrl,

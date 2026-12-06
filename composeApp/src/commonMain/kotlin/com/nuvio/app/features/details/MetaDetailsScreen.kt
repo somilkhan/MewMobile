@@ -122,7 +122,6 @@ import com.nuvio.app.features.ai.AiAssistantSettingsRepository
 import com.nuvio.app.features.details.components.AiAssistantSheet
 import com.nuvio.app.features.details.components.CommentDetailSheet
 import com.nuvio.app.features.details.components.MewAiAssistantFab
-import com.nuvio.app.features.details.components.MewAiAssistantFabClearance
 import com.nuvio.app.features.details.components.DetailAdditionalInfoSection
 import com.nuvio.app.features.details.components.DetailCastSection
 import com.nuvio.app.features.details.components.DetailCommentsSection
@@ -1460,7 +1459,7 @@ fun MetaDetailsScreen(
                                     }
 
                                     item(key = "detail-bottom-spacer") {
-                                        Spacer(modifier = Modifier.height(nuvioSafeBottomPadding(32.dp) + MewAiAssistantFabClearance))
+                                        Spacer(modifier = Modifier.height(nuvioSafeBottomPadding(32.dp)))
                                     }
                                 }
 
@@ -1804,15 +1803,13 @@ fun MetaDetailsScreen(
                             AiAssistantSettingsRepository.ensureLoaded()
                             AiAssistantSettingsRepository.uiState
                         }.collectAsStateWithLifecycle()
-                        val supportsAiAssistant = type.lowercase() in setOf("movie", "film", "series", "show", "tv", "tvshow")
                         MewAiAssistantFab(
                             listState = listState,
-                            visible = aiSettings.enabled && supportsAiAssistant && meta != null && !showAiAssistantSheet,
+                            visible = aiSettings.enabled && meta != null,
                             onClick = { showAiAssistantSheet = true },
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .zIndex(3f)
-                                .padding(end = 16.dp, bottom = nuvioSafeBottomPadding(18.dp)),
+                                .padding(end = 16.dp, bottom = 16.dp),
                         )
                         val activeMeta = meta
                         if (showAiAssistantSheet && activeMeta != null) {

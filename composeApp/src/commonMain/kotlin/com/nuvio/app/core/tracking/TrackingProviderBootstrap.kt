@@ -24,7 +24,6 @@ import com.nuvio.app.features.watching.sync.TraktWatchedSyncAdapter
 fun ensureTrackingProvidersRegistered() {
     MdbListTracker.register()
     AniListTracker.register()
-    com.nuvio.app.features.anime.AnimeTrackingSettingsRepository.ensureLoaded()
     com.nuvio.app.features.anime.MyAnimeListTrackingRepository.ensureLoaded()
     WeTrakrTracker.register()
     PublicMetaDbTracker.register()

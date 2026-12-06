@@ -14,9 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.nuvio.app.core.auth.AuthStorage
 import com.nuvio.app.core.network.ServerConfigurationStorage
-import com.nuvio.app.core.diagnostics.CrashDiagnostics
 import com.nuvio.app.core.diagnostics.SentryInitializer
-import com.nuvio.app.features.settings.NuvioEnhancedBackupFileBridge
 import com.nuvio.app.core.deeplink.handleAppUrl
 import com.nuvio.app.core.poster.CustomPosterUrlStorage
 import com.nuvio.app.core.storage.PlatformLocalAccountDataCleaner
@@ -144,9 +142,8 @@ open class MainActivity : AppCompatActivity() {
         SyncClientIdentityStorage.initialize(applicationContext)
         AddonHttpClientProvider.initialize(applicationContext)
         AddonStorage.initialize(applicationContext)
-        CrashDiagnostics.initialize(applicationContext)
         CloudStreamPlatformStorage.initialize(this)
-        CloudStreamPlatformRuntime.initialize(this)
+        CloudStreamPlatformRuntime.initialize(applicationContext)
         AiAssistantSettingsStorage.initialize(applicationContext)
         DnsOverHttpsSettingsStorage.initialize(applicationContext)
         FavoritePeopleStorage.initialize(applicationContext)
@@ -222,8 +219,6 @@ open class MainActivity : AppCompatActivity() {
         CollectionStorage.initialize(applicationContext)
         DownloadsStorage.initialize(applicationContext)
         DownloadsExternalFolderPlatform.initialize(applicationContext)
-        DownloadsExternalFolderPlatform.bindActivity(this)
-        NuvioEnhancedBackupFileBridge.bindActivity(this)
         DownloadsStoragePlatform.initialize(applicationContext)
         DownloadsPlatformDownloader.initialize(applicationContext)
         DownloadsLiveStatusPlatform.initialize(applicationContext)
@@ -278,8 +273,6 @@ open class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         startupScope.cancel()
         EpisodeReleaseNotificationPlatform.unbindActivity(this)
-        DownloadsExternalFolderPlatform.unbindActivity(this)
-        NuvioEnhancedBackupFileBridge.unbindActivity(this)
         super.onDestroy()
     }
 
@@ -292,14 +285,6 @@ open class MainActivity : AppCompatActivity() {
             return
         }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-    }
-
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (NuvioEnhancedBackupFileBridge.handleActivityResult(requestCode, resultCode, data)) return
-        if (DownloadsExternalFolderPlatform.handleActivityResult(requestCode, resultCode, data)) return
-        @Suppress("DEPRECATION")
-        super.onActivityResult(requestCode, resultCode, data)
     }
 
     private fun handleIncomingAppIntent(intent: Intent?) {

@@ -1,5 +1,7 @@
 package com.nuvio.app.features.search
 
+import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
+
 // Mew: CloudStream search sections, Discover providers and Discover main pages.
 // Kept out of the upstream SearchRepository.kt (same package, so callers are
 // unchanged) to keep luq merges conflict-free. See MEW_INTEGRATION.md.
@@ -19,7 +21,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
-import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal fun shouldUseCloudStreamExtensions(tmdbEnabled: Boolean): Boolean = isCloudStreamDiscoveryAllowed(tmdbEnabled)

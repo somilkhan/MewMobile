@@ -214,7 +214,7 @@ actual fun PlatformPlayerSurface(
 
     // libmpv decrypts ClearKey DASH and MP4 through FFmpeg, but FFmpeg's HLS demuxer rejects
     // SAMPLE-AES-CTR key tags, so an encrypted HLS stream stays on ExoPlayer.
-    val clearKeysNeedExoPlayer = !clearKeys.isNullOrBlank() && remember(sourceUrl, sourceResponseHeaders, streamType) {
+    val clearKeysNeedExoPlayer = clearKeys != null && remember(sourceUrl, sourceResponseHeaders, streamType) {
         playbackMediaItemFromUrl(sourceUrl, sanitizePlaybackResponseHeaders(sourceResponseHeaders), normalizeStreamType(streamType))
             .localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8
     }
@@ -377,7 +377,7 @@ private fun ExoPlayerSurface(
         clearKeys.orEmpty(),
     )
     val drmSessionManagerProvider = remember(playbackDrm, sanitizedSourceHeaders, clearKeys) {
-        playbackDrm?.exoDrmSessionManagerProvider(sanitizedSourceHeaders) ?: clearKeys?.takeIf { it.isNotBlank() }?.let { keys ->
+        playbackDrm?.exoDrmSessionManagerProvider(sanitizedSourceHeaders) ?: clearKeys?.let { keys ->
             Log.i(TAG, "DRM: ClearKey with ${keys.count { it == ',' } + 1} key(s)")
             DrmSessionManagerProvider { ClearKeyDrmSessionManager(keys) }
         }
@@ -5194,7 +5194,7 @@ private class SubtitleOffsetRenderersFactory(
         super.buildAudioRenderers(
             context,
             if (preferAppAudioDecoder) DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER else extensionRendererMode,
-            if (preferAppAudioDecoder) DolbyFreeMediaCodecSelector(mediaCodecSelector) else mediaCodecSelector,
+            DolbyFreeMediaCodecSelector(mediaCodecSelector),
             enableDecoderFallback,
             audioSink,
             eventHandler,
