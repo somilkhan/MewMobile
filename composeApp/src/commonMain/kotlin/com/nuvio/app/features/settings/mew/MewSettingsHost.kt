@@ -72,6 +72,7 @@ internal fun LazyListScope.mewSettingsPageContent(
     page: SettingsPage,
     isTablet: Boolean,
     host: MewSettingsHost,
+    addonListRows: List<AddonListRow> = emptyList(),
     onPageChange: (SettingsPage) -> Unit,
 ) {
     MewSettingsSection.forPage(page)?.let { section ->
@@ -86,7 +87,7 @@ internal fun LazyListScope.mewSettingsPageContent(
         SettingsPage.CloudStream -> if (AppFeaturePolicy.pluginsEnabled) {
             cloudStreamSettingsContent()
         } else {
-            addonsSettingsContent()
+            addonsSettingsContent(addonListRows)
         }
         SettingsPage.AiAssistant -> aiAssistantSettingsContent(
             isTablet = isTablet,

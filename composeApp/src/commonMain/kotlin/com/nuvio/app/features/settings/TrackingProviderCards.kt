@@ -403,6 +403,7 @@ internal fun TrackingProviderCard(
     onCancelAuthorization: () -> Unit,
     onSyncRequested: (() -> Unit)? = null,
     onInfoRequested: (() -> Unit)? = null,
+    connectedContent: (@Composable () -> Unit)? = null,
     onDisconnect: () -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
@@ -528,6 +529,7 @@ internal fun TrackingProviderCard(
                                     showSyncIcon = true,
                                 )
                             }
+                            connectedContent?.invoke()
                         }
 
                         TrackingConnectionCardMode.AWAITING_APPROVAL -> {
@@ -735,7 +737,7 @@ private fun TrackingBrandPrimaryButton(
 }
 
 @Composable
-private fun TrackingBrandMessage(
+internal fun TrackingBrandMessage(
     text: String,
     isError: Boolean,
 ) {

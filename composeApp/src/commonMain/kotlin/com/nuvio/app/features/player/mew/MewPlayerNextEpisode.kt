@@ -10,7 +10,6 @@ import com.nuvio.app.features.downloads.DownloadsRepository
  */
 internal fun PlayerScreenRuntime.hasPreparedNextEpisodeSource(): Boolean {
     val next = nextEpisodeInfo ?: return false
-    if (preloadedNextEpisodeStream != null && preloadedNextEpisodeVideoId == next.videoId) return true
     val nextVideo = playerMetaVideos.firstOrNull { video -> video.id == next.videoId } ?: return false
     return DownloadsRepository.findPlayableDownload(
         parentMetaId = parentMetaId,

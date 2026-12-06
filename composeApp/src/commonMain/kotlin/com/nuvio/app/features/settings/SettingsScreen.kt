@@ -79,7 +79,7 @@ import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.home.HomeCatalogSettingsItem
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.details.FavoritePerson
-import com.nuvio.app.features.home.ContinueWatchingItem
+import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
 import com.nuvio.app.features.livetv.LiveTvRepository
@@ -908,7 +908,7 @@ private fun MobileSettingsScreen(
                 SettingsPage.DiscordRpc -> discordRpcSettingsContent(
                     isTablet = false,
                 )
-                else -> mewSettingsPageContent(page, isTablet = false, host = mewHost, onPageChange = onPageChange)
+                else -> mewSettingsPageContent(page, isTablet = false, host = mewHost, addonListRows = addonListRows, onPageChange = onPageChange)
             }
         }
         }
@@ -1386,7 +1386,7 @@ private fun TabletSettingsScreen(
                     SettingsPage.DiscordRpc -> discordRpcSettingsContent(
                         isTablet = true,
                     )
-                    else -> mewSettingsPageContent(page, isTablet = true, host = mewHost, onPageChange = onPageChange)
+                    else -> mewSettingsPageContent(page, isTablet = true, host = mewHost, addonListRows = addonListRows, onPageChange = onPageChange)
                 }
             }
             }

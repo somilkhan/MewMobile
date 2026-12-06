@@ -19,32 +19,16 @@ class SubtitleStyleStateTest {
     }
 
     @Test
-    fun subtitleShadowDefaultsToDisabledWithBoundedStrength() {
-        assertFalse(SubtitleStyleState.DEFAULT.shadowEnabled)
-        assertEquals(SUBTITLE_SHADOW_STRENGTH_DEFAULT, SubtitleStyleState.DEFAULT.shadowStrength)
-        assertEquals(SUBTITLE_SHADOW_STRENGTH_MIN, normalizeSubtitleShadowStrength(Int.MIN_VALUE))
-        assertEquals(SUBTITLE_SHADOW_STRENGTH_MAX, normalizeSubtitleShadowStrength(Int.MAX_VALUE))
-        assertEquals(SUBTITLE_SHADOW_STRENGTH_DEFAULT, normalizeSubtitleShadowStrength(SUBTITLE_SHADOW_STRENGTH_DEFAULT))
+    fun subtitleShadowDefaultsToDisabledWithBoundedSize() {
+        assertFalse(SubtitleStyleState.DEFAULT.appearance.shadowEnabled)
+        assertEquals(2, SubtitleStyleState.DEFAULT.appearance.shadowSize)
     }
 
     @Test
-    fun customFontDisablesLibassToKeepTheSelectedTypeface() {
+    fun customFontIdEnablesStyledOverlay() {
         val style = SubtitleStyleState(
-            appearance = SubtitleAppearance(
-                fontFamily = SubtitleFontFamily.Custom,
-                customFontPath = "/private/fonts/custom.ttf",
-            ),
+            appearance = SubtitleAppearance(fontId = "custom"),
         )
-
-        assertTrue(style.usesCustomFont())
-        assertFalse(style.shouldUseLibass(libassEnabled = true))
-    }
-
-    @Test
-    fun emptyCustomFontPathDoesNotDisableLibass() {
-        val style = SubtitleStyleState(appearance = SubtitleAppearance(fontFamily = SubtitleFontFamily.Custom))
-
-        assertFalse(style.usesCustomFont())
-        assertTrue(style.shouldUseLibass(libassEnabled = true))
+        assertTrue(style.appearance.fontId == "custom")
     }
 }

@@ -1156,3 +1156,17 @@ private const val MANIFEST_LOAD_WAIT_MS = 8_000L
 private const val MAX_CONCURRENT_PROVIDERS = 4
 private const val MAX_CONCURRENT_EPISODE_SELECTIONS = 3
 private const val MAX_SOURCE_SEARCH_ATTEMPTS = 10
+
+internal enum class DownloadPreferredQuality {
+    Best,
+    Q2160,
+    Q1080,
+    Q720,
+    Q480,
+    Q360,
+}
+
+internal enum class DownloadQueueMode {
+    AllAtOnce,
+    OneAtATime,
+}

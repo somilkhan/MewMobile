@@ -218,6 +218,16 @@ internal fun normalizePluginType(value: String): String =
         else -> value.lowercase()
     }
 
+private data class PluginQualityFilterOption(val id: String, val tokens: List<String>)
+
+private val PluginQualityFilterOptions = listOf(
+    PluginQualityFilterOption("cam", listOf(" cam ", "camrip", "hdcam", " ts ", "telesync", " tc ")),
+    PluginQualityFilterOption("sd", listOf(" 480p ", " 360p ", " sd ")),
+    PluginQualityFilterOption("720p", listOf("720p")),
+    PluginQualityFilterOption("1080p", listOf("1080p")),
+    PluginQualityFilterOption("4k", listOf("2160p", " 4k ", "uhd")),
+)
+
 fun PluginRuntimeResult.isExcludedByPluginQualityFilter(excludedQualities: Set<String>): Boolean {
     if (excludedQualities.isEmpty()) return false
     val haystack = listOfNotNull(quality, title, name, provider, type)

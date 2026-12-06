@@ -352,6 +352,7 @@ internal fun SettingsNavigationRow(
     iconPainter: Painter? = null,
     enabled: Boolean = true,
     isTablet: Boolean,
+    highlighted: Boolean = false,
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -435,6 +436,7 @@ internal fun SettingsSwitchRow(
     checked: Boolean,
     enabled: Boolean = true,
     isTablet: Boolean,
+    highlighted: Boolean = false,
     horizontalPadding: Dp = if (isTablet) 20.dp else 16.dp,
     onCheckedChange: (Boolean) -> Unit,
 ) {
@@ -703,3 +705,17 @@ internal fun HomescreenCatalogRow(
     }
 }
 
+
+@Composable
+internal fun SettingsRowTitle(
+    title: String,
+    highlighted: Boolean = false,
+) {
+    val tokens = MaterialTheme.nuvio
+    Text(
+        text = if (highlighted) "$title •" else title,
+        style = MaterialTheme.typography.bodyLarge,
+        color = if (highlighted) MaterialTheme.colorScheme.primary else tokens.colors.textPrimary,
+        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+    )
+}

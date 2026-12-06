@@ -618,6 +618,16 @@ object HomeRepository {
 
     private fun collectionSourceKey(source: CollectionSource): String =
         source.catalogRouteKey()
+
+    private suspend fun loadCloudSections(
+        plugins: List<CloudStreamPluginItem>,
+        requestKey: String,
+    ): CloudHomeSectionsResult = loadCloudStreamHomeSections(plugins) { sections ->
+        if (activeRequestKey == requestKey) {
+            cachedCloudSections = sections
+            publishCurrentState(isLoading = true, requestKey = requestKey)
+        }
+    }
 }
 
 private const val HOME_HERO_ITEM_LIMIT = 8
@@ -625,7 +635,7 @@ private const val HOME_COLLECTION_HERO_SOURCE_LIMIT = 6
 private const val HOME_COLLECTION_HERO_SOURCE_ITEM_LIMIT = 8
 private const val HOME_CATALOG_MAX_CONCURRENT_FETCHES = 6
 private const val HOME_CATALOG_FETCH_TIMEOUT_MS = 30_000L
-private const val HOME_CATALOG_PREVIEW_FETCH_LIMIT = 18
+internal const val HOME_CATALOG_PREVIEW_FETCH_LIMIT = 18
 private const val HOME_CATALOG_PUBLISH_THROTTLE_MS = 200L
 private const val HOME_SNAPSHOT_SAVE_DELAY_MS = 1_500L
 
@@ -652,12 +662,4 @@ private fun List<MetaPreview>.allComeFrom(sourceItems: List<MetaPreview>): Boole
     return all { item -> "${item.type}:${item.id}" in sourceKeys }
 }
 
-    private suspend fun loadCloudSections(
-        plugins: List<CloudStreamPluginItem>,
-        requestKey: String,
-    ): CloudHomeSectionsResult = loadCloudStreamHomeSections(plugins) { sections ->
-        if (activeRequestKey == requestKey) {
-            cachedCloudSections = sections
-            publishCurrentState(isLoading = true, requestKey = requestKey)
-        }
-    }
+

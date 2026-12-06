@@ -84,7 +84,6 @@ import com.nuvio.app.features.details.formatRuntimeForDisplay
 import com.nuvio.app.features.details.mainSeriesStats
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_IMDB
 import com.nuvio.app.features.settings.CinematicHeaderContentMode
-import com.nuvio.app.features.tmdb.TmdbWatchProviderAvailability
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.compose_action_pause
@@ -331,7 +330,6 @@ internal fun CinematicDetailHeader(
     contentColor: Color = MaterialTheme.colorScheme.onBackground,
     topChromeColor: Color = Color.Black,
     contentMode: CinematicHeaderContentMode = CinematicHeaderContentMode.Productions,
-    watchProviderAvailability: TmdbWatchProviderAvailability? = null,
     tmdbAvailable: Boolean = false,
     onContentModeChange: (CinematicHeaderContentMode) -> Unit = {},
     onTrailerMuteToggle: () -> Unit = {},
@@ -646,33 +644,11 @@ internal fun CinematicDetailHeader(
                                 )
                             }
                             CinematicHeaderContentMode.WhereToWatch -> {
-                                val providers = watchProviderAvailability?.providers.orEmpty()
-                                if (providers.isNotEmpty()) {
-                                    CinematicLogoRow(
-                                        items = providers.map { provider ->
-                                            CinematicLogoItem(
-                                                name = provider.name,
-                                                logo = provider.logo,
-                                                kind = CinematicLogoKind.ProviderIcon,
-                                            )
-                                        },
-                                        isTablet = isTablet,
-                                        effectiveBackgroundColor = effectiveBackgroundColor,
-                                    )
-                                } else if (!tmdbAvailable) {
+                                if (!tmdbAvailable) {
                                     Text(
                                         text = stringResource(Res.string.details_where_to_watch_tmdb_required),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = contentColor.copy(alpha = 0.72f),
-                                    )
-                                }
-                                watchProviderAvailability?.attributionUrl?.let { url ->
-                                    Text(
-                                        text = stringResource(Res.string.details_where_to_watch_attribution),
-                                        modifier = Modifier.clickable { runCatching { uriHandler.openUri(url) } },
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = contentColor.copy(alpha = 0.68f),
-                                        maxLines = 1,
                                     )
                                 }
                             }

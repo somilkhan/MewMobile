@@ -119,7 +119,7 @@ import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.details.MetaLookupOutcome
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.FavoritePerson
-import com.nuvio.app.features.home.ContinueWatchingItem
+import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.downloads.DownloadNetworkGuard
 import com.nuvio.app.features.library.LibraryItem
