@@ -868,12 +868,12 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsSwitchRow(
                     title = stringResource(Res.string.settings_meta_show_episode_ratings),
                     description = stringResource(Res.string.settings_meta_show_episode_ratings_description),
-                    checked = detailSettings.episodeRatingsVisibility != EpisodeRatingsVisibility.HIDE_ALL,
+                    checked = detailSettings.episodeRatingsVisibility.showRatings,
                     isTablet = isTablet,
                     highlighted = isNew(NuvioEnhancedFeature.DetailExperienceControls),
                     onCheckedChange = {
                         markSeen(NuvioEnhancedFeature.DetailExperienceControls)
-                        MetaScreenSettingsRepository.setEpisodeRatingsVisibility(if (it) EpisodeRatingsVisibility.SHOW_ALL else EpisodeRatingsVisibility.HIDE_ALL)
+                        MetaScreenSettingsRepository.setEpisodeRatingsVisibility(if (it) EpisodeRatingsVisibility.SHOW_ALL else EpisodeRatingsVisibility.HIDE_EPISODES)
                     },
                 )
             }
