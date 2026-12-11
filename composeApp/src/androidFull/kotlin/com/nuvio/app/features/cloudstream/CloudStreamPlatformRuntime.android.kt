@@ -841,11 +841,14 @@ private class AndroidDexCloudStreamProvider(
                                     deadlineNanos - System.nanoTime(),
                                 )
                                 if (remainingMs <= 0) {
-                                    Result.failure(
-                                        TimeoutCancellationException(
+                                    // TimeoutCancellationException's constructor is internal;
+                                    // a plain failure here flows through the same per-request
+                                    // failure path as a genuine withTimeout expiry below.
+                                    runCatching {
+                                        throw IllegalStateException(
                                             "CloudStream main page deadline exceeded api=${api.name} request=${data.name}",
-                                        ),
-                                    )
+                                        )
+                                    }
                                 } else {
                                     runCatching {
                                         withTimeout(remainingMs) {
