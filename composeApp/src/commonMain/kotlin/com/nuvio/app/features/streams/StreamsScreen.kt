@@ -812,6 +812,7 @@ internal fun StreamList(
     val hasGroups = filteredGroups.isNotEmpty()
     val hasAnyStreams = filteredGroups.any { it.streams.isNotEmpty() }
     val anyLoading = filteredGroups.any { it.isLoading }
+    val hasGroupError = filteredGroups.any { !it.error.isNullOrBlank() }
     val torrentNotSupportedText = stringResource(Res.string.streams_torrent_not_supported)
     val fetchingText = stringResource(Res.string.streams_fetching)
     val findingStreamsText = stringResource(Res.string.streams_finding_streams)
@@ -893,7 +894,9 @@ internal fun StreamList(
                 }
             }
 
-            !hasAnyStreams && !uiState.isAnyLoading -> {
+            // When every group failed, hasGroupError routes to the sections below so the
+            // per-group error rows render instead of the generic empty state.
+            !hasAnyStreams && !uiState.isAnyLoading && !hasGroupError -> {
                 if (sharedStream == null) {
                     item {
                         EmptyStateBlock(reason = uiState.emptyStateReason)
@@ -1033,7 +1036,7 @@ private fun LazyListScope.streamSection(
         }
     }
 
-    if (group.streams.isEmpty() && groupError != null) {
+    if (group.streams.isEmpty() && !group.isLoading && groupError != null) {
         item(key = "error_$sectionKey") {
             Text(
                 text = stringResource(Res.string.streams_group_load_failed, groupError),
