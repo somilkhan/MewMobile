@@ -114,6 +114,7 @@ data class DownloadItem(
     val localFileUri: String? = null,
     val fileName: String,
     val status: DownloadStatus,
+    val queueMode: DownloadQueueMode = DownloadQueueMode.AllAtOnce,
     val downloadedBytes: Long = 0L,
     val totalBytes: Long? = null,
     val errorMessage: String? = null,

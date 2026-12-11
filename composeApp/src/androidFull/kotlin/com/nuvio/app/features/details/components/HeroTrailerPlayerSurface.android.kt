@@ -24,6 +24,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -51,6 +52,8 @@ actual fun HeroTrailerPlayerSurface(
     onReady: () -> Unit,
     onEnded: () -> Unit,
     onError: () -> Unit,
+    seekRequest: HeroTrailerSeekRequest?,
+    onPlaybackStateChanged: (HeroTrailerPlaybackSnapshot) -> Unit,
     onPositionUpdate: (Long) -> Unit,
 ) {
     val context = LocalContext.current
@@ -59,6 +62,7 @@ actual fun HeroTrailerPlayerSurface(
     val latestOnReady = rememberUpdatedState(onReady)
     val latestOnEnded = rememberUpdatedState(onEnded)
     val latestOnError = rememberUpdatedState(onError)
+    val latestOnPlaybackStateChanged = rememberUpdatedState(onPlaybackStateChanged)
     val latestOnPositionUpdate = rememberUpdatedState(onPositionUpdate)
     var playerContainer by remember { mutableStateOf<HeroTrailerTextureContainer?>(null) }
 
@@ -112,7 +116,11 @@ actual fun HeroTrailerPlayerSurface(
 
             override fun onPlaybackStateChanged(playbackState: Int) {
                 when (playbackState) {
+                    Player.STATE_BUFFERING -> {
+                        endedReported = false
+                    }
                     Player.STATE_READY -> {
+                        endedReported = false
                         if (!readyReported) {
                             readyReported = true
                             latestOnReady.value()
@@ -188,10 +196,30 @@ actual fun HeroTrailerPlayerSurface(
         exoPlayer.volume = if (muted) 0f else 1f
     }
 
+    LaunchedEffect(exoPlayer, seekRequest?.id) {
+        val request = seekRequest ?: return@LaunchedEffect
+        exoPlayer.seekTo(request.positionMs.coerceAtLeast(0L))
+        if (latestPlayWhenReady.value) {
+            playerContainer?.attachPlayer(exoPlayer)
+            playerContainer?.alpha = 1f
+            exoPlayer.playWhenReady = true
+            exoPlayer.play()
+        }
+    }
+
     LaunchedEffect(exoPlayer) {
         while (isActive) {
-            latestOnPositionUpdate.value(exoPlayer.currentPosition)
-            delay(500L)
+            val pos = exoPlayer.currentPosition.coerceAtLeast(0L)
+            val dur = exoPlayer.duration.takeUnless { it == C.TIME_UNSET || it < 0L } ?: 0L
+            latestOnPlaybackStateChanged.value(
+                HeroTrailerPlaybackSnapshot(
+                    positionMs = pos,
+                    durationMs = dur,
+                    isPlaying = exoPlayer.isPlaying,
+                ),
+            )
+            latestOnPositionUpdate.value(pos)
+            delay(250L)
         }
     }
 

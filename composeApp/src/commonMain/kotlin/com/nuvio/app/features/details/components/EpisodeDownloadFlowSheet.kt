@@ -101,6 +101,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_back
 import nuvio.composeapp.generated.resources.action_cancel
@@ -247,6 +249,7 @@ fun EpisodeDownloadFlowSheet(
                 // first episode has no compatible sources, try the next one instead of
                 // failing the whole flow. Options stream in progressively via onFound so
                 // the user can start picking/downloading while the search continues.
+                val optionsMutex = Mutex()
                 var runningCount = 0
                 for (target in targets) {
                     runningCount++
@@ -256,12 +259,14 @@ fun EpisodeDownloadFlowSheet(
                             target = target,
                             onProgress = { statuses -> providerStatuses = statuses },
                             onFound = { found ->
-                                val merged = (options + found).toDownloadOptions()
-                                options = merged
-                                log.d {
-                                    "loadSources: progressive options=${merged.size} " +
-                                        "(+${found.size} from ${target.title ?: target.videoId}) " +
-                                        "running=$runningCount/${targets.size}"
+                                optionsMutex.withLock {
+                                    val merged = (options + found).toDownloadOptions()
+                                    options = merged
+                                    log.d {
+                                        "loadSources: progressive options=${merged.size} " +
+                                            "(+${found.size} from ${target.title ?: target.videoId}) " +
+                                            "running=$runningCount/${targets.size}"
+                                    }
                                 }
                             },
                         )
@@ -320,7 +325,7 @@ fun EpisodeDownloadFlowSheet(
                 throw error
             } catch (error: Throwable) {
                 log.w(error) { "startAutoDownload: auto download failed" }
-                result = BatchDownloadResult(started = 0, replaced = 0, awaitingSource = targets.size)
+                result = BatchDownloadResult(started = 0, replaced = 0, unavailable = targets.size)
                 step = EpisodeDownloadStep.Complete
             }
         }
@@ -540,7 +545,7 @@ fun EpisodeDownloadFlowSheet(
                                             throw error
                                         } catch (error: Throwable) {
                                             log.w(error) { "download: manual enqueue failed" }
-                                            result = BatchDownloadResult(started = 0, replaced = 0, awaitingSource = 0)
+                                            result = BatchDownloadResult(started = 0, replaced = 0, unavailable = 0)
                                             step = EpisodeDownloadStep.Complete
                                         } finally {
                                             isEnqueuing = false
@@ -1132,7 +1137,7 @@ private fun EpisodeDownloadComplete(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         val nothingFound = result == null ||
-            (result.started == 0 && result.replaced == 0 && result.awaitingSource == 0)
+            (result.started == 0 && result.replaced == 0)
         if (nothingFound) {
             Text(
                 text = stringResource(Res.string.downloads_source_no_sources),
@@ -1151,13 +1156,7 @@ private fun EpisodeDownloadComplete(
             )
         } else {
             Text(
-                text = stringResource(
-                    if (result.started == 0 && result.replaced == 0) {
-                        Res.string.downloads_awaiting_source
-                    } else {
-                        Res.string.downloads_download_started
-                    },
-                ),
+                text = stringResource(Res.string.downloads_download_started),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
             )
@@ -1167,17 +1166,10 @@ private fun EpisodeDownloadComplete(
                         Res.string.downloads_batch_summary,
                         summary.started,
                         summary.replaced,
-                        summary.awaitingSource,
+                        summary.unavailable,
                     ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (summary.awaitingSource > 0) {
-                    Text(
-                        text = stringResource(Res.string.downloads_awaiting_source),
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
             }
         }
         NuvioPrimaryButton(text = stringResource(Res.string.action_done), onClick = onDone)

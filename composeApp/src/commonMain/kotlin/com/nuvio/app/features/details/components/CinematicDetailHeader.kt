@@ -85,6 +85,7 @@ import com.nuvio.app.features.details.formatRuntimeForDisplay
 import com.nuvio.app.features.details.mainSeriesStats
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_IMDB
 import com.nuvio.app.features.settings.CinematicHeaderContentMode
+import com.nuvio.app.features.tmdb.TmdbWatchProviderAvailability
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.compose_action_pause
@@ -331,6 +332,7 @@ internal fun CinematicDetailHeader(
     contentColor: Color = MaterialTheme.colorScheme.onBackground,
     topChromeColor: Color = Color.Black,
     contentMode: CinematicHeaderContentMode = CinematicHeaderContentMode.Productions,
+    watchProviderAvailability: TmdbWatchProviderAvailability? = null,
     tmdbAvailable: Boolean = false,
     onContentModeChange: (CinematicHeaderContentMode) -> Unit = {},
     onTrailerMuteToggle: () -> Unit = {},
@@ -356,7 +358,9 @@ internal fun CinematicDetailHeader(
     var trailerReady by remember(trailerSourceUrl) { mutableStateOf(false) }
     var trailerFailed by remember(trailerSourceUrl) { mutableStateOf(false) }
     var manualPlaybackOverride by remember(trailerSourceUrl) { mutableStateOf<Boolean?>(null) }
-    var trailerPositionMs by remember(trailerSourceUrl) { mutableLongStateOf(0L) }
+    var playbackSnapshot by remember(trailerSourceUrl) { mutableStateOf(HeroTrailerPlaybackSnapshot()) }
+    var seekRequestId by remember(trailerSourceUrl) { mutableIntStateOf(0) }
+    var seekRequest by remember(trailerSourceUrl) { mutableStateOf<HeroTrailerSeekRequest?>(null) }
     var scrubProgress by remember(trailerSourceUrl) { mutableStateOf<Float?>(null) }
     var centerControlVisible by remember(trailerSourceUrl) { mutableStateOf(true) }
     var controlInteractionId by remember(trailerSourceUrl) { mutableIntStateOf(0) }
@@ -371,7 +375,11 @@ internal fun CinematicDetailHeader(
         animationSpec = tween(durationMillis = if (centerControlVisible) 140 else 180),
         label = "cinematic_trailer_center_control_alpha",
     )
-    val displayedProgress = scrubProgress ?: 0f
+    val displayedProgress = scrubProgress ?: if (playbackSnapshot.durationMs > 0L) {
+        (playbackSnapshot.positionMs.toFloat() / playbackSnapshot.durationMs.toFloat()).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
     val playLabel = stringResource(Res.string.action_play)
     val pauseLabel = stringResource(Res.string.compose_action_pause)
     val muteLabel = stringResource(Res.string.home_hero_preview_mute)
@@ -470,7 +478,8 @@ internal fun CinematicDetailHeader(
                             trailerReady = false
                             trailerFailed = true
                         },
-                        onPositionUpdate = { trailerPositionMs = it },
+                        seekRequest = seekRequest,
+                        onPlaybackStateChanged = { playbackSnapshot = it },
                     )
                 }
                 Box(
@@ -533,7 +542,13 @@ internal fun CinematicDetailHeader(
                                 if (wantsPlayback) {
                                     manualPlaybackOverride = false
                                 } else {
-
+                                    if (
+                                        playbackSnapshot.durationMs > 0L &&
+                                        playbackSnapshot.positionMs >= playbackSnapshot.durationMs - 500L
+                                    ) {
+                                        seekRequestId += 1
+                                        seekRequest = HeroTrailerSeekRequest(seekRequestId, 0L)
+                                    }
                                     manualPlaybackOverride = true
                                 }
                             },
@@ -562,13 +577,28 @@ internal fun CinematicDetailHeader(
                     }
                     Slider(
                         value = displayedProgress,
-                        onValueChange = { scrubProgress = it },
-                        onValueChangeFinished = { scrubProgress = null },
-                        enabled = false,
+                        onValueChange = { value ->
+                            if (playbackSnapshot.durationMs > 0L) {
+                                scrubProgress = value
+                                centerControlVisible = true
+                                controlInteractionId += 1
+                            }
+                        },
+                        onValueChangeFinished = {
+                            scrubProgress?.let { progress ->
+                                seekRequestId += 1
+                                seekRequest = HeroTrailerSeekRequest(
+                                    id = seekRequestId,
+                                    positionMs = (playbackSnapshot.durationMs * progress).toLong(),
+                                )
+                                scrubProgress = null
+                            }
+                        },
+                        enabled = trailerReady && playbackSnapshot.durationMs > 0L,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
-                            .height(28.dp),
+                            .height(48.dp),
                         colors = SliderDefaults.colors(
                             thumbColor = Color.Transparent,
                             activeTrackColor = Color.Transparent,
@@ -617,11 +647,33 @@ internal fun CinematicDetailHeader(
                                 )
                             }
                             CinematicHeaderContentMode.WhereToWatch -> {
-                                if (!tmdbAvailable) {
+                                val providers = watchProviderAvailability?.providers.orEmpty()
+                                if (providers.isNotEmpty()) {
+                                    CinematicLogoRow(
+                                        items = providers.map { provider ->
+                                            CinematicLogoItem(
+                                                name = provider.name,
+                                                logo = provider.logo,
+                                                kind = CinematicLogoKind.ProviderIcon,
+                                            )
+                                        },
+                                        isTablet = isTablet,
+                                        effectiveBackgroundColor = effectiveBackgroundColor,
+                                    )
+                                } else if (!tmdbAvailable) {
                                     Text(
                                         text = stringResource(Res.string.details_where_to_watch_tmdb_required),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = contentColor.copy(alpha = 0.72f),
+                                    )
+                                }
+                                watchProviderAvailability?.attributionUrl?.let { url ->
+                                    Text(
+                                        text = stringResource(Res.string.details_where_to_watch_attribution),
+                                        modifier = Modifier.clickable { runCatching { uriHandler.openUri(url) } },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = contentColor.copy(alpha = 0.68f),
+                                        maxLines = 1,
                                     )
                                 }
                             }

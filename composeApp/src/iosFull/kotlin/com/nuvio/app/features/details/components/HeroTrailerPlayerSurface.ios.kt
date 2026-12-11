@@ -31,11 +31,14 @@ actual fun HeroTrailerPlayerSurface(
     onReady: () -> Unit,
     onEnded: () -> Unit,
     onError: () -> Unit,
+    seekRequest: HeroTrailerSeekRequest?,
+    onPlaybackStateChanged: (HeroTrailerPlaybackSnapshot) -> Unit,
     onPositionUpdate: (Long) -> Unit,
 ) {
     val latestOnReady = rememberUpdatedState(onReady)
     val latestOnEnded = rememberUpdatedState(onEnded)
     val latestOnError = rememberUpdatedState(onError)
+    val latestOnPlaybackStateChanged = rememberUpdatedState(onPlaybackStateChanged)
     val latestOnPositionUpdate = rememberUpdatedState(onPositionUpdate)
     val bridge = remember { NuvioPlayerBridgeFactory.create() }
 
@@ -78,8 +81,20 @@ actual fun HeroTrailerPlayerSurface(
             }
     }
 
+    LaunchedEffect(bridge, seekRequest?.id) {
+        val request = seekRequest ?: return@LaunchedEffect
+        runCatching {
+            bridge.seekTo(request.positionMs.coerceAtLeast(0L))
+            if (playWhenReady) bridge.play()
+        }.onFailure { error ->
+            Logger.w(HERO_TRAILER_IOS_TAG, error) { "Failed to seek iOS hero trailer preview" }
+            latestOnError.value()
+        }
+    }
+
     LaunchedEffect(bridge, sourceUrl, sourceAudioUrl) {
         var readyReported = false
+        var endedReported = false
         var lastErrorMessage: String? = null
         while (isActive) {
             val errorMessage = runCatching { bridge.getErrorMessage().ifBlank { null } }.getOrNull()
@@ -105,12 +120,25 @@ actual fun HeroTrailerPlayerSurface(
                 }
             }
 
-            if (runCatching { bridge.getIsEnded() }.getOrDefault(false)) {
+            val isEnded = runCatching { bridge.getIsEnded() }.getOrDefault(false)
+            if (isEnded && !endedReported) {
+                endedReported = true
                 latestOnEnded.value()
-                return@LaunchedEffect
+            } else if (!isEnded) {
+                endedReported = false
             }
             if (readyReported) {
-                runCatching { bridge.getPositionMs() }.getOrNull()?.let(latestOnPositionUpdate.value)
+                val pos = runCatching { bridge.getPositionMs() }.getOrNull()?.coerceAtLeast(0L) ?: 0L
+                val dur = runCatching { bridge.getDurationMs() }.getOrNull()?.coerceAtLeast(0L) ?: 0L
+                val playing = runCatching { bridge.getIsPlaying() }.getOrDefault(false)
+                latestOnPlaybackStateChanged.value(
+                    HeroTrailerPlaybackSnapshot(
+                        positionMs = pos,
+                        durationMs = dur,
+                        isPlaying = playing,
+                    ),
+                )
+                latestOnPositionUpdate.value(pos)
             }
             delay(250L)
         }

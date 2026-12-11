@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.PlayArrow
@@ -51,6 +52,7 @@ fun EpisodeWatchedActionSheet(
     onPlayManually: (() -> Unit)? = null,
     userRating: Int? = null,
     onRate: (() -> Unit)? = null,
+    onDownload: (() -> Unit)? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
@@ -129,6 +131,18 @@ fun EpisodeWatchedActionSheet(
                     },
                 )
             }
+            if (onDownload != null) {
+                NuvioBottomSheetActionRow(
+                    icon = Icons.Default.Download,
+                    title = stringResource(Res.string.details_download_action),
+                    onClick = {
+                        onDownload()
+                        coroutineScope.launch {
+                            dismissNuvioBottomSheet(sheetState = sheetState, onDismiss = onDismiss)
+                        }
+                    },
+                )
+            }
             if (showPlayManually && onPlayManually != null) {
                 NuvioBottomSheetActionRow(
                     icon = Icons.Default.PlayArrow,
@@ -156,6 +170,7 @@ fun SeasonWatchedActionSheet(
     onMarkPreviousSeasonsWatched: () -> Unit,
     userRating: Int? = null,
     onRate: (() -> Unit)? = null,
+    onDownloadSeason: (() -> Unit)? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val coroutineScope = rememberCoroutineScope()
@@ -203,6 +218,18 @@ fun SeasonWatchedActionSheet(
                     userRating = userRating,
                     onClick = {
                         onRate()
+                        coroutineScope.launch {
+                            dismissNuvioBottomSheet(sheetState = sheetState, onDismiss = onDismiss)
+                        }
+                    },
+                )
+            }
+            if (onDownloadSeason != null) {
+                NuvioBottomSheetActionRow(
+                    icon = Icons.Default.Download,
+                    title = stringResource(Res.string.downloads_download_season),
+                    onClick = {
+                        onDownloadSeason()
                         coroutineScope.launch {
                             dismissNuvioBottomSheet(sheetState = sheetState, onDismiss = onDismiss)
                         }

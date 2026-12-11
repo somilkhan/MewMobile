@@ -205,7 +205,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_concierge_title),
-                    description = stringResource(Res.string.nuvio_enhanced_concierge_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled) stringResource(Res.string.nuvio_enhanced_concierge_desc) else "Turn on Enhanced Home & Library above to enable.",
                     checked = settings.nuvioConciergeEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled,
                     isTablet = isTablet,
@@ -218,7 +218,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_smart_resume_title),
-                    description = stringResource(Res.string.nuvio_enhanced_smart_resume_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled) stringResource(Res.string.nuvio_enhanced_smart_resume_desc) else "Requires Enhanced Home & Library and Profile summary card.",
                     checked = settings.smartResumeEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled,
                     isTablet = isTablet,
@@ -243,7 +243,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_release_signals_title),
-                    description = stringResource(Res.string.nuvio_enhanced_release_signals_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled) stringResource(Res.string.nuvio_enhanced_release_signals_desc) else "Requires Enhanced Home & Library and Profile summary card.",
                     checked = settings.releaseRadarHomeSignalsEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled,
                     isTablet = isTablet,
@@ -256,7 +256,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_profile_stats_title),
-                    description = stringResource(Res.string.nuvio_enhanced_profile_stats_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled) stringResource(Res.string.nuvio_enhanced_profile_stats_desc) else "Requires Enhanced Home & Library and Profile summary card.",
                     checked = settings.profileStatsEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled,
                     isTablet = isTablet,
@@ -276,7 +276,11 @@ private fun NuvioEnhancedSettingsPageContent(
             SettingsGroup(isTablet = isTablet) {
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_smart_shelf_title),
-                    description = stringResource(Res.string.nuvio_enhanced_smart_shelf_desc),
+                    description = when {
+                        !settings.enhancedHomeFeaturesEnabled -> "Turn on Enhanced Home & Library above to enable."
+                        settings.quietHomeModeEnabled -> "Disabled while Minimal Home layout is on."
+                        else -> stringResource(Res.string.nuvio_enhanced_smart_shelf_desc)
+                    },
                     checked = settings.smartShelvesEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled && !settings.quietHomeModeEnabled,
                     isTablet = isTablet,
@@ -289,7 +293,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_release_digest_title),
-                    description = stringResource(Res.string.nuvio_enhanced_release_digest_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled) stringResource(Res.string.nuvio_enhanced_release_digest_desc) else "Turn on Enhanced Home & Library above to enable.",
                     checked = settings.releaseRadarDigestEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled,
                     isTablet = isTablet,
@@ -302,7 +306,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_quiet_home_title),
-                    description = stringResource(Res.string.nuvio_enhanced_quiet_home_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled) stringResource(Res.string.nuvio_enhanced_quiet_home_desc) else "Turn on Enhanced Home & Library above to enable.",
                     checked = settings.quietHomeModeEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled,
                     isTablet = isTablet,
@@ -315,7 +319,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_library_health_title),
-                    description = stringResource(Res.string.nuvio_enhanced_library_health_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled) stringResource(Res.string.nuvio_enhanced_library_health_desc) else "Turn on Enhanced Home & Library above to enable.",
                     checked = settings.libraryHealthEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled,
                     isTablet = isTablet,
@@ -592,7 +596,12 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_title),
-                    description = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_desc),
+                    description = when {
+                        !heroVisualControlsEnabled -> "Unavailable while Card hero, Hero trailers, or Classic banner is active."
+                        !homeHeroVideoPreviewSupported -> "In-app hero video previews are not supported on this device."
+                        !settings.streamingShowcaseHeroEnabled -> "Turn on Streaming showcase hero above to enable."
+                        else -> stringResource(Res.string.nuvio_enhanced_showcase_video_preview_desc)
+                    },
                     checked = settings.streamingShowcaseVideoPreviewEnabled,
                     enabled = heroVisualControlsEnabled &&
                         settings.streamingShowcaseHeroEnabled && homeHeroVideoPreviewSupported,
@@ -606,7 +615,11 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_sound_title),
-                    description = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_sound_desc),
+                    description = when {
+                        !heroVisualControlsEnabled -> "Unavailable while Card hero, Hero trailers, or Classic banner is active."
+                        !settings.streamingShowcaseHeroEnabled || !settings.streamingShowcaseVideoPreviewEnabled -> "Turn on Streaming showcase hero and Hero video preview first."
+                        else -> stringResource(Res.string.nuvio_enhanced_showcase_video_preview_sound_desc)
+                    },
                     checked = settings.streamingShowcaseVideoPreviewSoundEnabled,
                     enabled = heroVisualControlsEnabled &&
                         settings.streamingShowcaseHeroEnabled &&
@@ -648,7 +661,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_ratings_above_metadata_title),
-                    description = stringResource(Res.string.nuvio_enhanced_ratings_above_metadata_desc),
+                    description = if (heroVisualControlsEnabled && settings.showHeroRatings) stringResource(Res.string.nuvio_enhanced_ratings_above_metadata_desc) else "Turn on Hero ratings above to enable.",
                     checked = settings.ratingsAboveMetadata,
                     enabled = heroVisualControlsEnabled && settings.showHeroRatings,
                     isTablet = isTablet,
@@ -661,7 +674,12 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_hero_overview_title),
-                    description = stringResource(Res.string.nuvio_enhanced_hero_overview_desc),
+                    description = when {
+                        !heroVisualControlsEnabled -> "Unavailable while Card hero, Hero trailers, or Classic banner is active."
+                        settings.streamingShowcaseHeroEnabled -> "Always shown in Streaming showcase hero."
+                        settings.quietHomeModeEnabled -> "Hidden while Minimal Home layout is active."
+                        else -> stringResource(Res.string.nuvio_enhanced_hero_overview_desc)
+                    },
                     checked = settings.showHeroOverview,
                     // Showcase always shows the overview; Quiet Home always hides it.
                     enabled = heroVisualControlsEnabled &&
@@ -710,7 +728,7 @@ private fun NuvioEnhancedSettingsPageContent(
                     SettingsGroupDivider(isTablet = isTablet)
                     EnhancedChoiceRow(
                         title = stringResource(Res.string.nuvio_enhanced_cinematic_header_content_title),
-                        description = stringResource(Res.string.nuvio_enhanced_cinematic_header_content_desc),
+                        description = if (settings.cinematicDetailHeaderEnabled) stringResource(Res.string.nuvio_enhanced_cinematic_header_content_desc) else "Turn on Widescreen detail header above to enable.",
                         selected = settings.cinematicHeaderContentMode,
                         options = listOf(
                             EnhancedChoiceOption(
@@ -853,7 +871,7 @@ private fun NuvioEnhancedSettingsPageContent(
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsSwitchRow(
                         title = stringResource(Res.string.settings_meta_hero_trailer_sound),
-                        description = stringResource(Res.string.settings_meta_hero_trailer_sound_description),
+                        description = if (detailSettings.heroTrailerPlayback) stringResource(Res.string.settings_meta_hero_trailer_sound_description) else "Turn on Hero Trailer Playback above to enable.",
                         checked = detailSettings.heroTrailerStartUnmuted,
                         enabled = detailSettings.heroTrailerPlayback,
                         isTablet = isTablet,

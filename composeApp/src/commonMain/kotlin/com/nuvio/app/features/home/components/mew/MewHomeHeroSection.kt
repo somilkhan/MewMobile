@@ -63,6 +63,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
@@ -127,6 +128,7 @@ import com.nuvio.app.features.tmdb.TmdbTitleLanguage
 import com.nuvio.app.features.trailer.TrailerPlaybackResolver
 import com.nuvio.app.features.trailer.TrailerPlaybackSource
 import com.nuvio.app.features.watchprogress.CurrentDateProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -329,10 +331,10 @@ internal fun MewHomeHeroSection(
             ?.let(items::get)
             ?: currentItem
         val currentItemKey = currentItem.stableKey()
-        val currentVisibleDetailMeta = remember(itemKeys, metadataRefreshKey, currentItemKey) {
-            detailMetas[currentItemKey]
-                ?: MetaDetailsRepository.peek(type = currentItem.type, id = currentItem.id)
-        }
+        val currentVisibleDetailMeta = detailMetas[currentItemKey]
+            ?: remember(itemKeys, metadataRefreshKey, currentItemKey) {
+                MetaDetailsRepository.peek(type = currentItem.type, id = currentItem.id)
+            }
         val currentArtworkSource = when (heroVisualStyle) {
             HomeHeroVisualStyle.StreamingShowcase,
             HomeHeroVisualStyle.PosterArt -> NuvioHeroArtworkSource.Backdrop
@@ -467,6 +469,10 @@ internal fun MewHomeHeroSection(
                             heroHeightPx = heroHeightPx,
                             refreshProgress = heroRefreshProgress,
                             stretchPx = stretchPx,
+                            heroDisplayMode = effectiveHeroDisplayMode,
+                            compactMetadata = compactMetadata,
+                            ratingsAboveMetadata = ratingsAboveMetadata,
+                            showDetailsButton = showDetailsButton,
                             showOverviewCue = showOverview,
                             showRatings = showRatings,
                             onItemClick = onItemClick,
@@ -489,6 +495,10 @@ internal fun MewHomeHeroSection(
                             videoPreviewEnabled = streamingShowcaseVideoPreviewEnabled,
                             videoPreviewSoundEnabled = streamingShowcaseVideoPreviewSoundEnabled,
                             videoPreviewActive = scrollOffsetPx < heroHeightPx * 0.74f,
+                            heroDisplayMode = effectiveHeroDisplayMode,
+                            compactMetadata = compactMetadata,
+                            ratingsAboveMetadata = ratingsAboveMetadata,
+                            showDetailsButton = showDetailsButton,
                             showOverview = showOverview,
                             showRatings = showRatings,
                             pagerState = pagerState,
@@ -618,7 +628,7 @@ internal fun MewHomeHeroSection(
                                 }
                             }
 
-                            if (showDetailsButton && !originalNuvioHeroBannerEnabled && !layout.isTablet) {
+                            if (showDetailsButton && !originalNuvioHeroBannerEnabled) {
                                 Spacer(modifier = Modifier.height(14.dp))
                                 HeroCtaButton(
                                     text = stringResource(Res.string.home_view_details),
@@ -790,8 +800,12 @@ internal fun selectHomeHeroLogoUrl(
     return if (preferItemLogo) item ?: detail else detail ?: item
 }
 
+@Composable
 private fun shouldPreferOriginalTmdbHeroTitle(): Boolean {
-    val settings = TmdbSettingsRepository.snapshot()
+    val settings by remember {
+        TmdbSettingsRepository.ensureLoaded()
+        TmdbSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
     return settings.enabled && settings.titleLanguage == TmdbTitleLanguage.ORIGINAL
 }
 
@@ -812,6 +826,10 @@ private fun StreamingShowcaseHeroPage(
     videoPreviewEnabled: Boolean,
     videoPreviewSoundEnabled: Boolean,
     videoPreviewActive: Boolean,
+    heroDisplayMode: NuvioHeroDisplayMode,
+    compactMetadata: Boolean,
+    ratingsAboveMetadata: Boolean,
+    showDetailsButton: Boolean,
     showOverview: Boolean,
     showRatings: Boolean,
     pagerState: PagerState,
@@ -902,9 +920,13 @@ private fun StreamingShowcaseHeroPage(
         if (!shouldResolveHeroTrailer) {
             return@LaunchedEffect
         }
-        val resolvedSource = runCatching {
+        val resolvedSource = try {
             TrailerPlaybackResolver.resolveFromYouTubeUrl(heroTrailerCandidate.youtubePlaybackUrl())
-        }.getOrNull()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
+        }
         if (resolvedSource == null) {
             heroTrailerFinished = true
         } else {
@@ -1166,6 +1188,25 @@ private fun StreamingShowcaseHeroPage(
                 )
             }
 
+            if (ratingsAboveMetadata && (awardLabel != null || showcaseRatings.isNotEmpty())) {
+                Column(verticalArrangement = Arrangement.spacedBy(if (landscapeCompact) 5.dp else 8.dp)) {
+                    awardLabel?.takeUnless { landscapeCompact }?.let { award ->
+                        Text(
+                            text = award,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Color.White.copy(alpha = 0.74f),
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    StreamingShowcaseSignalsRow(
+                        ratings = showcaseRatings,
+                        compact = compactControls || compactMetadata,
+                    )
+                }
+            }
+
             if (
                 genreLabel != null ||
                 releaseLabel != null ||
@@ -1179,11 +1220,16 @@ private fun StreamingShowcaseHeroPage(
                     seasonCountLabel = seasonCountLabel,
                     runtimeLabel = runtimeLabel,
                     ageRatingLabel = ageRatingLabel,
-                    compact = compactControls,
+                    compact = compactControls || compactMetadata,
                 )
             }
 
             if (showOverview) overview?.let { summary ->
+                val displayMaxLines = when (heroDisplayMode) {
+                    NuvioHeroDisplayMode.Cinematic -> 2
+                    NuvioHeroDisplayMode.Balanced -> if (layout.isTablet) 4 else 3
+                    NuvioHeroDisplayMode.InfoRich -> if (layout.isTablet) 6 else 5
+                }
                 Text(
                     text = summary,
                     style = when {
@@ -1199,17 +1245,13 @@ private fun StreamingShowcaseHeroPage(
                         layout.isTablet -> 24.sp
                         else -> 20.sp
                     },
-                    maxLines = when {
-                        ultraCompact -> 2
-                        landscapeCompact -> 3
-                        layout.isTablet -> 5
-                        else -> 3
-                    },
+                    maxLines = if (ultraCompact) 2 else displayMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
 
             StreamingShowcaseNetflixActionRow(
+                showDetailsButton = showDetailsButton,
                 detailsEnabled = detailsAction != null,
                 saveEnabled = onSaveClick != null,
                 isSaved = isSaved,
@@ -1218,7 +1260,7 @@ private fun StreamingShowcaseHeroPage(
                 onSaveClick = { onSaveClick?.invoke(item) },
             )
 
-            if (awardLabel != null || showcaseRatings.isNotEmpty()) {
+            if (!ratingsAboveMetadata && (awardLabel != null || showcaseRatings.isNotEmpty())) {
                 Column(verticalArrangement = Arrangement.spacedBy(if (landscapeCompact) 5.dp else 8.dp)) {
                     awardLabel?.takeUnless { landscapeCompact }?.let { award ->
                         Text(
@@ -1232,7 +1274,7 @@ private fun StreamingShowcaseHeroPage(
                     }
                     StreamingShowcaseSignalsRow(
                         ratings = showcaseRatings,
-                        compact = compactControls,
+                        compact = compactControls || compactMetadata,
                     )
                 }
             }
@@ -1366,8 +1408,8 @@ private fun StreamingShowcaseRuntimeAgeRow(
         fontWeight = FontWeight.Black,
         letterSpacing = 0.sp,
     )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
+    FlowRow(
+        verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 14.dp),
     ) {
         genreLabel?.let { genre ->
@@ -1667,36 +1709,44 @@ private fun StreamingShowcaseSoundButton(
     val shape = CircleShape
     Box(
         modifier = modifier
-            .size(34.dp)
+            .size(48.dp)
             .clip(shape)
-            .background(
-                Brush.radialGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = if (enabled) 0.12f else 0.07f),
-                        Color.Black.copy(alpha = if (enabled) 0.24f else 0.16f),
-                    ),
-                ),
-            )
-            .border(
-                width = 1.dp,
-                color = Color.White.copy(alpha = if (enabled) 0.20f else 0.11f),
-                shape = shape,
-            )
             .nuvioKeyboardFocusIndicator(shape, enabled)
             .clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = imageVector,
-            contentDescription = contentDescription,
-            modifier = Modifier.size(18.dp),
-            tint = Color.White.copy(alpha = if (enabled) 0.88f else 0.42f),
-        )
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(shape)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = if (enabled) 0.12f else 0.07f),
+                            Color.Black.copy(alpha = if (enabled) 0.24f else 0.16f),
+                        ),
+                    ),
+                )
+                .border(
+                    width = 1.dp,
+                    color = Color.White.copy(alpha = if (enabled) 0.20f else 0.11f),
+                    shape = shape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = imageVector,
+                contentDescription = contentDescription,
+                modifier = Modifier.size(18.dp),
+                tint = Color.White.copy(alpha = if (enabled) 0.88f else 0.42f),
+            )
+        }
     }
 }
 
 @Composable
 private fun StreamingShowcaseNetflixActionRow(
+    showDetailsButton: Boolean,
     detailsEnabled: Boolean,
     saveEnabled: Boolean,
     isSaved: Boolean,
@@ -1711,15 +1761,17 @@ private fun StreamingShowcaseNetflixActionRow(
         horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StreamingShowcaseNetflixButton(
-            text = stringResource(Res.string.home_view_details),
-            imageVector = Icons.Rounded.Info,
-            primary = true,
-            enabled = detailsEnabled,
-            compact = compact,
-            modifier = Modifier.weight(1f),
-            onClick = onDetailsClick,
-        )
+        if (showDetailsButton) {
+            StreamingShowcaseNetflixButton(
+                text = stringResource(Res.string.home_view_details),
+                imageVector = Icons.Rounded.Info,
+                primary = true,
+                enabled = detailsEnabled,
+                compact = compact,
+                modifier = Modifier.weight(1f),
+                onClick = onDetailsClick,
+            )
+        }
         StreamingShowcaseNetflixButton(
             text = stringResource(Res.string.home_hero_my_list),
             imageVector = if (isSaved) Icons.Rounded.Bookmark else Icons.Rounded.Add,
@@ -1743,7 +1795,7 @@ private fun StreamingShowcaseNetflixButton(
     onClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(if (compact) 7.dp else 9.dp)
-    val height = if (compact) 42.dp else 48.dp
+    val height = 48.dp
     val iconSize = if (compact) 19.dp else 22.dp
     val textStyle = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium
     val actionAccent = rememberActionAccentStyle(enabled = enabled)
@@ -1765,7 +1817,7 @@ private fun StreamingShowcaseNetflixButton(
                 when {
                     primary -> Modifier.background(actionAccent.brush, shape)
                     else -> Modifier.background(
-                        Color(0xFF2B2D34).copy(alpha = if (enabled) 0.72f else 0.38f),
+                        MaterialTheme.nuvio.colors.surfaceElevated.copy(alpha = if (enabled) 0.78f else 0.40f),
                         shape,
                     )
                 },
@@ -1871,6 +1923,10 @@ private fun PosterArtHeroPage(
     heroHeightPx: Float,
     refreshProgress: Float,
     stretchPx: () -> Float,
+    heroDisplayMode: NuvioHeroDisplayMode,
+    compactMetadata: Boolean,
+    ratingsAboveMetadata: Boolean,
+    showDetailsButton: Boolean,
     showOverviewCue: Boolean,
     showRatings: Boolean,
     onItemClick: ((MetaPreview) -> Unit)?,
@@ -2087,10 +2143,25 @@ private fun PosterArtHeroPage(
                 )
             }
 
+            if (ratingsAboveMetadata && ratingItems.isNotEmpty()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(if (compactMetadata) 6.dp else 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (compactMetadata) 6.dp else 8.dp),
+                ) {
+                    ratingItems.forEach { rating ->
+                        PosterHeroRatingChip(rating = rating)
+                    }
+                }
+            }
+
             if (metadataLine.isNotBlank()) {
                 Text(
                     text = metadataLine,
-                    style = if (layout.isTablet) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium,
+                    style = when {
+                        compactMetadata -> MaterialTheme.typography.bodyMedium
+                        layout.isTablet -> MaterialTheme.typography.titleLarge
+                        else -> MaterialTheme.typography.titleMedium
+                    },
                     color = Color.White.copy(alpha = 0.72f),
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -2099,6 +2170,11 @@ private fun PosterArtHeroPage(
             }
 
             if (showOverviewCue && displaySummary != null) {
+                val posterOverviewMaxLines = when (heroDisplayMode) {
+                    NuvioHeroDisplayMode.Cinematic -> 1
+                    NuvioHeroDisplayMode.Balanced -> if (layout.isTablet) 3 else 2
+                    NuvioHeroDisplayMode.InfoRich -> if (layout.isTablet) 5 else 4
+                }
                 Text(
                     text = displaySummary,
                     modifier = Modifier.fillMaxWidth(if (layout.isTablet) 0.68f else 0.96f),
@@ -2106,20 +2182,28 @@ private fun PosterArtHeroPage(
                     color = Color.White.copy(alpha = 0.82f),
                     fontWeight = FontWeight.SemiBold,
                     lineHeight = if (layout.isTablet) 22.sp else 20.sp,
-                    maxLines = if (layout.isTablet) 3 else 2,
+                    maxLines = posterOverviewMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
 
-            if (ratingItems.isNotEmpty()) {
+            if (!ratingsAboveMetadata && ratingItems.isNotEmpty()) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (compactMetadata) 6.dp else 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (compactMetadata) 6.dp else 8.dp),
                 ) {
                     ratingItems.forEach { rating ->
                         PosterHeroRatingChip(rating = rating)
                     }
                 }
+            }
+
+            if (showDetailsButton && onItemClick != null) {
+                HeroCtaButton(
+                    text = stringResource(Res.string.home_view_details),
+                    enabled = true,
+                    onClick = { onItemClick(item) },
+                )
             }
 
         }
@@ -2720,26 +2804,34 @@ private suspend fun fetchHeroDetailMeta(
     item: MetaPreview,
     onBaseMeta: (MetaDetails) -> Unit = {},
 ): MetaDetails? =
-    runCatching {
+    try {
         val meta = withTimeoutOrNull(HERO_DETAIL_META_TIMEOUT_MS) {
             (MetaDetailsRepository.fetchLightweight(
                 type = item.type,
                 id = item.id,
             ) as? MetaLookupOutcome.Loaded)?.meta
-        } ?: return@runCatching null
-        onBaseMeta(meta)
-        val metaWithFallbacks = meta.withHeroMetadataFallback(item)
-        onBaseMeta(metaWithFallbacks)
-        MdbListSettingsRepository.ensureLoaded()
-        val settings = MdbListSettingsRepository.snapshot()
-        withTimeoutOrNull(HERO_MDBLIST_ENRICH_TIMEOUT_MS) {
-            MdbListMetadataService.enrichMeta(
-                meta = metaWithFallbacks,
-                fallbackItemId = item.id,
-                settings = settings,
-            )
-        } ?: metaWithFallbacks
-    }.getOrNull()
+        }
+        if (meta == null) {
+            null
+        } else {
+            onBaseMeta(meta)
+            val metaWithFallbacks = meta.withHeroMetadataFallback(item)
+            onBaseMeta(metaWithFallbacks)
+            MdbListSettingsRepository.ensureLoaded()
+            val settings = MdbListSettingsRepository.snapshot()
+            withTimeoutOrNull(HERO_MDBLIST_ENRICH_TIMEOUT_MS) {
+                MdbListMetadataService.enrichMeta(
+                    meta = metaWithFallbacks,
+                    fallbackItemId = item.id,
+                    settings = settings,
+                )
+            } ?: metaWithFallbacks
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        null
+    }
 
 private suspend fun MetaDetails.withHeroMetadataFallback(item: MetaPreview): MetaDetails {
     val needsOverview = description.isNullOrBlank()
@@ -2864,12 +2956,19 @@ private fun HeroPageIndicator(
     val lineBrush = rememberAnimatedLineBrush()
     Box(
         modifier = Modifier
+            .height(48.dp)
+            .clip(CircleShape)
+            .nuvioKeyboardFocusIndicator(CircleShape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+    Box(
+        modifier = Modifier
             .width(8.dp + (28.dp * progress))
             .height(8.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.26f))
-            .nuvioKeyboardFocusIndicator(CircleShape)
-            .clickable(onClick = onClick),
+            .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.26f)),
     ) {
         if (progress > 0.02f) {
             Box(
@@ -2886,6 +2985,7 @@ private fun HeroPageIndicator(
                     ),
             )
         }
+    }
     }
 }
 

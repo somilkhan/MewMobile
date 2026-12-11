@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
@@ -39,10 +40,8 @@ enum class EpisodePlanStatus {
 data class PlannedEpisodeItem(
     val episode: MetaVideo,
     val status: EpisodePlanStatus,
-    val streamCandidate: StreamItem? = null,
-    val allAvailableStreams: List<StreamItem> = emptyList(),
-    val resolutionLabel: String? = null,
-    val sizeBytes: Long? = null,
+    val option: DownloadSourceOption? = null,
+    val allOptions: List<DownloadSourceOption> = emptyList(),
 )
 
 sealed interface BatchDialogStep {
@@ -56,7 +55,7 @@ data class PlannedSeasonEpisodes(
     val isPlanning: Boolean = false,
 ) {
     val readyToDownloadCount: Int
-        get() = episodes.count { it.status == EpisodePlanStatus.Ready && it.streamCandidate != null }
+        get() = episodes.count { it.status == EpisodePlanStatus.Ready && it.option != null }
 }
 
 data class BatchDownloadPlan(
@@ -132,6 +131,21 @@ internal data class BatchEpisodeTarget(
     val streamVideoId: String,
 ) {
     val isSingleTitle: Boolean get() = episode == null
+}
+
+internal fun MetaDetails.episodeDownloadTargetFor(video: MetaVideo, planSeason: Int): EpisodeDownloadTarget {
+    val target = batchTargetFor(video, planSeason)
+    return EpisodeDownloadTarget(
+        videoId = target.streamVideoId,
+        seasonNumber = target.season,
+        episodeNumber = target.episode,
+        title = video.title,
+        thumbnail = video.thumbnail,
+        overview = video.overview,
+        embeddedStreams = video.streams,
+        parentMetaId = id,
+        parentMetaType = type,
+    )
 }
 
 internal fun MetaDetails.batchTargetFor(video: MetaVideo, planSeason: Int): BatchEpisodeTarget {
@@ -346,31 +360,31 @@ object BatchDownloadCoordinator {
         episodesToLoad: List<MetaVideo>,
     ) {
         scope.launch(parentJob) {
-            val preferredResolution = DownloadsSettingsRepository.preferredResolution.value
+            val preferredQuality = EpisodeDownloadSettingsStorage.load().preferredQuality
             episodesToLoad.map { episode ->
                 launch(Dispatchers.Default) {
                     sourceLoadPermits.withPermit {
                         try {
-                            val target = plan.meta.batchTargetFor(episode, season)
-                            val streams = runCatchingUnlessCancelled {
-                                StreamSourceLoader.loadStreams(
-                                    type = plan.meta.type,
-                                    videoId = target.streamVideoId,
-                                    season = target.season,
-                                    episode = target.episode,
-                                    embeddedStreams = plan.meta.findEmbeddedStreams(target.streamVideoId),
-                                    timeoutMs = SOURCE_LOAD_TIMEOUT_MS,
-                                )
+                            val target = plan.meta.episodeDownloadTargetFor(episode, season)
+                            val options = runCatchingUnlessCancelled {
+                                withTimeoutOrNull(SOURCE_LOAD_TIMEOUT_MS) {
+                                    DownloadSourceResolver.options(
+                                        contentType = plan.meta.type,
+                                        target = target,
+                                    )
+                                }.orEmpty()
                             }.getOrElse { emptyList() }
-                            val selection = StreamSourcePrefillSelector.selectForBatch(streams, preferredResolution)
+                            val selected = options.pickBestForQuality(preferredQuality)
 
                             updateEpisode(plan.meta.id, season, episode) { item ->
-                                if (item.status == EpisodePlanStatus.AlreadyDownloaded) item
-                                else if (selection == null) {
-                                    item.copy(allAvailableStreams = streams, status = EpisodePlanStatus.NoSourceFound)
-                                } else {
-                                    item.withSelectedStream(selection.stream, selection.facts, selection.sizeBytes)
-                                        .copy(allAvailableStreams = streams)
+                                when {
+                                    item.status == EpisodePlanStatus.AlreadyDownloaded -> item
+                                    selected == null -> item.copy(allOptions = options, status = EpisodePlanStatus.NoSourceFound)
+                                    else -> item.copy(
+                                        option = selected,
+                                        allOptions = options,
+                                        status = EpisodePlanStatus.Ready,
+                                    )
                                 }
                             }
                         } finally {
@@ -387,20 +401,12 @@ object BatchDownloadCoordinator {
         }
     }
 
-    fun overrideEpisodeStream(season: Int, episode: MetaVideo, stream: StreamItem) {
+    fun overrideEpisodeOption(season: Int, episode: MetaVideo, option: DownloadSourceOption) {
         val plan = _activePlan.value ?: return
-        val facts = DebridStreamMetadata.facts(stream, DebridStreamPreferences())
         updateEpisode(plan.meta.id, season, episode) {
-            it.withSelectedStream(stream, facts, StreamSourcePrefillSelector.sizeBytes(stream))
+            it.copy(option = option, status = EpisodePlanStatus.Ready)
         }
     }
-
-    private fun PlannedEpisodeItem.withSelectedStream(stream: StreamItem, facts: DebridStreamFacts, sizeBytes: Long? = null) = copy(
-        streamCandidate = stream,
-        resolutionLabel = facts.qualityBadge(),
-        sizeBytes = sizeBytes ?: StreamSourcePrefillSelector.sizeBytes(stream),
-        status = EpisodePlanStatus.Ready,
-    )
 
     /**
      * Updates one season of the open plan. Ignored when the open plan is for another title,
@@ -451,7 +457,7 @@ object BatchDownloadCoordinator {
                 plan.seasonPlans[season]?.episodes.orEmpty().mapNotNull { item ->
                     val key = item.episode.batchKey(season)
                     if (!plan.isSingleTitle && key !in plan.selectedEpisodeKeys) return@mapNotNull null
-                    item.streamCandidate?.let { stream -> BatchQueueItem(season, item.episode, stream) }
+                    item.option?.let { option -> BatchQueueItem(season, item.episode, option) }
                 }
             }
             .sortedWith(compareBy({ it.episode.season ?: 0 }, { it.episode.episode ?: 0 }))

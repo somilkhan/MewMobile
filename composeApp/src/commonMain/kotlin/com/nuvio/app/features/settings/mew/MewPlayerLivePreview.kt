@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioTypeScale
@@ -52,7 +53,7 @@ internal fun MewPlayerLivePreview(
             .aspectRatio(16f / 9f)
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF0A0C10), Color(0xFF151922), Color(0xFF090B0F)),
+                    listOf(tokens.colors.backgroundAmoled, tokens.colors.surface, tokens.colors.background),
                 ),
             )
             .padding(10.dp),
@@ -65,18 +66,18 @@ internal fun MewPlayerLivePreview(
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(999.dp))
-                    .background(Color.Black.copy(alpha = 0.45f))
-                    .border(0.5.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(999.dp))
+                    .background(tokens.colors.playerControlsBackground.copy(alpha = 0.45f))
+                    .border(0.5.dp, tokens.colors.borderSubtle, RoundedCornerShape(999.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(Icons.Rounded.Wifi, null, tint = Color.White, modifier = Modifier.size(11.dp))
-                Text("10:42", style = MaterialTheme.nuvioTypeScale.labelXs, color = Color.White)
-                Icon(Icons.Rounded.BatteryFull, null, tint = Color.White, modifier = Modifier.size(11.dp))
+                Icon(Icons.Rounded.Wifi, null, tint = tokens.colors.playerControlsForeground, modifier = Modifier.size(11.dp))
+                Text("10:42", style = MaterialTheme.nuvioTypeScale.labelXs, color = tokens.colors.playerControlsForeground)
+                Icon(Icons.Rounded.BatteryFull, null, tint = tokens.colors.playerControlsForeground, modifier = Modifier.size(11.dp))
                 if (player.showEndTime) {
-                    Icon(Icons.Rounded.AccessTime, null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(11.dp))
-                    Text("Ends 11:24", style = MaterialTheme.nuvioTypeScale.labelXs, color = Color.White.copy(alpha = 0.85f))
+                    Icon(Icons.Rounded.AccessTime, null, tint = tokens.colors.playerControlsForeground.copy(alpha = 0.8f), modifier = Modifier.size(11.dp))
+                    Text("Ends 11:24", style = MaterialTheme.nuvioTypeScale.labelXs, color = tokens.colors.playerControlsForeground.copy(alpha = 0.85f))
                 }
             }
         }
@@ -115,7 +116,7 @@ internal fun MewPlayerLivePreview(
                     .fillMaxWidth()
                     .height(3.dp)
                     .clip(RoundedCornerShape(999.dp))
-                    .background(Color.White.copy(alpha = 0.22f)),
+                    .background(tokens.colors.playerControlsForeground.copy(alpha = 0.22f)),
             ) {
                 Box(
                     modifier = Modifier
@@ -131,11 +132,22 @@ internal fun MewPlayerLivePreview(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
+                    modifier = Modifier.weight(1f, fill = false),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Icon(Icons.Rounded.PlayArrow, null, tint = Color.White, modifier = Modifier.size(16.dp))
-                    Text("18:24 / 42:10", style = MaterialTheme.nuvioTypeScale.labelXs, color = Color.White.copy(alpha = 0.8f))
+                    Icon(Icons.Rounded.PlayArrow, null, tint = tokens.colors.playerControlsForeground, modifier = Modifier.size(16.dp))
+                    Text(
+                        text = if (player.showEndTime && !enhanced.playerStatusOverlayEnabled) {
+                            "18:24 / 42:10 • Ends 11:24"
+                        } else {
+                            "18:24 / 42:10"
+                        },
+                        style = MaterialTheme.nuvioTypeScale.labelXs,
+                        color = tokens.colors.playerControlsForeground.copy(alpha = 0.8f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -151,8 +163,8 @@ internal fun MewPlayerLivePreview(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(2.dp),
                         ) {
-                            Icon(Icons.Rounded.SkipNext, null, tint = Color.White, modifier = Modifier.size(12.dp))
-                            Text("Next", style = MaterialTheme.nuvioTypeScale.labelXs, color = Color.White)
+                            Icon(Icons.Rounded.SkipNext, null, tint = tokens.colors.playerControlsForeground, modifier = Modifier.size(12.dp))
+                            Text("Next", style = MaterialTheme.nuvioTypeScale.labelXs, color = tokens.colors.playerControlsForeground)
                         }
                     }
 
@@ -175,8 +187,8 @@ private fun SelectorStyleMiniCard(
         modifier = Modifier
             .width(122.dp)
             .clip(RoundedCornerShape(if (isEnhanced) 12.dp else 8.dp))
-            .background(if (isEnhanced) tokens.colors.surface.copy(alpha = 0.92f) else Color.Black.copy(alpha = 0.65f))
-            .border(0.5.dp, if (isEnhanced) primary.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.16f), RoundedCornerShape(if (isEnhanced) 12.dp else 8.dp))
+            .background(if (isEnhanced) tokens.colors.surface.copy(alpha = 0.92f) else tokens.colors.playerControlsBackground.copy(alpha = 0.65f))
+            .border(0.5.dp, if (isEnhanced) primary.copy(alpha = 0.45f) else tokens.colors.borderSubtle, RoundedCornerShape(if (isEnhanced) 12.dp else 8.dp))
             .padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -189,7 +201,7 @@ private fun SelectorStyleMiniCard(
                 text = "$title \u00B7 $styleLabel",
                 style = MaterialTheme.nuvioTypeScale.labelXs,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White,
+                color = tokens.colors.playerControlsForeground,
                 maxLines = 1,
             )
         }
@@ -201,7 +213,7 @@ private fun SelectorStyleMiniCard(
                             .weight(1f)
                             .height(6.dp)
                             .clip(RoundedCornerShape(999.dp))
-                            .background(if (idx == 0) primary else Color.White.copy(alpha = 0.18f)),
+                            .background(if (idx == 0) primary else tokens.colors.playerControlsForeground.copy(alpha = 0.18f)),
                     )
                 }
             }
@@ -213,7 +225,7 @@ private fun SelectorStyleMiniCard(
                             .weight(1f)
                             .height(10.dp)
                             .clip(RoundedCornerShape(3.dp))
-                            .background(Color.White.copy(alpha = 0.14f)),
+                            .background(tokens.colors.playerControlsForeground.copy(alpha = 0.14f)),
                     )
                 }
             }

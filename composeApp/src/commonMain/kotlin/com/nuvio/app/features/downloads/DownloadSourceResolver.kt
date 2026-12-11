@@ -32,7 +32,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal data class DownloadSourceOption(
+data class DownloadSourceOption(
     val providerName: String,
     val providerAddonId: String,
     val providerManifestUrl: String? = null,
@@ -66,12 +66,36 @@ internal data class EpisodeDownloadSettings(
  * preference (and the other download options) survive reopening the sheet.
  */
 internal object EpisodeDownloadSettingsStorage {
-    private var cachedSettings = EpisodeDownloadSettings()
+    private const val SETTINGS_KEY = "episode_download_settings"
+    private var cachedProfileId: Int? = null
+    private var cachedSettings: EpisodeDownloadSettings? = null
 
-    fun load(): EpisodeDownloadSettings = cachedSettings
+    fun load(): EpisodeDownloadSettings {
+        val profileId = com.nuvio.app.features.profiles.ProfileRepository.activeProfileId
+        if (cachedProfileId == profileId) cachedSettings?.let { return it }
+        val raw = DownloadsSettingsStorage.loadString(SETTINGS_KEY).orEmpty()
+        val parts = raw.split('|')
+        val parsed = if (parts.size >= 3) {
+            EpisodeDownloadSettings(
+                autoSelect = parts[0] == "1" || parts[0].toBooleanStrictOrNull() == true,
+                preferredQuality = preferredQualityFromKey(parts[1]) ?: DownloadPreferredQuality.Best,
+                downloadMode = downloadModeFromKey(parts[2]) ?: DownloadQueueMode.AllAtOnce,
+            )
+        } else {
+            EpisodeDownloadSettings()
+        }
+        cachedProfileId = profileId
+        cachedSettings = parsed
+        return parsed
+    }
 
     fun save(settings: EpisodeDownloadSettings) {
+        cachedProfileId = com.nuvio.app.features.profiles.ProfileRepository.activeProfileId
         cachedSettings = settings
+        DownloadsSettingsStorage.saveString(
+            SETTINGS_KEY,
+            "${settings.autoSelect}|${preferredQualityKey(settings.preferredQuality)}|${downloadModeKey(settings.downloadMode)}",
+        )
     }
 
     private fun preferredQualityKey(quality: DownloadPreferredQuality): String = when (quality) {
@@ -116,7 +140,7 @@ internal data class EpisodeAutoSelectStatus(
 internal data class BatchDownloadResult(
     val started: Int,
     val replaced: Int,
-    val awaitingSource: Int,
+    val unavailable: Int,
 )
 
 internal enum class ProviderSearchState {
@@ -653,7 +677,7 @@ internal object EpisodeDownloadCoordinator {
         val log = Logger.withTag("DownloadSources")
         var started = 0
         var replaced = 0
-        var awaitingSource = 0
+        var unavailable = 0
 
         targets.forEach { target ->
             val stream = if (target.videoId == targets.firstOrNull()?.videoId) {
@@ -686,21 +710,7 @@ internal object EpisodeDownloadCoordinator {
                 }
             }
             if (resolvedStream == null) {
-                queuePendingSearch(
-                    contentType = contentType,
-                    parentMetaId = parentMetaId,
-                    parentMetaType = parentMetaType,
-                    title = title,
-                    logo = logo,
-                    poster = poster,
-                    background = background,
-                    target = target,
-                    providerName = selectedOption.providerName,
-                    providerAddonId = selectedOption.providerAddonId,
-                    providerManifestUrl = selectedOption.providerManifestUrl,
-                    qualityKey = selectedOption.qualityKey,
-                )
-                awaitingSource++
+                unavailable++
                 return@forEach
             }
 
@@ -720,7 +730,8 @@ internal object EpisodeDownloadCoordinator {
                     episodeThumbnail = target.thumbnail,
                     episodeOverview = target.overview,
                     stream = resolvedStream,
-                    )
+                    queueMode = queueMode,
+                )
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -741,25 +752,11 @@ internal object EpisodeDownloadCoordinator {
                 DownloadEnqueueResult.MissingUrl,
                 DownloadEnqueueResult.UnsupportedFormat,
                 -> {
-                    queuePendingSearch(
-                        contentType = contentType,
-                        parentMetaId = parentMetaId,
-                        parentMetaType = parentMetaType,
-                        title = title,
-                        logo = logo,
-                        poster = poster,
-                        background = background,
-                        target = target,
-                        providerName = selectedOption.providerName,
-                        providerAddonId = selectedOption.providerAddonId,
-                        providerManifestUrl = selectedOption.providerManifestUrl,
-                        qualityKey = selectedOption.qualityKey,
-                    )
-                    awaitingSource++
+                        unavailable++
                 }
             }
         }
-        return BatchDownloadResult(started = started, replaced = replaced, awaitingSource = awaitingSource)
+        return BatchDownloadResult(started = started, replaced = replaced, unavailable = unavailable)
     }
 
     /**
@@ -788,28 +785,14 @@ internal object EpisodeDownloadCoordinator {
         )
         var started = 0
         var replaced = 0
-        var awaitingSource = 0
+        var unavailable = 0
 
         matches.forEach { (target, option) ->
             if (option == null) {
                 log.w {
                     "enqueue-auto: episode=${target.episodeLogLabel()} has no source; queued as pending search"
                 }
-                queuePendingSearch(
-                    contentType = contentType,
-                    parentMetaId = parentMetaId,
-                    parentMetaType = parentMetaType,
-                    title = title,
-                    logo = logo,
-                    poster = poster,
-                    background = background,
-                    target = target,
-                    providerName = null,
-                    providerAddonId = null,
-                    providerManifestUrl = null,
-                    qualityKey = null,
-                )
-                awaitingSource++
+                unavailable++
                 return@forEach
             }
 
@@ -829,21 +812,7 @@ internal object EpisodeDownloadCoordinator {
                 log.w {
                     "enqueue-auto: episode=${target.episodeLogLabel()} source (${option.providerName}) could not be resolved; queued as pending search"
                 }
-                queuePendingSearch(
-                    contentType = contentType,
-                    parentMetaId = parentMetaId,
-                    parentMetaType = parentMetaType,
-                    title = title,
-                    logo = logo,
-                    poster = poster,
-                    background = background,
-                    target = target,
-                    providerName = option.providerName,
-                    providerAddonId = option.providerAddonId,
-                    providerManifestUrl = option.providerManifestUrl,
-                    qualityKey = option.qualityKey,
-                )
-                awaitingSource++
+                unavailable++
                 return@forEach
             }
 
@@ -863,7 +832,8 @@ internal object EpisodeDownloadCoordinator {
                     episodeThumbnail = target.thumbnail,
                     episodeOverview = target.overview,
                     stream = resolvedStream,
-                    )
+                    queueMode = settings.downloadMode,
+                )
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -893,43 +863,12 @@ internal object EpisodeDownloadCoordinator {
                 DownloadEnqueueResult.MissingUrl,
                 DownloadEnqueueResult.UnsupportedFormat,
                 -> {
-                    queuePendingSearch(
-                        contentType = contentType,
-                        parentMetaId = parentMetaId,
-                        parentMetaType = parentMetaType,
-                        title = title,
-                        logo = logo,
-                        poster = poster,
-                        background = background,
-                        target = target,
-                        providerName = option.providerName,
-                        providerAddonId = option.providerAddonId,
-                        providerManifestUrl = option.providerManifestUrl,
-                        qualityKey = option.qualityKey,
-                    )
-                    awaitingSource++
+                        unavailable++
                 }
             }
         }
-        return BatchDownloadResult(started = started, replaced = replaced, awaitingSource = awaitingSource)
+        return BatchDownloadResult(started = started, replaced = replaced, unavailable = unavailable)
     }
-
-    private fun queuePendingSearch(
-        contentType: String,
-        target: EpisodeDownloadTarget,
-        parentMetaId: String,
-        parentMetaType: String,
-        title: String,
-        logo: String?,
-        poster: String?,
-        background: String?,
-        providerName: String?,
-        providerAddonId: String?,
-        providerManifestUrl: String?,
-        qualityKey: String?,
-    ) = Unit
-
-    suspend fun retryPending(searchId: String): Boolean = false
 
     private suspend fun resolveForDownload(
         stream: StreamItem,
@@ -1055,7 +994,7 @@ internal enum class DownloadPreferredQuality(val resolution: Int? = null) {
     Q360(360),
 }
 
-internal enum class DownloadQueueMode {
+enum class DownloadQueueMode {
     AllAtOnce,
     OneAtATime,
 }

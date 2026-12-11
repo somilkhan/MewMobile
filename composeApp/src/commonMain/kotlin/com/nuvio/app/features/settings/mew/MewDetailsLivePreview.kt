@@ -89,7 +89,7 @@ internal fun MewDetailsLivePreview(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(14.dp)
-                            .background(Color.Black),
+                            .background(tokens.colors.backgroundAmoled),
                     )
                     Box(
                         modifier = Modifier
@@ -106,7 +106,7 @@ internal fun MewDetailsLivePreview(
                                 .fillMaxWidth()
                                 .height(24.dp)
                                 .align(Alignment.BottomCenter)
-                                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.3f)))),
+                                .background(Brush.verticalGradient(listOf(Color.Transparent, tokens.colors.overlayScrim.copy(alpha = 0.3f)))),
                         )
                     }
                     Box(
@@ -184,6 +184,49 @@ internal fun MewDetailsLivePreview(
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+            if (enhanced.nuvioReadEnabled && !enhanced.cinematicDetailHeaderEnabled) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(tokens.colors.surfaceCard.copy(alpha = 0.85f))
+                        .border(tokens.borders.hairline, colorScheme.primary.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "OVERVIEW",
+                            style = MaterialTheme.nuvioTypeScale.labelXs,
+                            fontWeight = FontWeight.Bold,
+                            color = colorScheme.primary,
+                        )
+                        Text(
+                            text = "IMDb 8.7 • 2 Seasons",
+                            style = MaterialTheme.nuvioTypeScale.labelXs,
+                            color = tokens.colors.textMuted,
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.92f)
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(tokens.colors.textPrimary.copy(alpha = 0.5f)),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.68f)
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(tokens.colors.textMuted.copy(alpha = 0.45f)),
+                    )
+                }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -224,19 +267,32 @@ internal fun MewDetailsLivePreview(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxSize()
-                                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)))),
+                                            .background(Brush.verticalGradient(listOf(Color.Transparent, tokens.colors.overlayScrim.copy(alpha = 0.8f)))),
                                     )
                                     Text(
                                         text = "S1 E${index + 1}",
                                         style = MaterialTheme.nuvioTypeScale.labelXs,
-                                        color = Color.White,
+                                        color = tokens.colors.playerControlsForeground,
                                         modifier = Modifier
                                             .align(Alignment.TopStart)
                                             .padding(5.dp)
                                             .clip(RoundedCornerShape(4.dp))
-                                            .background(Color.Black.copy(alpha = 0.7f))
+                                            .background(tokens.colors.overlayScrim.copy(alpha = 0.7f))
                                             .padding(horizontal = 4.dp, vertical = 1.dp),
                                     )
+                                    if (details.episodeRatingsVisibility.showRatings) {
+                                        Text(
+                                            text = "★ ${if (index == 0) "8.8" else "9.1"}",
+                                            style = MaterialTheme.nuvioTypeScale.labelXs,
+                                            color = colorScheme.primary,
+                                            modifier = Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(5.dp)
+                                                .clip(RoundedCornerShape(4.dp))
+                                                .background(tokens.colors.overlayScrim.copy(alpha = 0.72f))
+                                                .padding(horizontal = 4.dp, vertical = 1.dp),
+                                        )
+                                    }
                                     if (index == 0) {
                                         Box(
                                             modifier = Modifier
@@ -276,7 +332,7 @@ internal fun MewDetailsLivePreview(
                                         )
                                     }
                                     Column(
-                                        modifier = Modifier.padding(horizontal = 8.dp),
+                                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                                         verticalArrangement = Arrangement.spacedBy(3.dp),
                                     ) {
                                         Box(
@@ -292,6 +348,14 @@ internal fun MewDetailsLivePreview(
                                                 .height(4.dp)
                                                 .clip(RoundedCornerShape(3.dp))
                                                 .background(tokens.colors.textMuted.copy(alpha = 0.5f)),
+                                        )
+                                    }
+                                    if (details.episodeRatingsVisibility.showRatings) {
+                                        Text(
+                                            text = "★ ${if (index == 0) "8.8" else "9.1"}",
+                                            style = MaterialTheme.nuvioTypeScale.labelXs,
+                                            color = colorScheme.primary,
+                                            modifier = Modifier.padding(end = 8.dp),
                                         )
                                     }
                                 }

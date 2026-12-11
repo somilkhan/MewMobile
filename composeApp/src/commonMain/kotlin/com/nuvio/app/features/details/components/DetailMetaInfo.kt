@@ -9,6 +9,8 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +77,8 @@ fun DetailMetaInfo(
     horizontalScrollPadding: Dp = 0.dp,
     showOverallRatings: Boolean = true,
     isMdbListActive: Boolean = false,
+    showNuvioRead: Boolean = false,
+    descriptionOnly: Boolean = false,
 ) {
     Column(
         modifier = modifier
@@ -82,6 +86,16 @@ fun DetailMetaInfo(
             .animateContentSize(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (descriptionOnly) {
+            if (!meta.description.isNullOrBlank()) {
+                ExpandableDescription(
+                    text = meta.description,
+                    collapsedMaxLines = 3,
+                    style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
+                )
+            }
+            return@Column
+        }
         val releaseLine = formatMetaReleaseLineForDetails(meta)
         val runtimeText = formatRuntimeForDisplay(meta.runtime)
         val ageBadge = meta.ageRating?.trim()?.takeIf { it.isNotBlank() }
@@ -90,10 +104,47 @@ fun DetailMetaInfo(
             ?.toDoubleOrNull()
             ?.takeIf { it > 0.0 }
             ?.let(::formatOneDecimal)
+        val isSeriesLike = meta.type == "series" || meta.videos.any { it.season != null || it.episode != null }
+        val seasonCount = if (!isSeriesLike) null else meta.videos.mapNotNull { it.season?.takeIf { s -> s > 0 } }.distinct().size.takeIf { it > 0 }
+        val seasonCountLabel = seasonCount?.let { stringResource(Res.string.details_total_seasons, it) }
+        val episodeCount = if (!isSeriesLike) null else meta.mainSeriesStats()?.episodeCount?.takeIf { it > 0 }
+        val totalEpisodesLabel = episodeCount?.let { stringResource(Res.string.details_total_episodes, it) }
+        val overviewTextItems = buildList {
+            releaseLine?.let(::add)
+            seasonCountLabel?.let(::add)
+            totalEpisodesLabel?.let(::add)
+            runtimeText?.let(::add)
+        }
         val hasMetaRow = releaseLine != null ||
             runtimeText != null ||
             ageBadge != null ||
             validImdbRating != null
+        val hasPremiumOverview = hasMetaRow ||
+            (isMdbListActive && meta.externalRatings.isNotEmpty()) ||
+            !meta.description.isNullOrBlank()
+        if (showNuvioRead && hasPremiumOverview) {
+            DetailPremiumOverviewCard(
+                textItems = overviewTextItems,
+                ageBadge = ageBadge,
+                validImdbRating = validImdbRating,
+                ratings = if (isMdbListActive) meta.externalRatings else emptyList(),
+                horizontalScrollPadding = horizontalScrollPadding,
+                description = meta.description,
+            )
+            if (meta.director.isNotEmpty()) {
+                MetaLabelValueRow(
+                    label = stringResource(Res.string.details_director),
+                    value = meta.director.joinToString(", "),
+                )
+            }
+            if (meta.writer.isNotEmpty()) {
+                MetaLabelValueRow(
+                    label = stringResource(Res.string.details_writer),
+                    value = meta.writer.joinToString(", "),
+                )
+            }
+            return@Column
+        }
         if (hasMetaRow) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -422,3 +473,176 @@ internal fun formatOneDecimal(value: Double): String {
 private fun formatWhole(value: Double): String = value.roundToInt().toString()
 
 private fun formatPercent(value: Double): String = "${value.roundToInt()}%"
+
+@Composable
+private fun DetailPremiumOverviewCard(
+    textItems: List<String>,
+    ageBadge: String?,
+    validImdbRating: String?,
+    ratings: List<MetaExternalRating>,
+    horizontalScrollPadding: Dp,
+    description: String?,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)),
+    ) {
+        Column(
+            modifier = Modifier
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.055f),
+                            Color.Transparent,
+                        ),
+                    ),
+                )
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(width = 4.dp, height = 42.dp)
+                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(999.dp)),
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.details_premium_overview_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(Res.string.details_premium_overview_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = 18.sp,
+                    )
+                }
+            }
+
+            if (textItems.isNotEmpty() || ageBadge != null || validImdbRating != null) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    textItems.forEach { item -> DetailPremiumOverviewPill(text = item) }
+                    ageBadge?.let { badge -> DetailHeroMetaBadge(text = badge) }
+                    if (validImdbRating != null) {
+                        val imdbTextStyle = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.sp,
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            ImdbRatingSourceLabel(storeTextStyle = imdbTextStyle)
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = validImdbRating,
+                                style = imdbTextStyle,
+                                color = ImdbYellow,
+                            )
+                        }
+                    }
+                }
+            }
+
+            AnimatedVisibility(
+                visible = ratings.isNotEmpty(),
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                DetailRatingsRow(
+                    ratings = ratings,
+                    horizontalScrollPadding = horizontalScrollPadding,
+                )
+            }
+
+            description?.trim()?.takeIf { it.isNotBlank() }?.let { cleanDescription ->
+                DetailPremiumStoryBlock(description = cleanDescription)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailPremiumOverviewPill(text: String) {
+    Surface(
+        shape = RoundedCornerShape(999.dp),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.11f)),
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun DetailPremiumStoryBlock(description: String) {
+    var expanded by remember(description) { mutableStateOf(false) }
+    var canExpand by remember(description) { mutableStateOf(false) }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.055f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = stringResource(Res.string.details_premium_story_label),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = if (expanded) Int.MAX_VALUE else 4,
+                overflow = TextOverflow.Ellipsis,
+                lineHeight = 23.sp,
+                onTextLayout = { result ->
+                    if (!expanded) canExpand = result.hasVisualOverflow
+                },
+            )
+            if (canExpand) {
+                Text(
+                    text = if (expanded) {
+                        stringResource(Res.string.details_show_less)
+                    } else {
+                        stringResource(Res.string.details_show_more)
+                    },
+                    modifier = Modifier
+                        .clickable { expanded = !expanded }
+                        .padding(vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+    }
+}

@@ -8,9 +8,14 @@ package com.nuvio.app.features.settings
 // so no setting moved storage or changed behaviour.
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import com.nuvio.app.core.diagnostics.CrashDiagnostics
 import com.nuvio.app.core.ui.NuvioActionLabel
 import com.nuvio.app.core.ui.nuvio
@@ -139,6 +144,9 @@ private fun MewSettingsHubGroup(
             if (onMarkAllSeen != null) {
                 NuvioActionLabel(
                     text = stringResource(Res.string.nuvio_enhanced_mark_all_seen),
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .wrapContentHeight(Alignment.CenterVertically),
                     onClick = onMarkAllSeen,
                 )
             }

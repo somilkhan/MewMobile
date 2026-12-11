@@ -270,7 +270,7 @@ private fun PlayerBatteryGlyph(
     val level = percent?.coerceIn(0, 100)
     val fillFraction = (level ?: 0) / 100f
     val activeColor = if (charging) {
-        Color(0xFF8CFFB3)
+        MaterialTheme.nuvio.colors.success
     } else {
         Color.White.copy(alpha = 0.9f)
     }
@@ -339,7 +339,7 @@ internal fun BoxScope.MewPlayerControlsOverlays(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .windowInsetsPadding(WindowInsets.safeContent.only(WindowInsetsSides.Top))
-                .padding(top = metrics.verticalPadding / 4),
+                .padding(horizontal = 16.dp, vertical = metrics.verticalPadding / 4),
         )
     }
     if (showPlaybackControls && (showClockEndTime || onRandomNextEpisodeModeToggle != null)) {
@@ -360,7 +360,7 @@ internal fun BoxScope.MewPlayerControlsOverlays(
                     contentDescription = stringResource(
                         if (randomNextEpisodeMode) Res.string.player_random_next_enabled else Res.string.player_random_next_disabled,
                     ),
-                    buttonSize = metrics.headerIconSize + 16.dp,
+                    buttonSize = (metrics.headerIconSize + 16.dp).coerceAtLeast(48.dp),
                     iconSize = metrics.headerIconSize,
                     tint = if (randomNextEpisodeMode) MaterialTheme.colorScheme.primary else Color.White,
                     onClick = onRandomNextEpisodeModeToggle,
@@ -385,8 +385,5 @@ internal fun MutableMap<PlayerToolbarButton, PlayerControlAction>.mewPlayerToolb
             icon = Icons.Rounded.Sync,
         )
     }
-    this[PlayerToolbarButton.PLAYBACK_INFO] = PlayerControlAction(
-        stringResource(Res.string.player_toolbar_button_stream_info), onStreamInfoClick,
-        icon = Icons.Rounded.Info,
-    )
+
 }

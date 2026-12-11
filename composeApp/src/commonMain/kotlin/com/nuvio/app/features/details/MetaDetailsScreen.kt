@@ -122,6 +122,7 @@ import com.nuvio.app.features.ai.AiAssistantSettingsRepository
 import com.nuvio.app.features.details.components.AiAssistantSheet
 import com.nuvio.app.features.details.components.CommentDetailSheet
 import com.nuvio.app.features.details.components.MewAiAssistantFab
+import com.nuvio.app.features.details.components.MewAiAssistantFabClearance
 import com.nuvio.app.features.details.components.DetailAdditionalInfoSection
 import com.nuvio.app.features.details.components.DetailCastSection
 import com.nuvio.app.features.details.components.DetailCommentsSection
@@ -130,6 +131,14 @@ import com.nuvio.app.features.details.components.hasEpisodeRatingMap
 import com.nuvio.app.features.details.components.CinematicHeaderBackdrop
 import com.nuvio.app.features.details.components.DetailFloatingHeader
 import com.nuvio.app.features.details.components.DetailHero
+import com.nuvio.app.features.tmdb.TmdbWatchProviderAvailability
+import com.nuvio.app.features.tmdb.TmdbMetadataService
+import com.nuvio.app.features.streams.StreamsRepository
+import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
+import com.nuvio.app.features.settings.CinematicHeaderContentMode
+import com.nuvio.app.features.details.components.EpisodeDownloadFlowSheet
+import com.nuvio.app.features.details.components.CinematicDetailHeader
+import com.nuvio.app.features.details.components.readableDetailContentColor
 import com.nuvio.app.features.details.components.DetailMetaInfo
 import com.nuvio.app.features.details.components.DetailPosterRailSection
 import com.nuvio.app.features.details.components.DetailProductionSection
@@ -276,6 +285,10 @@ fun MetaDetailsScreen(
         PlayerSettingsRepository.ensureLoaded()
         PlayerSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
+    val nuvioEnhancedSettings by remember {
+        NuvioEnhancedSettingsRepository.ensureLoaded()
+        NuvioEnhancedSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
     val networkStatusUiState by NetworkStatusRepository.uiState.collectAsStateWithLifecycle()
     var autoLoadAttempted by remember(type, id) { mutableStateOf(false) }
     var observedOfflineState by remember(type, id) { mutableStateOf(false) }
@@ -285,6 +298,7 @@ fun MetaDetailsScreen(
     val cinematicArtworkBackdrop = rememberNuvioBackdrop()
     val cinematicContentBackdrop = rememberNuvioBackdrop()
     var selectedSeasonForActions by remember(type, id) { mutableStateOf<Int?>(null) }
+    var episodeDownloadRequest by remember(type, id) { mutableStateOf<EpisodeDownloadRequest?>(null) }
     var userRatingSheetRequest by remember(type, id) { mutableStateOf<UserRatingSheetRequest?>(null) }
     val commentsEnabled by remember {
         TraktCommentsSettings.ensureLoaded()
@@ -698,8 +712,84 @@ fun MetaDetailsScreen(
                     seriesActionVideo?.id?.takeIf { it.isNotBlank() } ?: action.videoId
                 }
                 val hasEpisodes = meta.videos.any { it.season != null || it.episode != null }
-                val hasProductionSection = remember(meta) {
-                    meta.productionCompanies.isNotEmpty() || meta.networks.isNotEmpty()
+                val cinematicDetailHeaderEnabled = nuvioEnhancedSettings.cinematicDetailHeaderEnabled
+                val cinematicHeaderContentMode = nuvioEnhancedSettings.cinematicHeaderContentMode
+                val shufflePoolEmpty = shuffleSettings.enabled && seriesAction == null
+                LaunchedEffect(
+                    nuvioEnhancedSettings.backgroundStreamPrefetchEnabled,
+                    meta.id,
+                    meta.type,
+                    meta.name,
+                    seriesStreamVideoId,
+                    seriesAction?.seasonNumber,
+                    seriesAction?.episodeNumber,
+                    deferredMetaWorkAllowed,
+                    shufflePoolEmpty,
+                ) {
+                    if (!nuvioEnhancedSettings.backgroundStreamPrefetchEnabled || !deferredMetaWorkAllowed || shufflePoolEmpty) {
+                        return@LaunchedEffect
+                    }
+                    delay(750)
+                    val isSeriesLike = meta.type == "series" || hasEpisodes
+                    if (isSeriesLike && seriesAction == null) return@LaunchedEffect
+                    val targetVideoId = if (isSeriesLike && seriesAction != null) {
+                        seriesStreamVideoId ?: seriesAction.videoId
+                    } else {
+                        meta.id
+                    }.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+                    if (!playbackAvailability.canPlay(
+                            type = meta.type,
+                            videoId = targetVideoId,
+                            parentMetaId = meta.id,
+                            seasonNumber = seriesAction?.seasonNumber.takeIf { isSeriesLike },
+                            episodeNumber = seriesAction?.episodeNumber.takeIf { isSeriesLike },
+                        )
+                    ) return@LaunchedEffect
+                    StreamsRepository.load(
+                        type = meta.type,
+                        videoId = targetVideoId,
+                        parentMetaId = meta.id,
+                        parentMetaType = meta.type,
+                        season = seriesAction?.seasonNumber.takeIf { isSeriesLike },
+                        episode = seriesAction?.episodeNumber.takeIf { isSeriesLike },
+                        manualSelection = false,
+                        searchTitle = meta.name,
+                    )
+                }
+                var cinematicBrandingMeta by remember(meta.id, meta.type) {
+                    mutableStateOf<MetaDetails?>(null)
+                }
+                var cinematicWatchProviders by remember(meta.id, meta.type) {
+                    mutableStateOf<TmdbWatchProviderAvailability?>(null)
+                }
+                val tmdbSettingsSnapshot by TmdbSettingsRepository.uiState.collectAsStateWithLifecycle()
+                LaunchedEffect(
+                    cinematicDetailHeaderEnabled,
+                    cinematicHeaderContentMode,
+                    meta.id,
+                    meta.type,
+                    deferredMetaWorkAllowed,
+                    tmdbSettingsSnapshot.enabled,
+                ) {
+                    if (!cinematicDetailHeaderEnabled || !deferredMetaWorkAllowed || !tmdbSettingsSnapshot.enabled) return@LaunchedEffect
+                    if (cinematicHeaderContentMode == CinematicHeaderContentMode.Productions &&
+                        meta.productionCompanies.isEmpty() && meta.networks.isEmpty()
+                    ) {
+                        val branding = runCatching { TmdbMetadataService.fetchCompanyBranding(meta, id) }.getOrNull()
+                        if (branding != null) {
+                            cinematicBrandingMeta = meta.copy(
+                                productionCompanies = branding.productionCompanies,
+                                networks = branding.networks,
+                            )
+                        }
+                    } else if (cinematicHeaderContentMode == CinematicHeaderContentMode.WhereToWatch) {
+                        cinematicWatchProviders = runCatching { TmdbMetadataService.fetchWatchProviders(meta, id) }.getOrNull()
+                    }
+                }
+                val cinematicHeaderMeta = cinematicBrandingMeta ?: meta
+                val hasProductionSection = remember(meta, cinematicDetailHeaderEnabled) {
+                    !cinematicDetailHeaderEnabled &&
+                        (meta.productionCompanies.isNotEmpty() || meta.networks.isNotEmpty())
                 }
                 val hasAdditionalInfoSection = remember(meta) {
                     meta.status != null ||
@@ -732,7 +822,7 @@ fun MetaDetailsScreen(
                 }
                 val heroTrailerPlaybackEnabled = AppFeaturePolicy.heroTrailerPlaybackSupported &&
                     inAppTrailerPlaybackEnabled &&
-                    metaScreenSettingsUiState.heroTrailerPlayback
+                    (metaScreenSettingsUiState.heroTrailerPlayback || cinematicDetailHeaderEnabled)
                 var heroTrailerPlaybackSource by remember(meta.id, heroTrailerCandidate?.id) { mutableStateOf<TrailerPlaybackSource?>(null) }
                 var heroTrailerReady by remember(meta.id, heroTrailerCandidate?.id) { mutableStateOf(false) }
                 var heroTrailerFinished by remember(meta.id, heroTrailerCandidate?.id) { mutableStateOf(false) }
@@ -816,7 +906,6 @@ fun MetaDetailsScreen(
                     }
                 }
                 val primaryVideoId = seriesStreamVideoId ?: seriesAction?.videoId ?: meta.id
-                val shufflePoolEmpty = shuffleSettings.enabled && seriesAction == null
                 val isPrimaryPlayEnabled = shufflePoolEmpty || playbackAvailability.canPlay(
                     type = meta.type,
                     videoId = primaryVideoId,
@@ -952,15 +1041,27 @@ fun MetaDetailsScreen(
                 val onDownloadClick: (() -> Unit)? = if (showDownloadButton) {
                     {
                         stopHeroTrailerForNavigation()
-                        val targetSeason = episodeNavigator.selectedSeason
-                            ?: seriesAction?.seasonNumber
-                            ?: initialSeasonNumber
-                            ?: meta.videos.mapNotNull { it.season }.firstOrNull { it > 0 }
-                            ?: 1
-                        BatchDownloadCoordinator.openPlan(
-                            meta = meta,
-                            season = targetSeason,
-                        )
+                        if (meta.type == "movie" || !hasEpisodes) {
+                            episodeDownloadRequest = EpisodeDownloadRequest(
+                                initialEpisodes = emptyList(),
+                                showStartPrompt = false,
+                            )
+                        } else if (nuvioEnhancedSettings.seasonBatchDownloadEnabled) {
+                            val targetSeason = episodeNavigator.selectedSeason
+                                ?: seriesAction?.seasonNumber
+                                ?: initialSeasonNumber
+                                ?: meta.videos.mapNotNull { it.season }.firstOrNull { it > 0 }
+                                ?: 1
+                            BatchDownloadCoordinator.openPlan(
+                                meta = meta,
+                                season = targetSeason,
+                            )
+                        } else {
+                            episodeDownloadRequest = EpisodeDownloadRequest(
+                                initialEpisodes = emptyList(),
+                                showStartPrompt = true,
+                            )
+                        }
                     }
                 } else {
                     null
@@ -1209,7 +1310,7 @@ fun MetaDetailsScreen(
                             CompositionLocalProvider(
                                 LocalLiquidGlassBackdrop provides if (cinematicGlassEnabled) cinematicArtworkBackdrop else null,
                             ) {
-                                if (useTabletLayout) {
+                                if (useTabletLayout && !cinematicDetailHeaderEnabled) {
                                     Box(
                                         Modifier
                                             .fillMaxSize()
@@ -1257,7 +1358,7 @@ fun MetaDetailsScreen(
                                         .zIndex(1f),
                                 ) {
                                     item(key = "detail-hero") {
-                                        if (useTabletLayout) {
+                                        if (useTabletLayout && !cinematicDetailHeaderEnabled) {
                                             TabletDetailHero(
                                                 meta = meta,
                                                 showOverview = isSectionEnabled(MetaScreenSectionKey.OVERVIEW),
@@ -1296,6 +1397,31 @@ fun MetaDetailsScreen(
                                                     null
                                                 },
                                             )
+                                        } else if (cinematicDetailHeaderEnabled) {
+                                            val cinematicContainerColor = heroGradientColor ?: colorScheme.background
+                                            CinematicDetailHeader(
+                                                meta = cinematicHeaderMeta,
+                                                isTablet = isTablet,
+                                                contentMaxWidth = contentMaxWidth,
+                                                scrollOffsetProvider = detailScrollOffsetPx,
+                                                stretchPx = { heroStretchState.stretchPx },
+                                                onHeightChanged = { heroHeightPx.intValue = it },
+                                                onBackdropLoaded = onBackdropLoaded,
+                                                onCompanyClick = onCompanyClick,
+                                                trailerSourceUrl = heroTrailerSourceUrl,
+                                                trailerSourceAudioUrl = heroTrailerSourceAudioUrl,
+                                                trailerAutoPlay = heroTrailerPlaybackEnabled,
+                                                trailerPlaybackAllowed = heroTrailerPlayWhenReady(),
+                                                trailerMuted = heroTrailerMuted,
+                                                containerColor = cinematicContainerColor,
+                                                effectiveBackgroundColor = cinematicContainerColor,
+                                                contentColor = readableDetailContentColor(cinematicContainerColor),
+                                                contentMode = cinematicHeaderContentMode,
+                                                watchProviderAvailability = cinematicWatchProviders,
+                                                tmdbAvailable = tmdbSettingsSnapshot.enabled && tmdbSettingsSnapshot.hasApiKey,
+                                                onContentModeChange = NuvioEnhancedSettingsRepository::setCinematicHeaderContentMode,
+                                                onTrailerMuteToggle = { HeroTrailerAudioState.toggleMuted(HeroTrailerSurface.Details) },
+                                            )
                                         } else {
                                             DetailHero(
                                                 meta = meta,
@@ -1321,7 +1447,7 @@ fun MetaDetailsScreen(
                                     }
 
                                     configuredMetaSectionItems(
-                                        settings = if (useTabletLayout) {
+                                        settings = if (useTabletLayout && !cinematicDetailHeaderEnabled) {
                                             metaScreenSettingsUiState.copy(
                                                 items = metaScreenSettingsUiState.items.filterNot { it.key in tabletHeroSectionKeys },
                                             )
@@ -1332,7 +1458,7 @@ fun MetaDetailsScreen(
                                         meta = meta,
                                         isTablet = isTablet,
                                         contentHorizontalPadding = contentHorizontalPadding,
-                                        contentMaxWidth = if (isTablet && !useTabletLayout) contentMaxWidth else Dp.Unspecified,
+                                        contentMaxWidth = if (isTablet && (!useTabletLayout || cinematicDetailHeaderEnabled)) contentMaxWidth else Dp.Unspecified,
                                         playButtonLabel = playButtonLabel,
                                         isPrimaryPlayEnabled = isPrimaryPlayEnabled,
                                         isSaved = isSaved,
@@ -1354,6 +1480,8 @@ fun MetaDetailsScreen(
                                         preferredEpisodeNumber = initialEpisodeNumber ?: seriesAction?.episodeNumber,
                                         selectedSeason = episodeNavigator.selectedSeason,
                                         onSeasonSelected = episodeNavigator::selectSeason,
+                                        showNuvioRead = nuvioEnhancedSettings.nuvioReadEnabled && !cinematicDetailHeaderEnabled,
+                                        descriptionOnlyOverview = cinematicDetailHeaderEnabled,
                                         hasProductionSection = hasProductionSection,
                                         hasTrailersSection = hasTrailersSection,
                                         hasEpisodes = hasEpisodes,
@@ -1442,7 +1570,7 @@ fun MetaDetailsScreen(
                                             }
                                             DetailSectionContainer(
                                                 horizontalPadding = contentHorizontalPadding,
-                                                contentMaxWidth = if (isTablet && !useTabletLayout) contentMaxWidth else Dp.Unspecified,
+                                                contentMaxWidth = if (isTablet && (!useTabletLayout || cinematicDetailHeaderEnabled)) contentMaxWidth else Dp.Unspecified,
                                             ) {
                                                 DetailEpisodeRatingMap(
                                                     meta = meta,
@@ -1459,11 +1587,11 @@ fun MetaDetailsScreen(
                                     }
 
                                     item(key = "detail-bottom-spacer") {
-                                        Spacer(modifier = Modifier.height(nuvioSafeBottomPadding(32.dp)))
+                                        Spacer(modifier = Modifier.height(nuvioSafeBottomPadding(32.dp) + MewAiAssistantFabClearance))
                                     }
                                 }
 
-                                if (!useTabletLayout && backgroundMode.usesBackdropBackground && heroHeightPx.intValue > 0) {
+                                if (!useTabletLayout && !cinematicDetailHeaderEnabled && backgroundMode.usesBackdropBackground && heroHeightPx.intValue > 0) {
                                     val blendColor = dominantBackdropColor.takeIf { dominantColorEnabled }
                                         ?: colorScheme.background
                                     val blendFadeInPx = heroHeightPx.intValue * DETAIL_HERO_BLEND_FADE_IN_FRACTION
@@ -1579,6 +1707,16 @@ fun MetaDetailsScreen(
                                 onPlayManually = {
                                     onEpisodeManualPlayClick(selectedEpisode)
                                 },
+                                onDownload = if (showDownloadButton) {
+                                    {
+                                        episodeDownloadRequest = EpisodeDownloadRequest(
+                                            initialEpisodes = listOf(selectedEpisode),
+                                            showStartPrompt = false,
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
                                 userRating = episodeUserRating,
                                 onRate = if (canRateEpisode && episodeRatingTarget != null) {
                                     {
@@ -1659,6 +1797,16 @@ fun MetaDetailsScreen(
                                         areCurrentlyWatched = false,
                                     )
                                 },
+                                onDownloadSeason = if (showDownloadButton && nuvioEnhancedSettings.seasonBatchDownloadEnabled) {
+                                    {
+                                        BatchDownloadCoordinator.openPlan(
+                                            meta = meta,
+                                            season = selectedSeason,
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
                                 userRating = seasonUserRating,
                                 onRate = if (canRateSeason) {
                                     {
@@ -1675,6 +1823,16 @@ fun MetaDetailsScreen(
                                 } else {
                                     null
                                 },
+                            )
+                        }
+
+                        episodeDownloadRequest?.let { request ->
+                            EpisodeDownloadFlowSheet(
+                                meta = meta,
+                                defaultEpisode = seriesActionVideo ?: meta.videos.firstOrNull { it.available },
+                                initialEpisodes = request.initialEpisodes,
+                                showStartPrompt = request.showStartPrompt,
+                                onDismiss = { episodeDownloadRequest = null },
                             )
                         }
 
@@ -1803,13 +1961,15 @@ fun MetaDetailsScreen(
                             AiAssistantSettingsRepository.ensureLoaded()
                             AiAssistantSettingsRepository.uiState
                         }.collectAsStateWithLifecycle()
+                        val supportsAiAssistant = type.lowercase() in setOf("movie", "film", "series", "show", "tv", "tvshow")
                         MewAiAssistantFab(
                             listState = listState,
-                            visible = aiSettings.enabled && meta != null,
+                            visible = aiSettings.enabled && supportsAiAssistant && meta != null && !showAiAssistantSheet,
                             onClick = { showAiAssistantSheet = true },
                             modifier = Modifier
                                 .align(Alignment.BottomEnd)
-                                .padding(end = 16.dp, bottom = 16.dp),
+                                .zIndex(3f)
+                                .padding(end = 16.dp, bottom = nuvioSafeBottomPadding(18.dp)),
                         )
                         val activeMeta = meta
                         if (showAiAssistantSheet && activeMeta != null) {
@@ -2188,6 +2348,8 @@ private fun LazyListScope.configuredMetaSectionItems(
     showManualPlayOption: Boolean,
     preferredEpisodeSeasonNumber: Int?,
     preferredEpisodeNumber: Int?,
+    showNuvioRead: Boolean = false,
+    descriptionOnlyOverview: Boolean = false,
     hasProductionSection: Boolean,
     hasTrailersSection: Boolean,
     hasEpisodes: Boolean,
@@ -2555,6 +2717,8 @@ private fun ConfiguredMetaSections(
                     showOverallRatings = settings.showOverallRatings,
                     isMdbListActive = isMdbListActive,
                     horizontalScrollPadding = horizontalScrollPadding,
+                    showNuvioRead = showNuvioRead,
+                    descriptionOnly = descriptionOnlyOverview,
                 )
             }
             MetaScreenSectionKey.PRODUCTION -> {
@@ -2805,3 +2969,8 @@ private fun Color.blendTowards(target: Color, fraction: Float): Color {
         alpha = alpha + (target.alpha - alpha) * clamped,
     )
 }
+
+private data class EpisodeDownloadRequest(
+    val initialEpisodes: List<MetaVideo> = emptyList(),
+    val showStartPrompt: Boolean = true,
+)

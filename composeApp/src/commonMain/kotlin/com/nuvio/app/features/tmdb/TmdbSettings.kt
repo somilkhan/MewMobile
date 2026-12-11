@@ -17,7 +17,13 @@ data class TmdbSettings(
     val useMoreLikeThis: Boolean = true,
     val useCollections: Boolean = true,
     val titleLanguage: TmdbTitleLanguage = TmdbTitleLanguage.APP,
-)
+) {
+    val hasApiKey: Boolean
+        get() = apiKey.isNotBlank()
+
+    val canUseMetadata: Boolean
+        get() = enabled && hasApiKey
+}
 
 enum class TmdbTitleLanguage(val storageId: String) {
     APP("app"),

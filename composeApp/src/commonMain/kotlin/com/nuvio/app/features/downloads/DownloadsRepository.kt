@@ -1,5 +1,7 @@
 package com.nuvio.app.features.downloads
 
+import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
+
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.core.sync.AppForegroundMonitor
 import com.nuvio.app.core.sync.AppVisibility
@@ -12,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
@@ -52,8 +55,14 @@ object DownloadsRepository {
         if (isObservingInputs) return
         isObservingInputs = true
         var lastAllowMobile: Boolean? = null
-        combine(DownloadsSettingsRepository.concurrencyLimits, DownloadsSettingsRepository.allowMobileDataDownloads, DownloadNetworkGuard.transportState) { limits, allowMobile, _ ->
-            Triple(limits, allowMobile, isDownloadNetworkAllowed())
+        NuvioEnhancedSettingsRepository.ensureLoaded()
+        combine(
+            DownloadsSettingsRepository.concurrencyLimits,
+            DownloadsSettingsRepository.allowMobileDataDownloads,
+            NuvioEnhancedSettingsRepository.uiState.map { it.downloadsWifiOnly }.distinctUntilChanged(),
+            DownloadNetworkGuard.transportState,
+        ) { limits, allowMobile, wifiOnly, _ ->
+            Triple(limits, allowMobile && !wifiOnly, isDownloadNetworkAllowed())
         }
             .distinctUntilChanged()
             .onEach { (_, allowMobile, networkAllowed) ->
@@ -184,6 +193,7 @@ object DownloadsRepository {
         stream: StreamItem,
         episodeOverview: String? = null,
         showMeta: MetaDetails? = null,
+        queueMode: DownloadQueueMode = DownloadQueueMode.AllAtOnce,
     ): DownloadEnqueueResult {
         ensureLoaded()
 
@@ -269,6 +279,7 @@ object DownloadsRepository {
             localFileUri = null,
             fileName = fileName,
             status = DownloadStatus.Queued,
+            queueMode = queueMode,
             downloadedBytes = 0L,
             totalBytes = null,
             errorMessage = null,
@@ -510,7 +521,7 @@ object DownloadsRepository {
 
         val queuedNormalized = normalized.map { item ->
             if (item.status == DownloadStatus.Downloading) {
-                if (restorePolicy.canStart(item.showKey, keptDownloading)) {
+                if (restorePolicy.canStart(item.showKey, keptDownloading, item.queueMode)) {
                     keptDownloading += item
                     item
                 } else {
@@ -586,7 +597,7 @@ object DownloadsRepository {
                         } else {
                             current.copy(
                                 status = DownloadStatus.Failed,
-                                errorMessage = message.ifBlank { runBlocking { getString(Res.string.download_failed) } },
+                                errorMessage = message.ifBlank { getString(Res.string.download_failed) },
                                 updatedAtEpochMs = DownloadsClock.nowEpochMs(),
                             )
                         }
