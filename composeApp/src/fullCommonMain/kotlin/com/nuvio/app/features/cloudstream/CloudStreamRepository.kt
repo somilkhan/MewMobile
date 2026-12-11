@@ -72,7 +72,7 @@ actual object CloudStreamRepository {
     // Short-lived search-result cache: dedups re-queries per keystroke/back-navigation
     // without serving stale catalogs. Successes (including empty) are cached; a search
     // with any per-provider failure is not cached, so transient failures retry at once.
-    // Keyed by (normalized query, providerId filter, registryRevision); installs,
+    // Keyed by (normalized query, providerId filter, registryRevision, profileId); installs,
     // removals, enable toggles and refreshes bump registryRevision and miss naturally.
     private val searchResultCache =
         LinkedHashMap<String, CachedCloudStreamSearch>(32, 0.75f, true)
@@ -672,7 +672,8 @@ actual object CloudStreamRepository {
         page: Int,
     ): Result<List<Pair<String, List<CloudStreamSearchItem>>>> {
         val normalizedPage = page.coerceAtLeast(1)
-        val requestKey = providerId + ":" + normalizedPage
+        val operationProfileId = currentProfileId
+        val requestKey = operationProfileId.toString() + "\u0000" + providerId + ":" + normalizedPage
         val now = currentEpochMillis()
         val cachedSections = mainPageCacheMutex.withLock {
             val entry = mainPageCache[requestKey]
@@ -741,8 +742,10 @@ actual object CloudStreamRepository {
         initialize()
         val normalizedQuery = query.trim().lowercase().replace(searchQueryWhitespace, " ")
         val providerKey = if (providerId == null) "<all>" else "id:$providerId"
+        val operationProfileId = currentProfileId
         val searchCacheKey =
-            normalizedQuery + "\u0000" + providerKey + "\u0000" + _uiState.value.registryRevision
+            normalizedQuery + "\u0000" + providerKey + "\u0000" + _uiState.value.registryRevision +
+                "\u0000" + operationProfileId
         val now = currentEpochMillis()
         val cachedSearch = searchResultCacheMutex.withLock {
             val entry = searchResultCache[searchCacheKey]
@@ -792,7 +795,8 @@ actual object CloudStreamRepository {
 
     actual suspend fun load(providerId: String, data: String): Result<CloudStreamLoadItem> {
         initialize()
-        val cacheKey = "$providerId\\u0000$data"
+        val operationProfileId = currentProfileId
+        val cacheKey = "$operationProfileId\\u0000$providerId\\u0000$data"
         val now = currentEpochMillis()
         val cachedItem = loadResultCacheMutex.withLock {
             val entry = loadResultCache[cacheKey]
@@ -826,7 +830,7 @@ actual object CloudStreamRepository {
                         expiresAtEpochMs = currentEpochMillis() + LOAD_RESULT_CACHE_TTL_MS,
                     )
                     loadResultCache[cacheKey] = cached
-                    loadResultCache["$providerId\\u0000${item.data}"] = cached
+                    loadResultCache["$operationProfileId\\u0000$providerId\\u0000${item.data}"] = cached
                     while (loadResultCache.size > LOAD_RESULT_CACHE_MAX_ENTRIES) {
                         loadResultCache.remove(loadResultCache.entries.first().key)
                     }
