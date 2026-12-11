@@ -108,8 +108,8 @@ object AiAssistantService {
             messages = messages,
             webContext = webContext,
             extraHeaders = mapOf(
-                "HTTP-Referer" to "https://github.com/AKRusso/NuvioMobile-Enhanced",
-                "X-Title" to "Nuvio Mobile Enhanced",
+                "HTTP-Referer" to "https://github.com/somilkhan/MewMobile", // Mew hook
+                "X-Title" to "Mew", // Mew hook
             ),
         )
     }
@@ -244,7 +244,7 @@ object AiAssistantService {
         meta: MetaDetails,
         webContext: AiWebSearchContext?,
     ): String = buildString {
-        appendLine("You are the content assistant inside the Nuvio app.")
+        appendLine("You are the content assistant inside the Mew app.") // Mew hook
         appendLine("Reply in the same language as the user. Keep the answer concise and natural.")
         appendLine("Treat only CONTENT DATA and WEB SOURCES below as verified facts about this title.")
         appendLine("Never invent plot points, characters, cast, production details, ratings, or events.")

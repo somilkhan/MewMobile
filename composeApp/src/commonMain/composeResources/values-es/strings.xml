@@ -6,7 +6,7 @@
     <string name="theme_graphite">Grafito</string>
     <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Elegir fondo de perfil</string>
-    <string name="profile_background_member_note">Las URLs de fondo personalizadas se pueden configurar desde el panel web de Nuvio.</string>
+    <string name="profile_background_member_note">Las URLs de fondo personalizadas se pueden configurar desde el panel web de Mew.</string>
     <string name="profile_background_normal">Normal</string>
     <string name="profile_background_custom">Personalizado</string>
     <string name="about_licenses_attributions_subtitle">Fuentes de datos, reconocimientos y licencias de plataforma</string>
@@ -543,7 +543,7 @@
     <string name="compose_settings_root_general_section">GENERAL</string>
     <string name="compose_settings_root_integrations_description">Conecta los servicios TMDB y MDBList.</string>
     <string name="compose_settings_root_notifications_description">Administra alertas de estreno de episodios y envía una notificación de prueba.</string>
-    <string name="compose_settings_root_privacy_policy_description">Descubre cómo gestiona Nuvio tus datos</string>
+    <string name="compose_settings_root_privacy_policy_description">Descubre cómo gestiona Mew tus datos</string>
     <string name="compose_settings_root_streams_description">Cómo se muestran los resultados y reglas de URL de etiquetas.</string>
     <string name="compose_settings_root_switch_profile_description">Cambiar a un perfil diferente.</string>
     <string name="compose_settings_root_switch_profile_title">Cambiar perfil</string>
@@ -582,7 +582,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Se utiliza para los efectos de desenfoque de fondo. Creado por Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Licenciado bajo la Licencia Apache, Versión 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio móvil</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew móvil</string>
     <string name="settings_licenses_attributions_nuvio_body">El código fuente y los términos de la licencia están disponibles en el repositorio del proyecto.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licenciado bajo la Licencia Pública General GNU v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">La base de datos de películas (TMDB)</string>
@@ -612,7 +612,7 @@
     <string name="compose_tracking_list_picker_loading">Cargando listas…</string>
     <string name="compose_tracking_list_picker_subtitle">Elige dónde guardar este título</string>
     <string name="action_donate">Donar</string>
-    <string name="action_support_nuvio">Apoyar Nuvio</string>
+    <string name="action_support_nuvio">Apoyar Mew</string>
     <string name="cw_action_go_to_details">Ir a detalles</string>
     <string name="cw_action_remove">Eliminar</string>
     <string name="cw_action_start_from_beginning">Empezar desde el principio</string>
@@ -670,7 +670,7 @@
     <string name="settings_appearance_amoled_description">Usa fondos negros puros para pantallas OLED.</string>
     <string name="settings_appearance_app_icon">Icono de la app</string>
     <string name="settings_appearance_app_icon_arctic_blue">Azul ártico</string>
-    <string name="settings_appearance_app_icon_android_confirmation_message">Cambiar a %1$s cerrará Nuvio. Pulsa Aceptar para continuar.</string>
+    <string name="settings_appearance_app_icon_android_confirmation_message">Cambiar a %1$s cerrará Mew. Pulsa Aceptar para continuar.</string>
     <string name="settings_appearance_app_icon_android_confirmation_title">¿Cambiar icono de la app?</string>
     <string name="settings_appearance_app_icon_change_failed">No se pudo cambiar el icono. Por favor, inténtalo de nuevo.</string>
     <string name="settings_appearance_app_icon_copper">Cobre</string>
@@ -1321,15 +1321,15 @@
     <string name="settings_tracking_approval_redirect">Tras la aprobación, se te redirigirá automáticamente de vuelta.</string>
     <string name="settings_tracking_connect_first">Conecta %1$s primero</string>
     <string name="settings_tracking_disconnect_title">¿Desconectar %1$s?</string>
-    <string name="settings_tracking_disconnect_description">Esto elimina la conexión de Nuvio. Tus datos en %1$s se mantendrán intactos y las fuentes de biblioteca o progreso no disponibles volverán temporalmente a Nuvio.</string>
-    <string name="settings_trakt_disconnect_description">Esto desconectará tu cuenta de Trakt de Nuvio.</string>
+    <string name="settings_tracking_disconnect_description">Esto elimina la conexión de Mew. Tus datos en %1$s se mantendrán intactos y las fuentes de biblioteca o progreso no disponibles volverán temporalmente a Mew.</string>
+    <string name="settings_trakt_disconnect_description">Esto desconectará tu cuenta de Trakt de Mew.</string>
     <string name="settings_simkl_disconnect_description">Esto elimina la cuenta de Simkl y los datos en caché de Simkl de este perfil.</string>
     <string name="settings_tracking_source_fallback">%1$s no está disponible. Usando %2$s hasta que se reconecte.</string>
     <string name="settings_tracking_progress_refresh_failed">La fuente cambió, pero no se pudo actualizar el progreso de visualización más reciente.</string>
-    <string name="settings_tracking_nuvio_library_description">Guardar títulos en tu biblioteca de Nuvio.</string>
+    <string name="settings_tracking_nuvio_library_description">Guardar títulos en tu biblioteca de Mew.</string>
     <string name="settings_tracking_trakt_library_description">Usar tu lista de seguimiento y listas personales de Trakt.</string>
     <string name="settings_tracking_simkl_library_description">Usar tus listas de pendientes y de estado de Simkl.</string>
-    <string name="settings_tracking_nuvio_progress_description">Reanudar con el progreso almacenado por Nuvio Sync.</string>
+    <string name="settings_tracking_nuvio_progress_description">Reanudar con el progreso almacenado por Mew Sync.</string>
     <string name="settings_tracking_trakt_progress_description">Reanudar con el progreso de reproducción de Trakt.</string>
     <string name="settings_tracking_trakt_progress_required">Disponible cuando Trakt es la fuente del progreso de visualización</string>
     <string name="settings_tracking_simkl_progress_description">Reanudar con el progreso de reproducción de Simkl.</string>
@@ -1370,9 +1370,9 @@
     <string name="settings_simkl_sync_now">Sincronizar ahora</string>
     <string name="settings_simkl_sync_info_action">Cómo funciona la sincronización</string>
     <string name="settings_simkl_sync_info_title">Cómo funciona la sincronización de Simkl</string>
-    <string name="settings_simkl_sync_info_description">Nuvio comprueba automáticamente Simkl como máximo una vez cada %1$d minutos. Los cambios realizados a través de otra aplicación o del sitio web de Simkl pueden tardar ese tiempo en aparecer.</string>
+    <string name="settings_simkl_sync_info_description">Mew comprueba automáticamente Simkl como máximo una vez cada %1$d minutos. Los cambios realizados a través de otra aplicación o del sitio web de Simkl pueden tardar ese tiempo en aparecer.</string>
     <string name="settings_simkl_sync_info_activity">Cada actualización comprueba primero si Simkl informa de algún cambio y descarga únicamente las actualizaciones. Esto sigue las normas de la API de Simkl, reduce el consumo innecesario de datos y mantiene estable el servicio.</string>
-    <string name="settings_simkl_sync_info_manual">Los cambios realizados en Nuvio se envían a Simkl inmediatamente. Usa Sincronizar ahora siempre que quieras que Nuvio compruebe antes los cambios remotos.</string>
+    <string name="settings_simkl_sync_info_manual">Los cambios realizados en Mew se envían a Simkl inmediatamente. Usa Sincronizar ahora siempre que quieras que Mew compruebe antes los cambios remotos.</string>
     <string name="settings_simkl_sync_info_library_statuses">Las series situadas en las listas 'En pausa' (On Hold) o 'Abandonadas' (Dropped) de Simkl se ocultan de Seguir viendo mientras permanezcan en dichas listas.</string>
     <string name="settings_simkl_sync_info_docs">Leer la guía de sincronización de Simkl</string>
     <string name="settings_simkl_authorization_revoked">La autorización de Simkl fue revocada. Conéctate de nuevo.</string>
@@ -1380,7 +1380,7 @@
     <string name="tracking_source_simkl">Simkl</string>
     <string name="tracking_library_source_simkl_selected">Lista de seguimiento de Simkl seleccionada</string>
     <string name="tracking_watch_progress_simkl_selected">Fuente de progreso de visualización establecida en Simkl</string>
-    <string name="tracking_watch_progress_dialog_subtitle">Elige el servicio que Nuvio consulta para reanudar y Seguir viendo. El scrobbling sigue activo para todos los servicios conectados.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">Elige el servicio que Mew consulta para reanudar y Seguir viendo. El scrobbling sigue activo para todos los servicios conectados.</string>
     <string name="trakt_library_source_title">Fuente de la biblioteca</string>
     <string name="trakt_library_source_subtitle">Elige qué fuente lee Mew para tu biblioteca</string>
     <string name="trakt_library_source_dialog_title">Fuente de la biblioteca</string>

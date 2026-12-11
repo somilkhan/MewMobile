@@ -1289,7 +1289,7 @@
     <string name="settings_licenses_attributions_section_app">LICENZA APP</string>
     <string name="settings_licenses_attributions_section_data">DATI E SERVIZI</string>
     <string name="settings_licenses_attributions_section_playback">LICENZA RIPRODUZIONE</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
     <string name="settings_licenses_attributions_nuvio_body">Il codice sorgente e i termini di licenza sono disponibili nel repository del progetto.</string>
     <string name="settings_licenses_attributions_nuvio_license">Rilasciato sotto licenza GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>

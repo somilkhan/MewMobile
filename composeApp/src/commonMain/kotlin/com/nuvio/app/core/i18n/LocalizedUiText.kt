@@ -204,7 +204,7 @@ fun localizedByteUnit(unit: String): String =
     }
 
 fun localizedPlayerPictureInPicture(): String =
-    resourceString("Nuvio is playing in Picture in Picture mode") { getString(Res.string.player_picture_in_picture) }
+    resourceString("Mew is playing in Picture in Picture mode") { getString(Res.string.player_picture_in_picture) } // Mew hook
 
 private fun resourceString(
     fallback: String,

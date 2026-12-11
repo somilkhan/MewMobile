@@ -137,7 +137,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 internal enum class TrackingBrand(val displayName: String) {
-    NUVIO("Nuvio"),
+    NUVIO("Mew"), // Mew hook
     TRAKT("Trakt"),
     SIMKL("Simkl"),
     MDBLIST("MDBList"),

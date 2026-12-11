@@ -568,7 +568,7 @@
     <string name="compose_settings_root_general_section">GERAL</string>
     <string name="compose_settings_root_integrations_description">Gerenciar integrações disponíveis</string>
     <string name="compose_settings_root_notifications_description">Gerencie alertas de lançamento de episódios e envie uma notificação de teste.</string>
-    <string name="compose_settings_root_privacy_policy_description">Saiba como o Nuvio lida com seus dados</string>
+    <string name="compose_settings_root_privacy_policy_description">Saiba como o Mew lida com seus dados</string>
     <string name="compose_settings_root_streams_description">Apresentação dos resultados de streams e regras das URLs de emblemas.</string>
     <string name="compose_settings_root_switch_profile_description">Mude para um perfil diferente.</string>
     <string name="compose_settings_root_switch_profile_title">Alternar perfil</string>
@@ -624,7 +624,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Usado para efeitos de desfoque de fundo. Criado por Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Licenciado sob a licença apache, versão 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Código-fonte e termos de licença estão disponíveis no repositório do projeto.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licenciado sob a GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -648,7 +648,7 @@
     <string name="compose_tracking_list_picker_loading">Carregando listas…</string>
     <string name="compose_tracking_list_picker_subtitle">Escolha onde salvar este título</string>
     <string name="action_donate">Doar</string>
-    <string name="action_support_nuvio">Apoiar o Nuvio</string>
+    <string name="action_support_nuvio">Apoiar o Mew</string>
     <string name="cw_action_go_to_details">Ir para detalhes</string>
     <string name="cw_action_remove">Remover</string>
     <string name="cw_action_start_from_beginning">Começar do início</string>
@@ -732,7 +732,7 @@
     <string name="settings_appearance_dynamic_artwork_background_description">Aplica à tela inicial um gradiente suave com as cores da arte em destaque.</string>
     <string name="settings_appearance_app_icon">Ícone do app</string>
     <string name="settings_appearance_app_icon_arctic_blue">Azul ártico</string>
-    <string name="settings_appearance_app_icon_android_confirmation_message">Mudar para %1$s fechará o Nuvio. Toque em OK para continuar.</string>
+    <string name="settings_appearance_app_icon_android_confirmation_message">Mudar para %1$s fechará o Mew. Toque em OK para continuar.</string>
     <string name="settings_appearance_app_icon_android_confirmation_title">Alterar o ícone do app?</string>
     <string name="settings_appearance_app_icon_change_failed">Não foi possível alterar o ícone. Tente novamente.</string>
     <string name="settings_appearance_app_icon_copper">Cobre</string>
@@ -1033,7 +1033,7 @@
     <string name="settings_debrid_disconnect">Desconectar</string>
     <string name="settings_debrid_device_auth_connected">O %1$s está conectado neste dispositivo.</string>
     <string name="settings_debrid_device_auth_starting">Iniciando login seguro…</string>
-    <string name="settings_debrid_device_auth_instructions">Abra o link e insira este código para aprovar o Nuvio.</string>
+    <string name="settings_debrid_device_auth_instructions">Abra o link e insira este código para aprovar o Mew.</string>
     <string name="settings_debrid_device_auth_code_copied">Código copiado.</string>
     <string name="settings_debrid_device_auth_open">Abrir link</string>
     <string name="settings_debrid_device_auth_waiting">Aguardando aprovação…</string>
@@ -1526,9 +1526,9 @@
     <string name="settings_trakt_approval_redirect">Após a aprovação, você será redirecionado de volta automaticamente.</string>
     <string name="settings_trakt_authentication">AUTENTICAÇÃO</string>
     <string name="settings_trakt_auth_method_title">Método de autenticação</string>
-    <string name="settings_trakt_auth_method_description">Escolha como o Nuvio se conecta ao Trakt.</string>
+    <string name="settings_trakt_auth_method_description">Escolha como o Mew se conecta ao Trakt.</string>
     <string name="settings_trakt_auth_method_browser">Redirecionamento pelo navegador</string>
-    <string name="settings_trakt_auth_method_browser_description">Abra o login do Trakt e retorne ao Nuvio.</string>
+    <string name="settings_trakt_auth_method_browser_description">Abra o login do Trakt e retorne ao Mew.</string>
     <string name="settings_trakt_auth_method_device">Código do dispositivo</string>
     <string name="settings_trakt_auth_method_device_description">Insira um código em trakt.tv/activate.</string>
     <string name="settings_trakt_comments">Comentários</string>
@@ -1538,7 +1538,7 @@
     <string name="settings_trakt_default_user">Usuário do Trakt</string>
     <string name="settings_trakt_copy_device_code">Copiar código</string>
     <string name="settings_trakt_device_code_copied">Código de ativação do Trakt copiado para a área de transferência.</string>
-    <string name="settings_trakt_device_approval_redirect">Acesse trakt.tv/activate, insira o código abaixo e mantenha o Nuvio aberto até que o Trakt confirme a autorização.</string>
+    <string name="settings_trakt_device_approval_redirect">Acesse trakt.tv/activate, insira o código abaixo e mantenha o Mew aberto até que o Trakt confirme a autorização.</string>
     <string name="settings_trakt_device_finish_sign_in">Conclua a ativação do Trakt com o código do dispositivo</string>
     <string name="settings_trakt_device_sign_in_description">Conecte-se usando um código de dispositivo do Trakt. Este método funciona com o LiveContainer.</string>
     <string name="settings_trakt_disconnect">Desconectar</string>
@@ -1553,7 +1553,7 @@
     <string name="trakt_library_source_title">Fonte da Biblioteca</string>
     <string name="trakt_library_source_subtitle">Escolha qual biblioteca usar para salvar e visualizar sua coleção</string>
     <string name="trakt_library_source_dialog_title">Fonte da biblioteca</string>
-    <string name="trakt_library_source_dialog_subtitle">Escolha de qual serviço o Nuvio lê sua biblioteca. A reprodução faz scrobble em todos os serviços conectados.</string>
+    <string name="trakt_library_source_dialog_subtitle">Escolha de qual serviço o Mew lê sua biblioteca. A reprodução faz scrobble em todos os serviços conectados.</string>
     <string name="trakt_library_source_trakt">Trakt</string>
     <string name="trakt_library_source_nuvio">Biblioteca do Mew</string>
     <string name="trakt_library_source_trakt_selected">Biblioteca do Trakt selecionada</string>
@@ -1926,7 +1926,7 @@
     <string name="auth_account_deletion_failed">Falha na exclusão da conta</string>
     <string name="auth_sign_in_failed">Falha no login</string>
     <string name="auth_sign_out_failed">Falha ao sair</string>
-    <string name="auth_notice_signed_out">Você foi desconectado do Nuvio. Entre novamente.</string>
+    <string name="auth_notice_signed_out">Você foi desconectado do Mew. Entre novamente.</string>
     <string name="auth_sign_up_failed">Falha no cadastro</string>
     <string name="catalog_load_failed">Não foi possível carregar itens do catálogo.</string>
     <string name="continue_watching_up_next">A seguir</string>
@@ -1975,7 +1975,7 @@
     <string name="trakt_authorization_denied">Autorização negada</string>
     <string name="trakt_authorization_expired_reconnect">Sua autorização do Trakt não é mais válida. Reconecte sua conta do Trakt.</string>
     <string name="trakt_complete_sign_in_browser">Conclua o login do Trakt no seu navegador</string>
-    <string name="trakt_device_activation_instruction">Acesse %1$s e insira o código %2$s. Mantenha o Nuvio aberto até que o Trakt confirme a autorização.</string>
+    <string name="trakt_device_activation_instruction">Acesse %1$s e insira o código %2$s. Mantenha o Mew aberto até que o Trakt confirme a autorização.</string>
     <string name="trakt_device_code_expired">O código de ativação do Trakt expirou. Tente se conectar novamente.</string>
     <string name="trakt_device_request_code">Solicitando código de ativação do Trakt…</string>
     <string name="trakt_device_start_failed">Não foi possível iniciar a autorização do dispositivo no Trakt.</string>

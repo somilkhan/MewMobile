@@ -493,7 +493,7 @@
     <string name="settings_licenses_attributions_section_app">UYGULAMA LİSANSI</string>
     <string name="settings_licenses_attributions_section_data">VERİ &amp; SERVİSLER</string>
     <string name="settings_licenses_attributions_section_playback">OYNATMA LİSANSI</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobil</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew Mobil</string>
     <string name="settings_licenses_attributions_nuvio_body">Kaynak kodları ve lisans koşulları proje deposunda bulunabilir.</string>
     <string name="settings_licenses_attributions_nuvio_license">GNU Genel Kamu Lisansı v3.0 kapsamında lisanslanmıştır.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -2164,7 +2164,7 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="theme_graphite">Grafit</string>
     <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Profil Arka Planı Seç</string>
-    <string name="profile_background_member_note">Özel arka plan URL'leri Nuvio web panelinden yapılandırılabilir.</string>
+    <string name="profile_background_member_note">Özel arka plan URL'leri Mew web panelinden yapılandırılabilir.</string>
     <string name="profile_background_normal">Normal</string>
     <string name="profile_background_custom">Özel</string>
     <string name="action_collapse">Daralt</string>

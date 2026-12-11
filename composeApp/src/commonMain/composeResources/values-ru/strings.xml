@@ -569,7 +569,7 @@
     <string name="settings_licenses_attributions_section_app">ЛИЦЕНЗИЯ НА ПРИЛОЖЕНИЕ</string>
     <string name="settings_licenses_attributions_section_data">ДАННЫЕ И УСЛУГИ</string>
     <string name="settings_licenses_attributions_section_playback">ЛИЦЕНЗИЯ НА ВОСПРОИЗВЕДЕНИЕ</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Мобильный</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew Мобильный</string>
     <string name="settings_licenses_attributions_nuvio_body">Исходный код и условия лицензии доступны в репозитории проекта.</string>
     <string name="settings_licenses_attributions_nuvio_license">Лицензия GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">База данных фильмов (TMDB)</string>

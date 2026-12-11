@@ -6,7 +6,7 @@
     <string name="theme_graphite">Graphite</string>
     <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Choisir l’arrière-plan du profil</string>
-    <string name="profile_background_member_note">Les URL d’arrière-plan personnalisé peuvent être configurées depuis le panneau web de Nuvio.</string>
+    <string name="profile_background_member_note">Les URL d’arrière-plan personnalisé peuvent être configurées depuis le panneau web de Mew.</string>
     <string name="profile_background_normal">Normal</string>
     <string name="profile_background_custom">Personnalisé</string>
     <string name="about_licenses_attributions_subtitle">Sources de données, remerciements et licences de plateforme</string>
@@ -550,7 +550,7 @@
     <string name="compose_settings_root_general_section">GÉNÉRAL</string>
     <string name="compose_settings_root_integrations_description">Gérer les intégrations disponibles</string>
     <string name="compose_settings_root_notifications_description">Gérez les alertes de sortie d’épisodes et envoyez une notification de test.</string>
-    <string name="compose_settings_root_privacy_policy_description">Découvrez comment Nuvio traite vos données</string>
+    <string name="compose_settings_root_privacy_policy_description">Découvrez comment Mew traite vos données</string>
     <string name="compose_settings_root_streams_description">Affichage des résultats de flux et règles d’URL des badges.</string>
     <string name="compose_settings_root_switch_profile_description">Basculer vers un profil différent.</string>
     <string name="compose_settings_root_switch_profile_title">Changer de profil</string>
@@ -589,7 +589,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Utilisé pour les effets de flou d’arrière-plan. Créé par Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Distribué sous la licence Apache, version 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
     <string name="settings_licenses_attributions_nuvio_body">Le code source et les termes de la licence sont disponibles dans le dépôt du projet.</string>
     <string name="settings_licenses_attributions_nuvio_license">Distribué sous la licence GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -619,7 +619,7 @@
     <string name="compose_tracking_list_picker_loading">Chargement des listes…</string>
     <string name="compose_tracking_list_picker_subtitle">Choisissez où enregistrer ce titre</string>
     <string name="action_donate">Faire un don</string>
-    <string name="action_support_nuvio">Soutenir Nuvio</string>
+    <string name="action_support_nuvio">Soutenir Mew</string>
     <string name="cw_action_go_to_details">Voir les détails</string>
     <string name="cw_action_remove">Retirer</string>
     <string name="cw_action_start_from_beginning">Recommencer depuis le début</string>
@@ -689,7 +689,7 @@
     <string name="settings_appearance_amoled_description">Utilise des fonds noirs purs pour les écrans OLED.</string>
     <string name="settings_appearance_app_icon">Icône de l’application</string>
     <string name="settings_appearance_app_icon_arctic_blue">Bleu arctique</string>
-    <string name="settings_appearance_app_icon_android_confirmation_message">Passer à %1$s fermera Nuvio. Appuyez sur OK pour continuer.</string>
+    <string name="settings_appearance_app_icon_android_confirmation_message">Passer à %1$s fermera Mew. Appuyez sur OK pour continuer.</string>
     <string name="settings_appearance_app_icon_android_confirmation_title">Changer l’icône de l’application&#160;?</string>
     <string name="settings_appearance_app_icon_change_failed">L’icône n’a pas pu être modifiée. Veuillez réessayer.</string>
     <string name="settings_appearance_app_icon_copper">Cuivre</string>
@@ -1426,9 +1426,9 @@
     <string name="tracking_watch_progress_simkl_selected">Source de progression définie sur Simkl</string>
     <string name="tracking_watch_progress_dialog_subtitle">Choisissez le service que Mew lit pour la reprise et la section Continuer à regarder. Le scrobbling reste actif pour tous les services connectés.</string>
     <string name="trakt_library_source_title">Source de la bibliothèque</string>
-    <string name="trakt_library_source_subtitle">Choisir la source que Nuvio lit pour votre bibliothèque</string>
+    <string name="trakt_library_source_subtitle">Choisir la source que Mew lit pour votre bibliothèque</string>
     <string name="trakt_library_source_dialog_title">Source de la bibliothèque</string>
-    <string name="trakt_library_source_dialog_subtitle">Choisissez le service que Nuvio lit pour votre bibliothèque. La lecture est scrobblée vers tous les services connectés.</string>
+    <string name="trakt_library_source_dialog_subtitle">Choisissez le service que Mew lit pour votre bibliothèque. La lecture est scrobblée vers tous les services connectés.</string>
     <string name="trakt_library_source_trakt">Trakt</string>
     <string name="trakt_library_source_nuvio">Bibliothèque Mew</string>
     <string name="trakt_library_source_trakt_selected">Bibliothèque Trakt sélectionnée</string>
@@ -1807,7 +1807,7 @@
     <string name="auth_account_deletion_failed">Impossible de supprimer le compte</string>
     <string name="auth_sign_in_failed">Échec de la connexion</string>
     <string name="auth_sign_out_failed">Échec de la déconnexion</string>
-    <string name="auth_notice_signed_out">Vous avez été déconnecté de Nuvio. Veuillez vous reconnecter.</string>
+    <string name="auth_notice_signed_out">Vous avez été déconnecté de Mew. Veuillez vous reconnecter.</string>
     <string name="auth_sign_up_failed">Échec de l’inscription</string>
     <string name="catalog_load_failed">Impossible de charger les éléments du catalogue.</string>
     <string name="continue_watching_up_next">Épisode suivant</string>

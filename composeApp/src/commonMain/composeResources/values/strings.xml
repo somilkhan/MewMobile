@@ -6,7 +6,7 @@
     <string name="theme_graphite">Graphite</string>
     <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Choose Profile Background</string>
-    <string name="profile_background_member_note">Custom background URLs can be configured from the Nuvio web panel.</string>
+    <string name="profile_background_member_note">Custom background URLs can be configured from the Mew web panel.</string>
     <string name="profile_background_normal">Normal</string>
     <string name="profile_background_custom">Custom</string>
     <string name="profile_custom_background_url">Custom background URL</string>
@@ -66,7 +66,7 @@
     <string name="addons_input_placeholder">Addon URL</string>
     <string name="addons_install_button">Install Addon</string>
     <string name="addons_tracking_consent_title">Tracking addon</string>
-    <string name="addons_tracking_consent_body">%1$s is a tracking addon. Nuvio will send it your activity: what you play, pause and stop with the playback position, what you add to or remove from your library, and what you mark as watched or unwatched. This data leaves Nuvio and is handled by the addon's developer and the service it connects to.</string>
+    <string name="addons_tracking_consent_body">%1$s is a tracking addon. Mew will send it your activity: what you play, pause and stop with the playback position, what you add to or remove from your library, and what you mark as watched or unwatched. This data leaves Mew and is handled by the addon's developer and the service it connects to.</string>
     <string name="addons_tracking_consent_checkbox">I agree to share my watch activity and library with this addon</string>
     <string name="addons_loading_manifest_details">Loading manifest details...</string>
     <string name="addons_modal_checking_message">Validating the manifest URL and loading addon details before install.</string>
@@ -640,7 +640,7 @@
     <string name="settings_licenses_attributions_backdrop_title">Backdrop 2.0.1</string>
     <string name="settings_licenses_attributions_backdrop_body">Used for liquid glass effects. Created by Kyant.</string>
     <string name="settings_licenses_attributions_backdrop_license">Licensed under the Apache License, Version 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Upstream Nuvio Mobile</string>
+    <string name="settings_licenses_attributions_nuvio_title">Upstream Mew</string>
     <string name="settings_licenses_attributions_nuvio_body">Source code and license terms are available in the project repository.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licensed under the GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -670,7 +670,7 @@
     <string name="compose_tracking_list_picker_loading">Loading lists…</string>
     <string name="compose_tracking_list_picker_subtitle">Choose where to save this title</string>
     <string name="action_donate">Donate</string>
-    <string name="action_support_nuvio">Support Nuvio</string>
+    <string name="action_support_nuvio">Support Mew</string>
     <string name="cw_action_go_to_details">Go to details</string>
     <string name="cw_action_remove">Remove</string>
     <string name="cw_action_start_from_beginning">Start from beginning</string>
@@ -823,7 +823,7 @@
     <string name="settings_homescreen_hero_style">Hero Style</string>
     <string name="settings_homescreen_hero_style_description">How the featured artwork is framed at the top of the home screen.</string>
     <string name="settings_homescreen_hero_style_full_bleed">Full-bleed</string>
-    <string name="settings_homescreen_hero_style_full_bleed_description">Nuvio Default. Artwork fills the width of the screen.</string>
+    <string name="settings_homescreen_hero_style_full_bleed_description">Mew Default. Artwork fills the width of the screen.</string>
     <string name="settings_homescreen_hero_style_card">Card</string>
     <string name="settings_homescreen_hero_style_card_description">A clean rounded shaped card.</string>
     <string name="settings_homescreen_catalogs_source">Catalogs Source</string>
@@ -1258,14 +1258,14 @@
     <string name="settings_notifications_test_title">Test notification</string>
     <string name="community_section_title">Community</string>
     <string name="community_section_description">See the people building and supporting Mew across Mobile, TV, and Web.</string>
-    <string name="community_membership_title">Nuvio Supporter Membership</string>
-    <string name="community_membership_description">Supporting Nuvio helps cover infrastructure and ongoing development while keeping the core experience free for everyone.</string>
+    <string name="community_membership_title">Mew Supporter Membership</string>
+    <string name="community_membership_description">Supporting Mew helps cover infrastructure and ongoing development while keeping the core experience free for everyone.</string>
     <string name="community_view_supporter_membership">View Supporter Membership</string>
     <string name="community_membership_you_are">You’re a</string>
     <string name="community_membership_thank_you">Thank you.</string>
     <string name="community_membership_supporter_since">Supporter since %1$s.</string>
     <string name="community_membership_connected_title">Patreon is connected</string>
-    <string name="community_membership_connected_description">No active Nuvio tier was found on this Patreon account. View the available options or refresh after changing your Patreon membership.</string>
+    <string name="community_membership_connected_description">No active Mew tier was found on this Patreon account. View the available options or refresh after changing your Patreon membership.</string>
     <string name="community_membership_manage">Manage membership</string>
     <string name="community_membership_refresh">Refresh</string>
     <string name="community_membership_refreshing">Refreshing</string>
@@ -1617,9 +1617,9 @@
     <string name="settings_trakt_approval_redirect">After approval, you will be redirected back automatically.</string>
     <string name="settings_trakt_authentication">AUTHENTICATION</string>
     <string name="settings_trakt_auth_method_title">Authentication method</string>
-    <string name="settings_trakt_auth_method_description">Choose how Nuvio connects to Trakt.</string>
+    <string name="settings_trakt_auth_method_description">Choose how Mew connects to Trakt.</string>
     <string name="settings_trakt_auth_method_browser">Browser redirect</string>
-    <string name="settings_trakt_auth_method_browser_description">Open Trakt login and return to Nuvio.</string>
+    <string name="settings_trakt_auth_method_browser_description">Open Trakt login and return to Mew.</string>
     <string name="settings_trakt_auth_method_device">Device code</string>
     <string name="settings_trakt_auth_method_device_description">Enter a code at trakt.tv/activate.</string>
     <string name="settings_trakt_comments">Comments</string>
@@ -1629,7 +1629,7 @@
     <string name="settings_trakt_copy_device_code">Copy code</string>
     <string name="settings_trakt_device_code_copied">Trakt activation code copied to clipboard.</string>
     <string name="settings_trakt_default_user">Trakt user</string>
-    <string name="settings_trakt_device_approval_redirect">Open trakt.tv/activate, enter the code shown below, and keep Nuvio open until Trakt confirms authorization.</string>
+    <string name="settings_trakt_device_approval_redirect">Open trakt.tv/activate, enter the code shown below, and keep Mew open until Trakt confirms authorization.</string>
     <string name="settings_trakt_device_finish_sign_in">Finish Trakt activation with your device code</string>
     <string name="settings_trakt_device_sign_in_description">Connect with a Trakt device code. This method works with LiveContainer.</string>
     <string name="settings_trakt_disconnect">Disconnect</string>
@@ -2093,7 +2093,7 @@
     <string name="auth_account_deletion_failed">Account deletion failed</string>
     <string name="auth_sign_in_failed">Sign-in failed</string>
     <string name="auth_sign_out_failed">Sign-out failed</string>
-    <string name="auth_notice_signed_out">You have been signed out of Nuvio. Please sign in again.</string>
+    <string name="auth_notice_signed_out">You have been signed out of Mew. Please sign in again.</string>
     <string name="auth_sign_up_failed">Sign-up failed</string>
     <string name="catalog_load_failed">Unable to load catalog items.</string>
     <string name="continue_watching_up_next">Next Up</string>
@@ -2142,7 +2142,7 @@
     <string name="trakt_authorization_denied">Authorization denied</string>
     <string name="trakt_authorization_expired_reconnect">Your Trakt authorization is no longer valid. Reconnect your Trakt account.</string>
     <string name="trakt_complete_sign_in_browser">Complete Trakt sign in in your browser</string>
-    <string name="trakt_device_activation_instruction">Open %1$s and enter code %2$s. Keep Nuvio open until Trakt confirms authorization.</string>
+    <string name="trakt_device_activation_instruction">Open %1$s and enter code %2$s. Keep Mew open until Trakt confirms authorization.</string>
     <string name="trakt_device_code_expired">Trakt activation code expired. Please try connecting again.</string>
     <string name="trakt_device_request_code">Requesting a Trakt activation code…</string>
     <string name="trakt_device_start_failed">Failed to start Trakt device authorization.</string>
@@ -3214,7 +3214,7 @@
     <!-- Mew-specific resources -->
     <string name="addons_version_changed">Version changed: %1$s → %2$s</string>
     <string name="addons_dismiss_version_change">Dismiss version notice</string>
-    <string name="compose_about_nuvio_version_format">Based on upstream Nuvio %1$s</string>
+    <string name="compose_about_nuvio_version_format">Based on upstream Mew %1$s</string>
     <string name="compose_auth_brand_name">Mew</string>
     <string name="compose_player_outline_thickness">Outline Thickness</string>
     <string name="compose_player_retry">Try again</string>

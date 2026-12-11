@@ -34,7 +34,7 @@ class RuntimeDiagnosticsTest {
             id = "123",
             summary = "Failure",
             details = """
-                Nuvio Enhanced local crash report
+                Mew local crash report
                 Time: 2026-09-05 12:00:00 +0000
                 Package: com.nuvio.enhanced
                 Version: 0.4.13 (117)
