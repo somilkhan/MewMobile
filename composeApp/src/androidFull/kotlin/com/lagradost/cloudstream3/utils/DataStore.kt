@@ -37,6 +37,12 @@ object DataStore {
         }.getOrNull()
     }
 
+    inline fun <reified T : Any> Context.getKey(folder: String, path: String): T? =
+        getKey<T>(getFolderName(folder, path))
+
+    fun Context.containsKey(path: String): Boolean =
+        getSharedPrefs().contains(path)
+
     fun <T> Context.setKey(path: String, value: T) {
         runCatching {
             getSharedPrefs().edit().apply {

@@ -1,16 +1,38 @@
 package com.lagradost.cloudstream3.syncproviders
 
 /**
- * Minimal binary-compatibility surface for extensions that reference SyncRepo while loading
- * ordinary stream providers. Full CloudStream account-sync UI/runtime is not hosted by Mew.
+ * Host shim for upstream `SyncRepo` (recloudstream @ 3496e5f). Same surface as
+ * upstream; with no hosted accounts `freshAuth()` is null and operations fail soft.
  */
-class SyncRepo(val api: SyncAPI) {
-    val syncIdName: SyncIdName?
-        get() = api.syncIdName
+class SyncRepo(override val api: SyncAPI) : AuthRepo(api) {
+    val syncIdName = api.syncIdName
 
     var requireLibraryRefresh: Boolean
         get() = api.requireLibraryRefresh
         set(value) {
             api.requireLibraryRefresh = value
         }
+
+    suspend fun updateStatus(id: String, newStatus: SyncAPI.AbstractSyncStatus): Result<Boolean> =
+        runCatching {
+            val status = api.updateStatus(freshAuth() ?: return@runCatching false, id, newStatus)
+            requireLibraryRefresh = true
+            status
+        }
+
+    suspend fun status(id: String): Result<SyncAPI.AbstractSyncStatus?> = runCatching {
+        api.status(freshAuth(), id)
+    }
+
+    suspend fun load(id: String): Result<SyncAPI.SyncResult?> = runCatching {
+        api.load(freshAuth(), id)
+    }
+
+    suspend fun search(query: String): Result<List<SyncAPI.SyncSearchResult>?> = runCatching {
+        api.search(freshAuth(), query)
+    }
+
+    suspend fun library(): Result<SyncAPI.LibraryMetadata?> = runCatching {
+        api.library(freshAuth())
+    }
 }
