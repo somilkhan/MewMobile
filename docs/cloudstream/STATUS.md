@@ -20,14 +20,14 @@ Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds ba
 
 | # | Task | Owner | State |
 |---|---|---|---|
-| P0-1 | AccountManager/sync shim surface (upstream-faithful, fail-soft) | Write specialist → CEO | **In CI** (run 48733298477, compile-check, no `[build-apk]`) |
-| P0-2 | Repo import loop fix (normalize both sides, typed AlreadyAdded, attempt memo + poll quiet-break) | Write specialist (Manager spec ready, CEO rulings applied) | Spec ready — starts after P0-1 CI green |
-| P0-3 | Plugin load-failure memo/backoff + surface load error on plugin card | Write specialist (Manager spec ready) | Spec ready |
-| P0-4 | Timeout layering: per-stage budgets (discovery 30s/120s, chain 300s, outer 360s), permit held to true completion + 30s grace | Write specialist (Manager spec ready) | Spec ready |
+| P0-1 | AccountManager/sync shim surface (upstream-faithful, fail-soft) | Write specialist → CEO | ✅ Done — CI green (48734027637 on old history; shim-identical after clean rebase onto `0ff62d0e8`) |
+| P0-2 | Repo import loop fix (normalize both sides, typed AlreadyAdded, attempt memo + poll quiet-break) | Write specialist | ✅ Done `339031b6a` — batched CI green (48736426087) |
+| P0-3 | Plugin load-failure memo/backoff + surface load error on plugin card | Write specialist | ✅ Done `1000c7e65` — batched CI green |
+| P0-4 | Timeout layering: per-stage budgets (discovery 30s/120s, chain 300s, outer 360s), permit held to true completion + 30s grace | Write specialist | ✅ Done `c6a726fcf` — batched CI green |
 | P0-5 | Logging gate (debug flag) + InAppLogger append-only | Manager plan → write specialist | Queued |
 | P1 | Search/main-page caches, HLS expansion defer/parallel, MessageDigest streaming hash, per-plugin load locks | — | Queued |
 | P1 | CS3 screen parity (route, lazy list, progress, confirms, empty states), streams error surfacing, debrid for CS torrents | — | Queued |
-| Gate | Full `[build-apk]` CI build → device test on POCO (install, repo add, StreamPlay load, search, play) | Read-only verifier + Founder device | After P0 compile-clean |
+| Gate | Full `[build-apk]` CI build → device test on POCO (install, repo add, StreamPlay load, search, play) | Read-only verifier + Founder device | **In progress** — `[build-apk]` commit pushed after batched CI green (48736426087); APK artifact `mew-cloudstream-full-debug` for founder device test |
 
 ## Decisions taken
 
