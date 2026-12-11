@@ -30,8 +30,18 @@ Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds ba
 | Gate | Full `[build-apk]` CI build → device test on POCO (install, repo add, StreamPlay load, search, play) | Read-only verifier + Founder device | **Deferred to mission end** (founder directive 2026-12-11 night): no intermediate device tests; single `[build-apk]` + device pass after P1 batches complete. APK run 48738145116 (P0-only) will be superseded by final build. |
 | P0-5 | Logging gate (RuntimeDiagnostics debug-gated summaries), InAppLogger append-only (no copy-per-entry), release min-severity | Write specialist | ✅ Done (P1a/5 `e8e910fbd`) |
 | P1a | Search-result cache, getMainPage TTL cache, load-cache TTL (10min upstream), loadLinks TTL 120s→20min, streaming MessageDigest in androidFull loadPlugin verify | Write specialist | ✅ Done A1–A5 (`f97bc46ad`…`e8e910fbd`) + CEO `addRepository` revision bump; CI pending |
-| P1b | UI mechanical: CS settings LazyColumn, streams per-group error surfacing, Home narrow flow projection, initialize() off composition, streams remember(group) | Write specialist | Batch B |
-| P1c | CS torrent→infoHash/debrid eligibility, DdosGuard/Cloudflare bypass timeout bound, iOS per-plugin install guard | Write specialist | Batch C |
+| P1b | UI mechanical: CS settings LazyColumn, streams per-group error surfacing, Home narrow flow projection, initialize() off composition, streams remember(group) | Write specialist | ✅ Done B1–B5 (`0eca88836`…`12055b0e5`), CI green (48742066327) |
+| P1c | CS torrent→infoHash/debrid eligibility, DdosGuard/Cloudflare bypass timeout bound, iOS per-plugin install guard | Write specialist | ✅ Done C1–C3 (`f51b90e7d`…`1f70548e9`), CI pending |
+
+## Known limitations (end-of-mission device pass decides)
+
+- `StreamAutoPlaySelector.isPendingDebridAutoPlay` and `DebridStreamPresentation.isUncachedDebridStream` still gate on `isInstalledAddonStream` — CS NOT_CACHED torrent streams are shown (not hidden) and not classified pending for autoplay. Deliberately untouched during night batches (autoplay timing risk without device feedback).
+- Per-plugin install gate uses `isRunnable` only; bulk install additionally filters `status.canInstall`/action-needed.
+- Search has no in-flight coalescing (cache dedups sequential repeats only).
+- SearchRepository.search() still calls synchronous initialize() (async would race first search; TODO in code).
+- Tablet CS settings item spacing inherits host 18dp (was 12dp internal Column).
+- WebView bypass worker ignoring interrupts can poison the single bypass thread; subsequent bypasses fail-soft (proceed without clearance) by design.
+- DRM/playlist extractor links still dropped at runtime mapping (diagnostics only).
 
 ## Decisions taken
 
