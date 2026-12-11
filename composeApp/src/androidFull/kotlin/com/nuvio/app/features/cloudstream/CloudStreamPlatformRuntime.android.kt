@@ -522,24 +522,16 @@ internal actual object CloudStreamPlatformRuntime {
             if (nativeRepositorySyncJob?.isActive == true) return
             nativeRepositorySyncJob = backgroundScope.launch {
                 try {
-                    var quietPasses = 0
-                    var previousNativeKeys: Set<String>? = null
                     repeat(NATIVE_REPOSITORY_SYNC_ATTEMPTS - 1) {
                         delay(NATIVE_REPOSITORY_SYNC_DELAY_MS)
                         if (!isNativeRepositorySyncGenerationCurrent(generation)) return@launch
                         // Poll passes never retry timestamped import failures; only the
-                        // plugin-load-triggered pass in provider() may.
-                        val result = syncNativeRepositories(generation, allowFailureRetry = false)
+                        // plugin-load-triggered pass in provider() may. Always run all
+                        // passes (15 x 500ms): the import memo/AlreadyAdded path makes
+                        // repeat passes cheap registry reads with no network re-fetch,
+                        // and bootstrap plugins registering after >1s must be observed.
+                        syncNativeRepositories(generation, allowFailureRetry = false)
                             ?: return@repeat
-                        val keysChanged = previousNativeKeys != null &&
-                            result.nativeKeys != previousNativeKeys
-                        previousNativeKeys = result.nativeKeys
-                        if (result.attemptedImports > 0 || keysChanged) {
-                            quietPasses = 0
-                        } else {
-                            quietPasses += 1
-                            if (quietPasses >= NATIVE_REPOSITORY_SYNC_QUIET_PASSES) return@launch
-                        }
                     }
                 } finally {
                     synchronized(nativeRepositorySyncLock) {
@@ -720,7 +712,6 @@ internal actual object CloudStreamPlatformRuntime {
     private const val DEFAULT_HTTP_TIMEOUT_SECONDS = 120L
     private const val NATIVE_REPOSITORY_SYNC_ATTEMPTS = 16
     private const val NATIVE_REPOSITORY_SYNC_DELAY_MS = 500L
-    private const val NATIVE_REPOSITORY_SYNC_QUIET_PASSES = 2
 
     private const val CLOUDSTREAM_REPOSITORY_MANAGER_CLASS = "com.lagradost.cloudstream3.plugins.RepositoryManager"
     private const val CLOUDSTREAM_REPOSITORY_DATA_CLASS = "com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData"
