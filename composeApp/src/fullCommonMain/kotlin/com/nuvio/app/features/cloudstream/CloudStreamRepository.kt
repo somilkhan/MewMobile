@@ -81,6 +81,14 @@ actual object CloudStreamRepository {
     private const val LOAD_RESULT_CACHE_MAX_ENTRIES = 16
     private const val SEARCH_CACHE_MAX_ENTRIES = 32
     private const val SEARCH_CACHE_TTL_MS = 30_000L
+    // Main-page results are cached for 3 minutes on top of the in-flight
+    // coalescing below. Registry changes within the TTL may not be reflected
+    // until expiry; that staleness window is accepted for home-page sections.
+    private val mainPageCache =
+        LinkedHashMap<String, CachedCloudStreamMainPage>(16, 0.75f, true)
+    private val mainPageCacheMutex = Mutex()
+    private const val MAIN_PAGE_CACHE_MAX_ENTRIES = 16
+    private const val MAIN_PAGE_CACHE_TTL_MS = 180_000L
     private const val REPOSITORY_DISCOVERY_CONCURRENCY = 6
     private const val PROVIDER_REQUEST_CONCURRENCY = 4
 
@@ -128,6 +136,11 @@ actual object CloudStreamRepository {
                 try { searchResultCache.clear() } finally { searchResultCacheMutex.unlock() }
             }
         }
+        mainPageCacheMutex.tryLock().let { locked ->
+            if (locked) {
+                try { mainPageCache.clear() } finally { mainPageCacheMutex.unlock() }
+            }
+        }
         CloudStreamPlatformRuntime.clear()
     }
 
@@ -161,6 +174,11 @@ actual object CloudStreamRepository {
         searchResultCacheMutex.tryLock().let { locked ->
             if (locked) {
                 try { searchResultCache.clear() } finally { searchResultCacheMutex.unlock() }
+            }
+        }
+        mainPageCacheMutex.tryLock().let { locked ->
+            if (locked) {
+                try { mainPageCache.clear() } finally { mainPageCacheMutex.unlock() }
             }
         }
         CloudStreamPlatformRuntime.clear()
@@ -643,6 +661,20 @@ actual object CloudStreamRepository {
     ): Result<List<Pair<String, List<CloudStreamSearchItem>>>> {
         val normalizedPage = page.coerceAtLeast(1)
         val requestKey = providerId + ":" + normalizedPage
+        val now = currentEpochMillis()
+        val cachedSections = mainPageCacheMutex.withLock {
+            val entry = mainPageCache[requestKey]
+            if (entry != null && entry.expiresAtEpochMs <= now) {
+                mainPageCache.remove(requestKey)
+                null
+            } else {
+                entry?.sections
+            }
+        }
+        if (cachedSections != null) {
+            RuntimeDiagnostics.recordLog("cs-mainpage-cache-hit id=$providerId page=$normalizedPage sections=${cachedSections.size}")
+            return Result.success(cachedSections)
+        }
         RuntimeDiagnostics.recordLog("cs-mainpage-start id=$providerId page=$normalizedPage")
 
         val request = synchronized(mainPageRequestMutex) {
@@ -663,6 +695,15 @@ actual object CloudStreamRepository {
 
         return request.await()
             .onSuccess { sections ->
+                mainPageCacheMutex.withLock {
+                    mainPageCache[requestKey] = CachedCloudStreamMainPage(
+                        sections = sections,
+                        expiresAtEpochMs = currentEpochMillis() + MAIN_PAGE_CACHE_TTL_MS,
+                    )
+                    while (mainPageCache.size > MAIN_PAGE_CACHE_MAX_ENTRIES) {
+                        mainPageCache.remove(mainPageCache.entries.first().key)
+                    }
+                }
                 RuntimeDiagnostics.recordLog(
                     "cs-mainpage-success id=$providerId sections=${sections.size} items=${sections.sumOf { it.second.size }}",
                 )
@@ -834,6 +875,11 @@ actual object CloudStreamRepository {
 
     private data class CachedCloudStreamSearch(
         val results: List<Result<List<CloudStreamSearchItem>>>,
+        val expiresAtEpochMs: Long,
+    )
+
+    private data class CachedCloudStreamMainPage(
+        val sections: List<Pair<String, List<CloudStreamSearchItem>>>,
         val expiresAtEpochMs: Long,
     )
 
