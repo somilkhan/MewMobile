@@ -672,6 +672,9 @@ actual object CloudStreamRepository {
         providerId: String,
         page: Int,
     ): Result<List<Pair<String, List<CloudStreamSearchItem>>>> {
+        // initialize() first: on cold start currentProfileId is still the default (1)
+        // until restore runs, and the profile is baked into the cache key below.
+        initialize()
         val normalizedPage = page.coerceAtLeast(1)
         val operationProfileId = currentProfileId
         val requestKey = operationProfileId.toString() + "\u0000" + providerId + ":" + normalizedPage
@@ -852,7 +855,8 @@ actual object CloudStreamRepository {
 
     actual suspend fun loadLinks(providerId: String, data: String): Result<List<CloudStreamPlaybackSource>> {
         initialize()
-        val requestKey = "$providerId\\u0000$data"
+        val operationProfileId = currentProfileId
+        val requestKey = operationProfileId.toString() + "\u0000" + providerId + "\u0000" + data
         val now = currentEpochMillis()
         loadLinksCacheMutex.withLock {
             loadLinksCache[requestKey]
@@ -1100,6 +1104,20 @@ private fun cancelInFlightLoadLinksRequests() {
             compatibility = resolveCompatibility(metadata),
         )
 
+    private fun clearPluginLoadErrorIfUnchanged(pluginId: String, expectedMessage: String) {
+        _uiState.update { current ->
+            current.copy(
+                plugins = current.plugins.map { item ->
+                    if (item.metadata.id.value == pluginId && item.errorMessage == expectedMessage) {
+                        item.copy(errorMessage = null)
+                    } else {
+                        item
+                    }
+                },
+            )
+        }
+    }
+
     private fun setPluginLoadError(pluginId: String, message: String?) {
         _uiState.update { current ->
             current.copy(
@@ -1271,10 +1289,14 @@ private fun cancelInFlightLoadLinksRequests() {
             }
             provider ?: error("CloudStream provider adapter was not found")
             val result = provider.block()
-            // Success clears a stale load-memo error still shown on the plugin card.
-            // setPluginLoadError only maps items (no registryRevision bump).
-            if (_uiState.value.plugins.firstOrNull { it.metadata.id.value == providerId }?.errorMessage != null) {
-                setPluginLoadError(providerId, null)
+            // Success clears a stale load-memo error still shown on the plugin card,
+            // but only if the card still shows that exact error (a newer failure may
+            // have replaced it concurrently). Single guarded update, no revision bump.
+            val staleError = _uiState.value.plugins
+                .firstOrNull { it.metadata.id.value == providerId }
+                ?.errorMessage
+            if (staleError != null) {
+                clearPluginLoadErrorIfUnchanged(providerId, staleError)
             }
             result
         }
