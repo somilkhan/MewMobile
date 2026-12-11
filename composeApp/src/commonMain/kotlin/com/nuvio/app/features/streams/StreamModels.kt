@@ -154,10 +154,12 @@ data class StreamItem(
 
     /**
      * CloudStream torrent with a parsed info hash (see CloudStreamNuvioAdapter magnet parsing).
-     * CS stream ids use the `cloudstream:` prefix (per provider), unlike `addon:` ids.
+     * CS stream ids use the `cloudstream:` prefix (per provider) or the
+     * `cloudstream-repo:` prefix (repository-merged groups), unlike `addon:` ids.
      */
     val isCloudStreamDebridCandidate: Boolean
-        get() = addonId.startsWith("cloudstream:") && !infoHash.isNullOrBlank() && needsLocalDebridResolve
+        get() = (addonId.startsWith("cloudstream:") || addonId.startsWith("cloudstream-repo:")) &&
+            !infoHash.isNullOrBlank() && needsLocalDebridResolve
 
     /**
      * Shared debrid-eligibility predicate. Historically addon-only; deliberately widened so

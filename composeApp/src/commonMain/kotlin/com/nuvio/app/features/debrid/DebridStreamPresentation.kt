@@ -69,7 +69,7 @@ object DebridStreamPresentation {
         }
 
     private val StreamItem.isUncachedDebridStream: Boolean
-        get() = isInstalledAddonStream &&
+        get() = (isInstalledAddonStream || isCloudStreamDebridCandidate) &&
             DebridProviders.byId(debridCacheStatus?.providerId)?.supports(DebridProviderCapability.LocalTorrentCacheCheck) == true &&
             debridCacheStatus?.state == StreamDebridCacheState.NOT_CACHED
 

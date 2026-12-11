@@ -235,7 +235,7 @@ object StreamAutoPlaySelector {
         debridEnabled: Boolean,
         activeResolverProviderId: String?,
     ): Boolean {
-        if (!debridEnabled || !isInstalledAddonStream || !needsLocalDebridResolve) return false
+        if (!debridEnabled || !(isInstalledAddonStream || isCloudStreamDebridCandidate) || !needsLocalDebridResolve) return false
         if (!debridCacheStatus?.providerId.matchesResolver(activeResolverProviderId)) return false
         val state = debridCacheStatus?.state
         return state == null || state == StreamDebridCacheState.CHECKING
