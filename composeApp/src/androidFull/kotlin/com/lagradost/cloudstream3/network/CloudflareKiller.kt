@@ -59,7 +59,12 @@ class CloudflareKiller : Interceptor {
             return@runBlocking response
         }
         response.close()
-        bypassCloudflare(request)?.let {
+        // Bounded + serialized: on timeout/no slot/failure the gate returns null and we
+        // fall through to the plain re-proceed below instead of hanging the dispatcher.
+        val bypassed = WebViewBypassGate.runBounded(TAG) {
+            runBlocking { bypassCloudflare(request) }
+        }
+        bypassed?.let {
             Log.d(TAG, "Succeeded bypassing Cloudflare: ${request.url}")
             return@runBlocking it
         }
