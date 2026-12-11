@@ -1,0 +1,43 @@
+# CloudStream Mission — Status Board
+
+Branch: `integrate/cloudstream-full-integration` (base `f850b62ac` on `integrate/luqman-1.1.0-beta.5-rebase`)
+Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds banned (RAM).
+
+## Evidence base (2026-12-11, read-only audits)
+
+- Log `/sdcard/Download/mewmobile/11_12-10-52-40_071.log`: no crash. 38,400 lines/7 min.
+- Root causes proven in code:
+  1. `AccountManager` + sync family missing from shims/AAR → StreamPlay/TorraStream `NoClassDefFoundError`, retried uncached every operation.
+  2. Repo re-import loop: trim-only vs normalized URL comparison → 368× "already added" ×11 repos.
+  3. Timeout layering conflict: 25s outer cap kills providers using legitimate 120s stage budgets; 15s discovery clamp vs upstream 120s.
+  4. Work multiplication: nested semaphores (8×3, 4×4) + detached zombie tasks releasing permits early; sequential per-provider verify chains.
+  5. No negative caching for failed plugin loads; no search/main-page result cache; HLS variant expansion sequential per link.
+  6. Logging amplification ~57 lines/s through one synchronized logger; O(n) copy-per-entry in-app logger.
+  7. Cold load serialization: global `pluginLoadLock` + whole-file read + pure-Kotlin SHA-256.
+  8. UI gaps: CS3 no dedicated screen/route/progress/confirms/empty states; per-provider errors swallowed in streams UI; CS torrents excluded from debrid.
+
+## Mission board
+
+| # | Task | Owner | State |
+|---|---|---|---|
+| P0-1 | AccountManager/sync shim surface (upstream-faithful, fail-soft) | Write specialist → CEO | **In CI** (run 48733298477, compile-check, no `[build-apk]`) |
+| P0-2 | Repo import loop fix (normalize both sides, typed AlreadyAdded, attempt memo + poll quiet-break) | Write specialist (Manager spec ready, CEO rulings applied) | Spec ready — starts after P0-1 CI green |
+| P0-3 | Plugin load-failure memo/backoff + surface load error on plugin card | Write specialist (Manager spec ready) | Spec ready |
+| P0-4 | Timeout layering: per-stage budgets (discovery 30s/120s, chain 300s, outer 360s), permit held to true completion + 30s grace | Write specialist (Manager spec ready) | Spec ready |
+| P0-5 | Logging gate (debug flag) + InAppLogger append-only | Manager plan → write specialist | Queued |
+| P1 | Search/main-page caches, HLS expansion defer/parallel, MessageDigest streaming hash, per-plugin load locks | — | Queued |
+| P1 | CS3 screen parity (route, lazy list, progress, confirms, empty states), streams error surfacing, debrid for CS torrents | — | Queued |
+| Gate | Full `[build-apk]` CI build → device test on POCO (install, repo add, StreamPlay load, search, play) | Read-only verifier + Founder device | After P0 compile-clean |
+
+## Decisions taken
+
+- 2026-12-11: No local builds (device RAM). CI is the only build path.
+- 2026-12-11: Shims follow upstream `recloudstream/cloudstream @ 3496e5f` signatures; no-account fail-soft semantics (no fake logged-in state).
+- 2026-12-11: Read-only audit → CEO synthesis → write tasks, per AGENT_ORG.md.
+- 2026-12-11 (Manager batch-2 plan rulings):
+  - P0-2/R2-3: success/already-added memo permanent per generation; transient failures retry only on next plugin-load-triggered sync (never in poll loop), timestamped.
+  - P0-2/R2-2: poll breaks after 2 consecutive no-op passes; any new plugin load or registry-set change resets.
+  - P0-3/R3-2: `setPluginEnabled(true)` clears load-failure memo (explicit user retry); automatic paths stay backoff-bound (30s→300s cap, fingerprint-invalidated).
+  - P0-4/R4-1: provider chain 300s, streams outer backstop 360s; discovery default 30s, max 120s; home/search settle outers 35s (surface-only). Perceived wait bounded by progressive rendering + user autoplay timeout.
+  - P0-4: legacy-5s hint treatment applied to all stages, falsifiable via new `cs-*-timeout-config` diagnostic logs.
+  - Order: P0-2 → P0-3 → P0-4 sequential, each gated on CI host tests + compile green. P0-1 shim fix (aa6a0dbe6) must pass CI first.
