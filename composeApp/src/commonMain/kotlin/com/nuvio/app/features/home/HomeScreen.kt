@@ -1008,15 +1008,12 @@ fun HomeScreen(
         val homeSectionPadding = homeSectionHorizontalPaddingForWidth(maxWidth.value)
         val posterCardStyle = rememberPosterCardStyleUiState()
         val continueWatchingLayout = rememberContinueWatchingLayout(maxWidth.value, posterCardStyle)
-        val cloudStreamUiState by remember {
+        val runnableCloudStreamProviders by remember {
             CloudStreamRepository.initialize()
             CloudStreamRepository.uiState
-        }.collectAsStateWithLifecycle()
+        }.collectMappedAsState { state -> state.plugins.filter { it.isRunnable } }
         val selectedCloudStreamProviderId by HomeRepository.selectedCloudStreamProviderId.collectAsStateWithLifecycle()
         var cloudStreamProviderMenuExpanded by remember { mutableStateOf(false) }
-        val runnableCloudStreamProviders = remember(cloudStreamUiState.plugins) {
-            cloudStreamUiState.plugins.filter { it.isRunnable }
-        }
         val nativeBottomNavigationOverlayHeight =
             if (LocalNuvioBottomNavigationOverlayPadding.current > 0.dp) {
                 nuvioSafeBottomPadding()
