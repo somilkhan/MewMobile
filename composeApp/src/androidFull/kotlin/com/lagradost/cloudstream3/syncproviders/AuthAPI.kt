@@ -138,6 +138,7 @@ abstract class AuthAPI {
         else -> throw NotImplementedError("Unknown inheritance from AuthAPI")
     }
 
+    @Suppress("DEPRECATION_ERROR")
     @Deprecated("Please use the new API for AuthAPI", level = DeprecationLevel.ERROR)
     fun loginInfo(): LoginInfo? {
         return toRepo().authUser()?.let { user ->
@@ -149,6 +150,7 @@ abstract class AuthAPI {
         }
     }
 
+    @Suppress("DEPRECATION_ERROR")
     @Deprecated("Please use the new API for AuthAPI", level = DeprecationLevel.ERROR)
     suspend fun getPersonalLibrary(): SyncAPI.LibraryMetadata? {
         return (toRepo() as? SyncRepo)?.library()?.getOrThrow()

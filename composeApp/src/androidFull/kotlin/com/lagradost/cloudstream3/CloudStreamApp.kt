@@ -50,6 +50,10 @@ class CloudStreamApp {
             return getKey<T>(path) ?: defVal
         }
 
+        inline fun <reified T : Any> getKey(folder: String, path: String, defVal: T): T? {
+            return getKey<T>(folder, path) ?: defVal
+        }
+
         fun <T> setKey(path: String, value: T) {
             context?.let { currentContext ->
                 with(DataStore) { currentContext.setKey(path, value) }
