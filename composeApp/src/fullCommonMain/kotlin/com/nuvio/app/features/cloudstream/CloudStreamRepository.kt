@@ -221,7 +221,8 @@ actual object CloudStreamRepository {
                     } else {
                         _uiState.update { current ->
                             current.copy(
-                                repositories = current.repositories + CloudStreamRepositoryItem(repository),
+                                repositories = (current.repositories + CloudStreamRepositoryItem(repository))
+                                    .distinctBy { it.manifest.sourceUrl },
                                 plugins = (current.plugins + plugins.map(::newPluginItem))
                                     .distinctBy { it.metadata.id.value }
                                     .sortedBy { it.metadata.name.lowercase() },
@@ -1099,7 +1100,7 @@ private fun cancelInFlightLoadLinksRequests() {
             compatibility = resolveCompatibility(metadata),
         )
 
-    private fun setPluginLoadError(pluginId: String, message: String) {
+    private fun setPluginLoadError(pluginId: String, message: String?) {
         _uiState.update { current ->
             current.copy(
                 plugins = current.plugins.map { item ->
@@ -1164,8 +1165,9 @@ private fun cancelInFlightLoadLinksRequests() {
             )
         }
         return CloudStreamUiState(
-            repositories = repositories,
-            plugins = plugins,
+            // Dedup legacy persisted duplicates (LazyColumn keys are per-item ids/urls).
+            repositories = repositories.distinctBy { it.manifest.sourceUrl },
+            plugins = plugins.distinctBy { it.metadata.id.value },
             registryRevision = 1,
             securityWarningAccepted = stored.securityWarningAccepted,
             autoUpdatesEnabled = stored.autoUpdatesEnabled,
@@ -1269,6 +1271,11 @@ private fun cancelInFlightLoadLinksRequests() {
             }
             provider ?: error("CloudStream provider adapter was not found")
             val result = provider.block()
+            // Success clears a stale load-memo error still shown on the plugin card.
+            // setPluginLoadError only maps items (no registryRevision bump).
+            if (_uiState.value.plugins.firstOrNull { it.metadata.id.value == providerId }?.errorMessage != null) {
+                setPluginLoadError(providerId, null)
+            }
             result
         }
             .onFailure { log.w(it) { "CloudStream provider request failed id=$providerId" } }
