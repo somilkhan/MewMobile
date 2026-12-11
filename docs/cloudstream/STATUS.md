@@ -27,7 +27,7 @@ Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds ba
 | P0-5 | Logging gate (debug flag) + InAppLogger append-only | Manager plan → write specialist | Queued |
 | P1 | Search/main-page caches, HLS expansion defer/parallel, MessageDigest streaming hash, per-plugin load locks | — | Queued |
 | P1 | CS3 screen parity (route, lazy list, progress, confirms, empty states), streams error surfacing, debrid for CS torrents | — | Queued |
-| Gate | Full `[build-apk]` CI build → device test on POCO (install, repo add, StreamPlay load, search, play) | Read-only verifier + Founder device | **Deferred to mission end** (founder directive 2026-12-11 night): no intermediate device tests; single `[build-apk]` + device pass after P1 batches complete. APK run 48738145116 (P0-only) will be superseded by final build. |
+| Gate | Full `[build-apk]` CI build → device test on POCO (install, repo add, StreamPlay load, search, play) | Read-only verifier + Founder device | **Final APK in progress** — verifier rounds 1–3 clean (F1–F10), CI green (48751898722); this `[build-apk]` commit builds the final artifact `mew-cloudstream-full-debug` for founder device test. Earlier P0-only APK (48738145116) superseded. |
 | P0-5 | Logging gate (RuntimeDiagnostics debug-gated summaries), InAppLogger append-only (no copy-per-entry), release min-severity | Write specialist | ✅ Done (P1a/5 `e8e910fbd`) |
 | P1a | Search-result cache, getMainPage TTL cache, load-cache TTL (10min upstream), loadLinks TTL 120s→20min, streaming MessageDigest in androidFull loadPlugin verify | Write specialist | ✅ Done A1–A5 (`f97bc46ad`…`e8e910fbd`) + CEO `addRepository` revision bump; CI green (48739786609) |
 | P1b | UI mechanical: CS settings LazyColumn, streams per-group error surfacing, Home narrow flow projection, initialize() off composition, streams remember(group) | Write specialist | ✅ Done B1–B5 (`0eca88836`…`12055b0e5`), CI green (48742066327) |
@@ -37,6 +37,8 @@ Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds ba
 
 - F1: repo-sync poll quiet-break removed (full 15×500ms window restored; memo prevents re-fetch). F2: bypass gate — late Responses closed, pool max 2 threads, interrupt-drain. F3: getMainPage single per-provider deadline, Catalog 125s outer, downloads provider cap 15s→300s + total cap 25s→360s (CEO: downloads may legitimately take minutes for slow CS providers, matching streams worst case), grace-cancellation swallowed into timed-out result. F4: streams error rows reachable when all groups fail. F5: debrid predicates coherent for CS (repo prefix, pending-autoplay, uncached presentation). F6: search/mainPage/load cache keys profile-scoped. F7: stale plugin load-error cleared on success; restore/addRepository dedup (LazyColumn key safety); per-plugin gate also requires `canInstall`.
 - Superseded limitations below that F5/F7 resolved are kept struck-through by date: debrid pending/presentation gates and per-plugin `canInstall` are now handled.
+
+- Verifier round 2 (file-by-file, 67 files): 0 HIGH; MED-1/MED-2/LOW-3/5/6 fixed in F9/F10 (`34586cb0d`, `05336ad02`). Verifier round 3 spot-check of F9/F10: all correct, safe to ship pending CI (green 48751898722).
 
 ## Known limitations (end-of-mission device pass decides)
 
