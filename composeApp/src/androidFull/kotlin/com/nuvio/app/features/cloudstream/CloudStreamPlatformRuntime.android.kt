@@ -39,6 +39,7 @@ import com.lagradost.cloudstream3.utils.DrmExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.extractorApis
+import com.nuvio.app.core.diagnostics.DiagnosticLogSeverity
 import com.nuvio.app.core.diagnostics.RuntimeDiagnostics
 import dalvik.system.PathClassLoader
 import java.io.ByteArrayInputStream
@@ -271,7 +272,7 @@ internal actual object CloudStreamPlatformRuntime {
             )
             log.i { "[CS-DYN] native repository registered url=$normalized" }
         }.onFailure { error ->
-            RuntimeDiagnostics.recordLog("CloudStream native-repository-register-failure url=$normalized error=${error.message?.take(160)}")
+            RuntimeDiagnostics.recordLog("CloudStream native-repository-register-failure url=$normalized error=${error.message?.take(160)}", DiagnosticLogSeverity.Warn)
             log.w(error) { "[CS-DYN] native repository registration unavailable/failed url=$normalized" }
         }
     }
@@ -332,6 +333,7 @@ internal actual object CloudStreamPlatformRuntime {
         }
         RuntimeDiagnostics.recordLog(
             "cs-plugin-load-memoized id=$pluginId attempt=$attemptCount error=" + error.message?.take(160),
+            DiagnosticLogSeverity.Warn,
         )
     }
 
@@ -460,6 +462,7 @@ internal actual object CloudStreamPlatformRuntime {
         } catch (error: Throwable) {
             RuntimeDiagnostics.recordLog(
                 "CloudStream plugin-load-failure id=" + item.metadata.id.value + " error=" + error.message,
+                DiagnosticLogSeverity.Warn,
             )
             log.e(error) { "Failed to load ${item.metadata.internalName}" }
             APIHolder.allProviders.removeAll { it !in providersBefore && it.sourcePlugin == file.absolutePath }
@@ -666,6 +669,7 @@ internal actual object CloudStreamPlatformRuntime {
                 }
                 RuntimeDiagnostics.recordLog(
                     "CloudStream repository-import-failed url=" + normalized + " error=" + result.message,
+                    DiagnosticLogSeverity.Warn,
                 )
             }
         }

@@ -5,6 +5,7 @@ import com.nuvio.app.features.addons.httpGetBytesWithHeaders
 import com.nuvio.app.features.addons.httpGetText
 import com.nuvio.app.features.addons.httpRequestRaw
 import com.nuvio.app.features.plugins.currentEpochMillis
+import com.nuvio.app.core.diagnostics.DiagnosticLogSeverity
 import com.nuvio.app.core.diagnostics.RuntimeDiagnostics
 import com.nuvio.app.features.profiles.ProfileRepository
 import kotlinx.coroutines.CancellationException
@@ -715,6 +716,7 @@ actual object CloudStreamRepository {
             .onFailure { error ->
                 RuntimeDiagnostics.recordLog(
                     "cs-mainpage-failure id=$providerId error=${error.message?.take(160)}",
+                    DiagnosticLogSeverity.Warn,
                 )
             }
     }
@@ -759,7 +761,7 @@ actual object CloudStreamRepository {
                         RuntimeDiagnostics.recordLog("cs-search-provider-start id=$id")
                         providerResult(id) { search(query.trim()) }
                             .onSuccess { items -> RuntimeDiagnostics.recordLog("cs-search-provider-success id=$id count=${items.size}") }
-                            .onFailure { error -> RuntimeDiagnostics.recordLog("cs-search-provider-failure id=$id error=${error.message?.take(160)}") }
+                            .onFailure { error -> RuntimeDiagnostics.recordLog("cs-search-provider-failure id=$id error=${error.message?.take(160)}", DiagnosticLogSeverity.Warn) }
                     }
                 }
             }.map { it.await() }
@@ -825,7 +827,7 @@ actual object CloudStreamRepository {
                 RuntimeDiagnostics.recordLog("cs-load-success id=$providerId episodes=${item.episodes.size}")
             }
             .onFailure { error ->
-                RuntimeDiagnostics.recordLog("cs-load-failure id=$providerId dataKind=$dataKind error=${error.message?.take(160)}")
+                RuntimeDiagnostics.recordLog("cs-load-failure id=$providerId dataKind=$dataKind error=${error.message?.take(160)}", DiagnosticLogSeverity.Warn)
             }
     }
 
