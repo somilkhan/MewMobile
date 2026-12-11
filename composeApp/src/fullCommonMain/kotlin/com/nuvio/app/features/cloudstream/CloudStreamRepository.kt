@@ -219,6 +219,7 @@ actual object CloudStreamRepository {
                                 plugins = (current.plugins + plugins.map(::newPluginItem))
                                     .distinctBy { it.metadata.id.value }
                                     .sortedBy { it.metadata.name.lowercase() },
+                                registryRevision = current.registryRevision + 1,
                             )
                         }
                         CloudStreamPlatformRuntime.registerNativeRepository(

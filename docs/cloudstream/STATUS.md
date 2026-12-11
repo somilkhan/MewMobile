@@ -27,7 +27,11 @@ Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds ba
 | P0-5 | Logging gate (debug flag) + InAppLogger append-only | Manager plan → write specialist | Queued |
 | P1 | Search/main-page caches, HLS expansion defer/parallel, MessageDigest streaming hash, per-plugin load locks | — | Queued |
 | P1 | CS3 screen parity (route, lazy list, progress, confirms, empty states), streams error surfacing, debrid for CS torrents | — | Queued |
-| Gate | Full `[build-apk]` CI build → device test on POCO (install, repo add, StreamPlay load, search, play) | Read-only verifier + Founder device | **In progress** — `[build-apk]` commit pushed after batched CI green (48736426087); APK artifact `mew-cloudstream-full-debug` for founder device test |
+| Gate | Full `[build-apk]` CI build → device test on POCO (install, repo add, StreamPlay load, search, play) | Read-only verifier + Founder device | **Deferred to mission end** (founder directive 2026-12-11 night): no intermediate device tests; single `[build-apk]` + device pass after P1 batches complete. APK run 48738145116 (P0-only) will be superseded by final build. |
+| P0-5 | Logging gate (RuntimeDiagnostics debug-gated summaries), InAppLogger append-only (no copy-per-entry), release min-severity | Write specialist | ✅ Done (P1a/5 `e8e910fbd`) |
+| P1a | Search-result cache, getMainPage TTL cache, load-cache TTL (10min upstream), loadLinks TTL 120s→20min, streaming MessageDigest in androidFull loadPlugin verify | Write specialist | ✅ Done A1–A5 (`f97bc46ad`…`e8e910fbd`) + CEO `addRepository` revision bump; CI pending |
+| P1b | UI mechanical: CS settings LazyColumn, streams per-group error surfacing, Home narrow flow projection, initialize() off composition, streams remember(group) | Write specialist | Batch B |
+| P1c | CS torrent→infoHash/debrid eligibility, DdosGuard/Cloudflare bypass timeout bound, iOS per-plugin install guard | Write specialist | Batch C |
 
 ## Decisions taken
 
