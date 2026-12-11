@@ -830,6 +830,13 @@ internal fun StreamList(
             splitPinnedSources(filteredGroups, pinnedSourceIds)
         }
     }
+    // Grouping/sorting per section is computed once per pinnedFirst change here in
+    // composition instead of on every LazyListScope DSL execution in streamSection
+    // (which cannot call remember itself). Keyed by the same section keys the
+    // streamSection call sites below build.
+    val sectionGroupings = remember(pinnedFirst) {
+        buildStreamSectionGroupings(pinnedFirst)
+    }
 
     val listState = rememberLazyListState()
     // As on TV, picking another addon filter starts at the top of its results. Only a change of
@@ -896,8 +903,10 @@ internal fun StreamList(
 
             else -> {
                 pinnedFirst.pinnedGroups.forEachIndexed { pinnedIndex, group ->
+                    val sectionKey = "pinned:" + streamSectionRenderKey(groupIndex = pinnedIndex, group = group)
                     streamSection(
-                        sectionKey = "pinned:" + streamSectionRenderKey(groupIndex = pinnedIndex, group = group),
+                        sectionKey = sectionKey,
+                        grouping = sectionGroupings[sectionKey],
                         group = group,
                         showHeader = true,
                         debridEnabled = debridEnabled,
@@ -914,8 +923,10 @@ internal fun StreamList(
                     )
                 }
                 pinnedFirst.remainingGroups.forEachIndexed { groupIndex, group ->
+                    val sectionKey = streamSectionRenderKey(groupIndex = groupIndex, group = group)
                     streamSection(
-                        sectionKey = streamSectionRenderKey(groupIndex = groupIndex, group = group),
+                        sectionKey = sectionKey,
+                        grouping = sectionGroupings[sectionKey],
                         group = group,
                         showHeader = uiState.selectedFilter == null,
                         debridEnabled = debridEnabled,
@@ -961,9 +972,42 @@ internal fun StreamList(
     }
 }
 
+private data class StreamSectionGrouping(
+    val streamsBySource: Map<String, List<StreamItem>>,
+    val sortedSources: List<String>,
+)
+
+private fun AddonStreamGroup.toStreamSectionGrouping(): StreamSectionGrouping {
+    val streamsBySource = streams.groupBy { stream ->
+        stream.sourceName?.takeIf { it.isNotBlank() } ?: stream.addonName
+    }
+    return StreamSectionGrouping(
+        streamsBySource = streamsBySource,
+        sortedSources = streamsBySource.keys.sortedBy { it.lowercase() },
+    )
+}
+
+private fun buildStreamSectionGroupings(
+    pinnedFirst: PinnedFirstStreamGroups,
+): Map<String, StreamSectionGrouping> = buildMap {
+    pinnedFirst.pinnedGroups.forEachIndexed { pinnedIndex, group ->
+        put(
+            "pinned:" + streamSectionRenderKey(groupIndex = pinnedIndex, group = group),
+            group.toStreamSectionGrouping(),
+        )
+    }
+    pinnedFirst.remainingGroups.forEachIndexed { groupIndex, group ->
+        put(
+            streamSectionRenderKey(groupIndex = groupIndex, group = group),
+            group.toStreamSectionGrouping(),
+        )
+    }
+}
+
 private fun LazyListScope.streamSection(
     sectionKey: String,
     group: AddonStreamGroup,
+    grouping: StreamSectionGrouping?,
     showHeader: Boolean,
     debridEnabled: Boolean,
     appendInstantServiceToDefaultName: Boolean,
@@ -1002,10 +1046,10 @@ private fun LazyListScope.streamSection(
         }
     }
 
-    val streamsBySource = group.streams.groupBy { stream ->
+    val streamsBySource = grouping?.streamsBySource ?: group.streams.groupBy { stream ->
         stream.sourceName?.takeIf { it.isNotBlank() } ?: stream.addonName
     }
-    val sortedSources = streamsBySource.keys.sortedBy { it.lowercase() }
+    val sortedSources = grouping?.sortedSources ?: streamsBySource.keys.sortedBy { it.lowercase() }
     val showSourceHeaders = sortedSources.size > 1
 
     sortedSources.forEachIndexed { sourceIndex, sourceName ->
