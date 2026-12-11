@@ -107,10 +107,13 @@ fun CloudStreamPlaybackSource.toStreamItem(
     )
     val qualityLabel = quality?.cloudStreamQualityLabel()
     val inferredStreamType = inferCloudStreamType(parsedUrl.url)
+    val magnetInfo = parseCloudStreamMagnet(parsedUrl.url)
     return StreamItem(
         name = listOfNotNull(name.takeIf { it.isNotBlank() }, qualityLabel).joinToString(" · "),
         title = name,
         url = parsedUrl.url,
+        infoHash = magnetInfo?.infoHash,
+        fileIdx = magnetInfo?.fileIdx,
         sourceName = name,
         addonName = providerName,
         addonId = "cloudstream:${sha256Hex(providerId.encodeToByteArray()).take(16)}",
@@ -158,6 +161,86 @@ internal fun mergeCloudStreamRequestHeaders(
         putHeader("Referer", effectiveReferer)
     }
     return merged
+}
+
+/** Torrent identity parsed from a magnet link: canonical info hash plus optional file index. */
+internal data class CloudStreamMagnetInfo(
+    val infoHash: String,
+    val fileIdx: Int?,
+)
+
+/**
+ * Parses `magnet:?xt=urn:btih:<hash>` plus the optional `ix=<fileIdx>` parameter.
+ *
+ * A 40-hex hash is normalized to lowercase; a 32-char RFC4648 base32 hash is converted to
+ * lowercase hex (32 chars * 5 bits = 20 bytes = 40 hex). Addon streams store `infoHash`
+ * verbatim (StreamParser), but magnet tokens arrive in either encoding and the debrid
+ * cache checks key on the canonical lowercase hex (LocalDebridService), so CS stores the
+ * canonical form here. The stream url keeps the original magnet untouched, so torrent
+ * creation still receives the provider's exact link (DebridMagnetBuilder passes it through).
+ *
+ * Returns null for non-magnet urls and for magnets whose btih hash does not parse, which
+ * preserves today's behaviour (no infoHash/fileIdx). An invalid `ix` only drops fileIdx.
+ */
+internal fun parseCloudStreamMagnet(rawUrl: String): CloudStreamMagnetInfo? {
+    val trimmed = rawUrl.trim()
+    if (!trimmed.startsWith("magnet:", ignoreCase = true)) return null
+    val query = trimmed.substringAfter('?', missingDelimiterValue = "")
+    if (query.isBlank()) return null
+
+    var hashToken: String? = null
+    var fileIdx: Int? = null
+    for (param in query.split('&')) {
+        val key = param.substringBefore('=', missingDelimiterValue = "").trim()
+        val value = param.substringAfter('=', missingDelimiterValue = "").trim()
+        when {
+            key.equals("xt", ignoreCase = true) &&
+                value.startsWith("urn:btih:", ignoreCase = true) &&
+                hashToken == null ->
+                hashToken = value.substring("urn:btih:".length)
+            key.equals("ix", ignoreCase = true) && fileIdx == null ->
+                fileIdx = value
+                    .takeIf { candidate -> candidate.isNotEmpty() && candidate.all { it in '0'..'9' } }
+                    ?.toIntOrNull()
+        }
+    }
+
+    val infoHash = normalizeCloudStreamMagnetHash(hashToken?.trim().orEmpty()) ?: return null
+    return CloudStreamMagnetInfo(infoHash = infoHash, fileIdx = fileIdx)
+}
+
+private fun normalizeCloudStreamMagnetHash(token: String): String? = when {
+    token.length == 40 && token.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' } ->
+        token.lowercase()
+    token.length == 32 -> base32CloudStreamHashToHex(token)
+    else -> null
+}
+
+private fun base32CloudStreamHashToHex(token: String): String? {
+    // RFC4648 base32 without padding: 32 chars * 5 bits = 160 bits = 20 bytes exactly.
+    val bytes = ByteArray(20)
+    var buffer = 0
+    var bufferedBits = 0
+    var byteIndex = 0
+    for (char in token) {
+        val value = when (char) {
+            in 'A'..'Z' -> char - 'A'
+            in 'a'..'z' -> char - 'a'
+            in '2'..'7' -> char - '2' + 26
+            else -> return null
+        }
+        buffer = (buffer shl 5) or value
+        bufferedBits += 5
+        if (bufferedBits >= 8) {
+            bufferedBits -= 8
+            bytes[byteIndex++] = ((buffer ushr bufferedBits) and 0xFF).toByte()
+            buffer = buffer and ((1 shl bufferedBits) - 1)
+        }
+    }
+    if (byteIndex != bytes.size) return null
+    return bytes.joinToString(separator = "") { byte ->
+        (byte.toInt() and 0xFF).toString(radix = 16).padStart(2, '0')
+    }
 }
 
 private fun Int.cloudStreamQualityLabel(): String? =

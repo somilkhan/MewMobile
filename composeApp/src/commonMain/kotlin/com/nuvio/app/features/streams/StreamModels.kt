@@ -152,8 +152,22 @@ data class StreamItem(
             .distinct()
             .toList()
 
+    /**
+     * CloudStream torrent with a parsed info hash (see CloudStreamNuvioAdapter magnet parsing).
+     * CS stream ids use the `cloudstream:` prefix (per provider), unlike `addon:` ids.
+     */
+    val isCloudStreamDebridCandidate: Boolean
+        get() = addonId.startsWith("cloudstream:") && !infoHash.isNullOrBlank() && needsLocalDebridResolve
+
+    /**
+     * Shared debrid-eligibility predicate. Historically addon-only; deliberately widened so
+     * CloudStream torrents with a parsed [infoHash] are debrid candidates too. The addon
+     * branch is unchanged. Callers gating on this predicate (preparer, presentation,
+     * autoplay, selectability) therefore include eligible CS streams automatically.
+     */
     val isAddonDebridCandidate: Boolean
-        get() = isInstalledAddonStream && (needsLocalDebridResolve || isDirectDebridStream)
+        get() = (isInstalledAddonStream && (needsLocalDebridResolve || isDirectDebridStream)) ||
+            isCloudStreamDebridCandidate
 
     val hasPlayableSource: Boolean
         get() = url != null || infoHash != null || externalUrl != null || clientResolve != null || ytId != null ||
@@ -340,6 +354,13 @@ val StreamItem.isLocalDownload: Boolean
 
 val AddonStreamGroup.isLocalDownload: Boolean
     get() = addonId == DOWNLOADED_ADDON_ID
+
+/**
+ * True for CloudStream groups: per-provider groups use `cloudstream:` ids and
+ * repository-merged groups use `cloudstream-repo:` ids (see MewCloudStreamFetchSupport).
+ */
+val AddonStreamGroup.isCloudStreamGroup: Boolean
+    get() = addonId.startsWith("cloudstream:") || addonId.startsWith("cloudstream-repo:")
 
 enum class StreamsEmptyStateReason {
     NoAddonsInstalled,

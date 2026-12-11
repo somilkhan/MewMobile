@@ -623,9 +623,13 @@ object StreamsRepository {
             _uiState.update { it.withoutPendingGroups() }
 
             launch {
+                // CloudStream groups are debrid-eligible too (torrents with a parsed
+                // infoHash); include them alongside installed addon groups.
+                val debridEligibleGroupIds = installedAddonIds +
+                    _uiState.value.groups.filter { it.isCloudStreamGroup }.map { it.addonId }
                 DirectDebridStreamPreparer.prepare(
                     streams = _uiState.value.groups
-                        .filter { it.addonId in installedAddonIds }
+                        .filter { it.addonId in debridEligibleGroupIds }
                         .flatMap { it.streams },
                     season = season,
                     episode = episode,
@@ -638,7 +642,7 @@ object StreamsRepository {
                                 groups = current.groups,
                                 original = original,
                                 prepared = prepared,
-                                eligibleGroupIds = installedAddonIds,
+                                eligibleGroupIds = debridEligibleGroupIds,
                             ),
                         )
                     }

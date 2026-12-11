@@ -343,7 +343,7 @@ private fun CoroutineScope.launchStreamSearchTasks(
  * as on TV, so every screen joining the search gets the checked streams instead of asking again.
  * A failed check leaves the streams unchecked rather than ending the whole search.
  */
-private suspend fun AddonStreamGroup.withDebridAvailability(): AddonStreamGroup {
+internal suspend fun AddonStreamGroup.withDebridAvailability(): AddonStreamGroup {
     if (streams.isEmpty()) return this
     val eligibleGroupIds = setOf(addonId)
     if (!LocalDebridAvailabilityService.hasPendingCacheCheck(listOf(this), eligibleGroupIds)) return this

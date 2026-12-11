@@ -26,6 +26,7 @@ import com.nuvio.app.features.streams.StreamLoadCompletion
 import com.nuvio.app.features.streams.StreamSearchSessions
 import com.nuvio.app.features.streams.StreamSearchTargets
 import com.nuvio.app.features.streams.mewStreamSearchExtras
+import com.nuvio.app.features.streams.isCloudStreamGroup
 import com.nuvio.app.features.streams.withoutPendingGroups
 import com.nuvio.app.features.streams.StreamsUiState
 import com.nuvio.app.features.streams.sortedForGroupedDisplay
@@ -499,9 +500,13 @@ object PlayerStreamsRepository {
                 "Finished loading player streams type=$type id=$videoId groups=${stateFlow.value.groups.size} streams=${stateFlow.value.groups.sumOf { it.streams.size }}",
             )
             launch {
+                // CloudStream groups are debrid-eligible too (torrents with a parsed
+                // infoHash); include them alongside installed addon groups.
+                val debridEligibleGroupIds = installedAddonIds +
+                    stateFlow.value.groups.filter { it.isCloudStreamGroup }.map { it.addonId }
                 DirectDebridStreamPreparer.prepare(
                     streams = stateFlow.value.groups
-                        .filter { it.addonId in installedAddonIds }
+                        .filter { it.addonId in debridEligibleGroupIds }
                         .flatMap { it.streams },
                     season = season,
                     episode = episode,
@@ -514,7 +519,7 @@ object PlayerStreamsRepository {
                                 groups = current.groups,
                                 original = original,
                                 prepared = prepared,
-                                eligibleGroupIds = installedAddonIds,
+                                eligibleGroupIds = debridEligibleGroupIds,
                             ),
                         )
                     }

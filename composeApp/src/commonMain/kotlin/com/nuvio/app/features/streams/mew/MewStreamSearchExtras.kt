@@ -170,7 +170,9 @@ internal fun CoroutineScope.launchMewStreamSearchTasks(
                 isLoading = false,
                 error = "${providerGroup.addonName} timed out",
             )
-            onCompletion(StreamLoadCompletion.Addon(group))
+            // Same debrid cache annotation as addon groups (StreamSearchSessions), so
+            // CloudStream torrents with a parsed infoHash are prioritized when cached.
+            onCompletion(StreamLoadCompletion.Addon(group.withDebridAvailability()))
         }
     }
 }
