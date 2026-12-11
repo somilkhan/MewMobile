@@ -591,13 +591,14 @@ object DownloadsRepository {
             onFailure = { message ->
                 scope.launch {
                     dropHandle(item.id)
+                    val resolvedError = message.ifBlank { getString(Res.string.download_failed) }
                     mutateItem(item.id) { current ->
                         if (current.status != DownloadStatus.Downloading) {
                             current
                         } else {
                             current.copy(
                                 status = DownloadStatus.Failed,
-                                errorMessage = message.ifBlank { getString(Res.string.download_failed) },
+                                errorMessage = resolvedError,
                                 updatedAtEpochMs = DownloadsClock.nowEpochMs(),
                             )
                         }

@@ -50,6 +50,7 @@ import com.nuvio.app.features.debrid.DebridStreamMetadata
 import com.nuvio.app.features.debrid.DebridStreamPreferences
 import com.nuvio.app.features.details.MetaVideo
 import com.nuvio.app.features.downloads.BatchDialogStep
+import com.nuvio.app.features.downloads.DownloadSourceOption
 import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.features.downloads.EpisodePlanStatus
 import com.nuvio.app.features.downloads.PlannedEpisodeItem

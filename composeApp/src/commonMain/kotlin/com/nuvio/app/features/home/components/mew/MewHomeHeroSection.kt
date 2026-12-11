@@ -93,6 +93,7 @@ import com.nuvio.app.core.format.extractReleaseYearForDisplay
 import com.nuvio.app.core.ui.rememberActionAccentStyle
 import com.nuvio.app.core.ui.sumiBlossomVine
 import com.nuvio.app.core.ui.LocalTvLayoutProfile
+import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.rememberAnimatedLineBrush
 import com.nuvio.app.core.ui.rememberAnimatedSoftBrush
 import com.nuvio.app.core.ui.heroStretchHeight

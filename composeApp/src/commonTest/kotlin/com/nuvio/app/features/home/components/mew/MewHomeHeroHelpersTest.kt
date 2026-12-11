@@ -1,4 +1,4 @@
-package com.nuvio.app.features.home.components.mew
+package com.nuvio.app.features.home.components
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
