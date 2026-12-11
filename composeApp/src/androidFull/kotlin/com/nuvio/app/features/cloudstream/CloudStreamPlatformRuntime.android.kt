@@ -45,6 +45,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.lang.ref.WeakReference
+import java.security.MessageDigest
 import java.util.Collections
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
@@ -378,7 +379,7 @@ internal actual object CloudStreamPlatformRuntime {
             }
         }
         item.metadata.fileHash?.let { expectedHash ->
-            require(expectedHash.matches(file.readBytes())) {
+            require(expectedHash.matchesStreamingSha256(file)) {
                 "Installed CloudStream package SHA-256 no longer matches metadata"
             }
         }
@@ -762,6 +763,29 @@ internal actual object CloudStreamPlatformRuntime {
             PluginManager.unregister(path)
         }
     }
+}
+
+/**
+ * Streaming equivalent of [CloudStreamFileHash.matches] for on-disk packages:
+ * hashes the file in 64KB chunks instead of reading it wholly into memory.
+ * Semantics match the pure-Kotlin check exactly (sha256 only, case-insensitive
+ * hex comparison); the pure-Kotlin path remains for in-memory callers.
+ */
+private fun CloudStreamFileHash.matchesStreamingSha256(file: File): Boolean {
+    if (!algorithm.equals("sha256", ignoreCase = true)) return false
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            if (count > 0) digest.update(buffer, 0, count)
+        }
+    }
+    val actualHex = digest.digest().joinToString("") { byte ->
+        byte.toUByte().toString(16).padStart(2, '0')
+    }
+    return actualHex.equals(hex, ignoreCase = true)
 }
 
 private class CloudStreamIdentityContext(base: Context) : ContextWrapper(base) {
