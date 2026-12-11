@@ -2150,6 +2150,7 @@
     <string name="profile_pin_set_requires_internet">Connect to the internet to set a PIN.</string>
     <string name="profile_primary_addons_required">This profile uses primary addons.</string>
     <string name="streams_failed_to_load_scraper">Failed to load %1$s</string>
+    <string name="streams_group_load_failed">Failed to load streams: %1$s</string>
     <string name="stream_default_name">Stream</string>
     <string name="source_embedded">Embedded</string>
     <string name="trakt_authorization_denied">Authorization denied</string>

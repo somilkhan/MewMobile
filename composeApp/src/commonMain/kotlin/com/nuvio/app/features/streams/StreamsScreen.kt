@@ -977,13 +977,27 @@ private fun LazyListScope.streamSection(
     resumePositionMs: Long?,
     resumeProgressFraction: Float?,
 ) {
-    if (group.streams.isEmpty() && !group.isLoading) return
+    val groupError = group.error?.takeIf { it.isNotBlank() }
+    if (group.streams.isEmpty() && !group.isLoading && groupError == null) return
 
     if (showHeader) {
         item(key = "header_$sectionKey") {
             StreamSectionHeader(
                 group = group,
                 fetchingText = fetchingText,
+            )
+        }
+    }
+
+    if (group.streams.isEmpty() && groupError != null) {
+        item(key = "error_$sectionKey") {
+            Text(
+                text = stringResource(Res.string.streams_group_load_failed, groupError),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
             )
         }
     }
