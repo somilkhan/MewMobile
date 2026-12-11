@@ -48,6 +48,7 @@ import java.io.File
 import java.lang.ref.WeakReference
 import java.security.MessageDigest
 import java.util.Collections
+import java.util.concurrent.TimeUnit
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CancellationException
@@ -825,16 +826,34 @@ private class AndroidDexCloudStreamProvider(
                             listOf(com.lagradost.cloudstream3.MainPageData(api.name, api.mainUrl, false))
                         }
 
+                        // ONE overall deadline for this provider's whole getMainPage call:
+                        // every MainPageData request (parallel or sequential) runs with
+                        // only the time remaining until the deadline, so N requests cannot
+                        // compound into N x discoveryTimeoutMs.
+                        val deadlineNanos = System.nanoTime() +
+                            TimeUnit.MILLISECONDS.toNanos(discoveryTimeoutMs)
+
                         suspend fun loadRequest(
                             data: com.lagradost.cloudstream3.MainPageData,
                         ): List<Pair<String, List<CloudStreamSearchItem>>> {
                             val response = requestGate.withPermit {
-                                runCatching {
-                                    withTimeout(discoveryTimeoutMs) {
-                                        api.getMainPage(
-                                            page.coerceAtLeast(1),
-                                            MainPageRequest(data.name, data.data, data.horizontalImages),
-                                        )
+                                val remainingMs = TimeUnit.NANOSECONDS.toMillis(
+                                    deadlineNanos - System.nanoTime(),
+                                )
+                                if (remainingMs <= 0) {
+                                    Result.failure(
+                                        TimeoutCancellationException(
+                                            "CloudStream main page deadline exceeded api=${api.name} request=${data.name}",
+                                        ),
+                                    )
+                                } else {
+                                    runCatching {
+                                        withTimeout(remainingMs) {
+                                            api.getMainPage(
+                                                page.coerceAtLeast(1),
+                                                MainPageRequest(data.name, data.data, data.horizontalImages),
+                                            )
+                                        }
                                     }
                                 }
                             }

@@ -7,6 +7,12 @@ package com.nuvio.app.features.catalog
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.cloudstream.CloudStreamSearchItem
 import com.nuvio.app.features.cloudstream.toMetaPreview
+import kotlinx.coroutines.withTimeoutOrNull
+
+// Outer backstop above the 120s discovery stage maximum; mirrors Discover
+// (CLOUDSTREAM_DISCOVER_PAGE_TIMEOUT_MS in MewCloudStreamSearchSupport). The runtime
+// enforces the per-request stage timeout inside getMainPage.
+private const val CLOUDSTREAM_CATALOG_PAGE_TIMEOUT_MS = 125_000L
 
 internal fun selectCloudStreamCategoryItems(
     categories: List<Pair<String, List<CloudStreamSearchItem>>>,
@@ -32,8 +38,13 @@ internal suspend fun fetchCloudStreamCatalogPage(
             .orEmpty()
             .map { it.toMetaPreview() }
     } else {
+        // Same failure handling as Discover's loadCloudStreamDiscoverPage: on outer
+        // timeout throw so the catalog caller surfaces its usual error state.
+        val categories = withTimeoutOrNull(CLOUDSTREAM_CATALOG_PAGE_TIMEOUT_MS) {
+            CloudStreamRepository.getMainPage(target.providerId, pageNumber).getOrThrow()
+        } ?: throw IllegalStateException("CloudStream catalog page timed out")
         selectCloudStreamCategoryItems(
-            categories = CloudStreamRepository.getMainPage(target.providerId, pageNumber).getOrThrow(),
+            categories = categories,
             categoryName = target.categoryName,
             categoryIndex = target.categoryIndex,
         ).map { it.toMetaPreview() }

@@ -349,15 +349,24 @@ internal suspend fun resolveCloudStreamProviderStreams(
         // Hold the caller's semaphore permit until the detached task actually finishes
         // (cooperative cancellation) instead of releasing it while the plugin keeps
         // running detached. Abandon only after the grace period, and log it.
-        val completedInGrace = withTimeoutOrNull(CLOUDSTREAM_PROVIDER_CANCEL_GRACE_MS) {
-            try {
-                providerTask.await()
-            } catch (error: CancellationException) {
-                // The task's own cancellation is expected here; the caller's is not.
-                currentCoroutineContext().ensureActive()
-            }
-            true
-        } ?: false
+        // Swallow a CancellationException from an OUTER timeout/cancellation landing
+        // during grace (ensureActive below rethrows it): it must fall into the existing
+        // timed-out Result.failure path instead of escaping the resolver. User-initiated
+        // cancellation landing here is likewise swallowed — the caller is already gone,
+        // and returning the timed-out group below is harmless.
+        val completedInGrace = try {
+            withTimeoutOrNull(CLOUDSTREAM_PROVIDER_CANCEL_GRACE_MS) {
+                try {
+                    providerTask.await()
+                } catch (error: CancellationException) {
+                    // The task's own cancellation is expected here; the caller's is not.
+                    currentCoroutineContext().ensureActive()
+                }
+                true
+            } ?: false
+        } catch (error: CancellationException) {
+            false
+        }
         if (!completedInGrace) {
             cloudStreamFetchLog.w {
                 "CloudStream provider task abandoned after cancel grace " +
