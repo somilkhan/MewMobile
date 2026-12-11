@@ -6,7 +6,7 @@
     <string name="theme_graphite">Grafit</string>
     <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Profilháttér kiválasztása</string>
-    <string name="profile_background_member_note">Az egyéni háttér-URL-ek a Mew webes felületén konfigurálhatók.</string>
+    <string name="profile_background_member_note">Az egyéni háttér-URL-ek a Nuvio webes felületén konfigurálhatók.</string>
     <string name="profile_background_normal">Normál</string>
     <string name="profile_background_custom">Egyéni</string>
     <string name="about_licenses_attributions_subtitle">Adatforrások, köszönetnyilvánítások és platformlicencek</string>
@@ -589,7 +589,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Háttérelmosási effektekhez használjuk. Készítette: Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Licenc: Apache License 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
+    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">A forráskód és a licencfeltételek a projekt tárolójában (repository) érhetők el.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licenc: GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>

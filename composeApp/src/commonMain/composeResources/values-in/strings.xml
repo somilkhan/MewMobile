@@ -7,7 +7,7 @@
     <string name="theme_graphite">Grafit</string>
     <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Pilih Latar Profil</string>
-    <string name="profile_background_member_note">URL latar kustom dapat diatur dari panel web Mew.</string>
+    <string name="profile_background_member_note">URL latar kustom dapat diatur dari panel web Nuvio.</string>
     <string name="profile_background_normal">Normal</string>
     <string name="profile_background_custom">Kustom</string>
     <string name="profile_custom_background_url">URL latar kustom</string>
@@ -579,7 +579,7 @@
     <string name="compose_settings_root_general_section">UMUM</string>
     <string name="compose_settings_root_integrations_description">Kelola integrasi yang tersedia</string>
     <string name="compose_settings_root_notifications_description">Kelola peringatan rilis episode dan kirim notifikasi uji coba.</string>
-    <string name="compose_settings_root_privacy_policy_description">Pelajari cara Mew menangani data Anda</string>
+    <string name="compose_settings_root_privacy_policy_description">Pelajari cara Nuvio menangani data Anda</string>
     <string name="compose_settings_root_streams_description">Tampilan hasil stream dan aturan URL badge.</string>
     <string name="compose_settings_root_switch_profile_description">Beralih ke profil yang berbeda.</string>
     <string name="compose_settings_root_switch_profile_title">Ganti Profil</string>
@@ -638,7 +638,7 @@
     <string name="settings_licenses_attributions_backdrop_title">Backdrop 2.0.1</string>
     <string name="settings_licenses_attributions_backdrop_body">Dipakai untuk efek liquid glass. Dibuat oleh Kyant.</string>
     <string name="settings_licenses_attributions_backdrop_license">Dilisensikan di bawah Apache License, Version 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
+    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Kode sumber dan ketentuan lisensi tersedia di repositori proyek.</string>
     <string name="settings_licenses_attributions_nuvio_license">Dilisensikan di bawah GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -668,7 +668,7 @@
     <string name="compose_tracking_list_picker_loading">Memuat daftar…</string>
     <string name="compose_tracking_list_picker_subtitle">Pilih tempat menyimpan judul ini</string>
     <string name="action_donate">Donasi</string>
-    <string name="action_support_nuvio">Dukung Mew</string>
+    <string name="action_support_nuvio">Dukung Nuvio</string>
     <string name="cw_action_go_to_details">Lihat detail</string>
     <string name="cw_action_remove">Hapus</string>
     <string name="cw_action_start_from_beginning">Mulai dari awal</string>
@@ -749,7 +749,7 @@
     <string name="settings_appearance_dynamic_artwork_background_description">Beri rona beranda dengan gradien lembut dari warna artwork unggulan.</string>
     <string name="settings_appearance_app_icon">Ikon Aplikasi</string>
     <string name="settings_appearance_app_icon_arctic_blue">Biru Arktik</string>
-    <string name="settings_appearance_app_icon_android_confirmation_message">Mengganti ke %1$s akan menutup Mew. Ketuk OK untuk melanjutkan.</string>
+    <string name="settings_appearance_app_icon_android_confirmation_message">Mengganti ke %1$s akan menutup Nuvio. Ketuk OK untuk melanjutkan.</string>
     <string name="settings_appearance_app_icon_android_confirmation_title">Ganti Ikon Aplikasi?</string>
     <string name="settings_appearance_app_icon_change_failed">Ikon tidak dapat diganti. Silakan coba lagi.</string>
     <string name="settings_appearance_app_icon_copper">Tembaga</string>
@@ -806,7 +806,7 @@
     <string name="settings_homescreen_hero_style">Gaya Hero</string>
     <string name="settings_homescreen_hero_style_description">Cara artwork unggulan dibingkai di bagian atas beranda.</string>
     <string name="settings_homescreen_hero_style_full_bleed">Penuh</string>
-    <string name="settings_homescreen_hero_style_full_bleed_description">Bawaan Mew. Artwork memenuhi lebar layar.</string>
+    <string name="settings_homescreen_hero_style_full_bleed_description">Bawaan Nuvio. Artwork memenuhi lebar layar.</string>
     <string name="settings_homescreen_hero_style_card">Kartu</string>
     <string name="settings_homescreen_hero_style_card_description">Kartu bersudut bulat yang bersih.</string>
     <string name="settings_homescreen_catalogs_source">Sumber Katalog</string>
@@ -1580,9 +1580,9 @@
     <string name="settings_trakt_approval_redirect">Setelah disetujui, Anda akan diarahkan kembali secara otomatis.</string>
     <string name="settings_trakt_authentication">AUTENTIKASI</string>
     <string name="settings_trakt_auth_method_title">Metode autentikasi</string>
-    <string name="settings_trakt_auth_method_description">Pilih cara Mew terhubung ke Trakt.</string>
+    <string name="settings_trakt_auth_method_description">Pilih cara Nuvio terhubung ke Trakt.</string>
     <string name="settings_trakt_auth_method_browser">Redirect browser</string>
-    <string name="settings_trakt_auth_method_browser_description">Buka login Trakt lalu kembali ke Mew.</string>
+    <string name="settings_trakt_auth_method_browser_description">Buka login Trakt lalu kembali ke Nuvio.</string>
     <string name="settings_trakt_auth_method_device">Kode perangkat</string>
     <string name="settings_trakt_auth_method_device_description">Masukkan kode di trakt.tv/activate.</string>
     <string name="settings_trakt_comments">Komentar</string>
@@ -1592,7 +1592,7 @@
     <string name="settings_trakt_copy_device_code">Salin kode</string>
     <string name="settings_trakt_device_code_copied">Kode aktivasi Trakt disalin ke papan klip.</string>
     <string name="settings_trakt_default_user">Pengguna Trakt</string>
-    <string name="settings_trakt_device_approval_redirect">Buka trakt.tv/activate, masukkan kode di bawah, dan biarkan Mew tetap terbuka sampai Trakt mengonfirmasi otorisasi.</string>
+    <string name="settings_trakt_device_approval_redirect">Buka trakt.tv/activate, masukkan kode di bawah, dan biarkan Nuvio tetap terbuka sampai Trakt mengonfirmasi otorisasi.</string>
     <string name="settings_trakt_device_finish_sign_in">Selesaikan aktivasi Trakt dengan kode perangkat Anda</string>
     <string name="settings_trakt_device_sign_in_description">Hubungkan dengan kode perangkat Trakt. Metode ini berfungsi dengan LiveContainer.</string>
     <string name="settings_trakt_disconnect">Putuskan Koneksi</string>
@@ -1612,15 +1612,15 @@
     <string name="settings_tracking_approval_redirect">Setelah disetujui, Anda akan diarahkan kembali secara otomatis.</string>
     <string name="settings_tracking_connect_first">Hubungkan %1$s terlebih dahulu</string>
     <string name="settings_tracking_disconnect_title">Putuskan %1$s?</string>
-    <string name="settings_tracking_disconnect_description">Ini menghapus koneksi dari Mew. Data Anda di %1$s tetap utuh, dan sumber pustaka atau progres yang tidak tersedia untuk sementara kembali ke Mew.</string>
-    <string name="settings_trakt_disconnect_description">Ini akan memutuskan akun Trakt Anda dari Mew.</string>
+    <string name="settings_tracking_disconnect_description">Ini menghapus koneksi dari Nuvio. Data Anda di %1$s tetap utuh, dan sumber pustaka atau progres yang tidak tersedia untuk sementara kembali ke Nuvio.</string>
+    <string name="settings_trakt_disconnect_description">Ini akan memutuskan akun Trakt Anda dari Nuvio.</string>
     <string name="settings_simkl_disconnect_description">Ini menghapus akun Simkl dan data Simkl yang tersimpan dari profil ini.</string>
     <string name="settings_tracking_source_fallback">%1$s tidak tersedia. Memakai %2$s sampai terhubung kembali.</string>
     <string name="settings_tracking_progress_refresh_failed">Sumber sudah berubah, tetapi progres tontonan terbaru tidak dapat dimuat ulang.</string>
-    <string name="settings_tracking_nuvio_library_description">Simpan judul tersimpan di pustaka Mew Anda.</string>
+    <string name="settings_tracking_nuvio_library_description">Simpan judul tersimpan di pustaka Nuvio Anda.</string>
     <string name="settings_tracking_trakt_library_description">Gunakan watchlist dan daftar pribadi Trakt Anda.</string>
     <string name="settings_tracking_simkl_library_description">Gunakan daftar plan-to-watch dan status Simkl Anda.</string>
-    <string name="settings_tracking_nuvio_progress_description">Lanjutkan dengan progres yang disimpan oleh Mew Sync.</string>
+    <string name="settings_tracking_nuvio_progress_description">Lanjutkan dengan progres yang disimpan oleh Nuvio Sync.</string>
     <string name="settings_tracking_trakt_progress_description">Lanjutkan dengan progres pemutaran dari Trakt.</string>
     <string name="settings_tracking_trakt_progress_required">Tersedia jika Trakt adalah sumber Progres Tontonan</string>
     <string name="settings_tracking_simkl_progress_description">Lanjutkan dengan progres pemutaran dari Simkl.</string>
@@ -1661,9 +1661,9 @@
     <string name="settings_simkl_sync_now">Sinkronkan sekarang</string>
     <string name="settings_simkl_sync_info_action">Cara kerja sinkronisasi</string>
     <string name="settings_simkl_sync_info_title">Cara kerja sinkronisasi Simkl</string>
-    <string name="settings_simkl_sync_info_description">Mew otomatis memeriksa Simkl paling sering sekali setiap %1$d menit. Perubahan dari aplikasi lain atau situs Simkl mungkin perlu waktu selama itu untuk muncul.</string>
+    <string name="settings_simkl_sync_info_description">Nuvio otomatis memeriksa Simkl paling sering sekali setiap %1$d menit. Perubahan dari aplikasi lain atau situs Simkl mungkin perlu waktu selama itu untuk muncul.</string>
     <string name="settings_simkl_sync_info_activity">Setiap pembaruan terlebih dulu memeriksa apakah Simkl melaporkan perubahan dan hanya mengunduh pembaruannya. Ini mengikuti aturan API Simkl, mengurangi pemakaian data yang tidak perlu, dan membantu menjaga layanan tetap stabil.</string>
-    <string name="settings_simkl_sync_info_manual">Perubahan yang dibuat di Mew langsung dikirim ke Simkl. Gunakan Sinkronkan sekarang kapan pun Anda ingin Mew memeriksa perubahan jarak jauh lebih cepat.</string>
+    <string name="settings_simkl_sync_info_manual">Perubahan yang dibuat di Nuvio langsung dikirim ke Simkl. Gunakan Sinkronkan sekarang kapan pun Anda ingin Nuvio memeriksa perubahan jarak jauh lebih cepat.</string>
     <string name="settings_simkl_sync_info_library_statuses">Acara di daftar On Hold atau Dropped Simkl disembunyikan dari Lanjutkan Menonton. Acara tersebut tetap tersembunyi selama masih ada di salah satu daftar itu.</string>
     <string name="settings_simkl_sync_info_docs">Baca panduan sinkronisasi Simkl</string>
     <string name="settings_simkl_authorization_revoked">Otorisasi Simkl dicabut. Hubungkan lagi.</string>
@@ -1671,7 +1671,7 @@
     <string name="tracking_source_simkl">Simkl</string>
     <string name="tracking_library_source_simkl_selected">Watchlist Simkl dipilih</string>
     <string name="tracking_watch_progress_simkl_selected">Sumber progres tontonan diatur ke Simkl</string>
-    <string name="tracking_watch_progress_dialog_subtitle">Pilih layanan yang dibaca Mew untuk melanjutkan tontonan dan Lanjutkan Menonton. Scrobbling tetap aktif untuk setiap layanan yang terhubung.</string>
+    <string name="tracking_watch_progress_dialog_subtitle">Pilih layanan yang dibaca Nuvio untuk melanjutkan tontonan dan Lanjutkan Menonton. Scrobbling tetap aktif untuk setiap layanan yang terhubung.</string>
     <string name="trakt_library_source_title">Sumber Pustaka</string>
     <string name="trakt_library_source_subtitle">Pilih pustaka mana yang digunakan untuk menyimpan dan melihat koleksi Anda</string>
     <string name="trakt_library_source_dialog_title">Sumber Pustaka</string>
@@ -2104,7 +2104,7 @@
     <string name="trakt_authorization_denied">Otorisasi ditolak</string>
     <string name="trakt_authorization_expired_reconnect">Otorisasi Trakt Anda sudah tidak berlaku. Hubungkan kembali akun Trakt Anda.</string>
     <string name="trakt_complete_sign_in_browser">Selesaikan masuk Trakt di browser Anda</string>
-    <string name="trakt_device_activation_instruction">Buka %1$s dan masukkan kode %2$s. Biarkan Mew tetap terbuka sampai Trakt mengonfirmasi otorisasi.</string>
+    <string name="trakt_device_activation_instruction">Buka %1$s dan masukkan kode %2$s. Biarkan Nuvio tetap terbuka sampai Trakt mengonfirmasi otorisasi.</string>
     <string name="trakt_device_code_expired">Kode aktivasi Trakt kedaluwarsa. Silakan coba hubungkan lagi.</string>
     <string name="trakt_device_request_code">Meminta kode aktivasi Trakt…</string>
     <string name="trakt_device_start_failed">Gagal memulai otorisasi perangkat Trakt.</string>
@@ -2549,7 +2549,7 @@
     <string name="downloads_error_open_partial_file_failed">Gagal membuka file unduhan sebagian</string>
     <string name="downloads_error_partial_file_not_open">File unduhan sebagian tidak terbuka</string>
     <string name="downloads_error_write_partial_file_failed">Gagal menulis file unduhan sebagian</string>
-    <string name="library_local_tab_title">Pustaka Mew</string>
+    <string name="library_local_tab_title">Pustaka Nuvio</string>
     <string name="network_connection_issue">Masalah koneksi</string>
     <string name="network_empty_response_body">Isi response kosong</string>
     <string name="network_please_check_connection">Periksa koneksi Anda lalu coba lagi.</string>

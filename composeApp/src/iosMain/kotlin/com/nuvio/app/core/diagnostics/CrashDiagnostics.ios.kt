@@ -63,7 +63,7 @@ actual object CrashDiagnostics {
         val device = UIDevice.currentDevice
         val bundleId = NSBundle.mainBundle.bundleIdentifier ?: "unknown"
         return buildString {
-            appendLine("Mew current diagnostic report") // Mew hook
+            appendLine("Nuvio Enhanced current diagnostic report")
             appendLine("Time: ${formattedNow()}")
             appendLine("Package: $bundleId")
             appendLine("Version: ${AppVersionConfig.VERSION_NAME} (${AppVersionConfig.VERSION_CODE})")
@@ -114,7 +114,7 @@ actual object CrashDiagnostics {
         val process = NSProcessInfo.processInfo
         val stackTrace = throwable.stackTraceToString().sanitizeCrashReport()
         return buildString {
-            appendLine("Mew local crash report") // Mew hook
+            appendLine("Nuvio Enhanced local crash report")
             appendLine("Time: ${formattedNow()}")
             appendLine("Package: $bundleId")
             appendLine("Version: ${AppVersionConfig.VERSION_NAME} (${AppVersionConfig.VERSION_CODE})")

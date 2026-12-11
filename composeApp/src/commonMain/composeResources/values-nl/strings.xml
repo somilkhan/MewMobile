@@ -6,7 +6,7 @@
     <string name="theme_graphite">Grafiet</string>
     <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Profielachtergrond kiezen</string>
-    <string name="profile_background_member_note">Eigen achtergrond-URL's kun je instellen via het Mew-webpaneel.</string>
+    <string name="profile_background_member_note">Eigen achtergrond-URL's kun je instellen via het Nuvio-webpaneel.</string>
     <string name="profile_background_normal">Normaal</string>
     <string name="profile_background_custom">Aangepast</string>
     <string name="about_licenses_attributions_subtitle">Databronnen, dankbetuigingen en platformlicenties</string>
@@ -586,7 +586,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Wordt gebruikt om achtergronden te vervagen. Gemaakt door Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Uitgebracht onder de Apache-licentie, versie 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
+    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Broncode en licentievoorwaarden zijn beschikbaar in de projectrepository.</string>
     <string name="settings_licenses_attributions_nuvio_license">Uitgebracht onder de GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -616,7 +616,7 @@
     <string name="compose_tracking_list_picker_loading">Lijsten laden...</string>
     <string name="compose_tracking_list_picker_subtitle">Kies waar je deze titel wilt opslaan</string>
     <string name="action_donate">Doneren</string>
-    <string name="action_support_nuvio">Steun Mew</string>
+    <string name="action_support_nuvio">Steun Nuvio</string>
     <string name="cw_action_go_to_details">Ga naar details</string>
     <string name="cw_action_remove">Verwijderen</string>
     <string name="cw_action_start_from_beginning">Vanaf het begin starten</string>
@@ -1394,9 +1394,9 @@
     <string name="tracking_watch_progress_simkl_selected">Kijkvoortgangsbron ingesteld op Simkl</string>
     <string name="tracking_watch_progress_dialog_subtitle">Kies de service die Mew uitleest voor hervatten en Verder kijken. Scrobbelen blijft actief voor elke verbonden service.</string>
     <string name="trakt_library_source_title">Bibliotheekbron</string>
-    <string name="trakt_library_source_subtitle">Kies welke bron Mew uitleest voor je bibliotheek</string>
+    <string name="trakt_library_source_subtitle">Kies welke bron Nuvio uitleest voor je bibliotheek</string>
     <string name="trakt_library_source_dialog_title">Bibliotheekbron</string>
-    <string name="trakt_library_source_dialog_subtitle">Kies de service die Mew uitleest voor je bibliotheek. Tijdens het afspelen wordt naar elke verbonden service gescrobbeld.</string>
+    <string name="trakt_library_source_dialog_subtitle">Kies de service die Nuvio uitleest voor je bibliotheek. Tijdens het afspelen wordt naar elke verbonden service gescrobbeld.</string>
     <string name="trakt_library_source_trakt">Trakt</string>
     <string name="trakt_library_source_nuvio">Mew-bibliotheek</string>
     <string name="trakt_library_source_trakt_selected">Trakt-bibliotheek geselecteerd</string>
@@ -1775,7 +1775,7 @@
     <string name="auth_account_deletion_failed">Verwijderen van account mislukt</string>
     <string name="auth_sign_in_failed">Inloggen mislukt</string>
     <string name="auth_sign_out_failed">Uitloggen mislukt</string>
-    <string name="auth_notice_signed_out">Je bent uitgelogd bij Mew. Log opnieuw in.</string>
+    <string name="auth_notice_signed_out">Je bent uitgelogd bij Nuvio. Log opnieuw in.</string>
     <string name="auth_sign_up_failed">Registreren mislukt</string>
     <string name="catalog_load_failed">Kan catalogusitems niet laden.</string>
     <string name="continue_watching_up_next">Volgende</string>

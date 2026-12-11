@@ -1353,7 +1353,7 @@ private fun DebridDeviceAuthDialog(
             }
         }
         val startResult = runCatching {
-            DebridProviderApis.apiFor(provider.id)?.startDeviceAuthorization("Mew") // Mew hook
+            DebridProviderApis.apiFor(provider.id)?.startDeviceAuthorization("Nuvio")
         }.onFailure { error ->
             if (error is CancellationException) throw error
         }

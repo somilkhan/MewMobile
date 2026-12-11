@@ -77,7 +77,7 @@ actual object CrashDiagnostics {
         val timestamp = System.currentTimeMillis()
         val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS Z", Locale.US).format(Date(timestamp))
         return buildString {
-            appendLine("Mew current diagnostic report") // Mew hook
+            appendLine("Nuvio Enhanced current diagnostic report")
             appendLine("Time: $time")
             appendLine("Package: ${context?.packageName ?: "unknown"}")
             appendLine("Version: ${AppVersionConfig.VERSION_NAME} (${AppVersionConfig.VERSION_CODE})")
@@ -134,7 +134,7 @@ actual object CrashDiagnostics {
         val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS Z", Locale.US).format(Date(timestamp))
         val stackTrace = Log.getStackTraceString(throwable).sanitizeCrashReport()
         val rawReport = buildString {
-            appendLine("Mew local crash report") // Mew hook
+            appendLine("Nuvio Enhanced local crash report")
             appendLine("Time: $time")
             appendLine("Package: ${context.packageName}")
             appendLine("Version: ${AppVersionConfig.VERSION_NAME} (${AppVersionConfig.VERSION_CODE})")

@@ -6,7 +6,7 @@
     <string name="theme_graphite">Графит</string>
     <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Избери фон на профила</string>
-    <string name="profile_background_member_note">URL адресите за персонализиран фон могат да се конфигурират от уеб панела на Mew.</string>
+    <string name="profile_background_member_note">URL адресите за персонализиран фон могат да се конфигурират от уеб панела на Nuvio.</string>
     <string name="profile_background_normal">Нормално</string>
     <string name="profile_background_custom">Персонализира л</string>
     <string name="about_licenses_attributions_subtitle">Източници на данни, благодарности и лицензи на платформата</string>
@@ -591,7 +591,7 @@
     <string name="settings_licenses_attributions_section_app">ЛИЦЕНЗ НА ПРИЛОЖЕНИЕТО</string>
     <string name="settings_licenses_attributions_section_data">ДАННИ И УСЛУГИ</string>
     <string name="settings_licenses_attributions_section_playback">ЛИЦЕНЗ ЗА ВЪЗПРОИЗВЕЖДАНЕ</string>
-    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
+    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Изходният код и условията на лиценза са достъпни в хранилището на проекта.</string>
     <string name="settings_licenses_attributions_nuvio_license">Лицензиран под GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -619,7 +619,7 @@
     <string name="compose_tracking_list_picker_loading">Зареждане на списъци…</string>
     <string name="compose_tracking_list_picker_subtitle">Изберете къде да се запази това заглавие</string>
     <string name="action_donate">Дарете</string>
-    <string name="action_support_nuvio">Подкрепете Mew</string>
+    <string name="action_support_nuvio">Подкрепете Nuvio</string>
     <string name="cw_action_go_to_details">Отиди към детайлите</string>
     <string name="cw_action_remove">Премахни</string>
     <string name="cw_action_start_from_beginning">Започни от началото</string>
@@ -676,7 +676,7 @@
     <string name="settings_appearance_amoled_description">Използвай чисто черни фонове за OLED екрани.</string>
     <string name="settings_appearance_app_icon">Икона на приложението</string>
     <string name="settings_appearance_app_icon_arctic_blue">Арктическо синьо</string>
-    <string name="settings_appearance_app_icon_android_confirmation_message">Промяната към %1$s ще затвори Mew. Натиснете OK, за да продължите.</string>
+    <string name="settings_appearance_app_icon_android_confirmation_message">Промяната към %1$s ще затвори Nuvio. Натиснете OK, за да продължите.</string>
     <string name="settings_appearance_app_icon_android_confirmation_title">Промяна на иконата?</string>
     <string name="settings_appearance_app_icon_change_failed">Иконата не можа да бъде променена. Опитайте отново.</string>
     <string name="settings_appearance_app_icon_copper">Мед</string>

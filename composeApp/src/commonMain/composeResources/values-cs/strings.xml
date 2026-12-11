@@ -470,7 +470,7 @@
     <string name="settings_licenses_attributions_section_app">LICENCE APLIKACE</string>
     <string name="settings_licenses_attributions_section_data">DATA &amp; SLUŽBY</string>
     <string name="settings_licenses_attributions_section_playback">LICENCE PŘEHRÁVÁNÍ</string>
-    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
+    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Zdrojový kód a licenční podmínky jsou dostupné v repozitáři projektu.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licencováno pod GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
