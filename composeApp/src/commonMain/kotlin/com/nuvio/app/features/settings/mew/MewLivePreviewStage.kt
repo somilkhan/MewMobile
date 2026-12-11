@@ -253,7 +253,6 @@ internal fun MewLivePreviewStage(
                             label = "mew_preview_section_canvas",
                         ) { targetSection ->
                             when (targetSection) {
-                                MewSettingsSection.Hero -> MewHeroLivePreview(state = state)
                                 MewSettingsSection.Home -> MewHomeLivePreview(state = state)
                                 MewSettingsSection.Details -> MewDetailsLivePreview(state = state)
                                 MewSettingsSection.Player -> MewPlayerLivePreview(state = state)
@@ -270,22 +269,6 @@ internal fun MewLivePreviewStage(
 
 private fun sectionPreviewKey(section: MewSettingsSection, state: MewLivePreviewState): Any =
     when (section) {
-        MewSettingsSection.Hero -> listOf(
-            state.upstreamHeroActive,
-            state.enhanced.originalNuvioHeroBannerEnabled,
-            state.enhanced.streamingShowcaseHeroEnabled,
-            state.enhanced.streamingShowcaseVideoPreviewEnabled,
-            state.enhanced.streamingShowcaseVideoPreviewSoundEnabled,
-            state.enhanced.posterArtHeroEnabled,
-            state.enhanced.heroDisplayMode,
-            state.enhanced.heroArtworkSource,
-            state.enhanced.compactHeroMetadata,
-            state.enhanced.showHeroRatings,
-            state.enhanced.ratingsAboveMetadata,
-            state.enhanced.showHeroOverview,
-            state.enhanced.showHeroDetailsButton,
-            state.enhanced.quietHomeModeEnabled,
-        )
         MewSettingsSection.Home -> listOf(
             state.enhanced.enhancedHomeFeaturesEnabled,
             state.enhanced.nuvioConciergeEnabled,
@@ -322,13 +305,6 @@ private fun sectionPreviewKey(section: MewSettingsSection, state: MewLivePreview
 
 private fun sectionPreviewSummary(section: MewSettingsSection, state: MewLivePreviewState): String =
     when (section) {
-        MewSettingsSection.Hero -> when {
-            state.upstreamHeroActive -> "Upstream Card Hero"
-            state.enhanced.originalNuvioHeroBannerEnabled -> "Original Banner"
-            state.enhanced.streamingShowcaseHeroEnabled -> "Streaming Showcase"
-            state.enhanced.posterArtHeroEnabled -> "Poster Art"
-            else -> "${state.enhanced.heroDisplayMode.name} \u00B7 ${state.enhanced.heroArtworkSource.name}"
-        }
         MewSettingsSection.Home -> when {
             !state.enhanced.enhancedHomeFeaturesEnabled -> "Standard Feed"
             state.enhanced.quietHomeModeEnabled -> "Quiet Mode"

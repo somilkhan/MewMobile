@@ -43,11 +43,6 @@ internal enum class MewSettingsSection(
             NuvioEnhancedFeature.LibraryHealth,
         ),
     ),
-    Hero(
-        SettingsPage.MewHero,
-        Res.string.mew_settings_page_hero_desc,
-        setOf(NuvioEnhancedFeature.HeroControlsV2, NuvioEnhancedFeature.HeroExperienceControls),
-    ),
     Details(
         SettingsPage.MewDetails,
         Res.string.mew_settings_page_details_desc,
@@ -78,7 +73,6 @@ internal enum class MewSettingsSection(
         Res.string.mew_settings_page_app_desc,
         setOf(
             NuvioEnhancedFeature.StatusBarVisibility,
-            NuvioEnhancedFeature.LiveTvControls,
             NuvioEnhancedFeature.FeatureHighlights,
         ),
     ),
@@ -87,14 +81,14 @@ internal enum class MewSettingsSection(
     Diagnostics(SettingsPage.MewDiagnostics, Res.string.mew_settings_page_diagnostics_desc, emptySet());
 
     val supportsLivePreview: Boolean
-        get() = this == Home || this == Hero || this == Details || this == Player || this == App
+        get() = this == Home || this == Details || this == Player || this == App
 
     val isAvailable: Boolean
         get() = this != Diagnostics || CrashDiagnostics.reportsSupported
 
     companion object {
         fun forPage(page: SettingsPage): MewSettingsSection? = entries.firstOrNull { it.page == page }
-        val customize = listOf(Home, Hero, Details, Player)
+        val customize = listOf(Home, Details, Player)
         val appAndData = listOf(App, Downloads, Backup, Diagnostics)
     }
 }

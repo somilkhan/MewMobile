@@ -3830,6 +3830,9 @@
     <string name="nuvio_enhanced_import_placeholder">Paste backup JSON here</string>
     <string name="nuvio_enhanced_import_action">Import</string>
     <string name="nuvio_enhanced_cancel">Cancel</string>
+    <string name="nuvio_enhanced_requires_home_desc">Turn on Enhanced Home &amp; Library above to enable.</string>
+    <string name="nuvio_enhanced_requires_home_concierge_desc">Requires Enhanced Home &amp; Library and Profile summary card.</string>
+    <string name="nuvio_enhanced_disabled_quiet_home_desc">Disabled while Minimal Home layout is on.</string>
     <string name="nuvio_enhanced_toast_backup_imported">Backup imported</string>
     <string name="nuvio_enhanced_toast_invalid_backup">Invalid backup payload</string>
     <string name="nuvio_enhanced_toast_backup_ready">Backup file ready</string>
