@@ -1009,7 +1009,7 @@ fun HomeScreen(
         val posterCardStyle = rememberPosterCardStyleUiState()
         val continueWatchingLayout = rememberContinueWatchingLayout(maxWidth.value, posterCardStyle)
         val runnableCloudStreamProviders by remember {
-            CloudStreamRepository.initialize()
+            CloudStreamRepository.initializeInBackground()
             CloudStreamRepository.uiState
         }.collectMappedAsState { state -> state.plugins.filter { it.isRunnable } }
         val selectedCloudStreamProviderId by HomeRepository.selectedCloudStreamProviderId.collectAsStateWithLifecycle()

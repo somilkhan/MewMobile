@@ -108,6 +108,12 @@ actual object CloudStreamRepository {
         }
     }
 
+    actual fun initializeInBackground() {
+        // initialize() is idempotent under profileMutationLock: concurrent
+        // launches collapse into a single restore, later calls no-op.
+        scope.launch(Dispatchers.IO) { initialize() }
+    }
+
     actual fun onProfileChanged(profileId: Int) {
         updateCheckJob?.cancel()
         updateCheckJob = null

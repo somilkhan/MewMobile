@@ -97,7 +97,7 @@ internal fun LazyListScope.cloudStreamSettingsItems(params: CloudStreamSettingsC
     item(key = "cloudstream_section_label") {
         LaunchedEffect(Unit) {
             ThemeSettingsRepository.ensureLoaded()
-            CloudStreamRepository.initialize()
+            CloudStreamRepository.initializeInBackground()
         }
         NuvioSectionLabel(copy.sectionTitle)
     }

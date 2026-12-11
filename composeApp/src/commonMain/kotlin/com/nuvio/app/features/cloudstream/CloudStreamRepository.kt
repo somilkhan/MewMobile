@@ -65,6 +65,13 @@ expect object CloudStreamRepository {
     val uiState: StateFlow<CloudStreamUiState>
 
     fun initialize()
+
+    /**
+     * Launches [initialize] on a background dispatcher. Safe for composition/UI
+     * call sites whose consumers read [uiState] as a flow; synchronous readers
+     * that inspect [uiState].value immediately after must keep [initialize].
+     */
+    fun initializeInBackground()
     fun onProfileChanged(profileId: Int)
     fun clearLocalState()
     fun acceptSecurityWarning()
