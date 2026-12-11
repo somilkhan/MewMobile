@@ -65,7 +65,8 @@ actual object CloudStreamRepository {
         mutableMapOf<String, Deferred<Result<List<CloudStreamPlaybackSource>>>>()
     private val loadLinksCache = LinkedHashMap<String, CachedCloudStreamLinks>(16, 0.75f, true)
     private val loadLinksCacheMutex = Mutex()
-    private val loadResultCache = LinkedHashMap<String, CloudStreamLoadItem>(16, 0.75f, true)
+    private val loadResultCache =
+        LinkedHashMap<String, CachedCloudStreamLoadResult>(16, 0.75f, true)
     private val loadResultCacheMutex = Mutex()
     // Short-lived search-result cache: dedups re-queries per keystroke/back-navigation
     // without serving stale catalogs. Successes (including empty) are cached; a search
@@ -77,8 +78,11 @@ actual object CloudStreamRepository {
     private val searchResultCacheMutex = Mutex()
     private val searchQueryWhitespace = Regex("\\s+")
     private const val LOAD_LINKS_CACHE_MAX_ENTRIES = 16
-    private const val LOAD_LINKS_CACHE_TTL_MS = 120_000L
+    // Matches upstream's saturated loadLinks cache behavior (20 minutes).
+    private const val LOAD_LINKS_CACHE_TTL_MS = 1_200_000L
     private const val LOAD_RESULT_CACHE_MAX_ENTRIES = 16
+    // Matches upstream's load-result cache lifetime (10 minutes).
+    private const val LOAD_RESULT_CACHE_TTL_MS = 600_000L
     private const val SEARCH_CACHE_MAX_ENTRIES = 32
     private const val SEARCH_CACHE_TTL_MS = 30_000L
     // Main-page results are cached for 3 minutes on top of the in-flight
@@ -780,11 +784,19 @@ actual object CloudStreamRepository {
     actual suspend fun load(providerId: String, data: String): Result<CloudStreamLoadItem> {
         initialize()
         val cacheKey = "$providerId\\u0000$data"
-        loadResultCacheMutex.withLock {
-            loadResultCache[cacheKey]
-        }?.let { cached ->
+        val now = currentEpochMillis()
+        val cachedItem = loadResultCacheMutex.withLock {
+            val entry = loadResultCache[cacheKey]
+            if (entry != null && entry.expiresAtEpochMs <= now) {
+                loadResultCache.remove(cacheKey)
+                null
+            } else {
+                entry?.item
+            }
+        }
+        if (cachedItem != null) {
             RuntimeDiagnostics.recordLog("cs-load-cache-hit id=$providerId dataLength=${data.length}")
-            return Result.success(cached)
+            return Result.success(cachedItem)
         }
 
         val normalizedData = data.trimStart()
@@ -800,8 +812,12 @@ actual object CloudStreamRepository {
         return providerResult(providerId) { load(data) }
             .onSuccess { item ->
                 loadResultCacheMutex.withLock {
-                    loadResultCache[cacheKey] = item
-                    loadResultCache["$providerId\\u0000${item.data}"] = item
+                    val cached = CachedCloudStreamLoadResult(
+                        item = item,
+                        expiresAtEpochMs = currentEpochMillis() + LOAD_RESULT_CACHE_TTL_MS,
+                    )
+                    loadResultCache[cacheKey] = cached
+                    loadResultCache["$providerId\\u0000${item.data}"] = cached
                     while (loadResultCache.size > LOAD_RESULT_CACHE_MAX_ENTRIES) {
                         loadResultCache.remove(loadResultCache.entries.first().key)
                     }
@@ -880,6 +896,11 @@ actual object CloudStreamRepository {
 
     private data class CachedCloudStreamMainPage(
         val sections: List<Pair<String, List<CloudStreamSearchItem>>>,
+        val expiresAtEpochMs: Long,
+    )
+
+    private data class CachedCloudStreamLoadResult(
+        val item: CloudStreamLoadItem,
         val expiresAtEpochMs: Long,
     )
 
