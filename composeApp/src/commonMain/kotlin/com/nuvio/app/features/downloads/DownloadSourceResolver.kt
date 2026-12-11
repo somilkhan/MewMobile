@@ -981,7 +981,7 @@ private const val SOURCE_PROVIDER_TIMEOUT_MS = 10_000L
 // Aligned with the streams chain (CLOUDSTREAM_PROVIDER_STREAM_TIMEOUT_MS = 300s in
 // MewCloudStreamFetchSupport): CloudStream load/search resolution is slow.
 private const val CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS = 300_000L
-private const val DOWNLOAD_SOURCE_TOTAL_TIMEOUT_MS = 25_000L
+private const val DOWNLOAD_SOURCE_TOTAL_TIMEOUT_MS = 360_000L
 private const val MANIFEST_LOAD_WAIT_MS = 8_000L
 private const val MAX_CONCURRENT_PROVIDERS = 4
 private const val MAX_CONCURRENT_EPISODE_SELECTIONS = 3
