@@ -4,6 +4,9 @@ package com.nuvio.app.features.settings
 // Upstream files only call MewSettingsRootExtras(...) and mewSettingsFooterContent(...).
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.Role
+import com.nuvio.app.core.ui.nuvio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -69,7 +72,7 @@ internal fun MewSettingsRootExtras(
                 description = stringResource(Res.string.settings_nuvio_enhanced_telegram_description),
                 icon = Icons.Rounded.People,
                 isTablet = isTablet,
-                onClick = { uriHandler.openUri(MewTelegramUrl) },
+                onClick = { runCatching { uriHandler.openUri(MewTelegramUrl) } }, // Mew hook
             )
         }
         else -> Unit
@@ -94,9 +97,10 @@ internal fun LazyListScope.mewSettingsFooterContent(isTablet: Boolean) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp)
-                    .clickable { uriHandler.openUri(MewRepositoryUrl) },
+                    .heightIn(min = 48.dp) // Mew hook
+                    .clickable(role = Role.Button, onClickLabel = "github.com/somilkhan/MewMobile") { runCatching { uriHandler.openUri(MewRepositoryUrl) } },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.nuvio.colors.accent, // Mew hook
                 textAlign = TextAlign.Center,
             )
             Text(
@@ -107,7 +111,7 @@ internal fun LazyListScope.mewSettingsFooterContent(isTablet: Boolean) {
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.nuvio.colors.textMuted, // Mew hook
                 textAlign = TextAlign.Center,
             )
             Text(
@@ -117,7 +121,7 @@ internal fun LazyListScope.mewSettingsFooterContent(isTablet: Boolean) {
                 ),
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.nuvio.colors.textMuted, // Mew hook
                 textAlign = TextAlign.Center,
             )
         }

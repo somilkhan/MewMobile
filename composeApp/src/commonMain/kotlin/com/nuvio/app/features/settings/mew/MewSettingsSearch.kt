@@ -64,7 +64,7 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         page = SettingsPage.CloudStream,
         key = "cloudstream",
         title = stringResource(Res.string.compose_settings_page_cloudstream),
-        description = stringResource(Res.string.compose_settings_page_cloudstream),
+        description = "", // Mew hook: title-as-description duplicated the subtitle
         category = stringResource(SettingsCategory.Watch.labelRes),
         icon = SettingsPage.CloudStream.icon,
     )
@@ -72,7 +72,7 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         page = SettingsPage.AiAssistant,
         key = "ai-assistant",
         title = stringResource(Res.string.compose_settings_page_ai_assistant),
-        description = stringResource(Res.string.compose_settings_page_ai_assistant),
+        description = "", // Mew hook: title-as-description duplicated the subtitle
         category = stringResource(SettingsCategory.Services.labelRes),
         icon = SettingsPage.AiAssistant.icon,
     )

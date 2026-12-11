@@ -17,6 +17,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -48,13 +49,15 @@ internal fun ProvideMewSettingsHost(
     val aiAssistantSettings by remember {
         AiAssistantSettingsRepository.ensureLoaded()
         AiAssistantSettingsRepository.uiState
-    }.collectAsState()
-    val host = MewSettingsHost(
-        onDownloadsClick = onDownloadsClick,
-        onContinueWatchingItemClick = onContinueWatchingItemClick,
-        onFavoritePersonClick = onFavoritePersonClick,
-        aiAssistantSettings = aiAssistantSettings,
-    )
+    }.collectAsStateWithLifecycle() // Mew hook
+    val host = remember(onDownloadsClick, onContinueWatchingItemClick, onFavoritePersonClick, aiAssistantSettings) {
+        MewSettingsHost(
+            onDownloadsClick = onDownloadsClick,
+            onContinueWatchingItemClick = onContinueWatchingItemClick,
+            onFavoritePersonClick = onFavoritePersonClick,
+            aiAssistantSettings = aiAssistantSettings,
+        )
+    }
     CompositionLocalProvider(LocalMewSettingsHost provides host, content = content)
 }
 
@@ -95,10 +98,3 @@ internal fun LazyListScope.mewSettingsPageContent(
     }
 }
 
-@Composable
-internal fun mewSettingsHeaderTitleStyle(page: SettingsPage): TextStyle =
-    if (page == SettingsPage.FavoriteActors) {
-        MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold)
-    } else {
-        MaterialTheme.typography.displayLarge
-    }

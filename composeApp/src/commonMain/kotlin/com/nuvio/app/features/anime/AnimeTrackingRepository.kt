@@ -125,6 +125,11 @@ abstract class AnimeTrackingRepository(
         publish()
     }
 
+    fun onAuthorizationCancelled() {
+        clearPendingAuthorization()
+        publish(errorMessage = null)
+    }
+
     suspend fun searchAnime(query: String): List<AnimeTrackingSearchResult> {
         val normalized = query.trim()
         if (normalized.isBlank()) return emptyList()

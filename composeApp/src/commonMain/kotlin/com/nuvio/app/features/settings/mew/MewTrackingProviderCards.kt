@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -162,24 +164,7 @@ internal fun MewTrackingProviderCards(modifier: Modifier = Modifier) {
         AnimeTrackingSettingsRepository.state
     }.collectAsStateWithLifecycle()
     // Upstream now ships its own AniList card; Mew's legacy AniList card is only shown while a
-    // Mew AniList session is still connected so the user can manage/disconnect it.
-    if (aniListUiState.connected) {
-        AnimeTrackingProviderCard(TrackingBrand.ANILIST, aniListUiState, animeSettings.aniList, modifier)
-    }
     AnimeTrackingProviderCard(TrackingBrand.MY_ANIME_LIST, malUiState, animeSettings.myAnimeList, modifier)
-}
-
-@Composable
-internal fun MewTrackingMissingCredentials(
-    unavailableTitle: String?,
-    unavailableDescription: String?,
-    missingCredentialsMessage: String,
-) {
-    if (unavailableTitle != null && unavailableDescription != null) {
-        TrackingUnavailableSupport(title = unavailableTitle, description = unavailableDescription)
-    } else {
-        TrackingBrandMessage(text = missingCredentialsMessage, isError = true)
-    }
 }
 
 @Composable
@@ -240,7 +225,7 @@ private fun AnimeTrackingProviderCard(
         websiteUrl = if (brand == TrackingBrand.ANILIST) "https://anilist.co" else "https://myanimelist.net",
         onConnectRequested = { repository.onConnectRequested() },
         onResumeAuthorization = { repository.onConnectRequested() },
-        onCancelAuthorization = {},
+        onCancelAuthorization = { repository.onAuthorizationCancelled() }, // Mew hook
         onDisconnect = repository::onDisconnectRequested,
         connectedContent = {
             AnimeTrackingPreferences(
@@ -287,7 +272,8 @@ private fun AnimeTrackingPreferenceRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(NuvioTokens.Radius.md))
-            .clickable { onCheckedChange(!checked) }
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange) // Mew hook
+            .heightIn(min = 48.dp) // Mew hook
             .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -300,37 +286,8 @@ private fun AnimeTrackingPreferenceRow(
         )
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null, // Mew hook: row toggleable owns the single stop
         )
     }
 }
 
-@Composable
-private fun TrackingUnavailableSupport(
-    title: String,
-    description: String,
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = Color.White.copy(alpha = 0.11f),
-        shape = RoundedCornerShape(NuvioTokens.Radius.lg),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = Color.White,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.8f),
-            )
-        }
-    }
-}

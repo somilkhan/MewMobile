@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
@@ -29,6 +28,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -132,10 +135,10 @@ private fun NuvioEnhancedSettingsPageContent(
     }.collectAsStateWithLifecycle()
     val clipboardManager = LocalClipboardManager.current
     val uriHandler = LocalUriHandler.current
-    var backupPayload by remember { mutableStateOf<String?>(null) }
-    var showImportDialog by remember { mutableStateOf(false) }
-    var importPayload by remember { mutableStateOf("") }
-    var importError by remember { mutableStateOf<String?>(null) }
+    var backupPayload by rememberSaveable { mutableStateOf<String?>(null) } // Mew hook
+    var showImportDialog by rememberSaveable { mutableStateOf(false) } // Mew hook
+    var importPayload by rememberSaveable { mutableStateOf("") } // Mew hook
+    var importError by rememberSaveable { mutableStateOf<String?>(null) } // Mew hook
     val backupImportedMessage = stringResource(Res.string.nuvio_enhanced_toast_backup_imported)
     val invalidBackupPayloadMessage = stringResource(Res.string.nuvio_enhanced_toast_invalid_backup)
     val backupFileReadyMessage = stringResource(Res.string.nuvio_enhanced_toast_backup_ready)
@@ -162,6 +165,7 @@ private fun NuvioEnhancedSettingsPageContent(
     fun importBackupPayload(payload: String) {
         ProfileSettingsSync.importBackupJson(payload)
             .onSuccess {
+                markSeen(NuvioEnhancedFeature.BackupImport)
                 NuvioToastController.show(backupImportedMessage)
                 showImportDialog = false
                 importPayload = ""
@@ -349,18 +353,6 @@ private fun NuvioEnhancedSettingsPageContent(
                     onCheckedChange = {
                         markSeen(NuvioEnhancedFeature.StatusBarVisibility)
                         NuvioEnhancedSettingsRepository.setStatusBarVisible(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_live_tv_title),
-                    description = stringResource(Res.string.nuvio_enhanced_live_tv_desc),
-                    checked = settings.liveTvEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.LiveTvControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.LiveTvControls)
-                        NuvioEnhancedSettingsRepository.setLiveTvEnabled(it)
                     },
                 )
             }
@@ -950,7 +942,6 @@ private fun NuvioEnhancedSettingsPageContent(
                         onClick = {
                             markSeen(NuvioEnhancedFeature.BackupImport)
                             val payload = ProfileSettingsSync.exportBackupJson()
-                            backupPayload = payload
                             clipboardManager.setText(AnnotatedString(payload))
                             NuvioToastController.show(backupCopiedMessage)
                         },
@@ -963,7 +954,6 @@ private fun NuvioEnhancedSettingsPageContent(
                         isTablet = isTablet,
                         highlighted = isNew(NuvioEnhancedFeature.BackupImport),
                         onClick = {
-                            markSeen(NuvioEnhancedFeature.BackupImport)
                             importError = null
                             showImportDialog = true
                         },
@@ -1078,7 +1068,7 @@ private fun NuvioEnhancedSettingsPageContent(
                         highlighted = isNew(NuvioEnhancedFeature.CommunityLinks),
                         onClick = {
                             markSeen(NuvioEnhancedFeature.CommunityLinks)
-                            uriHandler.openUri(NuvioEnhancedGithubUrl)
+                            runCatching { uriHandler.openUri(NuvioEnhancedGithubUrl) } // Mew hook
                         },
                     )
                     SettingsGroupDivider(isTablet = isTablet)
@@ -1090,7 +1080,7 @@ private fun NuvioEnhancedSettingsPageContent(
                         highlighted = isNew(NuvioEnhancedFeature.CommunityLinks),
                         onClick = {
                             markSeen(NuvioEnhancedFeature.CommunityLinks)
-                            uriHandler.openUri(MewTelegramUrl)
+                            runCatching { uriHandler.openUri(MewTelegramUrl) } // Mew hook
                         },
                     )
                 }
@@ -1105,7 +1095,7 @@ private fun NuvioEnhancedSettingsPageContent(
                         description = stringResource(Res.string.support_nuvio_description),
                         icon = Icons.Rounded.Favorite,
                         isTablet = isTablet,
-                        onClick = { uriHandler.openUri(MewDonateUrl) },
+                        onClick = { runCatching { uriHandler.openUri(MewDonateUrl) } }, // Mew hook
                     )
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsNavigationRow(
@@ -1113,7 +1103,7 @@ private fun NuvioEnhancedSettingsPageContent(
                         description = stringResource(Res.string.settings_nuvio_enhanced_donate_description),
                         icon = Icons.Rounded.Payments,
                         isTablet = isTablet,
-                        onClick = { uriHandler.openUri(MewUpiUrl) },
+                        onClick = { runCatching { uriHandler.openUri(MewUpiUrl) } }, // Mew hook
                     )
                 }
             }
@@ -1235,7 +1225,8 @@ private fun <T> EnhancedChoiceRow(
                     label = option.label,
                     selected = option.value == selected,
                     enabled = enabled,
-                    onClick = { onSelected(option.value) },
+                    modifier = Modifier.heightIn(min = 48.dp), // Mew hook
+                    onClick = { if (option.value != selected) onSelected(option.value) }, // Mew hook
                 )
             }
         }
@@ -1291,6 +1282,7 @@ private fun ImportBackupDialog(
         MewBackupTextField(
             value = payload,
             onValueChange = onPayloadChange,
+            label = stringResource(Res.string.nuvio_enhanced_import_title),
             placeholder = stringResource(Res.string.nuvio_enhanced_import_placeholder),
             minHeight = 180.dp,
             maxLines = 10,
@@ -1298,6 +1290,7 @@ private fun ImportBackupDialog(
         if (!error.isNullOrBlank()) {
             Text(
                 text = error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, // Mew hook
                 style = MaterialTheme.typography.bodySmall,
                 color = tokens.colors.danger,
                 maxLines = 3,
@@ -1328,6 +1321,7 @@ private fun MewBackupTextField(
     maxLines: Int,
     readOnly: Boolean = false,
     placeholder: String? = null,
+    label: String? = null, // Mew hook
 ) {
     val tokens = MaterialTheme.nuvio
     OutlinedTextField(
@@ -1343,6 +1337,7 @@ private fun MewBackupTextField(
         placeholder = placeholder?.let {
             { Text(text = it, color = tokens.colors.textMuted, style = MaterialTheme.typography.bodyMedium) }
         },
+        label = label?.let { { Text(text = it) } }, // Mew hook
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = tokens.colors.borderFocus,
             unfocusedBorderColor = tokens.colors.borderDefault,
