@@ -580,6 +580,9 @@ actual object CloudStreamRepository {
         if (!enabled) {
             CloudStreamPlatformRuntime.unload(pluginId)
         } else {
+            // Explicit user re-enable is an immediate retry: drop any memoized load
+            // failure so the next provider request loads right away.
+            CloudStreamPlatformRuntime.clearPluginLoadFailure(pluginId)
             val enabledPlugin = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
             if (enabledPlugin?.isRunnable == true) {
             }
@@ -959,6 +962,20 @@ private fun cancelInFlightLoadLinksRequests() {
             compatibility = resolveCompatibility(metadata),
         )
 
+    private fun setPluginLoadError(pluginId: String, message: String) {
+        _uiState.update { current ->
+            current.copy(
+                plugins = current.plugins.map { item ->
+                    if (item.metadata.id.value == pluginId) {
+                        item.copy(errorMessage = message)
+                    } else {
+                        item
+                    }
+                },
+            )
+        }
+    }
+
     private fun markInstalling(pluginId: String, installing: Boolean, error: String?) {
         _uiState.update { current ->
             current.copy(
@@ -1107,7 +1124,13 @@ private fun cancelInFlightLoadLinksRequests() {
                 ?: error("CloudStream plugin was not found")
             val provider = CloudStreamProviderRegistry.find(providerId)
                 ?: CloudStreamPlatformRuntime.provider(plugin)
-                ?: error("CloudStream provider adapter was not found")
+            if (provider == null) {
+                // Surface a memoized plugin load failure on the plugin card. Generic
+                // missing-provider failures keep the generic error below untouched.
+                CloudStreamPlatformRuntime.pluginLoadError(providerId)
+                    ?.let { setPluginLoadError(providerId, it) }
+            }
+            provider ?: error("CloudStream provider adapter was not found")
             val result = provider.block()
             result
         }

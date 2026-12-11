@@ -90,6 +90,8 @@ internal actual object CloudStreamPlatformRuntime {
     // never from the poll loop.
     private val attemptedNativeRepoImports = mutableSetOf<String>()
     private val failedNativeRepoImports = mutableMapOf<String, Long>()
+    private val pluginLoadFailureLock = Any()
+    private val pluginLoadFailures = mutableMapOf<String, PluginLoadFailure>()
     private val loadedLock = Any()
     private val loaded = linkedMapOf<String, LoadedPlugin>()
     private var appContext: Context? = null
@@ -168,14 +170,44 @@ internal actual object CloudStreamPlatformRuntime {
                 if (!isNativeRepositorySyncGenerationCurrent(syncGeneration)) {
                     return@synchronized null
                 }
-                val currentPlugin = synchronized(loadedLock) {
-                    loaded[plugin.metadata.id.value]
-                        ?: loadPlugin(plugin).also {
-                            loaded[plugin.metadata.id.value] = it
-                            loadedNow = true
-                        }
+                val pluginId = plugin.metadata.id.value
+                val currentPlugin = synchronized(loadedLock) { loaded[pluginId] }
+                if (currentPlugin != null) {
+                    return@synchronized if (isNativeRepositorySyncGenerationCurrent(syncGeneration)) {
+                        currentPlugin
+                    } else {
+                        null
+                    }
                 }
-                if (isNativeRepositorySyncGenerationCurrent(syncGeneration)) currentPlugin else null
+                // Negative cache: a fingerprint-identical plugin whose backoff has not
+                // elapsed is not retried. A changed fingerprint retries immediately.
+                val fingerprint = cloudStreamPluginLoadFingerprint(plugin)
+                val failure = synchronized(pluginLoadFailureLock) { pluginLoadFailures[pluginId] }
+                if (failure != null && !shouldRetryCloudStreamPluginLoad(
+                        fingerprintMatches = failure.fingerprint == fingerprint,
+                        nowMs = System.currentTimeMillis(),
+                        nextRetryAtMs = failure.nextRetryAtEpochMs,
+                    )
+                ) {
+                    return@synchronized null
+                }
+                val newlyLoaded = try {
+                    loadPlugin(plugin)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Throwable) {
+                    // Memoize with backoff instead of rethrowing so repeated provider
+                    // requests do not re-run a failing Dex load on every call. Stale
+                    // generations never memoize.
+                    if (isNativeRepositorySyncGenerationCurrent(syncGeneration)) {
+                        recordPluginLoadFailure(pluginId, fingerprint, error)
+                    }
+                    return@synchronized null
+                }
+                synchronized(pluginLoadFailureLock) { pluginLoadFailures.remove(pluginId) }
+                synchronized(loadedLock) { loaded[pluginId] = newlyLoaded }
+                loadedNow = true
+                if (isNativeRepositorySyncGenerationCurrent(syncGeneration)) newlyLoaded else null
             } ?: return@withContext null
 
             if (!isNativeRepositorySyncGenerationCurrent(syncGeneration)) return@withContext null
@@ -271,8 +303,40 @@ internal actual object CloudStreamPlatformRuntime {
         }
     }
 
+    actual fun pluginLoadError(pluginId: String): String? =
+        synchronized(pluginLoadFailureLock) { pluginLoadFailures[pluginId]?.message }
+
+    actual fun clearPluginLoadFailure(pluginId: String) {
+        synchronized(pluginLoadFailureLock) { pluginLoadFailures.remove(pluginId) }
+    }
+
+    private fun cloudStreamPluginLoadFingerprint(plugin: CloudStreamPluginItem): String {
+        val metadata = plugin.metadata
+        return "${metadata.version}|${metadata.fileHash?.wireValue}|${metadata.fileSize}|${plugin.installedAtEpochMs}"
+    }
+
+    private fun recordPluginLoadFailure(pluginId: String, fingerprint: String, error: Throwable) {
+        val nowMs = System.currentTimeMillis()
+        var attemptCount = 1
+        synchronized(pluginLoadFailureLock) {
+            val previous = pluginLoadFailures[pluginId]
+            attemptCount = if (previous?.fingerprint == fingerprint) previous.attemptCount + 1 else 1
+            pluginLoadFailures[pluginId] = PluginLoadFailure(
+                fingerprint = fingerprint,
+                message = error.message?.takeIf(String::isNotBlank) ?: error.javaClass.simpleName,
+                failedAtEpochMs = nowMs,
+                attemptCount = attemptCount,
+                nextRetryAtEpochMs = nowMs + cloudStreamPluginLoadBackoffMs(attemptCount),
+            )
+        }
+        RuntimeDiagnostics.recordLog(
+            "cs-plugin-load-memoized id=$pluginId attempt=$attemptCount error=" + error.message?.take(160),
+        )
+    }
+
     actual fun unload(pluginId: String) {
         synchronized(pluginLoadLock) {
+            synchronized(pluginLoadFailureLock) { pluginLoadFailures.remove(pluginId) }
             synchronized(loadedLock) { loaded.remove(pluginId) }?.unload()
         }
     }
@@ -286,6 +350,7 @@ internal actual object CloudStreamPlatformRuntime {
                 nativeRepositorySyncJob.also { nativeRepositorySyncJob = null }
             }
             repositorySyncJob?.cancel()
+            synchronized(pluginLoadFailureLock) { pluginLoadFailures.clear() }
             val plugins = synchronized(loadedLock) {
                 loaded.values.toList().also { loaded.clear() }
             }
@@ -661,6 +726,14 @@ internal actual object CloudStreamPlatformRuntime {
     private data class NativeRepositorySyncResult(
         val attemptedImports: Int,
         val nativeKeys: Set<String>,
+    )
+
+    private data class PluginLoadFailure(
+        val fingerprint: String,
+        val message: String,
+        val failedAtEpochMs: Long,
+        val attemptCount: Int,
+        val nextRetryAtEpochMs: Long,
     )
 
     private data class LoadedPlugin(

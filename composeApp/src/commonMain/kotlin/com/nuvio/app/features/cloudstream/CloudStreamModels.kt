@@ -5,6 +5,30 @@ import kotlinx.serialization.Serializable
 /** Per-provider discovery deadline enforced by the CloudStream Android runtime. */
 internal const val CLOUDSTREAM_DISCOVERY_TIMEOUT_MS = 15_000L
 
+internal const val CLOUDSTREAM_PLUGIN_LOAD_BACKOFF_BASE_MS = 30_000L
+internal const val CLOUDSTREAM_PLUGIN_LOAD_BACKOFF_MAX_MS = 300_000L
+
+/**
+ * Exponential backoff after a failed plugin load: 30s, 60s, 120s, 240s, then capped at
+ * 300s. [attempt] is 1-based; values below 1 behave as the first attempt.
+ */
+internal fun cloudStreamPluginLoadBackoffMs(attempt: Int): Long {
+    val exponent = (attempt - 1).coerceIn(0, 4)
+    return (CLOUDSTREAM_PLUGIN_LOAD_BACKOFF_BASE_MS shl exponent)
+        .coerceAtMost(CLOUDSTREAM_PLUGIN_LOAD_BACKOFF_MAX_MS)
+}
+
+/**
+ * A memoized plugin load failure may be retried immediately when the plugin fingerprint
+ * changed (new build installed), or once the backoff deadline for the same fingerprint
+ * has elapsed. Callers treat "no memo entry" as retry-allowed and never consult this.
+ */
+internal fun shouldRetryCloudStreamPluginLoad(
+    fingerprintMatches: Boolean,
+    nowMs: Long,
+    nextRetryAtMs: Long,
+): Boolean = !fingerprintMatches || nowMs >= nextRetryAtMs
+
 @Serializable
 data class CloudStreamRepositoryManifestDto(
     val name: String? = null,
