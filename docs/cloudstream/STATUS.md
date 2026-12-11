@@ -29,14 +29,19 @@ Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds ba
 | P1 | CS3 screen parity (route, lazy list, progress, confirms, empty states), streams error surfacing, debrid for CS torrents | — | Queued |
 | Gate | Full `[build-apk]` CI build → device test on POCO (install, repo add, StreamPlay load, search, play) | Read-only verifier + Founder device | **Deferred to mission end** (founder directive 2026-12-11 night): no intermediate device tests; single `[build-apk]` + device pass after P1 batches complete. APK run 48738145116 (P0-only) will be superseded by final build. |
 | P0-5 | Logging gate (RuntimeDiagnostics debug-gated summaries), InAppLogger append-only (no copy-per-entry), release min-severity | Write specialist | ✅ Done (P1a/5 `e8e910fbd`) |
-| P1a | Search-result cache, getMainPage TTL cache, load-cache TTL (10min upstream), loadLinks TTL 120s→20min, streaming MessageDigest in androidFull loadPlugin verify | Write specialist | ✅ Done A1–A5 (`f97bc46ad`…`e8e910fbd`) + CEO `addRepository` revision bump; CI pending |
+| P1a | Search-result cache, getMainPage TTL cache, load-cache TTL (10min upstream), loadLinks TTL 120s→20min, streaming MessageDigest in androidFull loadPlugin verify | Write specialist | ✅ Done A1–A5 (`f97bc46ad`…`e8e910fbd`) + CEO `addRepository` revision bump; CI green (48739786609) |
 | P1b | UI mechanical: CS settings LazyColumn, streams per-group error surfacing, Home narrow flow projection, initialize() off composition, streams remember(group) | Write specialist | ✅ Done B1–B5 (`0eca88836`…`12055b0e5`), CI green (48742066327) |
-| P1c | CS torrent→infoHash/debrid eligibility, DdosGuard/Cloudflare bypass timeout bound, iOS per-plugin install guard | Write specialist | ✅ Done C1–C3 (`f51b90e7d`…`1f70548e9`), CI pending |
+| P1c | CS torrent→infoHash/debrid eligibility, DdosGuard/Cloudflare bypass timeout bound, iOS per-plugin install guard | Write specialist | ✅ Done C1–C3 (`f51b90e7d`…`1f70548e9`), CI green (48744503411, after portal-outage reruns) |
+
+## Verifier fixes (2026-12-11 night, post-audit)
+
+- F1: repo-sync poll quiet-break removed (full 15×500ms window restored; memo prevents re-fetch). F2: bypass gate — late Responses closed, pool max 2 threads, interrupt-drain. F3: getMainPage single per-provider deadline, Catalog 125s outer, downloads provider cap 15s→300s + total cap 25s→360s (CEO: downloads may legitimately take minutes for slow CS providers, matching streams worst case), grace-cancellation swallowed into timed-out result. F4: streams error rows reachable when all groups fail. F5: debrid predicates coherent for CS (repo prefix, pending-autoplay, uncached presentation). F6: search/mainPage/load cache keys profile-scoped. F7: stale plugin load-error cleared on success; restore/addRepository dedup (LazyColumn key safety); per-plugin gate also requires `canInstall`.
+- Superseded limitations below that F5/F7 resolved are kept struck-through by date: debrid pending/presentation gates and per-plugin `canInstall` are now handled.
 
 ## Known limitations (end-of-mission device pass decides)
 
-- `StreamAutoPlaySelector.isPendingDebridAutoPlay` and `DebridStreamPresentation.isUncachedDebridStream` still gate on `isInstalledAddonStream` — CS NOT_CACHED torrent streams are shown (not hidden) and not classified pending for autoplay. Deliberately untouched during night batches (autoplay timing risk without device feedback).
-- Per-plugin install gate uses `isRunnable` only; bulk install additionally filters `status.canInstall`/action-needed.
+- `StreamAutoPlaySelector.isPendingDebridAutoPlay` and `DebridStreamPresentation.isUncachedDebridStream` still gate on `isInstalledAddonStream` — CS NOT_CACHED torrent streams are shown (not hidden) and not classified pending for autoplay. Deliberately untouched during night batches (autoplay timing risk without device feedback). **[Resolved by F5 — kept for history.]**
+- Per-plugin install gate uses `isRunnable` only; bulk install additionally filters `status.canInstall`/action-needed. **[Resolved by F7 — kept for history.]**
 - Search has no in-flight coalescing (cache dedups sequential repeats only).
 - SearchRepository.search() still calls synchronous initialize() (async would race first search; TODO in code).
 - Tablet CS settings item spacing inherits host 18dp (was 12dp internal Column).
