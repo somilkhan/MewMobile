@@ -46,6 +46,28 @@ class CloudStreamRepositoryParserTest {
     }
 
     @Test
+    fun repositoryKeyUnifiesUrlForms() {
+        val githubKey = "https://raw.githubusercontent.com/O/R/master/repo.json"
+        assertEquals(githubKey, cloudStreamRepositoryKey("cloudstreamrepo://github.com/O/R"))
+        assertEquals(githubKey, cloudStreamRepositoryKey("https://github.com/O/R"))
+        assertEquals(githubKey, cloudStreamRepositoryKey("https://github.com/O/R/"))
+        assertEquals(
+            githubKey,
+            cloudStreamRepositoryKey("https://raw.githubusercontent.com/O/R/refs/heads/master/repo.json"),
+        )
+        assertEquals(githubKey, cloudStreamRepositoryKey("https://cs.repo/?github.com/O/R"))
+        assertEquals(githubKey, cloudStreamRepositoryKey("https://cs.repo/github.com/O/R"))
+
+        val directoryKey = "https://example.com/repos/repo.json"
+        assertEquals(directoryKey, cloudStreamRepositoryKey("https://example.com/repos"))
+        assertEquals(directoryKey, cloudStreamRepositoryKey("https://example.com/repos/"))
+        assertEquals(directoryKey, cloudStreamRepositoryKey(directoryKey))
+
+        assertNull(cloudStreamRepositoryKey("   "))
+        assertEquals("github.com/only-owner", cloudStreamRepositoryKey(" github.com/only-owner "))
+    }
+
+    @Test
     fun resolvesAbsoluteRootAndRelativeUrls() {
         val base = "https://example.com/a/b/repo.json"
         assertEquals("https://cdn.example/plugin.cs3", resolveCloudStreamUrl(base, "https://cdn.example/plugin.cs3"))

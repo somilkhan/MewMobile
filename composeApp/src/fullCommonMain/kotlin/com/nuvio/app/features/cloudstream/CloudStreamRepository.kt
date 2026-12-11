@@ -160,7 +160,7 @@ actual object CloudStreamRepository {
         val manifestUrl = runCatching { resolveCloudStreamRepositoryInput(rawUrl) }
             .getOrElse { return AddCloudStreamRepositoryResult.Error(it.message ?: "Invalid repository URL") }
         if (_uiState.value.repositories.any { it.manifest.sourceUrl == manifestUrl }) {
-            return AddCloudStreamRepositoryResult.Error("CloudStream repository is already added")
+            return AddCloudStreamRepositoryResult.AlreadyAdded
         }
 
         return runCatching { fetchRepository(manifestUrl) }

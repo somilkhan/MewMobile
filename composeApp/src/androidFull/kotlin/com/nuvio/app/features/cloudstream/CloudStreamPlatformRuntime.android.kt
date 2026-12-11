@@ -82,6 +82,14 @@ internal actual object CloudStreamPlatformRuntime {
     private val nativeRepositorySyncMutex = Mutex()
     private var nativeRepositorySyncJob: Job? = null
     private var nativeRepositorySyncGeneration = 0L
+
+    // Repository import memo, guarded by nativeRepositorySyncLock and cleared with each
+    // sync generation. Success/already-added keys stay in attemptedNativeRepoImports for
+    // the rest of the generation; transient failures move to failedNativeRepoImports
+    // (key -> attempt epoch ms) and may retry only on a plugin-load-triggered sync pass,
+    // never from the poll loop.
+    private val attemptedNativeRepoImports = mutableSetOf<String>()
+    private val failedNativeRepoImports = mutableMapOf<String, Long>()
     private val loadedLock = Any()
     private val loaded = linkedMapOf<String, LoadedPlugin>()
     private var appContext: Context? = null
@@ -175,7 +183,9 @@ internal actual object CloudStreamPlatformRuntime {
                 // Reconcile synchronous registrations immediately. Keep a shared bounded poll
                 // running after every plugin load: bootstrap plugins can register repositories
                 // asynchronously even when that same plugin already exposes MainAPI providers.
-                syncNativeRepositories(syncGeneration)
+                // This load-triggered pass is the only one allowed to retry timestamped
+                // import failures.
+                syncNativeRepositories(syncGeneration, allowFailureRetry = true)
                 scheduleNativeRepositorySync(syncGeneration)
             }
             loadedPlugin.provider
@@ -183,7 +193,7 @@ internal actual object CloudStreamPlatformRuntime {
     }
 
     actual suspend fun registerNativeRepository(url: String, name: String, iconUrl: String?) {
-        val normalized = url.trim()
+        val normalized = cloudStreamRepositoryKey(url) ?: url.trim()
         if (normalized.isBlank()) return
         val context = appContext ?: return
         // Repository registration can happen before the first plugin load. In that path
@@ -210,7 +220,9 @@ internal actual object CloudStreamPlatformRuntime {
                 ?.call(manager)
                 ?.let { it as? Array<*> }
                 ?.count { entry ->
-                    entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString()?.trim() == normalized
+                    cloudStreamRepositoryKey(
+                        entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString().orEmpty(),
+                    ) == normalized
                 }
                 ?: 0
             RuntimeDiagnostics.updateCloudStreamNativeRepositories(
@@ -233,7 +245,7 @@ internal actual object CloudStreamPlatformRuntime {
 
     actual suspend fun removeNativeRepository(url: String) {
         val context = appContext ?: return
-        val normalized = url.trim()
+        val normalized = cloudStreamRepositoryKey(url) ?: url.trim()
         if (normalized.isBlank()) return
         runCatching {
             val managerClass = Class.forName(CLOUDSTREAM_REPOSITORY_MANAGER_CLASS).kotlin
@@ -243,7 +255,9 @@ internal actual object CloudStreamPlatformRuntime {
                 ?.call(manager)
                 ?.let { it as? Array<*> }
                 ?.firstOrNull { entry ->
-                    entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString()?.trim() == normalized
+                    cloudStreamRepositoryKey(
+                        entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString().orEmpty(),
+                    ) == normalized
                 }
                 ?: return@runCatching
             val removeRepository = managerClass.memberFunctions.firstOrNull {
@@ -267,6 +281,8 @@ internal actual object CloudStreamPlatformRuntime {
         synchronized(pluginLoadLock) {
             val repositorySyncJob = synchronized(nativeRepositorySyncLock) {
                 nativeRepositorySyncGeneration += 1L
+                attemptedNativeRepoImports.clear()
+                failedNativeRepoImports.clear()
                 nativeRepositorySyncJob.also { nativeRepositorySyncJob = null }
             }
             repositorySyncJob?.cancel()
@@ -437,10 +453,24 @@ internal actual object CloudStreamPlatformRuntime {
             if (nativeRepositorySyncJob?.isActive == true) return
             nativeRepositorySyncJob = backgroundScope.launch {
                 try {
+                    var quietPasses = 0
+                    var previousNativeKeys: Set<String>? = null
                     repeat(NATIVE_REPOSITORY_SYNC_ATTEMPTS - 1) {
                         delay(NATIVE_REPOSITORY_SYNC_DELAY_MS)
                         if (!isNativeRepositorySyncGenerationCurrent(generation)) return@launch
-                        syncNativeRepositories(generation)
+                        // Poll passes never retry timestamped import failures; only the
+                        // plugin-load-triggered pass in provider() may.
+                        val result = syncNativeRepositories(generation, allowFailureRetry = false)
+                            ?: return@repeat
+                        val keysChanged = previousNativeKeys != null &&
+                            result.nativeKeys != previousNativeKeys
+                        previousNativeKeys = result.nativeKeys
+                        if (result.attemptedImports > 0 || keysChanged) {
+                            quietPasses = 0
+                        } else {
+                            quietPasses += 1
+                            if (quietPasses >= NATIVE_REPOSITORY_SYNC_QUIET_PASSES) return@launch
+                        }
                     }
                 } finally {
                     synchronized(nativeRepositorySyncLock) {
@@ -458,20 +488,28 @@ internal actual object CloudStreamPlatformRuntime {
      * upstream API does not expose a repository-added callback. Read that native registry after
      * plugin loading and reconcile only repositories Mew does not already own.
      */
-    private suspend fun syncNativeRepositories(generation: Long) {
-        if (!isNativeRepositorySyncGenerationCurrent(generation)) return
+    private suspend fun syncNativeRepositories(
+        generation: Long,
+        allowFailureRetry: Boolean,
+    ): NativeRepositorySyncResult? {
+        if (!isNativeRepositorySyncGenerationCurrent(generation)) return null
         // Skip overlapping reconciliation rather than queueing duplicate manifest fetches.
-        if (!nativeRepositorySyncMutex.tryLock()) return
+        if (!nativeRepositorySyncMutex.tryLock()) return null
         try {
-            if (isNativeRepositorySyncGenerationCurrent(generation)) {
-                syncNativeRepositoriesLocked(generation)
+            return if (isNativeRepositorySyncGenerationCurrent(generation)) {
+                syncNativeRepositoriesLocked(generation, allowFailureRetry)
+            } else {
+                null
             }
         } finally {
             nativeRepositorySyncMutex.unlock()
         }
     }
 
-    private suspend fun syncNativeRepositoriesLocked(generation: Long) {
+    private suspend fun syncNativeRepositoriesLocked(
+        generation: Long,
+        allowFailureRetry: Boolean,
+    ): NativeRepositorySyncResult {
         val nativeRepositories: List<String> = runCatching {
             val managerClass = Class.forName(CLOUDSTREAM_REPOSITORY_MANAGER_CLASS).kotlin
             val manager = managerClass.java.getField("INSTANCE").get(null) ?: return@runCatching emptyList<String>()
@@ -486,7 +524,7 @@ internal actual object CloudStreamPlatformRuntime {
                 ?: emptyList()
         }.getOrElse { error ->
             log.d(error) { "[CS-DYN] native repository registry unavailable" }
-            return
+            return NativeRepositorySyncResult(attemptedImports = 0, nativeKeys = emptySet())
         }
         RuntimeDiagnostics.updateCloudStreamNativeRepositories(nativeRepositories.size)
         RuntimeDiagnostics.recordLog("CloudStream native-repository-registry-count count=${nativeRepositories.size}")
@@ -494,18 +532,39 @@ internal actual object CloudStreamPlatformRuntime {
 
         val knownUrls = CloudStreamRepository.uiState.value.repositories
             .asSequence()
-            .map { it.manifest.sourceUrl.trim() }
-            .filter(String::isNotBlank)
+            .mapNotNull { cloudStreamRepositoryKey(it.manifest.sourceUrl) }
             .toHashSet()
 
-        for (url in nativeRepositories.distinct()) {
-            if (!isNativeRepositorySyncGenerationCurrent(generation)) return
-            if (url !in knownUrls) importDynamicRepository(url)
+        val nativeKeys = nativeRepositories.mapNotNull { cloudStreamRepositoryKey(it) }.distinct()
+        var attemptedImports = 0
+        for (key in nativeKeys) {
+            if (!isNativeRepositorySyncGenerationCurrent(generation)) break
+            // Check-and-record under the sync lock so overlapping passes cannot double-import.
+            // The key is recorded BEFORE addRepository runs (see importDynamicRepository,
+            // which releases the permanent memo slot only for transient failures).
+            val shouldImport = synchronized(nativeRepositorySyncLock) {
+                when {
+                    key in knownUrls -> false
+                    key in attemptedNativeRepoImports -> false
+                    key in failedNativeRepoImports && !allowFailureRetry -> false
+                    else -> {
+                        failedNativeRepoImports.remove(key)
+                        attemptedNativeRepoImports += key
+                        true
+                    }
+                }
+            }
+            if (!shouldImport) continue
+            attemptedImports += 1
+            importDynamicRepository(key)
         }
+        return NativeRepositorySyncResult(
+            attemptedImports = attemptedImports,
+            nativeKeys = nativeKeys.toSet(),
+        )
     }
 
-    private suspend fun importDynamicRepository(url: String) {
-        val normalized = url.trim()
+    private suspend fun importDynamicRepository(normalized: String) {
         if (normalized.isBlank()) return
 
         log.i { "[CS-DYN] repository-import-start url=$normalized" }
@@ -513,11 +572,15 @@ internal actual object CloudStreamPlatformRuntime {
         val result = try {
             CloudStreamRepository.addRepository(normalized)
         } catch (error: CancellationException) {
+            // The key was recorded before addRepository ran; move it to the timestamped
+            // failure memo so poll passes do not retry it in a tight loop.
+            recordNativeRepositoryImportFailure(normalized)
             throw error
         } catch (error: Throwable) {
             log.w(error) {
                 "[CS-DYN] repository-import-failed url=$normalized error=" + error.message
             }
+            recordNativeRepositoryImportFailure(normalized)
             return
         }
 
@@ -526,7 +589,12 @@ internal actual object CloudStreamPlatformRuntime {
                 log.i { "[CS-DYN] repository-import-success url=$normalized" }
                 RuntimeDiagnostics.recordLog("CloudStream repository-import-success url=" + normalized)
             }
+            is AddCloudStreamRepositoryResult.AlreadyAdded -> {
+                log.i { "[CS-DYN] repository-import-already-known url=$normalized" }
+                RuntimeDiagnostics.recordLog("CloudStream repository-import-already-known url=" + normalized)
+            }
             is AddCloudStreamRepositoryResult.Error -> {
+                recordNativeRepositoryImportFailure(normalized)
                 log.w {
                     "[CS-DYN] repository-import-failed url=$normalized error=" + result.message
                 }
@@ -538,6 +606,13 @@ internal actual object CloudStreamPlatformRuntime {
         log.i {
             "[CS-DYN] repository-state-count count=" +
                 CloudStreamRepository.uiState.value.repositories.size
+        }
+    }
+
+    private fun recordNativeRepositoryImportFailure(key: String) {
+        synchronized(nativeRepositorySyncLock) {
+            attemptedNativeRepoImports -= key
+            failedNativeRepoImports[key] = System.currentTimeMillis()
         }
     }
 
@@ -575,12 +650,18 @@ internal actual object CloudStreamPlatformRuntime {
     private const val DEFAULT_HTTP_TIMEOUT_SECONDS = 120L
     private const val NATIVE_REPOSITORY_SYNC_ATTEMPTS = 16
     private const val NATIVE_REPOSITORY_SYNC_DELAY_MS = 500L
+    private const val NATIVE_REPOSITORY_SYNC_QUIET_PASSES = 2
 
     private const val CLOUDSTREAM_REPOSITORY_MANAGER_CLASS = "com.lagradost.cloudstream3.plugins.RepositoryManager"
     private const val CLOUDSTREAM_REPOSITORY_DATA_CLASS = "com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData"
 
     private const val CINESTREAM_PLUGIN_CLASS = "com.megix.CineStream"
     private const val CINESTREAM_SIMKL_PROVIDER_KEY = "ProviderSimkl"
+
+    private data class NativeRepositorySyncResult(
+        val attemptedImports: Int,
+        val nativeKeys: Set<String>,
+    )
 
     private data class LoadedPlugin(
         val id: String,

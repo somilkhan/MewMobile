@@ -159,6 +159,15 @@ fun normalizeCloudStreamRepositoryUrl(rawUrl: String): String {
     return normalizeHttpUrlPath(value)
 }
 
+/**
+ * Canonical identity for a repository URL, used to compare URLs that arrive in different
+ * forms (deep link, GitHub page, raw manifest). Falls back to the trimmed raw value when
+ * normalization rejects the input, and to null for blank input.
+ */
+fun cloudStreamRepositoryKey(rawUrl: String): String? =
+    runCatching { normalizeCloudStreamRepositoryUrl(rawUrl) }.getOrNull()
+        ?: rawUrl.trim().takeIf(String::isNotBlank)
+
 fun resolveCloudStreamUrl(baseUrl: String, candidate: String): String {
     val value = candidate.trim()
     require(value.isNotBlank()) { "CloudStream URL is blank" }

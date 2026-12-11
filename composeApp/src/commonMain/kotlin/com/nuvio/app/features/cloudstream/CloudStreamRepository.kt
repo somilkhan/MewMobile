@@ -39,6 +39,7 @@ data class CloudStreamUiState(
 
 sealed interface AddCloudStreamRepositoryResult {
     data class Success(val repository: CloudStreamRepositoryManifest) : AddCloudStreamRepositoryResult
+    data object AlreadyAdded : AddCloudStreamRepositoryResult
     data class Error(val message: String) : AddCloudStreamRepositoryResult
 }
 

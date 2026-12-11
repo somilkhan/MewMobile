@@ -223,6 +223,7 @@ internal fun CloudStreamSettingsSection() {
                                 editingRepositoryUrl = null
                                 message = copy.repositoryAdded(result.repository.name)
                             }
+                            is AddCloudStreamRepositoryResult.AlreadyAdded -> message = copy.repositoryAlreadyAdded()
                             is AddCloudStreamRepositoryResult.Error -> message = result.message
                         }
                     }
@@ -317,6 +318,7 @@ internal fun CloudStreamSettingsSection() {
                             scope.launch {
                                 when (val result = CloudStreamRepository.addRepository(repository.sourceUrl)) {
                                     is AddCloudStreamRepositoryResult.Success -> message = copy.repositoryAdded(result.repository.name)
+                                    is AddCloudStreamRepositoryResult.AlreadyAdded -> message = copy.repositoryAlreadyAdded()
                                     is AddCloudStreamRepositoryResult.Error -> message = result.message
                                 }
                                 isAddingRepository = false
@@ -697,6 +699,9 @@ private class CloudStreamSettingsCopy private constructor(
 
     fun repositoryAdded(name: String): String =
         if (turkish) "$name eklendi." else "$name added."
+
+    fun repositoryAlreadyAdded(): String =
+        if (turkish) "Bu repository zaten eklendi." else "This repository is already added."
 
     fun repositoriesDiscovered(count: Int): String =
         if (turkish) "$count repository bulundu." else "Found $count repositories."
