@@ -3,7 +3,18 @@ package com.nuvio.app.features.cloudstream
 import kotlinx.serialization.Serializable
 
 /** Per-provider discovery deadline enforced by the CloudStream Android runtime. */
-internal const val CLOUDSTREAM_DISCOVERY_TIMEOUT_MS = 15_000L
+internal const val CLOUDSTREAM_DISCOVERY_TIMEOUT_MS = 30_000L
+internal const val CLOUDSTREAM_DISCOVERY_MAX_TIMEOUT_MS = 120_000L
+internal const val CLOUDSTREAM_LOAD_DEFAULT_TIMEOUT_MS = 120_000L
+internal const val CLOUDSTREAM_LOAD_MAX_TIMEOUT_MS = 480_000L
+internal const val CLOUDSTREAM_MIN_PROVIDER_TIMEOUT_MS = 5_000L
+
+/**
+ * The bundled runtime AAR can expose its legacy 5s default through MainAPI timeout
+ * hints even when the provider did not explicitly request a 5s timeout. Treat that
+ * exact value as "unspecified" for every stage so providers retain upstream behavior.
+ */
+internal const val CLOUDSTREAM_LEGACY_DEFAULT_TIMEOUT_MS = 5_000L
 
 internal const val CLOUDSTREAM_PLUGIN_LOAD_BACKOFF_BASE_MS = 30_000L
 internal const val CLOUDSTREAM_PLUGIN_LOAD_BACKOFF_MAX_MS = 300_000L
@@ -28,6 +39,34 @@ internal fun shouldRetryCloudStreamPluginLoad(
     nowMs: Long,
     nextRetryAtMs: Long,
 ): Boolean = !fingerprintMatches || nowMs >= nextRetryAtMs
+
+/**
+ * Discovery stage (main page/search) timeout: the provider hint unless it is the legacy
+ * 5s default, else the 30s host default, clamped to [5s, 120s].
+ */
+internal fun cloudStreamDiscoveryStageTimeoutMs(providerHintMs: Long?): Long {
+    val effectiveHint = providerHintMs?.takeUnless { it == CLOUDSTREAM_LEGACY_DEFAULT_TIMEOUT_MS }
+    return (effectiveHint ?: CLOUDSTREAM_DISCOVERY_TIMEOUT_MS).coerceIn(
+        CLOUDSTREAM_MIN_PROVIDER_TIMEOUT_MS,
+        CLOUDSTREAM_DISCOVERY_MAX_TIMEOUT_MS,
+    )
+}
+
+/**
+ * Load stage timeout: upstream hosts use a 120s default and clamp provider hints
+ * between 5s and 8 minutes.
+ */
+internal fun cloudStreamLoadStageTimeoutMs(providerHintMs: Long?): Long {
+    val effectiveHint = providerHintMs?.takeUnless { it == CLOUDSTREAM_LEGACY_DEFAULT_TIMEOUT_MS }
+    return (effectiveHint ?: CLOUDSTREAM_LOAD_DEFAULT_TIMEOUT_MS).coerceIn(
+        CLOUDSTREAM_MIN_PROVIDER_TIMEOUT_MS,
+        CLOUDSTREAM_LOAD_MAX_TIMEOUT_MS,
+    )
+}
+
+/** loadLinks shares the load stage policy: 120s default, clamped to [5s, 480s]. */
+internal fun cloudStreamLoadLinksStageTimeoutMs(providerHintMs: Long?): Long =
+    cloudStreamLoadStageTimeoutMs(providerHintMs)
 
 @Serializable
 data class CloudStreamRepositoryManifestDto(

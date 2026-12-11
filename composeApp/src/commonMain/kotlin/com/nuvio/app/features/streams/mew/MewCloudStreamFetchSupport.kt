@@ -25,9 +25,12 @@ import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.player.PlayerQualityResolver
 import com.nuvio.app.features.player.PlayerQualityVariant
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
@@ -213,8 +216,9 @@ internal suspend fun resolveCloudStreamProviderStreams(
     }
 
     // Third-party plugins can execute blocking code that ignores coroutine cancellation.
-    // Run them in a detached supervisor so a timed-out plugin cannot retain the caller's
-    // semaphore permit and prevent every provider behind it from being scanned.
+    // Run them in a detached supervisor and bound the wait with the chain timeout; on
+    // timeout the task is cancelled and awaited for a bounded grace period (see below)
+    // so the caller's semaphore permit is normally held until the task truly finishes.
     val providerTask = cloudStreamProviderScope.async {
         runCatchingUnlessCancelled {
             var lastError: Throwable? = null
@@ -340,6 +344,26 @@ internal suspend fun resolveCloudStreamProviderStreams(
         } ?: Result.failure(IllegalStateException("CloudStream provider timed out"))
     } finally {
         if (!providerTask.isCompleted) providerTask.cancel()
+    }
+    if (!providerTask.isCompleted) {
+        // Hold the caller's semaphore permit until the detached task actually finishes
+        // (cooperative cancellation) instead of releasing it while the plugin keeps
+        // running detached. Abandon only after the grace period, and log it.
+        val completedInGrace = withTimeoutOrNull(CLOUDSTREAM_PROVIDER_CANCEL_GRACE_MS) {
+            try {
+                providerTask.await()
+            } catch (error: CancellationException) {
+                // The task's own cancellation is expected here; the caller's is not.
+                currentCoroutineContext().ensureActive()
+            }
+            true
+        } ?: false
+        if (!completedInGrace) {
+            cloudStreamFetchLog.w {
+                "CloudStream provider task abandoned after cancel grace " +
+                    "provider=${providerGroup.addonName} graceMs=$CLOUDSTREAM_PROVIDER_CANCEL_GRACE_MS"
+            }
+        }
     }
 
     return resolved.fold(
@@ -482,7 +506,8 @@ private fun List<String>.cleanCloudStreamRequestAliases(primaryTitle: String): L
 // CloudStream providers own stage-specific timeout hints. The host timeout only
 // prevents a permanently stuck provider; it must leave enough room for the
 // callback-based loadLinks contract, whose upstream default is measured in minutes.
-private const val CLOUDSTREAM_PROVIDER_STREAM_TIMEOUT_MS = 120_000L
+private const val CLOUDSTREAM_PROVIDER_STREAM_TIMEOUT_MS = 300_000L
+private const val CLOUDSTREAM_PROVIDER_CANCEL_GRACE_MS = 30_000L
 private const val CLOUDSTREAM_SEARCH_CANDIDATE_LIMIT = 3
 
 private fun CloudStreamPluginItem.supportsCloudStreamRequest(
