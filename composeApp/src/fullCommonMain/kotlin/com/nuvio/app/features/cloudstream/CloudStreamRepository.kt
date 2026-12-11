@@ -67,9 +67,20 @@ actual object CloudStreamRepository {
     private val loadLinksCacheMutex = Mutex()
     private val loadResultCache = LinkedHashMap<String, CloudStreamLoadItem>(16, 0.75f, true)
     private val loadResultCacheMutex = Mutex()
+    // Short-lived search-result cache: dedups re-queries per keystroke/back-navigation
+    // without serving stale catalogs. Successes (including empty) are cached; a search
+    // with any per-provider failure is not cached, so transient failures retry at once.
+    // Keyed by (normalized query, providerId filter, registryRevision); installs,
+    // removals, enable toggles and refreshes bump registryRevision and miss naturally.
+    private val searchResultCache =
+        LinkedHashMap<String, CachedCloudStreamSearch>(32, 0.75f, true)
+    private val searchResultCacheMutex = Mutex()
+    private val searchQueryWhitespace = Regex("\\s+")
     private const val LOAD_LINKS_CACHE_MAX_ENTRIES = 16
     private const val LOAD_LINKS_CACHE_TTL_MS = 120_000L
     private const val LOAD_RESULT_CACHE_MAX_ENTRIES = 16
+    private const val SEARCH_CACHE_MAX_ENTRIES = 32
+    private const val SEARCH_CACHE_TTL_MS = 30_000L
     private const val REPOSITORY_DISCOVERY_CONCURRENCY = 6
     private const val PROVIDER_REQUEST_CONCURRENCY = 4
 
@@ -112,6 +123,11 @@ actual object CloudStreamRepository {
                 try { loadResultCache.clear() } finally { loadResultCacheMutex.unlock() }
             }
         }
+        searchResultCacheMutex.tryLock().let { locked ->
+            if (locked) {
+                try { searchResultCache.clear() } finally { searchResultCacheMutex.unlock() }
+            }
+        }
         CloudStreamPlatformRuntime.clear()
     }
 
@@ -140,6 +156,11 @@ actual object CloudStreamRepository {
         loadResultCacheMutex.tryLock().let { locked ->
             if (locked) {
                 try { loadResultCache.clear() } finally { loadResultCacheMutex.unlock() }
+            }
+        }
+        searchResultCacheMutex.tryLock().let { locked ->
+            if (locked) {
+                try { searchResultCache.clear() } finally { searchResultCacheMutex.unlock() }
             }
         }
         CloudStreamPlatformRuntime.clear()
@@ -664,6 +685,24 @@ actual object CloudStreamRepository {
         providerId: String?,
     ): List<Result<List<CloudStreamSearchItem>>> {
         initialize()
+        val normalizedQuery = query.trim().lowercase().replace(searchQueryWhitespace, " ")
+        val providerKey = if (providerId == null) "<all>" else "id:$providerId"
+        val searchCacheKey =
+            normalizedQuery + "\u0000" + providerKey + "\u0000" + _uiState.value.registryRevision
+        val now = currentEpochMillis()
+        val cachedSearch = searchResultCacheMutex.withLock {
+            val entry = searchResultCache[searchCacheKey]
+            if (entry != null && entry.expiresAtEpochMs <= now) {
+                searchResultCache.remove(searchCacheKey)
+                null
+            } else {
+                entry?.results
+            }
+        }
+        if (cachedSearch != null) {
+            RuntimeDiagnostics.recordLog("cs-search-cache-hit provider=${providerId ?: "<all>"} providers=${cachedSearch.size}")
+            return cachedSearch
+        }
         val activeIds = runnableProviderIds().filter { providerId == null || it == providerId }
         val startedAt = currentEpochMillis()
         RuntimeDiagnostics.recordLog("cs-search-start providers=${activeIds.size}")
@@ -681,6 +720,19 @@ actual object CloudStreamRepository {
             }.map { it.await() }
         }
         RuntimeDiagnostics.recordLog("cs-search-complete providers=${activeIds.size} successful=${results.count { it.isSuccess }} results=${results.sumOf { it.getOrNull()?.size ?: 0 }} durationMs=${currentEpochMillis() - startedAt}")
+        // Only cache fully successful searches (empty results included); any
+        // per-provider failure leaves the search uncached so it can retry.
+        if (results.all { it.isSuccess }) {
+            searchResultCacheMutex.withLock {
+                searchResultCache[searchCacheKey] = CachedCloudStreamSearch(
+                    results = results,
+                    expiresAtEpochMs = currentEpochMillis() + SEARCH_CACHE_TTL_MS,
+                )
+                while (searchResultCache.size > SEARCH_CACHE_MAX_ENTRIES) {
+                    searchResultCache.remove(searchResultCache.entries.first().key)
+                }
+            }
+        }
         return results
     }
 
@@ -779,6 +831,11 @@ actual object CloudStreamRepository {
     val sources: List<CloudStreamPlaybackSource>,
     val expiresAtEpochMs: Long,
 )
+
+    private data class CachedCloudStreamSearch(
+        val results: List<Result<List<CloudStreamSearchItem>>>,
+        val expiresAtEpochMs: Long,
+    )
 
 private fun cancelInFlightLoadLinksRequests() {
         scope.launch {
