@@ -542,7 +542,9 @@ private fun CloudStreamPluginCard(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 modifier = Modifier.weight(1f),
-                enabled = securityWarningAccepted && !plugin.isInstalling,
+                // Same isRunnable gate as bulk install (bulkActionPlugins above), so
+                // per-plugin Install/Update/Reinstall matches bulk eligibility exactly.
+                enabled = securityWarningAccepted && !plugin.isInstalling && plugin.compatibility.isRunnable,
                 onClick = {
                     scope.launch {
                         val result = if (plugin.hasUpdate) {
