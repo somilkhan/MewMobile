@@ -61,6 +61,8 @@ class CloudflareKiller : Interceptor {
         response.close()
         // Bounded + serialized: on timeout/no slot/failure the gate returns null and we
         // fall through to the plain re-proceed below instead of hanging the dispatcher.
+        // A response produced after the gate abandons a timed-out attempt is closed by
+        // the gate (no leak), so only a within-timeout bypassed response reaches here.
         val bypassed = WebViewBypassGate.runBounded(TAG) {
             runBlocking { bypassCloudflare(request) }
         }

@@ -17,7 +17,9 @@ class DdosGuardKiller(private val alwaysBypass: Boolean) : Interceptor {
 
     // Requests() builds a fresh bare OkHttpClient per instance (NiceHttp default
     // constructor), so reuse one lazy instance instead of constructing per bypass.
-    // Bypasses are serialized by WebViewBypassGate, so concurrent use cannot race.
+    // Active bypasses are serialized by WebViewBypassGate; an abandoned attempt may
+    // briefly overlap the next one on the gate's spare thread, and the shared client
+    // (OkHttp) is thread-safe for that overlap.
     private val sharedRequests by lazy { Requests() }
 
     override fun intercept(chain: Interceptor.Chain): Response = runBlocking {
