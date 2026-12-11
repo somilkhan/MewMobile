@@ -9,6 +9,7 @@ import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.nicehttp.Requests.Companion.await
 import com.lagradost.nicehttp.cookies
 import java.net.URI
+import java.util.Collections
 import kotlinx.coroutines.runBlocking
 import okhttp3.Headers
 import okhttp3.Interceptor
@@ -43,7 +44,10 @@ class CloudflareKiller : Interceptor {
         safe { CookieManager.getInstance().removeAllCookies(null) }
     }
 
-    val savedCookies: MutableMap<String, Map<String, String>> = mutableMapOf()
+    // Abandoned bypass attempts may overlap the next attempt on another thread;
+    // keep the map thread-safe (synchronizedMap preserves nullable-key lookups).
+    val savedCookies: MutableMap<String, Map<String, String>> =
+        Collections.synchronizedMap(mutableMapOf())
 
     fun getCookieHeaders(url: String): Headers {
         val userAgentHeaders = WebViewResolver.webViewUserAgent?.let { mapOf("user-agent" to it) }.orEmpty()

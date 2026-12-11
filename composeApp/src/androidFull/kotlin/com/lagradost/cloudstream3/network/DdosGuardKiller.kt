@@ -5,6 +5,7 @@ import com.lagradost.cloudstream3.app
 import com.lagradost.nicehttp.Requests
 import com.lagradost.nicehttp.cookies
 import kotlinx.coroutines.runBlocking
+import java.util.Collections
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
@@ -12,7 +13,10 @@ import okhttp3.Response
 /** Binary-compatible DDoS-Guard interceptor expected by standard CloudStream plugins. */
 @AnyThread
 class DdosGuardKiller(private val alwaysBypass: Boolean) : Interceptor {
-    val savedCookiesMap: MutableMap<String, Map<String, String>> = mutableMapOf()
+    val savedCookiesMap: MutableMap<String, Map<String, String>> =
+        Collections.synchronizedMap(mutableMapOf())
+
+    @Volatile
     private var ddosBypassPath: String? = null
 
     // Requests() builds a fresh bare OkHttpClient per instance (NiceHttp default

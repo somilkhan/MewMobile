@@ -895,8 +895,10 @@ internal fun StreamList(
             }
 
             // When every group failed, hasGroupError routes to the sections below so the
-            // per-group error rows render instead of the generic empty state.
-            !hasAnyStreams && !uiState.isAnyLoading && !hasGroupError -> {
+            // per-group error rows render instead of the generic empty state. In smart
+            // mode the groups are replaced by the smart list, so error rows cannot
+            // render there; fall back to the empty state instead of a blank smart section.
+            !hasAnyStreams && !uiState.isAnyLoading && (!hasGroupError || smartStreams != null) -> {
                 if (sharedStream == null) {
                     item {
                         EmptyStateBlock(reason = uiState.emptyStateReason)

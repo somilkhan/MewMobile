@@ -816,22 +816,22 @@ private class AndroidDexCloudStreamProvider(
         val sections = coroutineScope {
             apis.map { api ->
                 async {
+                    // ONE overall deadline for this provider's whole getMainPage call,
+                    // started BEFORE the apiGate permit so gate queueing also counts:
+                    // every MainPageData request (parallel or sequential) runs with only
+                    // the time remaining until the deadline, so N requests cannot
+                    // compound into N x discoveryTimeoutMs.
+                    val discoveryTimeoutMs = discoveryStageTimeout(api.getMainPageTimeoutMs)
+                    RuntimeDiagnostics.recordLog(
+                        "cs-discovery-timeout-config provider=${api.name} " +
+                            "hintMs=${api.getMainPageTimeoutMs} effectiveMs=$discoveryTimeoutMs",
+                    )
+                    val deadlineNanos = System.nanoTime() +
+                        TimeUnit.MILLISECONDS.toNanos(discoveryTimeoutMs)
                     apiGate.withPermit {
-                        val discoveryTimeoutMs = discoveryStageTimeout(api.getMainPageTimeoutMs)
-                        RuntimeDiagnostics.recordLog(
-                            "cs-discovery-timeout-config provider=${api.name} " +
-                                "hintMs=${api.getMainPageTimeoutMs} effectiveMs=$discoveryTimeoutMs",
-                        )
                         val requests = api.mainPage.ifEmpty {
                             listOf(com.lagradost.cloudstream3.MainPageData(api.name, api.mainUrl, false))
                         }
-
-                        // ONE overall deadline for this provider's whole getMainPage call:
-                        // every MainPageData request (parallel or sequential) runs with
-                        // only the time remaining until the deadline, so N requests cannot
-                        // compound into N x discoveryTimeoutMs.
-                        val deadlineNanos = System.nanoTime() +
-                            TimeUnit.MILLISECONDS.toNanos(discoveryTimeoutMs)
 
                         suspend fun loadRequest(
                             data: com.lagradost.cloudstream3.MainPageData,
