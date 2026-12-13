@@ -96,6 +96,8 @@ object CloudStreamRepositoryParser {
         val packageUrl = url?.trim()?.takeIf(String::isNotBlank)?.let { resolveCloudStreamUrl(pluginListUrl, it) }
             ?: return null
         val resolvedVersion = version?.takeIf { it >= 0 } ?: 0
+        val parsedFileHash = CloudStreamFileHash.parse(fileHash)
+        val fileHashUnparseable = !fileHash.isNullOrBlank() && parsedFileHash == null
         val normalizedTvTypes = tvTypes.orEmpty()
             .map(String::trim)
             .filter(String::isNotBlank)
@@ -116,7 +118,8 @@ object CloudStreamRepositoryParser {
             rawTvTypes = normalizedTvTypes,
             iconUrl = iconUrl?.trim()?.takeIf(String::isNotBlank)?.let { resolveCloudStreamUrl(pluginListUrl, it) },
             apiVersion = apiVersion?.takeIf { it > 0 } ?: 1,
-            fileHash = CloudStreamFileHash.parse(fileHash),
+            fileHash = parsedFileHash,
+            fileHashUnparseable = fileHashUnparseable,
         )
     }
 }

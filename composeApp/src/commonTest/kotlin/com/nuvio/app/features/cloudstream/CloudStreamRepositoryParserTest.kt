@@ -200,6 +200,29 @@ class CloudStreamRepositoryParserTest {
     }
 
     @Test
+    fun distinguishesUnparseableHashFromAbsentHash() {
+        fun parsed(payload: String) = CloudStreamRepositoryParser.parsePluginList(
+            repositoryManifestUrl = "https://example.com/repo.json",
+            pluginListUrl = "https://example.com/plugins.json",
+            payload = payload,
+        ).single()
+
+        val invalid = parsed("""[{"url":"Good.cs3","internalName":"Good","version":1,"fileHash":"md5-deadbeef"}]""")
+        assertNull(invalid.fileHash)
+        assertTrue(invalid.fileHashUnparseable)
+
+        val absent = parsed("""[{"url":"Good.cs3","internalName":"Good","version":1}]""")
+        assertNull(absent.fileHash)
+        assertFalse(absent.fileHashUnparseable)
+
+        val valid = parsed(
+            """[{"url":"Good.cs3","internalName":"Good","version":1,"fileHash":"sha256-ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}]""",
+        )
+        assertTrue(valid.fileHash != null)
+        assertFalse(valid.fileHashUnparseable)
+    }
+
+    @Test
     fun sortsEpisodesWithMissingNumbersLast() {
         val sorted = sortCloudStreamEpisodes(
             listOf(

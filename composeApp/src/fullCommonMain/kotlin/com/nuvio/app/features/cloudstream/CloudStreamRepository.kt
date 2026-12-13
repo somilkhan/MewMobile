@@ -960,16 +960,24 @@ private fun cancelInFlightLoadLinksRequests() {
             currentCoroutineContext().ensureActive()
             require(bytes.isNotEmpty()) { "Downloaded .cs3 package is empty" }
             item.metadata.fileSize?.let { expectedSize ->
-                if (bytes.size.toLong() != expectedSize) {
-                    log.w {
-                        "CloudStream package metadata size mismatch id=$pluginId expected=$expectedSize actual=${bytes.size}"
-                    }
+                require(bytes.size.toLong() == expectedSize) {
+                    ".cs3 package size mismatch: expected $expectedSize bytes but downloaded ${bytes.size}"
                 }
             }
             val inspection = CloudStreamPackageInspector.inspect(bytes)
             CloudStreamPlatformRuntime.validatePackage(bytes, inspection)
             val expectedHash = item.metadata.fileHash
-            val verified = expectedHash?.matches(bytes) ?: true
+            // A present-but-unparseable hash must never verify: verified=false
+            // keeps the plugin out of the enabled/runnable set. The no-hash
+            // metadata path is unchanged (verified=true).
+            val verified = when {
+                item.metadata.fileHashUnparseable -> false
+                expectedHash != null -> expectedHash.matches(bytes)
+                else -> true
+            }
+            if (item.metadata.fileHashUnparseable) {
+                log.w { "CloudStream plugin has an unparseable SHA-256 hash; treating as unverified id=$pluginId" }
+            }
             if (expectedHash != null) require(verified) { ".cs3 SHA-256 hash mismatch" }
             currentCoroutineContext().ensureActive()
             synchronized(profileMutationLock) {
@@ -1230,6 +1238,7 @@ private fun cancelInFlightLoadLinksRequests() {
         iconUrl = metadata.iconUrl,
         apiVersion = metadata.apiVersion,
         fileHash = metadata.fileHash?.wireValue,
+        fileHashUnparseable = metadata.fileHashUnparseable,
         enabled = enabled,
         verified = verified,
         installedAtEpochMs = installedAtEpochMs.takeIf { installedVersion != null } ?: 0L,
@@ -1257,6 +1266,7 @@ private fun cancelInFlightLoadLinksRequests() {
             iconUrl = iconUrl,
             apiVersion = apiVersion,
             fileHash = CloudStreamFileHash.parse(fileHash),
+            fileHashUnparseable = fileHashUnparseable,
         )
     }
 

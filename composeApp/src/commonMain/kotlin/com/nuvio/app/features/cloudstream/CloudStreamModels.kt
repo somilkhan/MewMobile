@@ -130,6 +130,13 @@ data class CloudStreamPluginMetadata(
     val iconUrl: String?,
     val apiVersion: Int,
     val fileHash: CloudStreamFileHash?,
+    /**
+     * True when the repository metadata carried a non-blank fileHash that
+     * [CloudStreamFileHash.parse] rejected. Kept distinct from "no hash
+     * metadata" (fileHash == null and this false) so an invalid present
+     * hash is never treated as verified.
+     */
+    val fileHashUnparseable: Boolean = false,
 )
 
 enum class CloudStreamPluginStatus {
@@ -359,6 +366,7 @@ internal data class StoredCloudStreamPlugin(
     val iconUrl: String? = null,
     val apiVersion: Int = 1,
     val fileHash: String? = null,
+    val fileHashUnparseable: Boolean = false,
     val enabled: Boolean = false,
     val verified: Boolean = false,
     val installedAtEpochMs: Long = 0L,
