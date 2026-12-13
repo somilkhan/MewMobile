@@ -82,7 +82,7 @@ internal fun ProviderFilterRow(
     },
     filterChip: (@Composable (AddonStreamGroup?, Boolean, () -> Unit) -> Unit)? = null,
 ) {
-    val addonGroups = groups.filter { it.streams.isNotEmpty() || it.isLoading }
+    val addonGroups = groups.filter { it.streams.isNotEmpty() || it.isLoading || it.error != null }
     val pinnedSourceIds by rememberPinnedStreamSourceIds()
     var pinSheetTarget by remember { mutableStateOf<PinTarget?>(null) }
     val chip: @Composable (AddonStreamGroup?, Boolean, () -> Unit) -> Unit =

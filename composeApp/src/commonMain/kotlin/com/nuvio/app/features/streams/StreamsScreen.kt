@@ -1690,8 +1690,10 @@ internal fun StreamSearchEmptyBlock(modifier: Modifier = Modifier) {
 
 /** The source name to show; the downloaded copy is labelled here because it's built outside composition. */
 @Composable
-internal fun AddonStreamGroup.displayName(): String =
-    displayAddonName(addonId, addonName)
+internal fun AddonStreamGroup.displayName(): String {
+    val name = displayAddonName(addonId, addonName)
+    return if (isCloudStreamGroup) "$name · CS3" else name
+}
 
 @Composable
 internal fun StreamItem.displayAddonName(): String =

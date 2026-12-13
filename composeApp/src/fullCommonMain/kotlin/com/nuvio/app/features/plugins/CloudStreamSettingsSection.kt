@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -158,6 +159,23 @@ internal fun LazyListScope.cloudStreamSettingsItems(
                     Text(text = copy.autoUpdateDescription, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = state.autoUpdatesEnabled, onCheckedChange = CloudStreamRepository::setAutoUpdatesEnabled)
+            }
+        }
+    }
+
+    item(key = "cloudstream_grouping_toggle") {
+        val pluginsUiState by PluginRepository.uiState.collectAsState()
+        NuvioSurfaceCard {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = copy.groupStreamsByRepositoryTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    Text(text = copy.groupStreamsByRepositoryBody, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(
+                    checked = pluginsUiState.groupStreamsByRepository,
+                    onCheckedChange = PluginRepository::setGroupStreamsByRepository,
+                )
             }
         }
     }
@@ -1268,6 +1286,14 @@ private class CloudStreamSettingsCopy private constructor(
         }
     val clearSearchAndFilters: String =
         if (turkish) "Aramayı ve filtreleri temizle" else "Clear search and filters"
+    val groupStreamsByRepositoryTitle: String =
+        if (turkish) "Akışları repository'ye göre grupla" else "Group streams by repository"
+    val groupStreamsByRepositoryBody: String =
+        if (turkish) {
+            "CloudStream akış gruplamasını etkiler: sağlayıcıları repository'lerine göre birleştirir."
+        } else {
+            "Affects CloudStream stream grouping: merges providers by their repository."
+        }
     val providerNotAvailableTitle: String =
         if (turkish) "Eklenti kullanılamıyor" else "Extension not available"
     val providerNotAvailableBody: String =
