@@ -33,8 +33,8 @@ internal fun isCloudStreamRouteAllowed(id: String): Boolean {
  * while the caller is active to an ordinary Result failure, so it surfaces as a
  * specific provider error and Retry works). The previous fixed 120s outer cap
  * killed loads whose hint legitimately allowed up to 480s. Hang-time implication:
- * Dex loads are bounded by the inner <=480s clamp; non-Dex providers rely on their
- * HTTP layer timeouts.
+ * Dex loads are bounded by the inner <=480s clamp; the built-in non-Dex provider
+ * (KickTr) caps its own load stage with the same Models computation (no hint).
  */
 internal suspend fun loadCloudStreamMetaDetails(
     route: CloudStreamRouteData,
