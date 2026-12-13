@@ -6,6 +6,8 @@ import com.nuvio.app.features.plugins.PluginRepositoryItem
 import com.nuvio.app.features.plugins.PluginRuntimeResult
 import com.nuvio.app.features.plugins.PluginScraper
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runBlocking
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.streams_plugin_repository_fallback
@@ -81,6 +83,21 @@ internal suspend fun <T> runCatchingUnlessCancelled(block: suspend () -> T): Res
     } catch (error: CancellationException) {
         throw error
     } catch (error: Throwable) {
+        Result.failure(error)
+    }
+
+/**
+ * Like [runCatchingUnlessCancelled], but a [CancellationException] thrown by
+ * an internal timeout (`withTimeout` cancels only its own child scope while
+ * the caller is still active) is returned as an ordinary [Result.failure];
+ * only real caller cancellation propagates. `ensureActive()` rethrows iff
+ * the caller's job is actually cancelled.
+ */
+internal suspend fun <T> runCatchingUnlessCallerCancelled(block: suspend () -> T): Result<T> =
+    try {
+        runCatchingUnlessCancelled(block)
+    } catch (error: CancellationException) {
+        currentCoroutineContext().ensureActive()
         Result.failure(error)
     }
 
