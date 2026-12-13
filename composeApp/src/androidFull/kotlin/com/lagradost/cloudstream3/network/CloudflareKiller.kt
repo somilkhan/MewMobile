@@ -27,6 +27,8 @@ import okhttp3.Response
 class CloudflareKiller : Interceptor {
     companion object {
         const val TAG = "CloudflareKiller"
+        private val cookieClearLock = Any()
+        @Volatile private var hasClearedWebViewCookies = false
         private val errorCodes = setOf(403, 503)
         private val cloudflareServers = setOf("cloudflare-nginx", "cloudflare")
 
@@ -41,7 +43,20 @@ class CloudflareKiller : Interceptor {
     }
 
     init {
-        safe { CookieManager.getInstance().removeAllCookies(null) }
+        // Clear stale WebView cookies once per process: instances may be created
+        // per client rebuild, and wiping on every init would destroy cf_clearance
+        // cookies solved by earlier bypasses, forcing repeated challenges.
+        val shouldClearCookies = synchronized(cookieClearLock) {
+            if (hasClearedWebViewCookies) {
+                false
+            } else {
+                hasClearedWebViewCookies = true
+                true
+            }
+        }
+        if (shouldClearCookies) {
+            safe { CookieManager.getInstance().removeAllCookies(null) }
+        }
     }
 
     // Abandoned bypass attempts may overlap the next attempt on another thread;
