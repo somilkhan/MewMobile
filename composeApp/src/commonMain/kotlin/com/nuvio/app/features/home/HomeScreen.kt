@@ -1135,7 +1135,11 @@ fun HomeScreen(
                         }
                     }
 
-                    !hasActiveAddons && !hasServerLibraries && !hasRenderableCollectionRows -> {
+                    // "No content sources" only when truly nothing: populated sections
+                    // (incl. CloudStream shelves) must render below, and runnable CS
+                    // providers mean a source exists even if its sections are empty.
+                    !hasActiveAddons && !hasServerLibraries && !hasRenderableCollectionRows &&
+                        homeUiState.sections.isEmpty() && runnableCloudStreamProviders.isEmpty() -> {
                         homeContinueWatchingSections(
                             preferences = continueWatchingPreferences,
                             continueWatchingItems = continueWatchingItems,
