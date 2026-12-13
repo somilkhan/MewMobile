@@ -85,6 +85,18 @@ object MetaDetailsRepository {
                 )
                 return
             }
+            // Mirror the native loaded-meta guard below: meta for this (type, id) is
+            // already on screen and nothing is loading, so a repeat load() (e.g. the
+            // screen's enrichment effect) must not clear it and reload. Edge cases:
+            // after a failure meta is null, so Retry still loads; a different id
+            // never matches, so navigation still loads; same-key in-flight is
+            // handled by the dedup above.
+            val currentMeta = _uiState.value.meta
+            if (currentMeta?.type == type && currentMeta.id == id && !_uiState.value.isLoading) {
+                log.d { "Skipping reload for loaded CloudStream meta — type=$type id=$id" }
+                activeRequestKey = requestKey
+                return
+            }
             activeRequestKey = requestKey
             _uiState.value = MetaDetailsUiState(requestKey = requestKey, isLoading = true)
             scope.launch {
