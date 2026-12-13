@@ -136,6 +136,8 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
         // makes initialPageName/requestedPageName=CloudStream fall back to Root and
         // openPage() a no-op, instead of rendering CloudStream content/title.
         SettingsPage.CloudStream -> AppFeaturePolicy.pluginsEnabled
+        SettingsPage.CloudStreamRepositoryDetail -> AppFeaturePolicy.pluginsEnabled
+        SettingsPage.CloudStreamProviderDetail -> AppFeaturePolicy.pluginsEnabled
         else -> true
     }
 

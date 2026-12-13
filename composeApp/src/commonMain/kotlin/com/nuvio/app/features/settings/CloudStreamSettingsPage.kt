@@ -25,6 +25,11 @@ internal class CloudStreamSettingsContentParams(
     val message: MutableState<String?>,
     val bulkInstallMessage: MutableState<String?>,
     val isBulkInstalling: MutableState<Boolean>,
+    val selectedRepositoryUrl: MutableState<String?>,
+    val selectedPluginId: MutableState<String?>,
 )
 
-internal expect fun LazyListScope.cloudStreamSettingsContent(params: CloudStreamSettingsContentParams?)
+internal expect fun LazyListScope.cloudStreamSettingsContent(
+    params: CloudStreamSettingsContentParams?,
+    onPageChange: (SettingsPage) -> Unit,
+)

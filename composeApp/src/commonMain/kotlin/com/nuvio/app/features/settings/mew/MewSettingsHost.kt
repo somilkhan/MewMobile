@@ -71,6 +71,8 @@ internal fun ProvideMewSettingsHost(
     val cloudStreamBulkInstallMessage = rememberSaveable { mutableStateOf<String?>(null) }
     val cloudStreamIsAddingRepository = remember { mutableStateOf(false) }
     val cloudStreamIsBulkInstalling = remember { mutableStateOf(false) }
+    val cloudStreamSelectedRepositoryUrl = rememberSaveable { mutableStateOf<String?>(null) }
+    val cloudStreamSelectedPluginId = rememberSaveable { mutableStateOf<String?>(null) }
     // Subscribe this composition to the form/filter holders so changing them
     // (e.g. typing in the plugin search field) rebuilds the settings item list.
     cloudStreamRepositoryUrl.value
@@ -82,6 +84,8 @@ internal fun ProvideMewSettingsHost(
     cloudStreamBulkInstallMessage.value
     cloudStreamIsAddingRepository.value
     cloudStreamIsBulkInstalling.value
+    cloudStreamSelectedRepositoryUrl.value
+    cloudStreamSelectedPluginId.value
     val cloudStreamSettings = CloudStreamSettingsContentParams(
         uiState = cloudStreamUiState,
         selectedAppLanguage = cloudStreamAppLanguage,
@@ -95,6 +99,8 @@ internal fun ProvideMewSettingsHost(
         message = cloudStreamMessage,
         bulkInstallMessage = cloudStreamBulkInstallMessage,
         isBulkInstalling = cloudStreamIsBulkInstalling,
+        selectedRepositoryUrl = cloudStreamSelectedRepositoryUrl,
+        selectedPluginId = cloudStreamSelectedPluginId,
     )
     val host = MewSettingsHost(
         onDownloadsClick = onDownloadsClick,
@@ -110,6 +116,8 @@ internal val SettingsPage.isMewPage: Boolean
     get() = this == SettingsPage.FavoriteActors ||
         this == SettingsPage.NuvioEnhanced ||
         this == SettingsPage.CloudStream ||
+        this == SettingsPage.CloudStreamRepositoryDetail ||
+        this == SettingsPage.CloudStreamProviderDetail ||
         this == SettingsPage.AiAssistant ||
         MewSettingsSection.forPage(this) != null
 
@@ -132,7 +140,13 @@ internal fun LazyListScope.mewSettingsPageContent(
         // Store flavors never reach this page (isEnabledByPolicy falls back to Root);
         // hide rather than render Addons content under the CloudStream title.
         SettingsPage.CloudStream -> if (AppFeaturePolicy.pluginsEnabled) {
-            cloudStreamSettingsContent(host.cloudStreamSettings)
+            cloudStreamSettingsContent(host.cloudStreamSettings, onPageChange)
+        }
+        SettingsPage.CloudStreamRepositoryDetail -> if (AppFeaturePolicy.pluginsEnabled) {
+            cloudStreamSettingsContent(host.cloudStreamSettings, onPageChange)
+        }
+        SettingsPage.CloudStreamProviderDetail -> if (AppFeaturePolicy.pluginsEnabled) {
+            cloudStreamSettingsContent(host.cloudStreamSettings, onPageChange)
         }
         SettingsPage.AiAssistant -> aiAssistantSettingsContent(
             isTablet = isTablet,

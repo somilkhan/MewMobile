@@ -3445,6 +3445,8 @@
     <string name="compose_player_sync_short">Sync</string>
     <string name="compose_search_people_title">Actors / People</string>
     <string name="compose_settings_page_cloudstream">CloudStream / CS3</string>
+    <string name="compose_settings_page_cloudstream_repository_detail">Repository details</string>
+    <string name="compose_settings_page_cloudstream_provider_detail">Provider details</string>
     <string name="compose_settings_page_profile">My Profile</string>
     <string name="compose_settings_root_profile_description">Your viewing pulse, library signals, and profile actions.</string>
     <string name="compose_settings_root_profile_title">My Profile</string>

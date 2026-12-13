@@ -2595,6 +2595,8 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="search_tmdb_fallback_title">Yerleşik TMDB araması</string>
     <string name="search_tmdb_fallback_subtitle">Eklentiler yanıt veremediğinde TMDB sonuçları</string>
     <string name="compose_settings_page_cloudstream">CloudStream / CS3</string>
+    <string name="compose_settings_page_cloudstream_repository_detail">Repository ayrıntıları</string>
+    <string name="compose_settings_page_cloudstream_provider_detail">Provider ayrıntıları</string>
     <string name="compose_settings_page_profile">Profilim</string>
     <string name="compose_settings_root_profile_description">İzleme nabzın, kütüphane sinyallerin ve profil aksiyonların.</string>
     <string name="compose_settings_root_profile_title">Profilim</string>
