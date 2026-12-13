@@ -8,6 +8,7 @@ import com.nuvio.app.features.plugins.currentEpochMillis
 import com.nuvio.app.core.diagnostics.DiagnosticLogSeverity
 import com.nuvio.app.core.diagnostics.RuntimeDiagnostics
 import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.streams.runCatchingUnlessCancelled
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -1276,7 +1277,7 @@ private fun cancelInFlightLoadLinksRequests() {
         if (providerId !in runnableProviderIds()) {
             return Result.failure(IllegalStateException("CloudStream provider is disabled or incompatible"))
         }
-        return runCatching {
+        return runCatchingUnlessCancelled {
             val plugin = _uiState.value.plugins.firstOrNull { it.metadata.id.value == providerId }
                 ?: error("CloudStream plugin was not found")
             val provider = CloudStreamProviderRegistry.find(providerId)
