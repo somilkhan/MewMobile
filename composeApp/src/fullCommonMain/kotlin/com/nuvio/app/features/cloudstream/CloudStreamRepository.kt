@@ -282,6 +282,8 @@ actual object CloudStreamRepository {
                         gate.withPermit {
                             runCatching {
                                 CloudStreamRepositoryParser.parseRepository(url, httpGetText(url))
+                            }.onFailure { error ->
+                                log.w(error) { "CloudStream repository discovery failed url=$url" }
                             }.getOrNull()
                         }
                     }
@@ -297,7 +299,8 @@ actual object CloudStreamRepository {
                     )
                 }
             }
-            log.i { "CloudStream repository discovery found " + manifests.size + " repositories" }
+            val failedCount = repositoryUrls.size - manifests.size
+            log.i { "CloudStream repository discovery found " + manifests.size + " repositories, failed=" + failedCount }
             manifests.size
         }
     }
@@ -638,6 +641,18 @@ actual object CloudStreamRepository {
             CloudStreamPlatformRuntime.clearPluginLoadFailure(pluginId)
             val enabledPlugin = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
             if (enabledPlugin?.isRunnable == true) {
+                // Eagerly load so Dex failures surface on the card now (via the same
+                // memoized-error path as providerResult) instead of on first use.
+                scope.launch {
+                    val currentPlugin = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
+                    if (currentPlugin?.isRunnable != true) return@launch
+                    val provider = CloudStreamProviderRegistry.find(pluginId)
+                        ?: CloudStreamPlatformRuntime.provider(currentPlugin)
+                    if (provider == null) {
+                        CloudStreamPlatformRuntime.pluginLoadError(pluginId)
+                            ?.let { setPluginLoadError(pluginId, it) }
+                    }
+                }
             }
         }
     }
