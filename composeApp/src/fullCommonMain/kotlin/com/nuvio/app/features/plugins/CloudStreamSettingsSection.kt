@@ -483,6 +483,37 @@ internal fun LazyListScope.cloudStreamSettingsItems(params: CloudStreamSettingsC
                 }
             }
         }
+        if (visiblePlugins.isEmpty()) {
+            item(key = "cloudstream_no_matching_plugins") {
+                var query by params.query
+                var selectedLanguage by params.selectedLanguage
+                var selectedType by params.selectedType
+                NuvioSurfaceCard {
+                    Text(
+                        text = copy.noMatchingPluginsTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = copy.noMatchingPluginsBody,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedButton(
+                        onClick = {
+                            query = ""
+                            selectedLanguage = null
+                            selectedType = null
+                        },
+                    ) {
+                        Text(copy.clearSearchAndFilters)
+                    }
+                }
+            }
+        }
     } else {
         item(key = "cloudstream_empty_providers") {
             NuvioSurfaceCard {
