@@ -314,6 +314,23 @@ internal fun LazyListScope.cloudStreamSettingsItems(params: CloudStreamSettingsC
                 )
             }
         }
+    } else {
+        item(key = "cloudstream_empty_repositories") {
+            NuvioSurfaceCard {
+                Text(
+                    text = copy.emptyRepositoriesTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = copy.emptyRepositoriesBody,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 
     if (discoveredRepositories.isNotEmpty()) {
@@ -464,6 +481,23 @@ internal fun LazyListScope.cloudStreamSettingsItems(params: CloudStreamSettingsC
                     Spacer(Modifier.height(10.dp))
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
+        }
+    } else {
+        item(key = "cloudstream_empty_providers") {
+            NuvioSurfaceCard {
+                Text(
+                    text = copy.emptyProvidersTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = copy.emptyProvidersBody,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
@@ -832,6 +866,32 @@ private class CloudStreamSettingsCopy private constructor(
         if (turkish) "Tümü kurulu ve aktif" else "Everything is installed and active"
     val noPluginsToInstall: String =
         if (turkish) "Kurulacak eklenti bulunamadı." else "No plugins to install."
+    val emptyRepositoriesTitle: String =
+        if (turkish) "Henüz repository yok" else "No repositories yet"
+    val emptyRepositoriesBody: String =
+        if (turkish) {
+            "CloudStream eklentilerine göz atmak ve kurmak için yukarıdan bir repository URL'si ekleyin."
+        } else {
+            "Add a repository URL above to browse and install CloudStream extensions."
+        }
+    val emptyProvidersTitle: String =
+        if (turkish) "Henüz eklenti yok" else "No extensions yet"
+    val emptyProvidersBody: String =
+        if (turkish) {
+            "Bir repository ekleyip kurduğunuzda CloudStream eklentileri burada görünecek."
+        } else {
+            "Install a repository and its CloudStream extensions will appear here."
+        }
+    val noMatchingPluginsTitle: String =
+        if (turkish) "Aramanızla eşleşen eklenti yok" else "No extensions match your search"
+    val noMatchingPluginsBody: String =
+        if (turkish) {
+            "Farklı bir arama terimi deneyin veya filtreleri temizleyin."
+        } else {
+            "Try a different search term or clear the filters."
+        }
+    val clearSearchAndFilters: String =
+        if (turkish) "Aramayı ve filtreleri temizle" else "Clear search and filters"
     val unknownAuthor: String =
         if (turkish) "Yazar belirtilmemiş" else "Author not specified"
     val noDescription: String =
