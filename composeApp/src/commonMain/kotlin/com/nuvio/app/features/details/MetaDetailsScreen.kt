@@ -2025,6 +2025,7 @@ fun MetaDetailsScreen(
                         }
                     }
                 }
+            }
 
             // Terminal fallback: loaded state whose meta does not match the requested
             // (type, id) (displayedMeta filters it out) must never fall through to a
@@ -2065,7 +2066,6 @@ fun MetaDetailsScreen(
                         modifier = Modifier.align(Alignment.Center),
                     )
                 }
-            }
             }
         }
 
