@@ -84,11 +84,18 @@ private fun cloudStreamProviderDisplayName(providerId: String): String {
 }
 
 private val cloudStreamUrlInErrorRegex = Regex("""https?://[^\s"']+""")
+private val cloudStreamMagnetInErrorRegex = Regex("""(?i)magnet:\?[^\s"']+""")
+private val cloudStreamBearerInErrorRegex = Regex("""(?i)\bBearer\s+[^\s"']+""")
+private val cloudStreamTokenAssignmentRegex =
+    Regex("""(?i)\b(access_?token|refresh_?token|auth_?token|token|api_?key|apikey|secret|password)\s*[:=]\s*[^\s,;"']+""")
 
 private fun sanitizedCloudStreamDetailFailure(providerId: String, error: Throwable): Throwable {
     val providerName = cloudStreamProviderDisplayName(providerId)
     val reason = error.message
+        ?.replace(cloudStreamMagnetInErrorRegex, "[magnet]")
         ?.replace(cloudStreamUrlInErrorRegex, "[url]")
+        ?.replace(cloudStreamBearerInErrorRegex, "Bearer [token]")
+        ?.replace(cloudStreamTokenAssignmentRegex, "$1=[token]")
         ?.replace('\n', ' ')
         ?.trim()
         ?.take(160)
