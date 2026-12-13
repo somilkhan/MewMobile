@@ -45,13 +45,20 @@ fun CloudStreamSearchItem.toMetaPreview(): MetaPreview = MetaPreview(
     releaseInfo = year?.toString(),
 )
 
-fun CloudStreamLoadItem.toMetaDetails(): MetaDetails {
-    val routeId = cloudStreamRouteId(providerId, data)
+fun CloudStreamLoadItem.toMetaDetails(requestedRouteId: String? = null): MetaDetails {
+    // The single-movie MetaVideo must keep the playback route (item.data: for movies the
+    // provider's dataUrl, for Live its dataUrl, for Torrent torrent/magnet), because
+    // loadLinks receives it verbatim. MetaDetails.id, however, must be the REQUESTED
+    // route id the user tapped (preview.id): MetaDetailsScreen only displays meta whose
+    // (type, id) equals the requested route, so using the playback route here made
+    // movie details render as a silent black screen.
+    val playbackRouteId = cloudStreamRouteId(providerId, data)
+    val routeId = requestedRouteId?.takeIf { it.isNotBlank() } ?: playbackRouteId
     val sortedEpisodes = sortCloudStreamEpisodes(episodes)
     val videos = if (sortedEpisodes.isEmpty()) {
         listOf(
             MetaVideo(
-                id = routeId,
+                id = playbackRouteId,
                 title = name,
                 available = true,
                 thumbnail = backgroundUrl ?: posterUrl,
