@@ -78,7 +78,12 @@ internal fun PlayerScreenRuntime.loadSubtitleAutoSyncCues(force: Boolean = false
         val result = runCatching {
             val body = httpGetTextWithHeaders(
                 url = subtitle.url,
-                headers = sanitizePlaybackHeaders(activeSourceHeaders),
+                // Prefer the subtitle entry's own headers (e.g. CloudStream
+                // subtitle headers); fall back to the source headers only
+                // when the subtitle carries none.
+                headers = sanitizePlaybackHeaders(
+                    subtitle.headers.takeIf { it.isNotEmpty() } ?: activeSourceHeaders,
+                ),
             )
             PlayerSubtitleCueParser.parse(body, subtitle.url)
         }
