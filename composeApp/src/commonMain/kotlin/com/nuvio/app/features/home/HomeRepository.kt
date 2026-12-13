@@ -19,6 +19,7 @@ import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.servers.ServerCatalog
 import com.nuvio.app.features.trakt.TraktPublicListSourceResolver
 import com.nuvio.app.features.watchprogress.CurrentDateProvider
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,6 +42,7 @@ import kotlin.time.Clock
 import kotlin.time.TimeSource
 
 object HomeRepository {
+    private val log = Logger.withTag("HomeRepo")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -201,7 +203,21 @@ object HomeRepository {
 
             cachedCloudSections = cloudResult.sections
             cachedSections = loadedSections.toMap()
+            // Surface the CloudStream failure when nothing else produced sections:
+            // previously only the first add-on error was kept, so a CS-only home
+            // failing its main-page scan published an empty, error-less state.
+            val hasAnySectionItems = cachedCloudSections.isNotEmpty() ||
+                cachedSections.values.any { it.items.isNotEmpty() }
             lastErrorMessage = firstErrorMessage
+                ?: if (hasAnySectionItems) null else cloudResult.errorMessage
+            // Device discriminator: populated-but-hidden vs failed-to-load.
+            log.d {
+                "Home publish: addonSectionKeys=${cachedSections.values.map { it.key }} " +
+                    "cloudSectionKeys=${cachedCloudSections.map { it.key }} " +
+                    "cloudSections=${cachedCloudSections.size} " +
+                    "cloudItems=${cachedCloudSections.sumOf { it.items.size }} " +
+                    "cloudErrorPresent=${cloudResult.errorMessage != null}"
+            }
             activeRequestKey = null
             publishCurrentState(
                 isLoading = false,
