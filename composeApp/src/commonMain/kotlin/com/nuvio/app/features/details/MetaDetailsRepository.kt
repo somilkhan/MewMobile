@@ -75,6 +75,9 @@ object MetaDetailsRepository {
             return
         }
         parseCloudStreamRouteId(id)?.let { route ->
+            // Mirror loadServerMeta: a repeat load() for the request already in
+            // flight must not launch a second provider load (double-load loop).
+            if (_uiState.value.isLoading && activeRequestKey == requestKey) return
             if (!isCloudStreamRouteAllowed(id)) {
                 _uiState.value = MetaDetailsUiState(
                     requestKey = requestKey,
