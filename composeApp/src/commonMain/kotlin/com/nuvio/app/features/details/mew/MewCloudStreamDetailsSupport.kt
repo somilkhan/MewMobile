@@ -12,9 +12,6 @@ import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.features.cloudstream.toMetaDetails
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.withTimeoutOrNull
-
-internal const val CLOUDSTREAM_DETAIL_TIMEOUT_MS = 120_000L
 
 private val cloudStreamDetailsLog = Logger.withTag("CloudStreamDetails")
 
@@ -28,19 +25,24 @@ internal fun isCloudStreamRouteAllowed(id: String): Boolean {
  * Loads CloudStream details as a [Result] so the real provider failure is propagated
  * (sanitized: provider display name + reason, URLs stripped) instead of being
  * discarded to null. Caller cancellation still propagates as CancellationException.
+ *
+ * No outer timeout here: the provider hint (MainAPI.loadTimeoutMs) is not accessible
+ * at this layer, and the inner load-stage timeout is the source of truth
+ * (CloudStreamModels.cloudStreamLoadStageTimeoutMs: provider hint clamped to
+ * [5s, 480s], enforced by the runtime's withTimeout; F-A4 maps an inner timeout
+ * while the caller is active to an ordinary Result failure, so it surfaces as a
+ * specific provider error and Retry works). The previous fixed 120s outer cap
+ * killed loads whose hint legitimately allowed up to 480s. Hang-time implication:
+ * Dex loads are bounded by the inner <=480s clamp; non-Dex providers rely on their
+ * HTTP layer timeouts.
  */
 internal suspend fun loadCloudStreamMetaDetails(
     route: CloudStreamRouteData,
     requestedType: String,
     requestedRouteId: String,
 ): Result<MetaDetails> {
-    val providerName = cloudStreamProviderDisplayName(route.providerId)
     val loadResult = try {
-        withTimeoutOrNull(CLOUDSTREAM_DETAIL_TIMEOUT_MS) {
-            CloudStreamRepository.load(route.providerId, route.data)
-        } ?: return Result.failure(
-            IllegalStateException("CloudStream provider $providerName timed out"),
-        )
+        CloudStreamRepository.load(route.providerId, route.data)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Throwable) {
