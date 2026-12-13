@@ -2018,6 +2018,47 @@ fun MetaDetailsScreen(
                         }
                     }
                 }
+
+            // Terminal fallback: loaded state whose meta does not match the requested
+            // (type, id) (displayedMeta filters it out) must never fall through to a
+            // silent black screen with only Back. Before the first auto-load attempt
+            // this is still the initial state, so show the loading placeholder there.
+            else -> {
+                if (autoLoadAttempted) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.details_failed_to_load),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Text(
+                            text = uiState.errorMessage
+                                ?: stringResource(Res.string.details_load_failed_all_addons),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = {
+                                NetworkStatusRepository.requestRefresh(force = true)
+                                MetaDetailsRepository.load(type, id)
+                            },
+                        ) {
+                            Text(stringResource(Res.string.action_retry))
+                        }
+                    }
+                } else {
+                    NuvioLoadingIndicator(
+                        modifier = Modifier.align(Alignment.Center),
+                    )
+                }
+            }
             }
         }
 
