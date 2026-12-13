@@ -1,5 +1,7 @@
 package com.nuvio.app.features.cloudstream
 
+import com.nuvio.app.core.diagnostics.DiagnosticLogSeverity
+import com.nuvio.app.core.diagnostics.RuntimeDiagnostics
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
@@ -42,13 +44,33 @@ object CloudStreamRepositoryParser {
     ): List<CloudStreamPluginMetadata> {
         val normalizedRepositoryUrl = normalizeCloudStreamRepositoryUrl(repositoryManifestUrl)
         val normalizedPluginListUrl = resolveCloudStreamUrl(normalizedRepositoryUrl, pluginListUrl)
-        return json.parseToJsonElement(payload)
-            .jsonArray
-            .mapNotNull { element ->
-                runCatching { json.decodeFromJsonElement<CloudStreamPluginMetadataDto>(element) }
-                    .getOrNull()
-                    ?.toDomainOrNull(normalizedRepositoryUrl, normalizedPluginListUrl)
+        val elements = json.parseToJsonElement(payload).jsonArray
+        val plugins = mutableListOf<CloudStreamPluginMetadata>()
+        var dropped = 0
+        for (element in elements) {
+            val plugin = runCatching {
+                json.decodeFromJsonElement<CloudStreamPluginMetadataDto>(element)
+                    .toDomainOrNull(normalizedRepositoryUrl, normalizedPluginListUrl)
+            }.getOrNull()
+            if (plugin == null) {
+                dropped += 1
+            } else {
+                plugins += plugin
             }
+        }
+        if (dropped > 0) {
+            RuntimeDiagnostics.recordLog(
+                "cs-plugin-list-dropped url=$normalizedPluginListUrl dropped=$dropped total=${elements.size}",
+                DiagnosticLogSeverity.Warn,
+            )
+        }
+        if (elements.isNotEmpty() && plugins.isEmpty()) {
+            throw IllegalStateException(
+                "CloudStream plugin list contained no valid plugins " +
+                    "(dropped=$dropped of ${elements.size}) url=$normalizedPluginListUrl",
+            )
+        }
+        return plugins
     }
 
     fun mergePluginLists(lists: List<List<CloudStreamPluginMetadata>>): List<CloudStreamPluginMetadata> {
