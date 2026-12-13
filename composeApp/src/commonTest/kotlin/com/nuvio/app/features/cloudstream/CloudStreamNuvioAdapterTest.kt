@@ -252,6 +252,32 @@ class CloudStreamNuvioAdapterTest {
     }
 
     @Test
+    fun movieDetailsIdIsRequestedRouteWhileVideoKeepsPlaybackData() {
+        val providerId = "https://example.com/repo.json#MovieProvider"
+        val search = CloudStreamSearchItem(
+            providerId = providerId,
+            data = "https://provider.example/movie/42",
+            name = "Example Movie",
+            type = CloudStreamTvType.Movie,
+        )
+        val preview = search.toMetaPreview()
+        // For a movie the load item's data is the provider dataUrl (playback route),
+        // which differs from the search data the user tapped.
+        val details = CloudStreamLoadItem(
+            providerId = providerId,
+            data = "https://cdn.example/play/42?id=playback-token",
+            name = search.name,
+            type = search.type,
+        ).toMetaDetails(requestedRouteId = preview.id)
+
+        assertEquals(preview.id, details.id)
+        assertEquals(
+            CloudStreamRouteData(providerId, "https://cdn.example/play/42?id=playback-token"),
+            parseCloudStreamRouteId(details.videos.single().id),
+        )
+    }
+
+    @Test
     fun liveDetailsUseProviderTitleInsteadOfHardcodedLabel() {
         val details = CloudStreamLoadItem(
             providerId = "https://example.com/repo.json#LiveProvider",
