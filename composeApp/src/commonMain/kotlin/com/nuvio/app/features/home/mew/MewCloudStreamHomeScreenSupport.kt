@@ -9,16 +9,21 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
@@ -39,20 +44,50 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
                 bottom = nativeBottomNavigationOverlayHeight + 16.dp,
             ),
     ) {
+        val selectedCloudStreamProvider = runnableCloudStreamProviders.firstOrNull {
+            it.metadata.id.value == selectedCloudStreamProviderId
+        }
+        val sourceLabel = selectedCloudStreamProvider?.metadata?.name ?: "All sources"
+
         DropdownMenu(
             expanded = cloudStreamProviderMenuExpanded,
             onDismissRequest = { onCloudStreamProviderMenuExpandedChange(false) },
         ) {
             DropdownMenuItem(
                 text = { Text("All extensions") },
+                leadingContent = {
+                    if (selectedCloudStreamProvider == null) {
+                        Icon(
+                            imageVector = Icons.Rounded.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    } else {
+                        Box(Modifier.size(20.dp))
+                    }
+                },
                 onClick = {
                     onCloudStreamProviderMenuExpandedChange(false)
                     HomeRepository.setSelectedCloudStreamProvider(null)
                 },
             )
             runnableCloudStreamProviders.forEach { provider ->
+                val isSelectedProvider = provider.metadata.id.value == selectedCloudStreamProviderId
                 DropdownMenuItem(
                     text = { Text(provider.metadata.name) },
+                    leadingContent = {
+                        if (isSelectedProvider) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        } else {
+                            Box(Modifier.size(20.dp))
+                        }
+                    },
                     onClick = {
                         onCloudStreamProviderMenuExpandedChange(false)
                         HomeRepository.setSelectedCloudStreamProvider(provider.metadata.id.value)
@@ -60,14 +95,10 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
                 )
             }
         }
-        val selectedCloudStreamProvider = runnableCloudStreamProviders.firstOrNull {
-            it.metadata.id.value == selectedCloudStreamProviderId
-        }
-        val sourceLabel = selectedCloudStreamProvider?.metadata?.name ?: "All sources"
 
         Box(
             modifier = Modifier
-                .size(52.dp)
+                .height(52.dp)
                 .clip(CircleShape)
                 .background(
                     MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
@@ -77,14 +108,17 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.30f),
                     shape = CircleShape,
                 )
-                .clickable { onCloudStreamProviderMenuExpandedChange(true) },
+                .clickable { onCloudStreamProviderMenuExpandedChange(true) }
+                .padding(horizontal = 16.dp),
             contentAlignment = androidx.compose.ui.Alignment.Center,
         ) {
             Text(
-                text = "CS3",
+                text = "CS3 · $sourceLabel",
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.94f),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
