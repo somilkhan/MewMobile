@@ -367,6 +367,14 @@ object HomeRepository {
                 .mapNotNull { definition -> cachedSections[definition.cacheKey] }
                 .map { section -> section.withPosterOverlay().withReleaseFilter() }
                 .flatMap { section -> section.items }
+                // Gate-1 fallback: cachedCloudSections is only populated when no
+                // add-on catalogs own Home, so including its items here populates
+                // the hero instead of leaving an endless skeleton in CS-only mode.
+                .plus(
+                    cachedCloudSections
+                        .map { section -> section.withPosterOverlay().withReleaseFilter() }
+                        .flatMap { section -> section.items },
+                )
                 .distinctBy { item -> "${item.type}:${item.id}" }
         } else {
             emptyList()
