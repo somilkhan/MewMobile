@@ -1,12 +1,15 @@
 package com.nuvio.app.features.cloudstream
 
-import com.nuvio.app.core.diagnostics.DiagnosticLogSeverity
-import com.nuvio.app.core.diagnostics.RuntimeDiagnostics
+import co.touchlab.kermit.Logger
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 
 object CloudStreamRepositoryParser {
+    // Kermit (same pattern as CloudStreamRepository) rather than
+    // RuntimeDiagnostics: Warn records always emit via android.util.Log,
+    // which throws in host tests and must never break parsing.
+    private val log = Logger.withTag("CloudStreamParser")
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -59,10 +62,9 @@ object CloudStreamRepositoryParser {
             }
         }
         if (dropped > 0) {
-            RuntimeDiagnostics.recordLog(
-                "cs-plugin-list-dropped url=$normalizedPluginListUrl dropped=$dropped total=${elements.size}",
-                DiagnosticLogSeverity.Warn,
-            )
+            log.w {
+                "cs-plugin-list-dropped url=$normalizedPluginListUrl dropped=$dropped total=${elements.size}"
+            }
         }
         if (elements.isNotEmpty() && plugins.isEmpty()) {
             throw IllegalStateException(
