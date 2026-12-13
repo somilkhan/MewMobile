@@ -129,6 +129,13 @@ object HomeRepository {
             return
         }
 
+        // No CloudStream plugins in this load (e.g. add-on catalogs just appeared
+        // and Gate-1 now owns Home): drop stale CS sections/hero items left from a
+        // previous CS-only load instead of publishing them transiently.
+        if (cloudPlugins.isEmpty()) {
+            cachedCloudSections = emptyList()
+        }
+
         activeJob?.cancel()
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         activeJob = scope.launch {
