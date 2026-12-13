@@ -272,7 +272,10 @@ internal enum class SettingsPage(
     CloudStream(
         titleRes = Res.string.compose_settings_page_cloudstream,
         category = SettingsCategory.Services,
-        parentPage = Plugins,
+        // Entry is a sibling row on ContentDiscovery (ContentDiscoverySettingsPage.kt:88-95),
+        // next to Addons/Plugins/MediaServers whose parentPage is also ContentDiscovery;
+        // back navigation must return there, not to the Plugins page.
+        parentPage = ContentDiscovery,
     ),
     NuvioEnhanced(
         titleRes = Res.string.settings_nuvio_enhanced_title,

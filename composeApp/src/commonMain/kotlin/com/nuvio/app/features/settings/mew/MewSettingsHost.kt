@@ -23,7 +23,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import com.nuvio.app.core.build.AppFeaturePolicy
-import com.nuvio.app.features.addons.AddonListRow
 import com.nuvio.app.features.ai.AiAssistantSettings
 import com.nuvio.app.features.ai.AiAssistantSettingsRepository
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
@@ -119,7 +118,6 @@ internal fun LazyListScope.mewSettingsPageContent(
     page: SettingsPage,
     isTablet: Boolean,
     host: MewSettingsHost,
-    addonListRows: List<AddonListRow> = emptyList(),
     onPageChange: (SettingsPage) -> Unit,
 ) {
     MewSettingsSection.forPage(page)?.let { section ->
@@ -131,10 +129,10 @@ internal fun LazyListScope.mewSettingsPageContent(
             isTablet = isTablet,
             onFavoritePersonClick = host.onFavoritePersonClick,
         )
+        // Store flavors never reach this page (isEnabledByPolicy falls back to Root);
+        // hide rather than render Addons content under the CloudStream title.
         SettingsPage.CloudStream -> if (AppFeaturePolicy.pluginsEnabled) {
             cloudStreamSettingsContent(host.cloudStreamSettings)
-        } else {
-            addonsSettingsContent(addonListRows)
         }
         SettingsPage.AiAssistant -> aiAssistantSettingsContent(
             isTablet = isTablet,

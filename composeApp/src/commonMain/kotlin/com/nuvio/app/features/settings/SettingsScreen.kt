@@ -132,6 +132,10 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
         SettingsPage.Usenet, SettingsPage.UsenetSorting, SettingsPage.UsenetDiagnostics, SettingsPage.UsenetStats ->
             UsenetRepository.isSupported
         SettingsPage.PlaybackBuffer -> !isIos
+        // Store flavors (pluginsEnabled == false) have no CloudStream page: gating here
+        // makes initialPageName/requestedPageName=CloudStream fall back to Root and
+        // openPage() a no-op, instead of rendering CloudStream content/title.
+        SettingsPage.CloudStream -> AppFeaturePolicy.pluginsEnabled
         else -> true
     }
 
@@ -912,7 +916,7 @@ private fun MobileSettingsScreen(
                 SettingsPage.DiscordRpc -> discordRpcSettingsContent(
                     isTablet = false,
                 )
-                else -> mewSettingsPageContent(page, isTablet = false, host = mewHost, addonListRows = addonListRows, onPageChange = onPageChange)
+                else -> mewSettingsPageContent(page, isTablet = false, host = mewHost, onPageChange = onPageChange)
             }
         }
         }
@@ -1391,7 +1395,7 @@ private fun TabletSettingsScreen(
                     SettingsPage.DiscordRpc -> discordRpcSettingsContent(
                         isTablet = true,
                     )
-                    else -> mewSettingsPageContent(page, isTablet = true, host = mewHost, addonListRows = addonListRows, onPageChange = onPageChange)
+                    else -> mewSettingsPageContent(page, isTablet = true, host = mewHost, onPageChange = onPageChange)
                 }
             }
             }

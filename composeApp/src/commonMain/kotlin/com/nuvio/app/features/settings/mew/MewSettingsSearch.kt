@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.isIos
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -60,14 +61,19 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         )
     }
 
-    addPage(
-        page = SettingsPage.CloudStream,
-        key = "cloudstream",
-        title = stringResource(Res.string.compose_settings_page_cloudstream),
-        description = stringResource(Res.string.compose_settings_page_cloudstream),
-        category = stringResource(SettingsCategory.Watch.labelRes),
-        icon = SettingsPage.CloudStream.icon,
-    )
+    // Mirror the Plugins search entry (SettingsSearch.kt:587): only offer the page
+    // when the flavor enables it; SettingsPage.isEnabledByPolicy() also blocks
+    // direct/deep-link navigation to it on store flavors.
+    if (AppFeaturePolicy.pluginsEnabled) {
+        addPage(
+            page = SettingsPage.CloudStream,
+            key = "cloudstream",
+            title = stringResource(Res.string.compose_settings_page_cloudstream),
+            description = stringResource(Res.string.compose_settings_page_cloudstream),
+            category = stringResource(SettingsCategory.Watch.labelRes),
+            icon = SettingsPage.CloudStream.icon,
+        )
+    }
     addPage(
         page = SettingsPage.AiAssistant,
         key = "ai-assistant",
