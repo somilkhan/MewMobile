@@ -990,10 +990,29 @@ private class AndroidDexCloudStreamProvider(
         )
         // UPSTREAM: APIRepository.load rejects placeholder data and passes api.fixUrl(url),
         // so providers may return relative or protocol-relative search URLs.
-        require(!isInvalidCloudStreamData(route.data)) { "CloudStream provider returned no details" }
+        // Discriminator logging only (no behaviour change): the invalid-data guard and
+        // a null provider response used to raise the identical message, making series
+        // "no details" failures indistinguishable on device. Kinds/lengths/host only.
+        require(!isInvalidCloudStreamData(route.data)) {
+            log.w {
+                "CloudStream load invalid-data guard provider=${api.name} " +
+                    "dataKind=${cloudStreamLoadDataKind(route.data)} dataLength=${route.data.length} " +
+                    "responseNull=guard-rejected fixUrl=not-applied"
+            }
+            "CloudStream provider returned no details (invalid route data)"
+        }
+        val fixedData = api.fixUrl(route.data)
         val response = withTimeout(effectiveTimeoutMs) {
-            api.load(api.fixUrl(route.data))
-        } ?: error("CloudStream provider returned no details")
+            api.load(fixedData)
+        } ?: run {
+            log.w {
+                "CloudStream load provider returned null provider=${api.name} " +
+                    "dataKind=${cloudStreamLoadDataKind(route.data)} dataLength=${route.data.length} " +
+                    "responseNull=true fixedUrlHost=${cloudStreamFixedUrlHost(fixedData)} " +
+                    "fixedUrlPathKind=${cloudStreamFixedUrlPathKind(fixedData)} fixedUrlLength=${fixedData.length}"
+            }
+            error("CloudStream provider returned no details (provider returned null)")
+        }
         response.toNuvioLoadItem(api)
     }
 
@@ -1210,6 +1229,43 @@ private class AndroidDexCloudStreamProvider(
 
         private fun loadLinksStageTimeout(providerHint: Long?): Long =
             cloudStreamLoadLinksStageTimeoutMs(providerHint)
+
+        // Log-only classifiers for the load() discriminator lines: kind/length/host
+        // only, never the raw route data or fixed URL (may carry tokens).
+        private fun cloudStreamLoadDataKind(data: String): String = when {
+            data.isEmpty() -> "empty"
+            data == "[]" -> "[]"
+            data == "about:blank" -> "about:blank"
+            else -> "other"
+        }
+
+        private fun cloudStreamFixedUrlHost(url: String): String {
+            val withoutScheme = if (url.startsWith("//")) {
+                url.substring(2)
+            } else {
+                url.substringAfter("://", missingDelimiterValue = "")
+            }
+            val authority = withoutScheme
+                .substringBefore('/')
+                .substringBefore('?')
+                .substringBefore('#')
+            val host = authority.substringAfterLast('@').substringBefore(':')
+            return host.takeIf { it.isNotBlank() } ?: "none"
+        }
+
+        private fun cloudStreamFixedUrlPathKind(url: String): String {
+            val path = url.substringAfter("://", missingDelimiterValue = url)
+                .substringAfter('/', missingDelimiterValue = "")
+                .substringBefore('?')
+                .substringBefore('#')
+            return when {
+                path.isBlank() -> "no-path"
+                path.contains(".m3u8", ignoreCase = true) -> "hls-path"
+                path.contains(".mpd", ignoreCase = true) -> "dash-path"
+                path.contains('.') -> "file-path"
+                else -> "path"
+            }
+        }
 
         private const val CLOUDSTREAM_API_CONCURRENCY = 4
     }
