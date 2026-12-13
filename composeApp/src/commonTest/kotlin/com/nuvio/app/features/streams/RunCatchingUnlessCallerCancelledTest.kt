@@ -8,7 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -38,14 +38,40 @@ class RunCatchingUnlessCallerCancelledTest {
 
     @Test
     fun callerCancellationPropagates() = runTest {
-        val deferred = async {
-            runCatchingUnlessCallerCancelled {
+        // Discriminating check: a cancelled async still completes with CE
+        // under bare runCatching, so await-throws cannot tell the helpers
+        // apart. Record whether the helper RETURNED a Result instead:
+        // under correct propagation no Result is recorded; if the helper
+        // swallowed the cancellation into a failure, the flag would be set.
+        var returnedResult = false
+        val job = async {
+            val result = runCatchingUnlessCallerCancelled {
                 delay(10_000)
                 Unit
             }
+            returnedResult = true
+            result
         }
-        deferred.cancel()
+        job.cancel()
+        job.join()
 
-        assertFailsWith<CancellationException> { deferred.await() }
+        assertFalse(returnedResult)
+        assertTrue(job.isCancelled)
+    }
+
+    @Test
+    fun plainCancellationWhileCallerActiveIsFailure() = runTest {
+        // Pins ensureActive() semantics (not just catching
+        // TimeoutCancellationException): any CancellationException raised
+        // while the caller is still active becomes an ordinary failure.
+        val result = runCatchingUnlessCallerCancelled<Unit> {
+            throw CancellationException("plain")
+        }
+
+        assertTrue(result.isFailure)
+        val error = result.exceptionOrNull()
+        assertIs<CancellationException>(error)
+        assertFalse(error is TimeoutCancellationException)
+        assertEquals("plain", error.message)
     }
 }
