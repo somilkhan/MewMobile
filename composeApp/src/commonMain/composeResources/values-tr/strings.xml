@@ -1326,6 +1326,7 @@
     <string name="details_check_connection">Wi-Fi veya mobil veri bağlantını kontrol edip tekrar dene.</string>
     <string name="details_director">Yönetmen</string>
     <string name="details_failed_to_load">Yüklenemedi</string>
+    <string name="details_via_cloudstream_provider">%1$s üzerinden · CloudStream</string>
     <string name="details_more_like_this">Buna benzerler</string>
     <string name="detail_more_like_this_powered_by_tmdb">TMDB altyapısıyla</string>
     <string name="detail_more_like_this_powered_by_trakt">Trakt altyapısıyla</string>

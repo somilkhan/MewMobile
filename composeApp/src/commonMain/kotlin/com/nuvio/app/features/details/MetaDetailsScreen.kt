@@ -83,6 +83,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.core.ui.NuvioInfoBadge
+import com.nuvio.app.features.cloudstream.CloudStreamRepository
+import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import co.touchlab.kermit.Logger
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.build.AppFeaturePolicy
@@ -527,6 +530,12 @@ fun MetaDetailsScreen(
             displayedMeta != null -> {
                 val meta = displayedMeta
                 val metaPreview = remember(meta) { meta.toMetaPreview() }
+                val cloudStreamUiState by CloudStreamRepository.uiState.collectAsStateWithLifecycle()
+                val cloudStreamProviderName = remember(meta.id, cloudStreamUiState.plugins) {
+                    parseCloudStreamRouteId(meta.id)?.let { route ->
+                        cloudStreamUiState.plugins.firstOrNull { it.metadata.id.value == route.providerId }?.metadata?.name
+                    }
+                }
                 val todayIsoDate = CurrentDateProvider.todayIsoDate()
                 val isSaved = remember(
                     libraryUiState.items,
@@ -1450,6 +1459,23 @@ fun MetaDetailsScreen(
                                                 onHeroTrailerEnded = onHeroTrailerFinished,
                                                 onHeroTrailerError = onHeroTrailerFinished,
                                             )
+                                        }
+                                    }
+
+                                    if (cloudStreamProviderName != null) {
+                                        item(key = "detail-cloudstream-attribution") {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = contentHorizontalPadding, vertical = 8.dp),
+                                            ) {
+                                                NuvioInfoBadge(
+                                                    text = stringResource(
+                                                        Res.string.details_via_cloudstream_provider,
+                                                        cloudStreamProviderName,
+                                                    ),
+                                                )
+                                            }
                                         }
                                     }
 
