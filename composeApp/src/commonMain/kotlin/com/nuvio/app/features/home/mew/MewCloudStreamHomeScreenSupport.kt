@@ -9,9 +9,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -21,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,17 +58,20 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
             onDismissRequest = { onCloudStreamProviderMenuExpandedChange(false) },
         ) {
             DropdownMenuItem(
-                text = { Text("All extensions") },
-                leadingContent = {
-                    if (selectedCloudStreamProvider == null) {
-                        Icon(
-                            imageVector = Icons.Rounded.Check,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    } else {
-                        Box(Modifier.size(20.dp))
+                text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (selectedCloudStreamProvider == null) {
+                            Icon(
+                                imageVector = Icons.Rounded.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        } else {
+                            Box(Modifier.size(20.dp))
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Text("All extensions")
                     }
                 },
                 onClick = {
@@ -75,17 +82,20 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
             runnableCloudStreamProviders.forEach { provider ->
                 val isSelectedProvider = provider.metadata.id.value == selectedCloudStreamProviderId
                 DropdownMenuItem(
-                    text = { Text(provider.metadata.name) },
-                    leadingContent = {
-                        if (isSelectedProvider) {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        } else {
-                            Box(Modifier.size(20.dp))
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (isSelectedProvider) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            } else {
+                                Box(Modifier.size(20.dp))
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Text(provider.metadata.name)
                         }
                     },
                     onClick = {
