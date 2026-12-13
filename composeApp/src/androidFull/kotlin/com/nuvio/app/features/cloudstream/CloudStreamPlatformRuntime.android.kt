@@ -917,7 +917,7 @@ private class AndroidDexCloudStreamProvider(
             }.awaitAll().flatten()
         }
 
-        if (sections.isEmpty()) throw lastError ?: return@withContext emptyList()
+        if (sections.isEmpty()) throw lastError ?: IllegalStateException("CloudStream provider returned no sections")
         sections
     }
 
@@ -954,7 +954,7 @@ private class AndroidDexCloudStreamProvider(
             }.awaitAll()
         }
 
-        if (results.isEmpty()) throw lastError ?: return@withContext emptyList()
+        if (results.isEmpty()) throw lastError ?: IllegalStateException("CloudStream provider returned no results")
         synchronized(results) { results.toList().distinctBy { it.data } }
     }
     override suspend fun loadByExternalId(externalId: String): CloudStreamLoadItem? = withContext(Dispatchers.IO) {
