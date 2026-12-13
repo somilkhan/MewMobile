@@ -961,6 +961,18 @@ fun HomeScreen(
     val keyedEnabledHomeItems = remember(enabledHomeItems) {
         enabledHomeItems.withDuplicateSafeLazyKeys(HomeCatalogSettingsItem::key)
     }
+    // CloudStream shelves have no home-settings item, so they never match the
+    // settings loop below; collect them as orphans keyed by section.key.
+    val orphanCloudStreamSections = remember(homeUiState.sections, enabledHomeItems) {
+        val settingsKeys = enabledHomeItems.mapTo(mutableSetOf(), HomeCatalogSettingsItem::key)
+        homeUiState.sections
+            .filter { section ->
+                section.key.startsWith("cloudstream:") &&
+                    section.key !in settingsKeys &&
+                    section.items.isNotEmpty()
+            }
+            .withDuplicateSafeLazyKeys(HomeCatalogSection::key)
+    }
     val resolvedBadgeInputs = remember(activeProfileId, effectiveWatchProgressSource) {
         mutableStateOf<Triple<WatchedUiState, List<WatchProgressEntry>, String>?>(null)
     }
@@ -1281,6 +1293,27 @@ fun HomeScreen(
                                         )
                                     }
                                 }
+                            }
+                        }
+
+                        orphanCloudStreamSections.forEach { keyedSection ->
+                            val section = keyedSection.value
+                            item(key = keyedSection.lazyKey, contentType = HOME_CATALOG_ROW_CONTENT_TYPE) {
+                                HomeCatalogRowSection(
+                                    section = section,
+                                    entries = section.items.take(HOME_CATALOG_PREVIEW_LIMIT),
+                                    modifier = Modifier.padding(bottom = 12.dp),
+                                    sectionPadding = homeSectionPadding,
+                                    onViewAllClick = if (section.canOpenCatalog(HOME_CATALOG_PREVIEW_LIMIT)) {
+                                        onCatalogClick?.let { { it(section) } }
+                                    } else {
+                                        null
+                                    },
+                                    watchedKeys = watchedUiState.watchedKeys,
+                                    fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+                                    onPosterClick = onPosterClick,
+                                    onPosterLongClick = onPosterLongClick,
+                                )
                             }
                         }
                     }
