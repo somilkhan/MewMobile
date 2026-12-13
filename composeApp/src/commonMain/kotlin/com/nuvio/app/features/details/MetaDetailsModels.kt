@@ -121,4 +121,7 @@ data class MetaDetailsUiState(
     val isLoading: Boolean = false,
     val meta: MetaDetails? = null,
     val errorMessage: String? = null,
+    // True only for sanitized provider-specific failures (e.g. CloudStream):
+    // the screen shows those verbatim instead of substituting network-condition text.
+    val isSpecificErrorMessage: Boolean = false,
 )

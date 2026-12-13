@@ -497,9 +497,16 @@ fun MetaDetailsScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = when (networkStatusUiState.condition) {
-                            NetworkCondition.NoInternet -> stringResource(Res.string.details_check_connection)
-                            NetworkCondition.ServersUnreachable -> stringResource(Res.string.details_servers_unreachable)
+                        // A specific provider failure is shown honestly even when the
+                        // network condition is offline/unreachable; the condition text
+                        // is kept only for generic failures with no specific message.
+                        text = when {
+                            uiState.isSpecificErrorMessage && !uiState.errorMessage.isNullOrBlank() ->
+                                uiState.errorMessage.orEmpty()
+                            networkStatusUiState.condition == NetworkCondition.NoInternet ->
+                                stringResource(Res.string.details_check_connection)
+                            networkStatusUiState.condition == NetworkCondition.ServersUnreachable ->
+                                stringResource(Res.string.details_servers_unreachable)
                             else -> uiState.errorMessage.orEmpty()
                         },
                         style = MaterialTheme.typography.bodyMedium,

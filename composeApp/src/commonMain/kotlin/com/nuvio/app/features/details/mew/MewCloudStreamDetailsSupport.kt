@@ -11,6 +11,7 @@ import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
 import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.features.cloudstream.toMetaDetails
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal const val CLOUDSTREAM_DETAIL_TIMEOUT_MS = 120_000L
@@ -23,27 +24,84 @@ internal fun isCloudStreamRouteAllowed(id: String): Boolean {
     return isCloudStreamDiscoveryAllowed(TmdbSettingsRepository.snapshot().enabled)
 }
 
+/**
+ * Loads CloudStream details as a [Result] so the real provider failure is propagated
+ * (sanitized: provider display name + reason, URLs stripped) instead of being
+ * discarded to null. Caller cancellation still propagates as CancellationException.
+ */
 internal suspend fun loadCloudStreamMetaDetails(
     route: CloudStreamRouteData,
     requestedType: String,
     requestedRouteId: String,
-): MetaDetails? =
-    withTimeoutOrNull(CLOUDSTREAM_DETAIL_TIMEOUT_MS) {
-        val item = CloudStreamRepository.load(route.providerId, route.data).getOrNull()
-        item?.let { loaded ->
-            val meta = loaded.toMetaDetails(requestedRouteId)
-            // Device discriminator for the blank-details bug: requested (type, id) vs
-            // produced (meta.type, meta.id), plus kind/length only for the requested
-            // route data vs the playback data (item.data) — never the raw values.
-            cloudStreamDetailsLog.d {
-                "CS details load: requestedType=$requestedType requestedIdLength=${requestedRouteId.length} " +
-                    "requestedDataKind=${cloudStreamRouteDataKind(route.data)} requestedDataLength=${route.data.length} " +
-                    "producedType=${meta.type} producedIdLength=${meta.id.length} idsMatch=${meta.id == requestedRouteId} " +
-                    "playbackDataKind=${cloudStreamRouteDataKind(loaded.data)} playbackDataLength=${loaded.data.length}"
-            }
-            meta
-        }
+): Result<MetaDetails> {
+    val providerName = cloudStreamProviderDisplayName(route.providerId)
+    val loadResult = try {
+        withTimeoutOrNull(CLOUDSTREAM_DETAIL_TIMEOUT_MS) {
+            CloudStreamRepository.load(route.providerId, route.data)
+        } ?: return Result.failure(
+            IllegalStateException("CloudStream provider $providerName timed out"),
+        )
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        return Result.failure(sanitizedCloudStreamDetailFailure(route.providerId, e))
     }
+    val item = loadResult.getOrElse { error ->
+        return Result.failure(sanitizedCloudStreamDetailFailure(route.providerId, error))
+    }
+    val meta = try {
+        item.toMetaDetails(requestedRouteId)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        return Result.failure(sanitizedCloudStreamDetailFailure(route.providerId, e))
+    }
+    // Device discriminator for the blank-details bug: requested (type, id) vs
+    // produced (meta.type, meta.id), plus kind/length only for the requested
+    // route data vs the playback data (item.data) — never the raw values.
+    cloudStreamDetailsLog.d {
+        "CS details load: requestedType=$requestedType requestedIdLength=${requestedRouteId.length} " +
+            "requestedDataKind=${cloudStreamRouteDataKind(route.data)} requestedDataLength=${route.data.length} " +
+            "producedType=${meta.type} producedIdLength=${meta.id.length} idsMatch=${meta.id == requestedRouteId} " +
+            "playbackDataKind=${cloudStreamRouteDataKind(item.data)} playbackDataLength=${item.data.length}"
+    }
+    return Result.success(meta)
+}
+
+private fun cloudStreamProviderDisplayName(providerId: String): String {
+    val pluginName = CloudStreamRepository.uiState.value.plugins
+        .firstOrNull { it.metadata.id.value == providerId }
+        ?.metadata?.name
+        ?.takeIf { it.isNotBlank() }
+    if (pluginName != null) return pluginName
+    // providerId is "<repo url>#<internal name>"; only the internal-name segment is a
+    // display-safe fallback — never expose the repository URL itself.
+    val internalName = providerId.substringAfterLast('#')
+        .takeIf { providerId.contains('#') && it.isNotBlank() }
+    return internalName ?: "CloudStream"
+}
+
+private val cloudStreamUrlInErrorRegex = Regex("""https?://[^\s"']+""")
+
+private fun sanitizedCloudStreamDetailFailure(providerId: String, error: Throwable): Throwable {
+    val providerName = cloudStreamProviderDisplayName(providerId)
+    val reason = error.message
+        ?.replace(cloudStreamUrlInErrorRegex, "[url]")
+        ?.replace('\n', ' ')
+        ?.trim()
+        ?.take(160)
+        ?.takeIf { it.isNotBlank() }
+    cloudStreamDetailsLog.w {
+        "CS details load failed provider=$providerName errorClass=${error.javaClass.simpleName}"
+    }
+    val message = if (reason != null) {
+        "CloudStream provider $providerName failed: $reason"
+    } else {
+        "CloudStream provider $providerName failed (${error.javaClass.simpleName})"
+    }
+    // Sanitized message only — the raw cause (may embed URLs/tokens) is not attached.
+    return IllegalStateException(message)
+}
 
 private fun cloudStreamRouteDataKind(data: String): String = when {
     data.isBlank() -> "blank"

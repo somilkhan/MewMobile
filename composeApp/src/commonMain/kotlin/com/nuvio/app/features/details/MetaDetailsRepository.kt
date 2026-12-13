@@ -88,13 +88,23 @@ object MetaDetailsRepository {
             activeRequestKey = requestKey
             _uiState.value = MetaDetailsUiState(requestKey = requestKey, isLoading = true)
             scope.launch {
-                val meta = try { loadCloudStreamMetaDetails(route, type, id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Throwable) { null }
+                // Propagate the sanitized provider failure instead of collapsing every
+                // failure to null + a hardcoded generic message. Cancellation propagates.
+                val result = loadCloudStreamMetaDetails(route, type, id)
                 if (activeRequestKey != requestKey) return@launch
-                _uiState.value = if (meta != null) {
-                    MetaDetailsUiState(requestKey = requestKey, isLoading = false, meta = meta)
-                } else {
-                    MetaDetailsUiState(requestKey = requestKey, errorMessage = "CloudStream detail could not be loaded")
-                }
+                _uiState.value = result.fold(
+                    onSuccess = { meta ->
+                        MetaDetailsUiState(requestKey = requestKey, isLoading = false, meta = meta)
+                    },
+                    onFailure = { error ->
+                        val specificMessage = error.message?.takeIf { it.isNotBlank() }
+                        MetaDetailsUiState(
+                            requestKey = requestKey,
+                            errorMessage = specificMessage ?: "CloudStream detail could not be loaded",
+                            isSpecificErrorMessage = specificMessage != null,
+                        )
+                    },
+                )
             }
             return
         }
