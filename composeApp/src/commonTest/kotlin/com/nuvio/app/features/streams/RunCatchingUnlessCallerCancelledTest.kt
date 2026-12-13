@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
@@ -43,18 +44,33 @@ class RunCatchingUnlessCallerCancelledTest {
         // apart. Record whether the helper RETURNED a Result instead:
         // under correct propagation no Result is recorded; if the helper
         // swallowed the cancellation into a failure, the flag would be set.
+        //
+        // runCurrent() + the enteredDelay assert prove the block actually
+        // entered delay() before cancellation (without them the cancel could
+        // land before the block started and the test would pass vacuously).
+        // With delay provably entered, bare runCatching would now FAIL here:
+        // cancelling during delay throws CancellationException inside the
+        // block, bare runCatching catches it and returns Result.failure, so
+        // returnedResult would be set. The correct helper instead rethrows
+        // the CE (ensureActive fails because the caller is cancelled), so no
+        // Result is recorded and returnedResult stays false.
+        var enteredDelay = false
         var returnedResult = false
         val job = async {
             val result = runCatchingUnlessCallerCancelled {
+                enteredDelay = true
                 delay(10_000)
                 Unit
             }
             returnedResult = true
             result
         }
+        runCurrent()
+        assertTrue(enteredDelay)
         job.cancel()
         job.join()
 
+        assertTrue(enteredDelay)
         assertFalse(returnedResult)
         assertTrue(job.isCancelled)
     }
