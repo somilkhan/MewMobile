@@ -203,7 +203,7 @@ internal actual object CloudStreamPlatformRuntime {
                     // requests do not re-run a failing Dex load on every call. Stale
                     // generations never memoize.
                     if (isNativeRepositorySyncGenerationCurrent(syncGeneration)) {
-                        recordPluginLoadFailure(pluginId, fingerprint, error)
+                        recordPluginLoadFailure(pluginId, fingerprint, error, plugin.metadata.apiVersion)
                     }
                     return@synchronized null
                 }
@@ -318,7 +318,12 @@ internal actual object CloudStreamPlatformRuntime {
         return "${metadata.version}|${metadata.fileHash?.wireValue}|${metadata.fileSize}|${plugin.installedAtEpochMs}"
     }
 
-    private fun recordPluginLoadFailure(pluginId: String, fingerprint: String, error: Throwable) {
+    private fun recordPluginLoadFailure(
+        pluginId: String,
+        fingerprint: String,
+        error: Throwable,
+        apiVersion: Int?,
+    ) {
         val nowMs = System.currentTimeMillis()
         var attemptCount = 1
         synchronized(pluginLoadFailureLock) {
@@ -333,7 +338,8 @@ internal actual object CloudStreamPlatformRuntime {
             )
         }
         RuntimeDiagnostics.recordLog(
-            "cs-plugin-load-memoized id=$pluginId attempt=$attemptCount error=" + error.message?.take(160),
+            "cs-plugin-load-memoized id=$pluginId attempt=$attemptCount " +
+                "errorType=${error.javaClass.name} apiVersion=$apiVersion error=" + error.message?.take(160),
             DiagnosticLogSeverity.Warn,
         )
     }
