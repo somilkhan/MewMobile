@@ -76,14 +76,15 @@ internal fun PlayerScreenRuntime.loadSubtitleAutoSyncCues(force: Boolean = false
     subtitleAutoSyncState = subtitleAutoSyncState.copy(isLoading = true, errorMessage = null)
     scope.launch {
         val result = runCatching {
+            // Prefer the subtitle entry's own headers (e.g. CloudStream
+            // subtitle headers) once sanitized; fall back to the source
+            // headers when the subtitle carries none, or none survive
+            // sanitization (e.g. only a Range header).
+            val subtitleHeaders = sanitizePlaybackHeaders(subtitle.headers)
             val body = httpGetTextWithHeaders(
                 url = subtitle.url,
-                // Prefer the subtitle entry's own headers (e.g. CloudStream
-                // subtitle headers); fall back to the source headers only
-                // when the subtitle carries none.
-                headers = sanitizePlaybackHeaders(
-                    subtitle.headers.takeIf { it.isNotEmpty() } ?: activeSourceHeaders,
-                ),
+                headers = subtitleHeaders.takeIf { it.isNotEmpty() }
+                    ?: sanitizePlaybackHeaders(activeSourceHeaders),
             )
             PlayerSubtitleCueParser.parse(body, subtitle.url)
         }
