@@ -600,6 +600,9 @@ internal fun LazyListScope.cloudStreamSettingsItems(
             copy = copy,
             onClick = {
                 params.selectedPluginId.value = plugin.metadata.id.value
+                // Opened from the hub: drop any stale repository selection so the
+                // provider detail breadcrumb cannot point at an unrelated repository.
+                params.selectedRepositoryUrl.value = null
                 onPageChange(SettingsPage.CloudStreamProviderDetail)
             },
         )
