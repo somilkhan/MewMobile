@@ -1018,6 +1018,7 @@ internal fun LazyListScope.smartSortedStreamSection(
     onStreamLongPress: (StreamItem) -> Unit,
     resumePositionMs: Long?,
     resumeProgressFraction: Float?,
+    attributionLabel: String? = null,
 ) {
     itemsIndexed(
         items = streams,
@@ -1039,6 +1040,7 @@ internal fun LazyListScope.smartSortedStreamSection(
             badgePlacement = badgePlacement,
             isCurrent = stream == bestStream,
             currentLabel = if (stream == bestStream) stringResource(Res.string.smart_streams_best_match) else null,
+            attributionLabel = attributionLabel,
             onClick = {
                 if (isSelectable) {
                     onStreamSelected(stream, resumePositionMs, resumeProgressFraction)

@@ -853,6 +853,11 @@ internal fun StreamList(
     val sectionGroupings = remember(pinnedFirst) {
         buildStreamSectionGroupings(pinnedFirst)
     }
+    // With a provider filter selected the group header is hidden; keep the provider
+    // visible on each smart-sorted row instead (unless the addon logo already names it).
+    val selectedGroupAttribution = uiState.selectedFilter
+        ?.let { filter -> uiState.groups.firstOrNull { it.addonId == filter }?.addonName }
+        ?.takeIf { !streamBadgeSettings.showAddonLogo }
 
     val listState = rememberLazyListState()
     // As on TV, picking another addon filter starts at the top of its results. Only a change of
@@ -976,6 +981,7 @@ internal fun StreamList(
                         onStreamLongPress = onStreamLongPress,
                         resumePositionMs = resumePositionMs,
                         resumeProgressFraction = resumeProgressFraction,
+                        attributionLabel = selectedGroupAttribution,
                     )
                 }
                 if (anyLoading) {
@@ -1120,6 +1126,7 @@ private fun LazyListScope.streamSection(
                 isCurrent = isDownloaded,
                 currentLabel = if (isDownloaded) stringResource(Res.string.provider_downloaded) else null,
                 outlined = isDownloaded,
+                attributionLabel = if (!showHeader && !showAddonLogo) group.addonName else null,
                 onClick = {
                     if (isSelectable || isDownloaded) {
                         onStreamSelected(stream, resumePositionMs, resumeProgressFraction)

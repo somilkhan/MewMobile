@@ -73,6 +73,7 @@ internal fun StreamCard(
     isCurrent: Boolean = false,
     currentLabel: String? = null,
     outlined: Boolean = false,
+    attributionLabel: String? = null,
 ) {
     val partyLabel = if (isCurrent) null else LocalStreamHighlight.current(stream)
     val cardShape = RoundedCornerShape(12.dp)
@@ -169,6 +170,22 @@ internal fun StreamCard(
                         shadow = streamGlassTextShadow(),
                     ),
                     color = Color.White,
+                )
+            }
+
+            if (!attributionLabel.isNullOrBlank()) {
+                // The group header is hidden while a provider filter is selected, so each
+                // row keeps a quiet reminder of which provider it came from.
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = attributionLabel,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 10.sp,
+                        shadow = streamGlassTextShadow(),
+                    ),
+                    color = Color.White.copy(alpha = 0.62f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
 
