@@ -48,6 +48,10 @@ Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds ba
 - Independent verification: cumulative verifier FAIL (M1 back-nav, M2 red test, M3 raw URLs) → fixed → re-check M1/M2/M3 PASS, no new must-fix.
 - Pending: final `[build-apk]` CI run green at HEAD, then virtual-screen retest of details/sources/play, Home shelves, error text, detail pages; then founder device test for real playback/WebView/Cloudflare flows.
 
+## Retest notes (FIXER-4, 2026-12-14)
+
+- NiceHttp `HTTP_PROXY_AUTH` (407) in logcat: not caused by Mew's configuration. The add-on OkHttp client explicitly sets `Proxy.NO_PROXY` (`composeApp/src/androidMain/kotlin/com/nuvio/app/features/addons/AddonPlatform.android.kt:173`). The CloudStream NiceHttp client (`composeApp/src/androidFull/kotlin/com/lagradost/cloudstream3/network/RequestsHelper.kt:28-45`) sets no proxy at all, so OkHttp falls back to the JVM default `ProxySelector`, i.e. the phone's configured HTTP proxy. A 407 is that proxy demanding credentials. Pending-user evidence (check the phone's Wi-Fi/global proxy setting); no code change.
+
 ## Known limitations (end-of-mission device pass decides)
 
 - `StreamAutoPlaySelector.isPendingDebridAutoPlay` and `DebridStreamPresentation.isUncachedDebridStream` still gate on `isInstalledAddonStream` — CS NOT_CACHED torrent streams are shown (not hidden) and not classified pending for autoplay. Deliberately untouched during night batches (autoplay timing risk without device feedback). **[Resolved by F5 — kept for history.]**
