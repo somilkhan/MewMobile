@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home
 
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -331,6 +332,15 @@ class HomeCloudStreamProviderSelectionTest {
             cloudStreamRepositoryUrlHost("https://user@cdn.example.com:8443/repo.json"),
         )
         assertEquals("", cloudStreamRepositoryUrlHost(""))
+    }
+
+    @Test
+    fun pickerMenuHeightFollowsAvailableSpaceWithinUsableBounds() {
+        val medium = cloudStreamPickerMenuMaxHeight(300.dp)
+        assertTrue(medium < 320.dp)
+        assertTrue(medium >= 200.dp)
+        assertEquals(200.dp, cloudStreamPickerMenuMaxHeight(50.dp))
+        assertEquals(480.dp, cloudStreamPickerMenuMaxHeight(2_000.dp))
     }
 
     @Test

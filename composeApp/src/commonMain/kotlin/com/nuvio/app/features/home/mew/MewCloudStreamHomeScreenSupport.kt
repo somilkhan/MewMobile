@@ -10,6 +10,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -84,7 +85,6 @@ internal const val CLOUDSTREAM_PROVIDER_SEARCH_TAG = "cloudstream_provider_searc
 
 /** Pill height; HomeScreen reserves the same footprint at the end of its list. */
 internal val CLOUDSTREAM_PROVIDER_PILL_HEIGHT = 52.dp
-private val PROVIDER_MENU_MAX_HEIGHT = 320.dp
 private val PROVIDER_MENU_GAP = 8.dp
 private val PROVIDER_ICON_SIZE = 24.dp
 
@@ -100,9 +100,14 @@ internal fun CloudStreamHomeProviderPicker(
     modifier: Modifier = Modifier,
 ) {
     val tokens = MaterialTheme.nuvio
-    Box(
+    BoxWithConstraints(
         modifier = modifier,
     ) {
+        // The popup hangs above the pill: only the space left above it can hold
+        // the search field, the list and the footer.
+        val menuMaxHeight = cloudStreamPickerMenuMaxHeight(
+            availableHeight = maxHeight - CLOUDSTREAM_PROVIDER_PILL_HEIGHT - PROVIDER_MENU_GAP,
+        )
         // One resolver drives the button label, the checked row and the applied
         // provider, so a stale repository id can never show as "All sources"
         // with no row checked.
@@ -190,7 +195,7 @@ internal fun CloudStreamHomeProviderPicker(
 
                         LazyColumn(
                             state = providerListState,
-                            modifier = Modifier.heightIn(max = PROVIDER_MENU_MAX_HEIGHT),
+                            modifier = Modifier.heightIn(max = menuMaxHeight),
                         ) {
                             items(menuEntries, key = { it.key }) { entry ->
                                 when (entry) {

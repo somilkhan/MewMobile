@@ -4,6 +4,8 @@ package com.nuvio.app.features.home
 // Kept out of the upstream HomeRepository.kt / HomeModels.kt (same package, so callers
 // are unchanged) to keep luq merges conflict-free. See MEW_INTEGRATION.md.
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.catalog.CatalogTarget
 import com.nuvio.app.features.cloudstream.CLOUDSTREAM_DISCOVERY_TIMEOUT_MS
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
@@ -326,6 +328,15 @@ internal fun cloudStreamPickerSelectedRowIndex(
     }
     return if (selectedIndex < 0) 0 else selectedIndex
 }
+
+/**
+ * Menu height budget for the popup list. The old fixed 320dp clipped the search
+ * field in short/landscape windows; take 75% of the space above the pill (the rest
+ * stays for the search field, footer and insets) and keep the list usable between
+ * 200dp and 480dp.
+ */
+internal fun cloudStreamPickerMenuMaxHeight(availableHeight: Dp): Dp =
+    (availableHeight * 0.75f).coerceIn(200.dp, 480.dp)
 
 /**
  * Home must say a selected extension produced nothing instead of silently showing
