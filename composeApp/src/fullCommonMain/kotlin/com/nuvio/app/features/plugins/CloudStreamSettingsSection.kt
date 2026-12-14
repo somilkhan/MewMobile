@@ -1040,9 +1040,10 @@ private fun CloudStreamPluginCard(
                     checked = plugin.enabled,
                     // Include status.canInstall so a Down plugin cannot be toggled into
                     // the repository's silent-stay-off path; switchBlockers below
-                    // explains why the switch is disabled.
+                    // explains why the switch is disabled. Disabled while installing so
+                    // a late toggle cannot be overridden by the post-install re-enable.
                     enabled = plugin.isInstalled && plugin.verified && plugin.compatibility.isRunnable &&
-                        plugin.metadata.status.canInstall,
+                        plugin.metadata.status.canInstall && !plugin.isInstalling,
                     onCheckedChange = { targetEnabled ->
                         CloudStreamRepository.setPluginEnabled(plugin.metadata.id.value, targetEnabled)
                         val blockedReason = if (targetEnabled) switchBlockers.firstOrNull() else null
