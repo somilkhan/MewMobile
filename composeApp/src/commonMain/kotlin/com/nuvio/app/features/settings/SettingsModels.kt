@@ -427,7 +427,7 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.FavoriteActors -> Icons.Default.Person
         SettingsPage.AiAssistant -> Icons.Default.AutoAwesome
         SettingsPage.CloudStream -> Icons.Default.Extension
-        SettingsPage.CloudStreamRepositoryDetail -> Icons.Default.Storage
+        SettingsPage.CloudStreamRepositoryDetail -> Icons.Default.Dns
         SettingsPage.CloudStreamProviderDetail -> Icons.Default.Extension
         SettingsPage.NuvioEnhanced,
         SettingsPage.MewHome,
