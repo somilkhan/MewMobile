@@ -1368,7 +1368,9 @@ private class CloudStreamSettingsCopy private constructor(
         if (turkish) "$count eklenti" else "$count extensions"
 
     fun fileSize(bytes: Long): String =
-        if (bytes >= 1_000_000) {
+        // >= 999_500 renders as "1.0 MB" because the KB branch rounds to the
+        // nearest thousand: 999_500..999_999 would otherwise display "1000 KB".
+        if (bytes >= 999_500L) {
             val tenths = (bytes + 50_000) / 100_000
             "${tenths / 10}.${tenths % 10} MB"
         } else {
