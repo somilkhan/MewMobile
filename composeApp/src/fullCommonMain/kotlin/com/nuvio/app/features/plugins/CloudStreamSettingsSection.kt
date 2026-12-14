@@ -1118,10 +1118,19 @@ private fun CloudStreamPluginCard(
                     plugin.metadata.status.canInstall && plugin.compatibility.isRunnable,
                 onClick = {
                     scope.launch {
+                        val wasEnabled = plugin.enabled
                         val result = if (plugin.hasUpdate) {
                             CloudStreamRepository.updatePlugin(plugin.metadata.id.value)
                         } else {
                             CloudStreamRepository.installPlugin(plugin.metadata.id.value)
+                        }
+                        // The install commit re-derives `enabled` from the current
+                        // plugin entry (CloudStreamRepository.kt:1019), so a
+                        // reinstall/update can silently drop a user-enabled
+                        // plugin. The bulk path already re-enables explicitly
+                        // (CloudStreamRepository.kt:587); do the same here.
+                        if (result is CloudStreamInstallResult.Success && wasEnabled && !result.plugin.enabled) {
+                            CloudStreamRepository.setPluginEnabled(plugin.metadata.id.value, true)
                         }
                         NuvioToastController.show(
                             when (result) {
