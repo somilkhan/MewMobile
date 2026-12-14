@@ -358,7 +358,12 @@ object HomeRepository {
         }
         val sections = entries.map { (_, section) -> section } + cachedCloudSections
 
-        if (snapshot.heroEnabled && !heroSourcesResolved) {
+        // While hero sources are still resolving, keep a hero that is already
+        // visible (anti-flicker). With no visible hero there is nothing to keep:
+        // returning here left the hero slot blank on first load even though
+        // CloudStream shelves had already arrived (their publish is the
+        // isLoading=true progress callback), because heroItems was never computed.
+        if (snapshot.heroEnabled && !heroSourcesResolved && _uiState.value.heroItems.isNotEmpty()) {
             _uiState.value = HomeUiState(
                 isLoading = isLoading,
                 heroItems = _uiState.value.heroItems,

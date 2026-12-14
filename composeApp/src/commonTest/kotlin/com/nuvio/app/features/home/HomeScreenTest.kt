@@ -65,7 +65,6 @@ class HomeScreenTest {
                 heroEnabled = true,
                 hasHeroItems = false,
                 isResolvingHeroSources = false,
-                hasRenderableHomeRows = false,
             ),
         )
         assertTrue(
@@ -73,7 +72,15 @@ class HomeScreenTest {
                 heroEnabled = true,
                 hasHeroItems = false,
                 isResolvingHeroSources = true,
-                hasRenderableHomeRows = false,
+            ),
+        )
+        // Rows alone must not reserve a blank hero slot: without hero items and
+        // without pending hero sources the slot renders empty space.
+        assertTrue(
+            shouldShowHomeHeroSlot(
+                heroEnabled = true,
+                hasHeroItems = true,
+                isResolvingHeroSources = false,
             ),
         )
     }
