@@ -49,6 +49,7 @@ import com.nuvio.app.core.ui.DialogSurface
 import com.nuvio.app.features.details.MetaVideo
 import com.nuvio.app.features.downloads.BatchDialogStep
 import com.nuvio.app.features.downloads.DownloadsRepository
+import com.nuvio.app.features.downloads.DownloadSourceOption
 import com.nuvio.app.features.downloads.EpisodePlanStatus
 import com.nuvio.app.features.downloads.PlannedEpisodeItem
 import com.nuvio.app.features.downloads.BatchDownloadCoordinator
@@ -59,7 +60,6 @@ import com.nuvio.app.features.downloads.localizedEpisodeLabel
 import com.nuvio.app.features.downloads.isBatchEpisodeUnavailable
 import com.nuvio.app.features.downloads.isBatchEpisodeDownloaded
 import com.nuvio.app.features.streams.StreamSourcePrefillSelector
-import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.releaseSummary
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
@@ -101,11 +101,11 @@ fun BatchDownloadDialog(
         }
         StreamOverrideDialog(
             target = overrideItem,
-            onSelect = { stream ->
-                BatchDownloadCoordinator.overrideEpisodeStream(
+            onSelect = { option ->
+                BatchDownloadCoordinator.overrideEpisodeOption(
                     season = currentSeason,
                     episode = overrideItem.episode,
-                    stream = stream,
+                    option = option,
                 )
                 overrideTargetItem = null
             },
@@ -468,12 +468,13 @@ private fun EpisodeSourcePlanRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    item.status == EpisodePlanStatus.Ready && item.streamCandidate != null -> {
-                        val summary = remember(item.streamCandidate, item.sizeBytes) {
-                            item.streamCandidate.releaseSummary(item.sizeBytes)
+                    item.status == EpisodePlanStatus.Ready && item.option != null -> {
+                        val option = requireNotNull(item.option)
+                        val summary = remember(option) {
+                            option.stream.releaseSummary(StreamSourcePrefillSelector.sizeBytes(option.stream))
                         }
                         Text(
-                            text = summary.details.ifBlank { item.streamCandidate.name ?: stringResource(Res.string.downloads_stream_selected) },
+                            text = summary.details.ifBlank { option.stream.streamLabel },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                             maxLines = 2,
@@ -499,7 +500,7 @@ private fun EpisodeSourcePlanRow(
                 }
             }
 
-            if (item.status == EpisodePlanStatus.Ready || item.allAvailableStreams.isNotEmpty()) {
+            if (item.status == EpisodePlanStatus.Ready || item.allOptions.isNotEmpty()) {
                 OutlinedButton(
                     onClick = onChangeSource,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
@@ -524,7 +525,7 @@ private fun EpisodeSourcePlanRow(
 @Composable
 private fun StreamOverrideDialog(
     target: PlannedEpisodeItem,
-    onSelect: (StreamItem) -> Unit,
+    onSelect: (DownloadSourceOption) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val episodeNumber = target.episode.episode
@@ -537,8 +538,8 @@ private fun StreamOverrideDialog(
         onDismissRequest = onDismiss,
         title = dialogTitle,
     ) {
-        val streams = target.allAvailableStreams
-        if (streams.isEmpty()) {
+        val options = target.allOptions
+        if (options.isEmpty()) {
             Text(
                 text = stringResource(Res.string.season_download_no_source_found),
                 style = MaterialTheme.typography.bodyMedium,
@@ -551,20 +552,29 @@ private fun StreamOverrideDialog(
                     .heightIn(max = 320.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                items(streams) { stream ->
-                    val summary = remember(stream) {
-                        stream.releaseSummary(StreamSourcePrefillSelector.sizeBytes(stream))
+                items(
+                    items = options,
+                    key = { "${it.providerAddonId}|${it.qualityKey}|${it.stream.streamLabel}" },
+                    contentType = { "source_option" },
+                ) { option ->
+                    val summary = remember(option) {
+                        option.stream.releaseSummary(StreamSourcePrefillSelector.sizeBytes(option.stream))
                     }
-                    val isCurrentSelection = stream == target.streamCandidate
+                    val isCurrentSelection = option == target.option
 
                     val titleText = summary.releaseName
-                        ?: stream.streamLabel.ifBlank { stream.name ?: stringResource(Res.string.downloads_stream_fallback_title) }
-                    val subtitleText = summary.details
+                        ?: option.stream.streamLabel.ifBlank { option.stream.name ?: stringResource(Res.string.downloads_stream_fallback_title) }
+                    val subtitleText = summary.details.ifBlank {
+                        listOfNotNull(
+                            option.qualityLabel.takeIf { it.isNotBlank() },
+                            option.providerName.takeIf { it.isNotBlank() },
+                        ).joinToString(" · ")
+                    }
 
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onSelect(stream) },
+                            .clickable { onSelect(option) },
                         shape = RoundedCornerShape(8.dp),
                         color = if (isCurrentSelection) {
                             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
