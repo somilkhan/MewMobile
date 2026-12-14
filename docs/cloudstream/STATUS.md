@@ -40,6 +40,14 @@ Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds ba
 
 - Verifier round 2 (file-by-file, 67 files): 0 HIGH; MED-1/MED-2/LOW-3/5/6 fixed in F9/F10 (`34586cb0d`, `05336ad02`). Verifier round 3 spot-check of F9/F10: all correct, safe to ship pending CI (green 48751898722).
 
+## 2026-12-14 session (runtime-driven)
+
+- Runtime baseline on CL APK 48753596049 @046a2c90a (virtual screen vs official CloudStream Prerelease 4.9.1-PRE): search works (~3.7s multi-provider), Discover catalogs work, duplicate repo rejected, disable/enable/remove/install-restore works. P0 breaks found: CS movie details rendered blank black (only Back), Animetsu series "provider returned no details" surfaced as misleading offline text, Home ignored 48 enabled CS providers ("No content sources").
+- Root causes proven in code (independent investigator): MetaDetails.id was minted from playback `dataUrl`, so the screen's exact id match rejected the loaded meta and the `when` had no else branch; the details error chain (`getOrNull` → `catch(Throwable){null}` → generic text → network-condition substitution) replaced the real provider error; Home discarded CS sections at three stacked gates (screen empty-state pre-emption, settings-items-only rendering, hero sources add-on-only).
+- Fixed (verifier-checked): requested-route id for MetaDetails with playback route kept on the video, terminal `else` in details, in-flight dedup, load-error discriminator logs, honest provider error propagation, details outer 120s cap removed in favour of the inner stage clamp (+ KickTr non-Dex cap), Home gates/hero/stale-selection/error propagation, CS3 suffix on stream groups, Failed-group chips, hub grouping toggle, CloudflareKiller cookie clear once per process, discovery-failure logging, eager plugin load on enable, silent-empty surfaces as failure, repo/provider detail pages with inline edit/confirm, hub toasts/confirm sheets/refresh state/pin gate/status badges/disabled reasons, picker label+checkmarks, store-flavor gating, details provider attribution badge, URL redaction in logs/errors.
+- Independent verification: cumulative verifier FAIL (M1 back-nav, M2 red test, M3 raw URLs) → fixed → re-check M1/M2/M3 PASS, no new must-fix.
+- Pending: final `[build-apk]` CI run green at HEAD, then virtual-screen retest of details/sources/play, Home shelves, error text, detail pages; then founder device test for real playback/WebView/Cloudflare flows.
+
 ## Known limitations (end-of-mission device pass decides)
 
 - `StreamAutoPlaySelector.isPendingDebridAutoPlay` and `DebridStreamPresentation.isUncachedDebridStream` still gate on `isInstalledAddonStream` — CS NOT_CACHED torrent streams are shown (not hidden) and not classified pending for autoplay. Deliberately untouched during night batches (autoplay timing risk without device feedback). **[Resolved by F5 — kept for history.]**
