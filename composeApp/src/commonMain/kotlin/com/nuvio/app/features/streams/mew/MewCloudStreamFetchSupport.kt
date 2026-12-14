@@ -519,7 +519,7 @@ private const val CLOUDSTREAM_PROVIDER_STREAM_TIMEOUT_MS = 300_000L
 private const val CLOUDSTREAM_PROVIDER_CANCEL_GRACE_MS = 30_000L
 private const val CLOUDSTREAM_SEARCH_CANDIDATE_LIMIT = 3
 
-private fun CloudStreamPluginItem.supportsCloudStreamRequest(
+internal fun CloudStreamPluginItem.supportsCloudStreamRequest(
     type: String,
     request: CloudStreamSearchRequest?,
 ): Boolean = cloudStreamTypeSupportsRequest(
