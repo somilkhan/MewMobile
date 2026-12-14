@@ -42,6 +42,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -583,6 +584,7 @@ private fun MobileStreamsLayout(
                         resumePositionMs = resumePositionMs,
                         resumeProgressFraction = resumeProgressFraction,
                         modifier = Modifier.weight(1f),
+                        onRetry = onRefresh,
                     )
                 }
             }
@@ -819,6 +821,7 @@ internal fun StreamList(
     smartStreams: List<StreamItem>? = null,
     bestStream: StreamItem? = null,
     header: (@Composable () -> Unit)? = null,
+    onRetry: (() -> Unit)? = null,
 ) {
     val filteredGroups = uiState.filteredGroups
     val hasGroups = filteredGroups.isNotEmpty()
@@ -910,10 +913,10 @@ internal fun StreamList(
             // per-group error rows render instead of the generic empty state. In smart
             // mode the groups are replaced by the smart list, so error rows cannot
             // render there; fall back to the empty state instead of a blank smart section.
-            !hasAnyStreams && !uiState.isAnyLoading && (!hasGroupError || smartStreams != null) -> {
+            !hasAnyStreams && !anyLoading && (!hasGroupError || smartStreams != null) -> {
                 if (sharedStream == null) {
                     item {
-                        EmptyStateBlock(reason = uiState.emptyStateReason)
+                        EmptyStateBlock(reason = uiState.emptyStateReason, onRetry = onRetry)
                     }
                 }
             }
@@ -1503,6 +1506,7 @@ private fun LoadingStateBlock(
 private fun EmptyStateBlock(
     reason: StreamsEmptyStateReason?,
     modifier: Modifier = Modifier,
+    onRetry: (() -> Unit)? = null,
 ) {
     val title: String
     val message: String
@@ -1553,6 +1557,12 @@ private fun EmptyStateBlock(
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             textAlign = TextAlign.Center,
         )
+        if (onRetry != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            TextButton(onClick = onRetry) {
+                Text(text = stringResource(Res.string.action_retry))
+            }
+        }
     }
 }
 

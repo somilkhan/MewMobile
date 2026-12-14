@@ -103,7 +103,6 @@ internal fun rememberSmartStreams(
         value = withContext(SmartStreamRanking.dispatcher) {
             listState.selectedFilter to SmartStreamRanking.compute(
                 listState = listState,
-                allState = allState,
                 settings = settings,
                 device = device,
                 debridEnabled = debridEnabled,
