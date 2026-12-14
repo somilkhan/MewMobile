@@ -244,7 +244,11 @@ private fun normalizeHttpUrlPath(url: String): String {
  * two URLs on the same host are compared.
  */
 internal fun redactCloudStreamUrlForLog(url: String): String {
-    val host = url.substringAfter("://", url)
+    // missingDelimiterValue = "": a schemeless input has no host to report. Keeping
+    // the raw input here would leak it (it may be a token), which the pinning test
+    // CloudStreamRepositoryParserTest.redactCloudStreamUrlForLogKeepsOnlyHostAndLength
+    // rejects.
+    val host = url.substringAfter("://", "")
         .substringBefore('/')
         .substringBefore('?')
         .substringBefore('#')
