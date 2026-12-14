@@ -163,7 +163,7 @@ internal fun resolveCloudStreamPickerSelection(
         runnableProviders.first { it.metadata.id.value == id }
     }
     return CloudStreamPickerSelection(
-        label = selectedProvider?.metadata.name.takeIf { !it.isNullOrBlank() }
+        label = selectedProvider?.metadata?.name.takeIf { !it.isNullOrBlank() }
             ?: CLOUDSTREAM_ALL_EXTENSIONS_LABEL,
         checkedProviderId = effectiveProviderId,
         effectiveProviderId = effectiveProviderId,
