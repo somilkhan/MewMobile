@@ -1038,6 +1038,31 @@ fun HomeScreen(
             discoveryAllowed = cloudStreamDiscoveryAllowed,
         )
         var cloudStreamProviderMenuExpanded by remember { mutableStateOf(false) }
+        val cloudStreamPickerSelection = remember(
+            runnableCloudStreamProviders,
+            selectedCloudStreamProviderId,
+        ) {
+            resolveCloudStreamPickerSelection(
+                runnableProviders = runnableCloudStreamProviders,
+                selectedProviderId = selectedCloudStreamProviderId,
+            )
+        }
+        val cloudStreamSectionCount = remember(homeUiState.sections) {
+            homeUiState.sections.count { it.key.startsWith("cloudstream:") }
+        }
+        // A selected extension that produced nothing must be said out loud, even
+        // when Continue Watching still gives the page a row to show.
+        val showCloudStreamEmptyCard = shouldShowCloudStreamHomeEmptyCard(
+            pickerVisible = showCloudStreamProviderPicker,
+            selectedProviderName = cloudStreamPickerSelection.effectiveProviderId?.let { id ->
+                runnableCloudStreamProviders
+                    .firstOrNull { it.metadata.id.value == id }
+                    ?.metadata
+                    ?.name
+            },
+            cloudStreamSectionCount = cloudStreamSectionCount,
+            isLoading = homeUiState.isLoading,
+        )
         val nativeBottomNavigationOverlayHeight =
             if (LocalNuvioBottomNavigationOverlayPadding.current > 0.dp) {
                 nuvioSafeBottomPadding()
@@ -1148,6 +1173,7 @@ fun HomeScreen(
                             cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
                             onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
                             onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
+                            isLoading = homeUiState.isLoading,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         )
                     }
@@ -1284,6 +1310,28 @@ fun HomeScreen(
                             onItemLongPress = onContinueWatchingLongPress,
                         disintegrationRequest = continueWatchingDisintegrationRequest,
                         )
+
+                        if (showCloudStreamEmptyCard) {
+                            item(key = "mew_cloudstream_empty_card") {
+                                HomeEmptyStateCard(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                    title = stringResource(Res.string.mew_cs_home_empty_title),
+                                    message = homeUiState.errorMessage
+                                        ?: stringResource(
+                                            Res.string.mew_cs_home_empty_message,
+                                            cloudStreamPickerSelection.label,
+                                        ),
+                                    actionLabel = stringResource(Res.string.action_retry),
+                                    onActionClick = {
+                                        NetworkStatusRepository.requestRefresh(force = true)
+                                        HomeRepository.refresh(
+                                            AddonRepository.uiState.value.addons.enabledAddons(),
+                                            force = true,
+                                        )
+                                    },
+                                )
+                            }
+                        }
 
                         keyedEnabledHomeItems.forEach { keyedSettingsItem ->
                             val settingsItem = keyedSettingsItem.value
