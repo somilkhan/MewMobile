@@ -43,6 +43,8 @@ import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
+import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
+import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.features.servers.ServerRepository
 import com.nuvio.app.features.addons.firstEnabledManifestError
 import com.nuvio.app.features.calendar.CalendarRepository
@@ -1024,6 +1026,11 @@ fun HomeScreen(
             CloudStreamRepository.uiState
         }.collectMappedAsState { state -> state.plugins.filter { it.isRunnable } }
         val selectedCloudStreamProviderId by HomeRepository.selectedCloudStreamProviderId.collectAsStateWithLifecycle()
+        val tmdbSettings by remember {
+            TmdbSettingsRepository.ensureLoaded()
+            TmdbSettingsRepository.uiState
+        }.collectAsStateWithLifecycle()
+        val cloudStreamDiscoveryAllowed = isCloudStreamDiscoveryAllowed(tmdbSettings.enabled)
         var cloudStreamProviderMenuExpanded by remember { mutableStateOf(false) }
         val nativeBottomNavigationOverlayHeight =
             if (LocalNuvioBottomNavigationOverlayPadding.current > 0.dp) {
@@ -1319,7 +1326,12 @@ fun HomeScreen(
                 }
             }
         }
-        if (!addonSignals.hasActiveAddons && runnableCloudStreamProviders.isNotEmpty()) {
+        val showCloudStreamProviderPicker = shouldShowCloudStreamHomeProviderPicker(
+            hasActiveAddons = addonSignals.hasActiveAddons,
+            runnableProviderCount = runnableCloudStreamProviders.size,
+            discoveryAllowed = cloudStreamDiscoveryAllowed,
+        )
+        if (showCloudStreamProviderPicker) {
             CloudStreamHomeProviderPicker(
                 runnableCloudStreamProviders = runnableCloudStreamProviders,
                 selectedCloudStreamProviderId = selectedCloudStreamProviderId,

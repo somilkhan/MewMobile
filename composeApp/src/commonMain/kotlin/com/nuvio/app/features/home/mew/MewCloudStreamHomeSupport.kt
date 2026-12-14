@@ -126,6 +126,17 @@ internal fun selectHomeCloudStreamPlugins(
 internal const val CLOUDSTREAM_ALL_EXTENSIONS_LABEL = "All extensions"
 
 /**
+ * The CS3 Home picker only makes sense when CloudStream discovery is allowed and at
+ * least one provider can run. Without this gate the picker stayed visible (and did
+ * nothing) when discovery was off, because it only looked at the provider list.
+ */
+internal fun shouldShowCloudStreamHomeProviderPicker(
+    hasActiveAddons: Boolean,
+    runnableProviderCount: Int,
+    discoveryAllowed: Boolean,
+): Boolean = !hasActiveAddons && runnableProviderCount > 0 && discoveryAllowed
+
+/**
  * What the CS3 Home picker shows for a repository selection: the button label, which
  * row carries the check mark and which provider actually drives the shelves.
  *

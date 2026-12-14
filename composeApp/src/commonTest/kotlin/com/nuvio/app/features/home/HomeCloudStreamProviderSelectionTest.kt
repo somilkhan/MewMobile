@@ -196,6 +196,39 @@ class HomeCloudStreamProviderSelectionTest {
         )
     }
 
+    @Test
+    fun providerPickerRequiresDiscoveryAndRunnableProviders() {
+        assertTrue(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = false,
+                runnableProviderCount = 1,
+                discoveryAllowed = true,
+            ),
+        )
+        // Discovery off: the picker would be a dead control, so it is hidden.
+        assertFalse(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = false,
+                runnableProviderCount = 1,
+                discoveryAllowed = false,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = true,
+                runnableProviderCount = 1,
+                discoveryAllowed = true,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = false,
+                runnableProviderCount = 0,
+                discoveryAllowed = true,
+            ),
+        )
+    }
+
     private fun runnableProvider(
         name: String,
         repositoryUrl: String = "https://example.com/repo.json",
