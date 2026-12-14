@@ -416,10 +416,13 @@ fun MetaDetailsScreen(
     }
 
     LaunchedEffect(type, id, displayedMeta, uiState.isLoading, autoLoadAttempted) {
-        if (!autoLoadAttempted && displayedMeta == null && !uiState.isLoading) {
-            autoLoadAttempted = true
-            MetaDetailsRepository.load(type, id)
-        }
+        if (autoLoadAttempted || displayedMeta != null || uiState.isLoading) return@LaunchedEffect
+        autoLoadAttempted = true
+        // openPreview may already have started this request before the screen
+        // composed; the collected uiState lags a frame behind, so ask the
+        // repository directly instead of launching a duplicate load.
+        if (MetaDetailsRepository.isLoadingRequest(type, id)) return@LaunchedEffect
+        MetaDetailsRepository.load(type, id)
     }
 
     LaunchedEffect(
@@ -435,9 +438,14 @@ fun MetaDetailsScreen(
         tmdbSettingsUiState.language,
         mdbListSettings,
     ) {
-        if (displayedMeta != null && !uiState.isLoading) {
-            MetaDetailsRepository.load(type, id)
-        }
+        if (displayedMeta == null || uiState.isLoading) return@LaunchedEffect
+        // This effect exists to re-run meta-screen enrichment when its settings
+        // change, not after the initial load. CloudStream details have no
+        // meta-screen enrichment, and native meta is skipped while the settings
+        // the repository already applied are still current.
+        if (parseCloudStreamRouteId(id) != null) return@LaunchedEffect
+        if (MetaDetailsRepository.isMetaScreenSettingsUpToDate(type, id)) return@LaunchedEffect
+        MetaDetailsRepository.load(type, id)
     }
 
     LaunchedEffect(networkStatusUiState.condition, displayedMeta, uiState.isLoading, type, id) {

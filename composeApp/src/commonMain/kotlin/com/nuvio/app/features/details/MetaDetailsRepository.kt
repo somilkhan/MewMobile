@@ -271,6 +271,23 @@ object MetaDetailsRepository {
         }
     }
 
+    /** True while load() for this exact request is in flight (prefetch-safe check). */
+    fun isLoadingRequest(type: String, id: String): Boolean =
+        _uiState.value.isLoading && activeRequestKey == "$type:$id"
+
+    /**
+     * True when the meta for this request was produced with the currently active
+     * meta-screen settings (or needs no meta-screen enrichment at all), so a
+     * reload would only take the cached path.
+     */
+    fun isMetaScreenSettingsUpToDate(type: String, id: String): Boolean {
+        val entry = cachedMetaByRequestKey["$type:$id"] ?: return false
+        val mdbListSettings = MdbListSettingsRepository.snapshot()
+        if (entry.metaScreenSettingsFingerprint == buildMetaScreenSettingsFingerprint(mdbListSettings)) return true
+        return entry.metaScreenMeta == null &&
+            !shouldEnrichForMetaScreen(entry.baseMeta, id, mdbListSettings)
+    }
+
     /** Publishes saved offline details as the final metadata fallback. */
     private fun publishSavedOfflineMeta(
         savedMeta: MetaDetails?,
