@@ -31,5 +31,6 @@ internal class CloudStreamSettingsContentParams(
 
 internal expect fun LazyListScope.cloudStreamSettingsContent(
     params: CloudStreamSettingsContentParams?,
+    page: SettingsPage,
     onPageChange: (SettingsPage) -> Unit,
 )

@@ -140,13 +140,13 @@ internal fun LazyListScope.mewSettingsPageContent(
         // Store flavors never reach this page (isEnabledByPolicy falls back to Root);
         // hide rather than render Addons content under the CloudStream title.
         SettingsPage.CloudStream -> if (AppFeaturePolicy.pluginsEnabled) {
-            cloudStreamSettingsContent(host.cloudStreamSettings, onPageChange)
+            cloudStreamSettingsContent(host.cloudStreamSettings, page, onPageChange)
         }
         SettingsPage.CloudStreamRepositoryDetail -> if (AppFeaturePolicy.pluginsEnabled) {
-            cloudStreamSettingsContent(host.cloudStreamSettings, onPageChange)
+            cloudStreamSettingsContent(host.cloudStreamSettings, page, onPageChange)
         }
         SettingsPage.CloudStreamProviderDetail -> if (AppFeaturePolicy.pluginsEnabled) {
-            cloudStreamSettingsContent(host.cloudStreamSettings, onPageChange)
+            cloudStreamSettingsContent(host.cloudStreamSettings, page, onPageChange)
         }
         SettingsPage.AiAssistant -> aiAssistantSettingsContent(
             isTablet = isTablet,

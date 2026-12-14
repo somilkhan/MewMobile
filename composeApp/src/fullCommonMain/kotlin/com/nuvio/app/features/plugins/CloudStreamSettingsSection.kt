@@ -79,6 +79,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalLayoutApi::class)
 internal fun LazyListScope.cloudStreamSettingsItems(
     params: CloudStreamSettingsContentParams,
+    page: SettingsPage,
     onPageChange: (SettingsPage) -> Unit,
 ) {
     val state = params.uiState
@@ -112,13 +113,32 @@ internal fun LazyListScope.cloudStreamSettingsItems(
 
     val selectedPluginId = params.selectedPluginId.value
     val selectedRepositoryUrl = params.selectedRepositoryUrl.value
-    if (selectedPluginId != null) {
-        cloudStreamProviderDetailItems(params, state, copy, selectedPluginId, onPageChange)
-        return
-    }
-    if (selectedRepositoryUrl != null) {
-        cloudStreamRepositoryDetailItems(params, state, copy, selectedRepositoryUrl, onPageChange)
-        return
+    // The rendered content is derived from the current SettingsPage, not from the
+    // selection holders: the holders survive navigation (e.g. system back only changes
+    // the page), so keying off them left the hub unreachable until a clearing handler ran.
+    when (page) {
+        SettingsPage.CloudStreamProviderDetail -> {
+            cloudStreamProviderDetailItems(
+                params = params,
+                state = state,
+                copy = copy,
+                pluginId = selectedPluginId,
+                selectedRepositoryUrl = selectedRepositoryUrl,
+                onPageChange = onPageChange,
+            )
+            return
+        }
+        SettingsPage.CloudStreamRepositoryDetail -> {
+            cloudStreamRepositoryDetailItems(
+                params = params,
+                state = state,
+                copy = copy,
+                requestedRepositoryUrl = selectedRepositoryUrl,
+                onPageChange = onPageChange,
+            )
+            return
+        }
+        else -> Unit
     }
 
     item(key = "cloudstream_section_label") {
@@ -610,10 +630,26 @@ private fun LazyListScope.cloudStreamProviderDetailItems(
     params: CloudStreamSettingsContentParams,
     state: CloudStreamUiState,
     copy: CloudStreamSettingsCopy,
-    pluginId: String,
+    pluginId: String?,
+    selectedRepositoryUrl: String?,
     onPageChange: (SettingsPage) -> Unit,
 ) {
-    val plugin = state.plugins.firstOrNull { it.metadata.id.value == pluginId }
+    // Repo detail and provider detail both have CloudStream as parentPage, so system back
+    // from a provider opened inside a repository skips the repository. This breadcrumb
+    // restores that step without changing parentPage semantics.
+    if (selectedRepositoryUrl != null) {
+        val repositoryName = state.repositories
+            .firstOrNull { it.manifest.sourceUrl == selectedRepositoryUrl }
+            ?.manifest?.name
+        item(key = "cloudstream_provider_detail_repository_breadcrumb") {
+            OutlinedButton(
+                onClick = { onPageChange(SettingsPage.CloudStreamRepositoryDetail) },
+            ) {
+                Text(copy.backToRepository(repositoryName))
+            }
+        }
+    }
+    val plugin = pluginId?.let { id -> state.plugins.firstOrNull { it.metadata.id.value == id } }
     if (plugin == null) {
         item(key = "cloudstream_provider_detail_missing") {
             NuvioSurfaceCard {
@@ -723,10 +759,10 @@ private fun LazyListScope.cloudStreamRepositoryDetailItems(
     params: CloudStreamSettingsContentParams,
     state: CloudStreamUiState,
     copy: CloudStreamSettingsCopy,
-    repositoryUrl: String,
+    requestedRepositoryUrl: String?,
     onPageChange: (SettingsPage) -> Unit,
 ) {
-    val repository = state.repositories.firstOrNull { it.manifest.sourceUrl == repositoryUrl }
+    val repository = requestedRepositoryUrl?.let { url -> state.repositories.firstOrNull { it.manifest.sourceUrl == url } }
     if (repository == null) {
         item(key = "cloudstream_repository_detail_missing") {
             NuvioSurfaceCard {
@@ -756,6 +792,8 @@ private fun LazyListScope.cloudStreamRepositoryDetailItems(
         return
     }
     val manifest = repository.manifest
+    // Non-null from here on: the detail body keys off the manifest URL it resolved.
+    val repositoryUrl = manifest.sourceUrl
     val repositoryPlugins = state.plugins.filter { it.metadata.repositoryManifestUrl == repositoryUrl }
     val pinnedSourceIds = params.sourcePreferences.pinnedSources.map { it.id }.toSet()
     item(key = "cloudstream_repository_detail_header") {
@@ -1312,6 +1350,11 @@ private class CloudStreamSettingsCopy private constructor(
         }
     val backToCloudStream: String =
         if (turkish) "CloudStream'e dön" else "Back to CloudStream"
+    fun backToRepository(name: String?): String = when {
+        name == null -> if (turkish) "Repository'e dön" else "Back to repository"
+        turkish -> "$name deposuna dön"
+        else -> "Back to $name"
+    }
     val emptyRepositoryPluginsTitle: String =
         if (turkish) "Bu repository'de henüz eklenti yok" else "No extensions in this repository yet"
     val emptyRepositoryPluginsBody: String =
