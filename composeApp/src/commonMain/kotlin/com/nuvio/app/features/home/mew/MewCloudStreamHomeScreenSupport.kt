@@ -9,24 +9,37 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,11 +50,33 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.NuvioAsyncImage
+import com.nuvio.app.core.ui.NuvioInputField
+import com.nuvio.app.core.ui.NuvioToastController
+import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
+import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.mew_cs_picker_all_extensions
+import nuvio.composeapp.generated.resources.mew_cs_picker_loading
+import nuvio.composeapp.generated.resources.mew_cs_picker_manage_extensions
+import nuvio.composeapp.generated.resources.mew_cs_picker_search_empty
+import nuvio.composeapp.generated.resources.mew_cs_picker_search_placeholder
+import nuvio.composeapp.generated.resources.mew_cs_picker_showing_all
+import nuvio.composeapp.generated.resources.mew_cs_picker_showing_provider
+import nuvio.composeapp.generated.resources.mew_cs_picker_status_beta_only
+import nuvio.composeapp.generated.resources.mew_cs_picker_status_down
+import nuvio.composeapp.generated.resources.mew_cs_picker_status_slow
+import org.jetbrains.compose.resources.stringResource
 
 internal const val CLOUDSTREAM_PROVIDER_PICKER_TAG = "cloudstream_provider_picker"
+internal const val CLOUDSTREAM_PROVIDER_SEARCH_TAG = "cloudstream_provider_search"
+
+private val PROVIDER_MENU_MAX_HEIGHT = 320.dp
+private val PROVIDER_ICON_SIZE = 24.dp
 
 @Composable
 internal fun CloudStreamHomeProviderPicker(
@@ -50,8 +85,10 @@ internal fun CloudStreamHomeProviderPicker(
     cloudStreamProviderMenuExpanded: Boolean,
     onCloudStreamProviderMenuExpandedChange: (Boolean) -> Unit,
     onManageCloudStreamExtensionsClick: (() -> Unit)? = null,
+    isLoading: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
+    val tokens = MaterialTheme.nuvio
     Box(
         modifier = modifier,
     ) {
@@ -62,80 +99,183 @@ internal fun CloudStreamHomeProviderPicker(
             runnableProviders = runnableCloudStreamProviders,
             selectedProviderId = selectedCloudStreamProviderId,
         )
+        val allExtensionsLabel = stringResource(Res.string.mew_cs_picker_all_extensions)
+        val pickerLabel = if (selection.checkedProviderId == null) allExtensionsLabel else selection.label
+        var providerQuery by remember { mutableStateOf("") }
+        val filteredProviders = remember(
+            runnableCloudStreamProviders,
+            providerQuery,
+            selection.checkedProviderId,
+        ) {
+            buildCloudStreamPickerMenuProviders(
+                runnableProviders = runnableCloudStreamProviders,
+                query = providerQuery,
+                selectedProviderId = selection.checkedProviderId,
+            )
+        }
+        val providerListState = rememberLazyListState()
+        LaunchedEffect(cloudStreamProviderMenuExpanded) {
+            if (cloudStreamProviderMenuExpanded) {
+                // Opening the menu on a 48-row list should land on what is applied.
+                providerListState.scrollToItem(
+                    cloudStreamPickerSelectedRowIndex(filteredProviders),
+                )
+            } else {
+                // The search is a per-opening affordance, not a remembered filter.
+                providerQuery = ""
+            }
+        }
 
         DropdownMenu(
             expanded = cloudStreamProviderMenuExpanded,
             onDismissRequest = { onCloudStreamProviderMenuExpandedChange(false) },
+            modifier = Modifier.widthIn(min = 256.dp, max = 340.dp),
         ) {
-            DropdownMenuItem(
-                modifier = Modifier.semantics {
-                    role = Role.Button
-                    selected = selection.checkedProviderId == null
-                },
-                text = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (selection.checkedProviderId == null) {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        } else {
-                            Box(Modifier.size(20.dp))
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        Text(CLOUDSTREAM_ALL_EXTENSIONS_LABEL)
-                    }
-                },
-                onClick = {
-                    onCloudStreamProviderMenuExpandedChange(false)
-                    HomeRepository.setSelectedCloudStreamProvider(null)
-                },
-            )
-            runnableCloudStreamProviders.forEach { provider ->
-                val isSelectedProvider = provider.metadata.id.value == selection.checkedProviderId
-                DropdownMenuItem(
-                    modifier = Modifier.semantics {
-                        role = Role.Button
-                        selected = isSelectedProvider
-                    },
-                    text = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (isSelectedProvider) {
+            if (shouldShowCloudStreamPickerSearch(runnableCloudStreamProviders.size)) {
+                NuvioInputField(
+                    value = providerQuery,
+                    onValueChange = { providerQuery = it },
+                    placeholder = stringResource(Res.string.mew_cs_picker_search_placeholder),
+                    modifier = Modifier
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .testTag(CLOUDSTREAM_PROVIDER_SEARCH_TAG),
+                    trailingContent = if (providerQuery.isNotEmpty()) {
+                        {
+                            IconButton(onClick = { providerQuery = "" }) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Check,
+                                    imageVector = Icons.Rounded.Close,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp),
+                                    tint = tokens.colors.textMuted,
                                 )
-                            } else {
-                                Box(Modifier.size(20.dp))
                             }
-                            Spacer(Modifier.width(12.dp))
-                            Text(provider.metadata.name)
                         }
-                    },
-                    onClick = {
-                        onCloudStreamProviderMenuExpandedChange(false)
-                        HomeRepository.setSelectedCloudStreamProvider(provider.metadata.id.value)
+                    } else {
+                        null
                     },
                 )
             }
+
+            LazyColumn(
+                state = providerListState,
+                modifier = Modifier.heightIn(max = PROVIDER_MENU_MAX_HEIGHT),
+            ) {
+                item(key = "all_extensions") {
+                    val showingAll = stringResource(Res.string.mew_cs_picker_showing_all)
+                    Column {
+                        DropdownMenuItem(
+                            modifier = Modifier.semantics {
+                                role = Role.Button
+                                selected = selection.checkedProviderId == null
+                            },
+                            leadingIcon = {
+                                ProviderMenuIconBox {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Apps,
+                                        contentDescription = null,
+                                        tint = tokens.colors.textSecondary,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                            },
+                            text = {
+                                Text(
+                                    text = allExtensionsLabel,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            },
+                            trailingIcon = {
+                                if (selection.checkedProviderId == null) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = tokens.colors.accent,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            },
+                            onClick = {
+                                onCloudStreamProviderMenuExpandedChange(false)
+                                HomeRepository.setSelectedCloudStreamProvider(null)
+                                NuvioToastController.show(showingAll)
+                            },
+                        )
+                        HorizontalDivider(color = tokens.colors.borderSubtle)
+                    }
+                }
+                items(filteredProviders, key = { it.id }) { provider ->
+                    val showingProvider = stringResource(
+                        Res.string.mew_cs_picker_showing_provider,
+                        provider.name,
+                    )
+                    DropdownMenuItem(
+                        modifier = Modifier.semantics {
+                            role = Role.Button
+                            selected = provider.isSelected
+                        },
+                        leadingIcon = { ProviderMenuIcon(iconUrl = provider.iconUrl) },
+                        text = {
+                            Text(
+                                text = provider.name,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        trailingIcon = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                ProviderStatusDot(status = provider.status)
+                                if (provider.isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        tint = tokens.colors.accent,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                        },
+                        onClick = {
+                            onCloudStreamProviderMenuExpandedChange(false)
+                            HomeRepository.setSelectedCloudStreamProvider(provider.id)
+                            NuvioToastController.show(showingProvider)
+                        },
+                    )
+                }
+                if (filteredProviders.isEmpty()) {
+                    item(key = "no_matches") {
+                        Text(
+                            text = stringResource(Res.string.mew_cs_picker_search_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = tokens.colors.textMuted,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        )
+                    }
+                }
+            }
+
             if (onManageCloudStreamExtensionsClick != null) {
-                HorizontalDivider()
+                // Sticky footer: stays reachable instead of being buried after 48 rows.
+                HorizontalDivider(color = tokens.colors.borderSubtle)
                 DropdownMenuItem(
-                    text = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                    leadingIcon = {
+                        ProviderMenuIconBox {
                             Icon(
                                 imageVector = Icons.Rounded.Extension,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp),
+                                tint = tokens.colors.textMuted,
+                                modifier = Modifier.size(16.dp),
                             )
-                            Spacer(Modifier.width(12.dp))
-                            Text("Manage extensions")
                         }
+                    },
+                    text = {
+                        Text(
+                            text = stringResource(Res.string.mew_cs_picker_manage_extensions),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     },
                     onClick = {
                         onCloudStreamProviderMenuExpandedChange(false)
@@ -150,11 +290,11 @@ internal fun CloudStreamHomeProviderPicker(
                 .height(52.dp)
                 .clip(CircleShape)
                 .background(
-                    MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+                    tokens.colors.surface.copy(alpha = 0.82f),
                 )
                 .border(
                     width = 1.dp,
-                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.30f),
+                    color = tokens.colors.borderDefault.copy(alpha = 0.30f),
                     shape = CircleShape,
                 )
                 .clickable(
@@ -165,8 +305,8 @@ internal fun CloudStreamHomeProviderPicker(
                 // control, and spell out role/state/content for automation trees.
                 .semantics(mergeDescendants = true) {
                     role = Role.Button
-                    stateDescription = selection.label
-                    contentDescription = "CS3 extensions: ${selection.label}"
+                    stateDescription = pickerLabel
+                    contentDescription = "CS3 extensions: $pickerLabel"
                 }
                 .testTag(CLOUDSTREAM_PROVIDER_PICKER_TAG)
                 .padding(horizontal = 16.dp),
@@ -174,23 +314,103 @@ internal fun CloudStreamHomeProviderPicker(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(
-                    text = "CS3 · ${selection.label}",
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.94f),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
                 Icon(
-                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                    imageVector = Icons.Rounded.Extension,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                    tint = tokens.colors.textSecondary,
                     modifier = Modifier.size(18.dp),
                 )
+                Text(
+                    text = "CS3 · $pickerLabel",
+                    color = tokens.colors.textPrimary.copy(alpha = 0.94f),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (isLoading) {
+                    // Home's existing isLoading drives this: the pill spins only
+                    // while the CS shelves for the new selection are loading.
+                    val loadingLabel = stringResource(Res.string.mew_cs_picker_loading)
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .size(16.dp)
+                            .semantics { contentDescription = loadingLabel },
+                        strokeWidth = 2.dp,
+                        color = tokens.colors.accent,
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = tokens.colors.textPrimary.copy(alpha = 0.72f),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+private fun ProviderMenuIcon(iconUrl: String?) {
+    if (iconUrl != null) {
+        NuvioAsyncImage(
+            imageUrl = iconUrl,
+            contentDescription = "",
+            modifier = Modifier
+                .size(PROVIDER_ICON_SIZE)
+                .clip(CircleShape),
+        )
+    } else {
+        ProviderMenuIconBox {
+            Icon(
+                imageVector = Icons.Rounded.Extension,
+                contentDescription = null,
+                tint = MaterialTheme.nuvio.colors.textMuted,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProviderMenuIconBox(content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(PROVIDER_ICON_SIZE)
+            .clip(CircleShape)
+            .background(MaterialTheme.nuvio.colors.surfaceCard),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+/** Registry health dot; Ok/Unknown rows stay clean instead of showing a meaningless dot. */
+@Composable
+private fun ProviderStatusDot(status: CloudStreamPluginStatus) {
+    val tokens = MaterialTheme.nuvio
+    val (label, color) = when (status) {
+        CloudStreamPluginStatus.Down ->
+            stringResource(Res.string.mew_cs_picker_status_down) to tokens.colors.danger
+
+        CloudStreamPluginStatus.Slow ->
+            stringResource(Res.string.mew_cs_picker_status_slow) to tokens.colors.warning
+
+        CloudStreamPluginStatus.BetaOnly ->
+            stringResource(Res.string.mew_cs_picker_status_beta_only) to tokens.colors.info
+
+        else -> return
+    }
+    Box(
+        modifier = Modifier
+            .size(8.dp)
+            .clip(CircleShape)
+            .background(color)
+            .semantics { contentDescription = label },
+    )
 }
