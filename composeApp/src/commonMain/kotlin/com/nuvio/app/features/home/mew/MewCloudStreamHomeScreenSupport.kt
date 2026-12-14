@@ -48,10 +48,13 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
                 bottom = nativeBottomNavigationOverlayHeight + 16.dp,
             ),
     ) {
-        val selectedCloudStreamProvider = runnableCloudStreamProviders.firstOrNull {
-            it.metadata.id.value == selectedCloudStreamProviderId
-        }
-        val sourceLabel = selectedCloudStreamProvider?.metadata?.name ?: "All sources"
+        // One resolver drives the button label, the checked row and the applied
+        // provider, so a stale repository id can never show as "All sources"
+        // with no row checked.
+        val selection = resolveCloudStreamPickerSelection(
+            runnableProviders = runnableCloudStreamProviders,
+            selectedProviderId = selectedCloudStreamProviderId,
+        )
 
         DropdownMenu(
             expanded = cloudStreamProviderMenuExpanded,
@@ -60,7 +63,7 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
             DropdownMenuItem(
                 text = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (selectedCloudStreamProvider == null) {
+                        if (selection.checkedProviderId == null) {
                             Icon(
                                 imageVector = Icons.Rounded.Check,
                                 contentDescription = null,
@@ -71,7 +74,7 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
                             Box(Modifier.size(20.dp))
                         }
                         Spacer(Modifier.width(12.dp))
-                        Text("All extensions")
+                        Text(CLOUDSTREAM_ALL_EXTENSIONS_LABEL)
                     }
                 },
                 onClick = {
@@ -80,7 +83,7 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
                 },
             )
             runnableCloudStreamProviders.forEach { provider ->
-                val isSelectedProvider = provider.metadata.id.value == selectedCloudStreamProviderId
+                val isSelectedProvider = provider.metadata.id.value == selection.checkedProviderId
                 DropdownMenuItem(
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -123,7 +126,7 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
             contentAlignment = androidx.compose.ui.Alignment.Center,
         ) {
             Text(
-                text = "CS3 · $sourceLabel",
+                text = "CS3 · ${selection.label}",
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.94f),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
