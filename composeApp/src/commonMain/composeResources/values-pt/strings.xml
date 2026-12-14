@@ -1,4 +1,3 @@
-<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">Dourado</string>
     <string name="theme_jade">Jade</string>
@@ -589,7 +588,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Utilizado para efeitos de desfoque de fundo. Criado por Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Licenciado sob a Licença Apache, Versão 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">O código-fonte e os termos da licença estão disponíveis no repositório do projeto.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licenciado sob a GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -798,6 +797,7 @@
     <string name="settings_poster_width_dense">Denso</string>
     <string name="settings_poster_width_large">Grande</string>
     <string name="settings_poster_width_standard">Padrão</string>
+    <!-- Custom Poster URL -->
     <string name="settings_custom_poster_title">FONTE DE CARTAZ PERSONALIZADA</string>
     <string name="settings_custom_poster_description">Fornece um padrão de URL de cartaz de um serviço externo. Se um marcador de posição não tiver valor para um dado título, o cartaz original será utilizado em alternativa.</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -805,6 +805,7 @@
     <string name="settings_custom_poster_none">Nenhum padrão configurado</string>
     <string name="settings_custom_poster_save">Guardar</string>
     <string name="settings_custom_poster_clear">Limpar</string>
+    <!-- Custom Poster URL - Screen Toggles -->
     <string name="settings_custom_poster_apply_to">Aplicar cartazes personalizados a</string>
     <string name="settings_custom_poster_screen_home">Início</string>
     <string name="settings_custom_poster_screen_continue_watching">Continuar a ver</string>
@@ -1876,6 +1877,7 @@
     <string name="trakt_sign_in_complete_failed">Falha ao concluir o início de sessão no Trakt</string>
     <string name="trakt_user_fallback">Utilizador do Trakt</string>
     <string name="trakt_watchlist">Lista de interesses</string>
+    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">A autorização do Trakt expirou</string>
     <string name="trakt_error_list_not_found">Lista do Trakt não encontrada</string>
     <string name="trakt_error_list_limit_reached">Limite de listas do Trakt atingido</string>
@@ -2080,9 +2082,12 @@
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
+    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">Submeter introdução</string>
     <string name="player_action_video_settings">Definições de vídeo</string>
+    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">A biblioteca na nuvem não está disponível para o %1$s.</string>
+    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">Vídeo</string>
     <string name="player_video_settings_reset_tuning">Repor afinação</string>
     <string name="player_video_settings_output_preset">Predefinição de saída</string>
@@ -2097,6 +2102,7 @@
     <string name="player_video_settings_contrast">Contraste</string>
     <string name="player_video_settings_saturation">Saturação</string>
     <string name="player_video_settings_gamma">Gama</string>
+    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">EDR nativo</string>
     <string name="player_ios_preset_native_edr_desc">Ideal para iPhones e iPads compatíveis com HDR.</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR com mapeamento de tons</string>
@@ -2106,6 +2112,7 @@
     <string name="player_ios_preset_custom_label">Personalizado</string>
     <string name="player_ios_preset_custom_desc">Usa os teus valores avançados abaixo.</string>
     <string name="player_ios_hardware_decoder_off">Desativado</string>
+    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">SAÍDA DE VÍDEO iOS</string>
     <string name="settings_playback_ios_hardware_decoder">Descodificador por hardware</string>
     <string name="settings_playback_ios_extended_dynamic_range">Gama dinâmica alargada</string>
@@ -2114,11 +2121,13 @@
     <string name="settings_playback_ios_display_color_hint_desc">Permitir que o mpv tenha como alvo o espaço de cores do ecrã ativo por predefinição.</string>
     <string name="settings_playback_ios_target_primaries">Primárias alvo</string>
     <string name="settings_playback_ios_target_transfer">Transferência alvo</string>
+    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">SAÍDA DE ÁUDIO iOS</string>
     <string name="settings_playback_ios_audio_output">Saída de áudio</string>
     <string name="settings_playback_ios_audio_output_auto_desc">Utilizar AudioUnit enquanto a saída AVFoundation está temporariamente desativada.</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">Suporte experimental para Áudio Espacial e saída multicanal.</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">Utilizar a saída AudioUnit antiga.</string>
+    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">GESTÃO DE RESULTADOS</string>
     <string name="settings_debrid_max_results">Resultados máximos</string>
     <string name="settings_debrid_max_results_desc">Limitar o número de resultados apresentados.</string>
@@ -2130,69 +2139,83 @@
     <string name="settings_debrid_per_quality_limit_desc">Limitar resultados repetidos de BluRay, WEB-DL e REMUX após a ordenação.</string>
     <string name="settings_debrid_size_range">Intervalo de tamanho</string>
     <string name="settings_debrid_size_range_desc">Filtrar resultados por tamanho de ficheiro.</string>
+    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">Saber mais</string>
     <string name="settings_debrid_template_default_format">Formato predefinido</string>
     <string name="settings_debrid_template_original_format">Formato original</string>
     <string name="settings_debrid_release_groups_hint">Introduz um grupo por linha.</string>
+    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">Ordem original</string>
     <string name="settings_debrid_sort_best_quality">Melhor qualidade primeiro</string>
     <string name="settings_debrid_sort_largest">Maior primeiro</string>
     <string name="settings_debrid_sort_smallest">Mais pequeno primeiro</string>
     <string name="settings_debrid_sort_best_audio">Melhor áudio primeiro</string>
     <string name="settings_debrid_sort_language">Idioma primeiro</string>
+    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">Qualquer</string>
     <string name="settings_debrid_selection_count">%1$d selecionados</string>
+    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">Todos os resultados</string>
     <string name="settings_debrid_results_count">%1$d resultados</string>
+    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">Até %1$d GB</string>
     <string name="settings_debrid_size_min">%1$d GB+</string>
     <string name="settings_debrid_size_range_value">%1$d–%2$d GB</string>
+    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">Resoluções preferidas</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">Ordenar as resoluções selecionadas primeiro, por ordem predefinida.</string>
     <string name="settings_debrid_rule_required_resolutions">Resoluções obrigatórias</string>
     <string name="settings_debrid_rule_required_resolutions_desc">Mostrar apenas as resoluções selecionadas.</string>
     <string name="settings_debrid_rule_excluded_resolutions">Resoluções excluídas</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">Ocultar as resoluções selecionadas.</string>
+    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">Qualidades preferidas</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">Ordenar as qualidades selecionadas primeiro, por ordem predefinida.</string>
     <string name="settings_debrid_rule_required_qualities">Qualidades obrigatórias</string>
     <string name="settings_debrid_rule_required_qualities_desc">Mostrar apenas as qualidades selecionadas.</string>
     <string name="settings_debrid_rule_excluded_qualities">Qualidades excluídas</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">Ocultar as qualidades selecionadas.</string>
+    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">Etiquetas visuais preferidas</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">Ordenar etiquetas DV, HDR, 10bit, IMAX e semelhantes.</string>
     <string name="settings_debrid_rule_required_visual_tags">Etiquetas visuais obrigatórias</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">Exigir etiquetas DV, HDR, 10bit, IMAX, SDR e semelhantes.</string>
     <string name="settings_debrid_rule_excluded_visual_tags">Etiquetas visuais excluídas</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">Ocultar DV, HDR, 10bit, 3D e etiquetas semelhantes.</string>
+    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">Etiquetas de áudio preferidas</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Ordenar Atmos, TrueHD, DTS, AAC e etiquetas semelhantes.</string>
     <string name="settings_debrid_rule_required_audio_tags">Etiquetas de áudio obrigatórias</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Exigir Atmos, TrueHD, DTS, AAC e etiquetas semelhantes.</string>
     <string name="settings_debrid_rule_excluded_audio_tags">Etiquetas de áudio excluídas</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">Ocultar as etiquetas de áudio selecionadas.</string>
+    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">Canais preferidos</string>
     <string name="settings_debrid_rule_preferred_channels_desc">Ordenar os layouts de canais preferidos primeiro.</string>
     <string name="settings_debrid_rule_required_channels">Canais obrigatórios</string>
     <string name="settings_debrid_rule_required_channels_desc">Mostrar apenas os layouts de canais selecionados.</string>
     <string name="settings_debrid_rule_excluded_channels">Canais excluídos</string>
     <string name="settings_debrid_rule_excluded_channels_desc">Ocultar os layouts de canais selecionados.</string>
+    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">Codificações preferidas</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">Ordenar AV1, HEVC, AVC e codificações semelhantes.</string>
     <string name="settings_debrid_rule_required_encodes">Codificações obrigatórias</string>
     <string name="settings_debrid_rule_required_encodes_desc">Exigir AV1, HEVC, AVC e codificações semelhantes.</string>
     <string name="settings_debrid_rule_excluded_encodes">Codificações excluídas</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">Ocultar as codificações selecionadas.</string>
+    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">Idiomas preferidos</string>
     <string name="settings_debrid_rule_preferred_languages_desc">Ordenar os idiomas de áudio preferidos primeiro.</string>
     <string name="settings_debrid_rule_required_languages">Idiomas obrigatórios</string>
     <string name="settings_debrid_rule_required_languages_desc">Mostrar apenas resultados com os idiomas selecionados.</string>
     <string name="settings_debrid_rule_excluded_languages">Idiomas excluídos</string>
     <string name="settings_debrid_rule_excluded_languages_desc">Ocultar resultados em que todos os idiomas são excluídos.</string>
+    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">Grupos de lançamento obrigatórios</string>
     <string name="settings_debrid_rule_required_release_groups_desc">Mostrar apenas os grupos de lançamento selecionados.</string>
     <string name="settings_debrid_rule_excluded_release_groups">Grupos de lançamento excluídos</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">Ocultar os grupos de lançamento selecionados.</string>
+    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">Submeter carimbos de data/hora</string>
     <string name="submit_intro_segment_type">TIPO DE SEGMENTO</string>
     <string name="submit_intro_segment_intro">Introdução</string>
@@ -2202,24 +2225,31 @@
     <string name="submit_intro_end_time">HORA DE FIM (MM:SS)</string>
     <string name="submit_intro_submit">Submeter</string>
     <string name="submit_intro_capture">Capturar</string>
+    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">Descodificador por hardware</string>
     <string name="settings_playback_ios_audio_output_dialog">Saída de áudio</string>
     <string name="settings_playback_ios_target_primaries_dialog">Primárias alvo</string>
     <string name="settings_playback_ios_target_transfer_dialog">Transferência alvo</string>
+    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">Lista do Trakt resolvida</string>
     <string name="collections_editor_tmdb_discover">Descoberta TMDB</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
+    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">Introduz um nome, URL ou ID de lista do Trakt</string>
     <string name="collections_editor_tmdb_invalid_id_error">Introduz um ID ou URL do TMDB válido.</string>
     <string name="collections_editor_tmdb_load_error">Não foi possível carregar a fonte TMDB</string>
     <string name="collections_editor_trakt_id_url_required">Introduz um ID ou URL de lista do Trakt</string>
     <string name="collections_editor_trakt_load_error">Não foi possível carregar a lista do Trakt</string>
+    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">Canadá</string>
     <string name="collections_editor_tmdb_country_au">Austrália</string>
     <string name="collections_editor_tmdb_country_de">Alemanha</string>
+    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">Filmes</string>
     <string name="collections_editor_media_series_suffix">Séries</string>
+    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">A biblioteca na nuvem está desativada.</string>
+    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">Chave de API inválida ou falha na ligação</string>
     <string name="addons_manifest_missing_field">Falta \"%1$s\" no manifesto</string>
     <string name="collections_editor_tmdb_collection_title_format">Coleção TMDB %1$s</string>
@@ -2343,6 +2373,7 @@
     <string name="updates_channel_beta_description">Atualizações antecipadas que podem conter erros, corromper funcionalidades ou comportar-se inesperadamente.</string>
     <string name="updates_waiting_for_stable">Receberás a próxima versão estável assim que estiver disponível</string>
     <string name="updates_release_missing_title">A versão não tem etiqueta nem nome</string>
+    <!-- Continue Watching air date display -->
     <string name="cw_airs_date">Emite a %1$s</string>
     <string name="cw_airs_today">Emite hoje</string>
     <string name="cw_airs_tomorrow">Emite amanhã</string>
@@ -2359,6 +2390,7 @@
     </plurals>
     <string name="cw_new_episode">Novo episódio</string>
     <string name="cw_new_season">Nova temporada</string>
+    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">Lista do Trakt %1$s</string>
     <string name="external_player_android_system">Leitor do sistema Android</string>
     <string name="p2p_consent_title">Transmissão P2P</string>
@@ -2402,6 +2434,7 @@
     <string name="player_torrent_loading_status">%1$s transferidos · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">Falha ao iniciar o torrent: %1$s</string>
     <string name="player_error_torrent">Erro de torrent: %1$s</string>
+    <!-- Person & TMDB entity detail (pass7) -->
     <string name="person_detail_born">Nascimento</string>
     <string name="person_detail_place_of_birth">Local de nascimento</string>
     <string name="person_detail_credits">Créditos</string>
@@ -2563,237 +2596,4 @@
     <string name="subtitle_reset_appearance">Repor aparência</string>
     <string name="player_android_libmpv_output_gpu_next_desc">Renderer libmpv moderno com processamento de maior qualidade.</string>
     <string name="player_android_libmpv_output_gpu_desc">Renderer de compatibilidade para dispositivos com problemas com GPU next.</string>
-    <string name="profile_choose_background_description">Escolhe um fundo Premium. O modo Automático usa o fundo padrão do Mew; ao escolher uma predefinição ou URL, o fundo fica independente.</string>
-    <string name="details_premium_overview_title">Mew Read</string>
-    <string name="details_premium_overview_subtitle">Factos principais, avaliações e contexto da história agrupados para uma decisão mais rápida.</string>
-    <string name="details_premium_story_label">História</string>
-    <string name="nuvio_enhanced_nuvio_read_title">Mew Read</string>
-    <string name="nuvio_enhanced_nuvio_read_desc">Group key facts, ratings, and the story into the Mew Read overview card on detail pages.</string>
-    <string name="compose_player_retry">Tentar novamente</string>
-    <string name="compose_player_copy_diagnostics">Copiar diagnóstico</string>
-    <string name="compose_player_diagnostics_copied">Diagnóstico de reprodução copiado</string>
-    <string name="compose_player_diagnostics_copy_failed">Não foi possível copiar o diagnóstico de reprodução</string>
-    <string name="compose_player_fetch_subtitles">Toca para procurar legendas</string>
-    <string name="settings_homescreen_hide_catalog_underline">Ocultar sublinhado dos catálogos</string>
-    <string name="settings_homescreen_hide_catalog_underline_description">Remove a linha de destaque sob os títulos de catálogos e coleções em toda a app.</string>
-    <string name="settings_meta_episode_style_vertical">Cartões verticais</string>
-    <string name="settings_meta_episode_style_vertical_description">Cartões grandes com imagem de fundo numa lista vertical.</string>
-    <string name="settings_tmdb_original_title_language">Idioma original</string>
-    <string name="settings_tmdb_original_title_language_description">Prefira títulos, logótipos, cartazes e fundos no idioma original. Se não estiverem disponíveis, será usado o idioma preferido.</string>
-    <string name="settings_tmdb_section_credentials">CREDENCIAIS</string>
-    <string name="theme_messenger">Messenger</string>
-    <string name="theme_amethyst">Ametista</string>
-    <string name="theme_blossom">Flor</string>
-    <string name="theme_lagoon">Lagoa</string>
-    <string name="theme_sunset">Pôr do sol</string>
-    <string name="settings_appearance_theme_classic">Temas clássicos</string>
-    <string name="settings_appearance_theme_enhanced">Mew themes</string>
-    <string name="settings_appearance_theme_custom_first">Primeira cor</string>
-    <string name="settings_appearance_theme_custom_second">Segunda cor</string>
-    <string name="settings_appearance_theme_animation_style">Estilo da animação</string>
-    <string name="theme_animation_flow">Fluxo</string>
-    <string name="theme_animation_shimmer">Brilho</string>
-    <string name="theme_animation_wave">Ondas</string>
-    <string name="theme_animation_vivid_wave">Ondas vivas</string>
-    <string name="theme_animation_still">Estático</string>
-    <string name="theme_color_pink">Rosa</string>
-    <string name="theme_color_purple">Roxo</string>
-    <string name="theme_color_blue">Azul</string>
-    <string name="theme_color_cyan">Ciano</string>
-    <string name="theme_color_green">Verde</string>
-    <string name="theme_color_yellow">Amarelo</string>
-    <string name="theme_color_red">Vermelho</string>
-    <string name="theme_color_white">Branco</string>
-    <string name="compose_settings_page_ai_assistant">Assistente IA</string>
-    <string name="settings_integrations_ai_description">Conversa sobre filmes e séries com modelos rápidos e gratuitos da Cerebras ou Groq</string>
-    <string name="ai_settings_section_general">ASSISTENTE</string>
-    <string name="ai_settings_section_access">ACESSO DO FORNECEDOR</string>
-    <string name="ai_settings_enable">Ativar assistente IA</string>
-    <string name="ai_settings_enable_description">Mostra o botão do assistente nas páginas de detalhe de filmes e séries</string>
-    <string name="ai_settings_provider">Fornecedor de IA</string>
-    <string name="ai_settings_api_key">Chave API</string>
-    <string name="ai_settings_api_key_help">Cria uma chave API gratuita, cola-a abaixo e guarda. A chave fica neste dispositivo.</string>
-    <string name="ai_settings_model">Modelo</string>
-    <string name="ai_settings_model_help">As predefinições recomendadas usam GPT-OSS 120B diretamente através da Cerebras ou Groq.</string>
-    <string name="ai_settings_fallback_help">Recomendado: configura Cerebras e Groq. Em erros temporários de carga ou quota, o assistente tenta automaticamente o outro fornecedor.</string>
-    <string name="ai_settings_get_key">Obter chave gratuita</string>
-    <string name="ai_settings_section_web_search">PESQUISA WEB</string>
-    <string name="ai_settings_web_search">Pesquisa web automática</string>
-    <string name="ai_settings_web_search_description">Pesquisa fontes fiáveis para perguntas específicas que não possam ser respondidas pelos metadados do título.</string>
-    <string name="ai_settings_tavily_key">Chave API Tavily</string>
-    <string name="ai_settings_tavily_description">A Tavily oferece 1000 créditos de pesquisa gratuitos por mês sem cartão de crédito. As fontes aparecem abaixo de cada resposta.</string>
-    <string name="ai_chat_title">Perguntar ao Mew</string>
-    <string name="ai_chat_disclaimer">Pergunta qualquer coisa sobre este título. Os spoilers ficam ocultos, salvo se os pedires explicitamente.</string>
-    <string name="ai_chat_configure">Para usar o assistente, abre Definições &gt; Integrações &gt; Assistente IA, escolhe um fornecedor e introduz a tua chave API gratuita. Cerebras e Groq são recomendados.</string>
-    <string name="ai_chat_hint">Pergunta sobre este título…</string>
-    <string name="ai_chat_prompt_recommend">Vale a pena ver sem spoilers?</string>
-    <string name="ai_chat_prompt_explain">O que devo saber antes de ver?</string>
-    <string name="ai_chat_prompt_similar">Recomenda títulos semelhantes</string>
-    <string name="ai_chat_error">O assistente não conseguiu responder. Verifica a chave e tenta novamente.</string>
-    <string name="settings_playback_section_player_extras">EXTRAS DO LEITOR</string>
-    <string name="settings_playback_subtitle_sync">Sincronização de legendas</string>
-    <string name="settings_playback_subtitle_sync_description">Escolhe a fala para alinhar imediatamente as legendas de addons.</string>
-    <string name="settings_playback_clock_end_time">Relógio e hora de fim</string>
-    <string name="settings_playback_clock_end_time_description">Mostra a hora do dispositivo e a hora estimada de fim enquanto os controlos estão visíveis.</string>
-    <string name="settings_playback_random_next_episode">Próximo episódio aleatório</string>
-    <string name="settings_playback_random_next_episode_description">Mostra um controlo no leitor para escolher um episódio regular de outra temporada quando possível.</string>
-    <string name="player_clock_ends_at">Termina às %1$s</string>
-    <string name="player_random_next_enabled">Próximo episódio aleatório ativado</string>
-    <string name="player_random_next_disabled">Próximo episódio aleatório desativado</string>
-    <string name="nuvio_enhanced_subtitle_sync_title">Sincronização de legendas</string>
-    <string name="nuvio_enhanced_subtitle_sync_desc">Mostra os controlos de tempo e acompanha a legenda ativa durante a reprodução.</string>
-    <string name="nuvio_enhanced_player_clock_title">Hora no player</string>
-    <string name="nuvio_enhanced_player_clock_desc">Mostra a hora atual e a hora estimada de fim enquanto os controlos estão visíveis.</string>
-    <string name="nuvio_enhanced_category_all">Tudo</string>
-    <string name="nuvio_enhanced_category_core">Essencial</string>
-    <string name="nuvio_enhanced_category_home">Início</string>
-    <string name="nuvio_enhanced_category_player">Leitor</string>
-    <string name="nuvio_enhanced_category_system">Sistema</string>
-    <string name="nuvio_enhanced_category_new">Novidades</string>
-    <string name="nuvio_enhanced_section_player_tools">Leitor e legendas</string>
-    <string name="nuvio_enhanced_subtitle_selector_title">Seletor de legendas</string>
-    <string name="nuvio_enhanced_subtitle_selector_desc">Choose the Mew language-grouped selector or the Standard layout.</string>
-    <string name="nuvio_enhanced_subtitle_selector_enhanced">Mew</string>
-    <string name="nuvio_enhanced_subtitle_selector_nuvio">Standard</string>
-    <string name="community_donation_progress_fee_notice">O valor apresentado é anterior às taxas de pagamento e bancárias, pelo que o montante recebido pode ser inferior.</string>
-    <string name="downloads_download_settings">Definições de transferência</string>
-    <string name="downloads_auto_select">Seleção automática</string>
-    <string name="downloads_auto_select_desc">Escolhe automaticamente a melhor fonte disponível para cada episódio.</string>
-    <string name="downloads_preferred_quality">Qualidade preferida</string>
-    <string name="downloads_download_mode">Modo de transferência</string>
-    <string name="downloads_download_all_at_once">Tudo de uma vez</string>
-    <string name="downloads_download_one_at_a_time">Um de cada vez</string>
-    <string name="downloads_automatic">Automático</string>
-    <string name="downloads_quality_best">Melhor</string>
-    <string name="downloads_auto_selecting">A selecionar fontes…</string>
-    <string name="downloads_download_started">Transferências iniciadas</string>
-    <string name="downloads_status_waiting">A aguardar</string>
-    <string name="settings_anime_connected_as">Ligado a %1$s como %2$s</string>
-    <string name="settings_anime_connected_description">O progresso de anime é atualizado automaticamente ao concluir um episódio.</string>
-    <string name="settings_anime_sign_in_description">Liga a tua conta para sincronizar automaticamente o progresso de anime.</string>
-    <string name="settings_anime_finish_sign_in">Concluir ligação</string>
-    <string name="settings_anime_approval_description">Conclui a autorização no navegador.</string>
-    <string name="settings_anime_connect">Ligar %1$s</string>
-    <string name="settings_anime_open_login">Abrir autorização</string>
-    <string name="settings_anime_disconnect">Desligar</string>
-    <string name="settings_anime_missing_client_id">Adiciona o Client ID de %1$s à configuração da aplicação.</string>
-    <string name="settings_anime_visit">Visitar %1$s</string>
-    <string name="settings_anime_automatic_scrobble">Atualizar automaticamente após ver</string>
-    <string name="settings_anime_explicit_watched_sync">Sincronizar alterações manuais de visto</string>
-    <string name="anime_tracking_editor_title">Anime Tracking</string>
-    <string name="anime_tracking_action">Anime Tracking</string>
-    <string name="settings_tracking_pencil">Mostrar caneta de tracking</string>
-    <string name="settings_tracking_pencil_description">Mostra um atalho de tracking com a cor do tema junto às ações dos detalhes.</string>
-    <string name="anime_tracking_link_title">Associar no %1$s</string>
-    <string name="anime_tracking_no_accounts">Liga o AniList ou MyAnimeList nas Definições para editar o tracking.</string>
-    <string name="anime_tracking_season_all">Predefinição da série</string>
-    <string name="anime_tracking_season_label">Temporada %1$d</string>
-    <string name="anime_tracking_progress">Episódios vistos</string>
-    <string name="anime_tracking_change_mapping">Procurar ou alterar título</string>
-    <string name="anime_tracking_remove_mapping">Não acompanhar</string>
-    <string name="anime_tracking_automatic_mapping">Usar correspondência automática</string>
-    <string name="anime_tracking_search_hint">Procurar título de anime</string>
-    <string name="anime_tracking_update_failed">Não foi possível atualizar este serviço.</string>
-    <string name="anime_tracking_open">Abrir</string>
-    <string name="anime_tracking_change">Alterar</string>
-    <string name="anime_tracking_untrack">Deixar de seguir</string>
-    <string name="anime_tracking_not_linked">Este título ainda não está seguido neste serviço.</string>
-    <string name="anime_tracking_status">Estado</string>
-    <string name="anime_tracking_score">Pontuação</string>
-    <string name="anime_tracking_unrated">Sem avaliação</string>
-    <string name="anime_tracking_save_progress">Guardar progresso</string>
-    <string name="anime_tracking_delete_title">Eliminar do %1$s?</string>
-    <string name="anime_tracking_delete_confirmation">Isto remove permanentemente o título da tua lista %1$s. A associação local do título é mantida.</string>
-    <string name="anime_tracking_rating">Avaliação</string>
-    <string name="anime_tracking_read_only">O progresso e a avaliação vêm da sincronização Simkl. O estado pode ser alterado aqui.</string>
-    <string name="anime_tracking_status_watching">A ver</string>
-    <string name="anime_tracking_status_completed">Concluído</string>
-    <string name="anime_tracking_status_on_hold">Em pausa</string>
-    <string name="anime_tracking_status_dropped">Abandonado</string>
-    <string name="anime_tracking_status_plan">Planeado</string>
-    <string name="anime_tracking_status_rewatching">A rever</string>
-    <string name="anime_tracking_provider_section">Tracking de %1$s</string>
-    <string name="anime_tracking_dates_notes">Datas e notas</string>
-    <string name="anime_tracking_start_date">Data de início</string>
-    <string name="anime_tracking_finish_date">Data de fim</string>
-    <string name="anime_tracking_clear">Limpar</string>
-    <string name="anime_tracking_total_rewatches">Total de revisualizações</string>
-    <string name="anime_tracking_notes">Notas</string>
-    <string name="anime_tracking_favourite">Favorito</string>
-    <string name="anime_tracking_advanced">Opções avançadas do %1$s</string>
-    <string name="anime_tracking_private">Privado</string>
-    <string name="anime_tracking_hidden">Ocultar das listas de estado</string>
-    <string name="anime_tracking_advanced_story">História</string>
-    <string name="anime_tracking_advanced_characters">Personagens</string>
-    <string name="anime_tracking_advanced_visuals">Visual</string>
-    <string name="anime_tracking_advanced_audio">Áudio</string>
-    <string name="anime_tracking_advanced_enjoyment">Diversão</string>
-    <string name="anime_tracking_mal_priority">Prioridade</string>
-    <string name="anime_tracking_mal_rewatch_value">Valor de revisualização</string>
-    <string name="anime_tracking_memo">Memorando / nota do Simkl</string>
-    <string name="anime_tracking_memo_hint">Adiciona uma nota pessoal (máximo de 140 caracteres)</string>
-    <string name="anime_tracking_public_memo">Memorando público</string>
-    <string name="anime_tracking_option_none">Nenhum</string>
-    <string name="anime_tracking_option_very_low">Muito baixo</string>
-    <string name="anime_tracking_option_low">Baixo</string>
-    <string name="anime_tracking_option_medium">Médio</string>
-    <string name="anime_tracking_option_high">Alto</string>
-    <string name="anime_tracking_option_very_high">Muito alto</string>
-    <string name="live_tv_guide_title">Guia de TV dos favoritos</string>
-    <string name="live_tv_guide_next_24_hours">Agora · próximas 24 horas</string>
-    <string name="live_tv_guide_hour_range">+%1$d a +%2$d horas</string>
-    <string name="live_tv_guide_favorite_channel_count">%1$d canais favoritos</string>
-    <string name="live_tv_guide_earlier">Guia anterior</string>
-    <string name="live_tv_guide_later">Guia posterior</string>
-    <string name="live_tv_guide_now">Agora</string>
-    <string name="live_tv_guide_no_favorites_title">Ainda não há canais favoritos</string>
-    <string name="live_tv_guide_no_favorites_body">Marca canais como favoritos na TV em direto e estes aparecerão aqui automaticamente.</string>
-    <string name="live_tv_guide_loading">A carregar o guia XMLTV…</string>
-    <string name="live_tv_programme_status_live">EM DIRETO AGORA</string>
-    <string name="live_tv_programme_status_upcoming">A SEGUIR</string>
-    <string name="live_tv_programme_status_ended">TERMINADO</string>
-    <string name="live_tv_programme_flag_new">Novo</string>
-    <string name="live_tv_programme_flag_premiere">Estreia</string>
-    <string name="live_tv_programme_flag_repeat">Repetição</string>
-    <string name="live_tv_programme_detail_category">Categoria</string>
-    <string name="live_tv_programme_detail_episode">Episódio</string>
-    <string name="live_tv_programme_detail_rating">Classificação</string>
-    <string name="live_tv_programme_detail_date">Data</string>
-    <string name="live_tv_programme_detail_country">País</string>
-    <string name="live_tv_programme_detail_language">Idioma</string>
-    <string name="live_tv_programme_detail_status">Estado</string>
-    <string name="live_tv_programme_watch_live">VER EM DIRETO</string>
-    <string name="live_tv_programme_open_live">ABRIR CANAL EM DIRETO AGORA</string>
-    <string name="batch_download_failed_multiple">%1$d episodes could not be queued</string>
-    <string name="batch_download_failed_single">%1$d episode could not be queued</string>
-    <string name="downloads_action_continue_source_selection">Continue to source selection</string>
-    <string name="downloads_action_deselect">Deselect</string>
-    <string name="downloads_action_pause_count">Pause (%1$d)</string>
-    <string name="downloads_action_queue">Queue download</string>
-    <string name="downloads_action_resume_count">Resume (%1$d)</string>
-    <string name="downloads_deselect_all">Deselect all</string>
-    <string name="downloads_empty_active">No active or queued downloads</string>
-    <string name="downloads_episode_fallback_title">Episode %1$d</string>
-    <string name="downloads_episodes_selected">%1$d episodes selected</string>
-    <string name="downloads_episodes_selected_multi_season">%1$d episodes selected across %2$d seasons</string>
-    <string name="downloads_next_season">Next season</string>
-    <string name="downloads_override_source">Change</string>
-    <string name="downloads_season_step_indicator">Season %1$d of %2$d</string>
-    <string name="downloads_select_all">Select all</string>
-    <string name="downloads_select_source_dialog_title">Select stream for E%1$d</string>
-    <string name="downloads_select_source_dialog_title_single">Select stream</string>
-    <string name="downloads_select_unwatched">Select unwatched</string>
-    <string name="downloads_selected_count">%1$d selected</string>
-    <string name="downloads_show_fallback_title">Show</string>
-    <string name="downloads_status_already_in_progress">Download already active or queued</string>
-    <string name="downloads_status_queued">Queued</string>
-    <string name="downloads_stream_fallback_title">Stream</string>
-    <string name="downloads_stream_selected">Stream selected</string>
-    <string name="downloads_summary_completed">%1$d completed</string>
-    <string name="downloads_view_empty">No downloads in this view</string>
-    <string name="season_download_already_downloaded">Already downloaded</string>
-    <string name="season_download_finding_source">Finding source…</string>
-    <string name="season_download_no_source_found">No stream found</string>
-    <string name="season_download_season_count">%1$s (%2$d)</string>
-    <string name="downloads_episode_label">S%1$d:E%2$d • %3$s</string>
 </resources>

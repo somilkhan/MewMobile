@@ -1,9 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="compose_settings_page_usenet">Usenet</string>
     <string name="settings_licenses_attributions_usenet_title">Mew Usenet engine</string>
     <string name="settings_licenses_attributions_usenet_body">Streams NZB releases from your NNTP providers. Runs as a separate program on this device; its third-party notices are bundled with the app.</string>
     <string name="settings_licenses_attributions_usenet_license">GNU General Public License v3.0</string>
+    <string name="settings_licenses_attributions_usenet_body_ios">Streams NZB releases from your NNTP providers. Built into the app; its third-party notices are in its repository.</string>
     <string name="settings_integrations_usenet_description">Providers, indexers, playback and diagnostics</string>
     <string name="usenet_builtin_addon_title">Built-in Usenet</string>
     <string name="usenet_builtin_addon_desc">Results from your own NNTP providers and Newznab indexers. Move it to choose where they are listed.</string>
@@ -232,7 +233,7 @@
     <string name="usenet_ranking_score">Score</string>
     <string name="usenet_ranking_score_value">Score: %1$s</string>
     <string name="usenet_ranking_import_export">Import / export profile</string>
-    <string name="usenet_ranking_import_hint">Share native Mew profiles, the same files Mew uses, without provider passwords or indexer keys. Copy puts the profile on the clipboard; Paste loads a copied profile as a draft. Review and Save to apply it.</string>
+    <string name="usenet_ranking_import_hint">Share native Mew profiles, the same files MewTV uses, without provider passwords or indexer keys. Copy puts the profile on the clipboard; Paste loads a copied profile as a draft. Review and Save to apply it.</string>
     <string name="usenet_ranking_export">Copy profile</string>
     <string name="usenet_ranking_import">Paste profile</string>
     <string name="usenet_ranking_copied">Sorting profile copied</string>

@@ -232,7 +232,7 @@
     <string name="usenet_ranking_score">Punteggio</string>
     <string name="usenet_ranking_score_value">Punteggio: %1$s</string>
     <string name="usenet_ranking_import_export">Importa / esporta profilo</string>
-    <string name="usenet_ranking_import_hint">Condividi i profili Mew nativi, gli stessi file usati da Mew, senza password dei provider o chiavi degli indexer. Copia mette il profilo negli appunti; Incolla carica un profilo copiato come bozza. Controllalo e premi Salva per applicarlo.</string>
+    <string name="usenet_ranking_import_hint">Condividi i profili Mew nativi, gli stessi file usati da MewTV, senza password dei provider o chiavi degli indexer. Copia mette il profilo negli appunti; Incolla carica un profilo copiato come bozza. Controllalo e premi Salva per applicarlo.</string>
     <string name="usenet_ranking_export">Copia profilo</string>
     <string name="usenet_ranking_import">Incolla profilo</string>
     <string name="usenet_ranking_copied">Profilo di ordinamento copiato</string>

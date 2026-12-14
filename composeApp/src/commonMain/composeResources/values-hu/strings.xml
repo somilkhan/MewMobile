@@ -1,4 +1,3 @@
-<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">Arany</string>
     <string name="theme_jade">Jáde</string>
@@ -578,7 +577,7 @@
     <string name="sentry_turn_off">Kikapcsolás</string>
     <string name="sentry_turn_on">Bekapcsolás</string>
     <string name="settings_advanced_clear_cw_cache">„Nézés folytatása” gyorsítótár törlése</string>
-    <string name="settings_advanced_clear_cw_cache_subtitle">A gyorsítótárazott „Nézés folytatása” adatok eltávolítása és a megtekintési előrehaladás frissítése</string>
+    <string name="settings_advanced_clear_cw_cache_subtitle">A gyorsítótárazott „Nézés folytatása” adatok eltávolítása, a megtekintési előrehaladás frissítése és a naptár ütemezéseinek újraellenőrzése</string>
     <string name="settings_advanced_clear_cw_cache_done">Gyorsítótár törölve</string>
     <string name="settings_licenses_attributions_section_app">ALKALMAZÁSLICENC</string>
     <string name="settings_licenses_attributions_section_data">ADATOK ÉS SZOLGÁLTATÁSOK</string>
@@ -587,7 +586,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Háttérelmosási effektekhez használjuk. Készítette: Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Licenc: Apache License 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">A forráskód és a licencfeltételek a projekt tárolójában (repository) érhetők el.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licenc: GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -659,6 +658,7 @@
         <item quantity="other">%1$d cím</item>
     </plurals>
     <string name="episodes_cd_watched">Megtekintett</string>
+    <string name="cd_in_library">A könyvtárban</string>
     <string name="episodes_unavailable">Nem érhető el</string>
     <string name="episodes_season">%1$d. évad</string>
     <string name="episodes_specials">Különkiadások</string>
@@ -692,6 +692,7 @@
     <string name="settings_appearance_app_icon_change_failed">Az ikont nem sikerült módosítani. Kérjük, próbáld újra.</string>
     <string name="settings_appearance_app_icon_copper">Rézvörös</string>
     <string name="settings_appearance_app_icon_emerald">Smaragd</string>
+    <string name="settings_appearance_app_icon_gold">Arany</string>
     <string name="settings_appearance_app_icon_graphite">Grafit</string>
     <string name="settings_appearance_app_icon_original">Eredeti</string>
     <string name="settings_appearance_app_icon_rose_gold">Rózsaarany</string>
@@ -733,6 +734,12 @@
     <string name="settings_homescreen_no_sources_selected">Nincs kiválasztva kiemelt forrás</string>
     <string name="settings_homescreen_not_in_hero">Nincs a kiemeltek között</string>
     <string name="settings_homescreen_pin_to_move_toast">A mozgatáshoz szüntesd meg a gyűjtemény felülre kitűzését</string>
+    <string name="settings_homescreen_follow_addons_order">Kiegészítők sorrendjének követése</string>
+    <string name="settings_homescreen_follow_addons_order_description">A katalógusok a kiegészítők sorrendjét és az egyes kiegészítők manifestjét követik. A gyűjtemények továbbra is áthelyezhetők a kiegészítők között.</string>
+    <plurals name="settings_homescreen_addon_catalog_count">
+        <item quantity="one">%1$d katalógus</item>
+        <item quantity="other">%1$d katalógus</item>
+    </plurals>
     <string name="settings_homescreen_pinned">Kitűzött</string>
     <string name="settings_homescreen_pinned_to_top">Felülre kitűzve</string>
     <string name="settings_homescreen_reorder">Átrendezés</string>
@@ -791,6 +798,7 @@
     <string name="settings_poster_description">Kártyaszélesség és sarokkerekítés finomhangolása.</string>
     <string name="settings_poster_hide_labels">Feliratok elrejtése</string>
     <string name="settings_poster_always_show_landscape_clearlogo">Fekvő posztereknél mindig háttérkép logóval</string>
+    <string name="settings_poster_show_library_badge">„A könyvtárban” jelvény megjelenítése</string>
     <string name="settings_poster_landscape_mode">Fekvő formátumú poszterek</string>
     <string name="settings_poster_live_preview">Élő előnézet</string>
     <string name="settings_poster_option_with_value">%1$s (%2$s)</string>
@@ -808,6 +816,7 @@
     <string name="settings_poster_width_dense">Sűrű</string>
     <string name="settings_poster_width_large">Nagy</string>
     <string name="settings_poster_width_standard">Normál</string>
+    <!-- Custom Poster URL -->
     <string name="settings_custom_poster_title">EGYÉNI POSZTERFORRÁS</string>
     <string name="settings_custom_poster_description">Adj meg egy külső szolgáltatásból származó poszter-URL-mintát. Ha egy helyőrzőnek nincs értéke egy adott címhez, a Mew az eredeti posztert használja.</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -815,6 +824,7 @@
     <string name="settings_custom_poster_none">Nincs minta konfigurálva</string>
     <string name="settings_custom_poster_save">Mentés</string>
     <string name="settings_custom_poster_clear">Törlés</string>
+    <!-- Custom Poster URL - Screen Toggles -->
     <string name="settings_custom_poster_apply_to">Egyéni poszterek használata itt:</string>
     <string name="settings_custom_poster_screen_home">Kezdőlap</string>
     <string name="settings_custom_poster_screen_continue_watching">Nézés folytatása</string>
@@ -827,7 +837,11 @@
     <string name="settings_continue_watching_resume_prompt_title">Folytatás felajánlása indításkor</string>
     <string name="settings_continue_watching_blur_next_up_description">A nem látott epizódok bélyegképeinek elhomályosítása a Nézés folytatása sorban a spoilerek elkerülése érdekében.</string>
     <string name="settings_continue_watching_blur_next_up_title">Nem látottak elhomályosítása a Nézés folytatásában</string>
+    <string name="settings_continue_watching_blur_calendar_title">Nem látottak elhomályosítása a Naptárban</string>
+    <string name="settings_continue_watching_calendar_only_description">A poszterkártyák nem mutatnak epizód-bélyegképet, ezért ez csak az epizódnaptárra vonatkozik.</string>
     <string name="settings_continue_watching_show_unaired_next_up_description">A még adásba nem került, közelgő epizódok megjelenítése a Nézés folytatása sorban.</string>
+    <string name="settings_continue_watching_show_premieres_title">Premierek megjelenítése a Nézés folytatásában</string>
+    <string name="settings_continue_watching_show_premieres_description">A könyvtáradban lévő új sorozatok első epizódjának megjelenítése a Nézés folytatása sorban.</string>
     <string name="settings_continue_watching_show_unaired_next_up_title">Még le nem adott következő epizódok megjelenítése</string>
     <string name="settings_continue_watching_section_sort_order">RENDEZÉSI SORREND</string>
     <string name="settings_continue_watching_sort_mode_title">Rendezési sorrend</string>
@@ -862,6 +876,7 @@
     <string name="settings_continue_watching_up_next_title">Folytatás a legtovább jutott résztől</string>
     <string name="settings_continue_watching_use_episode_thumbnails_description">Az epizódok saját bélyegképeinek előnyben részesítése, ha elérhetők.</string>
     <string name="settings_continue_watching_use_episode_thumbnails_title">Epizód-bélyegképek előnyben részesítése a Nézés folytatásában</string>
+    <string name="settings_continue_watching_use_episode_thumbnails_calendar_title">Epizód-bélyegképek előnyben részesítése a Naptárban</string>
     <string name="settings_content_discovery_section_home">KEZDŐLAP</string>
     <string name="settings_content_discovery_section_sources">FORRÁSOK</string>
     <string name="settings_content_discovery_section_search">KERESÉS</string>
@@ -996,6 +1011,7 @@
     <string name="settings_meta_details_description">Játékidő, állapot, megjelenés, nyelv és kapcsolódó információk.</string>
     <string name="settings_meta_hero_trailer_playback">Kiemelt előzetes lejátszása</string>
     <string name="settings_meta_hero_trailer_playback_description">Előzetesek automatikus lejátszása a fejlécben, ha elérhető előzetes.</string>
+    <string name="settings_meta_hero_trailer_playback_description_direct_only">Előzetesek automatikus lejátszása a fejlécben, ha elérhető előzetes. Olyan metaadat-kiegészítő kell hozzá, amely közvetlen előzetes-streameket ad vissza, a YouTube-előzeteseket ez a verzió nem támogatja.</string>
     <string name="settings_meta_episode_cards">Epizódkártyák</string>
     <string name="settings_meta_episode_cards_description">Válaszd ki, hogyan jelenjenek meg az epizódok az adatlapon.</string>
     <string name="settings_meta_episode_style_horizontal">Vízszintes</string>
@@ -1021,18 +1037,10 @@
     <string name="settings_meta_tab_layout_description">Szakaszok csoportosítása lapfülekre, a TV-alkalmazáshoz hasonlóan. Lapfülcsoportonként legfeljebb 3 szakasz rendelhető hozzá.</string>
     <string name="settings_meta_trailers">Előzetesek</string>
     <string name="settings_meta_trailers_description">Előzetesek sora és gyors lejátszási lehetőségek.</string>
-    <string name="settings_notifications_disabled_in_app">Az értesítések jelenleg ki vannak kapcsolva a Nuvióban.</string>
     <string name="settings_notifications_episode_release_alerts">Értesítés új epizódokról</string>
     <string name="settings_notifications_episode_release_alerts_description">Helyi értesítések ütemezése, amikor egy elmentett sorozathoz új epizód válik elérhetővé.</string>
     <string name="settings_notifications_permission_disabled">A rendszerértesítések le vannak tiltva a Mew számára. Engedélyezd őket az értesítések és a tesztértesítések fogadásához.</string>
-    <string name="settings_notifications_scheduled_count">Jelenleg %1$d megjelenési értesítés van ütemezve ezen az eszközön.</string>
     <string name="settings_notifications_section_alerts">ÉRTESÍTÉSEK</string>
-    <string name="settings_notifications_section_test">TESZT</string>
-    <string name="settings_notifications_send_test">Tesztértesítés küldése</string>
-    <string name="settings_notifications_sending_test">Tesztértesítés küldése...</string>
-    <string name="settings_notifications_test_for_title">Helyi tesztértesítés küldése a következőről: %1$s.</string>
-    <string name="settings_notifications_test_requires_saved_show">Az értesítések teszteléséhez előbb ments el egy sorozatot a könyvtáradba.</string>
-    <string name="settings_notifications_test_title">Tesztértesítés</string>
     <string name="community_section_title">Közösség</string>
     <string name="community_section_description">Ismerd meg azokat, akik a Nuviót építik és támogatják mobilon, TV-n és weben.</string>
     <string name="community_membership_title">Mew-támogatói tagság</string>
@@ -1099,6 +1107,9 @@
     <string name="settings_playback_auto_play_next_episode_description">A következő epizód automatikus indítása, amikor megjelenik az ajánlója.</string>
     <string name="settings_playback_auto_play_next_episode_fallback">Tartalék megoldás, ha nincs sorozatnézési csoport</string>
     <string name="settings_playback_auto_play_next_episode_fallback_description">Automatikusan az első elérhető stream kiválasztása, ha nem található sorozatnézési csoport. Ha ki van kapcsolva, a stream-választó jelenik meg helyette.</string>
+    <string name="settings_playback_still_watching">Még nézed?</string>
+    <string name="settings_playback_still_watching_description">Rákérdez, ha egymás után több epizód indult el automatikusan.</string>
+    <string name="settings_playback_still_watching_threshold">Epizódok száma a rákérdezésig</string>
     <string name="settings_playback_decoder_device_only">Csak eszközdekóderek</string>
     <string name="settings_playback_decoder_prefer_app">Alkalmazásdekóderek előnyben részesítése (FFmpeg)</string>
     <string name="settings_playback_decoder_prefer_device">Eszközdekóderek előnyben részesítése</string>
@@ -1227,6 +1238,7 @@
     <string name="settings_playback_subtitle_outline_description">Körvonal rajzolása a felirat szövege köré.</string>
     <string name="settings_playback_subtitle_show_preferred_only">Csak a preferált nyelvek megjelenítése</string>
     <string name="settings_playback_subtitle_show_preferred_only_description">Csak a preferált feliratnyelveidnek megfelelő feliratok megjelenítése.</string>
+    <string name="settings_playback_subtitle_show_preferred_only_needs_language">Előbb válassz előnyben részesített vagy másodlagos feliratnyelvet.</string>
     <string name="settings_playback_subtitle_size">Felirat mérete</string>
     <string name="settings_playback_subtitle_strip_sdh">SDH-feliratok tisztítása</string>
     <string name="settings_playback_subtitle_strip_sdh_description">Hangeffektek és beszélőnevek elrejtése a szöveges feliratokból.</string>
@@ -1499,6 +1511,9 @@
     <string name="player_next_episode_playing_via_countdown">Lejátszás %2$d másodperc múlva, forrás: %1$s...</string>
     <string name="player_next_episode_thumbnail">Következő epizód bélyegképe</string>
     <string name="player_next_episode_unaired">Még nem került adásba</string>
+    <string name="player_still_watching_title">Még nézed?</string>
+    <string name="player_still_watching_countdown">Leállítás %1$d mp múlva</string>
+    <string name="player_still_watching_exit">Kilépés</string>
     <string name="player_skip">Átugrás</string>
     <string name="player_skip_intro">Intró átugrása</string>
     <string name="player_skip_outro">Outró átugrása</string>
@@ -1838,9 +1853,6 @@
     <string name="library_remove_title">Eltávolítás a könyvtárból?</string>
     <string name="media_movie">Film</string>
     <string name="notifications_channel_episode_releases_description">Értesítés, ha egy mentett sorozat új epizódja megjelenik.</string>
-    <string name="notifications_test_preview_body">Új epizódról szóló értesítés előnézete.</string>
-    <string name="notifications_test_send_failed">Nem sikerült elküldeni a tesztértesítést.</string>
-    <string name="notifications_test_sent_for">Tesztértesítés elküldve: %1$s.</string>
     <string name="player_unable_to_play_stream">Nem sikerült lejátszani ezt a streamet.</string>
     <string name="player_error_stream_expired">A streamlink lejárt. Próbálj meg egy másik forrást.</string>
     <string name="player_error_stream_removed">A streamlink lejárt, vagy eltávolították. Próbálj meg egy másik forrást.</string>
@@ -1886,6 +1898,7 @@
     <string name="trakt_sign_in_complete_failed">Nem sikerült befejezni a Trakt-bejelentkezést</string>
     <string name="trakt_user_fallback">Trakt-felhasználó</string>
     <string name="trakt_watchlist">Megnézendők</string>
+    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">A Trakt-engedélyezés lejárt</string>
     <string name="trakt_error_list_not_found">A Trakt-lista nem található</string>
     <string name="trakt_error_list_limit_reached">Elérted a Trakt-listák maximális számát</string>
@@ -2093,9 +2106,12 @@
     <string name="settings_account_sync_backend">Szinkronizációs háttérrendszer</string>
     <string name="debug_backend_switch_confirm_title">Háttérrendszer váltása?</string>
     <string name="debug_backend_switch_confirm_message">Átváltasz a következőre: %1$s, és kijelentkezel? A kiválasztott háttérrendszeren újra bejelentkezhetsz.</string>
+    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">Időbélyegek beküldése</string>
     <string name="player_action_video_settings">Videóbeállítások</string>
+    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">A felhőkönyvtár nem érhető el a(z) %1$s szolgáltatóhoz.</string>
+    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">Videó</string>
     <string name="player_video_settings_reset_tuning">Finomhangolás visszaállítása</string>
     <string name="player_video_settings_output_preset">Kimeneti előbeállítás</string>
@@ -2110,6 +2126,7 @@
     <string name="player_video_settings_contrast">Kontraszt</string>
     <string name="player_video_settings_saturation">Telítettség</string>
     <string name="player_video_settings_gamma">Gamma</string>
+    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">Natív EDR</string>
     <string name="player_ios_preset_native_edr_desc">HDR-képes iPhone-okhoz és iPadekhez ajánlott.</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR (tónusleképezett)</string>
@@ -2119,6 +2136,7 @@
     <string name="player_ios_preset_custom_label">Egyéni</string>
     <string name="player_ios_preset_custom_desc">A lentebb megadott haladó értékeid használata.</string>
     <string name="player_ios_hardware_decoder_off">Ki</string>
+    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">VIDEÓKIMENET (iOS)</string>
     <string name="settings_playback_ios_hardware_decoder">Hardveres dekóder</string>
     <string name="settings_playback_ios_extended_dynamic_range">Kiterjesztett dinamikatartomány (EDR)</string>
@@ -2127,11 +2145,13 @@
     <string name="settings_playback_ios_display_color_hint_desc">Az mpv alapértelmezetten az aktív kijelző színterét célozza meg.</string>
     <string name="settings_playback_ios_target_primaries">Cél alapszínek</string>
     <string name="settings_playback_ios_target_transfer">Cél átviteli karakterisztika</string>
+    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">HANGKIMENET (iOS)</string>
     <string name="settings_playback_ios_audio_output">Hangkimenet</string>
     <string name="settings_playback_ios_audio_output_auto_desc">Az AudioUnit használata, amíg az AVFoundation-kimenet átmenetileg le van tiltva.</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">Kísérleti támogatás a térbeli hangzáshoz (Spatial Audio) és a többcsatornás kimenethez.</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">A régebbi AudioUnit-kimenet használata.</string>
+    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">TALÁLATOK KEZELÉSE</string>
     <string name="settings_debrid_max_results">Maximális találatszám</string>
     <string name="settings_debrid_max_results_desc">Korlátozza a megjelenő találatok számát.</string>
@@ -2143,69 +2163,83 @@
     <string name="settings_debrid_per_quality_limit_desc">Korlátozza az ismétlődő BluRay, WEB-DL, REMUX találatok számát a rendezés után.</string>
     <string name="settings_debrid_size_range">Mérettartomány</string>
     <string name="settings_debrid_size_range_desc">Találatok szűrése fájlméret alapján.</string>
+    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">További információ</string>
     <string name="settings_debrid_template_default_format">Alapértelmezett formátum</string>
     <string name="settings_debrid_template_original_format">Eredeti formátum</string>
     <string name="settings_debrid_release_groups_hint">Soronként egy csoportot adj meg.</string>
+    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">Eredeti sorrend</string>
     <string name="settings_debrid_sort_best_quality">Legjobb minőség elöl</string>
     <string name="settings_debrid_sort_largest">Legnagyobb elöl</string>
     <string name="settings_debrid_sort_smallest">Legkisebb elöl</string>
     <string name="settings_debrid_sort_best_audio">Legjobb hang elöl</string>
     <string name="settings_debrid_sort_language">Nyelv elöl</string>
+    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">Bármelyik</string>
     <string name="settings_debrid_selection_count">%1$d kiválasztva</string>
+    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">Összes találat</string>
     <string name="settings_debrid_results_count">%1$d találat</string>
+    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">Legfeljebb %1$d GB</string>
     <string name="settings_debrid_size_min">Legalább %1$d GB</string>
     <string name="settings_debrid_size_range_value">%1$d–%2$d GB</string>
+    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">Preferált felbontások</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">A kiválasztott felbontásokat sorolja előre, az alapértelmezett sorrendben.</string>
     <string name="settings_debrid_rule_required_resolutions">Kötelező felbontások</string>
     <string name="settings_debrid_rule_required_resolutions_desc">Csak a kiválasztott felbontásokat jeleníti meg.</string>
     <string name="settings_debrid_rule_excluded_resolutions">Kizárt felbontások</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">Elrejti a kiválasztott felbontásokat.</string>
+    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">Preferált minőségek</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">A kiválasztott minőségeket sorolja előre, az alapértelmezett sorrendben.</string>
     <string name="settings_debrid_rule_required_qualities">Kötelező minőségek</string>
     <string name="settings_debrid_rule_required_qualities_desc">Csak a kiválasztott minőségeket jeleníti meg.</string>
     <string name="settings_debrid_rule_excluded_qualities">Kizárt minőségek</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">Elrejti a kiválasztott minőségeket.</string>
+    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">Preferált videócímkék</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">Előre sorolja a DV, HDR, 10bit, IMAX és hasonló címkéket.</string>
     <string name="settings_debrid_rule_required_visual_tags">Kötelező videócímkék</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">Megköveteli a DV, HDR, 10bit, IMAX, SDR és hasonló címkéket.</string>
     <string name="settings_debrid_rule_excluded_visual_tags">Kizárt videócímkék</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">Elrejti a DV, HDR, 10bit, 3D és hasonló címkéket.</string>
+    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">Preferált hangcímkék</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Előre sorolja az Atmos, TrueHD, DTS, AAC és hasonló címkéket.</string>
     <string name="settings_debrid_rule_required_audio_tags">Kötelező hangcímkék</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Megköveteli az Atmos, TrueHD, DTS, AAC és hasonló címkéket.</string>
     <string name="settings_debrid_rule_excluded_audio_tags">Kizárt hangcímkék</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">Elrejti a kiválasztott hangcímkéket.</string>
+    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">Preferált csatornakiosztások</string>
     <string name="settings_debrid_rule_preferred_channels_desc">Előre sorolja a preferált hangcsatorna-kiosztásokat.</string>
     <string name="settings_debrid_rule_required_channels">Kötelező csatornakiosztások</string>
     <string name="settings_debrid_rule_required_channels_desc">Csak a kiválasztott csatornakiosztásokat jeleníti meg.</string>
     <string name="settings_debrid_rule_excluded_channels">Kizárt csatornakiosztások</string>
     <string name="settings_debrid_rule_excluded_channels_desc">Elrejti a kiválasztott csatornakiosztásokat.</string>
+    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">Preferált kódekek</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">Előre sorolja az AV1, HEVC, AVC és hasonló kódekeket.</string>
     <string name="settings_debrid_rule_required_encodes">Kötelező kódekek</string>
     <string name="settings_debrid_rule_required_encodes_desc">Megköveteli az AV1, HEVC, AVC és hasonló kódekeket.</string>
     <string name="settings_debrid_rule_excluded_encodes">Kizárt kódekek</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">Elrejti a kiválasztott kódekeket.</string>
+    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">Preferált nyelvek</string>
     <string name="settings_debrid_rule_preferred_languages_desc">Előre sorolja a preferált hangnyelveket.</string>
     <string name="settings_debrid_rule_required_languages">Kötelező nyelvek</string>
     <string name="settings_debrid_rule_required_languages_desc">Csak a kiválasztott nyelveket tartalmazó találatokat jeleníti meg.</string>
     <string name="settings_debrid_rule_excluded_languages">Kizárt nyelvek</string>
     <string name="settings_debrid_rule_excluded_languages_desc">Elrejti azokat a találatokat, ahol az összes nyelv ki van zárva.</string>
+    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">Kötelező kiadói csoportok (Release groups)</string>
     <string name="settings_debrid_rule_required_release_groups_desc">Csak a kiválasztott kiadói csoportokat jeleníti meg.</string>
     <string name="settings_debrid_rule_excluded_release_groups">Kizárt kiadói csoportok (Release groups)</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">Elrejti a kiválasztott kiadói csoportokat.</string>
+    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">Időbélyegek beküldése</string>
     <string name="submit_intro_segment_type">SZAKASZ TÍPUSA</string>
     <string name="submit_intro_segment_intro">Intró (főcím)</string>
@@ -2215,24 +2249,31 @@
     <string name="submit_intro_end_time">BEFEJEZÉS IDEJE (MM:SS)</string>
     <string name="submit_intro_submit">Beküldés</string>
     <string name="submit_intro_capture">Rögzítés</string>
+    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">Hardveres dekóder</string>
     <string name="settings_playback_ios_audio_output_dialog">Hangkimenet</string>
     <string name="settings_playback_ios_target_primaries_dialog">Cél alapszínek</string>
     <string name="settings_playback_ios_target_transfer_dialog">Cél átviteli karakterisztika</string>
+    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">Megtalált Trakt-lista</string>
     <string name="collections_editor_tmdb_discover">TMDB-felfedezés</string>
     <string name="collections_editor_watch_region_placeholder">US, HU, KR, JP</string>
+    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">Adj meg egy Trakt-lista-nevet, URL-t vagy azonosítót (ID)</string>
     <string name="collections_editor_tmdb_invalid_id_error">Adj meg egy érvényes TMDB-azonosítót (ID) vagy URL-t.</string>
     <string name="collections_editor_tmdb_load_error">Nem sikerült betölteni a TMDB-forrást</string>
     <string name="collections_editor_trakt_id_url_required">Adj meg egy Trakt-lista-azonosítót (ID) vagy URL-t</string>
     <string name="collections_editor_trakt_load_error">Nem sikerült betölteni a Trakt-listát</string>
+    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">Kanada</string>
     <string name="collections_editor_tmdb_country_au">Ausztrália</string>
     <string name="collections_editor_tmdb_country_de">Németország</string>
+    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">Filmek</string>
     <string name="collections_editor_media_series_suffix">Sorozatok</string>
+    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">A Felhőkönyvtár le van tiltva.</string>
+    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">Érvénytelen API-kulcs vagy a kapcsolódás meghiúsult</string>
     <string name="addons_manifest_missing_field">A manifestből hiányzik a(z) „%1$s” mező</string>
     <string name="collections_editor_tmdb_collection_title_format">TMDB-gyűjtemény (%1$s)</string>
@@ -2356,6 +2397,7 @@
     <string name="updates_channel_beta_description">Korai frissítések, amelyek hibásak lehetnek, elronthatnak egyes funkciókat, vagy váratlanul viselkedhetnek.</string>
     <string name="updates_waiting_for_stable">Amint megjelenik a következő stabil kiadás, megkapod</string>
     <string name="updates_release_missing_title">A kiadásnak nincs címkéje vagy neve</string>
+    <!-- Continue Watching air date display -->
     <string name="cw_airs_date">Adásba kerül: %1$s</string>
     <string name="cw_airs_today">Ma kerül adásba</string>
     <string name="cw_airs_tomorrow">Holnap kerül adásba</string>
@@ -2372,6 +2414,15 @@
     </plurals>
     <string name="cw_new_episode">Új epizód</string>
     <string name="cw_new_season">Új évad</string>
+    <string name="cw_premiere">Premier</string>
+    <string name="cw_premiere_date">Premier: %1$s</string>
+    <string name="cw_premiere_today">Ma lesz a premier</string>
+    <string name="cw_premiere_tomorrow">Holnap lesz a premier</string>
+    <plurals name="cw_premiere_in_days">
+        <item quantity="one">%1$d nap múlva lesz a premier</item>
+        <item quantity="other">%1$d nap múlva lesz a premier</item>
+    </plurals>
+    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">Trakt-lista (%1$s)</string>
     <string name="external_player_android_system">Android-rendszerlejátszó</string>
     <string name="p2p_consent_title">P2P-streamelés</string>
@@ -2417,6 +2468,7 @@
     <string name="player_torrent_loading_status">%1$s letöltve · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">Nem sikerült elindítani a torrentet: %1$s</string>
     <string name="player_error_torrent">Torrenthiba: %1$s</string>
+    <!-- Person & TMDB entity detail (pass7) -->
     <string name="person_detail_born">Született</string>
     <string name="person_detail_place_of_birth">Születési hely</string>
     <string name="person_detail_credits">Filmográfia</string>
@@ -2577,108 +2629,26 @@
     <string name="subtitle_shadow_size">Árnyék mérete</string>
     <string name="subtitle_outline_width">Körvonal vastagsága</string>
     <string name="subtitle_reset_appearance">Megjelenés visszaállítása</string>
+    <string name="calendar_title">Naptár</string>
+    <string name="calendar_today">Ma</string>
+    <string name="calendar_tomorrow">Holnap</string>
+    <string name="calendar_yesterday">Tegnap</string>
+    <string name="calendar_updating">Frissítés...</string>
+    <string name="calendar_empty_title">Nincsenek közelgő epizódok</string>
+    <string name="calendar_empty_subtitle">A könyvtáradban lévő és az általad nézett sorozatok új epizódjai itt jelennek meg</string>
+    <string name="calendar_view_month">Hónap</string>
+    <string name="calendar_view_agenda">Napirend</string>
+    <string name="calendar_previous_month">Előző hónap</string>
+    <string name="calendar_next_month">Következő hónap</string>
+    <string name="calendar_day_empty">Nincs adásba kerülő epizód</string>
+    <string name="calendar_aired">Leadva</string>
+    <string name="calendar_upcoming">Közelgő</string>
+    <string name="calendar_premiere">Premier</string>
+    <string name="calendar_next_airing">Következő: %1$s</string>
+    <plurals name="calendar_episode_count">
+        <item quantity="one">%1$d epizód</item>
+        <item quantity="other">%1$d epizód</item>
+    </plurals>
     <string name="player_android_libmpv_output_gpu_next_desc">Modern libmpv renderer jobb minőségű feldolgozással.</string>
     <string name="player_android_libmpv_output_gpu_desc">Kompatibilitási renderer a GPU next-tel problémázó eszközökhöz.</string>
-    <string name="theme_sumi">Sumi</string>
-    <string name="addons_move_down">Kiegészítő mozgatása lefelé</string>
-    <string name="addons_move_up">Kiegészítő mozgatása felfelé</string>
-    <string name="compose_player_fetch_subtitles">Koppints a feliratok lekéréséhez</string>
-    <string name="downloads_empty_episodes">Nincsenek befejezett epizódok</string>
-    <string name="downloads_episode_count">%1$d letöltött epizód</string>
-    <string name="downloads_section_movies">Filmek</string>
-    <string name="downloads_section_shows">Sorozatok</string>
-    <string name="downloads_status_completed">Befejezve • %1$s</string>
-    <string name="settings_homescreen_hide_catalog_underline">Katalógus aláhúzás elrejtése</string>
-    <string name="settings_homescreen_hide_catalog_underline_description">A kiemelő vonal eltávolítása a katalógusok és gyűjtemények címei alól az alkalmazás egészében.</string>
-    <string name="settings_tmdb_original_title_language">Eredeti nyelv</string>
-    <string name="settings_tmdb_original_title_language_description">Az eredeti nyelvű címek, logók, plakátok és háttérképek előnyben részesítése. Ha nem érhetők el, a preferált nyelv lesz használva.</string>
-    <string name="settings_tmdb_section_credentials">HITELOSÍTÓ ADATOK</string>
-    <string name="nuvio_enhanced_subtitle_sync_title">Feliratszinkronizálás</string>
-    <string name="nuvio_enhanced_subtitle_sync_desc">Megjeleníti az időzítési vezérlőket, és lejátszás közben követi az aktív sort.</string>
-    <string name="nuvio_enhanced_player_clock_title">Lejátszó ideje</string>
-    <string name="nuvio_enhanced_player_clock_desc">Megjeleníti az aktuális időt és a várható befejezést, amíg a vezérlők láthatók.</string>
-    <string name="player_clock_ends_at">Vége: %1$s</string>
-    <string name="player_random_next_enabled">Véletlenszerű következő epizód bekapcsolva</string>
-    <string name="player_random_next_disabled">Véletlenszerű következő epizód kikapcsolva</string>
-    <string name="nuvio_enhanced_category_all">Összes</string>
-    <string name="nuvio_enhanced_category_core">Alapvető</string>
-    <string name="nuvio_enhanced_category_home">Kezdőlap</string>
-    <string name="nuvio_enhanced_category_player">Lejátszó</string>
-    <string name="nuvio_enhanced_category_system">Rendszer</string>
-    <string name="nuvio_enhanced_category_new">Új</string>
-    <string name="nuvio_enhanced_section_player_tools">Lejátszó és feliratok</string>
-    <string name="nuvio_enhanced_subtitle_selector_title">Feliratválasztó</string>
-    <string name="nuvio_enhanced_subtitle_selector_desc">Choose the Mew language-grouped selector or the Standard layout.</string>
-    <string name="nuvio_enhanced_subtitle_selector_enhanced">Mew</string>
-    <string name="nuvio_enhanced_subtitle_selector_nuvio">Standard</string>
-    <string name="community_donation_progress_fee_notice">A megjelenített összeg a fizetési és banki díjak előtti összeg, ezért a beérkező összeg alacsonyabb lehet.</string>
-    <string name="downloads_download_settings">Letöltési beállítások</string>
-    <string name="downloads_auto_select">Automatikus kiválasztás</string>
-    <string name="downloads_auto_select_desc">Automatikusan a legjobb elérhető forrást választja minden epizódhoz.</string>
-    <string name="downloads_preferred_quality">Előnyben részesített minőség</string>
-    <string name="downloads_download_mode">Letöltési mód</string>
-    <string name="downloads_download_all_at_once">Mindet egyszerre</string>
-    <string name="downloads_download_one_at_a_time">Egyszerre egyet</string>
-    <string name="downloads_automatic">Automatikus</string>
-    <string name="downloads_quality_best">Legjobb</string>
-    <string name="downloads_auto_selecting">Források kiválasztása…</string>
-    <string name="downloads_download_started">Letöltések elindítva</string>
-    <string name="downloads_status_waiting">Várakozás</string>
-    <string name="live_tv_guide_title">Kedvenc csatornák műsora</string>
-    <string name="live_tv_guide_next_24_hours">Most · következő 24 óra</string>
-    <string name="live_tv_guide_hour_range">+%1$d és +%2$d óra között</string>
-    <string name="live_tv_guide_favorite_channel_count">%1$d kedvenc csatorna</string>
-    <string name="live_tv_guide_earlier">Korábbi műsor</string>
-    <string name="live_tv_guide_later">Későbbi műsor</string>
-    <string name="live_tv_guide_now">Most</string>
-    <string name="live_tv_guide_no_favorites_title">Még nincsenek kedvenc csatornák</string>
-    <string name="live_tv_guide_no_favorites_body">Jelöld meg csillaggal a csatornákat az élő tévében, és automatikusan megjelennek itt.</string>
-    <string name="live_tv_guide_loading">XMLTV műsor betöltése…</string>
-    <string name="live_tv_programme_status_live">ÉLŐBEN MOST</string>
-    <string name="live_tv_programme_status_upcoming">HAMAROSAN</string>
-    <string name="live_tv_programme_status_ended">VÉGET ÉRT</string>
-    <string name="live_tv_programme_flag_new">Új</string>
-    <string name="live_tv_programme_flag_premiere">Premier</string>
-    <string name="live_tv_programme_flag_repeat">Ismétlés</string>
-    <string name="live_tv_programme_detail_category">Kategória</string>
-    <string name="live_tv_programme_detail_episode">Epizód</string>
-    <string name="live_tv_programme_detail_rating">Értékelés</string>
-    <string name="live_tv_programme_detail_date">Dátum</string>
-    <string name="live_tv_programme_detail_country">Ország</string>
-    <string name="live_tv_programme_detail_language">Nyelv</string>
-    <string name="live_tv_programme_detail_status">Állapot</string>
-    <string name="live_tv_programme_watch_live">ÉLŐ ADÁS MEGTEKINTÉSE</string>
-    <string name="live_tv_programme_open_live">ÉLŐ CSATORNA MEGNYITÁSA MOST</string>
-    <string name="batch_download_failed_multiple">%1$d episodes could not be queued</string>
-    <string name="batch_download_failed_single">%1$d episode could not be queued</string>
-    <string name="downloads_action_continue_source_selection">Continue to source selection</string>
-    <string name="downloads_action_deselect">Deselect</string>
-    <string name="downloads_action_pause_count">Pause (%1$d)</string>
-    <string name="downloads_action_queue">Queue download</string>
-    <string name="downloads_action_resume_count">Resume (%1$d)</string>
-    <string name="downloads_deselect_all">Deselect all</string>
-    <string name="downloads_empty_active">No active or queued downloads</string>
-    <string name="downloads_episode_fallback_title">Episode %1$d</string>
-    <string name="downloads_episodes_selected">%1$d episodes selected</string>
-    <string name="downloads_episodes_selected_multi_season">%1$d episodes selected across %2$d seasons</string>
-    <string name="downloads_next_season">Next season</string>
-    <string name="downloads_override_source">Change</string>
-    <string name="downloads_season_step_indicator">Season %1$d of %2$d</string>
-    <string name="downloads_select_all">Select all</string>
-    <string name="downloads_select_source_dialog_title">Select stream for E%1$d</string>
-    <string name="downloads_select_source_dialog_title_single">Select stream</string>
-    <string name="downloads_select_unwatched">Select unwatched</string>
-    <string name="downloads_selected_count">%1$d selected</string>
-    <string name="downloads_show_fallback_title">Show</string>
-    <string name="downloads_status_already_in_progress">Download already active or queued</string>
-    <string name="downloads_status_queued">Queued</string>
-    <string name="downloads_stream_fallback_title">Stream</string>
-    <string name="downloads_stream_selected">Stream selected</string>
-    <string name="downloads_summary_completed">%1$d completed</string>
-    <string name="downloads_view_empty">No downloads in this view</string>
-    <string name="season_download_already_downloaded">Already downloaded</string>
-    <string name="season_download_finding_source">Finding source…</string>
-    <string name="season_download_no_source_found">No stream found</string>
-    <string name="season_download_season_count">%1$s (%2$d)</string>
-    <string name="downloads_episode_label">S%1$d:E%2$d • %3$s</string>
 </resources>

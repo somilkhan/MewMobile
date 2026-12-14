@@ -33,4 +33,8 @@
     <style name="Theme.Nuvio.Splash.Gold" parent="@style/Theme.Nuvio.Splash">
         <item name="windowSplashScreenAnimatedIcon">@drawable/mew_splash_icon</item>
     </style>
+
+    <style name="Theme.Nuvio.Splash.Gold" parent="@style/Theme.Nuvio.Splash">
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo_gold</item>
+    </style>
 </resources>

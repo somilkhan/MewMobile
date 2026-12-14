@@ -5,10 +5,8 @@ enum class PlayerToolbarButton(val storageId: String) {
     SPEED("speed"),
     RESIZE("resize"),
     SUBTITLES("subtitles"),
-    SUBTITLE_SYNC("subtitle_sync"),
     CHAPTERS("chapters"),
     AUDIO("audio"),
-    NIGHT_MODE("night_mode"),
     QUALITY("quality"),
     SOURCES("sources"),
     EPISODES("episodes"),
@@ -114,7 +112,6 @@ data class PlayerToolbarLayout(
                 PlayerToolbarButton.RESIZE,
                 PlayerToolbarButton.SUBTITLES,
                 PlayerToolbarButton.CHAPTERS,
-                PlayerToolbarButton.NIGHT_MODE,
             ).map { PlayerToolbarEntry(it, PlayerToolbarPlacement.BAR) } +
                 listOf(
                     PlayerToolbarButton.AUDIO,
@@ -123,7 +120,6 @@ data class PlayerToolbarLayout(
                     PlayerToolbarButton.EPISODES,
                     PlayerToolbarButton.RATE,
                     PlayerToolbarButton.EXTERNAL_PLAYER,
-                    PlayerToolbarButton.SUBTITLE_SYNC,
                     PlayerToolbarButton.PLAYBACK_INFO,
                     PlayerToolbarButton.SWITCH_ENGINE,
                     PlayerToolbarButton.VIDEO_SETTINGS,

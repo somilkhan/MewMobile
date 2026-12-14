@@ -1,4 +1,3 @@
-<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">Goud</string>
     <string name="theme_jade">Jade</string>
@@ -583,7 +582,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">Wordt gebruikt om achtergronden te vervagen. Gemaakt door Chris Banes.</string>
     <string name="settings_licenses_attributions_haze_license">Uitgebracht onder de Apache-licentie, versie 2.0.</string>
-    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Broncode en licentievoorwaarden zijn beschikbaar in de projectrepository.</string>
     <string name="settings_licenses_attributions_nuvio_license">Uitgebracht onder de GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -792,6 +791,7 @@
     <string name="settings_poster_width_dense">Dicht</string>
     <string name="settings_poster_width_large">Groot</string>
     <string name="settings_poster_width_standard">Standaard</string>
+    <!-- Custom Poster URL -->
     <string name="settings_custom_poster_title">AANGEPASTE POSTERBRON</string>
     <string name="settings_custom_poster_description">Voer een URL-patroon voor posters van een externe dienst in. Als een plaatsaanduiding voor een titel geen waarde heeft, wordt de oorspronkelijke poster gebruikt.</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -799,6 +799,7 @@
     <string name="settings_custom_poster_none">Geen patroon ingesteld</string>
     <string name="settings_custom_poster_save">Opslaan</string>
     <string name="settings_custom_poster_clear">Wissen</string>
+    <!-- Custom Poster URL - Screen Toggles -->
     <string name="settings_custom_poster_apply_to">Aangepaste posters toepassen op</string>
     <string name="settings_custom_poster_screen_home">Home</string>
     <string name="settings_custom_poster_screen_continue_watching">Verder kijken</string>
@@ -1844,6 +1845,7 @@
     <string name="trakt_sign_in_complete_failed">Voltooien van Trakt-inlog mislukt</string>
     <string name="trakt_user_fallback">Trakt-gebruiker</string>
     <string name="trakt_watchlist">Kijklijst</string>
+    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">Trakt-autorisatie verlopen</string>
     <string name="trakt_error_list_not_found">Trakt-lijst niet gevonden</string>
     <string name="trakt_error_list_limit_reached">Trakt-lijstlimiet bereikt</string>
@@ -2041,9 +2043,12 @@
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
+    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">Intro indienen</string>
     <string name="player_action_video_settings">Video-instellingen</string>
+    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">Cloudbibliotheek is niet beschikbaar voor %1$s.</string>
+    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">Video</string>
     <string name="player_video_settings_reset_tuning">Afstemming herstellen</string>
     <string name="player_video_settings_output_preset">Uitvoervoorinstelling</string>
@@ -2058,6 +2063,7 @@
     <string name="player_video_settings_contrast">Contrast</string>
     <string name="player_video_settings_saturation">Verzadiging</string>
     <string name="player_video_settings_gamma">Gamma</string>
+    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">Native EDR</string>
     <string name="player_ios_preset_native_edr_desc">Het beste voor HDR-geschikte iPhones en iPads.</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR toonmapping</string>
@@ -2067,6 +2073,7 @@
     <string name="player_ios_preset_custom_label">Aangepast</string>
     <string name="player_ios_preset_custom_desc">Gebruik je geavanceerde waarden hieronder.</string>
     <string name="player_ios_hardware_decoder_off">Uit</string>
+    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">iOS-VIDEO-UITVOER</string>
     <string name="settings_playback_ios_hardware_decoder">Hardwaredecoder</string>
     <string name="settings_playback_ios_extended_dynamic_range">Uitgebreid dynamisch bereik</string>
@@ -2075,11 +2082,13 @@
     <string name="settings_playback_ios_display_color_hint_desc">Laat mpv standaard de kleurruimte van het actieve scherm nastreven.</string>
     <string name="settings_playback_ios_target_primaries">Primaire doelkleuren</string>
     <string name="settings_playback_ios_target_transfer">Doeloverdrachtsfunctie</string>
+    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">iOS-AUDIO-UITVOER</string>
     <string name="settings_playback_ios_audio_output">Audio-uitvoer</string>
     <string name="settings_playback_ios_audio_output_auto_desc">Gebruik AudioUnit terwijl AVFoundation-uitvoer tijdelijk is uitgeschakeld.</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">Experimentele ondersteuning voor Spatial Audio en meerkanaals uitvoer.</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">Gebruik de verouderde AudioUnit-uitvoer.</string>
+    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">RESULTAATBEHEER</string>
     <string name="settings_debrid_max_results">Max. resultaten</string>
     <string name="settings_debrid_max_results_desc">Beperk het aantal weergegeven resultaten.</string>
@@ -2091,69 +2100,83 @@
     <string name="settings_debrid_per_quality_limit_desc">Beperk herhaalde BluRay-, WEB-DL-, REMUX-resultaten na sortering.</string>
     <string name="settings_debrid_size_range">Groottebereik</string>
     <string name="settings_debrid_size_range_desc">Filter resultaten op bestandsgrootte.</string>
+    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">Meer informatie</string>
     <string name="settings_debrid_template_default_format">Standaardformaat</string>
     <string name="settings_debrid_template_original_format">Oorspronkelijk formaat</string>
     <string name="settings_debrid_release_groups_hint">Voer één groep per regel in.</string>
+    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">Oorspronkelijke volgorde</string>
     <string name="settings_debrid_sort_best_quality">Beste kwaliteit eerst</string>
     <string name="settings_debrid_sort_largest">Grootste eerst</string>
     <string name="settings_debrid_sort_smallest">Kleinste eerst</string>
     <string name="settings_debrid_sort_best_audio">Beste audio eerst</string>
     <string name="settings_debrid_sort_language">Taal eerst</string>
+    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">Elke</string>
     <string name="settings_debrid_selection_count">%1$d geselecteerd</string>
+    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">Alle resultaten</string>
     <string name="settings_debrid_results_count">%1$d resultaten</string>
+    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">Tot %1$dGB</string>
     <string name="settings_debrid_size_min">%1$dGB+</string>
     <string name="settings_debrid_size_range_value">%1$d-%2$dGB</string>
+    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">Voorkeursresoluties</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">Sorteer geselecteerde resoluties eerst, in standaardvolgorde.</string>
     <string name="settings_debrid_rule_required_resolutions">Vereiste resoluties</string>
     <string name="settings_debrid_rule_required_resolutions_desc">Toon alleen geselecteerde resoluties.</string>
     <string name="settings_debrid_rule_excluded_resolutions">Uitgesloten resoluties</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">Verberg geselecteerde resoluties.</string>
+    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">Voorkeurskwaliteiten</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">Sorteer geselecteerde kwaliteiten eerst, in standaardvolgorde.</string>
     <string name="settings_debrid_rule_required_qualities">Vereiste kwaliteiten</string>
     <string name="settings_debrid_rule_required_qualities_desc">Toon alleen geselecteerde kwaliteiten.</string>
     <string name="settings_debrid_rule_excluded_qualities">Uitgesloten kwaliteiten</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">Verberg geselecteerde kwaliteiten.</string>
+    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">Voorkeurs-visuele tags</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">Sorteer DV, HDR, 10bit, IMAX en vergelijkbare tags.</string>
     <string name="settings_debrid_rule_required_visual_tags">Vereiste visuele tags</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">Vereis DV, HDR, 10bit, IMAX, SDR en vergelijkbare tags.</string>
     <string name="settings_debrid_rule_excluded_visual_tags">Uitgesloten visuele tags</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">Verberg DV, HDR, 10bit, 3D en vergelijkbare tags.</string>
+    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">Voorkeurs-audiotags</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Sorteer Atmos, TrueHD, DTS, AAC en vergelijkbare tags.</string>
     <string name="settings_debrid_rule_required_audio_tags">Vereiste audiotags</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Vereis Atmos, TrueHD, DTS, AAC en vergelijkbare tags.</string>
     <string name="settings_debrid_rule_excluded_audio_tags">Uitgesloten audiotags</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">Verberg geselecteerde audiotags.</string>
+    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">Voorkeurskanalen</string>
     <string name="settings_debrid_rule_preferred_channels_desc">Sorteer voorkeurskanaalindelingen eerst.</string>
     <string name="settings_debrid_rule_required_channels">Vereiste kanalen</string>
     <string name="settings_debrid_rule_required_channels_desc">Toon alleen geselecteerde kanaalindelingen.</string>
     <string name="settings_debrid_rule_excluded_channels">Uitgesloten kanalen</string>
     <string name="settings_debrid_rule_excluded_channels_desc">Verberg geselecteerde kanaalindelingen.</string>
+    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">Voorkeurscoderingen</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">Sorteer AV1, HEVC, AVC en vergelijkbare coderingen.</string>
     <string name="settings_debrid_rule_required_encodes">Vereiste coderingen</string>
     <string name="settings_debrid_rule_required_encodes_desc">Vereis AV1, HEVC, AVC en vergelijkbare coderingen.</string>
     <string name="settings_debrid_rule_excluded_encodes">Uitgesloten coderingen</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">Verberg geselecteerde coderingen.</string>
+    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">Voorkeurstalen</string>
     <string name="settings_debrid_rule_preferred_languages_desc">Sorteer voorkeurs-audiotalen eerst.</string>
     <string name="settings_debrid_rule_required_languages">Vereiste talen</string>
     <string name="settings_debrid_rule_required_languages_desc">Toon alleen resultaten met geselecteerde talen.</string>
     <string name="settings_debrid_rule_excluded_languages">Uitgesloten talen</string>
     <string name="settings_debrid_rule_excluded_languages_desc">Verberg resultaten waarbij elke taal is uitgesloten.</string>
+    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">Vereiste releasegroepen</string>
     <string name="settings_debrid_rule_required_release_groups_desc">Toon alleen geselecteerde releasegroepen.</string>
     <string name="settings_debrid_rule_excluded_release_groups">Uitgesloten releasegroepen</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">Verberg geselecteerde releasegroepen.</string>
+    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">Tijdstempels indienen</string>
     <string name="submit_intro_segment_type">SEGMENTTYPE</string>
     <string name="submit_intro_segment_intro">Intro</string>
@@ -2163,24 +2186,31 @@
     <string name="submit_intro_end_time">EINDTIJD (MM:SS)</string>
     <string name="submit_intro_submit">Indienen</string>
     <string name="submit_intro_capture">Vastleggen</string>
+    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">Hardwaredecoder</string>
     <string name="settings_playback_ios_audio_output_dialog">Audio-uitvoer</string>
     <string name="settings_playback_ios_target_primaries_dialog">Primaire doelkleuren</string>
     <string name="settings_playback_ios_target_transfer_dialog">Doeloverdrachtsfunctie</string>
+    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">Gevonden Trakt-lijst</string>
     <string name="collections_editor_tmdb_discover">TMDB Ontdekken</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
+    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">Voer een Trakt-lijstnaam, URL of ID in</string>
     <string name="collections_editor_tmdb_invalid_id_error">Voer een geldige TMDB-ID of URL in.</string>
     <string name="collections_editor_tmdb_load_error">Kon TMDB-bron niet laden</string>
     <string name="collections_editor_trakt_id_url_required">Voer een Trakt-lijst-ID of URL in</string>
     <string name="collections_editor_trakt_load_error">Kon Trakt-lijst niet laden</string>
+    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">Canada</string>
     <string name="collections_editor_tmdb_country_au">Australië</string>
     <string name="collections_editor_tmdb_country_de">Duitsland</string>
+    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">Films</string>
     <string name="collections_editor_media_series_suffix">Series</string>
+    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">Cloudbibliotheek is uitgeschakeld.</string>
+    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">Ongeldige API-sleutel of verbinding mislukt</string>
     <string name="addons_manifest_missing_field">Manifest mist \"%1$s\"</string>
     <string name="collections_editor_tmdb_collection_title_format">TMDB-collectie %1$s</string>
@@ -2304,6 +2334,7 @@
     <string name="updates_channel_beta_description">Vroege updates kunnen bugs bevatten, functies verstoren of zich anders gedragen dan verwacht.</string>
     <string name="updates_waiting_for_stable">Je ontvangt de volgende stabiele versie zodra deze beschikbaar is.</string>
     <string name="updates_release_missing_title">Release heeft geen tag of naam</string>
+    <!-- Continue Watching air date display -->
     <string name="cw_airs_date">Wordt uitgezonden op %1$s</string>
     <string name="cw_airs_today">Wordt vandaag uitgezonden</string>
     <string name="cw_airs_tomorrow">Wordt morgen uitgezonden</string>
@@ -2320,6 +2351,7 @@
     </plurals>
     <string name="cw_new_episode">Nieuwe aflevering</string>
     <string name="cw_new_season">Nieuw seizoen</string>
+    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">Trakt-lijst %1$s</string>
     <string name="external_player_android_system">Android-systeemspeler</string>
     <string name="p2p_consent_title">P2P-streaming</string>
@@ -2363,6 +2395,7 @@
     <string name="player_torrent_loading_status">%1$s gedownload · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">Starten van torrent mislukt: %1$s</string>
     <string name="player_error_torrent">Torrentfout: %1$s</string>
+    <!-- Person & TMDB entity detail (pass7) -->
     <string name="person_detail_born">Geboren</string>
     <string name="person_detail_place_of_birth">Geboorteplaats</string>
     <string name="person_detail_credits">Credits</string>
@@ -2523,99 +2556,4 @@
     <string name="subtitle_reset_appearance">Uiterlijk herstellen</string>
     <string name="player_android_libmpv_output_gpu_next_desc">Moderne libmpv-renderer met verwerking van hogere kwaliteit.</string>
     <string name="player_android_libmpv_output_gpu_desc">Compatibiliteitsrenderer voor apparaten met problemen met GPU next.</string>
-    <string name="theme_sumi">Sumi</string>
-    <string name="addons_move_down">Add-on omlaag verplaatsen</string>
-    <string name="addons_move_up">Add-on omhoog verplaatsen</string>
-    <string name="compose_player_fetch_subtitles">Tik om ondertitels op te halen</string>
-    <string name="settings_homescreen_hide_catalog_underline">Catalogusonderstreping verbergen</string>
-    <string name="settings_homescreen_hide_catalog_underline_description">Verwijder de accentlijn onder catalogus- en collectietitels in de hele app.</string>
-    <string name="settings_tmdb_original_title_language">Oorspronkelijke taal</string>
-    <string name="settings_tmdb_original_title_language_description">Geef de voorkeur aan titels, logo's, posters en achtergronden in de oorspronkelijke taal. Gebruik je voorkeurstaal als ze niet beschikbaar zijn.</string>
-    <string name="settings_tmdb_section_credentials">INLOGGEGEVENS</string>
-    <string name="nuvio_enhanced_subtitle_sync_title">Synchronisatie van ondertitels</string>
-    <string name="nuvio_enhanced_subtitle_sync_desc">Toon timingbediening en volg de actieve regel tijdens het afspelen.</string>
-    <string name="nuvio_enhanced_player_clock_title">Spelertijd</string>
-    <string name="nuvio_enhanced_player_clock_desc">Toon de huidige tijd en de geschatte eindtijd wanneer de bediening zichtbaar is.</string>
-    <string name="player_clock_ends_at">Eindigt om %1$s</string>
-    <string name="nuvio_enhanced_category_all">Alles</string>
-    <string name="nuvio_enhanced_category_core">Basis</string>
-    <string name="nuvio_enhanced_category_home">Start</string>
-    <string name="nuvio_enhanced_category_player">Speler</string>
-    <string name="nuvio_enhanced_category_system">Systeem</string>
-    <string name="nuvio_enhanced_category_new">Nieuw</string>
-    <string name="nuvio_enhanced_section_player_tools">Speler en ondertitels</string>
-    <string name="nuvio_enhanced_subtitle_selector_title">Ondertitelingkiezer</string>
-    <string name="nuvio_enhanced_subtitle_selector_desc">Choose the Mew language-grouped selector or the Standard layout.</string>
-    <string name="nuvio_enhanced_subtitle_selector_enhanced">Mew</string>
-    <string name="nuvio_enhanced_subtitle_selector_nuvio">Standard</string>
-    <string name="community_donation_progress_fee_notice">Het getoonde bedrag is voor betalings- en bankkosten, dus het ontvangen bedrag kan lager zijn.</string>
-    <string name="downloads_download_settings">Downloadinstellingen</string>
-    <string name="downloads_auto_select">Automatische selectie</string>
-    <string name="downloads_auto_select_desc">Kiest automatisch de beste beschikbare bron voor elke aflevering.</string>
-    <string name="downloads_preferred_quality">Voorkeurskwaliteit</string>
-    <string name="downloads_download_mode">Downloadmodus</string>
-    <string name="downloads_download_all_at_once">Alles tegelijk</string>
-    <string name="downloads_download_one_at_a_time">Eén voor één</string>
-    <string name="downloads_automatic">Automatisch</string>
-    <string name="downloads_quality_best">Beste</string>
-    <string name="downloads_auto_selecting">Bronnen selecteren…</string>
-    <string name="downloads_download_started">Downloads gestart</string>
-    <string name="downloads_status_waiting">Wachten</string>
-    <string name="live_tv_guide_title">Tv-gids voor favorieten</string>
-    <string name="live_tv_guide_next_24_hours">Nu · komende 24 uur</string>
-    <string name="live_tv_guide_hour_range">+%1$d tot +%2$d uur</string>
-    <string name="live_tv_guide_favorite_channel_count">%1$d favoriete zenders</string>
-    <string name="live_tv_guide_earlier">Eerdere gids</string>
-    <string name="live_tv_guide_later">Latere gids</string>
-    <string name="live_tv_guide_now">Nu</string>
-    <string name="live_tv_guide_no_favorites_title">Nog geen favoriete zenders</string>
-    <string name="live_tv_guide_no_favorites_body">Markeer zenders als favoriet in live-tv en ze verschijnen hier automatisch.</string>
-    <string name="live_tv_guide_loading">XMLTV-gids laden…</string>
-    <string name="live_tv_programme_status_live">NU LIVE</string>
-    <string name="live_tv_programme_status_upcoming">BINNENKORT</string>
-    <string name="live_tv_programme_status_ended">AFGELOPEN</string>
-    <string name="live_tv_programme_flag_new">Nieuw</string>
-    <string name="live_tv_programme_flag_premiere">Première</string>
-    <string name="live_tv_programme_flag_repeat">Herhaling</string>
-    <string name="live_tv_programme_detail_category">Categorie</string>
-    <string name="live_tv_programme_detail_episode">Aflevering</string>
-    <string name="live_tv_programme_detail_rating">Beoordeling</string>
-    <string name="live_tv_programme_detail_date">Datum</string>
-    <string name="live_tv_programme_detail_country">Land</string>
-    <string name="live_tv_programme_detail_language">Taal</string>
-    <string name="live_tv_programme_detail_status">Status</string>
-    <string name="live_tv_programme_watch_live">LIVE KIJKEN</string>
-    <string name="live_tv_programme_open_live">LIVEZENDER NU OPENEN</string>
-    <string name="batch_download_failed_multiple">%1$d episodes could not be queued</string>
-    <string name="batch_download_failed_single">%1$d episode could not be queued</string>
-    <string name="downloads_action_continue_source_selection">Continue to source selection</string>
-    <string name="downloads_action_deselect">Deselect</string>
-    <string name="downloads_action_pause_count">Pause (%1$d)</string>
-    <string name="downloads_action_queue">Queue download</string>
-    <string name="downloads_action_resume_count">Resume (%1$d)</string>
-    <string name="downloads_deselect_all">Deselect all</string>
-    <string name="downloads_empty_active">No active or queued downloads</string>
-    <string name="downloads_episode_fallback_title">Episode %1$d</string>
-    <string name="downloads_episodes_selected">%1$d episodes selected</string>
-    <string name="downloads_episodes_selected_multi_season">%1$d episodes selected across %2$d seasons</string>
-    <string name="downloads_next_season">Next season</string>
-    <string name="downloads_override_source">Change</string>
-    <string name="downloads_season_step_indicator">Season %1$d of %2$d</string>
-    <string name="downloads_select_all">Select all</string>
-    <string name="downloads_select_source_dialog_title">Select stream for E%1$d</string>
-    <string name="downloads_select_source_dialog_title_single">Select stream</string>
-    <string name="downloads_select_unwatched">Select unwatched</string>
-    <string name="downloads_selected_count">%1$d selected</string>
-    <string name="downloads_show_fallback_title">Show</string>
-    <string name="downloads_status_already_in_progress">Download already active or queued</string>
-    <string name="downloads_status_queued">Queued</string>
-    <string name="downloads_stream_fallback_title">Stream</string>
-    <string name="downloads_stream_selected">Stream selected</string>
-    <string name="downloads_summary_completed">%1$d completed</string>
-    <string name="downloads_view_empty">No downloads in this view</string>
-    <string name="season_download_already_downloaded">Already downloaded</string>
-    <string name="season_download_finding_source">Finding source…</string>
-    <string name="season_download_no_source_found">No stream found</string>
-    <string name="season_download_season_count">%1$s (%2$d)</string>
-    <string name="downloads_episode_label">S%1$d:E%2$d • %3$s</string>
 </resources>

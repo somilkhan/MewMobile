@@ -116,7 +116,6 @@ internal object LocalAccountDataCleaner {
         ContinueWatchingPreferencesRepository.clearLocalState()
         EpisodeReleaseNotificationsRepository.clearLocalState()
         CalendarRepository.clearLocalState()
-        com.nuvio.app.features.discord.DiscordRpcRepository.logout()
         CollectionMobileSettingsRepository.clearLocalState()
         CollectionRepository.clearLocalState()
         ThemeSettingsRepository.clearLocalState()

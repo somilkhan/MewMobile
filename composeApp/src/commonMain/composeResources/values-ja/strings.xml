@@ -1,4 +1,3 @@
-<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="theme_gold">ゴールド</string>
     <string name="theme_jade">ジェイド</string>
@@ -583,7 +582,7 @@
     <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
     <string name="settings_licenses_attributions_haze_body">背景のぼかし効果に使用。作者：Chris Banes。</string>
     <string name="settings_licenses_attributions_haze_license">Apache License, Version 2.0のもとでライセンスされています。</string>
-    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">ソースコードとライセンス条件はプロジェクトリポジトリで確認できます。</string>
     <string name="settings_licenses_attributions_nuvio_license">GNU General Public License v3.0のもとでライセンスされています。</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -792,6 +791,7 @@
     <string name="settings_poster_width_dense">高密度</string>
     <string name="settings_poster_width_large">大</string>
     <string name="settings_poster_width_standard">標準</string>
+    <!-- Custom Poster URL -->
     <string name="settings_custom_poster_title">カスタムポスターソース</string>
     <string name="settings_custom_poster_description">外部サービスのポスターURLパターンを指定します。タイトルにプレースホルダーの値がない場合は、元のポスターを使用します。</string>
     <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
@@ -799,6 +799,7 @@
     <string name="settings_custom_poster_none">パターンが設定されていません</string>
     <string name="settings_custom_poster_save">保存</string>
     <string name="settings_custom_poster_clear">クリア</string>
+    <!-- Custom Poster URL - Screen Toggles -->
     <string name="settings_custom_poster_apply_to">カスタムポスターの適用先</string>
     <string name="settings_custom_poster_screen_home">ホーム</string>
     <string name="settings_custom_poster_screen_continue_watching">視聴を続ける</string>
@@ -1843,6 +1844,7 @@
     <string name="trakt_sign_in_complete_failed">Traktのサインイン完了に失敗しました</string>
     <string name="trakt_user_fallback">Traktユーザー</string>
     <string name="trakt_watchlist">ウォッチリスト</string>
+    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">Traktの認証が期限切れです</string>
     <string name="trakt_error_list_not_found">Traktリストが見つかりません</string>
     <string name="trakt_error_list_limit_reached">Traktリストの上限に達しました</string>
@@ -2040,9 +2042,12 @@
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
+    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">イントロを投稿</string>
     <string name="player_action_video_settings">映像設定</string>
+    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">%1$s ではクラウドライブラリが利用できません。</string>
+    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">映像</string>
     <string name="player_video_settings_reset_tuning">調整をリセット</string>
     <string name="player_video_settings_output_preset">出力プリセット</string>
@@ -2057,6 +2062,7 @@
     <string name="player_video_settings_contrast">コントラスト</string>
     <string name="player_video_settings_saturation">彩度</string>
     <string name="player_video_settings_gamma">ガンマ</string>
+    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">ネイティブEDR</string>
     <string name="player_ios_preset_native_edr_desc">HDR対応のiPhoneとiPadに最適。</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDRトーンマッピング</string>
@@ -2066,6 +2072,7 @@
     <string name="player_ios_preset_custom_label">カスタム</string>
     <string name="player_ios_preset_custom_desc">下の詳細設定値を使用します。</string>
     <string name="player_ios_hardware_decoder_off">オフ</string>
+    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">iOS映像出力</string>
     <string name="settings_playback_ios_hardware_decoder">ハードウェアデコーダー</string>
     <string name="settings_playback_ios_extended_dynamic_range">拡張ダイナミックレンジ</string>
@@ -2074,11 +2081,13 @@
     <string name="settings_playback_ios_display_color_hint_desc">mpvがデフォルトでアクティブなディスプレイの色空間をターゲットにするようにします。</string>
     <string name="settings_playback_ios_target_primaries">ターゲット原色</string>
     <string name="settings_playback_ios_target_transfer">ターゲット転送</string>
+    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">iOS音声出力</string>
     <string name="settings_playback_ios_audio_output">音声出力</string>
     <string name="settings_playback_ios_audio_output_auto_desc">AVFoundation出力が一時的に無効な間はAudioUnitを使用します。</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">空間オーディオとマルチチャンネル出力の試験的サポート。</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">レガシーのAudioUnit出力を使用します。</string>
+    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">結果の管理</string>
     <string name="settings_debrid_max_results">最大結果数</string>
     <string name="settings_debrid_max_results_desc">表示する結果数を制限します。</string>
@@ -2090,69 +2099,83 @@
     <string name="settings_debrid_per_quality_limit_desc">並び替え後のBluRay・WEB-DL・REMUX の重複結果を制限します。</string>
     <string name="settings_debrid_size_range">サイズ範囲</string>
     <string name="settings_debrid_size_range_desc">ファイルサイズで結果をフィルターします。</string>
+    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">詳しく見る</string>
     <string name="settings_debrid_template_default_format">デフォルト形式</string>
     <string name="settings_debrid_template_original_format">オリジナル形式</string>
     <string name="settings_debrid_release_groups_hint">1行に1グループずつ入力してください。</string>
+    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">オリジナル順</string>
     <string name="settings_debrid_sort_best_quality">最高品質優先</string>
     <string name="settings_debrid_sort_largest">ファイルサイズ大優先</string>
     <string name="settings_debrid_sort_smallest">ファイルサイズ小優先</string>
     <string name="settings_debrid_sort_best_audio">最高音質優先</string>
     <string name="settings_debrid_sort_language">言語優先</string>
+    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">すべて</string>
     <string name="settings_debrid_selection_count">%1$d 件選択中</string>
+    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">すべての結果</string>
     <string name="settings_debrid_results_count">%1$d 件の結果</string>
+    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">最大 %1$dGB</string>
     <string name="settings_debrid_size_min">%1$dGB 以上</string>
     <string name="settings_debrid_size_range_value">%1$d〜%2$dGB</string>
+    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">優先解像度</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">選択した解像度をデフォルト順で先頭に並べます。</string>
     <string name="settings_debrid_rule_required_resolutions">必須解像度</string>
     <string name="settings_debrid_rule_required_resolutions_desc">選択した解像度のみ表示します。</string>
     <string name="settings_debrid_rule_excluded_resolutions">除外する解像度</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">選択した解像度を非表示にします。</string>
+    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">優先品質</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">選択した品質をデフォルト順で先頭に並べます。</string>
     <string name="settings_debrid_rule_required_qualities">必須品質</string>
     <string name="settings_debrid_rule_required_qualities_desc">選択した品質のみ表示します。</string>
     <string name="settings_debrid_rule_excluded_qualities">除外する品質</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">選択した品質を非表示にします。</string>
+    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">優先映像タグ</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">DV・HDR・10bit・IMAXなどのタグを並べ替えます。</string>
     <string name="settings_debrid_rule_required_visual_tags">必須映像タグ</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">DV・HDR・10bit・IMAX・SDRなどのタグを必須にします。</string>
     <string name="settings_debrid_rule_excluded_visual_tags">除外する映像タグ</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">DV・HDR・10bit・3Dなどのタグを非表示にします。</string>
+    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">優先音声タグ</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Atmos・TrueHD・DTS・AACなどのタグを並べ替えます。</string>
     <string name="settings_debrid_rule_required_audio_tags">必須音声タグ</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Atmos・TrueHD・DTS・AACなどのタグを必須にします。</string>
     <string name="settings_debrid_rule_excluded_audio_tags">除外する音声タグ</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">選択した音声タグを非表示にします。</string>
+    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">優先チャンネル</string>
     <string name="settings_debrid_rule_preferred_channels_desc">優先するチャンネルレイアウトを先頭に並べます。</string>
     <string name="settings_debrid_rule_required_channels">必須チャンネル</string>
     <string name="settings_debrid_rule_required_channels_desc">選択したチャンネルレイアウトのみ表示します。</string>
     <string name="settings_debrid_rule_excluded_channels">除外するチャンネル</string>
     <string name="settings_debrid_rule_excluded_channels_desc">選択したチャンネルレイアウトを非表示にします。</string>
+    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">優先エンコード</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">AV1・HEVC・AVCなどのエンコードを並べ替えます。</string>
     <string name="settings_debrid_rule_required_encodes">必須エンコード</string>
     <string name="settings_debrid_rule_required_encodes_desc">AV1・HEVC・AVCなどのエンコードを必須にします。</string>
     <string name="settings_debrid_rule_excluded_encodes">除外するエンコード</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">選択したエンコードを非表示にします。</string>
+    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">優先言語</string>
     <string name="settings_debrid_rule_preferred_languages_desc">優先する音声言語を先頭に並べます。</string>
     <string name="settings_debrid_rule_required_languages">必須言語</string>
     <string name="settings_debrid_rule_required_languages_desc">選択した言語を含む結果のみ表示します。</string>
     <string name="settings_debrid_rule_excluded_languages">除外する言語</string>
     <string name="settings_debrid_rule_excluded_languages_desc">すべての言語が除外対象の結果を非表示にします。</string>
+    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">必須リリースグループ</string>
     <string name="settings_debrid_rule_required_release_groups_desc">選択したリリースグループのみ表示します。</string>
     <string name="settings_debrid_rule_excluded_release_groups">除外するリリースグループ</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">選択したリリースグループを非表示にします。</string>
+    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">タイムスタンプを投稿</string>
     <string name="submit_intro_segment_type">セグメントタイプ</string>
     <string name="submit_intro_segment_intro">イントロ</string>
@@ -2162,24 +2185,31 @@
     <string name="submit_intro_end_time">終了時刻 (MM:SS)</string>
     <string name="submit_intro_submit">投稿</string>
     <string name="submit_intro_capture">キャプチャ</string>
+    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">ハードウェアデコーダー</string>
     <string name="settings_playback_ios_audio_output_dialog">音声出力</string>
     <string name="settings_playback_ios_target_primaries_dialog">ターゲット原色</string>
     <string name="settings_playback_ios_target_transfer_dialog">ターゲット転送</string>
+    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">解決済みTraktリスト</string>
     <string name="collections_editor_tmdb_discover">TMDBディスカバー</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
+    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">Traktリスト名、URL、またはIDを入力してください</string>
     <string name="collections_editor_tmdb_invalid_id_error">有効なTMDB IDまたはURLを入力してください。</string>
     <string name="collections_editor_tmdb_load_error">TMDBソースを読み込めませんでした</string>
     <string name="collections_editor_trakt_id_url_required">TraktリストIDまたはURLを入力してください</string>
     <string name="collections_editor_trakt_load_error">Traktリストを読み込めませんでした</string>
+    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">カナダ</string>
     <string name="collections_editor_tmdb_country_au">オーストラリア</string>
     <string name="collections_editor_tmdb_country_de">ドイツ</string>
+    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">映画</string>
     <string name="collections_editor_media_series_suffix">シリーズ</string>
+    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">クラウドライブラリが無効です。</string>
+    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">APIキーが無効か接続に失敗しました</string>
     <string name="addons_manifest_missing_field">マニフェストに「%1$s」がありません</string>
     <string name="collections_editor_tmdb_collection_title_format">TMDBコレクション %1$s</string>
@@ -2303,6 +2333,7 @@
     <string name="updates_channel_beta_description">早期のアップデートです。不具合が含まれたり、機能が動作しなくなったり、予期しない動作をしたりする場合があります。</string>
     <string name="updates_waiting_for_stable">次の安定版が公開されたときに受け取れます</string>
     <string name="updates_release_missing_title">リリースにタグまたは名前がありません</string>
+    <!-- Continue Watching air date display -->
     <string name="cw_airs_date">%1$s に放送</string>
     <string name="cw_airs_today">本日放送</string>
     <string name="cw_airs_tomorrow">明日放送</string>
@@ -2319,6 +2350,7 @@
     </plurals>
     <string name="cw_new_episode">新しいエピソード</string>
     <string name="cw_new_season">新シーズン</string>
+    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">Traktリスト %1$s</string>
     <string name="external_player_android_system">Androidシステムプレーヤー</string>
     <string name="p2p_consent_title">P2Pストリーミング</string>
@@ -2362,6 +2394,7 @@
     <string name="player_torrent_loading_status">%1$s ダウンロード済み · %2$s · %3$s</string>
     <string name="player_error_failed_start_torrent">トレントの開始に失敗しました：%1$s</string>
     <string name="player_error_torrent">トレントエラー：%1$s</string>
+    <!-- Person & TMDB entity detail (pass7) -->
     <string name="person_detail_born">生年月日</string>
     <string name="person_detail_place_of_birth">出身地</string>
     <string name="person_detail_credits">クレジット</string>
@@ -2522,150 +2555,4 @@
     <string name="subtitle_reset_appearance">外観をリセット</string>
     <string name="player_android_libmpv_output_gpu_next_desc">より高品質な処理を備えた最新の libmpv レンダラー。</string>
     <string name="player_android_libmpv_output_gpu_desc">GPU next で問題が発生するデバイス向けの互換性レンダラー。</string>
-    <string name="theme_sumi">墨</string>
-    <string name="addons_move_down">アドオンを下へ移動</string>
-    <string name="addons_move_up">アドオンを上へ移動</string>
-    <string name="compose_player_fetch_subtitles">タップして字幕を取得</string>
-    <string name="settings_homescreen_hide_catalog_underline">カタログの下線を非表示</string>
-    <string name="settings_homescreen_hide_catalog_underline_description">アプリ全体のカタログ・コレクションタイトル下のアクセントラインを非表示にします。</string>
-    <string name="settings_tmdb_original_title_language">原語</string>
-    <string name="settings_tmdb_original_title_language_description">原語のタイトル、ロゴ、ポスター、背景画像を優先します。利用できない場合は、設定した言語に切り替えます。</string>
-    <string name="settings_tmdb_section_credentials">認証情報</string>
-    <string name="theme_messenger">メッセンジャー</string>
-    <string name="theme_amethyst">アメジスト</string>
-    <string name="theme_blossom">ブロッサム</string>
-    <string name="theme_lagoon">ラグーン</string>
-    <string name="theme_sunset">サンセット</string>
-    <string name="settings_appearance_theme_classic">クラシックテーマ</string>
-    <string name="settings_appearance_theme_enhanced">拡張テーマ</string>
-    <string name="settings_appearance_theme_custom_first">1色目</string>
-    <string name="settings_appearance_theme_custom_second">2色目</string>
-    <string name="settings_appearance_theme_animation_style">アニメーションスタイル</string>
-    <string name="theme_animation_flow">フロー</string>
-    <string name="theme_animation_shimmer">シマー</string>
-    <string name="theme_animation_wave">ウェーブ</string>
-    <string name="theme_animation_vivid_wave">ビビッドウェーブ</string>
-    <string name="theme_animation_still">静止</string>
-    <string name="theme_color_pink">ピンク</string>
-    <string name="theme_color_purple">紫</string>
-    <string name="theme_color_blue">青</string>
-    <string name="theme_color_cyan">シアン</string>
-    <string name="theme_color_green">緑</string>
-    <string name="theme_color_yellow">黄</string>
-    <string name="theme_color_red">赤</string>
-    <string name="theme_color_white">白</string>
-    <string name="compose_settings_page_ai_assistant">AIアシスタント</string>
-    <string name="settings_integrations_ai_description">高速で無料のCerebrasまたはGroqモデルで映画やシリーズについて会話</string>
-    <string name="ai_settings_section_general">アシスタント</string>
-    <string name="ai_settings_section_access">プロバイダーアクセス</string>
-    <string name="ai_settings_enable">AIアシスタントを有効にする</string>
-    <string name="ai_settings_enable_description">映画とシリーズの詳細ページにアシスタントボタンを表示します</string>
-    <string name="ai_settings_provider">AIプロバイダー</string>
-    <string name="ai_settings_api_key">APIキー</string>
-    <string name="ai_settings_api_key_help">無料のAPIキーを作成し、下に貼り付けて保存してください。キーはこのデバイスにのみ保存されます。</string>
-    <string name="ai_settings_model">モデル</string>
-    <string name="ai_settings_model_help">推奨の既定値では、CerebrasまたはGroq経由でGPT-OSS 120Bを直接使用します。</string>
-    <string name="ai_settings_fallback_help">推奨: CerebrasとGroqの両方を設定してください。一時的な負荷やクォータエラー時は、アシスタントが自動的にもう一方を試します。</string>
-    <string name="ai_settings_get_key">無料キーを取得</string>
-    <string name="ai_settings_section_web_search">ウェブ検索</string>
-    <string name="ai_settings_web_search">自動ウェブ検索</string>
-    <string name="ai_settings_web_search_description">タイトルのメタデータだけでは答えられない具体的な質問について、信頼できる情報源を検索します。</string>
-    <string name="ai_settings_tavily_key">Tavily APIキー</string>
-    <string name="ai_settings_tavily_description">Tavilyはクレジットカード不要で月1000回分の無料検索クレジットを提供します。各回答の下に出典が表示されます。</string>
-    <string name="ai_chat_title">Mewに質問</string>
-    <string name="ai_chat_disclaimer">このタイトルについて何でも質問できます。明示的に求めない限り、ネタバレは伏せられます。</string>
-    <string name="ai_chat_configure">アシスタントを使うには、設定 &gt; 連携 &gt; AIアシスタントを開き、プロバイダーを選択して無料APIキーを入力してください。CerebrasとGroqがおすすめです。</string>
-    <string name="ai_chat_hint">このタイトルについて質問…</string>
-    <string name="ai_chat_prompt_recommend">ネタバレなしで観る価値はある？</string>
-    <string name="ai_chat_prompt_explain">観る前に知っておくべきことは？</string>
-    <string name="ai_chat_prompt_similar">似たタイトルをおすすめ</string>
-    <string name="ai_chat_error">アシスタントが回答できませんでした。キーを確認してもう一度お試しください。</string>
-    <string name="nuvio_enhanced_subtitle_sync_title">字幕の同期</string>
-    <string name="nuvio_enhanced_subtitle_sync_desc">タイミング調整を表示し、再生中の字幕行を追跡します。</string>
-    <string name="nuvio_enhanced_player_clock_title">プレーヤー時刻</string>
-    <string name="nuvio_enhanced_player_clock_desc">操作ボタンの表示中に現在時刻と終了予定時刻を表示します。</string>
-    <string name="player_clock_ends_at">終了予定 %1$s</string>
-    <string name="player_random_next_enabled">次のエピソードをランダム再生：オン</string>
-    <string name="player_random_next_disabled">次のエピソードをランダム再生：オフ</string>
-    <string name="nuvio_enhanced_category_all">すべて</string>
-    <string name="nuvio_enhanced_category_core">基本</string>
-    <string name="nuvio_enhanced_category_home">ホーム</string>
-    <string name="nuvio_enhanced_category_player">プレーヤー</string>
-    <string name="nuvio_enhanced_category_system">システム</string>
-    <string name="nuvio_enhanced_category_new">新着</string>
-    <string name="nuvio_enhanced_section_player_tools">プレーヤーと字幕</string>
-    <string name="nuvio_enhanced_subtitle_selector_title">字幕セレクター</string>
-    <string name="nuvio_enhanced_subtitle_selector_desc">Choose the Mew language-grouped selector or the Standard layout.</string>
-    <string name="nuvio_enhanced_subtitle_selector_enhanced">Mew</string>
-    <string name="nuvio_enhanced_subtitle_selector_nuvio">Standard</string>
-    <string name="community_donation_progress_fee_notice">表示額は決済手数料および銀行手数料を差し引く前の金額のため、受取額はこれより少なくなる場合があります。</string>
-    <string name="downloads_download_settings">ダウンロード設定</string>
-    <string name="downloads_auto_select">自動選択</string>
-    <string name="downloads_auto_select_desc">各エピソードで利用可能な最適なソースを自動的に選択します。</string>
-    <string name="downloads_preferred_quality">優先画質</string>
-    <string name="downloads_download_mode">ダウンロードモード</string>
-    <string name="downloads_download_all_at_once">すべて一度に</string>
-    <string name="downloads_download_one_at_a_time">1つずつ</string>
-    <string name="downloads_automatic">自動</string>
-    <string name="downloads_quality_best">最高</string>
-    <string name="downloads_auto_selecting">ソースを選択中…</string>
-    <string name="downloads_download_started">ダウンロードを開始しました</string>
-    <string name="downloads_status_waiting">待機中</string>
-    <string name="live_tv_guide_title">お気に入りのテレビ番組表</string>
-    <string name="live_tv_guide_next_24_hours">現在 · 今後24時間</string>
-    <string name="live_tv_guide_hour_range">+%1$d～+%2$d時間</string>
-    <string name="live_tv_guide_favorite_channel_count">お気に入りチャンネル%1$d件</string>
-    <string name="live_tv_guide_earlier">前の番組表</string>
-    <string name="live_tv_guide_later">次の番組表</string>
-    <string name="live_tv_guide_now">現在</string>
-    <string name="live_tv_guide_no_favorites_title">お気に入りのチャンネルはまだありません</string>
-    <string name="live_tv_guide_no_favorites_body">ライブTVでチャンネルをお気に入りに追加すると、ここに自動的に表示されます。</string>
-    <string name="live_tv_guide_loading">XMLTV番組表を読み込んでいます…</string>
-    <string name="live_tv_programme_status_live">現在放送中</string>
-    <string name="live_tv_programme_status_upcoming">まもなく放送</string>
-    <string name="live_tv_programme_status_ended">放送終了</string>
-    <string name="live_tv_programme_flag_new">新着</string>
-    <string name="live_tv_programme_flag_premiere">初回放送</string>
-    <string name="live_tv_programme_flag_repeat">再放送</string>
-    <string name="live_tv_programme_detail_category">カテゴリー</string>
-    <string name="live_tv_programme_detail_episode">エピソード</string>
-    <string name="live_tv_programme_detail_rating">レーティング</string>
-    <string name="live_tv_programme_detail_date">日付</string>
-    <string name="live_tv_programme_detail_country">国</string>
-    <string name="live_tv_programme_detail_language">言語</string>
-    <string name="live_tv_programme_detail_status">ステータス</string>
-    <string name="live_tv_programme_watch_live">ライブで見る</string>
-    <string name="live_tv_programme_open_live">今すぐライブチャンネルを開く</string>
-    <string name="batch_download_failed_multiple">%1$d episodes could not be queued</string>
-    <string name="batch_download_failed_single">%1$d episode could not be queued</string>
-    <string name="downloads_action_continue_source_selection">Continue to source selection</string>
-    <string name="downloads_action_deselect">Deselect</string>
-    <string name="downloads_action_pause_count">Pause (%1$d)</string>
-    <string name="downloads_action_queue">Queue download</string>
-    <string name="downloads_action_resume_count">Resume (%1$d)</string>
-    <string name="downloads_deselect_all">Deselect all</string>
-    <string name="downloads_empty_active">No active or queued downloads</string>
-    <string name="downloads_episode_fallback_title">Episode %1$d</string>
-    <string name="downloads_episodes_selected">%1$d episodes selected</string>
-    <string name="downloads_episodes_selected_multi_season">%1$d episodes selected across %2$d seasons</string>
-    <string name="downloads_next_season">Next season</string>
-    <string name="downloads_override_source">Change</string>
-    <string name="downloads_season_step_indicator">Season %1$d of %2$d</string>
-    <string name="downloads_select_all">Select all</string>
-    <string name="downloads_select_source_dialog_title">Select stream for E%1$d</string>
-    <string name="downloads_select_source_dialog_title_single">Select stream</string>
-    <string name="downloads_select_unwatched">Select unwatched</string>
-    <string name="downloads_selected_count">%1$d selected</string>
-    <string name="downloads_show_fallback_title">Show</string>
-    <string name="downloads_status_already_in_progress">Download already active or queued</string>
-    <string name="downloads_status_queued">Queued</string>
-    <string name="downloads_stream_fallback_title">Stream</string>
-    <string name="downloads_stream_selected">Stream selected</string>
-    <string name="downloads_summary_completed">%1$d completed</string>
-    <string name="downloads_view_empty">No downloads in this view</string>
-    <string name="season_download_already_downloaded">Already downloaded</string>
-    <string name="season_download_finding_source">Finding source…</string>
-    <string name="season_download_no_source_found">No stream found</string>
-    <string name="season_download_season_count">%1$s (%2$d)</string>
-    <string name="downloads_episode_label">S%1$d:E%2$d • %3$s</string>
 </resources>

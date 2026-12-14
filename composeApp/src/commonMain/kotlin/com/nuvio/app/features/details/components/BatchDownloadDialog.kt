@@ -46,11 +46,8 @@ import com.nuvio.app.core.ui.DialogButton
 import com.nuvio.app.core.ui.DialogButtonStyle
 import com.nuvio.app.core.ui.DialogButtons
 import com.nuvio.app.core.ui.DialogSurface
-import com.nuvio.app.features.debrid.DebridStreamMetadata
-import com.nuvio.app.features.debrid.DebridStreamPreferences
 import com.nuvio.app.features.details.MetaVideo
 import com.nuvio.app.features.downloads.BatchDialogStep
-import com.nuvio.app.features.downloads.DownloadSourceOption
 import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.features.downloads.EpisodePlanStatus
 import com.nuvio.app.features.downloads.PlannedEpisodeItem
@@ -59,12 +56,11 @@ import com.nuvio.app.features.downloads.BatchDownloadPlan
 import com.nuvio.app.features.downloads.batchEpisodeKey
 import com.nuvio.app.features.downloads.batchKey
 import com.nuvio.app.features.downloads.localizedEpisodeLabel
-import com.nuvio.app.features.downloads.formatBytes
-import com.nuvio.app.features.downloads.qualityBadge
 import com.nuvio.app.features.downloads.isBatchEpisodeUnavailable
 import com.nuvio.app.features.downloads.isBatchEpisodeDownloaded
 import com.nuvio.app.features.streams.StreamSourcePrefillSelector
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.streams.releaseSummary
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -103,13 +99,13 @@ fun BatchDownloadDialog(
             is BatchDialogStep.SourceSelection -> plan.seasonsToSource[step.seasonIndex]
             else -> plan.visibleSeason
         }
-        OptionOverrideDialog(
+        StreamOverrideDialog(
             target = overrideItem,
-            onSelect = { option ->
-                BatchDownloadCoordinator.overrideEpisodeOption(
+            onSelect = { stream ->
+                BatchDownloadCoordinator.overrideEpisodeStream(
                     season = currentSeason,
                     episode = overrideItem.episode,
-                    option = option,
+                    stream = stream,
                 )
                 overrideTargetItem = null
             },
@@ -149,7 +145,7 @@ private fun EpisodeSelectionDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    items(plan.availableSeasons, key = { it }, contentType = { "season_chip" }) { seasonNumber ->
+                    items(plan.availableSeasons) { seasonNumber ->
                         val seasonLabel = seasonLabel(seasonNumber)
                         val countInSeason = plan.episodesBySeason[seasonNumber].orEmpty().count { episode ->
                             episode.batchKey(seasonNumber) in plan.selectedEpisodeKeys
@@ -472,18 +468,26 @@ private fun EpisodeSourcePlanRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    item.status == EpisodePlanStatus.Ready && item.option != null -> {
-                        val details = listOfNotNull(
-                            item.option.qualityLabel.takeIf { it.isNotBlank() },
-                            item.option.providerName.takeIf { it.isNotBlank() },
-                        ).joinToString(" · ")
+                    item.status == EpisodePlanStatus.Ready && item.streamCandidate != null -> {
+                        val summary = remember(item.streamCandidate, item.sizeBytes) {
+                            item.streamCandidate.releaseSummary(item.sizeBytes)
+                        }
                         Text(
-                            text = details.ifBlank { stringResource(Res.string.downloads_stream_selected) },
+                            text = summary.details.ifBlank { item.streamCandidate.name ?: stringResource(Res.string.downloads_stream_selected) },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        summary.releaseName?.let { releaseName ->
+                            Text(
+                                text = releaseName,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     else -> {
                         Text(
@@ -495,7 +499,7 @@ private fun EpisodeSourcePlanRow(
                 }
             }
 
-            if (item.status == EpisodePlanStatus.Ready || item.allOptions.isNotEmpty()) {
+            if (item.status == EpisodePlanStatus.Ready || item.allAvailableStreams.isNotEmpty()) {
                 OutlinedButton(
                     onClick = onChangeSource,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
@@ -518,9 +522,9 @@ private fun EpisodeSourcePlanRow(
 }
 
 @Composable
-private fun OptionOverrideDialog(
+private fun StreamOverrideDialog(
     target: PlannedEpisodeItem,
-    onSelect: (DownloadSourceOption) -> Unit,
+    onSelect: (StreamItem) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val episodeNumber = target.episode.episode
@@ -533,8 +537,8 @@ private fun OptionOverrideDialog(
         onDismissRequest = onDismiss,
         title = dialogTitle,
     ) {
-        val options = target.allOptions
-        if (options.isEmpty()) {
+        val streams = target.allAvailableStreams
+        if (streams.isEmpty()) {
             Text(
                 text = stringResource(Res.string.season_download_no_source_found),
                 style = MaterialTheme.typography.bodyMedium,
@@ -547,24 +551,20 @@ private fun OptionOverrideDialog(
                     .heightIn(max = 320.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                items(
-                    items = options,
-                    key = { "${it.providerAddonId}|${it.qualityKey}|${it.stream.streamLabel}" },
-                    contentType = { "source_option" },
-                ) { option ->
-                    val isCurrentSelection = option == target.option
-                    val titleText = option.stream.streamLabel.ifBlank {
-                        option.stream.name ?: stringResource(Res.string.downloads_stream_fallback_title)
+                items(streams) { stream ->
+                    val summary = remember(stream) {
+                        stream.releaseSummary(StreamSourcePrefillSelector.sizeBytes(stream))
                     }
-                    val subtitleText = listOfNotNull(
-                        option.qualityLabel.takeIf { it.isNotBlank() },
-                        option.providerName.takeIf { it.isNotBlank() },
-                    ).joinToString(" · ")
+                    val isCurrentSelection = stream == target.streamCandidate
+
+                    val titleText = summary.releaseName
+                        ?: stream.streamLabel.ifBlank { stream.name ?: stringResource(Res.string.downloads_stream_fallback_title) }
+                    val subtitleText = summary.details
 
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onSelect(option) },
+                            .clickable { onSelect(stream) },
                         shape = RoundedCornerShape(8.dp),
                         color = if (isCurrentSelection) {
                             MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
@@ -585,9 +585,9 @@ private fun OptionOverrideDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = titleText,
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 if (subtitleText.isNotBlank()) {
@@ -650,6 +650,3 @@ private fun FindingSourceIndicator(compact: Boolean) {
         )
     }
 }
-
-private fun streamSourceSummary(badge: String?, addon: String?, size: String?): String =
-    listOfNotNull(badge, addon, size).joinToString(" • ")

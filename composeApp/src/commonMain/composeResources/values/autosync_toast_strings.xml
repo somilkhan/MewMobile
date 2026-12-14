@@ -8,5 +8,4 @@
     <string name="autosync_status_no_fit">May not match</string>
     <string name="autosync_status_no_reference">No embedded subtitles</string>
     <string name="autosync_status_failed">Failed</string>
-    <string name="autosync_toast_no_fit">Sync failed: these subtitles don’t match this version of the video.</string>
 </resources>

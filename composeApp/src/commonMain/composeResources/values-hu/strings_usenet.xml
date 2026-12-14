@@ -3,6 +3,7 @@
     <string name="compose_settings_page_usenet">Usenet</string>
     <string name="settings_licenses_attributions_usenet_title">Mew Usenet-motor</string>
     <string name="settings_licenses_attributions_usenet_body">NZB-kiadásokat streamel az NNTP-szolgáltatóidtól. Különálló programként fut ezen az eszközön; a harmadik felektől származó összetevők licencszövegei az alkalmazással együtt érkeznek.</string>
+    <string name="settings_licenses_attributions_usenet_body_ios">NZB-kiadásokat streamel az NNTP-szolgáltatóidtól. Az alkalmazásba van beépítve; a harmadik felektől származó összetevők licencszövegei a motor tárolójában találhatók.</string>
     <string name="settings_licenses_attributions_usenet_license">GNU General Public License v3.0</string>
     <string name="settings_integrations_usenet_description">Szolgáltatók, indexelők, lejátszás és diagnosztika</string>
     <string name="usenet_builtin_addon_title">Beépített Usenet</string>
@@ -232,7 +233,7 @@
     <string name="usenet_ranking_score">Pontszám</string>
     <string name="usenet_ranking_score_value">Pontszám: %1$s</string>
     <string name="usenet_ranking_import_export">Profil importálása/exportálása</string>
-    <string name="usenet_ranking_import_hint">Natív Mew-profilok megosztása – ugyanazok a fájlok, amelyeket a Mew is használ –, a szolgáltatói jelszavak és az indexelőkulcsok nélkül. A Másolás a vágólapra helyezi a profilt; a Beillesztés piszkozatként tölti be a másolt profilt. Ellenőrizd, majd a Mentéssel alkalmazd.</string>
+    <string name="usenet_ranking_import_hint">Natív Mew-profilok megosztása – ugyanazok a fájlok, amelyeket a MewTV is használ –, a szolgáltatói jelszavak és az indexelőkulcsok nélkül. A Másolás a vágólapra helyezi a profilt; a Beillesztés piszkozatként tölti be a másolt profilt. Ellenőrizd, majd a Mentéssel alkalmazd.</string>
     <string name="usenet_ranking_export">Profil másolása</string>
     <string name="usenet_ranking_import">Profil beillesztése</string>
     <string name="usenet_ranking_copied">Rendezési profil másolva</string>

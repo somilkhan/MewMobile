@@ -458,7 +458,7 @@
     <string name="settings_licenses_attributions_section_app">LICENCIA APLIKÁCIE</string>
     <string name="settings_licenses_attributions_section_data">DÁTA A SLUŽBY</string>
     <string name="settings_licenses_attributions_section_playback">LICENCIA PREHRÁVANIA</string>
-    <string name="settings_licenses_attributions_nuvio_title">Mew</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew Mobile</string>
     <string name="settings_licenses_attributions_nuvio_body">Zdrojový kód a licenčné podmienky sú dostupné v repozitári projektu.</string>
     <string name="settings_licenses_attributions_nuvio_license">Licencované pod GNU General Public License v3.0.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -1397,6 +1397,7 @@
     <string name="trakt_sign_in_complete_failed">Nepodarilo sa dokončiť prihlásenie do Trakt</string>
     <string name="trakt_user_fallback">Používateľ Trakt</string>
     <string name="trakt_watchlist">Zoznam sledovania</string>
+    <!-- Trakt library sync errors -->
     <string name="trakt_error_authorization_expired">Platnosť autorizácie Trakt vypršala</string>
     <string name="trakt_error_list_not_found">Zoznam Trakt sa nenašiel</string>
     <string name="trakt_error_list_limit_reached">Dosiahnutý limit zoznamu Trakt</string>
@@ -1566,9 +1567,12 @@
     <string name="unit_bytes_kb">KB</string>
     <string name="unit_bytes_mb">MB</string>
     <string name="unit_bytes_gb">GB</string>
+    <!-- PlayerControls a11y -->
     <string name="player_action_submit_intro">Odoslať intro</string>
     <string name="player_action_video_settings">Nastavenia videa</string>
+    <!-- CloudLibrary -->
     <string name="cloud_library_provider_unavailable">Cloudová knižnica nie je dostupná pre %1$s.</string>
+    <!-- Player iOS video settings modal -->
     <string name="player_video_settings_title">Video</string>
     <string name="player_video_settings_reset_tuning">Obnoviť ladenie</string>
     <string name="player_video_settings_output_preset">Predvoľba výstupu</string>
@@ -1583,6 +1587,7 @@
     <string name="player_video_settings_contrast">Kontrast</string>
     <string name="player_video_settings_saturation">Sýtosť</string>
     <string name="player_video_settings_gamma">Gama</string>
+    <!-- iOS video output presets -->
     <string name="player_ios_preset_native_edr_label">Natívny EDR</string>
     <string name="player_ios_preset_native_edr_desc">Najlepšie pre iPhony a iPady s podporou HDR.</string>
     <string name="player_ios_preset_sdr_tone_mapped_label">SDR s mapovaním tónov</string>
@@ -1592,6 +1597,7 @@
     <string name="player_ios_preset_custom_label">Vlastné</string>
     <string name="player_ios_preset_custom_desc">Použiť vaše pokročilé hodnoty nižšie.</string>
     <string name="player_ios_hardware_decoder_off">Vypnuté</string>
+    <!-- Playback settings iOS video output -->
     <string name="settings_playback_ios_video_output">VÝSTUP VIDEA iOS</string>
     <string name="settings_playback_ios_hardware_decoder">Hardvérový dekodér</string>
     <string name="settings_playback_ios_extended_dynamic_range">Rozšírený dynamický rozsah</string>
@@ -1600,11 +1606,13 @@
     <string name="settings_playback_ios_display_color_hint_desc">Nechať mpv predvolene cieliť na aktívny farebný priestor displeja.</string>
     <string name="settings_playback_ios_target_primaries">Cieľové primárne farby</string>
     <string name="settings_playback_ios_target_transfer">Cieľový prenos</string>
+    <!-- Playback settings iOS audio output -->
     <string name="settings_playback_ios_audio_output_section">VÝSTUP ZVUKU iOS</string>
     <string name="settings_playback_ios_audio_output">Výstup zvuku</string>
     <string name="settings_playback_ios_audio_output_auto_desc">Najprv vyskúšať AVFoundation, potom zálohovať na AudioUnit.</string>
     <string name="settings_playback_ios_audio_output_avfoundation_desc">Experimentálna podpora priestorového zvuku a viackanálového výstupu.</string>
     <string name="settings_playback_ios_audio_output_audiounit_desc">Použiť starší výstup AudioUnit.</string>
+    <!-- Debrid Result Management section -->
     <string name="settings_debrid_section_result_management">SPRÁVA VÝSLEDKOV</string>
     <string name="settings_debrid_max_results">Maximálny počet výsledkov</string>
     <string name="settings_debrid_max_results_desc">Obmedziť počet zobrazených výsledkov.</string>
@@ -1616,69 +1624,83 @@
     <string name="settings_debrid_per_quality_limit_desc">Obmedziť opakujúce sa výsledky BluRay, WEB-DL, REMUX po zoradení.</string>
     <string name="settings_debrid_size_range">Rozsah veľkosti</string>
     <string name="settings_debrid_size_range_desc">Filtrovať výsledky podľa veľkosti súboru.</string>
+    <!-- Debrid misc -->
     <string name="settings_debrid_learn_more">Zistiť viac</string>
     <string name="settings_debrid_template_default_format">Predvolený formát</string>
     <string name="settings_debrid_template_original_format">Pôvodný formát</string>
     <string name="settings_debrid_release_groups_hint">Zadajte jednu skupinu na riadok.</string>
+    <!-- Debrid sort profiles -->
     <string name="settings_debrid_sort_original">Pôvodné poradie</string>
     <string name="settings_debrid_sort_best_quality">Najlepšia kvalita ako prvá</string>
     <string name="settings_debrid_sort_largest">Najväčšie ako prvé</string>
     <string name="settings_debrid_sort_smallest">Najmenšie ako prvé</string>
     <string name="settings_debrid_sort_best_audio">Najlepší zvuk ako prvý</string>
     <string name="settings_debrid_sort_language">Jazyk ako prvý</string>
+    <!-- Debrid selection labels -->
     <string name="settings_debrid_selection_any">Akýkoľvek</string>
     <string name="settings_debrid_selection_count">%1$d vybraných</string>
+    <!-- Debrid result count labels -->
     <string name="settings_debrid_results_all">Všetky výsledky</string>
     <string name="settings_debrid_results_count">%1$d výsledkov</string>
+    <!-- Debrid size range labels -->
     <string name="settings_debrid_size_up_to">Až do %1$dGB</string>
     <string name="settings_debrid_size_min">%1$dGB+</string>
     <string name="settings_debrid_size_range_value">%1$d-%2$dGB</string>
+    <!-- Debrid rule rows: resolutions -->
     <string name="settings_debrid_rule_preferred_resolutions">Preferované rozlíšenia</string>
     <string name="settings_debrid_rule_preferred_resolutions_desc">Zoradiť vybrané rozlíšenia ako prvé, v predvolenom poradí.</string>
     <string name="settings_debrid_rule_required_resolutions">Požadované rozlíšenia</string>
     <string name="settings_debrid_rule_required_resolutions_desc">Zobraziť iba vybrané rozlíšenia.</string>
     <string name="settings_debrid_rule_excluded_resolutions">Vylúčené rozlíšenia</string>
     <string name="settings_debrid_rule_excluded_resolutions_desc">Skryť vybrané rozlíšenia.</string>
+    <!-- Debrid rule rows: qualities -->
     <string name="settings_debrid_rule_preferred_qualities">Preferované kvality</string>
     <string name="settings_debrid_rule_preferred_qualities_desc">Zoradiť vybrané kvality ako prvé, v predvolenom poradí.</string>
     <string name="settings_debrid_rule_required_qualities">Požadované kvality</string>
     <string name="settings_debrid_rule_required_qualities_desc">Zobraziť iba vybrané kvality.</string>
     <string name="settings_debrid_rule_excluded_qualities">Vylúčené kvality</string>
     <string name="settings_debrid_rule_excluded_qualities_desc">Skryť vybrané kvality.</string>
+    <!-- Debrid rule rows: visual tags -->
     <string name="settings_debrid_rule_preferred_visual_tags">Preferované vizuálne značky</string>
     <string name="settings_debrid_rule_preferred_visual_tags_desc">Zoradiť DV, HDR, 10bit, IMAX a podobné značky.</string>
     <string name="settings_debrid_rule_required_visual_tags">Požadované vizuálne značky</string>
     <string name="settings_debrid_rule_required_visual_tags_desc">Vyžadovať DV, HDR, 10bit, IMAX, SDR a podobné značky.</string>
     <string name="settings_debrid_rule_excluded_visual_tags">Vylúčené vizuálne značky</string>
     <string name="settings_debrid_rule_excluded_visual_tags_desc">Skryť DV, HDR, 10bit, 3D a podobné značky.</string>
+    <!-- Debrid rule rows: audio tags -->
     <string name="settings_debrid_rule_preferred_audio_tags">Preferované zvukové značky</string>
     <string name="settings_debrid_rule_preferred_audio_tags_desc">Zoradiť Atmos, TrueHD, DTS, AAC a podobné značky.</string>
     <string name="settings_debrid_rule_required_audio_tags">Požadované zvukové značky</string>
     <string name="settings_debrid_rule_required_audio_tags_desc">Vyžadovať Atmos, TrueHD, DTS, AAC a podobné značky.</string>
     <string name="settings_debrid_rule_excluded_audio_tags">Vylúčené zvukové značky</string>
     <string name="settings_debrid_rule_excluded_audio_tags_desc">Skryť vybrané zvukové značky.</string>
+    <!-- Debrid rule rows: channels -->
     <string name="settings_debrid_rule_preferred_channels">Preferované kanály</string>
     <string name="settings_debrid_rule_preferred_channels_desc">Zoradiť preferované rozloženia kanálov ako prvé.</string>
     <string name="settings_debrid_rule_required_channels">Požadované kanály</string>
     <string name="settings_debrid_rule_required_channels_desc">Zobraziť iba vybrané rozloženia kanálov.</string>
     <string name="settings_debrid_rule_excluded_channels">Vylúčené kanály</string>
     <string name="settings_debrid_rule_excluded_channels_desc">Skryť vybrané rozloženia kanálov.</string>
+    <!-- Debrid rule rows: encodes -->
     <string name="settings_debrid_rule_preferred_encodes">Preferované kódovania</string>
     <string name="settings_debrid_rule_preferred_encodes_desc">Zoradiť AV1, HEVC, AVC a podobné kódovania.</string>
     <string name="settings_debrid_rule_required_encodes">Požadované kódovania</string>
     <string name="settings_debrid_rule_required_encodes_desc">Vyžadovať AV1, HEVC, AVC a podobné kódovania.</string>
     <string name="settings_debrid_rule_excluded_encodes">Vylúčené kódovania</string>
     <string name="settings_debrid_rule_excluded_encodes_desc">Skryť vybrané kódovania.</string>
+    <!-- Debrid rule rows: languages -->
     <string name="settings_debrid_rule_preferred_languages">Preferované jazyky</string>
     <string name="settings_debrid_rule_preferred_languages_desc">Zoradiť preferované zvukové jazyky ako prvé.</string>
     <string name="settings_debrid_rule_required_languages">Požadované jazyky</string>
     <string name="settings_debrid_rule_required_languages_desc">Zobraziť iba výsledky s vybranými jazykmi.</string>
     <string name="settings_debrid_rule_excluded_languages">Vylúčené jazyky</string>
     <string name="settings_debrid_rule_excluded_languages_desc">Skryť výsledky, kde sú všetky jazyky vylúčené.</string>
+    <!-- Debrid rule rows: release groups -->
     <string name="settings_debrid_rule_required_release_groups">Požadované release skupiny</string>
     <string name="settings_debrid_rule_required_release_groups_desc">Zobraziť iba vybrané release skupiny.</string>
     <string name="settings_debrid_rule_excluded_release_groups">Vylúčené release skupiny</string>
     <string name="settings_debrid_rule_excluded_release_groups_desc">Skryť vybrané release skupiny.</string>
+    <!-- Submit intro/recap/outro dialog -->
     <string name="submit_intro_title">Odoslať časové značky</string>
     <string name="submit_intro_segment_type">TYP SEGMENTU</string>
     <string name="submit_intro_segment_intro">Intro</string>
@@ -1688,24 +1710,31 @@
     <string name="submit_intro_end_time">KONCOVÝ ČAS (MM:SS)</string>
     <string name="submit_intro_submit">Odoslať</string>
     <string name="submit_intro_capture">Zachytiť</string>
+    <!-- iOS advanced playback -->
     <string name="settings_playback_ios_hw_decoder_dialog">Hardvérový dekodér</string>
     <string name="settings_playback_ios_audio_output_dialog">Zvukový výstup</string>
     <string name="settings_playback_ios_target_primaries_dialog">Cieľové primárne farby</string>
     <string name="settings_playback_ios_target_transfer_dialog">Cieľový prenos</string>
+    <!-- Collection editor -->
     <string name="collections_editor_resolved_trakt_list">Vyriešený Trakt zoznam</string>
     <string name="collections_editor_tmdb_discover">TMDB Objavovanie</string>
     <string name="collections_editor_watch_region_placeholder">US, KR, JP, IN</string>
+    <!-- Collection editor error messages -->
     <string name="collections_editor_trakt_input_required">Zadajte názov, URL alebo ID Trakt zoznamu</string>
     <string name="collections_editor_tmdb_invalid_id_error">Zadajte platné TMDB ID alebo URL.</string>
     <string name="collections_editor_tmdb_load_error">Nepodarilo sa načítať TMDB zdroj</string>
     <string name="collections_editor_trakt_id_url_required">Zadajte ID alebo URL Trakt zoznamu</string>
     <string name="collections_editor_trakt_load_error">Nepodarilo sa načítať Trakt zoznam</string>
+    <!-- Collection editor TMDB country chips -->
     <string name="collections_editor_tmdb_country_ca">Kanada</string>
     <string name="collections_editor_tmdb_country_au">Austrália</string>
     <string name="collections_editor_tmdb_country_de">Nemecko</string>
+    <!-- Collection editor media type suffixes (appended to source titles) -->
     <string name="collections_editor_media_movies_suffix">Filmy</string>
     <string name="collections_editor_media_series_suffix">Seriály</string>
+    <!-- Cloud library -->
     <string name="cloud_library_playback_disabled">Cloudová knižnica je vypnutá.</string>
+    <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">Neplatný API kľúč alebo zlyhalo pripojenie</string>
     <string name="addons_manifest_missing_field">V manifeste chýba \"%1$s\"</string>
     <string name="collections_editor_tmdb_collection_title_format">TMDB Kolekcia %1$s</string>
@@ -1822,6 +1851,7 @@
     <string name="updates_github_api_error">Chyba GitHub releases API: %1$d</string>
     <string name="updates_no_channel_release">Zatiaľ nebola zverejnená žiadna aktualizácia.</string>
     <string name="updates_release_missing_title">Vydanie nemá tag ani názov</string>
+    <!--  Watching air date display -->
     <string name="cw_airs_date">Vysiela sa %1$s</string>
     <string name="cw_airs_today">Vysiela sa dnes</string>
     <string name="cw_airs_tomorrow">Vysiela sa zajtra</string>
@@ -1842,6 +1872,7 @@
     </plurals>
     <string name="cw_new_episode">Nová epizóda</string>
     <string name="cw_new_season">Nová séria</string>
+    <!-- Pass 4 — platform stubs and dynamic title fallbacks -->
     <string name="collections_editor_trakt_list_title_format">Trakt Zoznam %1$s</string>
     <string name="external_player_android_system">Systémový prehrávač Android</string>
     <string name="p2p_consent_title">P2P streamovanie</string>
@@ -1862,6 +1893,7 @@
     <string name="player_torrent_starting_engine">Spúšťa sa P2P engine…</string>
     <string name="player_error_failed_start_torrent">Nepodarilo sa spustiť torrent: %1$s</string>
     <string name="player_error_torrent">Chyba torrentu: %1$s</string>
+    <!-- Current cmp-rewrite string additions -->
     <string name="action_switch">Prepnúť</string>
     <string name="addons_appstore_add_description">Preneste svoju knižnicu do Nuvia pomocou doplnkov, ktoré používate.</string>
     <string name="addons_appstore_empty_subtitle">Pridajte doplnok a začnite si vytvárať knižnicu.</string>
@@ -1873,7 +1905,7 @@
     <string name="compose_auth_terms_prefix">Registráciou súhlasím s</string>
     <string name="compose_auth_terms_link">Podmienkami</string>
     <string name="settings_appearance_app_language_device">Jazyk zariadenia</string>
-    <string name="settings_content_discovery_addons_description_appstore">Pridávajte a spravujte doplnky, ktoré používate s Mewom.</string>
+    <string name="settings_content_discovery_addons_description_appstore">Pridávajte a spravujte doplnky, ktoré používate s Mewm.</string>
     <string name="settings_playback_external_player_send_skip_segments">Odosielať časové značky intra a outra</string>
     <string name="settings_playback_external_player_send_skip_segments_description">Odovzdať vyriešené časové značky intra a outra externému prehrávaču na automatické preskakovanie. Funguje iba v prehrávačoch, ktoré to podporujú; ostatné prehrávače to ignorujú.</string>
     <string name="settings_playback_option_original">Pôvodný jazyk</string>
@@ -2015,6 +2047,7 @@
     <string name="entity_browse_about">O programe</string>
     <string name="player_external_loading_subtitles">Načítavajú sa titulky z doplnkov...</string>
     <string name="player_external_downloading_subtitles">Sťahujú sa titulky...</string>
+
     <string name="action_remove_anyway">Aj tak odstrániť</string>
     <string name="compose_catalog_subtitle_simkl_library">Simkl zoznam sledovania</string>
     <string name="compose_settings_page_tracking">Sledovanie obsahu</string>
@@ -2118,6 +2151,7 @@
     <string name="movie_status_rumored">Nepotvrdené</string>
     <string name="movie_status_in_production">Vo výrobe</string>
     <string name="movie_status_post_production">V postprodukcii</string>
+
     <string name="theme_gold">Zlatá</string>
     <string name="theme_jade">Nefritová</string>
     <string name="theme_rose_gold">Ružové zlato</string>
@@ -2396,6 +2430,7 @@
     <string name="library_status_dropped">Zanechané</string>
     <string name="player_engine_switch_title">Prepnúť na %1$s?</string>
     <string name="player_engine_switch_message">Video sa znova načíta od miesta, kde ste skončili.</string>
+
     <string name="compose_player_chapters">Kapitoly</string>
     <string name="compose_player_panel_chapters">Kapitoly (%1$d)</string>
     <string name="compose_player_chapter_number">Kapitola %1$d</string>
@@ -2519,6 +2554,7 @@
     <string name="subtitle_shadow_opacity">Priehľadnosť tieňa</string>
     <string name="subtitle_shadow_size">Veľkosť tieňa</string>
     <string name="subtitle_reset_appearance">Obnoviť predvolený vzhľad</string>
+
     <string name="compose_player_audio_delay">Odozva zvuku</string>
     <string name="compose_player_audio_amplification">Zosilnenie</string>
     <string name="compose_player_audio_amplification_keep">Ponechať pre ďalšie videá</string>
@@ -2534,6 +2570,7 @@
     <string name="settings_playback_downmix_maintain_volume">Zachovať pôvodnú hlasitosť pri downmixovaní</string>
     <string name="settings_playback_downmix_maintain_volume_description">Keď je možnosť vypnutá, normalizácia downmixu môže znížiť celkovú hlasitosť.</string>
     <string name="auth_notice_signed_out">Boli ste odhlásení z Mew. Prihláste sa znova.</string>
+
     <string name="addons_tracking_consent_title">Doplnok na sledovanie</string>
     <string name="addons_tracking_consent_body">%1$s je doplnok na sledovanie. Mew mu bude odosielať vašu aktivitu: čo prehrávate, pozastavíte a zastavíte s pozíciou prehrávania, čo pridáte do knižnice alebo z nej odstránite, a čo označíte ako pozreté alebo nepozreté. Tieto údaje opúšťajú Mew a spracúva ich vývojár doplnku a služba, ku ktorej sa pripája.</string>
     <string name="addons_tracking_consent_checkbox">Súhlasím so zdieľaním aktivity sledovania a knižnice s týmto doplnkom</string>
@@ -2562,150 +2599,60 @@
     <string name="subtitle_outline_width">Šírka obrysu</string>
     <string name="player_android_libmpv_output_gpu_next_desc">Moderný renderer libmpv s kvalitnejším spracovaním.</string>
     <string name="player_android_libmpv_output_gpu_desc">Kompatibilný renderer pre zariadenia s problémami s GPU next.</string>
-    <string name="addons_move_down">Presunúť doplnok nadol</string>
-    <string name="addons_move_up">Presunúť doplnok nahor</string>
-    <string name="compose_player_fetch_subtitles">Klepnutím načítate titulky</string>
-    <string name="theme_sumi">Sumi</string>
-    <string name="settings_homescreen_hide_catalog_underline">Skryť podčiarknutie katalógu</string>
-    <string name="settings_homescreen_hide_catalog_underline_description">Odstrániť zvýrazňovací riadok pod názvami katalógov a kolekcií v celej aplikácii.</string>
-    <string name="settings_tmdb_original_title_language">Pôvodný jazyk</string>
-    <string name="settings_tmdb_original_title_language_description">Uprednostniť pôvodné názvy, logá, plagáty a pozadia. Ak nie sú dostupné, použije sa preferovaný jazyk.</string>
-    <string name="settings_tmdb_section_credentials">PRIHLASOVACIE ÚDAJE</string>
-    <string name="theme_messenger">Messenger</string>
-    <string name="theme_amethyst">Ametyst</string>
-    <string name="theme_blossom">Kvet</string>
-    <string name="theme_lagoon">Lagúna</string>
-    <string name="theme_sunset">Západ slnka</string>
-    <string name="settings_appearance_theme_classic">Klasické témy</string>
-    <string name="settings_appearance_theme_enhanced">Vylepšené témy</string>
-    <string name="settings_appearance_theme_custom_first">Prvá farba</string>
-    <string name="settings_appearance_theme_custom_second">Druhá farba</string>
-    <string name="settings_appearance_theme_animation_style">Štýl animácie</string>
-    <string name="theme_animation_flow">Tok</string>
-    <string name="theme_animation_shimmer">Lesk</string>
-    <string name="theme_animation_wave">Vlna</string>
-    <string name="theme_animation_vivid_wave">Živá vlna</string>
-    <string name="theme_animation_still">Statické</string>
-    <string name="theme_color_pink">Ružová</string>
-    <string name="theme_color_purple">Fialová</string>
-    <string name="theme_color_blue">Modrá</string>
-    <string name="theme_color_cyan">Azúrová</string>
-    <string name="theme_color_green">Zelená</string>
-    <string name="theme_color_yellow">Žltá</string>
-    <string name="theme_color_red">Červená</string>
-    <string name="theme_color_white">Biela</string>
-    <string name="compose_settings_page_ai_assistant">AI asistent</string>
-    <string name="settings_integrations_ai_description">Chatujte o filmoch a seriáloch pomocou rýchlych bezplatných modelov Cerebras alebo Groq</string>
-    <string name="ai_settings_section_general">ASISTENT</string>
-    <string name="ai_settings_section_access">PRÍSTUP K POSKYTOVATEĽOVI</string>
-    <string name="ai_settings_enable">Zapnúť AI asistenta</string>
-    <string name="ai_settings_enable_description">Zobrazí tlačidlo asistenta na stránkach detailov filmov a seriálov</string>
-    <string name="ai_settings_provider">Poskytovateľ AI</string>
-    <string name="ai_settings_api_key">API kľúč</string>
-    <string name="ai_settings_api_key_help">Vytvorte bezplatný API kľúč, vložte ho nižšie a uložte. Kľúč zostane v tomto zariadení.</string>
-    <string name="ai_settings_model">Model</string>
-    <string name="ai_settings_model_help">Odporúčané predvoľby používajú GPT-OSS 120B priamo cez Cerebras alebo Groq.</string>
-    <string name="ai_settings_fallback_help">Odporúčané: nastavte Cerebras aj Groq. Pri dočasnej záťaži alebo chybách kvóty asistent automaticky skúsi druhého poskytovateľa.</string>
-    <string name="ai_settings_get_key">Získať bezplatný kľúč</string>
-    <string name="ai_settings_section_web_search">WEBOVÉ VYHĽADÁVANIE</string>
-    <string name="ai_settings_web_search">Automatické webové vyhľadávanie</string>
-    <string name="ai_settings_web_search_description">Vyhľadá v dôveryhodných zdrojoch konkrétne otázky, na ktoré metadata titulu nevedia odpovedať.</string>
-    <string name="ai_settings_tavily_key">Tavily API kľúč</string>
-    <string name="ai_settings_tavily_description">Tavily poskytuje 1000 bezplatných kreditov na vyhľadávanie mesačne bez kreditnej karty. Zdroje sa zobrazujú pod každou odpoveďou.</string>
-    <string name="ai_chat_title">Spýtať sa Nuvia</string>
-    <string name="ai_chat_disclaimer">Opýtajte sa čokoľvek o tomto titule. Spoilery zostanú skryté, pokiaľ si ich výslovne nevyžiadate.</string>
-    <string name="ai_chat_configure">Ak chcete použiť asistenta, otvorte Nastavenia &gt; Integrácie &gt; AI asistent, vyberte poskytovateľa a zadajte bezplatný API kľúč. Odporúčame Cerebras a Groq.</string>
-    <string name="ai_chat_hint">Opýtajte sa na tento titul…</string>
-    <string name="ai_chat_prompt_recommend">Oplatí sa pozerať bez spoilerov?</string>
-    <string name="ai_chat_prompt_explain">Čo by som mal vedieť pred sledovaním?</string>
-    <string name="ai_chat_prompt_similar">Odporuč podobné tituly</string>
-    <string name="ai_chat_error">Asistent nemohol odpovedať. Skontrolujte kľúč a skúste to znova.</string>
-    <string name="nuvio_enhanced_subtitle_sync_title">Synchronizácia titulkov</string>
-    <string name="nuvio_enhanced_subtitle_sync_desc">Zobrazí ovládanie časovania a počas prehrávania sleduje aktívny riadok.</string>
-    <string name="nuvio_enhanced_player_clock_title">Čas v prehrávači</string>
-    <string name="nuvio_enhanced_player_clock_desc">Zobrazí aktuálny čas a odhadovaný koniec, keď sú ovládacie prvky viditeľné.</string>
-    <string name="player_clock_ends_at">Končí o %1$s</string>
-    <string name="player_random_next_enabled">Náhodná ďalšia epizóda zapnutá</string>
-    <string name="player_random_next_disabled">Náhodná ďalšia epizóda vypnutá</string>
-    <string name="nuvio_enhanced_category_all">Všetko</string>
-    <string name="nuvio_enhanced_category_core">Základné</string>
-    <string name="nuvio_enhanced_category_home">Domov</string>
-    <string name="nuvio_enhanced_category_player">Prehrávač</string>
-    <string name="nuvio_enhanced_category_system">Systém</string>
-    <string name="nuvio_enhanced_category_new">Nové</string>
-    <string name="nuvio_enhanced_section_player_tools">Prehrávač a titulky</string>
-    <string name="nuvio_enhanced_subtitle_selector_title">Výber titulkov</string>
-    <string name="nuvio_enhanced_subtitle_selector_desc">Choose the Mew language-grouped selector or the Standard layout.</string>
-    <string name="nuvio_enhanced_subtitle_selector_enhanced">Mew</string>
-    <string name="nuvio_enhanced_subtitle_selector_nuvio">Standard</string>
-    <string name="community_donation_progress_fee_notice">Zobrazená suma je pred poplatkami za platbu a bankovými poplatkami, takže prijatá suma môže byť nižšia.</string>
-    <string name="downloads_download_settings">Nastavenia sťahovania</string>
-    <string name="downloads_auto_select">Automatický výber</string>
-    <string name="downloads_auto_select_desc">Automaticky vyberie najlepší dostupný zdroj pre každú epizódu.</string>
-    <string name="downloads_preferred_quality">Preferovaná kvalita</string>
-    <string name="downloads_download_mode">Režim sťahovania</string>
-    <string name="downloads_download_all_at_once">Všetko naraz</string>
-    <string name="downloads_download_one_at_a_time">Jeden po jednom</string>
-    <string name="downloads_automatic">Automaticky</string>
-    <string name="downloads_quality_best">Najlepšie</string>
-    <string name="downloads_auto_selecting">Výber zdrojov…</string>
-    <string name="downloads_download_started">Sťahovanie sa začalo</string>
-    <string name="downloads_status_waiting">Čaká sa</string>
-    <string name="live_tv_guide_title">TV program obľúbených kanálov</string>
-    <string name="live_tv_guide_next_24_hours">Teraz · nasledujúcich 24 hodín</string>
-    <string name="live_tv_guide_hour_range">+%1$d až +%2$d hodín</string>
-    <string name="live_tv_guide_favorite_channel_count">%1$d obľúbených kanálov</string>
-    <string name="live_tv_guide_earlier">Skorší program</string>
-    <string name="live_tv_guide_later">Neskorší program</string>
-    <string name="live_tv_guide_now">Teraz</string>
-    <string name="live_tv_guide_no_favorites_title">Zatiaľ žiadne obľúbené kanály</string>
-    <string name="live_tv_guide_no_favorites_body">Označte kanály v živom vysielaní hviezdičkou a automaticky sa tu zobrazia.</string>
-    <string name="live_tv_guide_loading">Načítava sa program XMLTV…</string>
-    <string name="live_tv_programme_status_live">PRÁVE NAŽIVO</string>
-    <string name="live_tv_programme_status_upcoming">NADCHÁDZAJÚCE</string>
-    <string name="live_tv_programme_status_ended">SKONČILO</string>
-    <string name="live_tv_programme_flag_new">Nové</string>
-    <string name="live_tv_programme_flag_premiere">Premiéra</string>
-    <string name="live_tv_programme_flag_repeat">Opakovanie</string>
-    <string name="live_tv_programme_detail_category">Kategória</string>
-    <string name="live_tv_programme_detail_episode">Epizóda</string>
-    <string name="live_tv_programme_detail_rating">Hodnotenie</string>
-    <string name="live_tv_programme_detail_date">Dátum</string>
-    <string name="live_tv_programme_detail_country">Krajina</string>
-    <string name="live_tv_programme_detail_language">Jazyk</string>
-    <string name="live_tv_programme_detail_status">Stav</string>
-    <string name="live_tv_programme_watch_live">SLEDOVAŤ NAŽIVO</string>
-    <string name="live_tv_programme_open_live">OTVORIŤ ŽIVÝ KANÁL TERAZ</string>
-    <string name="batch_download_failed_multiple">%1$d episodes could not be queued</string>
-    <string name="batch_download_failed_single">%1$d episode could not be queued</string>
-    <string name="downloads_action_continue_source_selection">Continue to source selection</string>
-    <string name="downloads_action_deselect">Deselect</string>
-    <string name="downloads_action_pause_count">Pause (%1$d)</string>
-    <string name="downloads_action_queue">Queue download</string>
-    <string name="downloads_action_resume_count">Resume (%1$d)</string>
-    <string name="downloads_deselect_all">Deselect all</string>
-    <string name="downloads_empty_active">No active or queued downloads</string>
-    <string name="downloads_episode_fallback_title">Episode %1$d</string>
-    <string name="downloads_episodes_selected">%1$d episodes selected</string>
-    <string name="downloads_episodes_selected_multi_season">%1$d episodes selected across %2$d seasons</string>
-    <string name="downloads_next_season">Next season</string>
-    <string name="downloads_override_source">Change</string>
-    <string name="downloads_season_step_indicator">Season %1$d of %2$d</string>
-    <string name="downloads_select_all">Select all</string>
-    <string name="downloads_select_source_dialog_title">Select stream for E%1$d</string>
-    <string name="downloads_select_source_dialog_title_single">Select stream</string>
-    <string name="downloads_select_unwatched">Select unwatched</string>
-    <string name="downloads_selected_count">%1$d selected</string>
-    <string name="downloads_show_fallback_title">Show</string>
-    <string name="downloads_status_already_in_progress">Download already active or queued</string>
-    <string name="downloads_status_queued">Queued</string>
-    <string name="downloads_stream_fallback_title">Stream</string>
-    <string name="downloads_stream_selected">Stream selected</string>
-    <string name="downloads_summary_completed">%1$d completed</string>
-    <string name="downloads_view_empty">No downloads in this view</string>
-    <string name="season_download_already_downloaded">Already downloaded</string>
-    <string name="season_download_finding_source">Finding source…</string>
-    <string name="season_download_no_source_found">No stream found</string>
-    <string name="season_download_season_count">%1$s (%2$d)</string>
-    <string name="downloads_episode_label">S%1$d:E%2$d • %3$s</string>
+
+    <string name="compose_player_night_mode">Nočný režim</string>
+    <string name="downloads_delete_message">Uvoľní sa %1$s v tomto zariadení.</string>
+    <string name="downloads_delete_title">Odstrániť %1$s?</string>
+    <string name="downloads_downloading_count">Sťahuje sa %1$d</string>
+    <string name="downloads_empty_message">Dlho podržte stream a vyberte možnosť Stiahnuť súbor, aby ste ho mohli sledovať offline.</string>
+    <string name="downloads_pause_all">Pozastaviť všetko</string>
+    <string name="downloads_resume_all">Pokračovať vo všetkom</string>
+    <string name="downloads_section_downloaded">Stiahnuté</string>
+    <string name="downloads_speed">%1$s/s</string>
+    <string name="downloads_watched_count">Pozreté: %1$d</string>
+    <string name="settings_appearance_app_icon_gold">Zlatá</string>
+    <string name="settings_homescreen_follow_addons_order">Riadiť sa poradím doplnkov</string>
+    <string name="settings_homescreen_follow_addons_order_description">Katalógy sa riadia poradím doplnkov a manifestom každého doplnku. Kolekcie je stále možné presúvať medzi doplnkami.</string>
+    <string name="settings_continue_watching_blur_calendar_title">Rozmazať nepozreté v kalendári</string>
+    <string name="settings_continue_watching_calendar_only_description">Karty s plagátmi nezobrazujú náhľady epizód, takže toto nastavenie sa vzťahuje iba na kalendár epizód.</string>
+    <string name="settings_continue_watching_use_episode_thumbnails_calendar_title">Uprednostňovať náhľady epizód v kalendári</string>
+    <string name="settings_playback_still_watching">Stále sledujete?</string>
+    <string name="settings_playback_still_watching_description">Výzva po po sebe idúcich automaticky prehraných epizódach.</string>
+    <string name="settings_playback_still_watching_threshold">Prah epizód</string>
+    <string name="settings_playback_subtitle_show_preferred_only_needs_language">Najprv vyberte preferovaný alebo sekundárny jazyk titulkov.</string>
+    <string name="settings_playback_night_mode">Nočný režim</string>
+    <string name="settings_playback_night_mode_description">Zosilňuje dialógy a tiché zvuky, takže môžete ponechať nízku hlasitosť. Funguje s prehrávačom ExoPlayer.</string>
+    <string name="settings_playback_night_mode_off">Vypnuté</string>
+    <string name="settings_playback_night_mode_light">Jemný</string>
+    <string name="settings_playback_night_mode_light_desc">Jemné zvýraznenie, až do +6 dB</string>
+    <string name="settings_playback_night_mode_medium">Stredný</string>
+    <string name="settings_playback_night_mode_medium_desc">Dialógy sú jasne zvýraznené, až do +10 dB</string>
+    <string name="settings_playback_night_mode_strong">Silný</string>
+    <string name="settings_playback_night_mode_strong_desc">Až do +15 dB na nočné sledovanie pri nízkej hlasitosti</string>
+    <string name="player_still_watching_title">Stále sledujete?</string>
+    <string name="player_still_watching_countdown">Zastaví sa za %1$d</string>
+    <string name="player_still_watching_exit">Ukončiť</string>
+    <string name="cw_premiere">Premiéra</string>
+    <string name="cw_premiere_date">Premiéra %1$s</string>
+    <string name="cw_premiere_today">Premiéra dnes</string>
+    <string name="cw_premiere_tomorrow">Premiéra zajtra</string>
+    <string name="settings_p2p_cache_memory_only">Len v pamäti</string>
+    <string name="settings_p2p_cache_memory_only_description">Údaje torrentu zostávajú v pamäti RAM a nikdy sa nezapisujú do úložiska. Pri posunutí späť sa stiahnu znova.</string>
+    <string name="subtitle_customize_ass">Prispôsobiť štýlovanie ASS/SSA</string>
+    <string name="calendar_title">Kalendár</string>
+    <string name="calendar_today">Dnes</string>
+    <string name="calendar_tomorrow">Zajtra</string>
+    <string name="calendar_yesterday">Včera</string>
+    <string name="calendar_updating">Aktualizuje sa…</string>
+    <string name="calendar_empty_title">Žiadne nadchádzajúce epizódy</string>
+    <string name="calendar_empty_subtitle">Nové epizódy seriálov vo vašej knižnici a seriálov, ktoré sledujete, sa zobrazia tu</string>
+    <string name="calendar_view_month">Mesiac</string>
+    <string name="calendar_view_agenda">Agenda</string>
+    <string name="calendar_previous_month">Predchádzajúci mesiac</string>
+    <string name="calendar_next_month">Nasledujúci mesiac</string>
+    <string name="calendar_day_empty">Nič sa nevysiela</string>
+    <string name="calendar_aired">Vysielané</string>
+    <string name="calendar_upcoming">Nadchádzajúce</string>
+    <string name="calendar_premiere">Premiéra</string>
+    <string name="calendar_next_airing">Ďalšie: %1$s</string>
 </resources>
