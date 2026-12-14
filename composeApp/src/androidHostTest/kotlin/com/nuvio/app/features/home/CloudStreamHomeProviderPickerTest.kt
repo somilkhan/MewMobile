@@ -1,6 +1,10 @@
 package com.nuvio.app.features.home
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -10,6 +14,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.features.cloudstream.CloudStreamCompatibility
@@ -56,6 +61,28 @@ class CloudStreamHomeProviderPickerTest {
                 ),
             )
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Role))
+    }
+
+    @Test
+    fun clickingPickerOpensMenuWithProviderRows() {
+        compose.setContent {
+            NuvioTheme {
+                var expanded by remember { mutableStateOf(false) }
+                CloudStreamHomeProviderPicker(
+                    runnableCloudStreamProviders = (1..3).map { testProvider(it) },
+                    selectedCloudStreamProviderId = null,
+                    cloudStreamProviderMenuExpanded = expanded,
+                    onCloudStreamProviderMenuExpandedChange = { expanded = it },
+                )
+            }
+        }
+
+        compose.onNodeWithTag(CLOUDSTREAM_PROVIDER_PICKER_TAG).performClick()
+
+        // Regression: the menu was a LazyColumn inside DropdownMenu, which
+        // Material3 measures with IntrinsicSize.Max and crashes when opened.
+        compose.onNodeWithText("Provider 1").assertExists()
+        compose.onNodeWithText("All extensions").assertExists()
     }
 
     @Test
