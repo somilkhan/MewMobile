@@ -4,6 +4,7 @@ package com.nuvio.app.features.home
 // catalogs are enabled). Kept out of the upstream HomeScreen.kt (same package) to
 // keep luq merges conflict-free. See MEW_INTEGRATION.md.
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,12 +28,12 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +44,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -52,7 +55,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import com.nuvio.app.core.ui.NuvioAsyncImage
 import com.nuvio.app.core.ui.NuvioInputField
 import com.nuvio.app.core.ui.NuvioToastController
@@ -75,7 +81,10 @@ import org.jetbrains.compose.resources.stringResource
 internal const val CLOUDSTREAM_PROVIDER_PICKER_TAG = "cloudstream_provider_picker"
 internal const val CLOUDSTREAM_PROVIDER_SEARCH_TAG = "cloudstream_provider_search"
 
+/** Pill height; HomeScreen reserves the same footprint at the end of its list. */
+internal val CLOUDSTREAM_PROVIDER_PILL_HEIGHT = 52.dp
 private val PROVIDER_MENU_MAX_HEIGHT = 320.dp
+private val PROVIDER_MENU_GAP = 8.dp
 private val PROVIDER_ICON_SIZE = 24.dp
 
 @Composable
@@ -126,175 +135,193 @@ internal fun CloudStreamHomeProviderPicker(
             }
         }
 
-        DropdownMenu(
-            expanded = cloudStreamProviderMenuExpanded,
-            onDismissRequest = { onCloudStreamProviderMenuExpandedChange(false) },
-            modifier = Modifier.widthIn(min = 256.dp, max = 340.dp),
-        ) {
-            if (shouldShowCloudStreamPickerSearch(runnableCloudStreamProviders.size)) {
-                NuvioInputField(
-                    value = providerQuery,
-                    onValueChange = { providerQuery = it },
-                    placeholder = stringResource(Res.string.mew_cs_picker_search_placeholder),
-                    modifier = Modifier
-                        .padding(horizontal = 12.dp, vertical = 8.dp)
-                        .testTag(CLOUDSTREAM_PROVIDER_SEARCH_TAG),
-                    trailingContent = if (providerQuery.isNotEmpty()) {
-                        {
-                            IconButton(onClick = { providerQuery = "" }) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = null,
-                                    tint = tokens.colors.textMuted,
-                                )
-                            }
-                        }
-                    } else {
-                        null
-                    },
-                )
+        if (cloudStreamProviderMenuExpanded) {
+            val menuOffsetY = with(LocalDensity.current) {
+                -(CLOUDSTREAM_PROVIDER_PILL_HEIGHT + PROVIDER_MENU_GAP).roundToPx()
             }
-
-            LazyColumn(
-                state = providerListState,
-                modifier = Modifier.heightIn(max = PROVIDER_MENU_MAX_HEIGHT),
+            Popup(
+                alignment = Alignment.BottomEnd,
+                offset = IntOffset(x = 0, y = menuOffsetY),
+                onDismissRequest = { onCloudStreamProviderMenuExpandedChange(false) },
+                properties = PopupProperties(focusable = true),
             ) {
-                item(key = "all_extensions") {
-                    val showingAll = stringResource(Res.string.mew_cs_picker_showing_all)
+                Surface(
+                    modifier = Modifier.widthIn(min = 256.dp, max = 340.dp),
+                    shape = tokens.shapes.card,
+                    color = tokens.colors.surface,
+                    border = BorderStroke(tokens.borders.thin, tokens.colors.borderDefault),
+                    shadowElevation = tokens.elevation.overlay,
+                ) {
                     Column {
-                        DropdownMenuItem(
-                            modifier = Modifier.semantics {
-                                role = Role.Button
-                                selected = selection.checkedProviderId == null
-                            },
-                            leadingIcon = {
-                                ProviderMenuIconBox {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Apps,
-                                        contentDescription = null,
-                                        tint = tokens.colors.textSecondary,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                }
-                            },
-                            text = {
-                                Text(
-                                    text = allExtensionsLabel,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            },
-                            trailingIcon = {
-                                if (selection.checkedProviderId == null) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        tint = tokens.colors.accent,
-                                        modifier = Modifier.size(20.dp),
-                                    )
-                                }
-                            },
-                            onClick = {
-                                onCloudStreamProviderMenuExpandedChange(false)
-                                HomeRepository.setSelectedCloudStreamProvider(null)
-                                NuvioToastController.show(showingAll)
-                            },
-                        )
-                        HorizontalDivider(color = tokens.colors.borderSubtle)
-                    }
-                }
-                items(filteredProviders, key = { it.id }) { provider ->
-                    val showingProvider = stringResource(
-                        Res.string.mew_cs_picker_showing_provider,
-                        provider.name,
-                    )
-                    DropdownMenuItem(
-                        modifier = Modifier.semantics {
-                            role = Role.Button
-                            selected = provider.isSelected
-                        },
-                        leadingIcon = { ProviderMenuIcon(iconUrl = provider.iconUrl) },
-                        text = {
-                            Text(
-                                text = provider.name,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                        if (shouldShowCloudStreamPickerSearch(runnableCloudStreamProviders.size)) {
+                            NuvioInputField(
+                                value = providerQuery,
+                                onValueChange = { providerQuery = it },
+                                placeholder = stringResource(Res.string.mew_cs_picker_search_placeholder),
+                                modifier = Modifier
+                                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                                    .testTag(CLOUDSTREAM_PROVIDER_SEARCH_TAG),
+                                trailingContent = if (providerQuery.isNotEmpty()) {
+                                    {
+                                        IconButton(onClick = { providerQuery = "" }) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Close,
+                                                contentDescription = null,
+                                                tint = tokens.colors.textMuted,
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    null
+                                },
                             )
-                        },
-                        trailingIcon = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                ProviderStatusDot(status = provider.status)
-                                if (provider.isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        tint = tokens.colors.accent,
-                                        modifier = Modifier.size(20.dp),
+                        }
+
+                        LazyColumn(
+                            state = providerListState,
+                            modifier = Modifier.heightIn(max = PROVIDER_MENU_MAX_HEIGHT),
+                        ) {
+                            item(key = "all_extensions") {
+                                val showingAll = stringResource(Res.string.mew_cs_picker_showing_all)
+                                Column {
+                                    DropdownMenuItem(
+                                        modifier = Modifier.semantics {
+                                            role = Role.Button
+                                            selected = selection.checkedProviderId == null
+                                        },
+                                        leadingIcon = {
+                                            ProviderMenuIconBox {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Apps,
+                                                    contentDescription = null,
+                                                    tint = tokens.colors.textSecondary,
+                                                    modifier = Modifier.size(16.dp),
+                                                )
+                                            }
+                                        },
+                                        text = {
+                                            Text(
+                                                text = allExtensionsLabel,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        },
+                                        trailingIcon = {
+                                            if (selection.checkedProviderId == null) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Check,
+                                                    contentDescription = null,
+                                                    tint = tokens.colors.accent,
+                                                    modifier = Modifier.size(20.dp),
+                                                )
+                                            }
+                                        },
+                                        onClick = {
+                                            onCloudStreamProviderMenuExpandedChange(false)
+                                            HomeRepository.setSelectedCloudStreamProvider(null)
+                                            NuvioToastController.show(showingAll)
+                                        },
+                                    )
+                                    HorizontalDivider(color = tokens.colors.borderSubtle)
+                                }
+                            }
+                            items(filteredProviders, key = { it.id }) { provider ->
+                                val showingProvider = stringResource(
+                                    Res.string.mew_cs_picker_showing_provider,
+                                    provider.name,
+                                )
+                                DropdownMenuItem(
+                                    modifier = Modifier.semantics {
+                                        role = Role.Button
+                                        selected = provider.isSelected
+                                    },
+                                    leadingIcon = { ProviderMenuIcon(iconUrl = provider.iconUrl) },
+                                    text = {
+                                        Text(
+                                            text = provider.name,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    },
+                                    trailingIcon = {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            ProviderStatusDot(status = provider.status)
+                                            if (provider.isSelected) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.Check,
+                                                    contentDescription = null,
+                                                    tint = tokens.colors.accent,
+                                                    modifier = Modifier.size(20.dp),
+                                                )
+                                            }
+                                        }
+                                    },
+                                    onClick = {
+                                        onCloudStreamProviderMenuExpandedChange(false)
+                                        HomeRepository.setSelectedCloudStreamProvider(provider.id)
+                                        NuvioToastController.show(showingProvider)
+                                    },
+                                )
+                            }
+                            if (filteredProviders.isEmpty()) {
+                                item(key = "no_matches") {
+                                    Text(
+                                        text = stringResource(Res.string.mew_cs_picker_search_empty),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = tokens.colors.textMuted,
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                                     )
                                 }
                             }
-                        },
-                        onClick = {
-                            onCloudStreamProviderMenuExpandedChange(false)
-                            HomeRepository.setSelectedCloudStreamProvider(provider.id)
-                            NuvioToastController.show(showingProvider)
-                        },
-                    )
-                }
-                if (filteredProviders.isEmpty()) {
-                    item(key = "no_matches") {
-                        Text(
-                            text = stringResource(Res.string.mew_cs_picker_search_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = tokens.colors.textMuted,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        )
-                    }
-                }
-            }
+                        }
 
-            if (onManageCloudStreamExtensionsClick != null) {
-                // Sticky footer: stays reachable instead of being buried after 48 rows.
-                HorizontalDivider(color = tokens.colors.borderSubtle)
-                DropdownMenuItem(
-                    leadingIcon = {
-                        ProviderMenuIconBox {
-                            Icon(
-                                imageVector = Icons.Rounded.Extension,
-                                contentDescription = null,
-                                tint = tokens.colors.textMuted,
-                                modifier = Modifier.size(16.dp),
+                        if (onManageCloudStreamExtensionsClick != null) {
+                            // Sticky footer: stays reachable instead of being buried after 48 rows.
+                            HorizontalDivider(color = tokens.colors.borderSubtle)
+                            DropdownMenuItem(
+                                leadingIcon = {
+                                    ProviderMenuIconBox {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Extension,
+                                            contentDescription = null,
+                                            tint = tokens.colors.textMuted,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    }
+                                },
+                                text = {
+                                    Text(
+                                        text = stringResource(Res.string.mew_cs_picker_manage_extensions),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                },
+                                onClick = {
+                                    onCloudStreamProviderMenuExpandedChange(false)
+                                    onManageCloudStreamExtensionsClick()
+                                },
                             )
                         }
-                    },
-                    text = {
-                        Text(
-                            text = stringResource(Res.string.mew_cs_picker_manage_extensions),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    onClick = {
-                        onCloudStreamProviderMenuExpandedChange(false)
-                        onManageCloudStreamExtensionsClick()
-                    },
-                )
+                    }
+                }
             }
         }
 
         Box(
             modifier = Modifier
-                .height(52.dp)
-                .clip(CircleShape)
-                .background(
-                    tokens.colors.surface.copy(alpha = 0.82f),
+                .height(CLOUDSTREAM_PROVIDER_PILL_HEIGHT)
+                .shadow(
+                    elevation = tokens.elevation.modal,
+                    shape = CircleShape,
                 )
+                .clip(CircleShape)
+                .background(tokens.colors.surface)
                 .border(
-                    width = 1.dp,
-                    color = tokens.colors.borderDefault.copy(alpha = 0.30f),
+                    width = tokens.borders.thin,
+                    color = tokens.colors.borderDefault.copy(alpha = 0.45f),
                     shape = CircleShape,
                 )
                 .clickable(
