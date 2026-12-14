@@ -4,7 +4,7 @@ import com.nuvio.app.core.ui.AppTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import nuvio.composeapp.generated.resources.Res
-import nuvio.composeapp.generated.resources.mew_brand_logo
+import nuvio.composeapp.generated.resources.mew_wordmark
 
 class AppIconOptionTest {
     @Test
@@ -35,10 +35,10 @@ class AppIconOptionTest {
         // Mew hook: upstream Nuvio wordmark artwork must never surface, whatever
         // icon or theme is selected.
         AppIconOption.entries.forEach { icon ->
-            assertEquals(Res.drawable.mew_brand_logo, icon.wordmarkResource)
+            assertEquals(Res.drawable.mew_wordmark, icon.wordmarkResource)
         }
         assertEquals(
-            Res.drawable.mew_brand_logo,
+            Res.drawable.mew_wordmark,
             AppTheme.GOLD.wordmarkResource(AppIconOption.COPPER),
         )
     }
