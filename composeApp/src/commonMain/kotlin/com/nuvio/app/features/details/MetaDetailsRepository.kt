@@ -82,6 +82,9 @@ object MetaDetailsRepository {
                 _uiState.value = MetaDetailsUiState(
                     requestKey = requestKey,
                     errorMessage = "CloudStream detail could not be loaded",
+                    // A disallowed/unavailable CloudStream provider is a provider
+                    // failure, not a network one: reconnecting must not retry it.
+                    isProviderErrorMessage = true,
                 )
                 return
             }
@@ -114,6 +117,10 @@ object MetaDetailsRepository {
                             requestKey = requestKey,
                             errorMessage = specificMessage ?: "CloudStream detail could not be loaded",
                             isSpecificErrorMessage = specificMessage != null,
+                            // Every CloudStream detail failure is a provider failure,
+                            // even when the provider gave no message: reconnecting
+                            // must not auto-retry it (only Retry may).
+                            isProviderErrorMessage = true,
                         )
                     },
                 )
@@ -229,6 +236,7 @@ object MetaDetailsRepository {
                 _uiState.value = MetaDetailsUiState(
                     requestKey = requestKey,
                     errorMessage = getString(Res.string.details_no_addon_meta),
+                    isProviderErrorMessage = isProviderFailureNow(),
                 )
                 activeRequestKey = null
                 return@launch
@@ -268,6 +276,7 @@ object MetaDetailsRepository {
             _uiState.value = MetaDetailsUiState(
                 requestKey = requestKey,
                 errorMessage = getString(Res.string.details_load_failed_all_addons),
+                isProviderErrorMessage = isProviderFailureNow(),
             )
             activeRequestKey = null
         }
@@ -286,6 +295,14 @@ object MetaDetailsRepository {
         val state = _uiState.value
         return !state.isLoading && state.requestKey == "$type:$id" && state.errorMessage != null
     }
+
+    /**
+     * A native meta failure is a provider failure only when the network was
+     * usable at failure time: while offline it is a network failure, and an
+     * offline->online flip may retry it.
+     */
+    private fun isProviderFailureNow(): Boolean =
+        !NetworkStatusRepository.uiState.value.isOfflineLike
 
     /**
      * True when the meta for this request was produced with the currently active

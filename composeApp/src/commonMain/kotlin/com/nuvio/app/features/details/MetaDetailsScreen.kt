@@ -465,7 +465,7 @@ fun MetaDetailsScreen(
                 observedOfflineState = false
                 // Reconnecting retries a network failure, not a provider failure:
                 // an honest provider error stays until the user taps Retry.
-                if (displayedMeta == null && !uiState.isLoading && !uiState.isSpecificErrorMessage) {
+                if (uiState.shouldRetryOnReconnect(type, id)) {
                     MetaDetailsRepository.load(type, id)
                 }
             }
