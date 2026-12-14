@@ -982,7 +982,9 @@ private fun CloudStreamPluginCard(
     val actionBlockers = buildList {
         if (!securityWarningAccepted) add(copy.acceptSecurityWarningFailure)
         if (!plugin.metadata.status.canInstall) add(copy.pluginDownFailure)
-        if (!plugin.isInstalled) add(copy.notInstalledReason)
+        // notInstalledReason is a switch blocker (see switchBlockers): for an
+        // uninstalled plugin the Install button is enabled once the security
+        // warning is accepted, so it must not be listed under the actions.
         if (plugin.isInstalled && !plugin.verified) add(copy.unverifiedReason)
     }
     NuvioSurfaceCard(
