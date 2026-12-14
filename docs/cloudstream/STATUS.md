@@ -51,6 +51,7 @@ Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds ba
 ## Retest notes (FIXER-4, 2026-12-14)
 
 - NiceHttp `HTTP_PROXY_AUTH` (407) in logcat: not caused by Mew's configuration. The add-on OkHttp client explicitly sets `Proxy.NO_PROXY` (`composeApp/src/androidMain/kotlin/com/nuvio/app/features/addons/AddonPlatform.android.kt:173`). The CloudStream NiceHttp client (`composeApp/src/androidFull/kotlin/com/lagradost/cloudstream3/network/RequestsHelper.kt:28-45`) sets no proxy at all, so OkHttp falls back to the JVM default `ProxySelector`, i.e. the phone's configured HTTP proxy. A 407 is that proxy demanding credentials. Pending-user evidence (check the phone's Wi-Fi/global proxy setting); no code change.
+- Animetsu series details: the provider itself returns null for that series load. The app now surfaces it honestly in ~2.35s as a provider error; the existing discriminator line `CloudStream load provider returned null ... responseNull=true` (`composeApp/src/androidFull/kotlin/com/nuvio/app/features/cloudstream/CloudStreamPlatformRuntime.android.kt:1015-1022`) already records it, so no extra diagnostic was added. No per-extension hack: open until device evidence shows official CloudStream loads it.
 
 ## Known limitations (end-of-mission device pass decides)
 
