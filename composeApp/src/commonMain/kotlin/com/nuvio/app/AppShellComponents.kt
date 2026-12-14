@@ -177,6 +177,7 @@ internal data class AppTabActions(
     val onCollectionsSettingsClick: () -> Unit = {},
     val onWatchPartySettingsClick: () -> Unit = {},
     val onFolderClick: ((collectionId: String, folderId: String) -> Unit)? = null,
+    val onCloudStreamSettingsClick: (() -> Unit)? = null,
     val onRequestedSettingsPageConsumed: () -> Unit = {},
     val onInitialHomeContentRendered: () -> Unit = {},
 )
@@ -211,6 +212,7 @@ internal fun AppTabHost(
                             onContinueWatchingLongPress = actions.onContinueWatchingLongPress,
                             continueWatchingDisintegrationRequest = state.continueWatchingDisintegrationRequest,
                             onFolderClick = actions.onFolderClick,
+                            onCloudStreamSettingsClick = actions.onCloudStreamSettingsClick,
                             onFirstCatalogRendered = actions.onInitialHomeContentRendered,
                         )
                     }

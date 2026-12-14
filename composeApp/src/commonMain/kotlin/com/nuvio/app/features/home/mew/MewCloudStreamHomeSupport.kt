@@ -123,6 +123,54 @@ internal fun selectHomeCloudStreamPlugins(
     }
 }
 
+internal const val CLOUDSTREAM_ALL_EXTENSIONS_LABEL = "All extensions"
+
+/**
+ * The CS3 Home picker only makes sense when CloudStream discovery is allowed and at
+ * least one provider can run. Without this gate the picker stayed visible (and did
+ * nothing) when discovery was off, because it only looked at the provider list.
+ */
+internal fun shouldShowCloudStreamHomeProviderPicker(
+    hasActiveAddons: Boolean,
+    runnableProviderCount: Int,
+    discoveryAllowed: Boolean,
+): Boolean = !hasActiveAddons && runnableProviderCount > 0 && discoveryAllowed
+
+/**
+ * What the CS3 Home picker shows for a repository selection: the button label, which
+ * row carries the check mark and which provider actually drives the shelves.
+ *
+ * A stale selection (the provider was removed or disabled after it was picked) is
+ * displayed as "All extensions" with the check on that row - the same fallback
+ * [selectHomeCloudStreamPlugins] applies - instead of the old label/check mismatch
+ * (the label fell back but no row was checked).
+ */
+internal data class CloudStreamPickerSelection(
+    val label: String,
+    val checkedProviderId: String?,
+    val effectiveProviderId: String?,
+    val isStale: Boolean,
+)
+
+internal fun resolveCloudStreamPickerSelection(
+    runnableProviders: List<CloudStreamPluginItem>,
+    selectedProviderId: String?,
+): CloudStreamPickerSelection {
+    val effectiveProviderId = selectedProviderId?.takeIf { selected ->
+        runnableProviders.any { it.metadata.id.value == selected }
+    }
+    val selectedProvider = effectiveProviderId?.let { id ->
+        runnableProviders.first { it.metadata.id.value == id }
+    }
+    return CloudStreamPickerSelection(
+        label = selectedProvider?.metadata?.name.takeIf { !it.isNullOrBlank() }
+            ?: CLOUDSTREAM_ALL_EXTENSIONS_LABEL,
+        checkedProviderId = effectiveProviderId,
+        effectiveProviderId = effectiveProviderId,
+        isStale = selectedProviderId != null && effectiveProviderId == null,
+    )
+}
+
 internal fun StringBuilder.appendCloudStreamHomeRequestKey(
     registryRevision: Long,
     cloudPlugins: List<CloudStreamPluginItem>,

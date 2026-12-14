@@ -2,8 +2,17 @@ package com.nuvio.app.features.home
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import com.nuvio.app.features.cloudstream.CloudStreamCompatibility
+import com.nuvio.app.features.cloudstream.CloudStreamPlatformSupport
+import com.nuvio.app.features.cloudstream.CloudStreamPluginId
+import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
+import com.nuvio.app.features.cloudstream.CloudStreamPluginMetadata
+import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
+import com.nuvio.app.features.cloudstream.CloudStreamRuntimeKind
 import com.nuvio.app.features.cloudstream.CloudStreamSearchItem
 import com.nuvio.app.features.cloudstream.CloudStreamTvType
 
@@ -76,4 +85,180 @@ class HomeCloudStreamProviderSelectionTest {
         assertEquals(listOf("cloudstream:provider-storage-key:0:Movies", "cloudstream:provider-storage-key:1:Series"), sections.map { it.key })
         assertTrue(sections.all { (it.target as com.nuvio.app.features.catalog.CatalogTarget.CloudStream).providerId == providerId })
     }
+
+    @Test
+    fun pickerSelectionFallsBackToAllExtensionsWithoutSelection() {
+        val selection = resolveCloudStreamPickerSelection(
+            runnableProviders = listOf(runnableProvider("Alpha"), runnableProvider("Beta")),
+            selectedProviderId = null,
+        )
+
+        assertEquals(CLOUDSTREAM_ALL_EXTENSIONS_LABEL, selection.label)
+        assertNull(selection.checkedProviderId)
+        assertNull(selection.effectiveProviderId)
+        assertFalse(selection.isStale)
+    }
+
+    @Test
+    fun pickerSelectionUsesRunnableProviderForValidSelection() {
+        val alpha = runnableProvider("Alpha")
+        val selection = resolveCloudStreamPickerSelection(
+            runnableProviders = listOf(alpha, runnableProvider("Beta")),
+            selectedProviderId = alpha.metadata.id.value,
+        )
+
+        assertEquals("Alpha", selection.label)
+        assertEquals(alpha.metadata.id.value, selection.checkedProviderId)
+        assertEquals(alpha.metadata.id.value, selection.effectiveProviderId)
+        assertFalse(selection.isStale)
+    }
+
+    @Test
+    fun pickerSelectionDisplaysStaleSelectionAsAllExtensions() {
+        val selection = resolveCloudStreamPickerSelection(
+            runnableProviders = listOf(runnableProvider("Alpha")),
+            selectedProviderId = "https://example.com/repo.json#Removed",
+        )
+
+        // The label and the checked row agree: stale means "all", not "All sources with no check".
+        assertEquals(CLOUDSTREAM_ALL_EXTENSIONS_LABEL, selection.label)
+        assertNull(selection.checkedProviderId)
+        assertNull(selection.effectiveProviderId)
+        assertTrue(selection.isStale)
+    }
+
+    @Test
+    fun pickerSelectionWithOneProviderStaysOnAllUntilPicked() {
+        val only = runnableProvider("Only")
+
+        val all = resolveCloudStreamPickerSelection(listOf(only), selectedProviderId = null)
+        assertEquals(CLOUDSTREAM_ALL_EXTENSIONS_LABEL, all.label)
+        assertNull(all.checkedProviderId)
+
+        val picked = resolveCloudStreamPickerSelection(listOf(only), selectedProviderId = only.metadata.id.value)
+        assertEquals("Only", picked.label)
+        assertEquals(only.metadata.id.value, picked.checkedProviderId)
+    }
+
+    @Test
+    fun pickerSelectionWithNoProvidersIsAlwaysAllExtensions() {
+        val noSelection = resolveCloudStreamPickerSelection(emptyList(), selectedProviderId = null)
+        assertEquals(CLOUDSTREAM_ALL_EXTENSIONS_LABEL, noSelection.label)
+        assertNull(noSelection.checkedProviderId)
+        assertFalse(noSelection.isStale)
+
+        val staleSelection = resolveCloudStreamPickerSelection(
+            emptyList(),
+            selectedProviderId = "https://example.com/repo.json#Gone",
+        )
+        assertEquals(CLOUDSTREAM_ALL_EXTENSIONS_LABEL, staleSelection.label)
+        assertNull(staleSelection.checkedProviderId)
+        assertTrue(staleSelection.isStale)
+    }
+
+    @Test
+    fun selectHomeCloudStreamPluginsFallsBackToAllProvidersForStaleSelection() {
+        val alpha = runnableProvider("Alpha")
+        val beta = runnableProvider("Beta")
+        val providers = listOf(alpha, beta)
+
+        assertEquals(
+            providers,
+            selectHomeCloudStreamPlugins(
+                plugins = providers,
+                hasAddonCatalogs = false,
+                selectedProviderId = "https://example.com/repo.json#Removed",
+            ),
+        )
+        assertEquals(
+            listOf(alpha),
+            selectHomeCloudStreamPlugins(
+                plugins = providers,
+                hasAddonCatalogs = false,
+                selectedProviderId = alpha.metadata.id.value,
+            ),
+        )
+        assertEquals(
+            emptyList(),
+            selectHomeCloudStreamPlugins(
+                plugins = emptyList(),
+                hasAddonCatalogs = false,
+                selectedProviderId = "https://example.com/repo.json#Removed",
+            ),
+        )
+        assertEquals(
+            emptyList(),
+            selectHomeCloudStreamPlugins(
+                plugins = providers,
+                hasAddonCatalogs = true,
+                selectedProviderId = alpha.metadata.id.value,
+            ),
+        )
+    }
+
+    @Test
+    fun providerPickerRequiresDiscoveryAndRunnableProviders() {
+        assertTrue(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = false,
+                runnableProviderCount = 1,
+                discoveryAllowed = true,
+            ),
+        )
+        // Discovery off: the picker would be a dead control, so it is hidden.
+        assertFalse(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = false,
+                runnableProviderCount = 1,
+                discoveryAllowed = false,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = true,
+                runnableProviderCount = 1,
+                discoveryAllowed = true,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = false,
+                runnableProviderCount = 0,
+                discoveryAllowed = true,
+            ),
+        )
+    }
+
+    private fun runnableProvider(
+        name: String,
+        repositoryUrl: String = "https://example.com/repo.json",
+    ): CloudStreamPluginItem = CloudStreamPluginItem(
+        metadata = CloudStreamPluginMetadata(
+            id = CloudStreamPluginId(repositoryUrl, internalName = name),
+            repositoryManifestUrl = repositoryUrl,
+            packageUrl = "$repositoryUrl/$name.cs3",
+            status = CloudStreamPluginStatus.Ok,
+            version = 1,
+            name = name,
+            internalName = name,
+            authors = emptyList(),
+            description = null,
+            fileSize = null,
+            projectUrl = null,
+            language = null,
+            tvTypes = listOf(CloudStreamTvType.Movie),
+            rawTvTypes = listOf(CloudStreamTvType.Movie.name),
+            iconUrl = null,
+            apiVersion = 1,
+            fileHash = null,
+        ),
+        compatibility = CloudStreamCompatibility(
+            runtimeKind = CloudStreamRuntimeKind.PrecompiledCrossPlatformAdapter,
+            platformSupport = CloudStreamPlatformSupport.AndroidAndIos,
+            reason = "",
+        ),
+        installedVersion = 1,
+        enabled = true,
+        verified = true,
+    )
 }

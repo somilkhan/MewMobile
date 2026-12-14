@@ -192,6 +192,16 @@ fun StreamsScreen(
     val noDirectStreamLinkText = stringResource(Res.string.streams_no_direct_link)
     var streamActionsTarget by remember(videoId) { mutableStateOf<StreamItem?>(null) }
     var streamSearchQuery by rememberSaveable(videoId) { mutableStateOf("") }
+    // Changing the provider filter swaps the visible result set; a query kept from the
+    // previous group would silently hide everything in the newly selected one.
+    // Track the previous value so a restored query survives recomposition/rotation.
+    var previousProviderFilter by remember { mutableStateOf(uiState.selectedFilter) }
+    LaunchedEffect(uiState.selectedFilter) {
+        if (uiState.selectedFilter != previousProviderFilter) {
+            previousProviderFilter = uiState.selectedFilter
+            streamSearchQuery = ""
+        }
+    }
     val downloadScope = rememberCoroutineScope()
     var preferredFilterApplied by remember(videoId) { mutableStateOf(false) }
     val episodeProgress = watchProgressUiState.progressForVideo(
@@ -521,10 +531,13 @@ private fun MobileStreamsLayout(
                         onRefresh = onRefresh,
                     )
                     val smartSettings by SmartStreamSettingsRepository.state.collectAsStateWithLifecycle()
+                    val listUiState = rememberStreamSearchResult(uiState, searchQuery, showSearchField)
                     val smartStreams = if (smartSettings.smartSorting) {
                         rememberSmartStreams(
-                            listState = rememberStreamSearchResult(uiState, searchQuery, showSearchField).uiState,
-                            allState = uiState,
+                            // The search hides streams, so the best pick must be chosen
+                            // from what is actually listed, not from a hidden stream.
+                            listState = listUiState.uiState,
+                            allState = listUiState.uiState,
                             debridEnabled = debridEnabled,
                             isEpisode = isEpisode,
                         ).also { state ->
@@ -546,7 +559,6 @@ private fun MobileStreamsLayout(
                         )
                     }
 
-                    val listUiState = rememberStreamSearchResult(uiState, searchQuery, showSearchField)
                     if (listUiState.isEmptyBecauseOfSearch) {
                         StreamSearchEmptyBlock(modifier = Modifier.weight(1f))
                         return@Column
@@ -1575,29 +1587,7 @@ internal fun rememberStreamSearchResult(
     query: String,
     enabled: Boolean,
 ): StreamSearchResult = remember(uiState, query, enabled) {
-    val terms = if (enabled) query.trim().lowercase().split(' ').filter { it.isNotEmpty() } else emptyList()
-    if (terms.isEmpty()) return@remember StreamSearchResult(uiState, isEmptyBecauseOfSearch = false)
-    val groups = uiState.groups.map { group ->
-        group.copy(streams = group.streams.filter { it.matchesSearchTerms(terms) })
-    }
-    val filtered = uiState.copy(groups = groups)
-    StreamSearchResult(
-        uiState = filtered,
-        isEmptyBecauseOfSearch = uiState.hasAnyStreams && !filtered.hasAnyStreams,
-    )
-}
-
-private fun StreamItem.matchesSearchTerms(terms: List<String>): Boolean {
-    val haystack = buildString {
-        name?.let { append(it).append(' ') }
-        title?.let { append(it).append(' ') }
-        description?.let { append(it).append(' ') }
-        sourceName?.let { append(it).append(' ') }
-        append(addonName).append(' ')
-        behaviorHints.filename?.let { append(it).append(' ') }
-        badges.forEach { badge -> append(badge.name).append(' ') }
-    }.lowercase()
-    return terms.all { haystack.contains(it) }
+    streamSearchResult(uiState = uiState, query = query, enabled = enabled)
 }
 
 @Composable

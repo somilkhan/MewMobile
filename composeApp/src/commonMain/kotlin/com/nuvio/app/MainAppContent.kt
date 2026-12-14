@@ -425,6 +425,7 @@ internal fun MainAppContent(
         PluginProviderTestNavigator.register(openProviderTest)
         onDispose { PluginProviderTestNavigator.unregister(openProviderTest) }
     }
+    val cloudStreamSettingsTitle = stringResource(Res.string.compose_settings_page_cloudstream)
     val accountSettingsTitle = stringResource(Res.string.compose_settings_page_account)
     val editProfileTitle = stringResource(Res.string.profile_edit_edit_title)
     val pushEditProfile: () -> Unit = { navController.navigate(ProfileEditRoute(editProfileTitle)) }
@@ -1785,6 +1786,19 @@ internal fun MainAppContent(
                                 onPluginsSettingsClick = {
                                     if (AppFeaturePolicy.pluginsEnabled) {
                                         navController.navigate(PluginsSettingsRoute(pluginsSettingsTitle))
+                                    }
+                                },
+                                onCloudStreamSettingsClick = {
+                                    if (useNativeNavigation && !isTabletLayout) {
+                                        navController.navigate(
+                                            SettingsPageRoute(
+                                                pageName = "CloudStream",
+                                                title = cloudStreamSettingsTitle,
+                                            )
+                                        )
+                                    } else {
+                                        requestedSettingsPageName = "CloudStream"
+                                        activateTab(AppScreenTab.Settings)
                                     }
                                 },
                                 onAccountSettingsClick = { navController.navigate(AccountSettingsRoute(accountSettingsTitle)) },
