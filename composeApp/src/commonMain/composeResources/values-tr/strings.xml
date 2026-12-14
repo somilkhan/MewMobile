@@ -1523,6 +1523,7 @@
     <string name="detail_logo_content_description">%1$s logosu</string>
     <string name="details_comments_load_failed">Yorumlar yüklenemedi</string>
     <string name="details_load_failed_all_addons">Detaylar hiçbir eklentiden yüklenemedi.</string>
+    <string name="details_loaded_in_different_form">Bu içerik istenenden farklı bir biçimde yüklendi. Geri dönüp yeniden açın.</string>
     <string name="details_networks">Kanallar</string>
     <string name="details_no_addon_meta">Bu içerik için meta sağlayan eklenti yok.</string>
     <string name="download_failed">İndirme olmadı</string>
