@@ -49,6 +49,36 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:Input
     abstract val tmdbApiKey: Property<String>
 
+    @get:Input
+    abstract val nuvioVersionName: Property<String>
+
+    @get:Input
+    abstract val gifSearchProvider: Property<String>
+
+    @get:Input
+    abstract val gifSearchApiKey: Property<String>
+
+    @get:Input
+    abstract val gifSearchEndpoint: Property<String>
+
+    @get:Input
+    abstract val aniListClientId: Property<String>
+
+    @get:Input
+    abstract val aniListRedirectUri: Property<String>
+
+    @get:Input
+    abstract val malClientId: Property<String>
+
+    @get:Input
+    abstract val malRedirectUri: Property<String>
+
+    @get:Input
+    abstract val updateGithubOwner: Property<String>
+
+    @get:Input
+    abstract val updateGithubRepo: Property<String>
+
     @TaskAction
     fun generate() {
         val props = Properties()
@@ -181,6 +211,51 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
             )
         }
 
+        outDir.resolve("com/nuvio/app/features/anime").apply {
+            mkdirs()
+            resolve("AnimeTrackingConfig.kt").writeText(
+                """
+                |package com.nuvio.app.features.anime
+                |
+                |object AnimeTrackingConfig {
+                |    const val ANILIST_CLIENT_ID = "${aniListClientId.get()}"
+                |    const val ANILIST_REDIRECT_URI = "${aniListRedirectUri.get()}"
+                |    const val MAL_CLIENT_ID = "${malClientId.get()}"
+                |    const val MAL_REDIRECT_URI = "${malRedirectUri.get()}"
+                |}
+                """.trimMargin()
+            )
+        }
+
+        outDir.resolve("com/nuvio/app/features/updater").apply {
+            mkdirs()
+            resolve("AppUpdateConfig.kt").writeText(
+                """
+                |package com.nuvio.app.features.updater
+                |
+                |object AppUpdateConfig {
+                |    const val GITHUB_OWNER = "${updateGithubOwner.get()}"
+                |    const val GITHUB_REPO = "${updateGithubRepo.get()}"
+                |}
+                """.trimMargin()
+            )
+        }
+
+        outDir.resolve("com/nuvio/app/features/profiles").apply {
+            mkdirs()
+            resolve("GifSearchConfig.kt").writeText(
+                """
+                |package com.nuvio.app.features.profiles
+                |
+                |object GifSearchConfig {
+                |    const val PROVIDER = "${gifSearchProvider.get()}"
+                |    const val API_KEY = "${gifSearchApiKey.get()}"
+                |    const val SEARCH_ENDPOINT = "${gifSearchEndpoint.get()}"
+                |}
+                """.trimMargin()
+            )
+        }
+
         outDir.resolve("com/nuvio/app/core/build").apply {
             mkdirs()
             resolve("AppVersionConfig.kt").writeText(
@@ -190,6 +265,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |object AppVersionConfig {
                 |    const val VERSION_NAME = "${appVersionName.get()}"
                 |    const val VERSION_CODE = ${appVersionCode.get()}
+                |    const val NUVIO_VERSION_NAME = "${nuvioVersionName.get()}"
                 |}
                 """.trimMargin()
             )
@@ -333,6 +409,46 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     supabaseFallbackUrl.set(runtimeConfigValue("NUVIO_SUPABASE_FALLBACK_URL"))
     sentryDsn.set(runtimeConfigValue("SENTRY_DSN"))
     tmdbApiKey.set(runtimeConfigValue("TMDB_API_KEY"))
+    nuvioVersionName.set("0.4.11")
+    val configuredGifSearchEndpoint = runtimeConfigValue("NUVIO_GIF_SEARCH_ENDPOINT")
+        .ifBlank { runtimeConfigValue("GIF_SEARCH_ENDPOINT") }
+    val configuredGifSearchApiKey = listOf(
+        "NUVIO_GIF_SEARCH_API_KEY",
+        "GIF_SEARCH_API_KEY",
+        "NUVIO_GIPHY_API_KEY",
+        "GIPHY_API_KEY",
+        "NUVIO_TENOR_API_KEY",
+        "TENOR_API_KEY",
+    ).firstNotNullOfOrNull { runtimeConfigValue(it).takeIf(String::isNotBlank) }.orEmpty()
+    gifSearchProvider.set(
+        runtimeConfigValue("NUVIO_GIF_SEARCH_PROVIDER").ifBlank { runtimeConfigValue("GIF_SEARCH_PROVIDER") }.ifBlank {
+            when {
+                configuredGifSearchEndpoint.isNotBlank() -> "proxy"
+                configuredGifSearchApiKey.isNotBlank() -> "giphy"
+                else -> "duckduckgo"
+            }
+        }
+    )
+    gifSearchApiKey.set(configuredGifSearchApiKey)
+    gifSearchEndpoint.set(configuredGifSearchEndpoint)
+    aniListClientId.set(runtimeConfigValue("ANILIST_CLIENT_ID").ifBlank { runtimeConfigValue("NUVIO_ANILIST_CLIENT_ID") })
+    aniListRedirectUri.set(
+        runtimeConfigValue("ANILIST_REDIRECT_URI")
+            .ifBlank { runtimeConfigValue("NUVIO_ANILIST_REDIRECT_URI", fallback = "nuvio://auth/anilist") }
+    )
+    malClientId.set(runtimeConfigValue("MAL_CLIENT_ID").ifBlank { runtimeConfigValue("NUVIO_MAL_CLIENT_ID") })
+    malRedirectUri.set(
+        runtimeConfigValue("MAL_REDIRECT_URI")
+            .ifBlank { runtimeConfigValue("NUVIO_MAL_REDIRECT_URI", fallback = "nuvio://auth/mal") }
+    )
+    updateGithubOwner.set(
+        runtimeConfigValue("MEW_UPDATE_GITHUB_OWNER")
+            .ifBlank { runtimeConfigValue("UPDATE_GITHUB_OWNER", fallback = "Somilkhan") }
+    )
+    updateGithubRepo.set(
+        runtimeConfigValue("MEW_UPDATE_GITHUB_REPO")
+            .ifBlank { runtimeConfigValue("UPDATE_GITHUB_REPO", fallback = "MewMobile") }
+    )
     sentryEnvironment.set(
         when {
             requestedGradleTasks.any { "benchmark" in it } -> "benchmark"
@@ -539,6 +655,7 @@ kotlin {
                 implementation(libs.coil.gif)
                 implementation("androidx.recyclerview:recyclerview:1.4.0")
                 implementation("com.squareup.okhttp3:okhttp:4.12.0")
+                implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:4.12.0")
                 // Bounded-time matching for the user-written rules of Usenet sorting profiles.
                 implementation("com.google.re2j:re2j:1.8")
                 implementation("com.google.code.gson:gson:2.11.0")
