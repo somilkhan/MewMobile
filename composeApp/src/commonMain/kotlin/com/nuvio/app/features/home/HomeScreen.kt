@@ -1029,6 +1029,12 @@ fun HomeScreen(
             CloudStreamRepository.initializeInBackground()
             CloudStreamRepository.uiState
         }.collectMappedAsState { state -> state.plugins.filter { it.isRunnable } }
+        val cloudStreamRepositoryNames by remember {
+            CloudStreamRepository.initializeInBackground()
+            CloudStreamRepository.uiState
+        }.collectMappedAsState { state ->
+            state.repositories.associate { it.manifest.sourceUrl to it.manifest.name }
+        }
         val selectedCloudStreamProviderId by HomeRepository.selectedCloudStreamProviderId.collectAsStateWithLifecycle()
         val tmdbSettings by remember {
             TmdbSettingsRepository.ensureLoaded()
@@ -1401,6 +1407,7 @@ fun HomeScreen(
                 cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
                 onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
                 onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
+                repositoryNames = cloudStreamRepositoryNames,
                 isLoading = homeUiState.isLoading,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)

@@ -246,30 +246,91 @@ class HomeCloudStreamProviderSelectionTest {
     fun pickerScrollIndexKeepsAllExtensionsAsRowZero() {
         val alpha = runnableProvider("Alpha")
         val beta = runnableProvider("Beta")
-        val noSelection = buildCloudStreamPickerMenuProviders(
-            runnableProviders = listOf(alpha, beta),
-            query = "",
-            selectedProviderId = null,
-        )
-        val betaSelected = buildCloudStreamPickerMenuProviders(
-            runnableProviders = listOf(alpha, beta),
-            query = "",
-            selectedProviderId = beta.metadata.id.value,
-        )
 
-        assertEquals(0, cloudStreamPickerSelectedRowIndex(noSelection))
-        assertEquals(2, cloudStreamPickerSelectedRowIndex(betaSelected))
+        assertEquals(0, cloudStreamPickerSelectedRowIndex(pickerEntries(listOf(alpha, beta))))
+        // All extensions, repository header, Alpha, Beta.
+        assertEquals(
+            3,
+            cloudStreamPickerSelectedRowIndex(
+                pickerEntries(listOf(alpha, beta), selectedProviderId = beta.metadata.id.value),
+            ),
+        )
         // Stale selection is not in the filtered list: fall back to the top row.
         assertEquals(
             0,
             cloudStreamPickerSelectedRowIndex(
-                buildCloudStreamPickerMenuProviders(
-                    runnableProviders = listOf(alpha),
-                    query = "",
+                pickerEntries(
+                    listOf(alpha),
                     selectedProviderId = "https://example.com/repo.json#Gone",
                 ),
             ),
         )
+    }
+
+    @Test
+    fun pickerGroupsProvidersByRepositoryAndSortsSectionsByName() {
+        val zetaAlpha = runnableProvider("Alpha", repositoryUrl = "https://zeta.example/repo.json")
+        val alphaBeta = runnableProvider("Beta", repositoryUrl = "https://alpha.example/repo.json")
+        val zetaGamma = runnableProvider("Gamma", repositoryUrl = "https://zeta.example/repo.json")
+
+        val groups = buildCloudStreamPickerMenuGroups(
+            providers = buildCloudStreamPickerMenuProviders(
+                runnableProviders = listOf(zetaAlpha, alphaBeta, zetaGamma),
+                query = "",
+                selectedProviderId = null,
+            ),
+            repositoryNames = mapOf(
+                "https://zeta.example/repo.json" to "Zeta Repo",
+                "https://alpha.example/repo.json" to "Alpha Repo",
+            ),
+        )
+
+        assertEquals(listOf("Alpha Repo", "Zeta Repo"), groups.map { it.displayName })
+        // Registry order is kept inside a repository group.
+        assertEquals(listOf("Alpha", "Gamma"), groups[1].providers.map { it.name })
+
+        // All extensions stays first, then one header per repository before its rows.
+        assertEquals(
+            listOf(
+                "all_extensions",
+                "repository:https://alpha.example/repo.json",
+                alphaBeta.metadata.id.value,
+                "repository:https://zeta.example/repo.json",
+                zetaAlpha.metadata.id.value,
+                zetaGamma.metadata.id.value,
+            ),
+            buildCloudStreamPickerMenuEntries(groups).map { it.key },
+        )
+    }
+
+    @Test
+    fun pickerRepositoryHeaderFallsBackToUrlHost() {
+        assertEquals(
+            "example.com",
+            cloudStreamPickerRepositoryDisplayName(
+                repositoryManifestUrl = "https://example.com/repo.json",
+                repositoryName = null,
+            ),
+        )
+        assertEquals(
+            "example.com",
+            cloudStreamPickerRepositoryDisplayName(
+                repositoryManifestUrl = "https://example.com/repo.json",
+                repositoryName = "  ",
+            ),
+        )
+        assertEquals(
+            "My Repo",
+            cloudStreamPickerRepositoryDisplayName(
+                repositoryManifestUrl = "https://example.com/repo.json",
+                repositoryName = " My Repo ",
+            ),
+        )
+        assertEquals(
+            "cdn.example.com",
+            cloudStreamRepositoryUrlHost("https://user@cdn.example.com:8443/repo.json"),
+        )
+        assertEquals("", cloudStreamRepositoryUrlHost(""))
     }
 
     @Test
@@ -349,6 +410,22 @@ class HomeCloudStreamProviderSelectionTest {
             ),
         )
     }
+
+    private fun pickerEntries(
+        providers: List<CloudStreamPluginItem>,
+        selectedProviderId: String? = null,
+        query: String = "",
+        repositoryNames: Map<String, String> = emptyMap(),
+    ): List<CloudStreamPickerMenuEntry> = buildCloudStreamPickerMenuEntries(
+        buildCloudStreamPickerMenuGroups(
+            providers = buildCloudStreamPickerMenuProviders(
+                runnableProviders = providers,
+                query = query,
+                selectedProviderId = selectedProviderId,
+            ),
+            repositoryNames = repositoryNames,
+        ),
+    )
 
     private fun runnableProvider(
         name: String,

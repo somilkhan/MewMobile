@@ -179,6 +179,7 @@ internal data class CloudStreamPickerMenuProvider(
     val iconUrl: String?,
     val status: CloudStreamPluginStatus,
     val isSelected: Boolean,
+    val repositoryManifestUrl: String,
 )
 
 internal const val CLOUDSTREAM_PICKER_SEARCH_MIN_PROVIDERS = 10
@@ -214,21 +215,116 @@ internal fun buildCloudStreamPickerMenuProviders(
                 iconUrl = provider.metadata.iconUrl,
                 status = provider.metadata.status,
                 isSelected = provider.metadata.id.value == selectedProviderId,
+                repositoryManifestUrl = provider.metadata.repositoryManifestUrl,
             )
         }
         .toList()
 }
 
+/** One repository section in the CS3 picker menu. */
+internal data class CloudStreamPickerMenuGroup(
+    val repositoryManifestUrl: String,
+    val displayName: String,
+    val providers: List<CloudStreamPickerMenuProvider>,
+)
+
+/**
+ * Groups picker rows by the repository that published them. Registry order is kept
+ * inside a repository; sections are ordered by their visible name (case-insensitive)
+ * so the list reads alphabetically even when repositories were added out of order.
+ * A blank name falls back to the repository URL host.
+ */
+internal fun buildCloudStreamPickerMenuGroups(
+    providers: List<CloudStreamPickerMenuProvider>,
+    repositoryNames: Map<String, String> = emptyMap(),
+): List<CloudStreamPickerMenuGroup> = providers
+    .groupBy { it.repositoryManifestUrl }
+    .map { (repositoryUrl, rows) ->
+        CloudStreamPickerMenuGroup(
+            repositoryManifestUrl = repositoryUrl,
+            displayName = cloudStreamPickerRepositoryDisplayName(
+                repositoryManifestUrl = repositoryUrl,
+                repositoryName = repositoryNames[repositoryUrl],
+            ),
+            providers = rows,
+        )
+    }
+    .sortedWith(
+        compareBy<CloudStreamPickerMenuGroup>(
+            { it.displayName.lowercase() },
+            { it.repositoryManifestUrl },
+        ),
+    )
+
+/** Repository name for a section header, falling back to the URL host. */
+internal fun cloudStreamPickerRepositoryDisplayName(
+    repositoryManifestUrl: String,
+    repositoryName: String?,
+): String {
+    val trimmedName = repositoryName?.trim()
+    if (!trimmedName.isNullOrEmpty()) return trimmedName
+    return cloudStreamRepositoryUrlHost(repositoryManifestUrl)
+}
+
+/** Host of a repository manifest URL without scheme, user info, port or path. */
+internal fun cloudStreamRepositoryUrlHost(repositoryManifestUrl: String): String {
+    val trimmed = repositoryManifestUrl.trim()
+    if (trimmed.isEmpty()) return ""
+    return trimmed
+        .substringAfter("://", trimmed)
+        .substringBefore('/')
+        .substringBefore('?')
+        .substringBefore('#')
+        .substringAfter('@')
+        .substringBefore(':')
+        .lowercase()
+}
+
+/** A rendered row of the CS3 picker list; [key] is stable for LazyColumn items. */
+internal sealed interface CloudStreamPickerMenuEntry {
+    val key: String
+
+    data object AllExtensions : CloudStreamPickerMenuEntry {
+        override val key: String = "all_extensions"
+    }
+
+    data class RepositoryHeader(
+        val group: CloudStreamPickerMenuGroup,
+    ) : CloudStreamPickerMenuEntry {
+        override val key: String = "repository:${group.repositoryManifestUrl}"
+    }
+
+    data class ProviderRow(
+        val provider: CloudStreamPickerMenuProvider,
+    ) : CloudStreamPickerMenuEntry {
+        override val key: String = provider.id
+    }
+}
+
+/** Flattens groups into the exact LazyColumn order: All extensions, then sections. */
+internal fun buildCloudStreamPickerMenuEntries(
+    groups: List<CloudStreamPickerMenuGroup>,
+): List<CloudStreamPickerMenuEntry> = buildList {
+    add(CloudStreamPickerMenuEntry.AllExtensions)
+    groups.forEach { group ->
+        add(CloudStreamPickerMenuEntry.RepositoryHeader(group))
+        group.providers.forEach { add(CloudStreamPickerMenuEntry.ProviderRow(it)) }
+    }
+}
+
 /**
  * LazyColumn index to scroll to when the menu opens. Row 0 is always
- * "All extensions"; a provider row is offset by that header. A stale or missing
+ * "All extensions"; repository headers count as rows too, so the index is read
+ * from the flattened entries instead of the provider list. A stale or missing
  * selection falls back to the top row instead of an out-of-range index.
  */
 internal fun cloudStreamPickerSelectedRowIndex(
-    filteredProviders: List<CloudStreamPickerMenuProvider>,
+    entries: List<CloudStreamPickerMenuEntry>,
 ): Int {
-    val selectedIndex = filteredProviders.indexOfFirst(CloudStreamPickerMenuProvider::isSelected)
-    return if (selectedIndex < 0) 0 else selectedIndex + 1
+    val selectedIndex = entries.indexOfFirst {
+        it is CloudStreamPickerMenuEntry.ProviderRow && it.provider.isSelected
+    }
+    return if (selectedIndex < 0) 0 else selectedIndex
 }
 
 /**
