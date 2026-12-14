@@ -7,6 +7,7 @@ package com.nuvio.app.features.home
 import com.nuvio.app.features.catalog.CatalogTarget
 import com.nuvio.app.features.cloudstream.CLOUDSTREAM_DISCOVERY_TIMEOUT_MS
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
+import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.cloudstream.CloudStreamSearchItem
 import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
@@ -170,6 +171,80 @@ internal fun resolveCloudStreamPickerSelection(
         isStale = selectedProviderId != null && effectiveProviderId == null,
     )
 }
+
+/** A provider row in the CS3 picker menu, already filtered and marked for the UI. */
+internal data class CloudStreamPickerMenuProvider(
+    val id: String,
+    val name: String,
+    val iconUrl: String?,
+    val status: CloudStreamPluginStatus,
+    val isSelected: Boolean,
+)
+
+internal const val CLOUDSTREAM_PICKER_SEARCH_MIN_PROVIDERS = 10
+
+/**
+ * 48 provider rows are unusable without a way to narrow them; the search field is
+ * only worth its space once the flat list gets long.
+ */
+internal fun shouldShowCloudStreamPickerSearch(providerCount: Int): Boolean =
+    providerCount > CLOUDSTREAM_PICKER_SEARCH_MIN_PROVIDERS
+
+/**
+ * Filters the picker rows by a case-insensitive name match, preserving the registry
+ * order and marking the row that currently drives Home. "All extensions" is not part
+ * of this list: the menu always renders it first.
+ */
+internal fun buildCloudStreamPickerMenuProviders(
+    runnableProviders: List<CloudStreamPluginItem>,
+    query: String,
+    selectedProviderId: String?,
+): List<CloudStreamPickerMenuProvider> {
+    val normalizedQuery = query.trim()
+    return runnableProviders
+        .asSequence()
+        .filter { provider ->
+            normalizedQuery.isEmpty() ||
+                provider.metadata.name.contains(normalizedQuery, ignoreCase = true)
+        }
+        .map { provider ->
+            CloudStreamPickerMenuProvider(
+                id = provider.metadata.id.value,
+                name = provider.metadata.name,
+                iconUrl = provider.metadata.iconUrl,
+                status = provider.metadata.status,
+                isSelected = provider.metadata.id.value == selectedProviderId,
+            )
+        }
+        .toList()
+}
+
+/**
+ * LazyColumn index to scroll to when the menu opens. Row 0 is always
+ * "All extensions"; a provider row is offset by that header. A stale or missing
+ * selection falls back to the top row instead of an out-of-range index.
+ */
+internal fun cloudStreamPickerSelectedRowIndex(
+    filteredProviders: List<CloudStreamPickerMenuProvider>,
+): Int {
+    val selectedIndex = filteredProviders.indexOfFirst(CloudStreamPickerMenuProvider::isSelected)
+    return if (selectedIndex < 0) 0 else selectedIndex + 1
+}
+
+/**
+ * Home must say a selected extension produced nothing instead of silently showing
+ * only Continue Watching. Only a concrete selection counts: with "All extensions"
+ * one empty provider among many is not an empty Home.
+ */
+internal fun shouldShowCloudStreamHomeEmptyCard(
+    pickerVisible: Boolean,
+    selectedProviderName: String?,
+    cloudStreamSectionCount: Int,
+    isLoading: Boolean,
+): Boolean = pickerVisible &&
+    !selectedProviderName.isNullOrBlank() &&
+    cloudStreamSectionCount == 0 &&
+    !isLoading
 
 internal fun StringBuilder.appendCloudStreamHomeRequestKey(
     registryRevision: Long,

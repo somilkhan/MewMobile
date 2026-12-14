@@ -197,8 +197,129 @@ class HomeCloudStreamProviderSelectionTest {
     }
 
     @Test
-    fun providerPickerRequiresDiscoveryAndRunnableProviders() {
+    fun pickerSearchAppearsOnlyWhenTheProviderListGetsLong() {
+        assertFalse(shouldShowCloudStreamPickerSearch(0))
+        assertFalse(shouldShowCloudStreamPickerSearch(CLOUDSTREAM_PICKER_SEARCH_MIN_PROVIDERS))
+        assertTrue(shouldShowCloudStreamPickerSearch(CLOUDSTREAM_PICKER_SEARCH_MIN_PROVIDERS + 1))
+    }
+
+    @Test
+    fun pickerMenuFiltersProviderNamesCaseInsensitivelyAndKeepsRegistryOrder() {
+        val providers = listOf(
+            runnableProvider("Alpha"),
+            runnableProvider("Beta"),
+            runnableProvider("Alphabet"),
+        )
+
+        assertEquals(
+            listOf("Alpha", "Beta", "Alphabet"),
+            buildCloudStreamPickerMenuProviders(providers, query = "", selectedProviderId = null)
+                .map { it.name },
+        )
+        assertEquals(
+            listOf("Alpha", "Alphabet"),
+            buildCloudStreamPickerMenuProviders(providers, query = "  ALP ", selectedProviderId = null)
+                .map { it.name },
+        )
         assertTrue(
+            buildCloudStreamPickerMenuProviders(providers, query = "zzz", selectedProviderId = null)
+                .isEmpty(),
+        )
+    }
+
+    @Test
+    fun pickerMenuMarksOnlyTheAppliedProviderRow() {
+        val alpha = runnableProvider("Alpha")
+        val beta = runnableProvider("Beta")
+
+        val rows = buildCloudStreamPickerMenuProviders(
+            runnableProviders = listOf(alpha, beta),
+            query = "",
+            selectedProviderId = beta.metadata.id.value,
+        )
+
+        assertEquals(listOf(false, true), rows.map { it.isSelected })
+        assertEquals(beta.metadata.id.value, rows.single { it.isSelected }.id)
+    }
+
+    @Test
+    fun pickerScrollIndexKeepsAllExtensionsAsRowZero() {
+        val alpha = runnableProvider("Alpha")
+        val beta = runnableProvider("Beta")
+        val noSelection = buildCloudStreamPickerMenuProviders(
+            runnableProviders = listOf(alpha, beta),
+            query = "",
+            selectedProviderId = null,
+        )
+        val betaSelected = buildCloudStreamPickerMenuProviders(
+            runnableProviders = listOf(alpha, beta),
+            query = "",
+            selectedProviderId = beta.metadata.id.value,
+        )
+
+        assertEquals(0, cloudStreamPickerSelectedRowIndex(noSelection))
+        assertEquals(2, cloudStreamPickerSelectedRowIndex(betaSelected))
+        // Stale selection is not in the filtered list: fall back to the top row.
+        assertEquals(
+            0,
+            cloudStreamPickerSelectedRowIndex(
+                buildCloudStreamPickerMenuProviders(
+                    runnableProviders = listOf(alpha),
+                    query = "",
+                    selectedProviderId = "https://example.com/repo.json#Gone",
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun homeEmptyCardOnlyForASelectedProviderThatProducedNothing() {
+        assertTrue(
+            shouldShowCloudStreamHomeEmptyCard(
+                pickerVisible = true,
+                selectedProviderName = "Alpha",
+                cloudStreamSectionCount = 0,
+                isLoading = false,
+            ),
+        )
+        // While the shelves load, the picker spinner is the honest state.
+        assertFalse(
+            shouldShowCloudStreamHomeEmptyCard(
+                pickerVisible = true,
+                selectedProviderName = "Alpha",
+                cloudStreamSectionCount = 0,
+                isLoading = true,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeEmptyCard(
+                pickerVisible = true,
+                selectedProviderName = "Alpha",
+                cloudStreamSectionCount = 2,
+                isLoading = false,
+            ),
+        )
+        // "All extensions": one empty provider among many is not an empty Home.
+        assertFalse(
+            shouldShowCloudStreamHomeEmptyCard(
+                pickerVisible = true,
+                selectedProviderName = null,
+                cloudStreamSectionCount = 0,
+                isLoading = false,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeEmptyCard(
+                pickerVisible = false,
+                selectedProviderName = "Alpha",
+                cloudStreamSectionCount = 0,
+                isLoading = false,
+            ),
+        )
+    }
+
+    @Test
+    fun providerPickerRequiresDiscoveryAndRunnableProviders() {        assertTrue(
             shouldShowCloudStreamHomeProviderPicker(
                 hasActiveAddons = false,
                 runnableProviderCount = 1,
