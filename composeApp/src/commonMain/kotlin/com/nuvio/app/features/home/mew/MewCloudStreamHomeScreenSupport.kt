@@ -29,6 +29,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -64,6 +69,10 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
             onDismissRequest = { onCloudStreamProviderMenuExpandedChange(false) },
         ) {
             DropdownMenuItem(
+                modifier = Modifier.semantics {
+                    role = Role.Button
+                    selected = selection.checkedProviderId == null
+                },
                 text = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (selection.checkedProviderId == null) {
@@ -88,6 +97,10 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
             runnableCloudStreamProviders.forEach { provider ->
                 val isSelectedProvider = provider.metadata.id.value == selection.checkedProviderId
                 DropdownMenuItem(
+                    modifier = Modifier.semantics {
+                        role = Role.Button
+                        selected = isSelectedProvider
+                    },
                     text = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (isSelectedProvider) {
@@ -145,7 +158,11 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.30f),
                     shape = CircleShape,
                 )
-                .clickable { onCloudStreamProviderMenuExpandedChange(true) }
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = "Change extension",
+                ) { onCloudStreamProviderMenuExpandedChange(true) }
+                .semantics { stateDescription = selection.label }
                 .padding(horizontal = 16.dp),
             contentAlignment = androidx.compose.ui.Alignment.Center,
         ) {
