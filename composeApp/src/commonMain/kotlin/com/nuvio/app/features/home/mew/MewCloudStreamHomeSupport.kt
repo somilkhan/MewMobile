@@ -12,6 +12,7 @@ import com.nuvio.app.features.cloudstream.CloudStreamSearchItem
 import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
 import com.nuvio.app.features.cloudstream.toMetaPreview
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -21,6 +22,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 internal const val HOME_CLOUDSTREAM_PROVIDER_TIMEOUT_MS = CLOUDSTREAM_DISCOVERY_TIMEOUT_MS + 5_000L
 private const val HOME_CLOUDSTREAM_PROVIDER_CONCURRENCY = 4
+
+private val cloudStreamHomeLog = Logger.withTag("CloudStreamHome")
 
 internal fun cloudStreamSectionKey(
     providerStorageKey: String,
@@ -100,9 +103,21 @@ internal fun selectHomeCloudStreamPlugins(
     // is handled independently by StreamsRepository.
     val tmdbEnabled = isCloudStreamDiscoveryAllowed(TmdbSettingsRepository.snapshot().enabled)
     return if (shouldShowCloudStreamHomeCatalogs(hasAddonCatalogs, tmdbEnabled)) {
-        plugins
-            .filter(CloudStreamPluginItem::isRunnable)
-            .filter { selectedProviderId == null || it.metadata.id.value == selectedProviderId }
+        val runnablePlugins = plugins.filter(CloudStreamPluginItem::isRunnable)
+        // A stale selection (provider removed/disabled since it was picked) must
+        // fall back to "all providers", not an empty shelf list. The id itself is
+        // a repository URL, so only its length is logged.
+        val effectiveSelectedProviderId = selectedProviderId
+            ?.takeIf { selected -> runnablePlugins.any { it.metadata.id.value == selected } }
+        if (selectedProviderId != null && effectiveSelectedProviderId == null) {
+            cloudStreamHomeLog.w {
+                "Stale CloudStream home provider selection ignored " +
+                    "(selectedLength=${selectedProviderId.length} runnable=${runnablePlugins.size}); showing all providers"
+            }
+        }
+        runnablePlugins.filter {
+            effectiveSelectedProviderId == null || it.metadata.id.value == effectiveSelectedProviderId
+        }
     } else {
         emptyList()
     }

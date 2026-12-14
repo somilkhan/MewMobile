@@ -3,6 +3,7 @@ package com.nuvio.app.features.cloudstream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CloudStreamNuvioAdapterTest {
@@ -76,6 +77,76 @@ class CloudStreamNuvioAdapterTest {
         assertTrue(stream.behaviorHints.notWebReady)
         assertEquals("tr", stream.externalSubtitles.single().language)
         assertEquals("opaque", stream.externalSubtitles.single().headers?.get("Authorization"))
+    }
+
+    private val hexHash = "0123456789abcdef0123456789abcdef01234567"
+    // RFC4648 base32 encoding of hexHash's 20 bytes.
+    private val base32Hash = "AERUKZ4JVPG66AJDIVTYTK6N54ASGRLH"
+
+    @Test
+    fun parsesHexMagnetHashAndFileIndex() {
+        val parsed = parseCloudStreamMagnet("magnet:?xt=urn:btih:${hexHash.uppercase()}&ix=3&dn=Name")
+        assertEquals(hexHash, parsed?.infoHash)
+        assertEquals(3, parsed?.fileIdx)
+    }
+
+    @Test
+    fun parsesBase32MagnetHashToCanonicalHex() {
+        val parsed = parseCloudStreamMagnet("magnet:?xt=urn:btih:$base32Hash")
+        assertEquals(hexHash, parsed?.infoHash)
+        assertNull(parsed?.fileIdx)
+    }
+
+    @Test
+    fun magnetParserRejectsInvalidAndNonMagnetUrls() {
+        assertNull(parseCloudStreamMagnet("https://video.example/movie.mkv"))
+        assertNull(parseCloudStreamMagnet("magnet:?xt=urn:btih:not-a-hash"))
+        assertNull(parseCloudStreamMagnet("magnet:?dn=NoHash"))
+        assertNull(parseCloudStreamMagnet("torrent://$hexHash/1"))
+        assertNull(parseCloudStreamMagnet(""))
+    }
+
+    @Test
+    fun magnetParserDropsInvalidFileIndexButKeepsHash() {
+        val parsed = parseCloudStreamMagnet("magnet:?xt=urn:btih:$hexHash&ix=abc")
+        assertEquals(hexHash, parsed?.infoHash)
+        assertNull(parsed?.fileIdx)
+    }
+
+    @Test
+    fun torrentMagnetBecomesDebridCandidateWithParsedInfoHash() {
+        val stream = CloudStreamPlaybackSource(
+            name = "Provider Torrent",
+            url = "magnet:?xt=urn:btih:${hexHash.uppercase()}&ix=2",
+            isHls = false,
+        ).toStreamItem(
+            providerId = "https://example.com/repo.json#Provider",
+            providerName = "Provider",
+        )
+
+        assertEquals(hexHash, stream.infoHash)
+        assertEquals(2, stream.fileIdx)
+        assertEquals("magnet:?xt=urn:btih:${hexHash.uppercase()}&ix=2", stream.url)
+        assertTrue(stream.addonId.startsWith("cloudstream:"))
+        assertTrue(stream.isCloudStreamDebridCandidate)
+        assertTrue(stream.isAddonDebridCandidate)
+    }
+
+    @Test
+    fun unparseableMagnetStaysNonCandidate() {
+        val stream = CloudStreamPlaybackSource(
+            name = "Provider Bad Magnet",
+            url = "magnet:?xt=urn:btih:xyz",
+            isHls = false,
+        ).toStreamItem(
+            providerId = "https://example.com/repo.json#Provider",
+            providerName = "Provider",
+        )
+
+        assertNull(stream.infoHash)
+        assertNull(stream.fileIdx)
+        assertFalse(stream.isCloudStreamDebridCandidate)
+        assertFalse(stream.isAddonDebridCandidate)
     }
 
     @Test
@@ -178,6 +249,32 @@ class CloudStreamNuvioAdapterTest {
         assertEquals("Lead", details.cast.first().role)
         assertEquals("https://cdn.example/jane.jpg", details.cast.first().photo)
         assertEquals(null, details.cast.last().photo)
+    }
+
+    @Test
+    fun movieDetailsIdIsRequestedRouteWhileVideoKeepsPlaybackData() {
+        val providerId = "https://example.com/repo.json#MovieProvider"
+        val search = CloudStreamSearchItem(
+            providerId = providerId,
+            data = "https://provider.example/movie/42",
+            name = "Example Movie",
+            type = CloudStreamTvType.Movie,
+        )
+        val preview = search.toMetaPreview()
+        // For a movie the load item's data is the provider dataUrl (playback route),
+        // which differs from the search data the user tapped.
+        val details = CloudStreamLoadItem(
+            providerId = providerId,
+            data = "https://cdn.example/play/42?id=playback-token",
+            name = search.name,
+            type = search.type,
+        ).toMetaDetails(requestedRouteId = preview.id)
+
+        assertEquals(preview.id, details.id)
+        assertEquals(
+            CloudStreamRouteData(providerId, "https://cdn.example/play/42?id=playback-token"),
+            parseCloudStreamRouteId(details.videos.single().id),
+        )
     }
 
     @Test

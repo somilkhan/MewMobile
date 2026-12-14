@@ -67,7 +67,9 @@ class ProviderFilterRowTest {
 
         compose.onNodeWithText("Ready").assertIsDisplayed()
         compose.onNodeWithText("Empty").assertDoesNotExist()
-        compose.onNodeWithText("Failed").assertDoesNotExist()
+        // Failed groups are kept so their chip can be selected (the error row is then
+        // rendered by StreamsScreen for an empty group with an error message).
+        compose.onNodeWithText("Failed").assertIsDisplayed()
         compose.onNodeWithText("Pending").performClick()
         compose.runOnIdle {
             assertEquals("pending", state.value.selectedFilter)
@@ -98,6 +100,26 @@ class ProviderFilterRowTest {
         if (!inPlayer) {
             compose.onNodeWithContentDescription("Refresh streams").performClick()
             compose.runOnIdle { assertEquals(1, refreshes) }
+        }
+
+        // An error-only provider stays selectable: the auto-reset effect must not clear a
+        // selection whose group has an error but no streams.
+        compose.runOnIdle {
+            state.value = state.value.copy(
+                groups = listOf(AddonStreamGroup("Failed", "failed", emptyList(), error = "Unavailable")),
+                selectedFilter = null,
+                isAnyLoading = false,
+            )
+        }
+        compose.onNodeWithText("Failed").performClick()
+        compose.onNodeWithText("Failed").assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals("failed", state.value.selectedFilter)
+            // The selected group keeps its error so the list shows the error row instead
+            // of a silently empty list.
+            val selectedGroups = state.value.filteredGroups
+            assertEquals(listOf("failed"), selectedGroups.map { it.addonId })
+            assertEquals("Unavailable", selectedGroups.single().error)
         }
     }
 }

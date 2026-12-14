@@ -1,9 +1,10 @@
 package com.nuvio.app.core.logging
 
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 
 private const val DEFAULT_MAX_LOG_LINES = 3_000
 private const val MAX_LOG_MESSAGE_CHARS = 2_000
@@ -36,6 +37,14 @@ object InAppLogger {
     val maxRetainedEntries: Int = DEFAULT_MAX_LOG_LINES
 
     private val maxLines = DEFAULT_MAX_LOG_LINES
+    private val lock = SynchronizedObject()
+    // Append-only storage; the oldest entries are dropped from the front once
+    // maxLines is reached. The exposed StateFlows are published with a snapshot
+    // of this deque: StateFlow<List<...>> needs a new list instance to notify
+    // collectors (the debug-log viewer collects entries), so one snapshot per
+    // append remains, replacing the previous copy + drop + line-map performed
+    // inside the StateFlow CAS update on every entry.
+    private val storage = ArrayDeque<InAppLogEntry>()
     private val _entries = MutableStateFlow<List<InAppLogEntry>>(emptyList())
     private val _lines = MutableStateFlow<List<String>>(emptyList())
 
@@ -145,25 +154,20 @@ object InAppLogger {
 
     fun dump(): String = entries.value.joinToString(separator = "\n") { it.line }
 
-    fun clear() {
+    fun clear() = synchronized(lock) {
+        storage.clear()
         _entries.value = emptyList()
-        syncLines(emptyList())
+        _lines.value = emptyList()
     }
 
     private fun appendEntry(entry: InAppLogEntry) {
-        _entries.update { current ->
-            val updated = if (current.size < maxLines) {
-                current + entry
-            } else {
-                current.drop(current.size - maxLines + 1) + entry
-            }
-            syncLines(updated)
-            updated
+        synchronized(lock) {
+            storage.addLast(entry)
+            while (storage.size > maxLines) storage.removeFirst()
+            val snapshot = storage.toList()
+            _entries.value = snapshot
+            _lines.value = snapshot.map { it.line }
         }
-    }
-
-    private fun syncLines(entries: List<InAppLogEntry>) {
-        _lines.value = entries.map { it.line }
     }
 
     private fun deriveCategory(tag: String): String {

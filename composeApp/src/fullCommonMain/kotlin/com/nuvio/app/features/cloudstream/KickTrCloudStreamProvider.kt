@@ -1,6 +1,7 @@
 package com.nuvio.app.features.cloudstream
 
 import com.nuvio.app.features.addons.httpGetTextWithHeaders
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -45,7 +46,18 @@ internal object KickTrCloudStreamProvider : CloudStreamProvider {
         return channels.mapNotNull(::channelSearchItem).distinctBy(CloudStreamSearchItem::data)
     }
 
-    override suspend fun load(data: String): CloudStreamLoadItem {
+    // Non-Dex providers have no MainAPI loadTimeoutMs hint (the CloudStreamProvider
+    // interface exposes none), so the total load-stage cap reuses the same Models
+    // computation the Dex path uses with a hint: cloudStreamLoadStageTimeoutMs(null)
+    // is the 120s default clamped to [5s, 480s]. An internal timeout here surfaces
+    // through providerResult as an ordinary failure; caller cancellation propagates.
+    // (The Dex path is unchanged — its inner withTimeout remains the sole truth.)
+    override suspend fun load(data: String): CloudStreamLoadItem =
+        withTimeout(cloudStreamLoadStageTimeoutMs(null)) {
+            loadChannel(data)
+        }
+
+    private suspend fun loadChannel(data: String): CloudStreamLoadItem {
         val slug = data.toKickSlug()
         val root = fetchApi("/api/v2/channels/${slug.percentEncode()}").asObjectOrNull()
             ?: error("Kick channel response is invalid")

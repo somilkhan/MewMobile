@@ -83,6 +83,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.core.ui.NuvioInfoBadge
+import com.nuvio.app.features.cloudstream.CloudStreamRepository
+import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import co.touchlab.kermit.Logger
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.build.AppFeaturePolicy
@@ -413,10 +416,17 @@ fun MetaDetailsScreen(
     }
 
     LaunchedEffect(type, id, displayedMeta, uiState.isLoading, autoLoadAttempted) {
-        if (!autoLoadAttempted && displayedMeta == null && !uiState.isLoading) {
-            autoLoadAttempted = true
-            MetaDetailsRepository.load(type, id)
-        }
+        if (autoLoadAttempted || displayedMeta != null || uiState.isLoading) return@LaunchedEffect
+        autoLoadAttempted = true
+        // A provider failure is terminal until the user acts (Retry): never
+        // auto-load again for it, even if this effect restarts (e.g. the screen
+        // re-enters composition and remember(type, id) resets).
+        if (MetaDetailsRepository.hasTerminalFailure(type, id)) return@LaunchedEffect
+        // openPreview may already have started this request before the screen
+        // composed; the collected uiState lags a frame behind, so ask the
+        // repository directly instead of launching a duplicate load.
+        if (MetaDetailsRepository.isLoadingRequest(type, id)) return@LaunchedEffect
+        MetaDetailsRepository.load(type, id)
     }
 
     LaunchedEffect(
@@ -432,9 +442,14 @@ fun MetaDetailsScreen(
         tmdbSettingsUiState.language,
         mdbListSettings,
     ) {
-        if (displayedMeta != null && !uiState.isLoading) {
-            MetaDetailsRepository.load(type, id)
-        }
+        if (displayedMeta == null || uiState.isLoading) return@LaunchedEffect
+        // This effect exists to re-run meta-screen enrichment when its settings
+        // change, not after the initial load. CloudStream details have no
+        // meta-screen enrichment, and native meta is skipped while the settings
+        // the repository already applied are still current.
+        if (parseCloudStreamRouteId(id) != null) return@LaunchedEffect
+        if (MetaDetailsRepository.isMetaScreenSettingsUpToDate(type, id)) return@LaunchedEffect
+        MetaDetailsRepository.load(type, id)
     }
 
     LaunchedEffect(networkStatusUiState.condition, displayedMeta, uiState.isLoading, type, id) {
@@ -448,7 +463,9 @@ fun MetaDetailsScreen(
             NetworkCondition.Online -> {
                 if (!observedOfflineState) return@LaunchedEffect
                 observedOfflineState = false
-                if (displayedMeta == null && !uiState.isLoading) {
+                // Reconnecting retries a network failure, not a provider failure:
+                // an honest provider error stays until the user taps Retry.
+                if (uiState.shouldRetryOnReconnect(type, id)) {
                     MetaDetailsRepository.load(type, id)
                 }
             }
@@ -497,9 +514,16 @@ fun MetaDetailsScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                     Text(
-                        text = when (networkStatusUiState.condition) {
-                            NetworkCondition.NoInternet -> stringResource(Res.string.details_check_connection)
-                            NetworkCondition.ServersUnreachable -> stringResource(Res.string.details_servers_unreachable)
+                        // A specific provider failure is shown honestly even when the
+                        // network condition is offline/unreachable; the condition text
+                        // is kept only for generic failures with no specific message.
+                        text = when {
+                            uiState.isSpecificErrorMessage && !uiState.errorMessage.isNullOrBlank() ->
+                                uiState.errorMessage.orEmpty()
+                            networkStatusUiState.condition == NetworkCondition.NoInternet ->
+                                stringResource(Res.string.details_check_connection)
+                            networkStatusUiState.condition == NetworkCondition.ServersUnreachable ->
+                                stringResource(Res.string.details_servers_unreachable)
                             else -> uiState.errorMessage.orEmpty()
                         },
                         style = MaterialTheme.typography.bodyMedium,
@@ -520,6 +544,12 @@ fun MetaDetailsScreen(
             displayedMeta != null -> {
                 val meta = displayedMeta
                 val metaPreview = remember(meta) { meta.toMetaPreview() }
+                val cloudStreamUiState by CloudStreamRepository.uiState.collectAsStateWithLifecycle()
+                val cloudStreamProviderName = remember(meta.id, cloudStreamUiState.plugins) {
+                    parseCloudStreamRouteId(meta.id)?.let { route ->
+                        cloudStreamUiState.plugins.firstOrNull { it.metadata.id.value == route.providerId }?.metadata?.name
+                    }
+                }
                 val todayIsoDate = CurrentDateProvider.todayIsoDate()
                 val isSaved = remember(
                     libraryUiState.items,
@@ -1446,6 +1476,23 @@ fun MetaDetailsScreen(
                                         }
                                     }
 
+                                    if (cloudStreamProviderName != null) {
+                                        item(key = "detail-cloudstream-attribution") {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = contentHorizontalPadding, vertical = 8.dp),
+                                            ) {
+                                                NuvioInfoBadge(
+                                                    text = stringResource(
+                                                        Res.string.details_via_cloudstream_provider,
+                                                        cloudStreamProviderName,
+                                                    ),
+                                                )
+                                            }
+                                        }
+                                    }
+
                                     configuredMetaSectionItems(
                                         settings = if (useTabletLayout && !cinematicDetailHeaderEnabled) {
                                             metaScreenSettingsUiState.copy(
@@ -2017,6 +2064,61 @@ fun MetaDetailsScreen(
                             )
                         }
                     }
+                }
+            }
+
+            // Terminal fallback: loaded state whose meta does not match the requested
+            // (type, id) (displayedMeta filters it out) must never fall through to a
+            // silent black screen with only Back. Before the first auto-load attempt
+            // this is still the initial state, so show the loading placeholder there.
+            else -> {
+                if (autoLoadAttempted) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(32.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.details_failed_to_load),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        // A meta that loaded but does not match the requested (type, id)
+                        // cannot be fixed by retrying: offer the way out instead.
+                        val mismatchedLoadedMeta = uiState.meta != null
+                        Text(
+                            text = uiState.errorMessage ?: if (mismatchedLoadedMeta) {
+                                stringResource(Res.string.details_loaded_in_different_form)
+                            } else {
+                                stringResource(Res.string.details_load_failed_all_addons)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Button(
+                            onClick = {
+                                if (mismatchedLoadedMeta) {
+                                    onBack()
+                                } else {
+                                    NetworkStatusRepository.requestRefresh(force = true)
+                                    MetaDetailsRepository.load(type, id)
+                                }
+                            },
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (mismatchedLoadedMeta) Res.string.action_back else Res.string.action_retry,
+                                ),
+                            )
+                        }
+                    }
+                } else {
+                    NuvioLoadingIndicator(
+                        modifier = Modifier.align(Alignment.Center),
+                    )
                 }
             }
         }

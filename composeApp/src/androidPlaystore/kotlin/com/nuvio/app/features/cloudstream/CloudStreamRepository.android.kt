@@ -8,6 +8,7 @@ actual object CloudStreamRepository {
     private val disabled = MutableStateFlow(CloudStreamUiState())
     actual val uiState: StateFlow<CloudStreamUiState> = disabled.asStateFlow()
     actual fun initialize() = Unit
+    actual fun initializeInBackground() = Unit
     actual fun onProfileChanged(profileId: Int) = Unit
     actual fun clearLocalState() = Unit
     actual fun acceptSecurityWarning() = Unit

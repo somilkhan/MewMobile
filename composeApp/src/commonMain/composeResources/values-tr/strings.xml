@@ -1326,6 +1326,7 @@
     <string name="details_check_connection">Wi-Fi veya mobil veri bağlantını kontrol edip tekrar dene.</string>
     <string name="details_director">Yönetmen</string>
     <string name="details_failed_to_load">Yüklenemedi</string>
+    <string name="details_via_cloudstream_provider">%1$s üzerinden · CloudStream</string>
     <string name="details_more_like_this">Buna benzerler</string>
     <string name="detail_more_like_this_powered_by_tmdb">TMDB altyapısıyla</string>
     <string name="detail_more_like_this_powered_by_trakt">Trakt altyapısıyla</string>
@@ -1522,6 +1523,7 @@
     <string name="detail_logo_content_description">%1$s logosu</string>
     <string name="details_comments_load_failed">Yorumlar yüklenemedi</string>
     <string name="details_load_failed_all_addons">Detaylar hiçbir eklentiden yüklenemedi.</string>
+    <string name="details_loaded_in_different_form">Bu içerik istenenden farklı bir biçimde yüklendi. Geri dönüp yeniden açın.</string>
     <string name="details_networks">Kanallar</string>
     <string name="details_no_addon_meta">Bu içerik için meta sağlayan eklenti yok.</string>
     <string name="download_failed">İndirme olmadı</string>
@@ -2595,6 +2597,8 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="search_tmdb_fallback_title">Yerleşik TMDB araması</string>
     <string name="search_tmdb_fallback_subtitle">Eklentiler yanıt veremediğinde TMDB sonuçları</string>
     <string name="compose_settings_page_cloudstream">CloudStream / CS3</string>
+    <string name="compose_settings_page_cloudstream_repository_detail">Repository ayrıntıları</string>
+    <string name="compose_settings_page_cloudstream_provider_detail">Provider ayrıntıları</string>
     <string name="compose_settings_page_profile">Profilim</string>
     <string name="compose_settings_root_profile_description">İzleme nabzın, kütüphane sinyallerin ve profil aksiyonların.</string>
     <string name="compose_settings_root_profile_title">Profilim</string>

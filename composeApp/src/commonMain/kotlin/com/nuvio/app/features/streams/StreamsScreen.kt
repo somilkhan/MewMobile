@@ -812,6 +812,7 @@ internal fun StreamList(
     val hasGroups = filteredGroups.isNotEmpty()
     val hasAnyStreams = filteredGroups.any { it.streams.isNotEmpty() }
     val anyLoading = filteredGroups.any { it.isLoading }
+    val hasGroupError = filteredGroups.any { !it.error.isNullOrBlank() }
     val torrentNotSupportedText = stringResource(Res.string.streams_torrent_not_supported)
     val fetchingText = stringResource(Res.string.streams_fetching)
     val findingStreamsText = stringResource(Res.string.streams_finding_streams)
@@ -829,6 +830,13 @@ internal fun StreamList(
         } else {
             splitPinnedSources(filteredGroups, pinnedSourceIds)
         }
+    }
+    // Grouping/sorting per section is computed once per pinnedFirst change here in
+    // composition instead of on every LazyListScope DSL execution in streamSection
+    // (which cannot call remember itself). Keyed by the same section keys the
+    // streamSection call sites below build.
+    val sectionGroupings = remember(pinnedFirst) {
+        buildStreamSectionGroupings(pinnedFirst)
     }
 
     val listState = rememberLazyListState()
@@ -886,7 +894,11 @@ internal fun StreamList(
                 }
             }
 
-            !hasAnyStreams && !uiState.isAnyLoading -> {
+            // When every group failed, hasGroupError routes to the sections below so the
+            // per-group error rows render instead of the generic empty state. In smart
+            // mode the groups are replaced by the smart list, so error rows cannot
+            // render there; fall back to the empty state instead of a blank smart section.
+            !hasAnyStreams && !uiState.isAnyLoading && (!hasGroupError || smartStreams != null) -> {
                 if (sharedStream == null) {
                     item {
                         EmptyStateBlock(reason = uiState.emptyStateReason)
@@ -896,8 +908,10 @@ internal fun StreamList(
 
             else -> {
                 pinnedFirst.pinnedGroups.forEachIndexed { pinnedIndex, group ->
+                    val sectionKey = "pinned:" + streamSectionRenderKey(groupIndex = pinnedIndex, group = group)
                     streamSection(
-                        sectionKey = "pinned:" + streamSectionRenderKey(groupIndex = pinnedIndex, group = group),
+                        sectionKey = sectionKey,
+                        grouping = sectionGroupings[sectionKey],
                         group = group,
                         showHeader = true,
                         debridEnabled = debridEnabled,
@@ -914,8 +928,10 @@ internal fun StreamList(
                     )
                 }
                 pinnedFirst.remainingGroups.forEachIndexed { groupIndex, group ->
+                    val sectionKey = streamSectionRenderKey(groupIndex = groupIndex, group = group)
                     streamSection(
-                        sectionKey = streamSectionRenderKey(groupIndex = groupIndex, group = group),
+                        sectionKey = sectionKey,
+                        grouping = sectionGroupings[sectionKey],
                         group = group,
                         showHeader = uiState.selectedFilter == null,
                         debridEnabled = debridEnabled,
@@ -961,9 +977,42 @@ internal fun StreamList(
     }
 }
 
+private data class StreamSectionGrouping(
+    val streamsBySource: Map<String, List<StreamItem>>,
+    val sortedSources: List<String>,
+)
+
+private fun AddonStreamGroup.toStreamSectionGrouping(): StreamSectionGrouping {
+    val streamsBySource = streams.groupBy { stream ->
+        stream.sourceName?.takeIf { it.isNotBlank() } ?: stream.addonName
+    }
+    return StreamSectionGrouping(
+        streamsBySource = streamsBySource,
+        sortedSources = streamsBySource.keys.sortedBy { it.lowercase() },
+    )
+}
+
+private fun buildStreamSectionGroupings(
+    pinnedFirst: PinnedFirstStreamGroups,
+): Map<String, StreamSectionGrouping> = buildMap {
+    pinnedFirst.pinnedGroups.forEachIndexed { pinnedIndex, group ->
+        put(
+            "pinned:" + streamSectionRenderKey(groupIndex = pinnedIndex, group = group),
+            group.toStreamSectionGrouping(),
+        )
+    }
+    pinnedFirst.remainingGroups.forEachIndexed { groupIndex, group ->
+        put(
+            streamSectionRenderKey(groupIndex = groupIndex, group = group),
+            group.toStreamSectionGrouping(),
+        )
+    }
+}
+
 private fun LazyListScope.streamSection(
     sectionKey: String,
     group: AddonStreamGroup,
+    grouping: StreamSectionGrouping?,
     showHeader: Boolean,
     debridEnabled: Boolean,
     appendInstantServiceToDefaultName: Boolean,
@@ -977,7 +1026,8 @@ private fun LazyListScope.streamSection(
     resumePositionMs: Long?,
     resumeProgressFraction: Float?,
 ) {
-    if (group.streams.isEmpty() && !group.isLoading) return
+    val groupError = group.error?.takeIf { it.isNotBlank() }
+    if (group.streams.isEmpty() && !group.isLoading && groupError == null) return
 
     if (showHeader) {
         item(key = "header_$sectionKey") {
@@ -988,10 +1038,23 @@ private fun LazyListScope.streamSection(
         }
     }
 
-    val streamsBySource = group.streams.groupBy { stream ->
+    if (group.streams.isEmpty() && !group.isLoading && groupError != null) {
+        item(key = "error_$sectionKey") {
+            Text(
+                text = stringResource(Res.string.streams_group_load_failed, groupError),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
+    }
+
+    val streamsBySource = grouping?.streamsBySource ?: group.streams.groupBy { stream ->
         stream.sourceName?.takeIf { it.isNotBlank() } ?: stream.addonName
     }
-    val sortedSources = streamsBySource.keys.sortedBy { it.lowercase() }
+    val sortedSources = grouping?.sortedSources ?: streamsBySource.keys.sortedBy { it.lowercase() }
     val showSourceHeaders = sortedSources.size > 1
 
     sortedSources.forEachIndexed { sourceIndex, sourceName ->
@@ -1627,8 +1690,10 @@ internal fun StreamSearchEmptyBlock(modifier: Modifier = Modifier) {
 
 /** The source name to show; the downloaded copy is labelled here because it's built outside composition. */
 @Composable
-internal fun AddonStreamGroup.displayName(): String =
-    displayAddonName(addonId, addonName)
+internal fun AddonStreamGroup.displayName(): String {
+    val name = displayAddonName(addonId, addonName)
+    return if (isCloudStreamGroup) "$name · CS3" else name
+}
 
 @Composable
 internal fun StreamItem.displayAddonName(): String =

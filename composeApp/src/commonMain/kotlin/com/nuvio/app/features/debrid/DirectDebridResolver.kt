@@ -122,7 +122,11 @@ object DirectDebridPlaybackResolver {
         val settings = DebridSettingsRepository.snapshot()
         if (!settings.canResolvePlayableLinks) return false
         if (stream.needsLocalDebridResolve) {
-            return stream.isInstalledAddonStream && localTorrentResolveCredential(settings) != null
+            // CloudStream torrents with a parsed infoHash resolve through the same local
+            // torrent path as installed-addon torrents; the direct-debrid branch below
+            // stays addon-only.
+            return (stream.isInstalledAddonStream || stream.isCloudStreamDebridCandidate) &&
+                localTorrentResolveCredential(settings) != null
         }
         if (!stream.isInstalledAddonStream || !stream.isDirectDebridStream || stream.playableDirectUrl != null) {
             return false

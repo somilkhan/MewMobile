@@ -52,6 +52,8 @@ data class AddonSubtitle(
     val isSelected: Boolean = false,
     val label: String? = null,
     val title: String? = null,
+    /** The subtitle entry's own request headers (e.g. from a CloudStream provider); empty when none were supplied. */
+    val headers: Map<String, String> = emptyMap(),
 )
 
 const val SUBTITLE_DELAY_MIN_MS = -60_000

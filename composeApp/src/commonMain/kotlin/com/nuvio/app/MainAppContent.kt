@@ -294,11 +294,9 @@ internal fun MainAppContent(
             val request = posterNavigation.active
             if (!posterNavigationEnabled || (request != null && currentRoute != request.to)) posterNavigation.clear()
         }
-        LaunchedEffect(posterNavigation.active?.to) {
-            posterNavigation.active?.to?.let { route ->
-                MetaDetailsRepository.load(route.type, route.id)
-            }
-        }
+        // Details prefetch lives in NuvioNavigator.openPreview (CatalogDestination.kt),
+        // the one path every poster click goes through. Loading again here for the
+        // same navigation duplicated the request (two load() calls per details open).
         DisposableEffect(posterNavigation) {
             onDispose { posterNavigation.clear() }
         }

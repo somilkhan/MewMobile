@@ -75,23 +75,55 @@ object MetaDetailsRepository {
             return
         }
         parseCloudStreamRouteId(id)?.let { route ->
+            // Mirror loadServerMeta: a repeat load() for the request already in
+            // flight must not launch a second provider load (double-load loop).
+            if (_uiState.value.isLoading && activeRequestKey == requestKey) return
             if (!isCloudStreamRouteAllowed(id)) {
                 _uiState.value = MetaDetailsUiState(
                     requestKey = requestKey,
                     errorMessage = "CloudStream detail could not be loaded",
+                    // A disallowed/unavailable CloudStream provider is a provider
+                    // failure, not a network one: reconnecting must not retry it.
+                    isProviderErrorMessage = true,
                 )
+                return
+            }
+            // Mirror the native loaded-meta guard below: meta for this (type, id) is
+            // already on screen and nothing is loading, so a repeat load() (e.g. the
+            // screen's enrichment effect) must not clear it and reload. Edge cases:
+            // after a failure meta is null, so Retry still loads; a different id
+            // never matches, so navigation still loads; same-key in-flight is
+            // handled by the dedup above.
+            val currentMeta = _uiState.value.meta
+            if (currentMeta?.type == type && currentMeta.id == id && !_uiState.value.isLoading) {
+                log.d { "Skipping reload for loaded CloudStream meta — type=$type id=$id" }
+                activeRequestKey = requestKey
                 return
             }
             activeRequestKey = requestKey
             _uiState.value = MetaDetailsUiState(requestKey = requestKey, isLoading = true)
             scope.launch {
-                val meta = try { loadCloudStreamMetaDetails(route) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Throwable) { null }
+                // Propagate the sanitized provider failure instead of collapsing every
+                // failure to null + a hardcoded generic message. Cancellation propagates.
+                val result = loadCloudStreamMetaDetails(route, type, id)
                 if (activeRequestKey != requestKey) return@launch
-                _uiState.value = if (meta != null) {
-                    MetaDetailsUiState(requestKey = requestKey, isLoading = false, meta = meta)
-                } else {
-                    MetaDetailsUiState(requestKey = requestKey, errorMessage = "CloudStream detail could not be loaded")
-                }
+                _uiState.value = result.fold(
+                    onSuccess = { meta ->
+                        MetaDetailsUiState(requestKey = requestKey, isLoading = false, meta = meta)
+                    },
+                    onFailure = { error ->
+                        val specificMessage = error.message?.takeIf { it.isNotBlank() }
+                        MetaDetailsUiState(
+                            requestKey = requestKey,
+                            errorMessage = specificMessage ?: "CloudStream detail could not be loaded",
+                            isSpecificErrorMessage = specificMessage != null,
+                            // Every CloudStream detail failure is a provider failure,
+                            // even when the provider gave no message: reconnecting
+                            // must not auto-retry it (only Retry may).
+                            isProviderErrorMessage = true,
+                        )
+                    },
+                )
             }
             return
         }
@@ -202,7 +234,9 @@ object MetaDetailsRepository {
                 log.w { "No addon provides meta for type=$type id=$id" }
                 InAppLogger.warn("Metadata/MetaDetailsRepository", "No addon provides meta type=$type id=$id lookup=$metaLookupId")
                 _uiState.value = MetaDetailsUiState(
+                    requestKey = requestKey,
                     errorMessage = getString(Res.string.details_no_addon_meta),
+                    isProviderErrorMessage = isProviderFailureNow(),
                 )
                 activeRequestKey = null
                 return@launch
@@ -240,10 +274,47 @@ object MetaDetailsRepository {
 
             InAppLogger.error("Metadata/MetaDetailsRepository", "Failed to load meta from all providers type=$type id=$id lookup=$metaLookupId")
             _uiState.value = MetaDetailsUiState(
+                requestKey = requestKey,
                 errorMessage = getString(Res.string.details_load_failed_all_addons),
+                isProviderErrorMessage = isProviderFailureNow(),
             )
             activeRequestKey = null
         }
+    }
+
+    /** True while load() for this exact request is in flight (prefetch-safe check). */
+    fun isLoadingRequest(type: String, id: String): Boolean =
+        _uiState.value.isLoading && activeRequestKey == "$type:$id"
+
+    /**
+     * True when the last load for this request ended in an error. Auto-loading
+     * must not retry it: only an explicit user action (Retry, or opening the
+     * item again through openPreview) may start another attempt.
+     */
+    fun hasTerminalFailure(type: String, id: String): Boolean {
+        val state = _uiState.value
+        return !state.isLoading && state.requestKey == "$type:$id" && state.errorMessage != null
+    }
+
+    /**
+     * A native meta failure is a provider failure only when the network was
+     * usable at failure time: while offline it is a network failure, and an
+     * offline->online flip may retry it.
+     */
+    private fun isProviderFailureNow(): Boolean =
+        !NetworkStatusRepository.uiState.value.isOfflineLike
+
+    /**
+     * True when the meta for this request was produced with the currently active
+     * meta-screen settings (or needs no meta-screen enrichment at all), so a
+     * reload would only take the cached path.
+     */
+    fun isMetaScreenSettingsUpToDate(type: String, id: String): Boolean {
+        val entry = cachedMetaByRequestKey["$type:$id"] ?: return false
+        val mdbListSettings = MdbListSettingsRepository.snapshot()
+        if (entry.metaScreenSettingsFingerprint == buildMetaScreenSettingsFingerprint(mdbListSettings)) return true
+        return entry.metaScreenMeta == null &&
+            !shouldEnrichForMetaScreen(entry.baseMeta, id, mdbListSettings)
     }
 
     /** Publishes saved offline details as the final metadata fallback. */
@@ -453,6 +524,7 @@ object MetaDetailsRepository {
                     log.w { "Server details failed: ${error.serverFailure()}" }
                     val cached = cachedMetaByRequestKey[requestKey]?.baseMeta
                     _uiState.value = MetaDetailsUiState(
+                        requestKey = requestKey,
                         meta = cached,
                         errorMessage = if (cached == null) getString(error.serverFailure().message()) else null,
                     )

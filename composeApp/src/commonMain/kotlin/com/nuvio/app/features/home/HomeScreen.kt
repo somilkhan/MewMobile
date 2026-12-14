@@ -961,6 +961,18 @@ fun HomeScreen(
     val keyedEnabledHomeItems = remember(enabledHomeItems) {
         enabledHomeItems.withDuplicateSafeLazyKeys(HomeCatalogSettingsItem::key)
     }
+    // CloudStream shelves have no home-settings item, so they never match the
+    // settings loop below; collect them as orphans keyed by section.key.
+    val orphanCloudStreamSections = remember(homeUiState.sections, enabledHomeItems) {
+        val settingsKeys = enabledHomeItems.mapTo(mutableSetOf(), HomeCatalogSettingsItem::key)
+        homeUiState.sections
+            .filter { section ->
+                section.key.startsWith("cloudstream:") &&
+                    section.key !in settingsKeys &&
+                    section.items.isNotEmpty()
+            }
+            .withDuplicateSafeLazyKeys(HomeCatalogSection::key)
+    }
     val resolvedBadgeInputs = remember(activeProfileId, effectiveWatchProgressSource) {
         mutableStateOf<Triple<WatchedUiState, List<WatchProgressEntry>, String>?>(null)
     }
@@ -993,7 +1005,6 @@ fun HomeScreen(
         heroEnabled = homeSettingsUiState.heroEnabled,
         hasHeroItems = homeUiState.heroItems.isNotEmpty(),
         isResolvingHeroSources = isResolvingHeroSources,
-        hasRenderableHomeRows = hasRenderableHomeRows,
     )
     val showHeroSkeleton = showHeroSlot &&
         homeUiState.heroItems.isEmpty() &&
@@ -1008,15 +1019,12 @@ fun HomeScreen(
         val homeSectionPadding = homeSectionHorizontalPaddingForWidth(maxWidth.value)
         val posterCardStyle = rememberPosterCardStyleUiState()
         val continueWatchingLayout = rememberContinueWatchingLayout(maxWidth.value, posterCardStyle)
-        val cloudStreamUiState by remember {
-            CloudStreamRepository.initialize()
+        val runnableCloudStreamProviders by remember {
+            CloudStreamRepository.initializeInBackground()
             CloudStreamRepository.uiState
-        }.collectAsStateWithLifecycle()
+        }.collectMappedAsState { state -> state.plugins.filter { it.isRunnable } }
         val selectedCloudStreamProviderId by HomeRepository.selectedCloudStreamProviderId.collectAsStateWithLifecycle()
         var cloudStreamProviderMenuExpanded by remember { mutableStateOf(false) }
-        val runnableCloudStreamProviders = remember(cloudStreamUiState.plugins) {
-            cloudStreamUiState.plugins.filter { it.isRunnable }
-        }
         val nativeBottomNavigationOverlayHeight =
             if (LocalNuvioBottomNavigationOverlayPadding.current > 0.dp) {
                 nuvioSafeBottomPadding()
@@ -1138,7 +1146,11 @@ fun HomeScreen(
                         }
                     }
 
-                    !hasActiveAddons && !hasServerLibraries && !hasRenderableCollectionRows -> {
+                    // "No content sources" only when truly nothing: populated sections
+                    // (incl. CloudStream shelves) must render below, and runnable CS
+                    // providers mean a source exists even if its sections are empty.
+                    !hasActiveAddons && !hasServerLibraries && !hasRenderableCollectionRows &&
+                        homeUiState.sections.isEmpty() && runnableCloudStreamProviders.isEmpty() -> {
                         homeContinueWatchingSections(
                             preferences = continueWatchingPreferences,
                             continueWatchingItems = continueWatchingItems,
@@ -1280,6 +1292,27 @@ fun HomeScreen(
                                         )
                                     }
                                 }
+                            }
+                        }
+
+                        orphanCloudStreamSections.forEach { keyedSection ->
+                            val section = keyedSection.value
+                            item(key = keyedSection.lazyKey, contentType = HOME_CATALOG_ROW_CONTENT_TYPE) {
+                                HomeCatalogRowSection(
+                                    section = section,
+                                    entries = section.items.take(HOME_CATALOG_PREVIEW_LIMIT),
+                                    modifier = Modifier.padding(bottom = 12.dp),
+                                    sectionPadding = homeSectionPadding,
+                                    onViewAllClick = if (section.canOpenCatalog(HOME_CATALOG_PREVIEW_LIMIT)) {
+                                        onCatalogClick?.let { { it(section) } }
+                                    } else {
+                                        null
+                                    },
+                                    watchedKeys = watchedUiState.watchedKeys,
+                                    fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
+                                    onPosterClick = onPosterClick,
+                                    onPosterLongClick = onPosterLongClick,
+                                )
                             }
                         }
                     }

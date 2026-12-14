@@ -1897,6 +1897,7 @@
     <string name="details_check_connection">Check your Wi-Fi or mobile data connection and try again.</string>
     <string name="details_director">Director</string>
     <string name="details_failed_to_load">Failed to load</string>
+    <string name="details_via_cloudstream_provider">via %1$s · CloudStream</string>
     <string name="details_more_like_this">More Like This</string>
     <string name="detail_more_like_this_powered_by_tmdb">Powered by TMDB</string>
     <string name="detail_more_like_this_powered_by_trakt">Powered by Trakt</string>
@@ -2117,6 +2118,7 @@
     <string name="detail_logo_content_description">%1$s logo</string>
     <string name="details_comments_load_failed">Failed to load comments</string>
     <string name="details_load_failed_all_addons">Could not load details from any addon.</string>
+    <string name="details_loaded_in_different_form">This title loaded in a different form than requested. Go back and open it again.</string>
     <string name="details_networks">Networks</string>
     <string name="details_no_addon_meta">No addon provides meta for this content.</string>
     <string name="download_failed">Download failed</string>
@@ -2150,6 +2152,7 @@
     <string name="profile_pin_set_requires_internet">Connect to the internet to set a PIN.</string>
     <string name="profile_primary_addons_required">This profile uses primary addons.</string>
     <string name="streams_failed_to_load_scraper">Failed to load %1$s</string>
+    <string name="streams_group_load_failed">Failed to load streams: %1$s</string>
     <string name="stream_default_name">Stream</string>
     <string name="source_embedded">Embedded</string>
     <string name="trakt_authorization_denied">Authorization denied</string>
@@ -3444,6 +3447,8 @@
     <string name="compose_player_sync_short">Sync</string>
     <string name="compose_search_people_title">Actors / People</string>
     <string name="compose_settings_page_cloudstream">CloudStream / CS3</string>
+    <string name="compose_settings_page_cloudstream_repository_detail">Repository details</string>
+    <string name="compose_settings_page_cloudstream_provider_detail">Provider details</string>
     <string name="compose_settings_page_profile">My Profile</string>
     <string name="compose_settings_root_profile_description">Your viewing pulse, library signals, and profile actions.</string>
     <string name="compose_settings_root_profile_title">My Profile</string>

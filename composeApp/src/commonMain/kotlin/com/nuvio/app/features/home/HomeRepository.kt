@@ -19,6 +19,7 @@ import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.servers.ServerCatalog
 import com.nuvio.app.features.trakt.TraktPublicListSourceResolver
 import com.nuvio.app.features.watchprogress.CurrentDateProvider
+import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,6 +42,7 @@ import kotlin.time.Clock
 import kotlin.time.TimeSource
 
 object HomeRepository {
+    private val log = Logger.withTag("HomeRepo")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -127,6 +129,13 @@ object HomeRepository {
             return
         }
 
+        // No CloudStream plugins in this load (e.g. add-on catalogs just appeared
+        // and Gate-1 now owns Home): drop stale CS sections/hero items left from a
+        // previous CS-only load instead of publishing them transiently.
+        if (cloudPlugins.isEmpty()) {
+            cachedCloudSections = emptyList()
+        }
+
         activeJob?.cancel()
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         activeJob = scope.launch {
@@ -201,7 +210,21 @@ object HomeRepository {
 
             cachedCloudSections = cloudResult.sections
             cachedSections = loadedSections.toMap()
+            // Surface the CloudStream failure when nothing else produced sections:
+            // previously only the first add-on error was kept, so a CS-only home
+            // failing its main-page scan published an empty, error-less state.
+            val hasAnySectionItems = cachedCloudSections.isNotEmpty() ||
+                cachedSections.values.any { it.items.isNotEmpty() }
             lastErrorMessage = firstErrorMessage
+                ?: if (hasAnySectionItems) null else cloudResult.errorMessage
+            // Device discriminator: populated-but-hidden vs failed-to-load.
+            log.d {
+                "Home publish: addonSectionKeys=${cachedSections.values.map { it.key }} " +
+                    "cloudSectionKeys=${cachedCloudSections.map { it.key }} " +
+                    "cloudSections=${cachedCloudSections.size} " +
+                    "cloudItems=${cachedCloudSections.sumOf { it.items.size }} " +
+                    "cloudErrorPresent=${cloudResult.errorMessage != null}"
+            }
             activeRequestKey = null
             publishCurrentState(
                 isLoading = false,
@@ -335,7 +358,12 @@ object HomeRepository {
         }
         val sections = entries.map { (_, section) -> section } + cachedCloudSections
 
-        if (snapshot.heroEnabled && !heroSourcesResolved) {
+        // While hero sources are still resolving, keep a hero that is already
+        // visible (anti-flicker). With no visible hero there is nothing to keep:
+        // returning here left the hero slot blank on first load even though
+        // CloudStream shelves had already arrived (their publish is the
+        // isLoading=true progress callback), because heroItems was never computed.
+        if (snapshot.heroEnabled && !heroSourcesResolved && _uiState.value.heroItems.isNotEmpty()) {
             _uiState.value = HomeUiState(
                 isLoading = isLoading,
                 heroItems = _uiState.value.heroItems,
@@ -351,6 +379,14 @@ object HomeRepository {
                 .mapNotNull { definition -> cachedSections[definition.cacheKey] }
                 .map { section -> section.withPosterOverlay().withReleaseFilter() }
                 .flatMap { section -> section.items }
+                // Gate-1 fallback: cachedCloudSections is only populated when no
+                // add-on catalogs own Home, so including its items here populates
+                // the hero instead of leaving an endless skeleton in CS-only mode.
+                .plus(
+                    cachedCloudSections
+                        .map { section -> section.withPosterOverlay().withReleaseFilter() }
+                        .flatMap { section -> section.items },
+                )
                 .distinctBy { item -> "${item.type}:${item.id}" }
         } else {
             emptyList()

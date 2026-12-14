@@ -9,6 +9,7 @@ import com.lagradost.cloudstream3.mvvm.safe
 import com.lagradost.nicehttp.Requests.Companion.await
 import com.lagradost.nicehttp.cookies
 import java.net.URI
+import java.util.Collections
 import kotlinx.coroutines.runBlocking
 import okhttp3.Headers
 import okhttp3.Interceptor
@@ -26,6 +27,8 @@ import okhttp3.Response
 class CloudflareKiller : Interceptor {
     companion object {
         const val TAG = "CloudflareKiller"
+        private val cookieClearLock = Any()
+        @Volatile private var hasClearedWebViewCookies = false
         private val errorCodes = setOf(403, 503)
         private val cloudflareServers = setOf("cloudflare-nginx", "cloudflare")
 
@@ -40,10 +43,26 @@ class CloudflareKiller : Interceptor {
     }
 
     init {
-        safe { CookieManager.getInstance().removeAllCookies(null) }
+        // Clear stale WebView cookies once per process: instances may be created
+        // per client rebuild, and wiping on every init would destroy cf_clearance
+        // cookies solved by earlier bypasses, forcing repeated challenges.
+        val shouldClearCookies = synchronized(cookieClearLock) {
+            if (hasClearedWebViewCookies) {
+                false
+            } else {
+                hasClearedWebViewCookies = true
+                true
+            }
+        }
+        if (shouldClearCookies) {
+            safe { CookieManager.getInstance().removeAllCookies(null) }
+        }
     }
 
-    val savedCookies: MutableMap<String, Map<String, String>> = mutableMapOf()
+    // Abandoned bypass attempts may overlap the next attempt on another thread;
+    // keep the map thread-safe (synchronizedMap preserves nullable-key lookups).
+    val savedCookies: MutableMap<String, Map<String, String>> =
+        Collections.synchronizedMap(mutableMapOf())
 
     fun getCookieHeaders(url: String): Headers {
         val userAgentHeaders = WebViewResolver.webViewUserAgent?.let { mapOf("user-agent" to it) }.orEmpty()
@@ -59,7 +78,14 @@ class CloudflareKiller : Interceptor {
             return@runBlocking response
         }
         response.close()
-        bypassCloudflare(request)?.let {
+        // Bounded + serialized: on timeout/no slot/failure the gate returns null and we
+        // fall through to the plain re-proceed below instead of hanging the dispatcher.
+        // A response produced after the gate abandons a timed-out attempt is closed by
+        // the gate (no leak), so only a within-timeout bypassed response reaches here.
+        val bypassed = WebViewBypassGate.runBounded(TAG) {
+            runBlocking { bypassCloudflare(request) }
+        }
+        bypassed?.let {
             Log.d(TAG, "Succeeded bypassing Cloudflare: ${request.url}")
             return@runBlocking it
         }

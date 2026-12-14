@@ -89,6 +89,11 @@ object SearchRepository {
             return
         }
 
+        // TODO(B4): keep synchronous here — cloudStreamSearchPlugins() below reads
+        // uiState.value immediately, so initializeInBackground() would race the first
+        // search and miss CloudStream providers until the next keystroke. HomeScreen
+        // already triggers initializeInBackground() at startup, so after that this
+        // call just waits on the restore lock / no-ops.
         CloudStreamRepository.initialize()
         val tmdbEnabled = TmdbSettingsRepository.snapshot().enabled
         val cloudPlugins = cloudStreamSearchPlugins(tmdbEnabled, normalizedQuery)

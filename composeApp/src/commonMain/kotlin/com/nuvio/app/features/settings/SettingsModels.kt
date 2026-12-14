@@ -272,7 +272,20 @@ internal enum class SettingsPage(
     CloudStream(
         titleRes = Res.string.compose_settings_page_cloudstream,
         category = SettingsCategory.Services,
-        parentPage = Plugins,
+        // Entry is a sibling row on ContentDiscovery (ContentDiscoverySettingsPage.kt:88-95),
+        // next to Addons/Plugins/MediaServers whose parentPage is also ContentDiscovery;
+        // back navigation must return there, not to the Plugins page.
+        parentPage = ContentDiscovery,
+    ),
+    CloudStreamRepositoryDetail(
+        titleRes = Res.string.compose_settings_page_cloudstream_repository_detail,
+        category = SettingsCategory.Services,
+        parentPage = CloudStream,
+    ),
+    CloudStreamProviderDetail(
+        titleRes = Res.string.compose_settings_page_cloudstream_provider_detail,
+        category = SettingsCategory.Services,
+        parentPage = CloudStream,
     ),
     NuvioEnhanced(
         titleRes = Res.string.settings_nuvio_enhanced_title,
@@ -414,6 +427,8 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.FavoriteActors -> Icons.Default.Person
         SettingsPage.AiAssistant -> Icons.Default.AutoAwesome
         SettingsPage.CloudStream -> Icons.Default.Extension
+        SettingsPage.CloudStreamRepositoryDetail -> Icons.Default.Dns
+        SettingsPage.CloudStreamProviderDetail -> Icons.Default.Extension
         SettingsPage.NuvioEnhanced,
         SettingsPage.MewHome,
         SettingsPage.MewHero,

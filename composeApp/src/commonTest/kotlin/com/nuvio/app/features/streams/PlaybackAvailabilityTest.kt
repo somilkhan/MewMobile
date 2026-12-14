@@ -3,9 +3,18 @@ package com.nuvio.app.features.streams
 import com.nuvio.app.features.addons.AddonManifest
 import com.nuvio.app.features.addons.AddonResource
 import com.nuvio.app.features.addons.ManagedAddon
+import com.nuvio.app.features.cloudstream.CloudStreamCompatibility
+import com.nuvio.app.features.cloudstream.CloudStreamPlatformSupport
+import com.nuvio.app.features.cloudstream.CloudStreamPluginId
+import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
+import com.nuvio.app.features.cloudstream.CloudStreamPluginMetadata
+import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
+import com.nuvio.app.features.cloudstream.CloudStreamRuntimeKind
+import com.nuvio.app.features.cloudstream.CloudStreamTvType
 import com.nuvio.app.features.plugins.PluginScraper
 import com.nuvio.app.features.plugins.PluginsUiState
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -54,12 +63,78 @@ class PlaybackAvailabilityTest {
         ))
     }
 
+    @Test
+    fun `runnable cloudstream providers enable playback without addons or nuvio plugins`() {
+        val nuvioPluginsDisabled = PluginsUiState(pluginsEnabled = false)
+        val cloudStreamPlayable = hasCloudStreamPlaybackSource(
+            discoveryAllowed = true,
+            providers = listOf(cloudStreamPlugin()),
+            type = "movie",
+        )
+        assertTrue(cloudStreamPlayable)
+        assertTrue(available(plugins = nuvioPluginsDisabled, cloudStreamPlayable = cloudStreamPlayable))
+    }
+
+    @Test
+    fun `cloudstream playback requires both discovery and a runnable provider`() {
+        assertFalse(hasCloudStreamPlaybackSource(
+            discoveryAllowed = true,
+            providers = emptyList(),
+            type = "movie",
+        ))
+        assertFalse(hasCloudStreamPlaybackSource(
+            discoveryAllowed = false,
+            providers = listOf(cloudStreamPlugin()),
+            type = "movie",
+        ))
+    }
+
+    @Test
+    fun `cloudstream runnable count ignores disabled unverified and not installed providers`() {
+        val runnable = cloudStreamPlugin()
+        val disabled = cloudStreamPlugin(enabled = false)
+        val unverified = cloudStreamPlugin(verified = false)
+        val notInstalled = cloudStreamPlugin(installedVersion = null)
+
+        assertEquals(1, runnableCloudStreamProviderCount(listOf(runnable)))
+        assertEquals(0, runnableCloudStreamProviderCount(listOf(disabled, unverified, notInstalled)))
+        assertEquals(1, runnableCloudStreamProviderCount(listOf(disabled, runnable, unverified)))
+    }
+
+    @Test
+    fun `cloudstream provider must support the requested type`() {
+        val tvOnly = cloudStreamPlugin(tvTypes = listOf(CloudStreamTvType.TvSeries))
+        assertFalse(hasCloudStreamPlaybackSource(
+            discoveryAllowed = true,
+            providers = listOf(tvOnly),
+            type = "movie",
+        ))
+        assertTrue(hasCloudStreamPlaybackSource(
+            discoveryAllowed = true,
+            providers = listOf(tvOnly),
+            type = "series",
+        ))
+    }
+
+    @Test
+    fun `cloudstream playback source reaches canStream`() {
+        assertTrue(
+            PlaybackAvailability(
+                addons = emptyList(),
+                plugins = PluginsUiState(pluginsEnabled = false),
+                cloudStreamProviders = listOf(cloudStreamPlugin()),
+                cloudStreamDiscoveryAllowed = true,
+            ).canStream("movie", "tt123"),
+        )
+    }
+
     private fun available(
         addons: List<ManagedAddon> = emptyList(),
         plugins: PluginsUiState = PluginsUiState(),
         type: String = "movie",
         videoId: String = "tt123",
-    ): Boolean = hasCompatiblePlaybackSource(addons, plugins, type, videoId)
+        cloudStreamPlayable: Boolean = false,
+    ): Boolean = hasCompatiblePlaybackSource(addons, plugins, type, videoId, cloudStreamPlayable)
 
     private fun addon(
         resource: String = "stream",
@@ -75,6 +150,41 @@ class PlaybackAvailabilityTest {
             types = listOf("movie"),
             transportUrl = "https://example.com",
         ),
+    )
+
+    private fun cloudStreamPlugin(
+        enabled: Boolean = true,
+        verified: Boolean = true,
+        installedVersion: Int? = 1,
+        tvTypes: List<CloudStreamTvType> = listOf(CloudStreamTvType.Movie),
+    ): CloudStreamPluginItem = CloudStreamPluginItem(
+        metadata = CloudStreamPluginMetadata(
+            id = CloudStreamPluginId("https://example.com/repo.json", "TestProvider"),
+            repositoryManifestUrl = "https://example.com/repo.json",
+            packageUrl = "https://example.com/TestProvider.cs3",
+            status = CloudStreamPluginStatus.Ok,
+            version = 1,
+            name = "TestProvider",
+            internalName = "TestProvider",
+            authors = emptyList(),
+            description = null,
+            fileSize = null,
+            projectUrl = null,
+            language = null,
+            tvTypes = tvTypes,
+            rawTvTypes = tvTypes.map { it.name },
+            iconUrl = null,
+            apiVersion = 1,
+            fileHash = null,
+        ),
+        compatibility = CloudStreamCompatibility(
+            runtimeKind = CloudStreamRuntimeKind.PrecompiledCrossPlatformAdapter,
+            platformSupport = CloudStreamPlatformSupport.AndroidAndIos,
+            reason = "",
+        ),
+        installedVersion = installedVersion,
+        enabled = enabled,
+        verified = verified,
     )
 
     private fun scraper(): PluginScraper = PluginScraper(
