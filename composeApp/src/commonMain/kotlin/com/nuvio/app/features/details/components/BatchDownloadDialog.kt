@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.features.details.seasonLabel
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,63 +36,37 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.DialogButton
 import com.nuvio.app.core.ui.DialogButtonStyle
 import com.nuvio.app.core.ui.DialogButtons
 import com.nuvio.app.core.ui.DialogSurface
 import com.nuvio.app.features.details.MetaVideo
-import com.nuvio.app.features.details.seasonLabel
 import com.nuvio.app.features.downloads.BatchDialogStep
-import com.nuvio.app.features.downloads.BatchDownloadCoordinator
-import com.nuvio.app.features.downloads.BatchDownloadPlan
-import com.nuvio.app.features.downloads.DownloadSourceOption
 import com.nuvio.app.features.downloads.DownloadsRepository
+import com.nuvio.app.features.downloads.DownloadSourceOption
 import com.nuvio.app.features.downloads.EpisodePlanStatus
 import com.nuvio.app.features.downloads.PlannedEpisodeItem
+import com.nuvio.app.features.downloads.BatchDownloadCoordinator
+import com.nuvio.app.features.downloads.BatchDownloadPlan
+import com.nuvio.app.features.downloads.batchEpisodeKey
 import com.nuvio.app.features.downloads.batchKey
-import com.nuvio.app.features.downloads.isBatchEpisodeDownloaded
-import com.nuvio.app.features.downloads.isBatchEpisodeUnavailable
 import com.nuvio.app.features.downloads.localizedEpisodeLabel
-import nuvio.composeapp.generated.resources.Res
-import nuvio.composeapp.generated.resources.action_back
-import nuvio.composeapp.generated.resources.action_cancel
-import nuvio.composeapp.generated.resources.downloads_action_continue_source_selection
-import nuvio.composeapp.generated.resources.downloads_action_queue
-import nuvio.composeapp.generated.resources.downloads_deselect_all
-import nuvio.composeapp.generated.resources.downloads_next_season
-import nuvio.composeapp.generated.resources.downloads_episode_fallback_title
-import nuvio.composeapp.generated.resources.downloads_episodes_selected
-import nuvio.composeapp.generated.resources.downloads_episodes_selected_multi_season
-import nuvio.composeapp.generated.resources.downloads_override_source
-import nuvio.composeapp.generated.resources.downloads_select_all
-import nuvio.composeapp.generated.resources.downloads_select_source_dialog_title
-import nuvio.composeapp.generated.resources.downloads_select_source_dialog_title_single
-import nuvio.composeapp.generated.resources.downloads_select_unwatched
-import nuvio.composeapp.generated.resources.downloads_season_step_indicator
-import nuvio.composeapp.generated.resources.downloads_status_already_in_progress
-import nuvio.composeapp.generated.resources.downloads_status_queued
-import nuvio.composeapp.generated.resources.downloads_stream_selected
-import nuvio.composeapp.generated.resources.downloads_stream_fallback_title
-import nuvio.composeapp.generated.resources.episodes_cd_watched
-import nuvio.composeapp.generated.resources.season_download_already_downloaded
-import nuvio.composeapp.generated.resources.season_download_finding_source
-import nuvio.composeapp.generated.resources.season_download_no_source_found
-import nuvio.composeapp.generated.resources.season_download_season_count
+import com.nuvio.app.features.downloads.isBatchEpisodeUnavailable
+import com.nuvio.app.features.downloads.isBatchEpisodeDownloaded
+import com.nuvio.app.features.streams.StreamSourcePrefillSelector
+import com.nuvio.app.features.streams.releaseSummary
+import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * Batch download dialog: pick episodes per season, then review the source planned for each one
- * (or override it) before queueing. Sources come from [DownloadSourceResolver].
- */
 @Composable
-internal fun BatchDownloadDialog(
+fun BatchDownloadDialog(
     plan: BatchDownloadPlan,
     isEpisodeWatched: (MetaVideo) -> Boolean = { false },
     onDismissRequest: () -> Unit,
@@ -99,7 +74,7 @@ internal fun BatchDownloadDialog(
 ) {
     var overrideTargetItem by remember { mutableStateOf<PlannedEpisodeItem?>(null) }
 
-    when (plan.step) {
+    when (val step = plan.step) {
         is BatchDialogStep.EpisodeSelection -> {
             EpisodeSelectionDialog(
                 plan = plan,
@@ -110,7 +85,7 @@ internal fun BatchDownloadDialog(
         is BatchDialogStep.SourceSelection -> {
             SourceSelectionDialog(
                 plan = plan,
-                seasonIndex = (plan.step as BatchDialogStep.SourceSelection).seasonIndex,
+                seasonIndex = step.seasonIndex,
                 onDismissRequest = onDismissRequest,
                 onConfirm = onConfirm,
                 onOverrideClicked = { overrideTargetItem = it },
@@ -124,7 +99,7 @@ internal fun BatchDownloadDialog(
             is BatchDialogStep.SourceSelection -> plan.seasonsToSource[step.seasonIndex]
             else -> plan.visibleSeason
         }
-        OptionOverrideDialog(
+        StreamOverrideDialog(
             target = overrideItem,
             onSelect = { option ->
                 BatchDownloadCoordinator.overrideEpisodeOption(
@@ -171,17 +146,17 @@ private fun EpisodeSelectionDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(plan.availableSeasons) { seasonNumber ->
-                        val label = seasonLabel(seasonNumber)
+                        val seasonLabel = seasonLabel(seasonNumber)
                         val countInSeason = plan.episodesBySeason[seasonNumber].orEmpty().count { episode ->
                             episode.batchKey(seasonNumber) in plan.selectedEpisodeKeys
                         }
                         val chipText = if (countInSeason > 0) {
-                            stringResource(Res.string.season_download_season_count, label, countInSeason)
-                        } else {
-                            label
-                        }
+                            stringResource(Res.string.season_download_season_count, seasonLabel, countInSeason)
+                        } else seasonLabel
+                        val isSelectedSeason = plan.visibleSeason == seasonNumber
+
                         FilterChip(
-                            selected = plan.visibleSeason == seasonNumber,
+                            selected = isSelectedSeason,
                             onClick = { BatchDownloadCoordinator.showSeason(seasonNumber) },
                             label = { Text(chipText, style = MaterialTheme.typography.labelMedium) },
                             colors = FilterChipDefaults.filterChipColors(
@@ -193,6 +168,7 @@ private fun EpisodeSelectionDialog(
                 }
             }
             val currentSeasonEpisodes = plan.episodesBySeason[plan.visibleSeason].orEmpty()
+            val currentSeasonLabel = seasonLabel(plan.visibleSeason)
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -200,7 +176,7 @@ private fun EpisodeSelectionDialog(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = seasonLabel(plan.visibleSeason),
+                    text = currentSeasonLabel,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -268,8 +244,7 @@ private fun EpisodeSelectionDialog(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                val episodeTitle = episode.title.takeIf { it.isNotBlank() }
-                                    ?: stringResource(Res.string.downloads_episode_fallback_title, episodeNumber)
+                                val episodeTitle = episode.title?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.downloads_episode_fallback_title, episodeNumber)
                                 Text(
                                     text = localizedEpisodeLabel(plan.visibleSeason, episodeNumber, episodeTitle),
                                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -278,11 +253,8 @@ private fun EpisodeSelectionDialog(
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 val tags = mutableListOf<String>()
-                                if (completed) {
-                                    tags.add(stringResource(Res.string.season_download_already_downloaded))
-                                } else if (unavailable) {
-                                    tags.add(stringResource(Res.string.downloads_status_already_in_progress))
-                                }
+                                if (completed) tags.add(stringResource(Res.string.season_download_already_downloaded))
+                                else if (unavailable) tags.add(stringResource(Res.string.downloads_status_already_in_progress))
                                 if (watched) tags.add(stringResource(Res.string.episodes_cd_watched))
                                 if (tags.isNotEmpty()) {
                                     Text(
@@ -343,7 +315,11 @@ private fun SourceSelectionDialog(
     val dialogTitle = if (plan.isSingleTitle) {
         plan.meta.name
     } else {
-        stringResource(Res.string.downloads_season_step_indicator, seasonIndex + 1, totalSeasons)
+        stringResource(
+            Res.string.downloads_season_step_indicator,
+            seasonIndex + 1,
+            totalSeasons,
+        )
     }
 
     val currentSeasonLabel = if (plan.isSingleTitle) {
@@ -448,11 +424,10 @@ private fun EpisodeSourcePlanRow(
     defaultTitle: String,
     onChangeSource: () -> Unit,
 ) {
-    val episodeTitle = item.episode.title.takeIf { it.isNotBlank() } ?: defaultTitle
+    val episodeTitle = item.episode.title?.takeIf { it.isNotBlank() } ?: defaultTitle
     val displayText = item.episode.episode?.let { episodeNumber ->
         localizedEpisodeLabel(season, episodeNumber, episodeTitle)
     } ?: episodeTitle
-    val selectedOption = item.option
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -493,16 +468,27 @@ private fun EpisodeSourcePlanRow(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    item.status == EpisodePlanStatus.Ready && selectedOption != null -> {
+                    item.status == EpisodePlanStatus.Ready && item.option != null -> {
+                        val option = requireNotNull(item.option)
+                        val summary = remember(option) {
+                            option.stream.releaseSummary(StreamSourcePrefillSelector.sizeBytes(option.stream))
+                        }
                         Text(
-                            text = optionSummary(selectedOption).ifBlank {
-                                stringResource(Res.string.downloads_stream_selected)
-                            },
+                            text = summary.details.ifBlank { option.stream.streamLabel },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        summary.releaseName?.let { releaseName ->
+                            Text(
+                                text = releaseName,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                     }
                     else -> {
                         Text(
@@ -537,7 +523,7 @@ private fun EpisodeSourcePlanRow(
 }
 
 @Composable
-private fun OptionOverrideDialog(
+private fun StreamOverrideDialog(
     target: PlannedEpisodeItem,
     onSelect: (DownloadSourceOption) -> Unit,
     onDismiss: () -> Unit,
@@ -566,12 +552,24 @@ private fun OptionOverrideDialog(
                     .heightIn(max = 320.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                items(options) { option ->
-                    val isCurrentSelection = option == target.option
-                    val titleText = option.qualityLabel.ifBlank {
-                        option.providerName.ifBlank { stringResource(Res.string.downloads_stream_fallback_title) }
+                items(
+                    items = options,
+                    key = { "${it.providerAddonId}|${it.qualityKey}|${it.stream.streamLabel}" },
+                    contentType = { "source_option" },
+                ) { option ->
+                    val summary = remember(option) {
+                        option.stream.releaseSummary(StreamSourcePrefillSelector.sizeBytes(option.stream))
                     }
-                    val subtitleText = optionSummary(option)
+                    val isCurrentSelection = option == target.option
+
+                    val titleText = summary.releaseName
+                        ?: option.stream.streamLabel.ifBlank { option.stream.name ?: stringResource(Res.string.downloads_stream_fallback_title) }
+                    val subtitleText = summary.details.ifBlank {
+                        listOfNotNull(
+                            option.qualityLabel.takeIf { it.isNotBlank() },
+                            option.providerName.takeIf { it.isNotBlank() },
+                        ).joinToString(" · ")
+                    }
 
                     Surface(
                         modifier = Modifier
@@ -585,9 +583,7 @@ private fun OptionOverrideDialog(
                         },
                         border = if (isCurrentSelection) {
                             BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                        } else {
-                            null
-                        },
+                        } else null,
                     ) {
                         Row(
                             modifier = Modifier
@@ -599,20 +595,16 @@ private fun OptionOverrideDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = titleText,
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                                 if (subtitleText.isNotBlank()) {
                                     Text(
                                         text = subtitleText,
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (isCurrentSelection) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        },
+                                        color = if (isCurrentSelection) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
                             }
@@ -654,7 +646,7 @@ private fun SelectionTextButton(label: StringResource, onClick: () -> Unit) {
 private fun FindingSourceIndicator(compact: Boolean) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 6.dp),
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(if (compact) 10.dp else 14.dp),
@@ -668,8 +660,3 @@ private fun FindingSourceIndicator(compact: Boolean) {
         )
     }
 }
-
-private fun optionSummary(option: DownloadSourceOption): String =
-    listOf(option.qualityLabel, option.providerName)
-        .filter { it.isNotBlank() }
-        .joinToString(" • ")

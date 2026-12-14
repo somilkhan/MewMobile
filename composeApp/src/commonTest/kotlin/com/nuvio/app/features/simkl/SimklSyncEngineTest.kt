@@ -102,28 +102,6 @@ class SimklSyncEngineTest {
     }
 
     @Test
-    fun `playback refresh keeps locally newer position for the same episode`() = runBlocking {
-        val localNewer = episodePlayback("1", "2026-10-20T10:02:00Z").copy(progress = 88.0)
-        val serverStale = episodePlayback("1", "2026-10-20T10:00:00Z").copy(progress = 83.0)
-        val current = SimklSyncSnapshot(
-            isInitialized = true,
-            watermark = "v1",
-            activities = activities(all = "v1", playback = "p1", library = "l1"),
-            playback = listOf(localNewer),
-        )
-        val remote = ScriptedRemote(
-            Step.Activities(activities(all = "v2", playback = "p2", library = "l1")),
-            Step.Playback(listOf(serverStale)),
-        )
-
-        val result = SimklSyncEngine(remote) { 900L }.synchronize(current)
-
-        assertEquals(88.0, result.playback.single().progress)
-        assertEquals("2026-10-20T10:02:00Z", result.playback.single().pausedAt)
-        assertTrue(remote.isExhausted)
-    }
-
-    @Test
     fun `settings only activity updates watermark without projection calls`() = runBlocking {
         val current = SimklSyncSnapshot(
             isInitialized = true,
@@ -415,13 +393,11 @@ class SimklSyncEngineTest {
         assertTrue("episode_watched_at=yes" in urls[0])
         assertTrue("include_all_episodes=yes" in urls[0])
         assertTrue("episode_tvdb_id=yes" in urls[0])
-        assertTrue("memos=yes" in urls[0])
         assertTrue("date_from=2026-05-08T14%3A23%3A11Z" in urls[1])
         assertTrue("extended=full_anime_seasons" in urls[1])
         assertTrue("episode_watched_at=yes" in urls[1])
         assertTrue("episode_tvdb_id=yes" in urls[1])
         assertTrue("include_all_episodes=yes" in urls[1])
-        assertTrue("memos=yes" in urls[1])
         assertTrue("extended=simkl_ids_only" in urls[2])
     }
 

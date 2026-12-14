@@ -11,7 +11,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntSize
 import com.nuvio.app.core.logging.InAppLogger
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 internal fun Modifier.playerSurfaceTapGestures(
@@ -46,8 +45,6 @@ internal fun Modifier.playerSurfaceTapGestures(
         )
     }
 
-private const val PlayerGestureMaximumVolumeFraction = 2f
-
 internal fun Modifier.playerSurfaceDragGestures(
     gestureController: PlayerGestureController?,
     playerController: PlayerEngineController?,
@@ -65,8 +62,6 @@ internal fun Modifier.playerSurfaceDragGestures(
     showHorizontalSeekPreviewState: State<(Long, Long) -> Unit>,
     showBrightnessFeedbackState: State<(Float) -> Unit>,
     showVolumeFeedbackState: State<(PlayerAudioLevel) -> Unit>,
-    currentVolumeBoostPercentState: State<Int>,
-    applyVolumeBoostPercentState: State<(Int) -> Unit>,
     clearLiveGestureFeedbackState: State<() -> Unit>,
     revealLockedOverlayState: State<() -> Unit>,
     commitHorizontalSeekState: State<(Long) -> Unit>,
@@ -121,11 +116,6 @@ internal fun Modifier.playerSurfaceDragGestures(
                 )
             } else {
                 null
-            }
-            val initialVolumeBoostPercent = if (region == PlayerSideGesture.Volume) {
-                currentVolumeBoostPercentState.value.coerceIn(100, 200)
-            } else {
-                100
             }
 
             var totalDx = 0f
@@ -236,34 +226,14 @@ internal fun Modifier.playerSurfaceDragGestures(
                         val activeTotalDy = totalDy - verticalGestureActivationDy
                         val gestureDeltaFraction =
                             (-activeTotalDy / height) * PlayerVerticalGestureSensitivity
-                        val targetCombinedFraction = (
-                            (initialVolume?.fraction ?: 0f) +
-                                ((initialVolumeBoostPercent - 100f) / 100f) +
-                                gestureDeltaFraction
-                            )
-                            .coerceIn(0f, PlayerGestureMaximumVolumeFraction)
-                        lastVolumeTarget = targetCombinedFraction
-                        val targetSystemFraction = targetCombinedFraction.coerceIn(0f, 1f)
-                        val targetBoostPercent = if (targetCombinedFraction > 1f) {
-                            100 + ((targetCombinedFraction - 1f) * 100f).roundToInt()
-                        } else {
-                            100
-                        }.coerceIn(100, 200)
-
-                        val systemLevel = controller?.setVolume(targetSystemFraction) ?: continue
-                        if (currentVolumeBoostPercentState.value != targetBoostPercent) {
-                            applyVolumeBoostPercentState.value(targetBoostPercent)
-                        }
-                        showVolumeFeedbackState.value(
-                            PlayerAudioLevel(
-                                fraction = if (targetBoostPercent > 100) {
-                                    targetCombinedFraction
-                                } else {
-                                    systemLevel.fraction
-                                },
-                                isMuted = systemLevel.isMuted && targetBoostPercent == 100,
-                            ),
-                        )
+                        val target = ((initialVolume?.fraction ?: 0f) + gestureDeltaFraction)
+                            .coerceIn(0f, PlayerMaxVolumeBoost)
+                        lastVolumeTarget = target
+                        setCombinedVolumeLevel(
+                            target = target,
+                            systemController = controller,
+                            engineController = playerController,
+                        )?.let(showVolumeFeedbackState.value)
                     }
                 }
                 change.consume()
@@ -301,12 +271,18 @@ internal fun Modifier.playerSurfacePinchGestures(
         if (!playbackGesturesEnabled) return@pointerInput
         awaitEachGesture {
             awaitFirstDown(requireUnconsumed = false)
+            var hadMultiTouch = false
             do {
                 val event = awaitPointerEvent()
                 val multiTouch = event.changes.count { it.pressed } > 1
+                if (multiTouch) {
+                    hadMultiTouch = true
+                }
                 if (multiTouch && !playerControlsLockedState.value && touchGesturesEnabledState.value) {
                     val zoom = event.calculateZoom()
-                    if (zoom != 1f) onPinchZoomState.value(zoom)
+                    if (zoom.isFinite() && zoom > 0f && zoom != 1f) onPinchZoomState.value(zoom)
+                }
+                if (hadMultiTouch) {
                     event.changes.forEach { it.consume() }
                 }
             } while (event.changes.any { it.pressed })

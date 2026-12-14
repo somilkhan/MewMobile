@@ -8,13 +8,12 @@ data class TmdbSettings(
     val useArtwork: Boolean = true,
     val useBasicInfo: Boolean = true,
     val useDetails: Boolean = true,
-    val useReleaseDates: Boolean = false,
     val useCredits: Boolean = true,
     val useProductions: Boolean = true,
     val useNetworks: Boolean = true,
     val useEpisodes: Boolean = true,
-    val useSeasonPosters: Boolean = true,
     val useEpisodeRatings: Boolean = true,
+    val useSeasonPosters: Boolean = true,
     val useMoreLikeThis: Boolean = true,
     val useCollections: Boolean = true,
     val titleLanguage: TmdbTitleLanguage = TmdbTitleLanguage.APP,
@@ -26,23 +25,14 @@ data class TmdbSettings(
         get() = enabled && hasApiKey
 }
 
-
 enum class TmdbTitleLanguage(val storageId: String) {
     APP("app"),
-    ORIGINAL("original");
+
+    ORIGINAL("original"),
+    ;
 
     companion object {
         fun fromStorageId(value: String?): TmdbTitleLanguage =
             entries.firstOrNull { it.storageId == value } ?: APP
     }
-}
-
-internal fun selectTmdbDisplayTitle(
-    titleLanguage: TmdbTitleLanguage,
-    localizedTitle: String?,
-    originalTitle: String?,
-): String? {
-    val localized = localizedTitle?.trim()?.takeIf(String::isNotBlank)
-    val original = originalTitle?.trim()?.takeIf(String::isNotBlank)
-    return if (titleLanguage == TmdbTitleLanguage.ORIGINAL) original ?: localized else localized ?: original
 }

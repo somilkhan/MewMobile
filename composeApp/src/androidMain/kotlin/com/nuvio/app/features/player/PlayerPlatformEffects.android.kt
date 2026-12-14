@@ -8,11 +8,12 @@ import android.media.AudioManager
 import androidx.activity.ComponentActivity
 import android.os.Build
 import android.provider.Settings
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,28 +35,22 @@ import kotlin.math.roundToInt
 actual fun LockPlayerToLandscape() {
     val activity = LocalContext.current.findActivity() ?: return
     if (!activity.shouldForceLandscapePlayer()) return
-    val portrait by PlayerOrientationPreference.portrait.collectAsState()
-    // While the player is minimised to the floating card, release the landscape lock so the
-    // app can rotate normally.
-    val minimized = MiniPlayerController.minimized
+    val portrait = PlayerOrientationPreference.portrait.collectAsState().value
+    val target = if (portrait) {
+        ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    } else {
+        ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+    }
 
-    val originalOrientation = PlayerOrientationPreference.captureOriginalOrientation(activity.requestedOrientation)
-    DisposableEffect(activity, originalOrientation) {
+    DisposableEffect(activity) {
+        val previousOrientation = activity.requestedOrientation
+
         onDispose {
-            // Orientation requests can recreate the Activity. Preserve the toggle/session through
-            // that configuration change; restore the pre-player orientation only on final exit.
-            if (!activity.isChangingConfigurations) {
-                activity.requestedOrientation = originalOrientation
-                PlayerOrientationPreference.reset()
-            }
+            activity.requestedOrientation = previousOrientation
+            PlayerOrientationPreference.reset()
         }
     }
     SideEffect {
-        val target = when {
-            minimized -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            portrait -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            else -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        }
         if (activity.requestedOrientation != target) activity.requestedOrientation = target
     }
 }
@@ -84,25 +79,30 @@ actual fun HidePlayerSystemBars() {
     val window = (view.parent as? DialogWindowProvider)?.window ?: activity.window
 
     DisposableEffect(window) {
-        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        val decorView = window.decorView
+        val controller = WindowCompat.getInsetsController(window, decorView)
         val previousBehavior = controller.systemBarsBehavior
+        val observer = decorView.viewTreeObserver
+        val focusListener = ViewTreeObserver.OnWindowFocusChangeListener { hasFocus ->
+            if (hasFocus) controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
 
-        controller.hide(WindowInsetsCompat.Type.navigationBars())
+        controller.hide(WindowInsetsCompat.Type.systemBars())
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        observer.addOnWindowFocusChangeListener(focusListener)
 
         onDispose {
-            controller.show(WindowInsetsCompat.Type.navigationBars())
+            val activeObserver = if (observer.isAlive) observer else decorView.viewTreeObserver
+            activeObserver.removeOnWindowFocusChangeListener(focusListener)
+            controller.show(WindowInsetsCompat.Type.systemBars())
             controller.systemBarsBehavior = previousBehavior
         }
     }
 }
 
 @Composable
-actual fun EnterImmersivePlayerMode(keepScreenAwake: Boolean) {
-    // Mew hosts the player in the activity window (MiniPlayer), so hide bars here.
-    HidePlayerSystemBars()
-}
+actual fun EnterImmersivePlayerMode(keepScreenAwake: Boolean) = Unit
 
 @Composable
 actual fun ManagePlayerPictureInPicture(
@@ -151,18 +151,11 @@ internal actual fun rememberPlatformPlayerGestureController(): PlayerGestureCont
     val context = LocalContext.current
     val activity = context.findActivity() ?: return null
     val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return null
-    PlayerSettingsRepository.ensureLoaded()
-    val playerSettings = PlayerSettingsRepository.uiState.value
 
-    val controller = remember(
-        activity,
-        audioManager,
-    ) {
+    val controller = remember(activity, audioManager) {
         AndroidPlayerGestureController(
             activity = activity,
             audioManager = audioManager,
-            rememberBrightnessEnabled = playerSettings.rememberPlayerBrightnessEnabled,
-            rememberedBrightness = playerSettings.rememberedPlayerBrightness,
         )
     }
 
@@ -183,8 +176,6 @@ private tailrec fun Context.findActivity(): Activity? =
     }
 
 private fun Activity.shouldForceLandscapePlayer(): Boolean {
-    // Match the Enhanced player: allow orientation toggle on large-screen phones too.
-    // Only disable forced orientation while the activity is in multi-window mode.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && isInMultiWindowMode) return false
     return true
 }
@@ -192,19 +183,9 @@ private fun Activity.shouldForceLandscapePlayer(): Boolean {
 private class AndroidPlayerGestureController(
     private val activity: Activity,
     private val audioManager: AudioManager,
-    private val rememberBrightnessEnabled: Boolean,
-    rememberedBrightness: Float?,
 ) : PlayerGestureController {
     private val originalBrightness = activity.window.attributes.screenBrightness
     private var brightnessRestored = false
-
-    init {
-        if (rememberBrightnessEnabled && rememberedBrightness != null) {
-            val attributes = activity.window.attributes
-            attributes.screenBrightness = rememberedBrightness.coerceIn(0.02f, 1f)
-            activity.window.attributes = attributes
-        }
-    }
 
     override fun currentBrightness(): Float {
         val windowValue = activity.window.attributes.screenBrightness
@@ -220,9 +201,6 @@ private class AndroidPlayerGestureController(
         val attributes = activity.window.attributes
         attributes.screenBrightness = target
         activity.window.attributes = attributes
-        if (rememberBrightnessEnabled) {
-            PlayerSettingsRepository.setRememberedPlayerBrightness(target)
-        }
         return target
     }
 

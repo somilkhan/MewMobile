@@ -1,5 +1,6 @@
 package com.nuvio.app.features.streams
 
+import com.nuvio.app.core.memory.AppMemoryRelief
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -97,12 +98,15 @@ import com.nuvio.app.features.debrid.DirectDebridPlayableResult
 import com.nuvio.app.features.debrid.DirectDebridPlaybackResolver
 import com.nuvio.app.features.debrid.toastMessage
 import com.nuvio.app.features.player.PlayerSettingsRepository
+import com.nuvio.app.features.servers.ServerStreams
+import com.nuvio.app.features.servers.serverDownloadMessage
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import com.nuvio.app.features.watchprogress.WatchProgressEntry
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.watched.watchedItemKeys
 import com.nuvio.app.navigation.LocalUseNativeNavigation
 import com.nuvio.app.navigation.LocalNativeNavigationBarHidden
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import nuvio.composeapp.generated.resources.*
@@ -188,6 +192,16 @@ fun StreamsScreen(
     val noDirectStreamLinkText = stringResource(Res.string.streams_no_direct_link)
     var streamActionsTarget by remember(videoId) { mutableStateOf<StreamItem?>(null) }
     var streamSearchQuery by rememberSaveable(videoId) { mutableStateOf("") }
+    // Changing the provider filter swaps the visible result set; a query kept from the
+    // previous group would silently hide everything in the newly selected one.
+    // Track the previous value so a restored query survives recomposition/rotation.
+    var previousProviderFilter by remember { mutableStateOf(uiState.selectedFilter) }
+    LaunchedEffect(uiState.selectedFilter) {
+        if (uiState.selectedFilter != previousProviderFilter) {
+            previousProviderFilter = uiState.selectedFilter
+            streamSearchQuery = ""
+        }
+    }
     val downloadScope = rememberCoroutineScope()
     var preferredFilterApplied by remember(videoId) { mutableStateOf(false) }
     val episodeProgress = watchProgressUiState.progressForVideo(
@@ -211,15 +225,16 @@ fun StreamsScreen(
     val effectiveResumeProgressFraction = resumeState.progressFraction
 
     LaunchedEffect(type, videoId, seasonNumber, episodeNumber, manualSelection) {
+        AppMemoryRelief.beforeSourceScraping()
         StreamsRepository.load(
             type = type,
             videoId = videoId,
             parentMetaId = parentMetaId,
-            parentMetaType = parentMetaType, // Mew hook (CloudStream search)
+            parentMetaType = parentMetaType,
             season = seasonNumber,
+            searchTitle = title,
             episode = episodeNumber,
             manualSelection = manualSelection,
-            searchTitle = title, // Mew hook (CloudStream search)
         )
     }
 
@@ -250,70 +265,61 @@ fun StreamsScreen(
             type = type,
             videoId = videoId,
             parentMetaId = parentMetaId,
-            parentMetaType = parentMetaType, // Mew hook (CloudStream search)
+            parentMetaType = parentMetaType,
             season = seasonNumber,
+            searchTitle = title,
             episode = episodeNumber,
             manualSelection = manualSelection,
-            searchTitle = title, // Mew hook (CloudStream search)
         )
     }
 
     val startStreamDownload: (StreamItem) -> Unit = { stream ->
-
-            if (DirectDebridPlaybackResolver.shouldResolveToPlayableStream(stream)) {
-                downloadScope.launch {
-                    val resolved = DirectDebridPlaybackResolver.resolveToPlayableStream(
-                        stream = stream,
-                        season = seasonNumber,
-                        episode = episodeNumber,
-                    )
-                    when (resolved) {
-                        is DirectDebridPlayableResult.Success -> {
-                            val result = DownloadsRepository.enqueueFromStream(
-                                contentType = type,
-                                videoId = videoId,
-                                parentMetaId = parentMetaId,
-                                parentMetaType = parentMetaType,
-                                title = title,
-                                logo = logo,
-                                poster = poster,
-                                background = background,
-                                seasonNumber = seasonNumber,
-                                episodeNumber = episodeNumber,
-                                episodeTitle = episodeTitle,
-                                episodeThumbnail = episodeThumbnail,
-                                stream = resolved.stream,
-                                episodeOverview = episodeOverview,
-                            )
-                            NuvioToastController.show(result.toastMessage())
-                        }
-                        else -> {
-                            val message = resolved.toastMessage()
-                            if (message != null) {
-                                NuvioToastController.show(message)
-                            }
-                        }
-                    }
+        fun enqueueDownload(downloadStream: StreamItem) {
+            val result = DownloadsRepository.enqueueFromStream(
+                contentType = type,
+                videoId = videoId,
+                parentMetaId = parentMetaId,
+                parentMetaType = parentMetaType,
+                title = title,
+                logo = logo,
+                poster = poster,
+                background = background,
+                seasonNumber = seasonNumber,
+                episodeNumber = episodeNumber,
+                episodeTitle = episodeTitle,
+                episodeThumbnail = episodeThumbnail,
+                stream = downloadStream,
+                episodeOverview = episodeOverview,
+            )
+            NuvioToastController.show(result.toastMessage())
+        }
+        if (stream.needsServerPreparation) {
+            downloadScope.launch {
+                val prepared = try {
+                    ServerStreams.prepareDownload(stream)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Throwable) {
+                    NuvioToastController.show(error.serverDownloadMessage())
+                    return@launch
                 }
-            } else {
-                val result = DownloadsRepository.enqueueFromStream(
-                    contentType = type,
-                    videoId = videoId,
-                    parentMetaId = parentMetaId,
-                    parentMetaType = parentMetaType,
-                    title = title,
-                    logo = logo,
-                    poster = poster,
-                    background = background,
-                    seasonNumber = seasonNumber,
-                    episodeNumber = episodeNumber,
-                    episodeTitle = episodeTitle,
-                    episodeThumbnail = episodeThumbnail,
-                    stream = stream,
-                    episodeOverview = episodeOverview,
-                )
-                NuvioToastController.show(result.toastMessage())
+                enqueueDownload(prepared)
             }
+        } else if (DirectDebridPlaybackResolver.shouldResolveToPlayableStream(stream)) {
+            downloadScope.launch {
+                val resolved = DirectDebridPlaybackResolver.resolveToPlayableStream(
+                    stream = stream,
+                    season = seasonNumber,
+                    episode = episodeNumber,
+                )
+                when (resolved) {
+                    is DirectDebridPlayableResult.Success -> enqueueDownload(resolved.stream)
+                    else -> resolved.toastMessage()?.let { NuvioToastController.show(it) }
+                }
+            }
+        } else {
+            enqueueDownload(stream)
+        }
     }
 
     if (showLoadingScreen) return
@@ -339,7 +345,6 @@ fun StreamsScreen(
                 seasonNumber = seasonNumber,
                 episodeNumber = episodeNumber,
                 episodeTitle = episodeTitle,
-                episodeOverview = episodeOverview, // Mew hook
                 uiState = uiState,
                 debridEnabled = debridSettings.canResolvePlayableLinks,
                 appendInstantServiceToDefaultName = debridSettings.canResolvePlayableLinks && !debridSettings.hasCustomStreamFormatting,
@@ -363,7 +368,6 @@ fun StreamsScreen(
                 seasonNumber = seasonNumber,
                 episodeNumber = episodeNumber,
                 episodeTitle = episodeTitle,
-                episodeOverview = episodeOverview, // Mew hook
                 blurEpisodeThumbnail = blurEpisodeThumbnail,
                 uiState = uiState,
                 debridEnabled = debridSettings.canResolvePlayableLinks,
@@ -445,8 +449,6 @@ fun StreamsScreen(
                 )
             },
         )
-
-        MewDirectAutoPlayOverlay(uiState, type, videoId, seasonNumber, episodeNumber, manualSelection, title, logo) // Mew hook
     }
 }
 
@@ -463,7 +465,6 @@ private fun MobileStreamsLayout(
     seasonNumber: Int?,
     episodeNumber: Int?,
     episodeTitle: String?,
-    episodeOverview: String? = null, // Mew hook
     blurEpisodeThumbnail: Boolean,
     uiState: StreamsUiState,
     debridEnabled: Boolean,
@@ -523,24 +524,32 @@ private fun MobileStreamsLayout(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                         )
                     }
-                    MewEpisodeSynopsisPanel(overview = episodeOverview, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) // Mew hook
                     ProviderFilterRow(
                         groups = uiState.groups,
                         selectedFilter = uiState.selectedFilter,
                         onFilterSelected = { addonId -> StreamsRepository.selectFilter(addonId) },
                         onRefresh = onRefresh,
                     )
-                    val smartStreams = rememberSmartStreams(
-                        listState = rememberStreamSearchResult(uiState, searchQuery, showSearchField).uiState,
-                        allState = uiState,
-                        debridEnabled = debridEnabled,
-                        isEpisode = isEpisode,
-                    )
-                    SmartStreamControls(
-                        state = smartStreams,
-                        onPlay = { stream -> onStreamSelected(stream, resumePositionMs, resumeProgressFraction) },
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    )
+                    val smartSettings by SmartStreamSettingsRepository.state.collectAsStateWithLifecycle()
+                    val listUiState = rememberStreamSearchResult(uiState, searchQuery, showSearchField)
+                    val smartStreams = if (smartSettings.smartSorting) {
+                        rememberSmartStreams(
+                            // The search hides streams, so the best pick must be chosen
+                            // from what is actually listed, not from a hidden stream.
+                            listState = listUiState.uiState,
+                            allState = listUiState.uiState,
+                            debridEnabled = debridEnabled,
+                            isEpisode = isEpisode,
+                        ).also { state ->
+                            SmartStreamControls(
+                                state = state,
+                                onPlay = { stream -> onStreamSelected(stream, resumePositionMs, resumeProgressFraction) },
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            )
+                        }
+                    } else {
+                        null
+                    }
 
                     if (showSearchField) {
                         StreamSearchField(
@@ -550,20 +559,19 @@ private fun MobileStreamsLayout(
                         )
                     }
 
-                    val listUiState = rememberStreamSearchResult(uiState, searchQuery, showSearchField)
                     if (listUiState.isEmptyBecauseOfSearch) {
                         StreamSearchEmptyBlock(modifier = Modifier.weight(1f))
                         return@Column
                     }
-                    if (smartStreams.result?.emptyBecauseOfFilters == true) {
+                    if (smartStreams?.result?.emptyBecauseOfFilters == true) {
                         SmartFiltersEmptyBlock(modifier = Modifier.weight(1f))
                         return@Column
                     }
 
                     StreamList(
-                        uiState = smartStreams.result?.listState ?: listUiState.uiState,
-                        smartStreams = smartStreams.result?.sortedStreams,
-                        bestStream = smartStreams.result?.best?.stream,
+                        uiState = smartStreams?.result?.listState ?: listUiState.uiState,
+                        smartStreams = smartStreams?.result?.sortedStreams,
+                        bestStream = smartStreams?.result?.best?.stream,
                         debridEnabled = debridEnabled,
                         appendInstantServiceToDefaultName = appendInstantServiceToDefaultName,
                         onStreamSelected = onStreamSelected,
@@ -812,6 +820,7 @@ internal fun StreamList(
     val hasGroups = filteredGroups.isNotEmpty()
     val hasAnyStreams = filteredGroups.any { it.streams.isNotEmpty() }
     val anyLoading = filteredGroups.any { it.isLoading }
+    val hasGroupError = filteredGroups.any { !it.error.isNullOrBlank() }
     val torrentNotSupportedText = stringResource(Res.string.streams_torrent_not_supported)
     val fetchingText = stringResource(Res.string.streams_fetching)
     val findingStreamsText = stringResource(Res.string.streams_finding_streams)
@@ -829,6 +838,13 @@ internal fun StreamList(
         } else {
             splitPinnedSources(filteredGroups, pinnedSourceIds)
         }
+    }
+    // Grouping/sorting per section is computed once per pinnedFirst change here in
+    // composition instead of on every LazyListScope DSL execution in streamSection
+    // (which cannot call remember itself). Keyed by the same section keys the
+    // streamSection call sites below build.
+    val sectionGroupings = remember(pinnedFirst) {
+        buildStreamSectionGroupings(pinnedFirst)
     }
 
     val listState = rememberLazyListState()
@@ -886,7 +902,11 @@ internal fun StreamList(
                 }
             }
 
-            !hasAnyStreams && !uiState.isAnyLoading -> {
+            // When every group failed, hasGroupError routes to the sections below so the
+            // per-group error rows render instead of the generic empty state. In smart
+            // mode the groups are replaced by the smart list, so error rows cannot
+            // render there; fall back to the empty state instead of a blank smart section.
+            !hasAnyStreams && !uiState.isAnyLoading && (!hasGroupError || smartStreams != null) -> {
                 if (sharedStream == null) {
                     item {
                         EmptyStateBlock(reason = uiState.emptyStateReason)
@@ -896,8 +916,10 @@ internal fun StreamList(
 
             else -> {
                 pinnedFirst.pinnedGroups.forEachIndexed { pinnedIndex, group ->
+                    val sectionKey = "pinned:" + streamSectionRenderKey(groupIndex = pinnedIndex, group = group)
                     streamSection(
-                        sectionKey = "pinned:" + streamSectionRenderKey(groupIndex = pinnedIndex, group = group),
+                        sectionKey = sectionKey,
+                        grouping = sectionGroupings[sectionKey],
                         group = group,
                         showHeader = true,
                         debridEnabled = debridEnabled,
@@ -914,8 +936,10 @@ internal fun StreamList(
                     )
                 }
                 pinnedFirst.remainingGroups.forEachIndexed { groupIndex, group ->
+                    val sectionKey = streamSectionRenderKey(groupIndex = groupIndex, group = group)
                     streamSection(
-                        sectionKey = streamSectionRenderKey(groupIndex = groupIndex, group = group),
+                        sectionKey = sectionKey,
+                        grouping = sectionGroupings[sectionKey],
                         group = group,
                         showHeader = uiState.selectedFilter == null,
                         debridEnabled = debridEnabled,
@@ -961,9 +985,42 @@ internal fun StreamList(
     }
 }
 
+private data class StreamSectionGrouping(
+    val streamsBySource: Map<String, List<StreamItem>>,
+    val sortedSources: List<String>,
+)
+
+private fun AddonStreamGroup.toStreamSectionGrouping(): StreamSectionGrouping {
+    val streamsBySource = streams.groupBy { stream ->
+        stream.sourceName?.takeIf { it.isNotBlank() } ?: stream.addonName
+    }
+    return StreamSectionGrouping(
+        streamsBySource = streamsBySource,
+        sortedSources = streamsBySource.keys.sortedBy { it.lowercase() },
+    )
+}
+
+private fun buildStreamSectionGroupings(
+    pinnedFirst: PinnedFirstStreamGroups,
+): Map<String, StreamSectionGrouping> = buildMap {
+    pinnedFirst.pinnedGroups.forEachIndexed { pinnedIndex, group ->
+        put(
+            "pinned:" + streamSectionRenderKey(groupIndex = pinnedIndex, group = group),
+            group.toStreamSectionGrouping(),
+        )
+    }
+    pinnedFirst.remainingGroups.forEachIndexed { groupIndex, group ->
+        put(
+            streamSectionRenderKey(groupIndex = groupIndex, group = group),
+            group.toStreamSectionGrouping(),
+        )
+    }
+}
+
 private fun LazyListScope.streamSection(
     sectionKey: String,
     group: AddonStreamGroup,
+    grouping: StreamSectionGrouping?,
     showHeader: Boolean,
     debridEnabled: Boolean,
     appendInstantServiceToDefaultName: Boolean,
@@ -977,7 +1034,8 @@ private fun LazyListScope.streamSection(
     resumePositionMs: Long?,
     resumeProgressFraction: Float?,
 ) {
-    if (group.streams.isEmpty() && !group.isLoading) return
+    val groupError = group.error?.takeIf { it.isNotBlank() }
+    if (group.streams.isEmpty() && !group.isLoading && groupError == null) return
 
     if (showHeader) {
         item(key = "header_$sectionKey") {
@@ -988,10 +1046,23 @@ private fun LazyListScope.streamSection(
         }
     }
 
-    val streamsBySource = group.streams.groupBy { stream ->
+    if (group.streams.isEmpty() && !group.isLoading && groupError != null) {
+        item(key = "error_$sectionKey") {
+            Text(
+                text = stringResource(Res.string.streams_group_load_failed, groupError),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+            )
+        }
+    }
+
+    val streamsBySource = grouping?.streamsBySource ?: group.streams.groupBy { stream ->
         stream.sourceName?.takeIf { it.isNotBlank() } ?: stream.addonName
     }
-    val sortedSources = streamsBySource.keys.sortedBy { it.lowercase() }
+    val sortedSources = grouping?.sortedSources ?: streamsBySource.keys.sortedBy { it.lowercase() }
     val showSourceHeaders = sortedSources.size > 1
 
     sortedSources.forEachIndexed { sourceIndex, sourceName ->
@@ -1516,29 +1587,7 @@ internal fun rememberStreamSearchResult(
     query: String,
     enabled: Boolean,
 ): StreamSearchResult = remember(uiState, query, enabled) {
-    val terms = if (enabled) query.trim().lowercase().split(' ').filter { it.isNotEmpty() } else emptyList()
-    if (terms.isEmpty()) return@remember StreamSearchResult(uiState, isEmptyBecauseOfSearch = false)
-    val groups = uiState.groups.map { group ->
-        group.copy(streams = group.streams.filter { it.matchesSearchTerms(terms) })
-    }
-    val filtered = uiState.copy(groups = groups)
-    StreamSearchResult(
-        uiState = filtered,
-        isEmptyBecauseOfSearch = uiState.hasAnyStreams && !filtered.hasAnyStreams,
-    )
-}
-
-private fun StreamItem.matchesSearchTerms(terms: List<String>): Boolean {
-    val haystack = buildString {
-        name?.let { append(it).append(' ') }
-        title?.let { append(it).append(' ') }
-        description?.let { append(it).append(' ') }
-        sourceName?.let { append(it).append(' ') }
-        append(addonName).append(' ')
-        behaviorHints.filename?.let { append(it).append(' ') }
-        badges.forEach { badge -> append(badge.name).append(' ') }
-    }.lowercase()
-    return terms.all { haystack.contains(it) }
+    streamSearchResult(uiState = uiState, query = query, enabled = enabled)
 }
 
 @Composable
@@ -1627,8 +1676,10 @@ internal fun StreamSearchEmptyBlock(modifier: Modifier = Modifier) {
 
 /** The source name to show; the downloaded copy is labelled here because it's built outside composition. */
 @Composable
-internal fun AddonStreamGroup.displayName(): String =
-    displayAddonName(addonId, addonName)
+internal fun AddonStreamGroup.displayName(): String {
+    val name = displayAddonName(addonId, addonName)
+    return if (isCloudStreamGroup) "$name · CS3" else name
+}
 
 @Composable
 internal fun StreamItem.displayAddonName(): String =

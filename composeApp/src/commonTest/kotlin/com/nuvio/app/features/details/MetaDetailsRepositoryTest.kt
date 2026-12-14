@@ -1,46 +1,48 @@
 package com.nuvio.app.features.details
 
-import com.nuvio.app.features.tmdb.TmdbSettings
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 class MetaDetailsRepositoryTest {
-    @Test
-    fun `tmdb derived cache changes with language`() {
-        val english = TmdbSettings(enabled = true, apiKey = "key", language = "en")
-        val french = english.copy(language = "fr")
+    private val preferred = MetaDetails("id", "series", "Localized", poster = "poster", description = "Localized description")
+    private val episode = MetaVideo("episode", "Pilot", season = 1, episode = 1)
+    private val source = preferred.copy(
+        name = "Original",
+        poster = "other",
+        description = "Original description",
+        background = "background",
+        seasonPosters = mapOf(1 to "season poster"),
+        videos = listOf(episode),
+    )
 
-        assertNotEquals(
-            tmdbEnrichmentSettingsFingerprint(english),
-            tmdbEnrichmentSettingsFingerprint(french),
-        )
+    @Test
+    fun fillsMissingEpisodesAndPreservesPreferredMetadata() = runTest {
+        for (videos in listOf(emptyList(), listOf(MetaVideo("extra", "Extra")))) {
+            val first = preferred.copy(videos = videos)
+            val result = MetaDetailsRepository.resolveMetaFromManifests("series", listOf(null, first, source)) { it }
+            assertEquals(mapOf(1 to listOf(episode)), result?.groupedEpisodesForDisplay())
+            assertEquals(preferred.copy(videos = source.videos, seasonPosters = source.seasonPosters, background = source.background), result)
+        }
     }
 
     @Test
-    fun `tmdb derived cache changes with enrichment modules`() {
-        val episodesEnabled = TmdbSettings(enabled = true, apiKey = "key", useEpisodes = true)
-        val episodesDisabled = episodesEnabled.copy(useEpisodes = false)
-
-        assertNotEquals(
-            tmdbEnrichmentSettingsFingerprint(episodesEnabled),
-            tmdbEnrichmentSettingsFingerprint(episodesDisabled),
-        )
+    fun stopsAtFirstUsableResponse() = runTest {
+        for (first in listOf(source, preferred.copy(type = "movie"))) {
+            val result = MetaDetailsRepository.resolveMetaFromManifests(first.type, listOf(1, 2)) {
+                assertEquals(1, it)
+                first
+            }
+            assertSame(first, result)
+        }
     }
 
     @Test
-    fun `tmdb enrichment timeout scales for all seasons and remains bounded`() {
-        assertEquals(10_000L, tmdbEnrichmentTimeoutMs(seasonCount = 0))
-        assertEquals(40_000L, tmdbEnrichmentTimeoutMs(seasonCount = 12))
-        assertEquals(60_000L, tmdbEnrichmentTimeoutMs(seasonCount = 100))
-    }
-
-    @Test
-    fun `metadata request key distinguishes titles and types`() {
-        assertEquals("movie:tt123", metaDetailsRequestKey(type = "movie", id = "tt123"))
-        assertNotEquals(
-            metaDetailsRequestKey(type = "movie", id = "tt123"),
-            metaDetailsRequestKey(type = "series", id = "tt123"),
-        )
+    fun returnsFirstAvailableResponseWhenNoEpisodesExist() = runTest {
+        val result = MetaDetailsRepository.resolveMetaFromManifests("series", listOf(preferred, preferred.copy(name = "Other"))) { it }
+        assertSame(preferred, result)
+        assertNull(MetaDetailsRepository.resolveMetaFromManifests("series", listOf(1, 2)) { null })
     }
 }

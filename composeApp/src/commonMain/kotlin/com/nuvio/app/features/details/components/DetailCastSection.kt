@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,11 +35,8 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.nuvio.app.core.ui.NuvioCardDepthSurface
-import com.nuvio.app.core.ui.CardDepthStyleUiState
-import com.nuvio.app.core.ui.rememberCardDepthStyleUiState
 import com.nuvio.app.core.ui.nuvioHorizontalScrollBleed
 import com.nuvio.app.core.ui.nuvioCardDepth
-import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
 import com.nuvio.app.features.details.MetaPerson
 import com.nuvio.app.features.details.castAvatarSharedTransitionKey
 import nuvio.composeapp.generated.resources.*
@@ -66,7 +62,6 @@ fun DetailCastSection(
     ) {
         BoxWithConstraints {
             val sizing = castSectionSizing(maxWidth.value)
-            val cardDepthStyle = rememberCardDepthStyleUiState()
 
             LazyRow(
                 modifier = Modifier
@@ -86,7 +81,6 @@ fun DetailCastSection(
                         person = person,
                         sharedTransitionKey = sharedTransitionKey,
                         sizing = sizing,
-                        cardDepthStyle = cardDepthStyle,
                         sharedTransitionScope = sharedTransitionScope,
                         animatedVisibilityScope = animatedVisibilityScope,
                         onClick = if (onCastClick != null && person.tmdbId != null && person.tmdbId > 0) {
@@ -108,7 +102,6 @@ private fun CastItem(
     modifier: Modifier = Modifier,
     sharedTransitionKey: String? = null,
     sizing: CastSectionSizing,
-    cardDepthStyle: CardDepthStyleUiState,
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
     onClick: (() -> Unit)? = null,
@@ -148,7 +141,6 @@ private fun CastItem(
     Column(
         modifier = modifier
             .width(sizing.itemWidth)
-            .nuvioKeyboardFocusIndicator(RoundedCornerShape(16.dp), onClick != null)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -165,7 +157,6 @@ private fun CastItem(
                 .nuvioCardDepth(
                     shape = CircleShape,
                     surface = NuvioCardDepthSurface.Cast,
-                    stateOverride = cardDepthStyle,
                 ),
             contentAlignment = Alignment.Center,
         ) {

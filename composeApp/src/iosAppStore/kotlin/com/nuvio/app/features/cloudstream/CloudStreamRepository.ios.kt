@@ -8,6 +8,7 @@ actual object CloudStreamRepository {
     private val disabled = MutableStateFlow(CloudStreamUiState())
     actual val uiState: StateFlow<CloudStreamUiState> = disabled.asStateFlow()
     actual fun initialize() = Unit
+    actual fun initializeInBackground() = Unit
     actual fun onProfileChanged(profileId: Int) = Unit
     actual fun clearLocalState() = Unit
     actual fun acceptSecurityWarning() = Unit
@@ -39,4 +40,5 @@ actual object CloudStreamRepository {
     actual suspend fun loadByExternalId(providerId: String, externalId: String) = Result.failure<CloudStreamLoadItem?>(UnsupportedOperationException())
     actual suspend fun load(providerId: String, data: String) = Result.failure<CloudStreamLoadItem>(UnsupportedOperationException())
     actual suspend fun loadLinks(providerId: String, data: String) = Result.failure<List<CloudStreamPlaybackSource>>(UnsupportedOperationException())
+    actual suspend fun discoverRepositories(rawInput: String): Result<Int> = Result.failure(UnsupportedOperationException("CloudStream is available only in full builds"))
 }

@@ -18,7 +18,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -72,6 +71,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.build.AppFeaturePolicy
+import com.nuvio.app.core.format.formatCompactReleaseDate
 import com.nuvio.app.core.format.formatReleaseDateForDisplay
 import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
 import com.nuvio.app.core.ui.NuvioAnimatedWatchedBadge
@@ -85,10 +85,6 @@ import com.nuvio.app.features.ratings.rememberUserRating
 import com.nuvio.app.features.tracking.TrackingRatingTarget
 import com.nuvio.app.core.ui.nuvioHorizontalScrollBleed
 import com.nuvio.app.core.ui.posterCardClickable
-import com.nuvio.app.core.ui.LocalTvLayoutProfile
-import com.nuvio.app.core.ui.TvLayoutProfile
-import com.nuvio.app.core.ui.isTvLayoutProfileEnabled
-import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.EpisodeRatingsVisibility
 import com.nuvio.app.features.details.MetaEpisodeCardStyle
@@ -331,23 +327,6 @@ fun DetailSeriesContent(
                                 preferredSeasonNumber = preferredSeasonNumber,
                                 preferredEpisodeNumber = preferredEpisodeNumber,
                             ),
-                            episodeDownloadFor = episodeDownloadFor,
-                            onEpisodeClick = onEpisodeClick,
-                            onEpisodeLongPress = onEpisodeLongPress,
-                        )
-                    } else if (episodeCardStyle == MetaEpisodeCardStyle.VerticalHorizontal) {
-                        // Mew: full-width horizontal cards stacked vertically.
-                        EpisodeHorizontalColumn(
-                            episodes = seasonEpisodes,
-                            maxWidthDp = containerWidthDp,
-                            parentMetaId = meta.id,
-                            metaType = meta.type,
-                            watchedKeys = watchedKeys,
-                            fallbackImage = meta.background ?: meta.poster,
-                            userRatingTargetFor = meta::episodeUserRatingTarget,
-                            progressByVideoId = progressByVideoId,
-                            episodeRatingsVisibility = episodeRatingsVisibility,
-                            blurUnwatchedEpisodes = blurUnwatchedEpisodes,
                             episodeDownloadFor = episodeDownloadFor,
                             onEpisodeClick = onEpisodeClick,
                             onEpisodeLongPress = onEpisodeLongPress,
@@ -644,7 +623,6 @@ private fun SeasonViewModeToggle(
                 color = Color.White.copy(alpha = 0.2f),
                 shape = RoundedCornerShape(8.dp),
             )
-            .nuvioKeyboardFocusIndicator(RoundedCornerShape(8.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
@@ -713,7 +691,6 @@ private fun SeasonTextChipScrollRow(
                             Modifier.background(Color.Transparent)
                         },
                     )
-                    .nuvioKeyboardFocusIndicator(RoundedCornerShape(sizing.seasonChipRadius))
                     .combinedClickable(
                         onClick = { onSelect(season) },
                         onLongClick = onLongPress?.let { handler -> { handler(season) } },
@@ -816,7 +793,6 @@ private fun SeasonPosterButton(
     Column(
         modifier = Modifier
             .width(sizing.seasonPosterWidth)
-            .nuvioKeyboardFocusIndicator(RoundedCornerShape(sizing.seasonPosterRadius))
             .combinedClickable(
                 onClick = onClick,
                 onLongClick = onLongClick,
@@ -906,7 +882,7 @@ private fun EpisodeHorizontalRow(
     onEpisodeClick: ((MetaVideo) -> Unit)?,
     onEpisodeLongPress: ((MetaVideo) -> Unit)?,
 ) {
-    val rowMetrics = rememberEpisodeHorizontalCardMetrics(maxWidthDp, rememberSeriesTvLayout())
+    val rowMetrics = rememberEpisodeHorizontalCardMetrics(maxWidthDp)
     var positionedFor by remember { mutableStateOf<Int?>(null) }
     var hasPositioned by remember { mutableStateOf(false) }
 
@@ -991,7 +967,6 @@ private fun EpisodeHorizontalCard(
     episodeRatingsVisibility: EpisodeRatingsVisibility,
     blurUnwatchedEpisodes: Boolean,
     metrics: EpisodeHorizontalCardMetrics,
-    fullWidth: Boolean = false,
     onClick: (() -> Unit)? = null,
     onLongPress: (() -> Unit)? = null,
 ) {
@@ -1004,7 +979,7 @@ private fun EpisodeHorizontalCard(
         imdbRating?.takeIf { it > 0.0 && showsRating }?.let(::formatEpisodeRating)
     }
     val hasAnyRating = tmdbRatingLabel != null || imdbRatingLabel != null || userRating != null
-    val formattedDate = remember(video.released) { video.released?.let { formatReleaseDateForDisplay(it) } }
+    val formattedDate = remember(video.released) { video.released?.let { formatCompactReleaseDate(it) } }
     val runtimeLabel = remember(video.runtime) { video.runtime?.takeIf { it > 0 }?.let(::formatEpisodeRuntime) }
     val episodeImage = rememberEpisodeImageState(video.thumbnail, fallbackImage)
     val imageUrl = episodeImage.url
@@ -1017,13 +992,10 @@ private fun EpisodeHorizontalCard(
     } else {
         metrics.contentBottomPadding
     }
-    val sizeModifier = if (fullWidth) {
-        Modifier.fillMaxWidth().aspectRatio(16f / 9.2f)
-    } else {
-        Modifier.width(metrics.cardWidth).height(metrics.cardHeight)
-    }
     Box(
-        modifier = sizeModifier
+        modifier = Modifier
+            .width(metrics.cardWidth)
+            .height(metrics.cardHeight)
             .clip(cardShape)
             .ambientLiquidGlass(
                 shape = cardShape,
@@ -1217,37 +1189,10 @@ private data class EpisodeHorizontalCardMetrics(
 )
 
 @Composable
-private fun rememberEpisodeHorizontalCardMetrics(
-    maxWidthDp: Float,
-    tvLayout: TvLayoutProfile = TvLayoutProfile(),
-): EpisodeHorizontalCardMetrics {
+private fun rememberEpisodeHorizontalCardMetrics(maxWidthDp: Float): EpisodeHorizontalCardMetrics {
     val posterCardStyle = rememberPosterCardStyleUiState()
     val userCornerRadius = posterCardStyle.cornerRadiusDp.dp
-    return remember(maxWidthDp, tvLayout, userCornerRadius) {
-        // Mew: TV layout profile metrics.
-        if (tvLayout.enabled) {
-            return@remember EpisodeHorizontalCardMetrics(
-                rowHorizontalPadding = 0.dp,
-                rowVerticalPadding = 0.dp,
-                itemSpacing = 24.dp,
-                cardWidth = 520.dp,
-                cardHeight = 316.dp,
-                cornerRadius = userCornerRadius,
-                contentPadding = 22.dp,
-                contentBottomPadding = 24.dp,
-                titleTextSize = 24.sp,
-                titleLineHeight = 31.sp,
-                bodyTextSize = 18.sp,
-                bodyLineHeight = 26.sp,
-                overviewMaxLines = 3,
-                metaTextSize = 16.sp,
-                badgeTextSize = 14.sp,
-                badgeRadius = 10.dp,
-                badgeHorizontalPadding = 12.dp,
-                badgeVerticalPadding = 7.dp,
-                tmdbLogoSize = 18.dp,
-            )
-        }
+    return remember(maxWidthDp, userCornerRadius) {
         when {
             maxWidthDp >= 1300f -> EpisodeHorizontalCardMetrics(
                 rowHorizontalPadding = 0.dp,
@@ -1407,7 +1352,7 @@ internal fun EpisodeDownloadBadge(
     val label = when (downloadItem.status) {
         DownloadStatus.Completed -> stringResource(Res.string.provider_downloaded)
         DownloadStatus.Paused -> stringResource(Res.string.downloads_badge_paused)
-        DownloadStatus.Waiting -> if (hasKnownSize) {
+        DownloadStatus.Queued -> if (hasKnownSize) {
             formatDownloadBadgeProgress(downloadItem.downloadedBytes, downloadItem.totalBytes)
         } else {
             stringResource(Res.string.downloads_status_queued)
@@ -1620,10 +1565,6 @@ private fun EpisodeListCard(
                 width = 1.dp,
                 color = Color.White.copy(alpha = 0.1f),
                 shape = cardShape,
-            )
-            .nuvioKeyboardFocusIndicator(
-                shape = cardShape,
-                enabled = onClick != null || onLongPress != null,
             )
             .combinedClickable(
                 enabled = onClick != null || onLongPress != null,
@@ -1971,72 +1912,5 @@ private fun rememberEpisodeImageState(thumbnail: String?, fallbackImage: String?
     val url = if (primary != null && !primaryFailed) primary else fallback
     return EpisodeImageState(url) {
         if (primary != null && url == primary && fallback != null && fallback != primary) primaryFailed = true
-    }
-}
-
-// Mew: TV layout profile used by episode cards.
-@Composable
-private fun rememberSeriesTvLayout(): TvLayoutProfile {
-    val inheritedTvLayout = LocalTvLayoutProfile.current
-    return if (inheritedTvLayout.enabled) {
-        inheritedTvLayout
-    } else {
-        TvLayoutProfile(enabled = isTvLayoutProfileEnabled(), uiScale = 1.35f)
-    }
-}
-
-// Mew: MetaEpisodeCardStyle.VerticalHorizontal.
-@Composable
-private fun EpisodeHorizontalColumn(
-    episodes: List<MetaVideo>,
-    maxWidthDp: Float,
-    parentMetaId: String,
-    metaType: String,
-    watchedKeys: Set<String>,
-    fallbackImage: String?,
-    userRatingTargetFor: (MetaVideo) -> TrackingRatingTarget?,
-    progressByVideoId: Map<String, WatchProgressEntry>,
-    episodeRatingsVisibility: EpisodeRatingsVisibility,
-    blurUnwatchedEpisodes: Boolean,
-    episodeDownloadFor: ((MetaVideo) -> DownloadItem?)?,
-    onEpisodeClick: ((MetaVideo) -> Unit)?,
-    onEpisodeLongPress: ((MetaVideo) -> Unit)?,
-) {
-    val metrics = rememberEpisodeHorizontalCardMetrics(maxWidthDp, rememberSeriesTvLayout())
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        episodes.forEach { episode ->
-            val episodeVideoId = buildPlaybackVideoId(
-                parentMetaId = parentMetaId,
-                seasonNumber = episode.season,
-                episodeNumber = episode.episode,
-                fallbackVideoId = episode.id,
-            )
-            val userRatingTarget = remember(episode) { userRatingTargetFor(episode) }
-            EpisodeHorizontalCard(
-                video = episode,
-                userRating = rememberUserRating(userRatingTarget),
-                fallbackImage = fallbackImage,
-                progressEntry = progressByVideoId[episodeVideoId],
-                tmdbRating = episode.tmdbRating,
-                imdbRating = episode.imdbRating,
-                isWatched = progressByVideoId[episodeVideoId]?.isEffectivelyCompleted == true ||
-                    WatchingState.isEpisodeWatched(
-                        watchedKeys = watchedKeys,
-                        metaType = metaType,
-                        metaId = parentMetaId,
-                        episode = episode,
-                    ),
-                downloadItem = episodeDownloadFor?.invoke(episode),
-                episodeRatingsVisibility = episodeRatingsVisibility,
-                blurUnwatchedEpisodes = blurUnwatchedEpisodes,
-                metrics = metrics,
-                fullWidth = true,
-                onClick = { onEpisodeClick?.invoke(episode) },
-                onLongPress = { onEpisodeLongPress?.invoke(episode) },
-            )
-        }
     }
 }

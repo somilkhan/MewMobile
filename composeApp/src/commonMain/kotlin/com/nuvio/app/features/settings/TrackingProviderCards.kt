@@ -85,12 +85,10 @@ import com.nuvio.app.features.trakt.TraktAuthenticationMethod
 import com.nuvio.app.features.trakt.traktBrandPainter
 import com.nuvio.app.features.watchprogress.WatchProgressSourceCoordinator
 import kotlinx.coroutines.launch
-import nuvio.composeapp.generated.resources.settings_trakt_vip_unavailable_description
-import nuvio.composeapp.generated.resources.settings_trakt_vip_unavailable_title
-import nuvio.composeapp.generated.resources.logo_mal
 import nuvio.composeapp.generated.resources.settings_mdblist_disconnect_description
 import nuvio.composeapp.generated.resources.settings_anilist_disconnect_description
 import nuvio.composeapp.generated.resources.anilist_logo
+import nuvio.composeapp.generated.resources.logo_mal
 import nuvio.composeapp.generated.resources.settings_wetrakr_disconnect_description
 import nuvio.composeapp.generated.resources.wetrakr_logo
 import nuvio.composeapp.generated.resources.settings_publicmetadb_disconnect_description
@@ -137,7 +135,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 internal enum class TrackingBrand(val displayName: String) {
-    NUVIO("Nuvio"),
+    NUVIO("Mew"), // Mew hook
     TRAKT("Trakt"),
     SIMKL("Simkl"),
     MDBLIST("MDBList"),
@@ -192,7 +190,6 @@ internal fun TrackingProviderCards(
     isTablet: Boolean,
     traktUiState: TraktAuthUiState,
     simklUiState: SimklAuthUiState,
-    onSupportersClick: () -> Unit = {}, // Mew hook
 ) {
     val syncState by remember {
         SimklSyncRepository.ensureLoaded()
@@ -307,8 +304,6 @@ private fun TraktProviderCard(
         openLoginLabel = stringResource(Res.string.settings_trakt_open_login),
         disconnectLabel = stringResource(Res.string.settings_trakt_disconnect),
         missingCredentialsMessage = stringResource(Res.string.settings_trakt_missing_credentials),
-        unavailableTitle = stringResource(Res.string.settings_trakt_vip_unavailable_title), // Mew hook
-        unavailableDescription = stringResource(Res.string.settings_trakt_vip_unavailable_description), // Mew hook
         statusMessage = uiState.statusMessage.takeUnless {
             uiState.mode == TraktConnectionMode.CONNECTED
         },
@@ -408,10 +403,8 @@ internal fun TrackingProviderCard(
     onCancelAuthorization: () -> Unit,
     onSyncRequested: (() -> Unit)? = null,
     onInfoRequested: (() -> Unit)? = null,
+    connectedContent: (@Composable () -> Unit)? = null,
     onDisconnect: () -> Unit,
-    unavailableTitle: String? = null, // Mew hook
-    unavailableDescription: String? = null, // Mew hook
-    connectedContent: (@Composable () -> Unit)? = null, // Mew hook
 ) {
     val tokens = MaterialTheme.nuvio
     val uriHandler = LocalUriHandler.current
@@ -527,7 +520,6 @@ internal fun TrackingProviderCard(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color.White.copy(alpha = 0.76f),
                             )
-                            connectedContent?.invoke() // Mew hook
                             if (syncLabel != null && onSyncRequested != null) {
                                 TrackingBrandPrimaryButton(
                                     label = syncLabel,
@@ -537,6 +529,7 @@ internal fun TrackingProviderCard(
                                     showSyncIcon = true,
                                 )
                             }
+                            connectedContent?.invoke()
                         }
 
                         TrackingConnectionCardMode.AWAITING_APPROVAL -> {
@@ -603,7 +596,10 @@ internal fun TrackingProviderCard(
                                 }
                             }
                             if (!credentialsConfigured) {
-                                MewTrackingMissingCredentials(unavailableTitle, unavailableDescription, missingCredentialsMessage) // Mew hook
+                                TrackingBrandMessage(
+                                    text = missingCredentialsMessage,
+                                    isError = true,
+                                )
                             }
                         }
                     }
@@ -741,7 +737,7 @@ private fun TrackingBrandPrimaryButton(
 }
 
 @Composable
-internal fun TrackingBrandMessage( // Mew hook: internal for mew/ extras
+internal fun TrackingBrandMessage(
     text: String,
     isError: Boolean,
 ) {
@@ -782,7 +778,7 @@ private fun TrackingDisconnectDialog(
                 TrackingBrand.WETRAKR -> stringResource(Res.string.settings_wetrakr_disconnect_description)
                 TrackingBrand.PUBLICMETADB -> stringResource(Res.string.settings_publicmetadb_disconnect_description)
                 TrackingBrand.MY_ANIME_LIST, // Mew hook
-                TrackingBrand.NUVIO,
+    TrackingBrand.NUVIO,
                 TrackingBrand.TMDB,
                 -> stringResource(
                     Res.string.settings_tracking_disconnect_description,
@@ -855,7 +851,7 @@ internal fun TrackingBrandGlyph(
             modifier = modifier,
             contentScale = ContentScale.Fit,
         )
-        TrackingBrand.MY_ANIME_LIST -> MewTrackingBrandGlyph(brand, modifier, contentDescription) // Mew hook
+        TrackingBrand.MY_ANIME_LIST -> MewTrackingBrandGlyph(brand, modifier, contentDescription)
         TrackingBrand.NUVIO -> Icon(
             imageVector = Icons.Rounded.Sync,
             contentDescription = contentDescription,
@@ -875,14 +871,15 @@ private fun TrackingBrandWordmark(
         TrackingBrand.SIMKL -> simklBrandPainter(SimklBrandAsset.Wordmark)
         TrackingBrand.MDBLIST -> integrationLogoPainter(IntegrationLogo.MdbList)
         TrackingBrand.ANILIST -> painterResource(Res.drawable.anilist_logo)
+        TrackingBrand.MY_ANIME_LIST -> painterResource(Res.drawable.logo_mal)
         TrackingBrand.WETRAKR -> painterResource(Res.drawable.wetrakr_logo)
         TrackingBrand.PUBLICMETADB -> painterResource(Res.drawable.publicmetadb_logo)
-        TrackingBrand.MY_ANIME_LIST -> painterResource(Res.drawable.logo_mal) // Mew hook
-        TrackingBrand.NUVIO,
+        TrackingBrand.MY_ANIME_LIST, // Mew hook
+    TrackingBrand.NUVIO,
         TrackingBrand.TMDB,
         -> return
     }
-    if (brand == TrackingBrand.MDBLIST || brand == TrackingBrand.ANILIST || brand == TrackingBrand.WETRAKR || brand == TrackingBrand.PUBLICMETADB || brand == TrackingBrand.MY_ANIME_LIST) { // Mew hook
+    if (brand == TrackingBrand.MDBLIST || brand == TrackingBrand.ANILIST || brand == TrackingBrand.WETRAKR || brand == TrackingBrand.PUBLICMETADB) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(painter, contentDescription = null, modifier = Modifier.size(32.dp))
             Text(contentDescription, style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Bold)
@@ -903,9 +900,9 @@ private fun TrackingBrandWordmark(
             TrackingBrand.ANILIST,
             TrackingBrand.WETRAKR,
             TrackingBrand.PUBLICMETADB,
-            TrackingBrand.MY_ANIME_LIST, // Mew hook
             -> Modifier.width(130.dp).height(32.dp)
-            TrackingBrand.NUVIO,
+            TrackingBrand.MY_ANIME_LIST, // Mew hook
+    TrackingBrand.NUVIO,
             TrackingBrand.TMDB,
             -> Modifier
         },
@@ -933,7 +930,7 @@ private fun TrackingBrand.cardBrush(): Brush = when (this) {
     TrackingBrand.PUBLICMETADB -> Brush.linearGradient(
         colors = listOf(Color(0xFF0A0A0B), Color(0xFF1C2333), Color(0xFF0A0A0B)),
     )
-    TrackingBrand.MY_ANIME_LIST -> mewTrackingCardBrush(this) // Mew hook
+    TrackingBrand.MY_ANIME_LIST -> mewTrackingCardBrush(this)
     TrackingBrand.NUVIO,
     TrackingBrand.TMDB,
     -> Brush.linearGradient(colors = listOf(Color(0xFF242424), Color(0xFF111111)))

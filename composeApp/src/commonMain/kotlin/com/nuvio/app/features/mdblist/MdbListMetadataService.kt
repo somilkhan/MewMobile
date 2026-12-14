@@ -2,20 +2,6 @@ package com.nuvio.app.features.mdblist
 
 import com.nuvio.app.core.logging.InAppLogger
 import com.nuvio.app.features.details.MetaDetails
-import com.nuvio.app.features.details.MetaExternalRating
-import com.nuvio.app.features.tmdb.TmdbService
-import com.nuvio.app.features.tmdb.TmdbSettingsRepository
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 
 object MdbListMetadataService {
     const val PROVIDER_IMDB = "imdb"
@@ -41,8 +27,6 @@ object MdbListMetadataService {
     private val ratingsRepository = lazy { MdbListRatingsRepository(MdbListTracker.ratings) }
     private val repository by ratingsRepository
     private val imdbRegex = Regex("tt\\d+")
-    private val tmdbRegex = Regex("(?:tmdb[:/])?(\\d+)")
-    private const val TmdbToImdbTimeoutMs = 4_000L
 
     fun shouldFetchForMeta(
         meta: MetaDetails,
@@ -51,10 +35,7 @@ object MdbListMetadataService {
     ): Boolean {
         if (!settings.isActive) return false
         if (settings.enabledProvidersInPriorityOrder().isEmpty()) return false
-        if (extractImdbId(meta.id) != null || extractImdbId(fallbackItemId) != null) return true
-        if (extractTmdbId(meta.id) == null && extractTmdbId(fallbackItemId) == null) return false
-        TmdbSettingsRepository.ensureLoaded()
-        return TmdbSettingsRepository.snapshot().hasApiKey
+        return extractImdbId(meta.id) != null || extractImdbId(fallbackItemId) != null || extractImdbId(meta.imdbId) != null
     }
 
     suspend fun enrichMeta(
@@ -68,12 +49,14 @@ object MdbListMetadataService {
                 "skip metaId=${meta.id} fallback=$fallbackItemId enabled=${settings.enabled} " +
                     "providers=${settings.enabledProvidersInPriorityOrder().joinToString(",")}",
             )
-            return meta
+            return meta.copy(externalRatings = emptyList())
         }
         val credential = settings.credential ?: return meta.copy(externalRatings = emptyList())
 
-        val imdbId = resolveImdbId(meta = meta, fallbackItemId = fallbackItemId)
-            ?: return meta
+        val imdbId = extractImdbId(meta.id)
+            ?: extractImdbId(fallbackItemId)
+            ?: extractImdbId(meta.imdbId)
+            ?: return meta.copy(externalRatings = emptyList())
         val mediaType = toMdbListMediaType(meta.type)
         val enabledProviders = settings.enabledProvidersInPriorityOrder()
 
@@ -93,7 +76,7 @@ object MdbListMetadataService {
             "Metadata/MDBList",
             "ratings result imdb=$imdbId mediaType=$mediaType count=${ratings.size}",
         )
-        return meta.copy(externalRatings = mergeExternalRatings(meta.externalRatings, ratings))
+        return meta.copy(externalRatings = ratings)
     }
 
     fun clearCache() {
@@ -103,51 +86,6 @@ object MdbListMetadataService {
     private fun extractImdbId(value: String?): String? {
         if (value.isNullOrBlank()) return null
         return imdbRegex.find(value)?.value
-    }
-
-    private fun extractTmdbId(value: String?): Int? {
-        if (value.isNullOrBlank()) return null
-        val normalized = value
-            .removePrefix("tmdb:")
-            .removePrefix("movie:")
-            .removePrefix("series:")
-            .substringBefore(':')
-            .substringBefore('/')
-            .trim()
-        normalized.toIntOrNull()?.takeIf { it > 0 }?.let { return it }
-        return tmdbRegex.matchEntire(value.trim())
-            ?.groupValues
-            ?.getOrNull(1)
-            ?.toIntOrNull()
-            ?.takeIf { it > 0 }
-    }
-
-    private suspend fun resolveImdbId(meta: MetaDetails, fallbackItemId: String): String? {
-        extractImdbId(meta.id)?.let { return it }
-        extractImdbId(fallbackItemId)?.let { return it }
-
-        val tmdbId = extractTmdbId(meta.id) ?: extractTmdbId(fallbackItemId) ?: return null
-        TmdbSettingsRepository.ensureLoaded()
-        if (!TmdbSettingsRepository.snapshot().hasApiKey) return null
-
-        return withTimeoutOrNull(TmdbToImdbTimeoutMs) {
-            TmdbService.tmdbToImdb(tmdbId = tmdbId, mediaType = meta.type)
-        }?.takeIf { it.isNotBlank() }
-    }
-
-    private fun mergeExternalRatings(
-        current: List<MetaExternalRating>,
-        mdbListRatings: List<MetaExternalRating>,
-    ): List<MetaExternalRating> {
-        if (mdbListRatings.isEmpty()) return current
-        val bySource = linkedMapOf<String, MetaExternalRating>()
-        current.forEach { rating ->
-            bySource[rating.source.trim().lowercase()] = rating
-        }
-        mdbListRatings.forEach { rating ->
-            bySource[rating.source.trim().lowercase()] = rating
-        }
-        return bySource.values.toList()
     }
 
     private fun toMdbListMediaType(metaType: String): String {

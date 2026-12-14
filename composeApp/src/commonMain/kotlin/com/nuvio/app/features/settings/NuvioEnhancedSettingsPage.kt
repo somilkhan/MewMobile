@@ -7,12 +7,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Download
@@ -28,6 +28,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -52,6 +57,7 @@ import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.appIconPainter
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.details.EpisodeRatingsVisibility
 import com.nuvio.app.features.details.MetaEpisodeCardStyle
 import com.nuvio.app.features.details.MetaScreenSettingsRepository
 import com.nuvio.app.features.downloads.DownloadsExternalFolderPlatform
@@ -78,6 +84,21 @@ internal fun LazyListScope.nuvioEnhancedSettingsContent(
     section: MewSettingsSection = MewSettingsSection.Hub,
     onPageChange: (SettingsPage) -> Unit = {},
 ) {
+    if (section.supportsLivePreview) {
+        item(key = "mew_live_preview_${section.name}") {
+            val previewState = rememberMewLivePreviewState()
+            MewLivePreviewStage(
+                section = section,
+                state = previewState,
+                isTablet = isTablet,
+                showPinControl = false,
+                pinned = previewState.enhanced.livePreviewPinned,
+                onTogglePinned = {
+                    NuvioEnhancedSettingsRepository.setLivePreviewPinned(!previewState.enhanced.livePreviewPinned)
+                },
+            )
+        }
+    }
     item {
         NuvioEnhancedSettingsPageContent(
             isTablet = isTablet,
@@ -115,10 +136,10 @@ private fun NuvioEnhancedSettingsPageContent(
     }.collectAsStateWithLifecycle()
     val clipboardManager = LocalClipboardManager.current
     val uriHandler = LocalUriHandler.current
-    var backupPayload by remember { mutableStateOf<String?>(null) }
-    var showImportDialog by remember { mutableStateOf(false) }
-    var importPayload by remember { mutableStateOf("") }
-    var importError by remember { mutableStateOf<String?>(null) }
+    var backupPayload by rememberSaveable { mutableStateOf<String?>(null) } // Mew hook
+    var showImportDialog by rememberSaveable { mutableStateOf(false) } // Mew hook
+    var importPayload by rememberSaveable { mutableStateOf("") } // Mew hook
+    var importError by rememberSaveable { mutableStateOf<String?>(null) } // Mew hook
     val backupImportedMessage = stringResource(Res.string.nuvio_enhanced_toast_backup_imported)
     val invalidBackupPayloadMessage = stringResource(Res.string.nuvio_enhanced_toast_invalid_backup)
     val backupFileReadyMessage = stringResource(Res.string.nuvio_enhanced_toast_backup_ready)
@@ -128,13 +149,6 @@ private fun NuvioEnhancedSettingsPageContent(
     val crashCopiedMessage = stringResource(Res.string.nuvio_enhanced_toast_crash_copied)
     val diagnosticsCopiedMessage = stringResource(Res.string.nuvio_enhanced_toast_diagnostics_copied)
     val externalFolderFailedMessage = stringResource(Res.string.nuvio_enhanced_external_folder_failed)
-    val homeHeroVideoPreviewSupported = AppFeaturePolicy.heroTrailerPlaybackSupported &&
-        AppFeaturePolicy.trailerPlaybackMode == TrailerPlaybackMode.IN_APP
-    // Mew: Home falls back to the upstream hero when Card style or hero trailers are on
-    // (see HomeScreen useUpstreamHero), so every Mew hero control is inert then.
-    val upstreamHeroActive = homeSettings.heroStyle == HomeHeroStyle.CARD ||
-        homeSettings.heroTrailerPlaybackEnabled
-    val heroVisualControlsEnabled = !upstreamHeroActive && !settings.originalNuvioHeroBannerEnabled
     val detailHeroTrailerPlaybackSupported = AppFeaturePolicy.heroTrailerPlaybackSupported &&
         AppFeaturePolicy.trailerPlaybackMode == TrailerPlaybackMode.IN_APP
 
@@ -145,6 +159,7 @@ private fun NuvioEnhancedSettingsPageContent(
     fun importBackupPayload(payload: String) {
         ProfileSettingsSync.importBackupJson(payload)
             .onSuccess {
+                markSeen(NuvioEnhancedFeature.BackupImport)
                 NuvioToastController.show(backupImportedMessage)
                 showImportDialog = false
                 importPayload = ""
@@ -188,7 +203,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_concierge_title),
-                    description = stringResource(Res.string.nuvio_enhanced_concierge_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled) stringResource(Res.string.nuvio_enhanced_concierge_desc) else stringResource(Res.string.nuvio_enhanced_requires_home_desc),
                     checked = settings.nuvioConciergeEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled,
                     isTablet = isTablet,
@@ -201,7 +216,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_smart_resume_title),
-                    description = stringResource(Res.string.nuvio_enhanced_smart_resume_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled) stringResource(Res.string.nuvio_enhanced_smart_resume_desc) else stringResource(Res.string.nuvio_enhanced_requires_home_concierge_desc),
                     checked = settings.smartResumeEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled,
                     isTablet = isTablet,
@@ -226,7 +241,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_release_signals_title),
-                    description = stringResource(Res.string.nuvio_enhanced_release_signals_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled) stringResource(Res.string.nuvio_enhanced_release_signals_desc) else stringResource(Res.string.nuvio_enhanced_requires_home_concierge_desc),
                     checked = settings.releaseRadarHomeSignalsEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled,
                     isTablet = isTablet,
@@ -239,7 +254,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_profile_stats_title),
-                    description = stringResource(Res.string.nuvio_enhanced_profile_stats_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled) stringResource(Res.string.nuvio_enhanced_profile_stats_desc) else stringResource(Res.string.nuvio_enhanced_requires_home_concierge_desc),
                     checked = settings.profileStatsEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled,
                     isTablet = isTablet,
@@ -259,7 +274,11 @@ private fun NuvioEnhancedSettingsPageContent(
             SettingsGroup(isTablet = isTablet) {
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_smart_shelf_title),
-                    description = stringResource(Res.string.nuvio_enhanced_smart_shelf_desc),
+                    description = when {
+                        !settings.enhancedHomeFeaturesEnabled -> stringResource(Res.string.nuvio_enhanced_requires_home_desc)
+                        settings.quietHomeModeEnabled -> stringResource(Res.string.nuvio_enhanced_disabled_quiet_home_desc)
+                        else -> stringResource(Res.string.nuvio_enhanced_smart_shelf_desc)
+                    },
                     checked = settings.smartShelvesEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled && !settings.quietHomeModeEnabled,
                     isTablet = isTablet,
@@ -272,7 +291,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_release_digest_title),
-                    description = stringResource(Res.string.nuvio_enhanced_release_digest_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled) stringResource(Res.string.nuvio_enhanced_release_digest_desc) else stringResource(Res.string.nuvio_enhanced_requires_home_desc),
                     checked = settings.releaseRadarDigestEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled,
                     isTablet = isTablet,
@@ -285,7 +304,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_quiet_home_title),
-                    description = stringResource(Res.string.nuvio_enhanced_quiet_home_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled) stringResource(Res.string.nuvio_enhanced_quiet_home_desc) else stringResource(Res.string.nuvio_enhanced_requires_home_desc),
                     checked = settings.quietHomeModeEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled,
                     isTablet = isTablet,
@@ -298,7 +317,7 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_library_health_title),
-                    description = stringResource(Res.string.nuvio_enhanced_library_health_desc),
+                    description = if (settings.enhancedHomeFeaturesEnabled) stringResource(Res.string.nuvio_enhanced_library_health_desc) else stringResource(Res.string.nuvio_enhanced_requires_home_desc),
                     checked = settings.libraryHealthEnabled,
                     enabled = settings.enhancedHomeFeaturesEnabled,
                     isTablet = isTablet,
@@ -328,18 +347,6 @@ private fun NuvioEnhancedSettingsPageContent(
                     onCheckedChange = {
                         markSeen(NuvioEnhancedFeature.StatusBarVisibility)
                         NuvioEnhancedSettingsRepository.setStatusBarVisible(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_live_tv_title),
-                    description = stringResource(Res.string.nuvio_enhanced_live_tv_desc),
-                    checked = settings.liveTvEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.LiveTvControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.LiveTvControls)
-                        NuvioEnhancedSettingsRepository.setLiveTvEnabled(it)
                     },
                 )
             }
@@ -385,18 +392,6 @@ private fun NuvioEnhancedSettingsPageContent(
                         onCheckedChange = {
                             markSeen(NuvioEnhancedFeature.PlayerStatusOverlay)
                             NuvioEnhancedSettingsRepository.setPlayerStatusOverlayEnabled(it)
-                        },
-                    )
-                    SettingsGroupDivider(isTablet = isTablet)
-                    SettingsSwitchRow(
-                        title = stringResource(Res.string.nuvio_enhanced_subtitle_sync_title),
-                        description = stringResource(Res.string.nuvio_enhanced_subtitle_sync_desc),
-                        checked = playerSettings.subtitleSyncMenuEnabled,
-                        isTablet = isTablet,
-                        highlighted = isNew(NuvioEnhancedFeature.SubtitleSyncMenu),
-                        onCheckedChange = {
-                            markSeen(NuvioEnhancedFeature.SubtitleSyncMenu)
-                            PlayerSettingsRepository.setSubtitleSyncMenuEnabled(it)
                         },
                     )
                     SettingsGroupDivider(isTablet = isTablet)
@@ -447,24 +442,12 @@ private fun NuvioEnhancedSettingsPageContent(
                     SettingsSwitchRow(
                         title = stringResource(Res.string.nuvio_enhanced_player_clock_title),
                         description = stringResource(Res.string.nuvio_enhanced_player_clock_desc),
-                        checked = playerSettings.playerClockEndTimeEnabled,
+                        checked = playerSettings.showEndTime,
                         isTablet = isTablet,
                         highlighted = isNew(NuvioEnhancedFeature.PlayerTimeOverlay),
                         onCheckedChange = {
                             markSeen(NuvioEnhancedFeature.PlayerTimeOverlay)
-                            PlayerSettingsRepository.setPlayerClockEndTimeEnabled(it)
-                        },
-                    )
-                    SettingsGroupDivider(isTablet = isTablet)
-                    SettingsSwitchRow(
-                        title = stringResource(Res.string.settings_playback_random_next_episode),
-                        description = stringResource(Res.string.settings_playback_random_next_episode_description),
-                        checked = playerSettings.randomNextEpisodeEnabled,
-                        isTablet = isTablet,
-                        highlighted = isNew(NuvioEnhancedFeature.PersistentEpisodeShuffle),
-                        onCheckedChange = {
-                            markSeen(NuvioEnhancedFeature.PersistentEpisodeShuffle)
-                            PlayerSettingsRepository.setRandomNextEpisodeEnabled(it)
+                            PlayerSettingsRepository.setShowEndTime(it)
                         },
                     )
                     SettingsGroupDivider(isTablet = isTablet)
@@ -479,260 +462,8 @@ private fun NuvioEnhancedSettingsPageContent(
                             NuvioEnhancedSettingsRepository.setNextEpisodeButtonEnabled(it)
                         },
                     )
-                    if (!isIos) {
-                        SettingsGroupDivider(isTablet = isTablet)
-                        SettingsSwitchRow(
-                            title = stringResource(Res.string.settings_playback_android_memory_safe_buffer),
-                            description = stringResource(Res.string.settings_playback_android_memory_safe_buffer_description),
-                            checked = playerSettings.androidMemorySafeBufferEnabled,
-                            enabled = !playerSettings.externalPlayerEnabled &&
-                                playerSettings.androidPlaybackEngine != AndroidPlaybackEngine.Libmpv,
-                            isTablet = isTablet,
-                            onCheckedChange = PlayerSettingsRepository::setAndroidMemorySafeBufferEnabled,
-                        )
-                    }
                 }
             }
-        }
-
-        if (section == MewSettingsSection.Hero) {
-        SettingsSection(
-            title = stringResource(Res.string.nuvio_enhanced_section_hero_experience),
-            isTablet = isTablet,
-        ) {
-            SettingsGroup(isTablet = isTablet) {
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_original_hero_title),
-                    description = stringResource(
-                        if (upstreamHeroActive) {
-                            Res.string.nuvio_enhanced_hero_upstream_active_desc
-                        } else {
-                            Res.string.nuvio_enhanced_original_hero_desc
-                        },
-                    ),
-                    checked = settings.originalNuvioHeroBannerEnabled,
-                    enabled = !upstreamHeroActive,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroControlsV2),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroControlsV2)
-                        NuvioEnhancedSettingsRepository.setOriginalNuvioHeroBannerEnabled(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_hero_details_button_title),
-                    description = stringResource(Res.string.nuvio_enhanced_hero_details_button_desc),
-                    checked = settings.showHeroDetailsButton,
-                    enabled = heroVisualControlsEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroControlsV2),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroControlsV2)
-                        NuvioEnhancedSettingsRepository.setShowHeroDetailsButton(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                EnhancedChoiceRow(
-                    title = stringResource(Res.string.nuvio_enhanced_hero_display_title),
-                    description = stringResource(Res.string.nuvio_enhanced_hero_display_desc),
-                    selected = settings.heroDisplayMode,
-                    options = listOf(
-                        EnhancedChoiceOption(
-                            NuvioHeroDisplayMode.Cinematic,
-                            stringResource(Res.string.nuvio_enhanced_hero_mode_cinematic),
-                        ),
-                        EnhancedChoiceOption(
-                            NuvioHeroDisplayMode.Balanced,
-                            stringResource(Res.string.nuvio_enhanced_hero_mode_balanced),
-                        ),
-                        EnhancedChoiceOption(
-                            NuvioHeroDisplayMode.InfoRich,
-                            stringResource(Res.string.nuvio_enhanced_hero_mode_info_rich),
-                        ),
-                    ),
-                    isTablet = isTablet,
-                    enabled = heroVisualControlsEnabled,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onSelected = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setHeroDisplayMode(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                EnhancedChoiceRow(
-                    title = stringResource(Res.string.nuvio_enhanced_hero_artwork_title),
-                    description = stringResource(Res.string.nuvio_enhanced_hero_artwork_desc),
-                    selected = settings.heroArtworkSource,
-                    options = listOf(
-                        EnhancedChoiceOption(
-                            NuvioHeroArtworkSource.Backdrop,
-                            stringResource(Res.string.nuvio_enhanced_hero_artwork_backdrop),
-                        ),
-                        EnhancedChoiceOption(
-                            NuvioHeroArtworkSource.Poster,
-                            stringResource(Res.string.nuvio_enhanced_hero_artwork_poster),
-                        ),
-                    ),
-                    isTablet = isTablet,
-                    enabled = heroVisualControlsEnabled,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onSelected = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setHeroArtworkSource(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_poster_hero_title),
-                    description = stringResource(Res.string.nuvio_enhanced_poster_hero_desc),
-                    checked = settings.posterArtHeroEnabled,
-                    enabled = heroVisualControlsEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setPosterArtHeroEnabled(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_showcase_hero_title),
-                    description = stringResource(Res.string.nuvio_enhanced_showcase_hero_desc),
-                    checked = settings.streamingShowcaseHeroEnabled,
-                    enabled = heroVisualControlsEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setStreamingShowcaseHeroEnabled(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_title),
-                    description = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_desc),
-                    checked = settings.streamingShowcaseVideoPreviewEnabled,
-                    enabled = heroVisualControlsEnabled &&
-                        settings.streamingShowcaseHeroEnabled && homeHeroVideoPreviewSupported,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setStreamingShowcaseVideoPreviewEnabled(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_sound_title),
-                    description = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_sound_desc),
-                    checked = settings.streamingShowcaseVideoPreviewSoundEnabled,
-                    enabled = heroVisualControlsEnabled &&
-                        settings.streamingShowcaseHeroEnabled &&
-                        settings.streamingShowcaseVideoPreviewEnabled &&
-                        homeHeroVideoPreviewSupported,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setStreamingShowcaseVideoPreviewSoundEnabled(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_compact_hero_title),
-                    description = stringResource(Res.string.nuvio_enhanced_compact_hero_desc),
-                    checked = settings.compactHeroMetadata,
-                    enabled = heroVisualControlsEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setCompactHeroMetadata(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_hero_ratings_title),
-                    description = stringResource(Res.string.nuvio_enhanced_hero_ratings_desc),
-                    checked = settings.showHeroRatings,
-                    enabled = heroVisualControlsEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setShowHeroRatings(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_ratings_above_metadata_title),
-                    description = stringResource(Res.string.nuvio_enhanced_ratings_above_metadata_desc),
-                    checked = settings.ratingsAboveMetadata,
-                    enabled = heroVisualControlsEnabled && settings.showHeroRatings,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroControlsV2),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroControlsV2)
-                        NuvioEnhancedSettingsRepository.setRatingsAboveMetadata(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_hero_overview_title),
-                    description = stringResource(Res.string.nuvio_enhanced_hero_overview_desc),
-                    checked = settings.showHeroOverview,
-                    // Showcase always shows the overview; Quiet Home always hides it.
-                    enabled = heroVisualControlsEnabled &&
-                        !settings.streamingShowcaseHeroEnabled &&
-                        !settings.quietHomeModeEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setShowHeroOverview(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_hero_refresh_haptics_title),
-                    description = stringResource(Res.string.nuvio_enhanced_hero_refresh_haptics_desc),
-                    checked = settings.heroRefreshHapticsEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setHeroRefreshHapticsEnabled(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.settings_advanced_hero_auto_scroll),
-                    description = stringResource(Res.string.settings_advanced_hero_auto_scroll_description),
-                    checked = homeSettings.heroAutoScrollEnabled,
-                    enabled = heroVisualControlsEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        HomeCatalogSettingsRepository.setHeroAutoScrollEnabled(it)
-                    },
-                )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.settings_advanced_hero_motion_preview),
-                    description = stringResource(Res.string.settings_advanced_hero_motion_preview_description),
-                    checked = homeSettings.heroMotionPreviewEnabled,
-                    enabled = heroVisualControlsEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        HomeCatalogSettingsRepository.setHeroMotionPreviewEnabled(it)
-                    },
-                )
-            }
-        }
         }
 
         if (section == MewSettingsSection.Details) {
@@ -755,7 +486,7 @@ private fun NuvioEnhancedSettingsPageContent(
                     SettingsGroupDivider(isTablet = isTablet)
                     EnhancedChoiceRow(
                         title = stringResource(Res.string.nuvio_enhanced_cinematic_header_content_title),
-                        description = stringResource(Res.string.nuvio_enhanced_cinematic_header_content_desc),
+                        description = if (settings.cinematicDetailHeaderEnabled) stringResource(Res.string.nuvio_enhanced_cinematic_header_content_desc) else "Turn on Widescreen detail header above to enable.",
                         selected = settings.cinematicHeaderContentMode,
                         options = listOf(
                             EnhancedChoiceOption(
@@ -802,28 +533,12 @@ private fun NuvioEnhancedSettingsPageContent(
                                 MetaEpisodeCardStyle.List,
                                 stringResource(Res.string.nuvio_enhanced_episode_cards_layout_compact_list),
                             ),
-                            EnhancedChoiceOption(
-                                MetaEpisodeCardStyle.VerticalHorizontal,
-                                stringResource(Res.string.nuvio_enhanced_episode_cards_layout_vertical),
-                            ),
                         ),
                         isTablet = isTablet,
                         highlighted = isNew(NuvioEnhancedFeature.DetailPresentationControlsV2),
                         onSelected = {
                             markSeen(NuvioEnhancedFeature.DetailPresentationControlsV2)
                             MetaScreenSettingsRepository.setEpisodeCardStyle(it)
-                        },
-                    )
-                    SettingsGroupDivider(isTablet = isTablet)
-                    SettingsSwitchRow(
-                        title = stringResource(Res.string.nuvio_enhanced_show_download_button_title),
-                        description = stringResource(Res.string.nuvio_enhanced_show_download_button_desc),
-                        checked = detailSettings.showDownloadAction,
-                        isTablet = isTablet,
-                        highlighted = isNew(NuvioEnhancedFeature.DetailPresentationControlsV2),
-                        onCheckedChange = {
-                            markSeen(NuvioEnhancedFeature.DetailPresentationControlsV2)
-                            MetaScreenSettingsRepository.setShowDownloadAction(it)
                         },
                     )
                 }
@@ -914,14 +629,14 @@ private fun NuvioEnhancedSettingsPageContent(
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsSwitchRow(
                         title = stringResource(Res.string.settings_meta_hero_trailer_sound),
-                        description = stringResource(Res.string.settings_meta_hero_trailer_sound_description),
-                        checked = detailSettings.heroTrailerSoundEnabled,
+                        description = if (detailSettings.heroTrailerPlayback) stringResource(Res.string.settings_meta_hero_trailer_sound_description) else "Turn on Hero Trailer Playback above to enable.",
+                        checked = detailSettings.heroTrailerStartUnmuted,
                         enabled = detailSettings.heroTrailerPlayback,
                         isTablet = isTablet,
                         highlighted = isNew(NuvioEnhancedFeature.DetailExperienceControls),
                         onCheckedChange = {
                             markSeen(NuvioEnhancedFeature.DetailExperienceControls)
-                            MetaScreenSettingsRepository.setHeroTrailerSoundEnabled(it)
+                            MetaScreenSettingsRepository.setHeroTrailerStartUnmuted(it)
                         },
                     )
                     SettingsGroupDivider(isTablet = isTablet)
@@ -929,12 +644,12 @@ private fun NuvioEnhancedSettingsPageContent(
                 SettingsSwitchRow(
                     title = stringResource(Res.string.settings_meta_show_episode_ratings),
                     description = stringResource(Res.string.settings_meta_show_episode_ratings_description),
-                    checked = detailSettings.showEpisodeRatings,
+                    checked = detailSettings.episodeRatingsVisibility.showRatings,
                     isTablet = isTablet,
                     highlighted = isNew(NuvioEnhancedFeature.DetailExperienceControls),
                     onCheckedChange = {
                         markSeen(NuvioEnhancedFeature.DetailExperienceControls)
-                        MetaScreenSettingsRepository.setShowEpisodeRatings(it)
+                        MetaScreenSettingsRepository.setEpisodeRatingsVisibility(if (it) EpisodeRatingsVisibility.SHOW_ALL else EpisodeRatingsVisibility.HIDE_EPISODES)
                     },
                 )
             }
@@ -993,7 +708,6 @@ private fun NuvioEnhancedSettingsPageContent(
                         onClick = {
                             markSeen(NuvioEnhancedFeature.BackupImport)
                             val payload = ProfileSettingsSync.exportBackupJson()
-                            backupPayload = payload
                             clipboardManager.setText(AnnotatedString(payload))
                             NuvioToastController.show(backupCopiedMessage)
                         },
@@ -1006,7 +720,6 @@ private fun NuvioEnhancedSettingsPageContent(
                         isTablet = isTablet,
                         highlighted = isNew(NuvioEnhancedFeature.BackupImport),
                         onClick = {
-                            markSeen(NuvioEnhancedFeature.BackupImport)
                             importError = null
                             showImportDialog = true
                         },
@@ -1095,6 +808,14 @@ private fun NuvioEnhancedSettingsPageContent(
                             NuvioEnhancedSettingsRepository.setFeatureHighlightsEnabled(it)
                         },
                     )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.mew_live_preview_title),
+                        description = stringResource(Res.string.mew_live_preview_desc),
+                        checked = settings.livePreviewEnabled,
+                        isTablet = isTablet,
+                        onCheckedChange = NuvioEnhancedSettingsRepository::setLivePreviewEnabled,
+                    )
                 }
             }
         }
@@ -1108,12 +829,12 @@ private fun NuvioEnhancedSettingsPageContent(
                     SettingsNavigationRow(
                         title = stringResource(Res.string.nuvio_enhanced_footer_github),
                         description = stringResource(Res.string.mew_settings_github_desc),
-                        iconPainter = appIconPainter(AppIconResource.GithubMark),
+                        icon = Icons.Rounded.Code,
                         isTablet = isTablet,
                         highlighted = isNew(NuvioEnhancedFeature.CommunityLinks),
                         onClick = {
                             markSeen(NuvioEnhancedFeature.CommunityLinks)
-                            uriHandler.openUri(NuvioEnhancedGithubUrl)
+                            runCatching { uriHandler.openUri(NuvioEnhancedGithubUrl) } // Mew hook
                         },
                     )
                     SettingsGroupDivider(isTablet = isTablet)
@@ -1125,7 +846,7 @@ private fun NuvioEnhancedSettingsPageContent(
                         highlighted = isNew(NuvioEnhancedFeature.CommunityLinks),
                         onClick = {
                             markSeen(NuvioEnhancedFeature.CommunityLinks)
-                            uriHandler.openUri(MewTelegramUrl)
+                            runCatching { uriHandler.openUri(MewTelegramUrl) } // Mew hook
                         },
                     )
                 }
@@ -1140,7 +861,7 @@ private fun NuvioEnhancedSettingsPageContent(
                         description = stringResource(Res.string.support_nuvio_description),
                         icon = Icons.Rounded.Favorite,
                         isTablet = isTablet,
-                        onClick = { uriHandler.openUri(MewDonateUrl) },
+                        onClick = { runCatching { uriHandler.openUri(MewDonateUrl) } }, // Mew hook
                     )
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsNavigationRow(
@@ -1148,7 +869,7 @@ private fun NuvioEnhancedSettingsPageContent(
                         description = stringResource(Res.string.settings_nuvio_enhanced_donate_description),
                         icon = Icons.Rounded.Payments,
                         isTablet = isTablet,
-                        onClick = { uriHandler.openUri(MewUpiUrl) },
+                        onClick = { runCatching { uriHandler.openUri(MewUpiUrl) } }, // Mew hook
                     )
                 }
             }
@@ -1270,7 +991,8 @@ private fun <T> EnhancedChoiceRow(
                     label = option.label,
                     selected = option.value == selected,
                     enabled = enabled,
-                    onClick = { onSelected(option.value) },
+                    modifier = Modifier.heightIn(min = 48.dp), // Mew hook
+                    onClick = { if (option.value != selected) onSelected(option.value) }, // Mew hook
                 )
             }
         }
@@ -1326,6 +1048,7 @@ private fun ImportBackupDialog(
         MewBackupTextField(
             value = payload,
             onValueChange = onPayloadChange,
+            label = stringResource(Res.string.nuvio_enhanced_import_title),
             placeholder = stringResource(Res.string.nuvio_enhanced_import_placeholder),
             minHeight = 180.dp,
             maxLines = 10,
@@ -1333,6 +1056,7 @@ private fun ImportBackupDialog(
         if (!error.isNullOrBlank()) {
             Text(
                 text = error,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }, // Mew hook
                 style = MaterialTheme.typography.bodySmall,
                 color = tokens.colors.danger,
                 maxLines = 3,
@@ -1363,6 +1087,7 @@ private fun MewBackupTextField(
     maxLines: Int,
     readOnly: Boolean = false,
     placeholder: String? = null,
+    label: String? = null, // Mew hook
 ) {
     val tokens = MaterialTheme.nuvio
     OutlinedTextField(
@@ -1378,6 +1103,7 @@ private fun MewBackupTextField(
         placeholder = placeholder?.let {
             { Text(text = it, color = tokens.colors.textMuted, style = MaterialTheme.typography.bodyMedium) }
         },
+        label = label?.let { { Text(text = it) } }, // Mew hook
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = tokens.colors.borderFocus,
             unfocusedBorderColor = tokens.colors.borderDefault,

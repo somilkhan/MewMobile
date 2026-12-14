@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -20,12 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
-import com.nuvio.app.core.ui.PlatformBackHandler
-import com.nuvio.app.core.ui.isTvLayoutProfileEnabled
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.LocalFold
 import com.nuvio.app.features.addons.AddonRepository
@@ -34,7 +30,6 @@ import com.nuvio.app.features.details.MetaScreenSettingsRepository
 import com.nuvio.app.features.livetv.LiveTvRepository
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.features.p2p.P2pStreamingEngine
-import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import nuvio.composeapp.generated.resources.Res
@@ -54,20 +49,15 @@ import nuvio.composeapp.generated.resources.parental_severity_severe
 import nuvio.composeapp.generated.resources.parental_violence
 import nuvio.composeapp.generated.resources.compose_player_tba
 import org.jetbrains.compose.resources.stringResource
+import com.nuvio.app.core.ui.background.LocalAppGlass
 import com.nuvio.app.core.ui.glass.LocalLiquidGlassBackdrop
 import com.nuvio.app.core.ui.glass.isLiquidGlassSupported
 
 @Composable
 internal fun PlayerScreenContent(args: PlayerScreenArgs) {
-    LockPlayerToLandscape()
-
     val playerSettingsUiState by remember {
         PlayerSettingsRepository.ensureLoaded()
         PlayerSettingsRepository.uiState
-    }.collectAsStateWithLifecycle()
-    val nuvioEnhancedSettingsUiState by remember {
-        NuvioEnhancedSettingsRepository.ensureLoaded()
-        NuvioEnhancedSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
     val p2pSettingsUiState by remember {
         P2pSettingsRepository.ensureLoaded()
@@ -99,17 +89,19 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
 
     val runtime = remember { PlayerScreenRuntime(args) }
     runtime.args = args
-    runtime.isMiniPresentation = args.miniPresentation
-    DisposableEffect(runtime) {
-        MiniPlayerController.attach(runtime)
-        onDispose { MiniPlayerController.detach(runtime) }
-    }
+    val miniPresentation = LocalPlayerMiniPresentation.current
+    runtime.isMiniPresentation = miniPresentation == true
 
     // The engine publishes a playback snapshot every 250ms. Reading the raw snapshot from this
     // scope would recompose the whole player subtree four times per second, so the values
     // below are exposed through derived states that only change when the values do.
     val isPlaying by remember(runtime) {
         derivedStateOf { runtime.playbackSnapshot.isPlaying }
+    }
+    val videoSize by remember(runtime) {
+        derivedStateOf {
+            IntSize(runtime.playbackSnapshot.videoWidth, runtime.playbackSnapshot.videoHeight)
+        }
     }
     val keepScreenAwake by remember(runtime) {
         derivedStateOf {
@@ -126,7 +118,6 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
     ) {
         val density = LocalDensity.current
         val horizontalSafePadding = playerHorizontalSafePadding()
-        val useTvLayout = isTvLayoutProfileEnabled()
         val isInPip = rememberIsInPictureInPicture()
         val dockPartyPanel = LocalFold.current == null && !isInPip && maxWidth > maxHeight
         val partyPanelWidth = if (dockPartyPanel) minOf(420.dp, maxWidth * 0.45f) else 420.dp
@@ -137,15 +128,7 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
         )
         val partyPanelInset = if (dockPartyPanel) animatedPartyPanelInset else 0.dp
         val playerWidth = maxWidth - partyPanelInset
-        val metrics = remember(playerWidth, maxHeight, useTvLayout) {
-            PlayerLayoutMetrics.fromWidth(playerWidth, tvLayout = useTvLayout, height = maxHeight)
-        }
-        val tvTextScale = when {
-            !useTvLayout -> 1f
-            maxWidth >= 1440.dp || maxHeight >= 900.dp -> 1.4f
-            maxWidth >= 1024.dp || maxHeight >= 720.dp -> 1.3f
-            else -> 1.2f
-        }
+        val metrics = remember(playerWidth) { PlayerLayoutMetrics.fromWidth(playerWidth) }
 
         runtime.scope = rememberCoroutineScope()
         runtime.hapticFeedback = LocalHapticFeedback.current
@@ -157,7 +140,6 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
             )
         }
         runtime.playerSettingsUiState = playerSettingsUiState
-        runtime.nuvioEnhancedSettingsUiState = nuvioEnhancedSettingsUiState
         runtime.p2pSettingsUiState = p2pSettingsUiState
         runtime.p2pStreamingState = p2pStreamingState
         runtime.metaScreenSettingsUiState = metaScreenSettingsUiState
@@ -168,7 +150,7 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
         runtime.episodeStreamsRepoState = episodeStreamsRepoState
         runtime.metaUiState = metaUiState
         runtime.addonsUiState = addonsUiState
-        runtime.addonSubtitles = addonSubtitles
+        runtime.addonSubtitles = mergeStreamAndAddonSubtitles(addonSubtitles, runtime.externalSubtitles)
         runtime.isLoadingAddonSubtitles = isLoadingAddonSubtitles
         runtime.horizontalSafePadding = horizontalSafePadding
         runtime.metrics = metrics
@@ -222,16 +204,12 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
 
         if (!runtime.isMiniPresentation) {
             EnterImmersivePlayerMode(keepScreenAwake = keepScreenAwake)
+            ManagePlayerPictureInPicture(
+                isPlaying = isPlaying,
+                videoSize = videoSize,
+            )
         }
-        ManagePlayerPictureInPicture(
-            isPlaying = isPlaying,
-            videoSize = runtime.layoutSize,
-        )
-        PlatformBackHandler(enabled = playerSettingsUiState.miniPlayerEnabled && !runtime.isMiniPresentation) {
-            runtime.flushWatchProgress()
-            runtime.handOffToMiniPlayerIfEnabled()
-            args.onBack()
-        }
+        runtime.BindMiniPlayerEffects(miniPresentation)
         runtime.BindPlayerRuntimeEffects()
         val hdrVideo by produceState(
             initialValue = false,
@@ -247,11 +225,12 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
             }
         }
         CompositionLocalProvider(
-            LocalDensity provides Density(density.density, density.fontScale * tvTextScale),
             LocalLiquidGlassBackdrop provides rememberVideoFrameBackdrop(
                 enabled = !runtime.isMiniPresentation && isLiquidGlassSupported() && !hdrVideo,
             ),
             LocalPlayerControlGlassEnabled provides playerSettingsUiState.playerControlGlassEnabled,
+            LocalPlayerAvoidDisplayCutout provides playerSettingsUiState.avoidDisplayCutout,
+            LocalAppGlass provides null,
         ) {
             runtime.RenderPlayerRuntimeUi(
                 partyPanelWidth = partyPanelWidth,

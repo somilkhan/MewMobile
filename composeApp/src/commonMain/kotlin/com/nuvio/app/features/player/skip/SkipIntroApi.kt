@@ -198,8 +198,6 @@ internal object SkipIntroApi {
         }
     }
 
-    // --- ARM API (ID resolution) ---
-
     // --- Anime-Skip GraphQL ---
 
     suspend fun queryAnimeSkip(clientId: String, graphqlQuery: String): AnimeSkipGraphqlResponse? {

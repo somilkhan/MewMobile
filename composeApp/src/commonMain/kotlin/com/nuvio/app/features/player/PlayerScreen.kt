@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.core.memory.PlaybackActivity
+import androidx.compose.runtime.DisposableEffect
 import com.nuvio.app.features.details.MetaLookupOutcome
 import com.nuvio.app.features.details.MetaDetailsRepository
 import androidx.compose.runtime.produceState
@@ -24,10 +26,10 @@ fun PlayerScreen(
     initialBingeGroup: String? = null,
     pauseDescription: String? = null,
     onBack: () -> Unit,
-    onOpenPartyMedia: ((com.nuvio.app.features.party.PartyMedia) -> Unit)? = null,
     onOpenInExternalPlayer: ((ExternalPlayerPlaybackRequest) -> Unit)? = null,
     onOpenExternalUrl: ((String) -> Unit)? = null,
     onOpenMetaDetails: ((com.nuvio.app.features.home.MetaPreview) -> Unit)? = null,
+    onOpenPartyMedia: (PartyMedia) -> Unit = {},
     modifier: Modifier = Modifier,
     logo: String? = null,
     poster: String? = null,
@@ -48,11 +50,6 @@ fun PlayerScreen(
     initialPositionMs: Long = 0L,
     initialProgressFraction: Float? = null,
     contentLanguage: String? = null,
-    randomEpisodeMode: Boolean = false,
-    initialStreamFilename: String? = null,
-    initialStreamInfoHash: String? = null,
-    miniPlayerLaunch: PlayerLaunch? = null,
-    miniPresentation: Boolean = false,
     subtitleExtras: SubtitleRequestExtras? = null,
     launchId: Long? = null,
     sourceFilename: String? = null,
@@ -60,6 +57,10 @@ fun PlayerScreen(
     sourceFromLinkCache: Boolean = false,
     sourceAutoSelected: Boolean = false,
 ) {
+    DisposableEffect(Unit) {
+        PlaybackActivity.enter()
+        onDispose { PlaybackActivity.exit() }
+    }
     val resolvedLogo by produceState(
         initialValue = logo?.takeIf { it.isNotBlank() }
             ?: MetaDetailsRepository.peek(type = parentMetaType, id = parentMetaId)?.logo?.takeIf { it.isNotBlank() },
@@ -89,7 +90,6 @@ fun PlayerScreen(
             initialBingeGroup = initialBingeGroup,
             pauseDescription = pauseDescription,
             onBack = onBack,
-            onOpenPartyMedia = onOpenPartyMedia,
             onOpenInExternalPlayer = onOpenInExternalPlayer,
             onOpenExternalUrl = onOpenExternalUrl,
             onOpenMetaDetails = onOpenMetaDetails,
@@ -113,14 +113,10 @@ fun PlayerScreen(
             initialPositionMs = initialPositionMs,
             initialProgressFraction = initialProgressFraction,
             contentLanguage = contentLanguage,
-            randomEpisodeMode = randomEpisodeMode,
-            initialStreamFilename = initialStreamFilename,
-            initialStreamInfoHash = initialStreamInfoHash,
-            miniPlayerLaunch = miniPlayerLaunch,
-            miniPresentation = miniPresentation,
             subtitleExtras = subtitleExtras,
             launchId = launchId,
             sourceFilename = sourceFilename,
+            onOpenPartyMedia = onOpenPartyMedia,
             stream = stream,
             sourceFromLinkCache = sourceFromLinkCache,
             sourceAutoSelected = sourceAutoSelected,

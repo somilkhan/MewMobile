@@ -27,7 +27,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val MEW_CLOUDSTREAM_PROVIDER_CONCURRENCY = 8
-private const val MEW_CLOUDSTREAM_PROVIDER_TIMEOUT_MS = 25_000L
+private const val MEW_CLOUDSTREAM_PROVIDER_TIMEOUT_MS = 360_000L
 private const val MEW_PLUGIN_SCRAPER_CONCURRENCY = 4
 private const val MEW_PLUGIN_SCRAPER_TIMEOUT_MS = 65_000L
 
@@ -170,7 +170,9 @@ internal fun CoroutineScope.launchMewStreamSearchTasks(
                 isLoading = false,
                 error = "${providerGroup.addonName} timed out",
             )
-            onCompletion(StreamLoadCompletion.Addon(group))
+            // Same debrid cache annotation as addon groups (StreamSearchSessions), so
+            // CloudStream torrents with a parsed infoHash are prioritized when cached.
+            onCompletion(StreamLoadCompletion.Addon(group.withDebridAvailability()))
         }
     }
 }

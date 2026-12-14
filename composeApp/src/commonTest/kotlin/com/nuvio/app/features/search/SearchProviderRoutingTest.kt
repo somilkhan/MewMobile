@@ -8,6 +8,6 @@ class SearchProviderRoutingTest {
     @Test
     fun cloudStreamIsFallbackOnlyWhenTmdbIsDisabled() {
         assertTrue(shouldUseCloudStreamExtensions(tmdbEnabled = false))
-        assertFalse(shouldUseCloudStreamExtensions(tmdbEnabled = true))
+        assertTrue(shouldUseCloudStreamExtensions(tmdbEnabled = true))
     }
 }

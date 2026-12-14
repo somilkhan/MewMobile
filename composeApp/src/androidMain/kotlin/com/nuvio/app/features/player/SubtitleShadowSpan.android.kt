@@ -12,8 +12,8 @@ import androidx.media3.common.text.LanguageFeatureSpan
 
 internal object SubtitleShadowCue {
     fun apply(cue: Cue, style: SubtitleStyleState): Cue {
-        val strength = if (style.shadowEnabled) {
-            style.shadowStrength.coerceIn(SUBTITLE_SHADOW_STRENGTH_MIN, SUBTITLE_SHADOW_STRENGTH_MAX)
+        val strength = if (style.appearance.shadowEnabled) {
+            style.appearance.shadowSize.coerceIn(1, 8)
         } else {
             0
         }

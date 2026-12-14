@@ -1,3 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="about_licenses_attributions_subtitle">Veri kaynakları, teşekkürler ve platform lisansları</string>
     <string name="about_supporters_contributors_subtitle">Açık teşekkürler ve proje katkıları</string>
@@ -23,6 +24,26 @@
     <string name="action_switch">Geçiş yap</string>
     <string name="action_validate">Doğrula</string>
     <string name="addon_installing">Kuruluyor</string>
+    <string name="calendar_aired">Yayınlandı</string>
+    <string name="calendar_day_empty">Yayın yok</string>
+    <string name="calendar_empty_subtitle">Kitaplığındaki dizilerin ve izlediğin programların yeni bölümleri burada görünür</string>
+    <string name="calendar_empty_title">Yaklaşan bölüm yok</string>
+    <string name="calendar_next_airing">Sıradaki: %1</string>
+    <string name="calendar_next_month">Sonraki ay</string>
+    <string name="calendar_premiere">Prömiyer</string>
+    <string name="calendar_previous_month">Önceki ay</string>
+    <string name="calendar_title">Takvim</string>
+    <string name="calendar_today">Bugün</string>
+    <string name="calendar_tomorrow">Yarın</string>
+    <string name="calendar_upcoming">Yaklaşan</string>
+    <string name="calendar_updating">Yükleniyor</string>
+    <string name="calendar_view_agenda">Günlük görünüm</string>
+    <string name="calendar_view_month">Ay</string>
+    <string name="calendar_yesterday">Dün</string>
+    <plurals name="calendar_episode_count">
+        <item quantity="one">%1 bölüm</item>
+        <item quantity="other">%1 bölüm</item>
+    </plurals>
     <string name="addon_title">Eklentiler</string>
     <string name="addons_badge_active">Aktif</string>
     <string name="addons_badge_catalogs">%1$d katalog</string>
@@ -48,11 +69,9 @@
     <string name="addons_loading_manifest_details">Manifest detayları yükleniyor...</string>
     <string name="addons_modal_checking_message">Kurulumdan önce manifest URL'si doğrulanıyor ve eklenti detayları yükleniyor.</string>
     <string name="addons_modal_checking_title">Eklenti kontrol ediliyor</string>
-    <string name="addons_modal_failure_title">Kurulum olmadı</string>
+    <string name="addons_modal_failure_title">Kurulum başarısız oldu</string>
     <string name="addons_modal_success_message">%1$s doğrulandı ve başarıyla eklendi.</string>
     <string name="addons_modal_success_title">Eklenti kuruldu</string>
-    <string name="addons_move_down">Eklentiyi aşağı taşı</string>
-    <string name="addons_move_up">Eklentiyi yukarı taşı</string>
     <string name="addons_overview_active">Aktif</string>
     <string name="addons_overview_addons">Eklentiler</string>
     <string name="addons_overview_catalogs">Kataloglar</string>
@@ -65,7 +84,7 @@
     <string name="cd_selected">Seçili</string>
     <string name="collections_copy_json">JSON'u kopyala</string>
     <string name="collections_count_summary">%1$d koleksiyon, %2$d klasör</string>
-    <string name="collections_delete_message">&quot;%1$s&quot; silinsin mi? Bu işlem geri alınamaz.</string>
+    <string name="collections_delete_message">"%1$s" silinsin mi? Bu işlem geri alınamaz.</string>
     <string name="collections_delete_title">Koleksiyonu sil</string>
     <string name="collections_editor_add_catalog">Katalog ekle</string>
     <string name="collections_editor_add_folder">Klasör ekle</string>
@@ -110,7 +129,7 @@
     <string name="collections_editor_shape_square">Kare</string>
     <string name="collections_editor_shape_wide">Geniş</string>
     <string name="collections_editor_show_all_tab_desc">Tüm katalogları tek sekmede birleştir</string>
-    <string name="collections_editor_show_all_tab">&quot;Tümü&quot; sekmesini göster</string>
+    <string name="collections_editor_show_all_tab">"Tümü" sekmesini göster</string>
     <string name="collections_editor_show_gif_when_configured_desc">Varsa statik kapak yerine ayarlanan GIF'i oynat.</string>
     <string name="collections_editor_show_gif_when_configured">Ayarlanmışsa GIF'i göster</string>
     <string name="collections_editor_source_count">%1$d kaynak · %2$s</string>
@@ -340,11 +359,12 @@
     <string name="compose_nav_search">Ara</string>
     <string name="compose_player_audio_tracks">Ses parçaları</string>
     <string name="compose_player_audio">Ses</string>
-    <string name="compose_player_auto_sync">Senkron</string>
+    <string name="compose_player_night_mode">Gece modu</string>
+    <string name="compose_player_auto_sync">Otomatik Senkronizasyon</string>
     <string name="compose_player_bold">Kalın</string>
     <string name="compose_player_built_in">Yerleşik</string>
     <string name="compose_player_bottom_offset">Alt boşluk</string>
-    <string name="compose_player_capture_line">Satırı yakala</string>
+    <string name="compose_player_capture_line">Yakala</string>
     <string name="compose_player_close">Oynatıcıyı kapat</string>
     <string name="compose_player_color">Renk</string>
     <string name="compose_player_currently_playing">Şu an oynatılıyor</string>
@@ -370,9 +390,8 @@
     <string name="compose_player_panel_streams">Yayınlar</string>
     <string name="compose_player_playback_error">Oynatma hatası</string>
     <string name="compose_player_playing">Oynatılıyor</string>
-    <string name="compose_player_fetch_subtitles">Altyazıları almak için dokun</string>
     <string name="compose_player_go_back">Geri dön</string>
-    <string name="compose_player_reload">Yenile</string>
+    <string name="compose_player_reload">Yeniden Yükle</string>
     <string name="compose_player_reset">Sıfırla</string>
     <string name="compose_player_reset_defaults">Varsayılanlara dön</string>
     <string name="compose_player_resize_fill">Doldur</string>
@@ -386,9 +405,9 @@
     <string name="compose_player_seek_forward_10">10 saniye ileri sar</string>
     <string name="compose_player_sources">Kaynaklar</string>
     <string name="compose_player_style">Stil</string>
-    <string name="compose_player_select_addon_subtitle_first">Önce bir eklenti altyazısı seç</string>
+    <string name="compose_player_select_addon_subtitle_first">Önce bir eklenti altyazısı seçin</string>
     <string name="compose_player_subs">Altyazı</string>
-    <string name="compose_player_subtitle_delay">Altyazı gecikmesi</string>
+    <string name="compose_player_subtitle_delay">Altyazı Gecikmesi</string>
     <string name="compose_player_subtitles">Altyazılar</string>
     <string name="compose_player_text_opacity">Metin Opaklığı</string>
     <string name="compose_player_brightness_level">Parlaklık %1$s</string>
@@ -405,7 +424,7 @@
     <string name="compose_search_clear">Aramayı temizle</string>
     <string name="compose_search_discover_title">Keşfet</string>
     <string name="compose_search_empty_failed_message">Kurulu eklentiler geçerli arama sonucu döndürmedi.</string>
-    <string name="compose_search_empty_failed_title">Arama olmadı</string>
+    <string name="compose_search_empty_failed_title">Arama başarısız oldu</string>
     <string name="compose_search_empty_no_active_addons_message">Arama yapmadan önce en az bir eklenti kurup doğrula.</string>
     <string name="compose_search_empty_no_active_addons_title">Aktif eklenti yok</string>
     <string name="compose_search_empty_no_results_message">Aranabilir kataloglar bu arama için sonuç döndürmedi.</string>
@@ -493,7 +512,7 @@
     <string name="settings_licenses_attributions_section_app">UYGULAMA LİSANSI</string>
     <string name="settings_licenses_attributions_section_data">VERİ &amp; SERVİSLER</string>
     <string name="settings_licenses_attributions_section_playback">OYNATMA LİSANSI</string>
-    <string name="settings_licenses_attributions_nuvio_title">Nuvio Mobil</string>
+    <string name="settings_licenses_attributions_nuvio_title">Mew Mobil</string>
     <string name="settings_licenses_attributions_nuvio_body">Kaynak kodları ve lisans koşulları proje deposunda bulunabilir.</string>
     <string name="settings_licenses_attributions_nuvio_license">GNU Genel Kamu Lisansı v3.0 kapsamında lisanslanmıştır.</string>
     <string name="settings_licenses_attributions_tmdb_title">The Movie Database (TMDB)</string>
@@ -544,12 +563,26 @@
     <string name="downloads_open_directory">İndirilenler klasörünü aç</string>
     <string name="downloads_open_directory_failed">İndirilenler klasörü açılamadı</string>
     <string name="downloads_section_active">Aktif</string>
+    <plurals name="downloads_episodes">
+        <item quantity="one">%1$d bölüm</item>
+        <item quantity="other">%1$d bölüm</item>
+    </plurals>
+    <plurals name="downloads_titles">
+        <item quantity="one">%1$d içerik</item>
+        <item quantity="other">%1$d içerik</item>
+    </plurals>
+    <string name="downloads_downloading_count">%1$d indiriliyor</string>
+    <string name="downloads_pause_all">Tümünü duraklat</string>
+    <string name="downloads_resume_all">Tümünü sürdür</string>
     <string name="downloads_section_movies">Filmler</string>
+    <string name="downloads_section_downloaded">İndirilenler</string>
     <string name="downloads_section_shows">Diziler</string>
     <string name="downloads_show_downloads">İndirilenleri göster</string>
     <string name="downloads_status_completed">Tamamlandı • %1$s</string>
+    <string name="downloads_speed">%1$s/s</string>
+    <string name="downloads_watched_count">%1$d izlendi</string>
     <string name="downloads_status_downloading">İndiriliyor • %1$s</string>
-    <string name="downloads_status_failed">Olmadı</string>
+    <string name="downloads_status_failed">Başarısız</string>
     <string name="downloads_status_paused">Duraklatıldı • %1$s</string>
     <string name="episodes_cd_watched">İzlendi</string>
     <string name="episodes_season">%1$d. sezon</string>
@@ -585,6 +618,7 @@
     <string name="settings_appearance_app_icon_copper">Bakır</string>
     <string name="settings_appearance_app_icon_emerald">Zümrüt</string>
     <string name="settings_appearance_app_icon_graphite">Grafit</string>
+    <string name="settings_appearance_app_icon_gold">Altın</string>
     <string name="settings_appearance_app_icon_original">Orijinal</string>
     <string name="settings_appearance_app_icon_rose_gold">Roze Altın</string>
     <string name="settings_appearance_app_icon_sheet_title">Uygulama Simgesi Seçin</string>
@@ -839,8 +873,8 @@
     <string name="settings_meta_comments_description">Trakt yorumları bölümü.</string>
     <string name="settings_meta_details">Detaylar</string>
     <string name="settings_meta_details_description">Süre, durum, yayın tarihi, dil ve ilgili bilgiler.</string>
-    <string name="settings_meta_hero_trailer_playback">Hero fragman oynatma</string>
-    <string name="settings_meta_hero_trailer_playback_description">Fragman varsa detay sayfasındaki hero alanında fragman önizlemelerini oynat.</string>
+    <string name="settings_meta_hero_trailer_playback">Öne Çıkan Fragman Oynatma</string>
+    <string name="settings_meta_hero_trailer_playback_description">Bir fragman mevcut olduğunda metadata öne çıkan alanında fragman önizlemelerini oynatın.</string>
     <string name="settings_meta_episode_cards">Bölüm kartları</string>
     <string name="settings_meta_episode_cards_description">Meta veri ekranında bölümlerin nasıl gösterileceğini seç.</string>
     <string name="settings_meta_episode_style_horizontal">Yatay</string>
@@ -882,7 +916,7 @@
     <string name="community_section_description">Mew'yu Mobile, TV ve Web'de geliştiren ve destekleyen kişileri gör.</string>
     <string name="community_donation_progress_title">Bu ayın sunucu ve bakım giderleri</string>
     <string name="community_donation_progress_complete">Karşılandı. Ek destekler artık geliştirmeye aktarılıyor.</string>
-    <string name="community_donation_progress_remaining">%100'ün ardından ek destek geliştirmeye aktarılır.</string>
+    <string name="community_donation_progress_remaining">Aylık hedefin %100’üne ulaşıldıktan sonra ek destek geliştirmeye aktarılır.</string>
     <string name="community_loading_donation_progress">Fonlama ilerlemesi yükleniyor...</string>
     <string name="community_supporters_not_configured">Destekçiler API'si ayarlı değil. local.properties dosyasına DONATIONS_BASE_URL ekle.</string>
     <string name="community_tab_contributors">Katkıda bulunanlar</string>
@@ -1041,6 +1075,19 @@
     <string name="settings_playback_subtitle_show_preferred_only">Yalnızca Tercih Edilen Dilleri Göster</string>
     <string name="settings_playback_subtitle_show_preferred_only_description">Yalnızca tercih ettiğiniz altyazı dilleriyle eşleşen altyazıları gösterir.</string>
     <string name="settings_playback_subtitle_size">Altyazı Boyutu</string>
+    <string name="settings_playback_subtitle_show_preferred_only_needs_language">Önce birincil veya ikincil altyazı dilini seçin.</string>
+    <string name="settings_playback_night_mode">Gece modu</string>
+    <string name="settings_playback_night_mode_description">Konuşmaları ve düşük sesleri yükselterek düşük sesle izleme imkanı sağlar. ExoPlayer ile çalışır.</string>
+    <string name="settings_playback_night_mode_off">Kapalı</string>
+    <string name="settings_playback_night_mode_light">Hafif</string>
+    <string name="settings_playback_night_mode_light_desc">En fazla +6 dB hafif yükseltme</string>
+    <string name="settings_playback_night_mode_medium">Orta</string>
+    <string name="settings_playback_night_mode_medium_desc">Konuşmalar belirgin şekilde yükseltilir, en fazla +10 dB</string>
+    <string name="settings_playback_night_mode_strong">Güçlü</string>
+    <string name="settings_playback_night_mode_strong_desc">En fazla +15 dB; gece düşük sesle izlemek için uygundur</string>
+    <string name="settings_playback_still_watching">Hâlâ izliyor musunuz?</string>
+    <string name="settings_playback_still_watching_description">Otomatik oynatılan bölümler arka arkaya geldiğinde onay isteyin.</string>
+    <string name="settings_playback_still_watching_threshold">Bölüm eşiği</string>
     <string name="settings_playback_subtitle_text_color">Metin Rengi</string>
     <string name="settings_playback_subtitle_use_forced">Zorunlu Altyazıları Kullan</string>
     <string name="settings_playback_subtitle_use_forced_description">Ses altyazı diliyle eşleştiğinde zorunlu altyazıları tercih eder; mevcut değilse hiçbir şey seçmez.</string>
@@ -1119,7 +1166,7 @@
     <string name="settings_trakt_features">ÖZELLİKLER</string>
     <string name="settings_trakt_finish_sign_in">Trakt girişini tarayıcında tamamla</string>
     <string name="settings_trakt_intro_description">Ne izlediğini takip et, izleme listene veya özel listelerine kaydet ve kitaplığını Trakt ile eşitle.</string>
-    <string name="settings_trakt_missing_credentials">Trakt bu derlemede yapılandırılmamış. Uygulama yöneticisi yayımlamadan önce Trakt bilgilerini eklemelidir.</string>
+    <string name="settings_trakt_missing_credentials">local.properties içinde Trakt bilgileri eksik (TRAKT_CLIENT_ID / TRAKT_CLIENT_SECRET).</string>
     <string name="settings_trakt_open_login">Trakt girişini aç</string>
     <string name="settings_trakt_save_actions_description">Kaydet işlemlerin artık Trakt izleme listesine ve kişisel listelere gidebilir.</string>
     <string name="settings_trakt_sign_in_description">Liste bazlı kaydetmeyi ve Trakt kitaplığı modunu açmak için Trakt ile giriş yap.</string>
@@ -1328,6 +1375,7 @@
     <string name="details_check_connection">Wi-Fi veya mobil veri bağlantını kontrol edip tekrar dene.</string>
     <string name="details_director">Yönetmen</string>
     <string name="details_failed_to_load">Yüklenemedi</string>
+    <string name="details_via_cloudstream_provider">%1$s üzerinden · CloudStream</string>
     <string name="details_more_like_this">Buna benzerler</string>
     <string name="detail_more_like_this_powered_by_tmdb">TMDB altyapısıyla</string>
     <string name="detail_more_like_this_powered_by_trakt">Trakt altyapısıyla</string>
@@ -1353,21 +1401,21 @@
     <string name="discover_select_genre">Tür seç</string>
     <string name="discover_select_type">Tip seç</string>
     <string name="discover_type">Tip</string>
-    <string name="episode_mark_previous_unwatched">Öncekileri izlenmedi yap</string>
-    <string name="episode_mark_previous_watched">Öncekileri izlendi yap</string>
-    <string name="episode_mark_season_unwatched">%1$s izlenmedi yapılsın</string>
-    <string name="episode_mark_season_watched">%1$s izlendi yapılsın</string>
+    <string name="episode_mark_previous_unwatched">Öncekileri izlenmedi olarak işaretle</string>
+    <string name="episode_mark_previous_watched">Öncekileri izlendi olarak işaretle</string>
+    <string name="episode_mark_season_unwatched">%1$s izlenmedi olarak işaretlensin</string>
+    <string name="episode_mark_season_watched">%1$s izlendi olarak işaretlensin</string>
     <string name="episode_mark_previous_seasons_watched">Önceki sezonları izlendi olarak işaretle</string>
     <string name="episode_mark_unwatched">İzlenmedi olarak işaretle</string>
     <string name="episode_mark_watched">İzlendi olarak işaretle</string>
     <string name="home_continue_watching_up_next">Sıradaki</string>
     <string name="home_continue_watching_watched">%1$s izlendi</string>
-    <string name="home_continue_watching_hours_minutes_left">%1$ds %2$dd kaldı</string>
-    <string name="home_continue_watching_minutes_left">%1$dd kaldı</string>
+    <string name="home_continue_watching_hours_minutes_left">%1$d sa %2$d dk kaldı</string>
+    <string name="home_continue_watching_minutes_left">%1$d dk kaldı</string>
     <string name="home_empty_no_active_addons_message">Ana sayfada katalog satırlarını yüklemeden önce en az bir eklenti kurup doğrula.</string>
     <string name="home_empty_no_rows_message">Kurulu eklentiler şu anda gerekli ek bilgiler olmadan ana sayfaya uyumlu katalog sunmuyor.</string>
     <string name="home_empty_no_rows_title">Ana sayfa satırı yok</string>
-    <string name="home_view_details">Detaylar</string>
+    <string name="home_view_details">Detayları gör</string>
     <string name="meta_section_actions_description">Oynatma ve kaydetme kontrolleri.</string>
     <string name="meta_section_actions_title">İşlemler</string>
     <string name="meta_section_cast_description">Ana oyuncu listesi.</string>
@@ -1415,7 +1463,7 @@
     <string name="profile_custom_avatar_url">Özel profil resmi URL'si</string>
     <string name="profile_custom_avatar_url_description">Bir görsel bağlantısı yapıştır ya da yerleşik profil resimlerini kullanmak için burayı boş bırak.</string>
     <string name="profile_custom_avatar_url_placeholder">https://ornek.com/avatar.png</string>
-    <string name="profile_delete_confirm_message">&quot;%1$s&quot; için tüm veriler kalıcı olarak silinecek.</string>
+    <string name="profile_delete_confirm_message">"%1$s" için tüm veriler kalıcı olarak silinecek.</string>
     <string name="profile_delete_title">Profili sil</string>
     <string name="profile_edit_add_title">Profil ekle</string>
     <string name="profile_edit_edit_title">Profili düzenle</string>
@@ -1438,7 +1486,7 @@
     <string name="profile_set_pin_lock">PIN kilidi koy</string>
     <string name="profile_unnamed">Adsız profil</string>
     <string name="profile_use_primary_addons">Ana eklentileri kullan</string>
-    <string name="profile_use_primary_addons_description">Ayrı kaynaklar yönetmek yerine ana profilin eklenti, plugin ve Live TV ayarlarını paylaş.</string>
+    <string name="profile_use_primary_addons_description">Ayrı bir liste yönetmek yerine ana profilin eklenti ayarlarını paylaş.</string>
     <string name="profile_who_is_watching">Kim izliyor?</string>
     <string name="provider_downloaded">İndirildi</string>
     <string name="resume_prompt_action">Devam et</string>
@@ -1489,8 +1537,8 @@
     <string name="tracking_removal_impact_rating">puanlama</string>
     <string name="tracking_removal_impact_history_and_rating">izleme geçmişi ve puanlama</string>
     <string name="updates_asset_line">%1$s • %2$s</string>
-    <string name="updates_check_failed">Güncelleme kontrolü olmadı</string>
-    <string name="updates_download_failed">İndirme olmadı</string>
+    <string name="updates_check_failed">Güncelleme kontrolü başarısız oldu</string>
+    <string name="updates_download_failed">İndirme başarısız oldu</string>
     <string name="updates_download_empty_body">Boş indirme gövdesi</string>
     <string name="updates_download_file_missing">İndirilen güncelleme dosyası eksik.</string>
     <string name="updates_downloading_progress">İndiriliyor %1$d%</string>
@@ -1524,15 +1572,16 @@
     <string name="detail_logo_content_description">%1$s logosu</string>
     <string name="details_comments_load_failed">Yorumlar yüklenemedi</string>
     <string name="details_load_failed_all_addons">Detaylar hiçbir eklentiden yüklenemedi.</string>
+    <string name="details_loaded_in_different_form">Bu içerik istenenden farklı bir biçimde yüklendi. Geri dönüp yeniden açın.</string>
     <string name="details_networks">Kanallar</string>
     <string name="details_no_addon_meta">Bu içerik için meta sağlayan eklenti yok.</string>
-    <string name="download_failed">İndirme olmadı</string>
+    <string name="download_failed">İndirme başarısız oldu</string>
     <string name="downloads_channel_description">Canlı indirme ilerlemesini ve kontrolleri gösterir.</string>
     <string name="downloads_channel_name">İndirilenler</string>
     <string name="downloads_live_completed">İndirme tamamlandı</string>
     <string name="downloads_live_downloading">%1$s indiriliyor • %2$s</string>
     <string name="downloads_live_downloading_with_total">%1$s indiriliyor • %2$s / %3$s</string>
-    <string name="downloads_live_failed">İndirme olmadı</string>
+    <string name="downloads_live_failed">İndirme başarısız oldu</string>
     <string name="downloads_live_paused">Duraklatıldı %1$s</string>
     <string name="library_remove_confirm">Kaldır</string>
     <string name="library_remove_from_list_message">%1$s, %2$s listesinden kaldırılsın mı?</string>
@@ -1558,7 +1607,7 @@
     <string name="profile_pin_offline_verification_requires_online">Bu PIN bu cihazda henüz çevrimdışı doğrulanamaz. Önce bir kez bağlanıp çevrimiçi kilidini aç.</string>
     <string name="profile_pin_set_failed">PIN ayarlanamadı. Tekrar dene.</string>
     <string name="profile_pin_set_requires_internet">PIN ayarlamak için internete bağlan.</string>
-    <string name="profile_primary_addons_required">Bu profil ana eklenti, plugin ve Live TV ayarlarını kullanıyor.</string>
+    <string name="profile_primary_addons_required">Bu profil ana eklentileri kullanıyor.</string>
     <string name="streams_failed_to_load_scraper">%1$s yüklenemedi</string>
     <string name="stream_default_name">Yayın</string>
     <string name="source_embedded">Gömülü</string>
@@ -1949,9 +1998,9 @@
     <string name="collections_trakt_rate_limit_reached">Trakt istek sınırına ulaşıldı</string>
     <string name="collections_trakt_request_failed">Trakt isteği başarısız oldu</string>
     <string name="details_comments_trakt_load_failed_with_code">Trakt yorumları yüklenemedi (%1$d)</string>
-    <string name="details_runtime_hours_minutes">%1$ds %2$ddk</string>
-    <string name="details_runtime_hours_only">%1$ds</string>
-    <string name="details_runtime_minutes_only">%1$ddk</string>
+    <string name="details_runtime_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="details_runtime_hours_only">%1$d sa</string>
+    <string name="details_runtime_minutes_only">%1$d dk</string>
     <string name="downloads_error_finalize_file_failed">İndirilen dosya tamamlanamadı</string>
     <string name="downloads_error_open_partial_file_failed">Kısmi indirme dosyası açılamadı</string>
     <string name="downloads_error_partial_file_not_open">Kısmi indirme dosyası açık değil</string>
@@ -2046,6 +2095,14 @@
         <item quantity="other">%1$d gün sonra</item>
     </plurals>
     <string name="cw_new_episode">Yeni Bölüm</string>
+    <string name="cw_premiere">Prömiyer</string>
+    <string name="cw_premiere_date">Prömiyer: %1$s</string>
+    <string name="cw_premiere_today">Bugün prömiyer</string>
+    <string name="cw_premiere_tomorrow">Yarın prömiyer</string>
+    <plurals name="cw_premiere_in_days">
+        <item quantity="one">%1$d gün içinde prömiyer</item>
+        <item quantity="other">%1$d gün içinde prömiyer</item>
+    </plurals>
     <string name="cw_new_season">Yeni Sezon</string>
     <string name="collections_editor_trakt_list_title_format">Trakt Listesi %1$s</string>
     <string name="external_player_android_system">Android sistem oynatıcısı</string>
@@ -2077,6 +2134,8 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="settings_p2p_cache_size_title">Torrent önbellek boyutu</string>
     <string name="settings_p2p_cache_none">Kalıcı önbellek yok</string>
     <string name="settings_p2p_cache_2_gb">2 GB</string>
+    <string name="settings_p2p_cache_memory_only">Yalnızca bellek</string>
+    <string name="settings_p2p_cache_memory_only_description">Torrent verileri yalnızca RAM'de tutulur ve asla depolamaya yazılmaz. Geri sarma tekrar indirir.</string>
     <string name="settings_p2p_cache_5_gb">5 GB</string>
     <string name="settings_p2p_cache_10_gb">10 GB</string>
     <string name="settings_p2p_clear_cache_title">Torrent önbelleğini temizle</string>
@@ -2162,9 +2221,8 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="theme_rose_gold">Gül Altın</string>
     <string name="theme_arctic_blue">Kutup Mavisi</string>
     <string name="theme_graphite">Grafit</string>
-    <string name="theme_sumi">Sumi</string>
     <string name="profile_choose_background">Profil Arka Planı Seç</string>
-    <string name="profile_background_member_note">Özel arka plan URL'leri Nuvio web panelinden yapılandırılabilir.</string>
+    <string name="profile_background_member_note">Özel arka plan URL'leri Mew web panelinden yapılandırılabilir.</string>
     <string name="profile_background_normal">Normal</string>
     <string name="profile_background_custom">Özel</string>
     <string name="action_collapse">Daralt</string>
@@ -2358,6 +2416,9 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="player_auto_skip_outro_notification">Kapanış atlandı: %1$s</string>
     <string name="player_auto_skip_movie_credits_notification">Jenerik atlandı: %1$s</string>
     <string name="catalog_load_failed_title">Bu katalog yüklenemedi</string>
+    <string name="player_still_watching_title">Hâlâ izliyor musunuz?</string>
+    <string name="player_still_watching_countdown">%1$d içinde duracak</string>
+    <string name="player_still_watching_exit">Çık</string>
     <string name="detail_more_like_this_powered_by_simkl">Simkl tarafından desteklenmektedir</string>
     <plurals name="details_season_count">
         <item quantity="one">%1$d Sezon</item>
@@ -2458,6 +2519,12 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="settings_playback_page_stream_selection">Kaynak seçimi</string>
     <string name="settings_playback_page_stream_selection_description">Kaynakları otomatik seçin veya son bağlantıyı tekrar kullanın</string>
     <string name="settings_playback_page_up_next">Sıradaki</string>
+    <string name="settings_homescreen_follow_addons_order">Eklenti sırasını izle</string>
+    <string name="settings_homescreen_follow_addons_order_description">Kataloglar eklenti sırasını ve her eklentinin manifestini izler. Koleksiyonlar eklentiler arasında taşınabilir.</string>
+    <plurals name="settings_homescreen_addon_catalog_count">
+        <item quantity="one">%1$d katalog</item>
+        <item quantity="other">%1$d katalog</item>
+    </plurals>
     <string name="settings_playback_page_up_next_description">Sonraki bölümü otomatik oynatma ve uyarının ne zaman gösterileceği</string>
     <string name="settings_playback_page_skip">Bölümleri atla</string>
     <string name="settings_playback_page_skip_description">Girişleri, özetleri ve jenerikleri atlayın</string>
@@ -2512,6 +2579,9 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="settings_continue_watching_click_action_details_upcoming">Yalnızca Yaklaşanlar İçin Ayrıntılar</string>
     <string name="settings_continue_watching_click_action_details_upcoming_desc">Henüz yayınlanmamış bölümler için ayrıntıları, diğerleri için yayını açar</string>
     <string name="settings_playback_auto_switch_engine_blocked_by_fallback">Bunu kullanmak için sonraki eşleşen kaynağa geçişi kapatın.</string>
+    <string name="settings_continue_watching_blur_calendar_title">Takvimde İzlenmemişleri Bulanıklaştır</string>
+    <string name="settings_continue_watching_calendar_only_description">Poster kartları bölüm küçük görsellerini göstermez; bu ayar yalnızca bölüm takvimine uygulanır.</string>
+    <string name="settings_continue_watching_use_episode_thumbnails_calendar_title">Takvimde Bölüm Küçük Görsellerini Tercih Et</string>
     <string name="settings_playback_fallback_next_source">Hata durumunda sonraki eşleşen kaynağa geç</string>
     <string name="settings_playback_fallback_next_source_description">Otomatik seçilen kaynak başarısız olursa veya zamanında başlamazsa, sessizce sonraki eşleşen kaynakları deneyin.</string>
     <string name="settings_playback_fallback_max_sources">Hata durumunda denenecek kaynak sayısı</string>
@@ -2537,7 +2607,10 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="library_watched_filter_watched">İzlendi</string>
     <string name="library_watched_filter_unwatched">İzlenmemiş</string>
     <string name="subtitle_outline_width">Dış çizgi genişliği</string>
-    <!-- Mew-specific resources -->
+    <string name="player_android_libmpv_output_gpu_next_desc">Daha yüksek kalitede işleme sahip modern libmpv oluşturucu.</string>
+    <string name="subtitle_customize_ass">ASS/SSA stilini özelleştir</string>
+    <string name="player_android_libmpv_output_gpu_desc">GPU next ile sorun yaşayan cihazlar için uyumluluk oluşturucu.</string>
+    <string name="theme_sumi">Sumi</string>
     <string name="action_random_episode">Rastgele Bölüm</string>
     <string name="crash_report_title">Son crash yakalandı</string>
     <string name="crash_report_description">Mew önceki açılıştaki çökme raporunu yerel olarak kaydetti. Bu cihaza özel crash'i düzeltebilmemiz için raporu kopyalayıp geliştiriciye gönder.</string>
@@ -2593,6 +2666,8 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="search_tmdb_fallback_title">Yerleşik TMDB araması</string>
     <string name="search_tmdb_fallback_subtitle">Eklentiler yanıt veremediğinde TMDB sonuçları</string>
     <string name="compose_settings_page_cloudstream">CloudStream / CS3</string>
+    <string name="compose_settings_page_cloudstream_repository_detail">Repository ayrıntıları</string>
+    <string name="compose_settings_page_cloudstream_provider_detail">Provider ayrıntıları</string>
     <string name="compose_settings_page_profile">Profilim</string>
     <string name="compose_settings_root_profile_description">İzleme nabzın, kütüphane sinyallerin ve profil aksiyonların.</string>
     <string name="compose_settings_root_profile_title">Profilim</string>
@@ -3100,4 +3175,7 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="season_download_no_source_found">No stream found</string>
     <string name="season_download_season_count">%1$s (%2$d)</string>
     <string name="downloads_episode_label">S%1$d:E%2$d • %3$s</string>
+    <string name="addons_move_down">Eklentiyi aşağı taşı</string>
+    <string name="addons_move_up">Eklentiyi yukarı taşı</string>
+    <string name="compose_player_fetch_subtitles">Altyazıları almak için dokun</string>
 </resources>

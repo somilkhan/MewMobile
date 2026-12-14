@@ -6,6 +6,7 @@ import com.lagradost.cloudstream3.CloudStreamApp.Companion.setKey
 import com.lagradost.cloudstream3.app
 import com.lagradost.cloudstream3.mapper
 import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
+import com.nuvio.app.features.cloudstream.cloudStreamRepositoryKey
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -42,33 +43,34 @@ object RepositoryManager {
      * Repository discovery/installation remains owned by Mew's CloudStream repository runtime.
      */
     suspend fun parseRepository(url: String): Repository? = runCatching {
-        val normalizedUrl = url.trim()
+        val normalizedUrl = cloudStreamRepositoryKey(url) ?: url.trim()
         require(normalizedUrl.isNotBlank()) { "Repository URL is blank" }
         mapper.readValue(app.get(normalizedUrl).text, Repository::class.java)
     }.getOrNull()
 
     suspend fun addRepository(repository: RepositoryData) {
-        val normalized = repository.copy(url = repository.url.trim())
-        if (normalized.url.isBlank()) return
+        val key = cloudStreamRepositoryKey(repository.url) ?: repository.url.trim()
+        if (key.isBlank()) return
+        val normalized = repository.copy(url = key)
 
         repoLock.withLock {
             val current = getRepositories()
             setKey(
                 REPOSITORIES_KEY,
-                (current + normalized).distinctBy { it.url.trim() },
+                (current + normalized).distinctBy { cloudStreamRepositoryKey(it.url) ?: it.url.trim() },
             )
         }
     }
 
     suspend fun removeRepository(context: Context, repository: RepositoryData) {
-        val normalizedUrl = repository.url.trim()
-        if (normalizedUrl.isBlank()) return
+        val targetKey = cloudStreamRepositoryKey(repository.url) ?: repository.url.trim()
+        if (targetKey.isBlank()) return
 
         repoLock.withLock {
             val current = getRepositories()
             setKey(
                 REPOSITORIES_KEY,
-                current.filter { it.url.trim() != normalizedUrl }.toTypedArray(),
+                current.filter { (cloudStreamRepositoryKey(it.url) ?: it.url.trim()) != targetKey }.toTypedArray(),
             )
         }
     }

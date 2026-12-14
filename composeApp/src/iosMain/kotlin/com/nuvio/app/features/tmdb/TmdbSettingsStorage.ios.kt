@@ -13,7 +13,7 @@ import platform.Foundation.NSUserDefaults
 actual object TmdbSettingsStorage {
     private const val enabledKey = "tmdb_enabled"
     private const val apiKeyKey = "tmdb_api_key"
-    private const val apiKeyUpdatedAtKey = "tmdb_api_key_updated_at"
+    private const val imdbIdCacheKey = "tmdb_imdb_id_cache"
     private const val languageKey = "tmdb_language"
     private const val titleLanguageKey = "tmdb_title_language"
     private const val useTrailersKey = "tmdb_use_trailers"
@@ -31,7 +31,6 @@ actual object TmdbSettingsStorage {
     private val syncKeys = listOf(
         enabledKey,
         languageKey,
-        titleLanguageKey,
         useTrailersKey,
         useArtworkKey,
         useBasicInfoKey,
@@ -52,21 +51,18 @@ actual object TmdbSettingsStorage {
         saveBoolean(enabledKey, enabled)
     }
 
+    actual fun loadImdbIdCache(): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey(imdbIdCacheKey)
+
+    actual fun saveImdbIdCache(value: String) {
+        NSUserDefaults.standardUserDefaults.setObject(value, forKey = imdbIdCacheKey)
+    }
+
     actual fun loadApiKey(): String? =
         NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(apiKeyKey))
 
-    actual fun loadApiKeyUpdatedAtEpochMs(): Long? {
-        val defaults = NSUserDefaults.standardUserDefaults
-        val key = ProfileScopedKey.of(apiKeyUpdatedAtKey)
-        return if (defaults.objectForKey(key) != null) defaults.doubleForKey(key).toLong() else null
-    }
-
-    actual fun saveApiKey(apiKey: String, updatedAtEpochMs: Long) {
+    actual fun saveApiKey(apiKey: String) {
         NSUserDefaults.standardUserDefaults.setObject(apiKey, forKey = ProfileScopedKey.of(apiKeyKey))
-        NSUserDefaults.standardUserDefaults.setDouble(
-            updatedAtEpochMs.toDouble(),
-            forKey = ProfileScopedKey.of(apiKeyUpdatedAtKey),
-        )
     }
 
     actual fun loadLanguage(): String? =
@@ -74,13 +70,6 @@ actual object TmdbSettingsStorage {
 
     actual fun saveLanguage(language: String) {
         NSUserDefaults.standardUserDefaults.setObject(language, forKey = ProfileScopedKey.of(languageKey))
-    }
-
-    actual fun loadTitleLanguage(): String? =
-        NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(titleLanguageKey))
-
-    actual fun saveTitleLanguage(value: String) {
-        NSUserDefaults.standardUserDefaults.setObject(value, forKey = ProfileScopedKey.of(titleLanguageKey))
     }
 
     actual fun loadUseTrailers(): Boolean? = loadBoolean(useTrailersKey)
@@ -169,10 +158,16 @@ actual object TmdbSettingsStorage {
         NSUserDefaults.standardUserDefaults.setBool(enabled, forKey = ProfileScopedKey.of(key))
     }
 
+    actual fun loadTitleLanguage(): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey(ProfileScopedKey.of(titleLanguageKey))
+
+    actual fun saveTitleLanguage(value: String) {
+        NSUserDefaults.standardUserDefaults.setObject(value, forKey = ProfileScopedKey.of(titleLanguageKey))
+    }
+
     actual fun exportToSyncPayload(): JsonObject = buildJsonObject {
         loadEnabled()?.let { put(enabledKey, encodeSyncBoolean(it)) }
         loadLanguage()?.let { put(languageKey, encodeSyncString(it)) }
-        loadTitleLanguage()?.let { put(titleLanguageKey, encodeSyncString(it)) }
         loadUseTrailers()?.let { put(useTrailersKey, encodeSyncBoolean(it)) }
         loadUseArtwork()?.let { put(useArtworkKey, encodeSyncBoolean(it)) }
         loadUseBasicInfo()?.let { put(useBasicInfoKey, encodeSyncBoolean(it)) }
@@ -188,13 +183,12 @@ actual object TmdbSettingsStorage {
     }
 
     actual fun replaceFromSyncPayload(payload: JsonObject) {
-        syncKeys.filterNot { it == apiKeyKey }.forEach { key ->
+        syncKeys.forEach { key ->
             NSUserDefaults.standardUserDefaults.removeObjectForKey(ProfileScopedKey.of(key))
         }
 
         payload.decodeSyncBoolean(enabledKey)?.let(::saveEnabled)
         payload.decodeSyncString(languageKey)?.let(::saveLanguage)
-        payload.decodeSyncString(titleLanguageKey)?.let(::saveTitleLanguage)
         payload.decodeSyncBoolean(useTrailersKey)?.let(::saveUseTrailers)
         payload.decodeSyncBoolean(useArtworkKey)?.let(::saveUseArtwork)
         payload.decodeSyncBoolean(useBasicInfoKey)?.let(::saveUseBasicInfo)

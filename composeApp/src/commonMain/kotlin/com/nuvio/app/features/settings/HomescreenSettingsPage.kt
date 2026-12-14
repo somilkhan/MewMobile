@@ -71,8 +71,6 @@ import nuvio.composeapp.generated.resources.settings_homescreen_hero_trailer_pla
 import nuvio.composeapp.generated.resources.settings_homescreen_hero_trailer_playback_description
 import nuvio.composeapp.generated.resources.settings_homescreen_catalogs_source
 import nuvio.composeapp.generated.resources.settings_homescreen_empty_title
-import nuvio.composeapp.generated.resources.settings_homescreen_hide_catalog_underline
-import nuvio.composeapp.generated.resources.settings_homescreen_hide_catalog_underline_description
 import nuvio.composeapp.generated.resources.settings_homescreen_keep_home_focused
 import nuvio.composeapp.generated.resources.settings_homescreen_limit_reached
 import nuvio.composeapp.generated.resources.settings_homescreen_load_failed_title
@@ -88,6 +86,8 @@ import nuvio.composeapp.generated.resources.settings_homescreen_show_hero
 import nuvio.composeapp.generated.resources.settings_homescreen_show_hero_description
 import nuvio.composeapp.generated.resources.settings_homescreen_summary
 import nuvio.composeapp.generated.resources.settings_homescreen_summary_hint
+import nuvio.composeapp.generated.resources.settings_homescreen_follow_addons_order
+import nuvio.composeapp.generated.resources.settings_homescreen_follow_addons_order_description
 import androidx.compose.runtime.saveable.rememberSaveable
 import nuvio.composeapp.generated.resources.settings_homescreen_no_visible_rows_message
 import nuvio.composeapp.generated.resources.settings_homescreen_no_visible_rows_title
@@ -109,7 +109,7 @@ internal fun LazyListScope.homescreenSettingsContent(
     heroTrailerStartUnmuted: Boolean,
     showCatalogType: Boolean,
     hideUnreleasedContent: Boolean,
-    hideCatalogUnderline: Boolean,
+    followAddonsOrder: Boolean,
     items: List<HomeCatalogSettingsItem>,
     isCatalogLoading: Boolean,
     catalogErrorMessage: String?,
@@ -195,14 +195,6 @@ internal fun LazyListScope.homescreenSettingsContent(
                     isTablet = isTablet,
                     onCheckedChange = HomeCatalogSettingsRepository::setHideUnreleasedContent,
                 )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.settings_homescreen_hide_catalog_underline),
-                    description = stringResource(Res.string.settings_homescreen_hide_catalog_underline_description),
-                    checked = hideCatalogUnderline,
-                    isTablet = isTablet,
-                    onCheckedChange = HomeCatalogSettingsRepository::setHideCatalogUnderline,
-                )
             }
         }
     }
@@ -276,6 +268,15 @@ internal fun LazyListScope.homescreenSettingsContent(
                         )
                     },
                 ) {
+                    SettingsGroup(isTablet = isTablet) {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.settings_homescreen_follow_addons_order),
+                            description = stringResource(Res.string.settings_homescreen_follow_addons_order_description),
+                            checked = followAddonsOrder,
+                            isTablet = isTablet,
+                            onCheckedChange = HomeCatalogSettingsRepository::setFollowAddonsOrder,
+                        )
+                    }
                     val hapticFeedback = LocalHapticFeedback.current
                     val pinToMoveToast = stringResource(Res.string.settings_homescreen_pin_to_move_toast)
                     HomescreenCatalogList(

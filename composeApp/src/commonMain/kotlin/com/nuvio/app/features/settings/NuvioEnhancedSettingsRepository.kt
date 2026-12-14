@@ -51,6 +51,8 @@ internal data class NuvioEnhancedSettingsUiState(
     val releaseRadarWindowDays: Int = 30,
     val releaseRadarContentFilter: NuvioReleaseRadarContentFilter = NuvioReleaseRadarContentFilter.All,
     val featureHighlightsEnabled: Boolean = true,
+    val livePreviewEnabled: Boolean = true,
+    val livePreviewPinned: Boolean = true,
     val discordWelcomeSeen: Boolean = false,
     val seenFeatureIds: Set<String> = emptySet(),
 ) {
@@ -190,6 +192,8 @@ private data class StoredNuvioEnhancedSettings(
     val releaseRadarWindowDays: Int = 30,
     val releaseRadarContentFilter: NuvioReleaseRadarContentFilter = NuvioReleaseRadarContentFilter.All,
     val featureHighlightsEnabled: Boolean = true,
+    val livePreviewEnabled: Boolean = true,
+    val livePreviewPinned: Boolean = true,
     val discordWelcomeSeen: Boolean = false,
     val seenFeatureIds: Set<String> = previouslyReleasedFeatureIds,
 )
@@ -239,6 +243,21 @@ internal object NuvioEnhancedSettingsRepository {
     fun exportPayload(): String {
         ensureLoaded()
         return json.encodeToString(stored)
+    }
+
+    fun importPayload(payload: String): Boolean {
+        val decoded = payload
+            .takeIf { it.isNotBlank() }
+            ?.let { runCatching { json.decodeFromString<StoredNuvioEnhancedSettings>(it) }.getOrNull() }
+            ?: return false
+        stored = decoded.copy(
+            seenFeatureIds = decoded.seenFeatureIds + previouslyReleasedFeatureIds,
+            nuvioReadEnabled = decoded.nuvioReadEnabled && !decoded.cinematicDetailHeaderEnabled,
+        )
+        hasLoaded = true
+        publish()
+        persist()
+        return true
     }
 
     fun replacePayload(payload: String) {
@@ -426,6 +445,14 @@ internal object NuvioEnhancedSettingsRepository {
         copy(releaseRadarContentFilter = filter)
     }
 
+    fun setLivePreviewEnabled(enabled: Boolean) = update {
+        copy(livePreviewEnabled = enabled)
+    }
+
+    fun setLivePreviewPinned(pinned: Boolean) = update {
+        copy(livePreviewPinned = pinned)
+    }
+
     fun setFeatureHighlightsEnabled(enabled: Boolean) = update {
         copy(featureHighlightsEnabled = enabled)
     }
@@ -500,6 +527,8 @@ internal object NuvioEnhancedSettingsRepository {
             releaseRadarWindowDays = stored.releaseRadarWindowDays.coerceIn(7, 45),
             releaseRadarContentFilter = stored.releaseRadarContentFilter,
             featureHighlightsEnabled = stored.featureHighlightsEnabled,
+            livePreviewEnabled = stored.livePreviewEnabled,
+            livePreviewPinned = stored.livePreviewPinned,
             discordWelcomeSeen = stored.discordWelcomeSeen,
             seenFeatureIds = stored.seenFeatureIds,
         )

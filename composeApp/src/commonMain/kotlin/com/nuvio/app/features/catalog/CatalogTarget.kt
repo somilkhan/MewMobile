@@ -53,10 +53,10 @@ sealed interface CatalogTarget {
     data class CloudStream(
         val providerId: String,
         val categoryName: String,
-        val searchQuery: String? = null,
         override val contentType: String,
         override val supportsPagination: Boolean = false,
-        val categoryIndex: Int? = null,
+        val categoryIndex: Int = 0,
+        val searchQuery: String? = null,
     ) : CatalogTarget
 }
 
@@ -65,5 +65,4 @@ enum class CatalogTargetKind {
     ADDON,
     LIBRARY,
     COLLECTION_SOURCE,
-    CLOUDSTREAM,
 }

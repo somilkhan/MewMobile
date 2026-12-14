@@ -1,11 +1,12 @@
 package com.nuvio.app.features.plugins
 
 import co.touchlab.kermit.Logger
-import com.nuvio.app.core.diagnostics.DiagnosticEvent
-import com.nuvio.app.core.diagnostics.RuntimeDiagnostics
 import com.nuvio.app.core.network.SupabaseProvider
 import com.nuvio.app.features.addons.httpGetText
+import com.nuvio.app.features.profiles.NuvioProfile
+import com.nuvio.app.features.profiles.ProfilePreload
 import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.tmdb.TmdbService
 import com.nuvio.app.features.plugins.runtime.PluginRuntime
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
@@ -14,8 +15,6 @@ import kotlinx.atomicfu.atomic
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -80,28 +79,19 @@ actual object PluginRepository {
 
     private var initialized = false
     private var currentProfileId = 1
+    private val statePreload = ProfilePreload<LoadedPluginState>()
+    private var preloadedState: LoadedPluginState? = null
     private val activeRefreshJobs = mutableMapOf<String, Job>()
+    private val activeRefreshJobsLock = SynchronizedObject()
     private val persistenceGeneration = atomic(0L)
     private val persistenceRevision = atomic(0L)
     private val persistenceLock = SynchronizedObject()
     private val persistedRevisionByProfile = mutableMapOf<Int, Long>()
-    private var pendingPersistenceSnapshot: PluginPersistenceSnapshot? = null
-    private var persistenceWorkerRunning = false
-    private val refreshLock = SynchronizedObject()
-    private val builtInRepositoryUrls = listOf(
-        "https://raw.githubusercontent.com/mutedfalcontv/nuvio-plugins/main/manifest.json",
-        "https://raw.githubusercontent.com/ArabibZ/nuvio-providers/master/manifest.json",
-        "https://raw.githubusercontent.com/SA7ANI/cb-providers/main/manifest.json",
-    )
-    private val defaultRepositorySeedLock = SynchronizedObject()
-    private val defaultRepositorySeedAttempts = mutableSetOf<Int>()
-    private var defaultRepositorySeedJob: Job? = null
 
     actual fun initialize() {
         val effectiveProfileId = resolveEffectiveProfileId(ProfileRepository.activeProfileId)
         val shouldRefreshStoredRepos = !initialized || currentProfileId != effectiveProfileId
         ensureStateLoadedForProfile(effectiveProfileId)
-        seedBuiltInRepositoriesIfNeeded()
         if (!shouldRefreshStoredRepos) return
 
         val state = _uiState.value
@@ -113,60 +103,48 @@ actual object PluginRepository {
         }
     }
 
+    actual suspend fun preload(profileId: Int) {
+        val profile = ProfileRepository.state.value.profiles.firstOrNull { it.profileIndex == profileId }
+        val effectiveProfileId = effectiveProfileId(profile, profileId)
+        val loadedState = withContext(Dispatchers.Default) { loadStateAsUiState(effectiveProfileId) }
+        statePreload.put(effectiveProfileId, loadedState)
+    }
+
     actual fun onProfileChanged(profileId: Int) {
         val effectiveProfileId = resolveEffectiveProfileId(profileId)
+        val preloaded = statePreload.take(effectiveProfileId)
         if (effectiveProfileId == currentProfileId && initialized) return
 
         cancelActiveRefreshes()
-        synchronized(defaultRepositorySeedLock) {
-            defaultRepositorySeedJob?.cancel()
-            defaultRepositorySeedJob = null
-            defaultRepositorySeedAttempts.clear()
-        }
-        persistenceGeneration.incrementAndGet()
         currentProfileId = effectiveProfileId
         initialized = false
+        preloadedState = preloaded
         _uiState.value = PluginsUiState()
     }
 
     actual fun clearLocalState() {
         cancelActiveRefreshes()
-        synchronized(defaultRepositorySeedLock) {
-            defaultRepositorySeedJob?.cancel()
-            defaultRepositorySeedJob = null
-            defaultRepositorySeedAttempts.clear()
-        }
         persistenceGeneration.incrementAndGet()
         currentProfileId = 1
         initialized = false
+        preloadedState = null
         _uiState.value = PluginsUiState()
     }
 
     actual suspend fun pullFromServer(profileId: Int) {
         val effectiveProfileId = resolveEffectiveProfileId(profileId)
         ensureStateLoadedForProfile(effectiveProfileId)
-        seedBuiltInRepositoriesIfNeeded()
-        defaultRepositorySeedJob?.join()
-        val pullProfileId = currentProfileId
-        val pullGeneration = persistenceGeneration.value
         runCatching {
             val rows = SupabaseProvider.client.postgrest
                 .from("plugins")
                 .select {
-                    filter { eq("profile_id", pullProfileId) }
+                    filter { eq("profile_id", currentProfileId) }
                     order("sort_order", Order.ASCENDING)
                 }
                 .decodeList<PluginRow>()
-            if (
-                pullGeneration != persistenceGeneration.value ||
-                pullProfileId != currentProfileId
-            ) return
 
+            val urls = dedupeManifestUrls(rows.map { it.url })
             val existingState = _uiState.value
-            val seededLocalUrls = existingState.repositories
-                .map { it.manifestUrl }
-                .filter { it in existingState.seededDefaultRepositoryUrls }
-            val urls = dedupeManifestUrls(rows.map { it.url } + seededLocalUrls)
             val existingReposByUrl = existingState.repositories.associateBy { it.manifestUrl }
             val nowEpochMs = currentEpochMillis()
             val nextRepos = urls.map { url ->
@@ -196,8 +174,6 @@ actual object PluginRepository {
             _uiState.value = PluginsUiState(
                 pluginsEnabled = _uiState.value.pluginsEnabled,
                 groupStreamsByRepository = _uiState.value.groupStreamsByRepository,
-                excludedQualities = _uiState.value.excludedQualities,
-                seededDefaultRepositoryUrls = existingState.seededDefaultRepositoryUrls,
                 repositories = nextRepos,
                 scrapers = nextScrapers,
             )
@@ -209,7 +185,6 @@ actual object PluginRepository {
 
             initialized = true
         }.onFailure { error ->
-            if (error is CancellationException) throw error
             log.e(error) { "pullFromServer failed" }
         }
     }
@@ -227,20 +202,11 @@ actual object PluginRepository {
         }
 
         return try {
-            val installProfileId = currentProfileId
-            val installGeneration = persistenceGeneration.value
             val previousById = _uiState.value.scrapers.associateBy { it.id }
             val (repo, scrapers) = fetchRepositoryData(
                 manifestUrl = manifestUrl,
                 previousScrapers = previousById,
-                storageProfileId = installProfileId,
             )
-            if (
-                installGeneration != persistenceGeneration.value ||
-                installProfileId != currentProfileId
-            ) {
-                return AddPluginRepositoryResult.Error(getString(Res.string.plugins_repository_install_failed))
-            }
             _uiState.update { state ->
                 state.copy(
                     repositories = state.repositories + repo,
@@ -251,7 +217,6 @@ actual object PluginRepository {
             pushToServer()
             AddPluginRepositoryResult.Success(repo)
         } catch (error: Throwable) {
-            if (error is CancellationException) throw error
             AddPluginRepositoryResult.Error(error.message ?: getString(Res.string.plugins_repository_install_failed))
         }
     }
@@ -287,30 +252,22 @@ actual object PluginRepository {
         if (ensureInitialized) {
             initialize()
         }
-        val refreshProfileId = currentProfileId
-        val refreshGeneration = persistenceGeneration.value
-        lateinit var refreshJob: Job
-        refreshJob = scope.launch(start = CoroutineStart.LAZY) {
+        val existingJob = synchronized(activeRefreshJobsLock) { activeRefreshJobs[manifestUrl] }
+        if (existingJob?.isActive == true) return
+
+        markRefreshing(manifestUrl)
+        var refreshJob: Job? = null
+        refreshJob = scope.launch {
             try {
-                val result = try {
-                    val previous = _uiState.value.scrapers
-                        .filter { it.repositoryUrl == manifestUrl }
-                        .associateBy { it.id }
-                    Result.success(fetchRepositoryData(manifestUrl, previous, refreshProfileId))
-                } catch (error: Throwable) {
-                    if (error is CancellationException) throw error
-                    Result.failure(error)
+                val result = runCatching {
+                    val previous = _uiState.value.scrapers.associateBy { it.id }
+                    fetchRepositoryData(manifestUrl, previous)
                 }
-                if (
-                    refreshGeneration != persistenceGeneration.value ||
-                    refreshProfileId != currentProfileId
-                ) return@launch
 
                 _uiState.update { state ->
                     if (state.repositories.none { it.manifestUrl == manifestUrl }) return@update state
                     result.fold(
                         onSuccess = { (repo, scrapers) ->
-                            RuntimeDiagnostics.record(DiagnosticEvent.PluginRefreshFinished)
                             val updatedRepos = state.repositories.map { existing ->
                                 if (existing.manifestUrl == manifestUrl) repo else existing
                             }
@@ -320,7 +277,6 @@ actual object PluginRepository {
                             )
                         },
                         onFailure = { error ->
-                            RuntimeDiagnostics.record(DiagnosticEvent.PluginRefreshFailed)
                             state.copy(
                                 repositories = state.repositories.map { existing ->
                                     if (existing.manifestUrl == manifestUrl) {
@@ -341,28 +297,14 @@ actual object PluginRepository {
                     pushToServer()
                 }
             } finally {
-                synchronized(refreshLock) {
+                synchronized(activeRefreshJobsLock) {
                     if (activeRefreshJobs[manifestUrl] === refreshJob) {
                         activeRefreshJobs.remove(manifestUrl)
                     }
                 }
             }
         }
-        val accepted = synchronized(refreshLock) {
-            if (activeRefreshJobs[manifestUrl]?.isActive == true) {
-                false
-            } else {
-                activeRefreshJobs[manifestUrl] = refreshJob
-                true
-            }
-        }
-        if (!accepted) {
-            refreshJob.cancel()
-            return
-        }
-        markRefreshing(manifestUrl)
-        RuntimeDiagnostics.record(DiagnosticEvent.PluginRefreshStarted)
-        refreshJob.start()
+        synchronized(activeRefreshJobsLock) { activeRefreshJobs[manifestUrl] = refreshJob }
     }
 
     actual fun toggleScraper(scraperId: String, enabled: Boolean) {
@@ -381,34 +323,6 @@ actual object PluginRepository {
         persist()
     }
 
-    actual fun toggleRepositoryScrapers(repositoryUrl: String, enabled: Boolean) {
-        initialize()
-        _uiState.update { state ->
-            state.copy(
-                scrapers = state.scrapers.map { scraper ->
-                    if (scraper.repositoryUrl == repositoryUrl) {
-                        scraper.copy(enabled = if (scraper.manifestEnabled) enabled else false)
-                    } else {
-                        scraper
-                    }
-                },
-            )
-        }
-        persist()
-    }
-
-    actual fun toggleAllScrapers(enabled: Boolean) {
-        initialize()
-        _uiState.update { state ->
-            state.copy(
-                scrapers = state.scrapers.map { scraper ->
-                    scraper.copy(enabled = if (scraper.manifestEnabled) enabled else false)
-                },
-            )
-        }
-        persist()
-    }
-
     actual fun setPluginsEnabled(enabled: Boolean) {
         initialize()
         _uiState.update { it.copy(pluginsEnabled = enabled) }
@@ -418,19 +332,6 @@ actual object PluginRepository {
     actual fun setGroupStreamsByRepository(enabled: Boolean) {
         initialize()
         _uiState.update { it.copy(groupStreamsByRepository = enabled) }
-        persist()
-    }
-
-    actual fun setQualityExcluded(qualityId: String, excluded: Boolean) {
-        initialize()
-        _uiState.update { state ->
-            val nextExcluded = if (excluded) {
-                state.excludedQualities + qualityId
-            } else {
-                state.excludedQualities - qualityId
-            }
-            state.copy(excludedQualities = nextExcluded)
-        }
         persist()
     }
 
@@ -487,34 +388,42 @@ actual object PluginRepository {
         episode: Int?,
         respectSearchPause: Boolean,
     ): Result<List<PluginRuntimeResult>> {
-        // Stream repositories resolve the content identity once per request before
-        // fanning out to scrapers. Do not repeat TMDB network lookups for every plugin.
-        if (tmdbId.isBlank()) return Result.success(emptyList())
+        val resolvedTmdbId = resolvePluginTmdbId(
+            tmdbId = tmdbId,
+            mediaType = mediaType,
+        )
 
-        return try {
-            Result.success(
-                PluginRuntime.executePlugin(
-                    code = scraper.code,
-                    tmdbId = tmdbId,
-                    mediaType = normalizePluginType(mediaType),
-                    season = season,
-                    episode = episode,
-                    scraperId = scraper.id,
-                    respectSearchPause = respectSearchPause,
-                ),
+        return runCatching {
+            PluginRuntime.executePlugin(
+                code = scraper.code,
+                tmdbId = resolvedTmdbId,
+                mediaType = jsPluginMediaType(normalizePluginType(mediaType), scraper.supportedTypes, season, episode),
+                season = season,
+                episode = episode,
+                scraperId = scraper.id,
+                respectSearchPause = respectSearchPause,
             )
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Throwable) {
-            Result.failure(error)
         }
+    }
+
+    private suspend fun resolvePluginTmdbId(
+        tmdbId: String,
+        mediaType: String,
+    ): String {
+        val trimmed = tmdbId.trim()
+        if (trimmed.isBlank()) return tmdbId
+
+        return TmdbService.ensureTmdbId(
+            videoId = trimmed,
+            mediaType = mediaType,
+        ) ?: trimmed
     }
 
     private suspend fun fetchRepositoryData(
         manifestUrl: String,
         previousScrapers: Map<String, PluginScraper>,
-        storageProfileId: Int = currentProfileId,
     ): Pair<PluginRepositoryItem, List<PluginScraper>> {
+        val storageProfileId = currentProfileId
         return withContext(Dispatchers.Default) {
             val payload = httpGetText(manifestUrl)
             val manifest = PluginManifestParser.parse(payload)
@@ -528,7 +437,7 @@ actual object PluginRepository {
                     } else {
                         "$baseUrl/${info.filename.trimStart('/')}"
                     }
-                    try {
+                    runCatching {
                         val code = httpGetText(codeUrl)
                         val scraperId = "${manifestUrl.lowercase()}:${info.id}"
                         val cached = PluginStorage.saveScraperCode(
@@ -544,7 +453,6 @@ actual object PluginRepository {
                         val enabled = when {
                             !info.enabled -> false
                             previous != null -> previous.enabled
-                            manifestUrl in builtInRepositoryUrls -> false
                             else -> info.enabled
                         }
 
@@ -564,10 +472,7 @@ actual object PluginRepository {
                             formats = info.formats ?: info.supportedFormats,
                             code = code,
                         )
-                    } catch (error: Throwable) {
-                        if (error is CancellationException) throw error
-                        null
-                    }
+                    }.getOrNull()
                 }
 
             val repo = PluginRepositoryItem(
@@ -615,11 +520,9 @@ actual object PluginRepository {
     }
 
     private fun pushToServer() {
-        val profileId = currentProfileId
-        val repositories = _uiState.value.repositories
         scope.launch {
             runCatching {
-                val repos = repositories.mapIndexed { index, repo ->
+                val repos = _uiState.value.repositories.mapIndexed { index, repo ->
                     PluginPushItem(
                         url = repo.manifestUrl,
                         name = repo.name,
@@ -629,7 +532,7 @@ actual object PluginRepository {
                 }
 
                 val params = buildJsonObject {
-                    put("p_profile_id", profileId)
+                    put("p_profile_id", currentProfileId)
                     put("p_plugins", json.encodeToJsonElement(repos))
                 }
                 SupabaseProvider.client.postgrest.rpc("sync_push_plugins", params)
@@ -646,63 +549,30 @@ actual object PluginRepository {
             revision = persistenceRevision.incrementAndGet(),
             state = _uiState.value,
         )
-        RuntimeDiagnostics.updatePlugins(
-            repositories = snapshot.state.repositories.size,
-            scrapers = snapshot.state.scrapers.size,
-            enabledScrapers = snapshot.state.scrapers.count { it.enabled },
-            totalCodeChars = snapshot.state.scrapers.sumOf { it.code.length.toLong() },
-            largestCodeChars = snapshot.state.scrapers.maxOfOrNull { it.code.length } ?: 0,
-        )
-        val shouldStartWorker = synchronized(persistenceLock) {
-            pendingPersistenceSnapshot = snapshot
-            if (persistenceWorkerRunning) {
-                false
-            } else {
-                persistenceWorkerRunning = true
-                true
-            }
+        val requiresCodeWrite = snapshot.state.scrapers.any { scraper ->
+            !PluginStorage.hasScraperCode(snapshot.profileId, scraper.id)
         }
-        if (shouldStartWorker) {
-            scope.launch { drainPersistenceQueue() }
+        if (requiresCodeWrite) {
+            scope.launch { persist(snapshot) }
+        } else {
+            persist(snapshot)
         }
     }
 
-    private fun drainPersistenceQueue() {
-        try {
-            while (true) {
-                val snapshot = synchronized(persistenceLock) {
-                    pendingPersistenceSnapshot.also { pendingPersistenceSnapshot = null }
-                        ?: run {
-                            persistenceWorkerRunning = false
-                            return
-                        }
-                }
-                persistSnapshot(snapshot)
-            }
-        } catch (error: Throwable) {
-            synchronized(persistenceLock) {
-                persistenceWorkerRunning = false
-            }
-            throw error
-        }
-    }
-
-    private fun persistSnapshot(snapshot: PluginPersistenceSnapshot) {
+    private fun persist(snapshot: PluginPersistenceSnapshot) {
         if (snapshot.generation != persistenceGeneration.value) return
-        RuntimeDiagnostics.record(DiagnosticEvent.PluginPersistStarted)
-        var allCodeCached = true
+        var cached = true
         snapshot.state.scrapers.forEach { scraper ->
-            val cached = PluginStorage.saveScraperCode(
+            val scraperCached = PluginStorage.saveScraperCode(
                 profileId = snapshot.profileId,
                 scraperId = scraper.id,
                 code = scraper.code,
                 overwrite = false,
             )
-            allCodeCached = cached && allCodeCached
+            cached = scraperCached && cached
         }
-        if (!allCodeCached || snapshot.generation != persistenceGeneration.value) {
-            if (!allCodeCached) {
-                RuntimeDiagnostics.record(DiagnosticEvent.PluginPersistFailed)
+        if (!cached || snapshot.generation != persistenceGeneration.value) {
+            if (!cached) {
                 log.w { "Failed to persist plugin scraper cache for profile ${snapshot.profileId}" }
             }
             return
@@ -715,62 +585,19 @@ actual object PluginRepository {
             val payload = snapshot.state.toStoredPluginsState()
             PluginStorage.saveState(snapshot.profileId, json.encodeToString(payload))
             persistedRevisionByProfile[snapshot.profileId] = snapshot.revision
-            RuntimeDiagnostics.record(DiagnosticEvent.PluginPersistFinished)
         }
     }
 
     private fun loadStoredState(profileId: Int): StoredPluginsState? {
-        val raw = PluginStorage.loadState(profileId) ?: return null
+        val raw = PluginStorage.loadState(profileId)?.trim().orEmpty()
         if (raw.isBlank()) return null
-        return try {
+        return runCatching {
             json.decodeFromString<StoredPluginsState>(raw)
-        } catch (error: OutOfMemoryError) {
-            throw error
-        } catch (error: Throwable) {
-            log.e(error) { "Failed to decode stored plugin metadata for profile $profileId" }
-            null
-        }
-    }
-
-    private fun seedBuiltInRepositoriesIfNeeded() {
-        val profileId = currentProfileId
-        val pendingUrls = synchronized(defaultRepositorySeedLock) {
-            if (!initialized || profileId in defaultRepositorySeedAttempts) return
-            builtInRepositoryUrls.filterNot { url ->
-                url in _uiState.value.seededDefaultRepositoryUrls
-            }.also { pending ->
-                if (pending.isNotEmpty()) defaultRepositorySeedAttempts += profileId
-            }
-        }
-        if (pendingUrls.isEmpty()) return
-
-        val generation = persistenceGeneration.value
-        val seedJob = scope.launch {
-            pendingUrls.forEach { manifestUrl ->
-                if (profileId != currentProfileId || generation != persistenceGeneration.value) return@launch
-                val existing = _uiState.value.repositories.firstOrNull { it.manifestUrl == manifestUrl }
-                val result = if (existing != null) AddPluginRepositoryResult.Success(existing) else addRepository(manifestUrl)
-                if (result is AddPluginRepositoryResult.Success) {
-                    _uiState.update { state ->
-                        state.copy(seededDefaultRepositoryUrls = state.seededDefaultRepositoryUrls + manifestUrl)
-                    }
-                    persist()
-                } else if (result is AddPluginRepositoryResult.Error) {
-                    log.w { "Built-in plugin repository seed failed for $manifestUrl: ${result.message}" }
-                }
-            }
-        }
-        synchronized(defaultRepositorySeedLock) {
-            if (profileId == currentProfileId && generation == persistenceGeneration.value) {
-                defaultRepositorySeedJob = seedJob
-            } else {
-                seedJob.cancel()
-            }
-        }
+        }.getOrNull()
     }
 
     private fun cancelActiveRefreshes() {
-        val jobs = synchronized(refreshLock) {
+        val jobs = synchronized(activeRefreshJobsLock) {
             activeRefreshJobs.values.toList().also { activeRefreshJobs.clear() }
         }
         jobs.forEach(Job::cancel)
@@ -783,8 +610,10 @@ actual object PluginRepository {
             cancelActiveRefreshes()
         }
 
+        val preloaded = preloadedState.takeIf { currentProfileId == profileId }
+        preloadedState = null
         currentProfileId = profileId
-        val loadedState = loadStateAsUiState(profileId)
+        val loadedState = preloaded ?: loadStateAsUiState(profileId)
         _uiState.value = loadedState.state
         initialized = true
         if (loadedState.requiresMigration) persist()
@@ -806,8 +635,6 @@ actual object PluginRepository {
             state = PluginsUiState(
                 pluginsEnabled = stored?.pluginsEnabled ?: true,
                 groupStreamsByRepository = stored?.groupStreamsByRepository ?: false,
-                excludedQualities = stored?.excludedQualities.orEmpty(),
-                seededDefaultRepositoryUrls = stored?.seededDefaultRepositoryUrls.orEmpty(),
                 repositories = stored?.repositories
                     ?.map {
                         PluginRepositoryItem(
@@ -854,16 +681,9 @@ actual object PluginRepository {
         return if (query.isEmpty()) manifestPath else "$manifestPath?$query"
     }
 
-    private fun resolveEffectiveProfileId(profileId: Int): Int {
-        val active = ProfileRepository.state.value.activeProfile
-        return if (
-            active != null &&
-            active.profileIndex != 1 &&
-            (active.usesPrimaryPlugins || active.usesPrimaryAddons)
-        ) {
-            1
-        } else {
-            profileId
-        }
-    }
+    private fun resolveEffectiveProfileId(profileId: Int): Int =
+        effectiveProfileId(ProfileRepository.state.value.activeProfile, profileId)
+
+    private fun effectiveProfileId(profile: NuvioProfile?, profileId: Int): Int =
+        if (profile != null && !profile.id.isBlank() && profile.usesPrimaryPlugins) 1 else profileId
 }

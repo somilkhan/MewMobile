@@ -7,6 +7,8 @@ expect object PluginRepository {
 
     fun initialize()
 
+    suspend fun preload(profileId: Int)
+
     fun onProfileChanged(profileId: Int)
 
     fun clearLocalState()
@@ -23,15 +25,9 @@ expect object PluginRepository {
 
     fun toggleScraper(scraperId: String, enabled: Boolean)
 
-    fun toggleRepositoryScrapers(repositoryUrl: String, enabled: Boolean)
-
-    fun toggleAllScrapers(enabled: Boolean)
-
     fun setPluginsEnabled(enabled: Boolean)
 
     fun setGroupStreamsByRepository(enabled: Boolean)
-
-    fun setQualityExcluded(qualityId: String, excluded: Boolean)
 
     fun setLocalPluginSearchPaused(paused: Boolean)
 

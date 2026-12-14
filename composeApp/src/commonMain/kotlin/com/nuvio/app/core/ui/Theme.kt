@@ -1,6 +1,5 @@
 package com.nuvio.app.core.ui
 
-import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
@@ -197,17 +196,13 @@ private val NuvioRippleConfiguration = RippleConfiguration(
 fun NuvioTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     appTheme: AppTheme = AppTheme.WHITE,
-    customFirst: Color = ThemeAccentColor.PINK.color,
-    customSecond: Color = ThemeAccentColor.CYAN.color,
     amoled: Boolean = false,
     customThemeColors: CustomThemeColors = CustomThemeColors.Default,
     content: @Composable () -> Unit,
 ) {
-    val basePalette = remember(appTheme, customFirst, customSecond) {
-        ThemeColors.getColorPalette(appTheme, customFirst, customSecond)
+    val palette = remember(appTheme, customThemeColors) {
+        ThemeColors.getColorPalette(appTheme, customThemeColors)
     }
-    val animatedVisuals = rememberAnimatedThemeVisuals(appTheme, customFirst, customSecond)
-    val palette = basePalette
     val colorScheme = buildColorScheme(palette, amoled = amoled)
     val tokens = defaultNuvioThemeTokens(palette, amoled = amoled, colorScheme = colorScheme)
 
@@ -220,9 +215,7 @@ fun NuvioTheme(
         LocalNuvioThemeTokens provides tokens,
         LocalNuvioTypeScale provides NuvioTypeTokens,
         LocalRippleConfiguration provides NuvioRippleConfiguration,
-        LocalOverscrollFactory provides null,
         LocalAppTheme provides appTheme,
-        LocalAnimatedThemeVisuals provides animatedVisuals,
         LocalThemePalette provides palette,
     ) {
         MaterialTheme(

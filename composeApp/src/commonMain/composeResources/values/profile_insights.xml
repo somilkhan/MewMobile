@@ -1,21 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-
-
-
     <string name="profile_insights_hero_continue">Watching</string>
     <string name="profile_insights_hero_library">Saved</string>
     <string name="profile_insights_hero_upcoming">Upcoming</string>
     <string name="profile_insights_hero_watched">Watched</string>
     <string name="profile_insights_hero_episodes">Episodes</string>
-
     <string name="profile_insights_stat_watched">Watched Movies</string>
     <string name="profile_insights_stat_ongoing">Ongoing</string>
     <string name="profile_insights_stat_ongoing_caption">Series you started but have not finished</string>
-
     <string name="profile_insights_days_hours">%1$dd %2$dh</string>
     <string name="profile_insights_days">%1$dd</string>
-
     <string name="profile_insights_type_movie">Movies</string>
     <string name="profile_insights_type_series">Series</string>
     <string name="profile_insights_genre_others">Others</string>
@@ -25,7 +19,6 @@
     <string name="profile_insights_details_progress">Loading title details · %1$d of %2$d</string>
     <string name="profile_insights_genre_failures">%1$d titles couldn't load genres</string>
     <string name="profile_insights_genre_failures_single">1 title couldn't load genres</string>
-
     <string name="profile_insights_refresh">Refresh</string>
     <string name="profile_insights_refreshing">Refreshing…</string>
     <string name="profile_insights_pull_to_refresh">Pull down to refresh from your account</string>
@@ -33,6 +26,5 @@
     <string name="profile_insights_updated_minutes">Updated %1$d min ago</string>
     <string name="profile_insights_updated_hours">Updated %1$d h ago</string>
     <string name="profile_insights_updated_days">Updated %1$d d ago</string>
-
-
+    <string name="profile_insights_details_progress_paused">Loading title details · %1$d of %2$d · continues in %3$d min</string>
 </resources>

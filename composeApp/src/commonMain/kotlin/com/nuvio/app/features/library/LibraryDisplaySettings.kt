@@ -248,7 +248,7 @@ internal fun buildLibraryVerticalProjection(
         }
     }
     val availableTypes = deduplicatedEntries.values
-        .map { entry -> entry.item.type.normalizedLibraryType() }
+        .map { entry -> (entry.item.mediaCategory ?: entry.item.type).normalizedLibraryType() }
         .filter { it.isNotBlank() }
         .distinct()
         .sortedWith(compareBy<String> { type -> LibraryTypeOrder.indexOf(type).takeIf { it >= 0 } ?: LibraryTypeOrder.size }.thenBy { it })

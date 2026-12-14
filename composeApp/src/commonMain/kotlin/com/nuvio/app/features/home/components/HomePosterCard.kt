@@ -9,6 +9,7 @@ import com.nuvio.app.core.ui.PosterCardStyleUiState
 import com.nuvio.app.core.ui.PosterPrefetchTarget
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import com.nuvio.app.features.home.MetaPreview
+import com.nuvio.app.features.library.LocalLibraryMembershipLookup
 import com.nuvio.app.features.home.PosterShape
 
 @Composable
@@ -17,15 +18,15 @@ fun HomePosterCard(
     modifier: Modifier = Modifier,
     useLandscapeBackdropMode: Boolean = false,
     isWatched: Boolean = false,
-    posterCardStyle: PosterCardStyleUiState? = null,
+    isInLibrary: Boolean? = null,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     showLandscapeOverlay: Boolean = true,
 ) {
-    val resolvedPosterCardStyle = posterCardStyle ?: rememberPosterCardStyleUiState()
-    val isLandscapeMode = useLandscapeBackdropMode || resolvedPosterCardStyle.catalogLandscapeModeEnabled
-    val effectiveLandscapePoster = if (resolvedPosterCardStyle.alwaysShowLandscapeClearlogo) null else item.landscapePoster
-    val images = item.homePosterImages(resolvedPosterCardStyle, useLandscapeBackdropMode)
+    val posterCardStyle = rememberPosterCardStyleUiState()
+    val isLandscapeMode = useLandscapeBackdropMode || posterCardStyle.catalogLandscapeModeEnabled
+    val effectiveLandscapePoster = if (posterCardStyle.alwaysShowLandscapeClearlogo) null else item.landscapePoster
+    val images = item.homePosterImages(posterCardStyle, useLandscapeBackdropMode)
 
     NuvioPosterCard(
         title = item.name,
@@ -33,11 +34,12 @@ fun HomePosterCard(
         modifier = modifier,
         fallbackImageUrl = images.fallbackImageUrl,
         shape = images.shape,
-        detailLine = if (isLandscapeMode || resolvedPosterCardStyle.hideLabelsEnabled) null else item.releaseInfo?.let { formatReleaseDateForDisplay(it) },
-        showTitleBelow = !resolvedPosterCardStyle.hideLabelsEnabled,
+        detailLine = if (isLandscapeMode || posterCardStyle.hideLabelsEnabled) null else item.releaseInfo?.let { formatReleaseDateForDisplay(it) },
+        showTitleBelow = !posterCardStyle.hideLabelsEnabled,
         bottomLeftLogoUrl = if (isLandscapeMode && showLandscapeOverlay && effectiveLandscapePoster.isNullOrBlank()) item.logo else null,
-        bottomLeftText = if (isLandscapeMode && showLandscapeOverlay && effectiveLandscapePoster.isNullOrBlank() && item.logo.isNullOrBlank() && !resolvedPosterCardStyle.hideLabelsEnabled) item.name else null,
+        bottomLeftText = if (isLandscapeMode && showLandscapeOverlay && effectiveLandscapePoster.isNullOrBlank() && item.logo.isNullOrBlank() && !posterCardStyle.hideLabelsEnabled) item.name else null,
         isWatched = isWatched,
+        isInLibrary = isInLibrary ?: LocalLibraryMembershipLookup.current.contains(item.id, item.type),
         onClick = onClick,
         onLongClick = onLongClick,
     )

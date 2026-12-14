@@ -1,8 +1,5 @@
 package com.nuvio.app.features.watching.domain
 
-import com.nuvio.app.core.i18n.localizedPlayLabel
-import com.nuvio.app.core.i18n.localizedResumeLabel
-import com.nuvio.app.core.i18n.localizedUpNextLabel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -226,7 +223,7 @@ class SeriesContinuityTest {
         )
 
         assertNotNull(action)
-        assertEquals(localizedUpNextLabel(1, 3), action.label)
+        assertEquals("Next Up • S1 E3", action.label)
         assertEquals("show:1:3", action.videoId)
         assertEquals(3, action.episodeNumber)
     }
@@ -259,7 +256,7 @@ class SeriesContinuityTest {
         )
 
         assertNotNull(action)
-        assertEquals(localizedResumeLabel(1, 2), action.label)
+        assertEquals("Resume S1 E2", action.label)
         assertEquals("show:1:2", action.videoId)
         assertEquals(1_500L, action.resumePositionMs)
     }
@@ -281,7 +278,7 @@ class SeriesContinuityTest {
         )
 
         assertNotNull(action)
-        assertEquals(localizedPlayLabel(1, 1), action.label)
+        assertEquals("Play S1 E1", action.label)
         assertEquals("show:1:1", action.videoId)
     }
 
@@ -383,7 +380,7 @@ class SeriesContinuityTest {
         )
 
         assertNotNull(action)
-        assertEquals(localizedPlayLabel(0, 1), action.label)
+        assertEquals("Play S0 E1", action.label)
     }
 
     @Test
@@ -413,7 +410,7 @@ class SeriesContinuityTest {
         )
 
         assertNotNull(action)
-        assertEquals(localizedUpNextLabel(2, 2), action.label)
+        assertEquals("Next Up • S2 E2", action.label)
         assertEquals("show:2:2", action.videoId)
     }
 }

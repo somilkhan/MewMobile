@@ -97,20 +97,7 @@ fun nextReleasedEpisodeAfter(
         }
     }
 
-    if (watchedIndex < 0) {
-        val seedIsSpecial = normalizeSeasonNumber(seasonNumber) == 0
-        if (!seedIsSpecial) return null
-        return sortedEpisodes
-            .asSequence()
-            .filter { episode -> normalizeSeasonNumber(episode.seasonNumber) > 0 }
-            .firstOrNull { episode ->
-                isReleasedBy(
-                    todayIsoDate = todayIsoDate,
-                    releasedDate = episode.releasedDate,
-                    available = episode.available,
-                ) || showUnairedNextUp
-            }
-    }
+    if (watchedIndex < 0) return null
 
     val watchedEpisodeSeason = sortedEpisodes[watchedIndex].seasonNumber
     val candidates = sortedEpisodes
@@ -154,27 +141,33 @@ fun decideSeriesPrimaryAction(
         return resumeRecord?.toResumeAction()
     }
 
-    // Only a genuinely upcoming episode is an "Up Next" action. For a first-play
-    // selection, leave this null so the fallback below labels it as "Play".
-    val nextEpisode = latestCompletedEpisode?.let { completed ->
+    val nextEpisode = if (latestCompletedEpisode != null) {
         nextReleasedEpisodeAfter(
             content = content,
             episodes = episodes,
-            seasonNumber = completed.seasonNumber,
-            episodeNumber = completed.episodeNumber,
+            seasonNumber = latestCompletedEpisode.seasonNumber,
+            episodeNumber = latestCompletedEpisode.episodeNumber,
             todayIsoDate = todayIsoDate,
             showUnairedNextUp = showUnairedNextUp,
         )
+    } else {
+        null
     }
 
     if (latestCompletedEpisode != null && nextEpisode == null && !allowRewatch) return null
 
     val playbackEpisode = nextEpisode ?: run {
-        val sorted = episodes.sortedWith(compareBy<WatchingReleasedEpisode>({ normalizeSeasonNumber(it.seasonNumber) }, { it.episodeNumber ?: 0 }))
+        val sorted = episodes
+            .sortedWith(compareBy<WatchingReleasedEpisode>({ normalizeSeasonNumber(it.seasonNumber) }, { it.episodeNumber ?: 0 }))
         val released = sorted.filter { episode ->
-            isReleasedBy(todayIsoDate = todayIsoDate, releasedDate = episode.releasedDate, available = episode.available)
+            isReleasedBy(
+                todayIsoDate = todayIsoDate,
+                releasedDate = episode.releasedDate,
+                available = episode.available,
+            )
         }
-        defaultVideoId?.takeIf { latestCompletedEpisode == null }?.let { videoId -> released.firstOrNull { it.videoId == videoId } }
+        defaultVideoId?.takeIf { latestCompletedEpisode == null }
+            ?.let { videoId -> released.firstOrNull { it.videoId == videoId } }
             ?: released.firstOrNull { normalizeSeasonNumber(it.seasonNumber) > 0 }
             ?: released.firstOrNull()
     }

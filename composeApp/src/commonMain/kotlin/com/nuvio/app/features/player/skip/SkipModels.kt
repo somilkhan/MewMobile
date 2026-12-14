@@ -10,40 +10,6 @@ data class SkipInterval(
     val provider: String,
 )
 
-/** Normalize provider-specific skip types into opening, ending, or recap categories. */
-internal fun segmentCategory(type: String): String? = when (type.trim().lowercase()) {
-    "intro", "op", "mixed-op" -> "opening"
-    "outro", "ed", "mixed-ed", "credits", "ending" -> "ending"
-    "recap" -> "recap"
-    else -> null
-}
-
-internal fun SkipInterval.categoryKey(): String =
-    segmentCategory(type) ?: type.trim().lowercase()
-
-/**
- * Selects the active skip interval with the furthest safe seek target.
- * Overlapping provider intervals should not make the player choose the first,
- * shorter segment and leave the user inside another active segment.
- */
-internal fun selectActiveSkipInterval(
-    intervals: List<SkipInterval>,
-    positionSec: Double,
-): SkipInterval? {
-    if (!positionSec.isFinite() || positionSec < 0.0) return null
-    return intervals.asSequence()
-        .filter { interval ->
-            interval.startTime.isFinite() &&
-                interval.endTime.isFinite() &&
-                interval.startTime >= 0.0 &&
-                interval.endTime > interval.startTime &&
-                interval.endTime * 1_000.0 < Long.MAX_VALUE.toDouble() &&
-                positionSec >= interval.startTime &&
-                positionSec < interval.endTime
-        }
-        .maxByOrNull { it.endTime }
-}
-
 data class NextEpisodeInfo(
     val videoId: String,
     val season: Int,
@@ -53,7 +19,7 @@ data class NextEpisodeInfo(
     val overview: String?,
     val released: String?,
     val hasAired: Boolean,
-    val isWatched: Boolean = false,
+    val isWatched: Boolean,
     val unairedMessage: String?,
 )
 
@@ -61,6 +27,14 @@ enum class NextEpisodeThresholdMode {
     PERCENTAGE,
     MINUTES_BEFORE_END,
 }
+
+@Serializable
+data class ArmEntry(
+    @SerialName("myanimelist") val myanimelist: Int? = null,
+    @SerialName("anilist") val anilist: Int? = null,
+    @SerialName("kitsu") val kitsu: Int? = null,
+    @SerialName("imdb") val imdb: String? = null,
+)
 
 // --- IntroDb API response models ---
 
@@ -137,16 +111,6 @@ data class AniSkipResult(
 data class AniSkipInterval(
     @SerialName("startTime") val startTime: Double,
     @SerialName("endTime") val endTime: Double,
-)
-
-// --- ARM API response models ---
-
-@Serializable
-data class ArmEntry(
-    @SerialName("myanimelist") val myanimelist: Int? = null,
-    @SerialName("anilist") val anilist: Int? = null,
-    @SerialName("kitsu") val kitsu: Int? = null,
-    @SerialName("imdb") val imdb: String? = null,
 )
 
 // --- Anime-Skip GraphQL API response models ---

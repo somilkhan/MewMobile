@@ -101,6 +101,33 @@ Branding rules: user-visible text says **Mew**, except "upstream Nuvio", "Nuvio 
 **Mew Enhanced** (#65). CI rejects `Discord`, `Ko-fi` and `Nuvio Enhanced` in
 `composeResources/*/strings.xml`.
 
+### Branding assets that must stay Mew (binary/visual - string greps cannot catch these)
+
+Text checks (`check_no_nuvio_branding.py`, the CI string lint) only see text. Upstream also
+ships **image** assets whose "Nuvio" text is baked into pixels, and a rebase can silently
+restore them (this happened in the 1.1.0-beta.5 rebase: the startup loading screen showed
+the Nuvio wordmark again). On every merge/rebase, check these by eye on a real screen:
+
+| Asset group | Paths | Mew state |
+|---|---|---|
+| Brand wordmark (startup, profile picker, auth) | `composeResources/drawable/app_logo_wordmark*.png` via `AppIconResources.wordmarkResource` | **Mew wordmark** - mapping pinned to `mew_brand_logo.svg` (`AppIconOptionTest.wordmarkIsAlwaysTheMewBrandLogo`). Never take upstream's per-icon wordmark PNGs. |
+| Splash icon | `composeApp/src/androidMain/res/drawable-nodpi/mew_splash_icon.webp` + `values*/themes.xml` `windowSplashScreenAnimatedIcon` | Mew ghost |
+| Launcher / alternate icons, notification icon | `mipmap-*/ic_launcher*`, `ic_mew_launcher_*`, notification drawables | Mew |
+| Brand SVGs | `composeResources/drawable/mew_brand_logo.svg`, `mew_logo.svg`, `mew_mascot_*.svg`, `profile_background_mew.svg` | Mew |
+
+Verification rule after any rebase/merge: install the CI APK and look at **(a) cold-start loading screen,
+(b) profile picker, (c) launcher icon + splash** before signing off. A green branding script is
+necessary, not sufficient.
+
+### Why conflicts repeat
+
+Both sides keep editing the same upstream files (the hybrid list above, `MewSettingsHost.kt`,
+`MewSettingsSearch.kt`, `strings.xml`), and binary resources conflict invisibly. A **rebase**
+replays every Mew commit onto the new upstream, so the same conflict reappears per commit;
+a **merge** resolves each file once. For release integration, prefer
+`git merge --no-commit <tag>` on a fresh `integrate/luqman-<tag>` branch, resolve with the
+feature rule, and record decisions per file in `docs/upstream-merges/luqman-<tag>.md`.
+
 Record each file decision in `docs/upstream-merges/luqman-<tag>.md`, commit the merge with
 the luq tag as second parent, and let `mew-cloudstream-build.yml` compile it.
 

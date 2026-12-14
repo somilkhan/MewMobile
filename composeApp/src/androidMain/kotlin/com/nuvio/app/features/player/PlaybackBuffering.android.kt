@@ -36,13 +36,10 @@ internal fun isProgressivePlaybackSource(
     playbackMediaItemFromUrl(url, responseHeaders, streamType).localConfiguration?.mimeType,
 ) == C.CONTENT_TYPE_OTHER
 
-internal fun PlayerSettingsUiState.buildPlaybackLoadControl(
-    memorySafeBufferEnabled: Boolean,
-    localFileSource: Boolean = false,
-): DefaultLoadControl {
+internal fun PlayerSettingsUiState.buildPlaybackLoadControl(localFileSource: Boolean = false): DefaultLoadControl {
     val heapLimitBytes = PlaybackMemoryInfo.javaHeapBufferLimitMb() * MB
     val builder = DefaultLoadControl.Builder()
-    return when {
+    when {
         // Downloaded files are read from disk, so a long buffer only wastes memory: keep it small
         // and let the byte cap win over the time thresholds (upstream offline playback fix).
         localFileSource && !customPlaybackBuffersEnabled -> builder
@@ -55,7 +52,6 @@ internal fun PlayerSettingsUiState.buildPlaybackLoadControl(
             )
             .setTargetBufferBytes(minOf(LOCAL_FILE_TARGET_BUFFER_MB * MB, heapLimitBytes).toInt())
             .setPrioritizeTimeOverSizeThresholds(false)
-            .build()
         customPlaybackBuffersEnabled -> {
             val startMs = playbackStartBufferSeconds * 1000
             val rebufferMs = playbackRebufferSeconds * 1000
@@ -65,7 +61,6 @@ internal fun PlayerSettingsUiState.buildPlaybackLoadControl(
                 .setBackBuffer(playbackBackBufferSeconds * 1000, true)
                 .setBufferDurationsMs(minMs, maxMs, startMs, rebufferMs)
                 .setTargetBufferBytes(minOf(playbackTargetBufferMb * MB, heapLimitBytes).toInt())
-                .build()
         }
         exoNativeMemoryEnabled -> builder
             .setBackBuffer(10_000, true)
@@ -76,10 +71,16 @@ internal fun PlayerSettingsUiState.buildPlaybackLoadControl(
                 DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
             )
             .setTargetBufferBytes(heapLimitBytes.toInt())
-            .build()
-        // Unchanged Mew behaviour when the custom buffer settings are off.
-        else -> buildAndroidLoadControl(memorySafeBufferEnabled)
+        else -> builder
+            .setBackBuffer(10_000, true)
+            .setBufferDurationsMs(
+                DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+                50_000,
+                DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
+                DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+            )
     }
+    return builder.build()
 }
 
 private fun PlayerSettingsUiState.nativeReadAheadBytes(): Long = when {

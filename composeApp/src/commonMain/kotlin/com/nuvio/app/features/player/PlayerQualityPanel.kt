@@ -13,7 +13,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -81,7 +80,7 @@ internal fun PlayerQualityPanel(
                     modifier = Modifier
                         .widthIn(max = tokens.components.playerPanelMaxWidth)
                         .fillMaxWidth(0.92f)
-                        .heightIn(max = tokens.components.dialogMaxWidth + NuvioTokens.Space.s40)
+                        .heightIn(max = tokens.components.dialogMaxWidth)
                         .clip(tokens.shapes.playerPanel)
                         .ambientLiquidGlass(
                             shape = tokens.shapes.playerPanel,
@@ -166,9 +165,11 @@ internal fun PlayerQualityPanel(
                                 LazyColumn(
                                     modifier = Modifier.padding(horizontal = tokens.spacing.cardPadding),
                                     verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
-                                    contentPadding = PaddingValues(bottom = tokens.spacing.cardPadding),
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                                        bottom = tokens.spacing.cardPadding,
+                                    ),
                                 ) {
-                                    item(key = PlayerQualityAutoId) {
+                                    item(key = "auto") {
                                         QualityOptionRow(
                                             title = state.labelFor(null)?.let { "Auto ($it)" } ?: "Auto",
                                             subtitle = "Recommended compatible quality",

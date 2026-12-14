@@ -36,17 +36,7 @@ class ProviderCredentialModelsTest {
         val merged = local.mergeRemote(remote)
 
         assertEquals("remote-key", merged.values.single { it.provider == ProviderCredentialIds.TMDB }.value)
-
-        // Mew clears a key only through a dated tombstone, never through a missing row.
-        val tombstone = listOf(
-            SupabaseProviderCredential(
-                "tmdb",
-                buildJsonObject { put("api_key", "") },
-                updatedAt = "1970-01-01T00:00:05Z",
-            ),
-        )
-        assertEquals("", merged.mergeRemote(tombstone).values.single { it.provider == ProviderCredentialIds.TMDB }.value)
-        assertEquals("remote-key", merged.mergeRemote(emptyList()).values.single { it.provider == ProviderCredentialIds.TMDB }.value)
+        assertEquals("", merged.mergeRemote(emptyList()).values.single { it.provider == ProviderCredentialIds.TMDB }.value)
     }
 
     @Test
@@ -67,7 +57,7 @@ class ProviderCredentialModelsTest {
     }
 
     @Test
-    fun `missing remote provider keeps its cached credential`() {
+    fun `missing remote provider clears its cached credential`() {
         val snapshot = ProviderCredentialSnapshot(
             profileId = 1,
             values = listOf(
@@ -79,7 +69,7 @@ class ProviderCredentialModelsTest {
             SupabaseProviderCredential("debrid:torbox", buildJsonObject { put("api_key", "remote") }),
         )
 
-        assertEquals(listOf("remote", "local-anime"), snapshot.mergeRemote(rows).values.map { it.value })
+        assertEquals(listOf("remote", ""), snapshot.mergeRemote(rows).values.map { it.value })
     }
 
     @Test
@@ -105,11 +95,11 @@ class ProviderCredentialModelsTest {
         val merged = local.mergeRemote(remote)
 
         assertEquals("remote-torbox", merged.values[0].value)
-        assertEquals("local-anime", merged.values[1].value)
+        assertEquals("", merged.values[1].value)
     }
 
     @Test
-    fun `empty remote snapshot keeps cached credentials`() {
+    fun `empty remote snapshot clears all cached credentials`() {
         val local = ProviderCredentialSnapshot(
             profileId = 1,
             values = listOf(
@@ -118,12 +108,11 @@ class ProviderCredentialModelsTest {
             ),
         )
 
-        // A failed or partial fetch must not wipe keys saved on this device.
-        assertEquals(listOf("local-torbox", "local-anime"), local.mergeRemote(emptyList()).values.map { it.value })
+        assertEquals(listOf("", ""), local.mergeRemote(emptyList()).values.map { it.value })
     }
 
     @Test
-    fun `undated remote blank cannot erase a migrated local key`() {
+    fun `blank remote value is retained as a clear tombstone`() {
         val local = ProviderCredentialSnapshot(
             profileId = 1,
             values = listOf(ProviderCredentialValue("mdblist", "api_key", "local")),
@@ -135,108 +124,7 @@ class ProviderCredentialModelsTest {
             ),
         )
 
-        assertEquals("local", local.mergeRemote(remote).values.single().value)
-    }
-
-    @Test
-    fun `stale remote blank cannot erase a newer local key`() {
-        val local = ProviderCredentialSnapshot(
-            profileId = 1,
-            values = listOf(
-                ProviderCredentialValue("tmdb", "api_key", "local", updatedAtEpochMs = 2_000L),
-            ),
-        )
-        val remote = listOf(
-            SupabaseProviderCredential(
-                provider = "tmdb",
-                credentialJson = buildJsonObject { put("api_key", "") },
-                updatedAt = "1970-01-01T00:00:01Z",
-            ),
-        )
-
-        assertEquals("local", local.mergeRemote(remote).values.single().value)
-        assertEquals(true, local.hasLocallyWonRemoteConflict(remote))
-    }
-
-    @Test
-    fun `newer explicit remote deletion clears local key`() {
-        val local = ProviderCredentialSnapshot(
-            profileId = 1,
-            values = listOf(
-                ProviderCredentialValue("mdblist", "api_key", "local", updatedAtEpochMs = 1_000L),
-            ),
-        )
-        val remote = listOf(
-            SupabaseProviderCredential(
-                provider = "mdblist",
-                credentialJson = buildJsonObject { put("api_key", "") },
-                updatedAt = "1970-01-01T00:00:02Z",
-            ),
-        )
-
-        val merged = local.mergeRemote(remote)
-
-        assertEquals("", merged.values.single().value)
-        assertEquals(2_000L, merged.values.single().updatedAtEpochMs)
-    }
-
-    @Test
-    fun `equal remote deletion does not clear local key`() {
-        val local = ProviderCredentialSnapshot(
-            profileId = 1,
-            values = listOf(
-                ProviderCredentialValue("tmdb", "api_key", "local", updatedAtEpochMs = 2_000L),
-            ),
-        )
-        val remote = listOf(
-            SupabaseProviderCredential(
-                provider = "tmdb",
-                credentialJson = buildJsonObject { put("api_key", "") },
-                updatedAt = "1970-01-01T00:00:02Z",
-            ),
-        )
-
-        assertEquals("local", local.mergeRemote(remote).values.single().value)
-    }
-
-    @Test
-    fun `newer remote nonblank key syncs across devices`() {
-        val local = ProviderCredentialSnapshot(
-            profileId = 1,
-            values = listOf(
-                ProviderCredentialValue("mdblist", "api_key", "old", updatedAtEpochMs = 1_000L),
-            ),
-        )
-        val remote = listOf(
-            SupabaseProviderCredential(
-                provider = "mdblist",
-                credentialJson = buildJsonObject { put("api_key", "new") },
-                updatedAt = "1970-01-01T00:00:02Z",
-            ),
-        )
-
-        assertEquals("new", local.mergeRemote(remote).values.single().value)
-    }
-
-    @Test
-    fun `persisted revision still protects key after process restart`() {
-        val persistedValue = "local"
-        val persistedRevision = 5_000L
-        val restartedSnapshot = ProviderCredentialSnapshot(
-            profileId = 1,
-            values = listOf(
-                ProviderCredentialValue("tmdb", "api_key", persistedValue, persistedRevision),
-            ),
-        )
-        val staleRemote = listOf(
-            SupabaseProviderCredential(
-                provider = "tmdb",
-                credentialJson = buildJsonObject { put("api_key", "") },
-                updatedAt = "1970-01-01T00:00:04Z",
-            ),
-        )
-
-        assertEquals("local", restartedSnapshot.mergeRemote(staleRemote).values.single().value)
+        assertEquals("", local.mergeRemote(remote).values.single().value)
     }
 
     private fun credentialSnapshot(tmdb: TmdbSettings) = ProviderCredentialSync.buildSnapshot(

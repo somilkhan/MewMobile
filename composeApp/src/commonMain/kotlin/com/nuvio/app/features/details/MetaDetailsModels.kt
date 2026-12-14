@@ -7,9 +7,9 @@ data class MetaDetails(
     val id: String,
     val type: String,
     val name: String,
-    val aliases: List<String> = emptyList(),
     val imdbId: String? = null,
     val tvdbId: String? = null,
+    val aliases: List<String> = emptyList(),
     val poster: String? = null,
     val background: String? = null,
     val logo: String? = null,
@@ -75,6 +75,9 @@ data class MetaTrailer(
     val seasonNumber: Int? = null,
     val displayName: String? = null,
     val iso6391: String? = null,
+    val url: String? = null,
+    val thumbnail: String? = null,
+    val fromTmdb: Boolean = false,
 )
 
 data class MetaPerson(
@@ -121,4 +124,22 @@ data class MetaDetailsUiState(
     val isLoading: Boolean = false,
     val meta: MetaDetails? = null,
     val errorMessage: String? = null,
+    // True only for sanitized provider-specific failures (e.g. CloudStream):
+    // the screen shows those verbatim instead of substituting network-condition text.
+    val isSpecificErrorMessage: Boolean = false,
+    // True when the failure came from a provider (CloudStream, addon/TMDB meta),
+    // not from the network. A provider failure is terminal until the user acts:
+    // an offline->online flip must never auto-retry it.
+    val isProviderErrorMessage: Boolean = false,
 )
+
+/**
+ * Whether an offline->online flip may auto-retry the details load for this
+ * request. Only failures that are not provider failures (i.e. network ones)
+ * are retried; a provider failure stays until the user taps Retry or reopens
+ * the item. The Retry button does not consult this: it always calls load().
+ */
+internal fun MetaDetailsUiState.shouldRetryOnReconnect(type: String, id: String): Boolean {
+    val displayedMeta = meta?.takeIf { it.type == type && it.id == id }
+    return displayedMeta == null && !isLoading && !isProviderErrorMessage
+}

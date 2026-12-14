@@ -2,6 +2,7 @@ package com.nuvio.app.features.cloudstream
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
@@ -43,6 +44,28 @@ class CloudStreamRepositoryParserTest {
                 "https://raw.githubusercontent.com/Kraptor123/cs-kraptor/refs/heads/master/repo.json",
             ),
         )
+    }
+
+    @Test
+    fun repositoryKeyUnifiesUrlForms() {
+        val githubKey = "https://raw.githubusercontent.com/O/R/master/repo.json"
+        assertEquals(githubKey, cloudStreamRepositoryKey("cloudstreamrepo://github.com/O/R"))
+        assertEquals(githubKey, cloudStreamRepositoryKey("https://github.com/O/R"))
+        assertEquals(githubKey, cloudStreamRepositoryKey("https://github.com/O/R/"))
+        assertEquals(
+            githubKey,
+            cloudStreamRepositoryKey("https://raw.githubusercontent.com/O/R/refs/heads/master/repo.json"),
+        )
+        assertEquals(githubKey, cloudStreamRepositoryKey("https://cs.repo/?github.com/O/R"))
+        assertEquals(githubKey, cloudStreamRepositoryKey("https://cs.repo/github.com/O/R"))
+
+        val directoryKey = "https://example.com/repos/repo.json"
+        assertEquals(directoryKey, cloudStreamRepositoryKey("https://example.com/repos"))
+        assertEquals(directoryKey, cloudStreamRepositoryKey("https://example.com/repos/"))
+        assertEquals(directoryKey, cloudStreamRepositoryKey(directoryKey))
+
+        assertNull(cloudStreamRepositoryKey("   "))
+        assertEquals("github.com/only-owner", cloudStreamRepositoryKey(" github.com/only-owner "))
     }
 
     @Test
@@ -98,6 +121,17 @@ class CloudStreamRepositoryParserTest {
 
         assertEquals(1, plugins.size)
         assertEquals(CloudStreamPluginStatus.Slow, plugins.single().status)
+    }
+
+    @Test
+    fun rejectsPluginListWhenEveryEntryIsMalformed() {
+        assertFailsWith<IllegalStateException> {
+            CloudStreamRepositoryParser.parsePluginList(
+                repositoryManifestUrl = "https://example.com/repo.json",
+                pluginListUrl = "https://example.com/plugins.json",
+                payload = """[{"name":"Missing identity"},{"url":"Broken.cs3","version":"not-a-number"}]""",
+            )
+        }
     }
 
     @Test
@@ -166,6 +200,29 @@ class CloudStreamRepositoryParserTest {
     }
 
     @Test
+    fun distinguishesUnparseableHashFromAbsentHash() {
+        fun parsed(payload: String) = CloudStreamRepositoryParser.parsePluginList(
+            repositoryManifestUrl = "https://example.com/repo.json",
+            pluginListUrl = "https://example.com/plugins.json",
+            payload = payload,
+        ).single()
+
+        val invalid = parsed("""[{"url":"Good.cs3","internalName":"Good","version":1,"fileHash":"md5-deadbeef"}]""")
+        assertNull(invalid.fileHash)
+        assertTrue(invalid.fileHashUnparseable)
+
+        val absent = parsed("""[{"url":"Good.cs3","internalName":"Good","version":1}]""")
+        assertNull(absent.fileHash)
+        assertFalse(absent.fileHashUnparseable)
+
+        val valid = parsed(
+            """[{"url":"Good.cs3","internalName":"Good","version":1,"fileHash":"sha256-ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}]""",
+        )
+        assertTrue(valid.fileHash != null)
+        assertFalse(valid.fileHashUnparseable)
+    }
+
+    @Test
     fun sortsEpisodesWithMissingNumbersLast() {
         val sorted = sortCloudStreamEpisodes(
             listOf(
@@ -185,5 +242,18 @@ class CloudStreamRepositoryParserTest {
         val route = cloudStreamRouteId(provider, data)
         assertEquals(CloudStreamRouteData(provider, data), parseCloudStreamRouteId(route))
         assertNull(parseCloudStreamRouteId("cloudstream:broken"))
+    }
+
+    @Test
+    fun redactCloudStreamUrlForLogKeepsOnlyHostAndLength() {
+        val url = "https://user:pass@host.example:8443/path/plugin.json?token=secret#frag"
+        val redacted = redactCloudStreamUrlForLog(url)
+        assertEquals("host=host.example:8443 len=${url.length}", redacted)
+        assertFalse(redacted.contains("user"))
+        assertFalse(redacted.contains("pass"))
+        assertFalse(redacted.contains("token"))
+        assertFalse(redacted.contains("secret"))
+        assertFalse(redacted.contains("/path"))
+        assertEquals("host=? len=5", redactCloudStreamUrlForLog("abcde"))
     }
 }

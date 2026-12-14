@@ -1,7 +1,9 @@
 package com.nuvio.app.features.plugins
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 internal const val PLUGIN_REPOSITORY_REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1_000L
 
@@ -17,6 +19,8 @@ data class PluginManifest(
     val version: String,
     val description: String? = null,
     val author: String? = null,
+    @OptIn(ExperimentalSerializationApi::class)
+    @JsonNames("providers")
     val scrapers: List<PluginManifestScraper> = emptyList(),
 )
 
@@ -87,6 +91,7 @@ data class PluginRuntimeResult(
     val infoHash: String? = null,
     val headers: Map<String, String>? = null,
     val subtitles: List<PluginSubtitleResult>? = null,
+    val clearKeys: String? = null,
 )
 
 @Serializable
@@ -100,10 +105,8 @@ data class PluginSubtitleResult(
 data class PluginsUiState(
     val pluginsEnabled: Boolean = true,
     val groupStreamsByRepository: Boolean = false,
-    val excludedQualities: Set<String> = emptySet(),
     val repositories: List<PluginRepositoryItem> = emptyList(),
     val scrapers: List<PluginScraper> = emptyList(),
-    val seededDefaultRepositoryUrls: Set<String> = emptySet(),
 )
 
 sealed interface AddPluginRepositoryResult {
@@ -115,10 +118,8 @@ sealed interface AddPluginRepositoryResult {
 internal data class StoredPluginsState(
     val pluginsEnabled: Boolean = true,
     val groupStreamsByRepository: Boolean = false,
-    val excludedQualities: Set<String> = emptySet(),
     val repositories: List<StoredPluginRepository> = emptyList(),
     val scrapers: List<StoredPluginScraper> = emptyList(),
-    val seededDefaultRepositoryUrls: Set<String> = emptySet(),
 )
 
 @Serializable
@@ -158,8 +159,6 @@ internal fun PluginsUiState.toStoredPluginsState(): StoredPluginsState =
     StoredPluginsState(
         pluginsEnabled = pluginsEnabled,
         groupStreamsByRepository = groupStreamsByRepository,
-        excludedQualities = excludedQualities,
-        seededDefaultRepositoryUrls = seededDefaultRepositoryUrls,
         repositories = repositories.map { repository ->
             StoredPluginRepository(
                 manifestUrl = repository.manifestUrl,
@@ -223,26 +222,14 @@ internal fun normalizePluginType(value: String): String =
         else -> value.lowercase()
     }
 
-data class PluginQualityFilterOption(
-    val id: String,
-    val label: String,
-    val tokens: List<String>,
-)
+private data class PluginQualityFilterOption(val id: String, val tokens: List<String>)
 
-val PluginQualityFilterOptions = listOf(
-    PluginQualityFilterOption("auto", "Auto", listOf("auto")),
-    PluginQualityFilterOption("adaptive", "Adaptive", listOf("adaptive")),
-    PluginQualityFilterOption("2160p", "2160p", listOf("2160p", "2160")),
-    PluginQualityFilterOption("4k", "4K", listOf("4k", "uhd")),
-    PluginQualityFilterOption("1080p", "1080p", listOf("1080p", "1080")),
-    PluginQualityFilterOption("720p", "720p", listOf("720p", "720")),
-    PluginQualityFilterOption("480p", "480p", listOf("480p", "480")),
-    PluginQualityFilterOption("360p", "360p", listOf("360p", "360")),
-    PluginQualityFilterOption("dv", "DV", listOf("dolby vision", "dolbyvision", " dv ", "[dv]", ".dv.")),
-    PluginQualityFilterOption("hdr", "HDR", listOf("hdr", "hdr10", "hdr10+")),
-    PluginQualityFilterOption("remux", "REMUX", listOf("remux")),
-    PluginQualityFilterOption("cam", "CAM", listOf("camrip", "hdcam", " cam ", "[cam]", ".cam.")),
-    PluginQualityFilterOption("ts", "TS", listOf("telesync", "hdts", " ts ", "[ts]", ".ts.")),
+private val PluginQualityFilterOptions = listOf(
+    PluginQualityFilterOption("cam", listOf(" cam ", "camrip", "hdcam", " ts ", "telesync", " tc ")),
+    PluginQualityFilterOption("sd", listOf(" 480p ", " 360p ", " sd ")),
+    PluginQualityFilterOption("720p", listOf("720p")),
+    PluginQualityFilterOption("1080p", listOf("1080p")),
+    PluginQualityFilterOption("4k", listOf("2160p", " 4k ", "uhd")),
 )
 
 fun PluginRuntimeResult.isExcludedByPluginQualityFilter(excludedQualities: Set<String>): Boolean {
@@ -251,13 +238,8 @@ fun PluginRuntimeResult.isExcludedByPluginQualityFilter(excludedQualities: Set<S
         .joinToString(separator = " ")
         .lowercase()
         .let { " $it " }
-
     return PluginQualityFilterOptions
         .asSequence()
         .filter { it.id in excludedQualities }
-        .any { option ->
-            option.tokens.any { token ->
-                haystack.contains(token.lowercase())
-            }
-        }
+        .any { option -> option.tokens.any { token -> haystack.contains(token.lowercase()) } }
 }

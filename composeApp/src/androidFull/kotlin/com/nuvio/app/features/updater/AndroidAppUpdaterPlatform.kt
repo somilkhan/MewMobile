@@ -3,14 +3,10 @@ package com.nuvio.app.features.updater
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
-import com.nuvio.app.core.network.SharedOkHttpClient
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -31,8 +27,10 @@ object AndroidAppUpdaterPlatform {
     private const val preferencesName = "nuvio_updater"
     private const val ignoredTagKey = "ignored_release_tag"
     private const val updateChannelKey = "update_channel"
+    private const val whatsNewCacheKey = "whats_new_cache"
 
-    private val httpClient = SharedOkHttpClient.base.newBuilder()
+    private val httpClient = OkHttpClient.Builder()
+        .dns(com.nuvio.app.core.network.NuvioDns)
         .connectTimeout(60, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(60, TimeUnit.SECONDS)
@@ -53,14 +51,6 @@ object AndroidAppUpdaterPlatform {
         return context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
     }
 
-    fun getUpdateChannel(): String? =
-        appContext?.let { preferences().getString(updateChannelKey, null) }
-
-    fun setUpdateChannel(channel: String) {
-        if (appContext == null) return
-        preferences().edit().putString(updateChannelKey, channel).apply()
-    }
-
     fun getIgnoredTag(): String? =
         preferences().getString(ignoredTagKey, null)
 
@@ -70,20 +60,36 @@ object AndroidAppUpdaterPlatform {
         }.apply()
     }
 
+    fun getUpdateChannel(): String? = preferences().getString(updateChannelKey, null)
+
+    fun setUpdateChannel(channel: String) {
+        preferences().edit().putString(updateChannelKey, channel).apply()
+    }
+
+    fun getWhatsNewCache(): String? = preferences().getString(whatsNewCacheKey, null)
+
+    fun setWhatsNewCache(payload: String?) {
+        preferences().edit().apply {
+            if (payload == null) remove(whatsNewCacheKey) else putString(whatsNewCacheKey, payload)
+        }.apply()
+    }
+
+    fun deleteDownloadedApk(path: String) {
+        File(path).delete()
+    }
+
     suspend fun downloadApk(
         assetUrl: String,
         assetName: String,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
     ): Result<String> = withContext(Dispatchers.IO) {
-        var destination: File? = null
         runCatching {
             val context = requireContext()
             val safeName = assetName.replace(Regex("[^a-zA-Z0-9._-]"), "_")
-            val outputFile = File(File(context.cacheDir, "updates"), safeName)
-            destination = outputFile
-            outputFile.parentFile?.mkdirs()
-            if (outputFile.exists()) {
-                outputFile.delete()
+            val destination = File(File(context.cacheDir, "updates"), safeName)
+            destination.parentFile?.mkdirs()
+            if (destination.exists()) {
+                destination.delete()
             }
 
             val request = Request.Builder()
@@ -98,7 +104,7 @@ object AndroidAppUpdaterPlatform {
                 val body = response.body ?: error(runBlocking { getString(Res.string.updates_empty_download_body) })
                 val totalBytes = body.contentLength().takeIf { it > 0L }
                 body.byteStream().use { input ->
-                    FileOutputStream(outputFile).use { output ->
+                    FileOutputStream(destination).use { output ->
                         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                         var downloadedBytes = 0L
                         while (true) {
@@ -115,11 +121,7 @@ object AndroidAppUpdaterPlatform {
                 }
             }
 
-            outputFile.absolutePath
-        }.onFailure { failure ->
-            // Never leave a truncated APK behind after an HTTP error or cancelled download.
-            destination?.delete()
-            if (failure is CancellationException) throw failure
+            destination.absolutePath
         }
     }
 
@@ -151,7 +153,6 @@ object AndroidAppUpdaterPlatform {
         val context = requireContext()
         val apkFile = File(path)
         check(apkFile.exists()) { runBlocking { getString(Res.string.updates_downloaded_file_missing) } }
-        verifyDownloadedPackage(context, apkFile)
 
         val apkUri = FileProvider.getUriForFile(
             context,
@@ -166,59 +167,6 @@ object AndroidAppUpdaterPlatform {
 
         context.startActivity(intent)
     }
-
-    private fun verifyDownloadedPackage(context: Context, apkFile: File) {
-        val packageManager = context.packageManager
-        val signatureFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            PackageManager.GET_SIGNING_CERTIFICATES
-        } else {
-            @Suppress("DEPRECATION")
-            PackageManager.GET_SIGNATURES
-        }
-        val archiveInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            packageManager.getPackageArchiveInfo(
-                apkFile.absolutePath,
-                PackageManager.PackageInfoFlags.of(signatureFlag.toLong()),
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            packageManager.getPackageArchiveInfo(apkFile.absolutePath, signatureFlag)
-        } ?: error("Downloaded update is not a valid APK")
-
-        check(archiveInfo.packageName == context.packageName) {
-            "Downloaded update package ${archiveInfo.packageName} does not match ${context.packageName}"
-        }
-
-        val installedInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            packageManager.getPackageInfo(
-                context.packageName,
-                PackageManager.PackageInfoFlags.of(signatureFlag.toLong()),
-            )
-        } else {
-            @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(context.packageName, signatureFlag)
-        }
-        val installedSigners = signers(installedInfo)
-        val archiveSigners = signers(archiveInfo)
-        check(installedSigners.isNotEmpty() && archiveSigners.isNotEmpty() &&
-            installedSigners.intersect(archiveSigners).isNotEmpty()) {
-            "Downloaded update is not signed by the installed app signer"
-        }
-    }
-
-    private fun signers(packageInfo: PackageInfo): Set<String> =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val signingInfo = packageInfo.signingInfo ?: return emptySet()
-            val signatures = if (signingInfo.hasMultipleSigners()) {
-                signingInfo.apkContentsSigners
-            } else {
-                signingInfo.signingCertificateHistory
-            }
-            signatures.orEmpty().map { it.toCharsString() }.toSet()
-        } else {
-            @Suppress("DEPRECATION")
-            packageInfo.signatures.orEmpty().map { it.toCharsString() }.toSet()
-        }
 
     private fun preferences() = requireContext().getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
 

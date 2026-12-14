@@ -63,9 +63,6 @@ import com.nuvio.app.features.updater.AppUpdaterPlatform
 import com.nuvio.app.features.updater.UpdateChannel
 import com.nuvio.app.features.updater.UpdatePreferences
 import com.nuvio.app.features.updater.VersionUtils
-import com.nuvio.app.features.updater.parse
-import com.nuvio.app.features.updater.isSameBaseVersion
-import com.nuvio.app.features.updater.isPrerelease
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_collapse
 import nuvio.composeapp.generated.resources.action_expand

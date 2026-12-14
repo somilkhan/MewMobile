@@ -19,10 +19,6 @@ object HeroTrailerAudioState {
         state.value = !state.value
     }
 
-    fun setMuted(muted: Boolean) {
-        states.values.forEach { it.value = muted }
-    }
-
     fun applyStartMuted(surface: HeroTrailerSurface, muted: Boolean) {
         state(surface).value = muted
     }

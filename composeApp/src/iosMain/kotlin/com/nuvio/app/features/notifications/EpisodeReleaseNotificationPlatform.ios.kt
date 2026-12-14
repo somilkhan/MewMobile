@@ -284,4 +284,5 @@ internal actual object EpisodeReleaseNotificationPlatform {
             setTimeZone(NSCalendar.currentCalendar.timeZone)
         }
     }
+    actual suspend fun showCloudStreamPluginUpdates(pluginNames: List<String>) = Unit
 }

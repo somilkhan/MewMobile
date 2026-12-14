@@ -48,8 +48,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.network.NetworkCondition
@@ -57,20 +57,15 @@ import com.nuvio.app.core.network.NetworkStatusRepository
 import com.nuvio.app.core.ui.NuvioInputField
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.NuvioScreen
-import com.nuvio.app.core.ui.LocalTvLayoutProfile
 import com.nuvio.app.core.ui.NuvioNetworkOfflineCard
 import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.core.ui.nuvioConsumePointerEvents
-import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
 import com.nuvio.app.core.ui.withDuplicateSafeLazyKeys
 import com.nuvio.app.core.ui.ScreenActivityEffect
 import com.nuvio.app.features.addons.AddonRepository
-import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.addons.firstEnabledManifestError
 import com.nuvio.app.features.addons.hasPendingEnabledManifests
-import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
-import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
 import com.nuvio.app.features.home.components.HomeCatalogRowSection
@@ -138,16 +133,11 @@ fun SearchScreen(
     }
 
     val addonsUiState by AddonRepository.uiState.collectAsStateWithLifecycle()
-    val cloudStreamUiState by CloudStreamRepository.uiState.collectAsStateWithLifecycle()
     val uiState by SearchRepository.uiState.collectAsStateWithLifecycle()
     val discoverUiState by SearchRepository.discoverUiState.collectAsStateWithLifecycle()
     val homeCatalogSettingsUiState by remember {
         HomeCatalogSettingsRepository.snapshot()
         HomeCatalogSettingsRepository.uiState
-    }.collectAsStateWithLifecycle()
-    val tmdbSettingsUiState by remember {
-        TmdbSettingsRepository.snapshot()
-        TmdbSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
     val recentSearches by SearchHistoryRepository.uiState.collectAsStateWithLifecycle()
     val watchedUiState by WatchedRepository.uiState.collectAsStateWithLifecycle()
@@ -169,27 +159,17 @@ fun SearchScreen(
         }
     }
 
-    val cloudStreamRefreshKey = remember(cloudStreamUiState.registryRevision, cloudStreamUiState.plugins) {
-        buildString {
-            append(cloudStreamUiState.registryRevision)
-            append(':')
-            append(cloudStreamUiState.plugins.joinToString(separator = ",") { plugin ->
-                plugin.metadata.id.value + ":" + plugin.isRunnable
-            })
-        }
-    }
-
     val addonRefreshKey = remember(addonsUiState.addons) {
         buildAddonCatalogRefreshSignature(addonsUiState.addons)
     }
     val addonManifestsLoading = addonsUiState.addons.hasPendingEnabledManifests()
 
-    ScreenActivityEffect(addonRefreshKey, homeCatalogSettingsUiState.hideUnreleasedContent, tmdbSettingsUiState.enabled) { screenActive ->
+    ScreenActivityEffect(addonRefreshKey, homeCatalogSettingsUiState.hideUnreleasedContent) { screenActive ->
         if (!screenActive) return@ScreenActivityEffect
         SearchRepository.refreshDiscover(addonsUiState.addons)
     }
 
-    ScreenActivityEffect(query, addonRefreshKey, cloudStreamRefreshKey, homeCatalogSettingsUiState.hideUnreleasedContent, tmdbSettingsUiState.enabled) { screenActive ->
+    ScreenActivityEffect(query, addonRefreshKey, homeCatalogSettingsUiState.hideUnreleasedContent) { screenActive ->
         if (!screenActive) return@ScreenActivityEffect
         val normalizedQuery = query.trim()
         if (normalizedQuery.isBlank()) {
@@ -244,11 +224,15 @@ fun SearchScreen(
 
                 val normalizedQuery = query.trim()
                 if (normalizedQuery.isBlank()) {
-                    SearchRepository.refreshDiscover(addonsUiState.addons)
+                    SearchRepository.refreshDiscover(
+                        addons = addonsUiState.addons,
+                        forceRefresh = true,
+                    )
                 } else {
                     SearchRepository.search(
                         query = normalizedQuery,
                         addons = addonsUiState.addons,
+                        forceRefresh = true,
                     )
                 }
             }
@@ -262,10 +246,9 @@ fun SearchScreen(
     BoxWithConstraints(
         modifier = modifier.fillMaxSize(),
     ) {
-        val tvLayout = LocalTvLayoutProfile.current.enabled
-        val discoverColumns = rememberPosterGridColumnCount(maxWidth, tvLayout)
-        val homeSectionPadding = remember(maxWidth, tvLayout) {
-            if (tvLayout) 0.dp else homeSectionHorizontalPaddingForWidth(maxWidth.value)
+        val discoverColumns = rememberPosterGridColumnCount(maxWidth)
+        val homeSectionPadding = remember(maxWidth) {
+            homeSectionHorizontalPaddingForWidth(maxWidth.value)
         }
         val searchShown = isSearchVisible || query.isNotBlank()
         val headerTitle = if (searchShown) {
@@ -325,10 +308,7 @@ fun SearchScreen(
                                 .onFocusChanged { isSearchFocused = it.isFocused },
                             trailingContent = if (query.isNotBlank()) {
                                 {
-                                    IconButton(
-                                        onClick = { query = "" },
-                                        modifier = Modifier.nuvioKeyboardFocusIndicator(RoundedCornerShape(12.dp)),
-                                    ) {
+                                    IconButton(onClick = { query = "" }) {
                                         Icon(
                                             imageVector = Icons.Rounded.Close,
                                             contentDescription = stringResource(Res.string.compose_search_clear),
@@ -572,7 +552,6 @@ internal fun SearchRecentRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .nuvioKeyboardFocusIndicator(RoundedCornerShape(16.dp))
             .clickable(onClick = onSearchPress)
             .padding(vertical = 2.dp)
             .background(
@@ -591,10 +570,7 @@ internal fun SearchRecentRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
-        IconButton(
-            onClick = onRemovePress,
-            modifier = Modifier.nuvioKeyboardFocusIndicator(RoundedCornerShape(12.dp)),
-        ) {
+        IconButton(onClick = onRemovePress) {
             Icon(
                 imageVector = Icons.Rounded.Close,
                 contentDescription = stringResource(Res.string.compose_search_remove_recent_search),

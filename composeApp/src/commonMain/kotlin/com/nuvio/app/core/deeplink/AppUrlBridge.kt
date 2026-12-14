@@ -21,9 +21,11 @@ internal sealed interface AppDeepLink {
         val manifestUrl: String,
     ) : AppDeepLink
 
-    data class Party(val code: String) : AppDeepLink
-
     data object Downloads : AppDeepLink
+
+    data class Party(
+        val code: String,
+    ) : AppDeepLink
 }
 
 internal object AppDeepLinkRepository {
@@ -46,6 +48,7 @@ internal object AppDeepLinkRepository {
 fun handleAppUrl(url: String) {
     val normalizedUrl = url.trim()
     if (normalizedUrl.isBlank()) return
+    if (infusePlaybackCallbacks.handleUrl(normalizedUrl)) return
 
     ensureTrackingProvidersRegistered()
     TrackingProviderRegistry.handleAuthCallback(normalizedUrl)
@@ -99,9 +102,7 @@ internal fun parseAppDeepLink(url: String): AppDeepLink? {
 
         "downloads" -> AppDeepLink.Downloads
 
-        // Mew keeps its watchparty/watch-party aliases and invite= param; luq validates the code.
-        "party", "watchparty", "watch-party" ->
-            partyDeepLink(pathSegments.firstOrNull() ?: firstParameter(parsedUrl, "code", "invite"))
+        "party" -> partyDeepLink(pathSegments.firstOrNull() ?: firstParameter(parsedUrl, "code"))
 
         "auth" -> null
 

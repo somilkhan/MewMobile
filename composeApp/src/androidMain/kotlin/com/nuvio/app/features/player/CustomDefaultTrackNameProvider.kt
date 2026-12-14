@@ -31,6 +31,9 @@ class CustomDefaultTrackNameProvider(resources: Resources) : DefaultTrackNamePro
         return trackName
     }
 
+    fun getSubtitleTrackName(format: Format): String =
+        format.label?.takeIf { it.isNotBlank() } ?: super.getTrackName(format)
+
     companion object {
         /**
          * Resolve a human-readable codec name from a MIME type, falling back to
@@ -90,13 +93,14 @@ class CustomDefaultTrackNameProvider(resources: Resources) : DefaultTrackNamePro
             }
         }
 
-        fun getChannelLayoutName(channelCount: Int): String? =
-            when (channelCount) {
+        fun getChannelLayoutName(channelCount: Int): String? {
+            return when (channelCount) {
                 1 -> "Mono"
                 2 -> "Stereo"
                 6 -> "5.1"
                 8 -> "7.1"
                 else -> if (channelCount > 0) "${channelCount}ch" else null
             }
+        }
     }
 }

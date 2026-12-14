@@ -1,7 +1,6 @@
 package com.nuvio.app.features.player
 
 import androidx.compose.runtime.Composable
-import com.nuvio.app.features.party.PartyRepository
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
@@ -25,8 +24,6 @@ internal data class PlayerSurfaceGestureCallbacks(
     val showHorizontalSeekPreview: State<(Long, Long) -> Unit>,
     val showBrightnessFeedback: State<(Float) -> Unit>,
     val showVolumeFeedback: State<(PlayerAudioLevel) -> Unit>,
-    val currentVolumeBoostPercent: State<Int>,
-    val applyVolumeBoostPercent: State<(Int) -> Unit>,
     val clearLiveGestureFeedback: State<() -> Unit>,
     val revealLockedOverlay: State<() -> Unit>,
     val isHoldToSpeedGestureActive: State<Boolean>,
@@ -74,6 +71,7 @@ internal fun PlayerScreenRuntime.lockPlayerControls() {
     showAudioModal = false
     showSubtitleModal = false
     showVideoSettingsModal = false
+    showToolbarCustomizer = false
     showStreamInfoModal = false
     showUserRatingSheet = false
     showStreamInfo = false
@@ -150,8 +148,9 @@ internal fun PlayerScreenRuntime.showBrightnessFeedback(level: Float) {
 
 internal fun PlayerScreenRuntime.showVolumeFeedback(level: PlayerAudioLevel) {
     notifyVolumeLevelForAutoSubtitle(level)
-    val percentage = (level.fraction.coerceIn(0f, PlayerMaximumVolumeGestureFraction) * 100f).roundToInt()
-    val boostRatio = ((percentage - 100f) / 100f).coerceIn(0f, 1f)
+    val normalized = level.fraction.coerceIn(0f, PlayerMaxVolumeBoost)
+    val percentage = (normalized * 100f).roundToInt()
+    val isBoosted = normalized > PlayerNormalVolumeCeiling
     showGestureFeedback(
         GestureFeedbackState(
             messageRes = if (level.isMuted) {
@@ -161,20 +160,11 @@ internal fun PlayerScreenRuntime.showVolumeFeedback(level: PlayerAudioLevel) {
             },
             messageArgs = if (level.isMuted) emptyList() else listOf("$percentage%"),
             icon = if (level.isMuted) GestureFeedbackIcon.VolumeMuted else GestureFeedbackIcon.Volume,
-            isDanger = level.isMuted,
-            accentColor = if (!level.isMuted && boostRatio > 0f) {
-                boostedVolumeAccent(boostRatio)
-            } else {
-                null
-            },
+            // Reuse the existing alternate feedback color path to distinguish boosted volume.
+            isDanger = level.isMuted || isBoosted,
+            level = if (level.isMuted) 0f else level.fraction.coerceIn(0f, 1f),
         ),
     )
-}
-
-internal fun PlayerScreenRuntime.applyVolumeBoostPercent(percent: Int) {
-    val normalized = percent.coerceIn(100, 200)
-    PlayerSettingsRepository.setVolumeBoostPercent(normalized)
-    playerController?.setVolumeBoost(normalized / 100f)
 }
 
 internal const val PlayerKeyVolumeStep = 1f / 15f
@@ -195,7 +185,7 @@ internal fun PlayerScreenRuntime.togglePlayback() {
         playerController?.pause()
     } else {
         if (playbackSnapshot.isEnded) {
-            seekToPosition(0L)
+            playerController?.seekTo(0L)
         }
         shouldPlay = true
         playerController?.play()
@@ -223,89 +213,34 @@ internal fun PlayerScreenRuntime.setPlaybackPlaying(playing: Boolean) {
     publishPartyPlayback(positionMs = if (restart) 0L else positionMs)
 }
 
-internal fun manualSeekTargetPosition(positionMs: Long, durationMs: Long): Long =
-    positionMs.coerceAtLeast(0L).let { position ->
-        durationMs.takeIf { it > 0L }?.let { position.coerceAtMost(it) } ?: position
-    }
-
-internal fun PlayerScreenRuntime.rememberManualSeekPosition(positionMs: Long) {
-    activeInitialPositionMs = positionMs
-    activeInitialProgressFraction = null
-    initialSeekApplied = true
-}
-
-internal fun PlayerScreenRuntime.seekToPosition(
-    positionMs: Long,
-    notifyRewind: Boolean = true,
-) {
-    trySeekToPosition(positionMs, notifyRewind)
-}
-
-internal fun PlayerScreenRuntime.trySeekToPosition(
-    positionMs: Long,
-    notifyRewind: Boolean = true,
-): Boolean {
-    val requestedPositionMs = manualSeekTargetPosition(
-        positionMs = positionMs,
-        durationMs = playbackSnapshot.durationMs,
-    )
-    val targetPositionMs = if (isPartyControlLocked) {
-        ownSeekTarget(requestedPositionMs) ?: return false
-    } else {
-        requestedPositionMs
-    }
-    val controller = playerController ?: return false
-    val fromPositionMs = playbackSnapshot.positionMs.coerceAtLeast(0L)
-    lastManualSkipSeekPositions = fromPositionMs to targetPositionMs
-    pendingSeekTarget = targetPositionMs to TimeSource.Monotonic.markNow()
-    controller.seekTo(targetPositionMs)
-    rememberManualSeekPosition(targetPositionMs)
-    scheduleProgressSyncAfterSeek()
-    publishPartyPlayback(positionMs = targetPositionMs)
-    if (notifyRewind && targetPositionMs < fromPositionMs) {
-        notifyRewindOccurred(fromPositionMs)
-    }
-    return true
-}
-
 internal fun PlayerScreenRuntime.seekBy(offsetMs: Long) {
     val fromMs = pendingSeekTarget
         ?.takeIf { (_, mark) -> mark.elapsedNow() < PendingSeekWindow }
         ?.first
-        ?: playbackSnapshot.positionMs
-    val currentPositionMs = fromMs.coerceAtLeast(0L)
-    val targetPositionMs = (currentPositionMs + offsetMs).coerceAtLeast(0L).let { position ->
-        playbackSnapshot.durationMs.takeIf { it > 0L }?.let { position.coerceAtMost(it) } ?: position
-    }
-    if (!trySeekToPosition(targetPositionMs, notifyRewind = false)) return
+        ?: currentPlaybackPositionMs()
+    val fromPositionMs = fromMs.coerceAtLeast(0L)
+    val requestedMs = (fromMs + offsetMs).coerceAtLeast(0L)
+        .let { if (playbackSnapshot.durationMs > 0L) it.coerceAtMost(playbackSnapshot.durationMs) else it }
+    val targetMs = if (isPartyControlLocked) ownSeekTarget(requestedMs) ?: return else requestedMs
+    lastManualSkipSeekPositions = fromMs to targetMs
+    pendingSeekTarget = targetMs to TimeSource.Monotonic.markNow()
+    if (isPartySynced) playerController?.seekTo(targetMs) else playerController?.seekBy(offsetMs)
+    scheduleProgressSyncAfterSeek()
+    publishPartyPlayback(positionMs = targetMs)
     controlsVisible = true
     when {
         offsetMs > 0L -> showSeekFeedback(PlayerSeekDirection.Forward, offsetMs)
         offsetMs < 0L -> {
             showSeekFeedback(PlayerSeekDirection.Backward, abs(offsetMs))
-            notifyRewindOccurred(currentPositionMs)
+            notifyRewindOccurred(fromPositionMs)
         }
     }
 }
 
-internal fun playerSkipStepMs(
-    direction: PlayerSeekDirection,
-    skipBackwardSeconds: Int,
-    skipForwardSeconds: Int,
-): Long = when (direction) {
-    PlayerSeekDirection.Backward -> skipBackwardSeconds
-    PlayerSeekDirection.Forward -> skipForwardSeconds
-} * 1_000L
-
-internal fun PlayerScreenRuntime.skipStepMs(direction: PlayerSeekDirection): Long =
-    playerSkipStepMs(
-        direction = direction,
-        skipBackwardSeconds = playerSettingsUiState.skipBackwardSeconds,
-        skipForwardSeconds = playerSettingsUiState.skipForwardSeconds,
-    )
-
 /**
- * Single entry point for hardware-keyboard shortcuts, whichever layer recognised the key.
+ * Single entry point for hardware-keyboard shortcuts, whichever layer recognised the key. Routing
+ * through the ordinary runtime actions is what keeps a key press equivalent to the same action
+ * from a tap: seek feedback, control reveal and the debounced watch-progress sync all still run.
  */
 internal fun PlayerScreenRuntime.handleKeyboardShortcut(shortcut: PlayerKeyboardShortcut) {
     if (playerControlsLocked || isAnyOverlayVisible) return
@@ -316,11 +251,17 @@ internal fun PlayerScreenRuntime.handleKeyboardShortcut(shortcut: PlayerKeyboard
         PlayerKeyboardShortcut.VolumeUp -> changeVolumeBy(PlayerKeyVolumeStep)
         PlayerKeyboardShortcut.VolumeDown -> changeVolumeBy(-PlayerKeyVolumeStep)
         PlayerKeyboardShortcut.Exit -> {
-            flushWatchProgress()
-            args.onBack()
+            exitPlayer()
         }
     }
 }
+
+internal fun PlayerScreenRuntime.skipStepMs(direction: PlayerSeekDirection): Long =
+    when (direction) {
+        PlayerSeekDirection.Backward -> playerSettingsUiState.skipBackwardSeconds
+        PlayerSeekDirection.Forward -> playerSettingsUiState.skipForwardSeconds
+    } * 1_000L
+
 internal fun PlayerScreenRuntime.handleDoubleTapSeek(direction: PlayerSeekDirection) {
     val stepMs = skipStepMs(direction)
     val currentPositionMs = playbackSnapshot.positionMs.coerceAtLeast(0L)
@@ -344,8 +285,12 @@ internal fun PlayerScreenRuntime.handleDoubleTapSeek(direction: PlayerSeekDirect
             maxDurationMs?.let { unclamped.coerceAtMost(it) } ?: unclamped
         }
     }
-    if (!trySeekToPosition(requestedPositionMs, notifyRewind = false)) return
+    val targetPositionMs = if (isPartyControlLocked) ownSeekTarget(requestedPositionMs) ?: return else requestedPositionMs
     accumulatedSeekState = nextState
+    lastManualSkipSeekPositions = currentPositionMs to targetPositionMs
+    playerController?.seekTo(targetPositionMs)
+    scheduleProgressSyncAfterSeek()
+    publishPartyPlayback(positionMs = targetPositionMs)
     showSeekFeedback(direction, nextState.amountMs)
     if (direction == PlayerSeekDirection.Backward) {
         notifyRewindOccurred(nextState.baselinePositionMs)
@@ -487,10 +432,6 @@ internal fun PlayerScreenRuntime.rememberSurfaceGestureCallbacks(): PlayerSurfac
         showHorizontalSeekPreview = rememberUpdatedState(::showHorizontalSeekPreview),
         showBrightnessFeedback = rememberUpdatedState(::showBrightnessFeedback),
         showVolumeFeedback = rememberUpdatedState(::showVolumeFeedback),
-        currentVolumeBoostPercent = rememberUpdatedState(playerSettingsUiState.volumeBoostPercent),
-        applyVolumeBoostPercent = rememberUpdatedState { percent: Int ->
-            applyVolumeBoostPercent(percent)
-        },
         clearLiveGestureFeedback = rememberUpdatedState(::clearLiveGestureFeedback),
         revealLockedOverlay = rememberUpdatedState(::revealLockedOverlay),
         isHoldToSpeedGestureActive = rememberUpdatedState(isHoldToSpeedGestureActive),
@@ -499,23 +440,21 @@ internal fun PlayerScreenRuntime.rememberSurfaceGestureCallbacks(): PlayerSurfac
         playerControlsLocked = rememberUpdatedState(playerControlsLocked),
         currentPositionMs = remember(this) { derivedStateOf { playbackSnapshot.positionMs.coerceAtLeast(0L) } },
         currentDurationMs = remember(this) { derivedStateOf { playbackSnapshot.durationMs } },
-        commitHorizontalSeek = rememberUpdatedState { targetPositionMs: Long ->
-            seekToPosition(targetPositionMs)
+        commitHorizontalSeek = rememberUpdatedState { requestedPositionMs: Long ->
+            val targetPositionMs = if (isPartyControlLocked) {
+                ownSeekTarget(requestedPositionMs) ?: return@rememberUpdatedState
+            } else {
+                requestedPositionMs
+            }
+            val fromPositionMs = playbackSnapshot.positionMs.coerceAtLeast(0L)
+            lastManualSkipSeekPositions = playbackSnapshot.positionMs to targetPositionMs
+            playerController?.seekTo(targetPositionMs)
+            scheduleProgressSyncAfterSeek()
+            publishPartyPlayback(positionMs = targetPositionMs)
+            if (targetPositionMs < fromPositionMs) {
+                notifyRewindOccurred(fromPositionMs)
+            }
         },
-    )
-}
-
-private const val PlayerMaximumVolumeGestureFraction = 2f
-
-private fun boostedVolumeAccent(boostRatio: Float): Color {
-    val amount = boostRatio.coerceIn(0f, 1f)
-    val warning = Color(0xFFFFD166)
-    val danger = Color(0xFFFF3B30)
-    return Color(
-        red = warning.red + (danger.red - warning.red) * amount,
-        green = warning.green + (danger.green - warning.green) * amount,
-        blue = warning.blue + (danger.blue - warning.blue) * amount,
-        alpha = 1f,
     )
 }
 

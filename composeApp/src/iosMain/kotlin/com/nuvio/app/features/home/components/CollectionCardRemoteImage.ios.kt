@@ -1,0 +1,42 @@
+package com.nuvio.app.features.home.components
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+
+@Composable
+internal actual fun CollectionCardRemoteImage(
+    imageUrl: String,
+    contentDescription: String,
+    modifier: Modifier,
+    contentScale: ContentScale,
+    animateIfPossible: Boolean,
+    fallbackImageUrl: String?,
+) {
+    val context = LocalPlatformContext.current
+    val fallback = fallbackImageUrl?.takeIf { it.isNotBlank() && it != imageUrl }
+    var useFallback by remember(imageUrl, fallback) { mutableStateOf(false) }
+    val activeUrl = if (useFallback && fallback != null) fallback else imageUrl
+    val request = remember(context, activeUrl) {
+        ImageRequest.Builder(context)
+            .data(activeUrl)
+            .memoryCacheKey("home-collection:$activeUrl")
+            .diskCacheKey(activeUrl)
+            .build()
+    }
+
+    AsyncImage(
+        model = request,
+        contentDescription = contentDescription,
+        modifier = modifier,
+        contentScale = contentScale,
+        onError = { if (fallback != null) useFallback = true },
+    )
+}

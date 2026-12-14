@@ -75,13 +75,11 @@ enum class ProfileBackgroundPreset(
         }
 
         fun fromTheme(theme: AppTheme): ProfileBackgroundPreset? = when (theme) {
-            AppTheme.MEW -> MEW
             AppTheme.GOLD -> GOLD
             AppTheme.JADE -> JADE
             AppTheme.ROSE_GOLD -> ROSE_GOLD
             AppTheme.ARCTIC_BLUE -> ARCTIC_BLUE
             AppTheme.GRAPHITE -> GRAPHITE
-            AppTheme.SUMI -> SUMI
             else -> null
         }
     }
@@ -95,7 +93,7 @@ data class EffectiveProfileBackground(
 )
 
 fun profileBackgroundPreset(profile: NuvioProfile): ProfileBackgroundPreset? =
-    ProfileBackgroundPreset.fromStoredValue(profile.backgroundUrl)
+    ProfileBackgroundPreset.fromStoredValue(profile.profileBackgroundUrl)
 
 fun effectiveProfileBackgroundPreset(
     profile: NuvioProfile,

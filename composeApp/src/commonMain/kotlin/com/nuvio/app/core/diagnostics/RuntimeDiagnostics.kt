@@ -1,5 +1,6 @@
 package com.nuvio.app.core.diagnostics
 
+import com.nuvio.app.features.updater.AppUpdaterPlatform
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 
@@ -51,6 +52,11 @@ enum class MetadataPublicationStage {
     Base,
     Final,
     CacheOnly,
+}
+
+enum class DiagnosticLogSeverity {
+    Debug,
+    Warn,
 }
 
 enum class ProfileBackgroundStatus {
@@ -137,12 +143,41 @@ object RuntimeDiagnostics {
         cloudStreamNativeRepositories = count.coerceAtLeast(0)
     }
 
-    fun recordLog(message: String) = synchronized(lock) {
-        val line = message.trim().takeIf { it.isNotEmpty() } ?: return@synchronized
-        if (recentLogs.size == maxLogs) recentLogs.removeFirst()
-        recentLogs.addLast(line)
-        addRecentEvent("LOG: $line")
-        PlatformRuntimeLogcat.appendAppLog("INFO", line)
+    // Debug-build detection follows the existing AppUpdaterPlatform.isDebugBuild
+    // pattern (FLAG_DEBUGGABLE on Android full builds, false elsewhere). The
+    // platform value is read on every record so late platform initialization is
+    // picked up; tests may install an override via setDebugBuildProviderForTests.
+    private var debugBuildProvider: (() -> Boolean)? = null
+
+    internal fun setDebugBuildProviderForTests(provider: (() -> Boolean)?) = synchronized(lock) {
+        debugBuildProvider = provider
+    }
+
+    private fun isDebugBuild(): Boolean =
+        synchronized(lock) { debugBuildProvider }?.invoke() ?: AppUpdaterPlatform.isDebugBuild
+
+    fun recordLog(
+        message: String,
+        severity: DiagnosticLogSeverity = DiagnosticLogSeverity.Debug,
+    ) {
+        val line = synchronized(lock) {
+            val trimmed = message.trim().takeIf { it.isNotEmpty() } ?: return@synchronized null
+            if (recentLogs.size == maxLogs) recentLogs.removeFirst()
+            recentLogs.addLast(trimmed)
+            addRecentEvent("LOG: $trimmed")
+            trimmed
+        } ?: return
+        // Every record stays in the in-memory ring above for the diagnostics
+        // viewer/snapshot; only the Logcat emission is gated. Release builds
+        // emit Warn+ records only, debug builds emit everything. Emission runs
+        // outside the lock so Logcat I/O no longer blocks diagnostics updates
+        // arriving on other threads.
+        if (severity == DiagnosticLogSeverity.Warn || isDebugBuild()) {
+            PlatformRuntimeLogcat.appendAppLog(
+                if (severity == DiagnosticLogSeverity.Warn) "WARN" else "INFO",
+                line,
+            )
+        }
     }
 
     fun record(event: DiagnosticEvent) = synchronized(lock) {
@@ -269,6 +304,7 @@ object RuntimeDiagnostics {
     }
 
     internal fun resetForTests() = synchronized(lock) {
+        debugBuildProvider = null
         recentEvents.clear()
         recentLogs.clear()
         area = DiagnosticArea.Startup

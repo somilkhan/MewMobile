@@ -8,109 +8,107 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class TraktProgressPagingTest {
+
     @Test
-    fun readsAllPagesUntilAShortPage() = runTest {
+    fun `reads every page until a short one`() = runTest {
         val pages = mapOf(1 to "a,b", 2 to "c,d", 3 to "e")
+
         val items = readAllTraktPages(
             pageLimit = 2,
             fetchPage = { page, _ -> pages.getValue(page) },
             decodePage = ::decodeList,
         )
+
         assertEquals(listOf("a", "b", "c", "d", "e"), items)
     }
 
     @Test
-    fun failedLaterHiddenPageRejectsPartialSnapshot() = runTest {
+    fun `a failed page drops the whole list`() = runTest {
         val items = readAllTraktPages(
             pageLimit = 2,
             fetchPage = { page, _ -> if (page == 1) "a,b" else error("HTTP 503") },
             decodePage = ::decodeList,
         )
+
         assertNull(items)
     }
 
     @Test
-    fun malformedHiddenPageRejectsSnapshot() = runTest {
+    fun `an undecodable page drops the whole list`() = runTest {
         val items = readAllTraktPages(
             pageLimit = 2,
-            fetchPage = { _, _ -> "invalid" },
-            decodePage = { payload -> if (payload == "invalid") error("bad payload") else decodeList(payload) },
+            fetchPage = { _, _ -> "not json" },
+            decodePage = { payload -> if (payload == "not json") error("bad payload") else decodeList(payload) },
         )
+
         assertNull(items)
     }
 
     @Test
-    fun keepsNewestEpisodePerShow() = runTest {
+    fun `keeps the newest episode per show from the history`() = runTest {
         val history = collectRecentTraktEpisodeHistory(
-            pageLimit = 1000,
-            maxEntries = 300,
             maxPages = 5,
             cutoffMs = null,
             fetchPage = { response(body = "show-a:3,show-b:2,show-a:1") },
             decodePage = ::decodeList,
             mapItem = ::historyEntry,
         )
+
         assertEquals(listOf("show-a:3", "show-b:2"), history?.map { it.videoId })
     }
 
     @Test
-    fun failedLaterHistoryPageRejectsPartialSnapshot() = runTest {
+    fun `an error status on a later history page drops the whole history`() = runTest {
+        // A full first page (every item from one show) makes the walk ask for page 2.
         val fullPage = List(1000) { index -> "show-a:${1000 - index}" }.joinToString(",")
+
         val history = collectRecentTraktEpisodeHistory(
-            pageLimit = 1000,
-            maxEntries = 300,
             maxPages = 5,
             cutoffMs = null,
-            fetchPage = { page ->
-                if (page == 1) response(body = fullPage) else response(status = 502, body = "")
-            },
+            fetchPage = { page -> if (page == 1) response(body = fullPage) else response(status = 502, body = "") },
             decodePage = ::decodeList,
             mapItem = ::historyEntry,
         )
+
         assertNull(history)
     }
 
     @Test
-    fun failedOrMalformedFirstHistoryPageRejectsSnapshot() = runTest {
+    fun `an error status or undecodable first history page drops the history`() = runTest {
         val failed = collectRecentTraktEpisodeHistory(
-            pageLimit = 1000,
-            maxEntries = 300,
             maxPages = 5,
             cutoffMs = null,
             fetchPage = { response(status = 429, body = "") },
             decodePage = ::decodeList,
             mapItem = ::historyEntry,
         )
-        val malformed = collectRecentTraktEpisodeHistory(
-            pageLimit = 1000,
-            maxEntries = 300,
+        val undecodable = collectRecentTraktEpisodeHistory(
             maxPages = 5,
             cutoffMs = null,
-            fetchPage = { response(body = "invalid") },
-            decodePage = { body -> if (body == "invalid") error("bad payload") else decodeList(body) },
+            fetchPage = { response(body = "not json") },
+            decodePage = { body -> if (body == "not json") error("bad payload") else decodeList(body) },
             mapItem = ::historyEntry,
         )
+
         assertNull(failed)
-        assertNull(malformed)
+        assertNull(undecodable)
     }
 
     @Test
-    fun emptyHistoryIsValid() = runTest {
+    fun `an empty history is a valid result`() = runTest {
         val history = collectRecentTraktEpisodeHistory(
-            pageLimit = 1000,
-            maxEntries = 300,
             maxPages = 5,
             cutoffMs = null,
-            fetchPage = { response(body = "[]") },
+            fetchPage = { response(body = "") },
             decodePage = ::decodeList,
             mapItem = ::historyEntry,
         )
+
         assertEquals(emptyList(), history)
     }
 
     private fun decodeList(payload: String): List<String> =
-        if (payload.isBlank() || payload.trim() == "[]") emptyList()
-        else payload.split(",").filter { it.isNotBlank() }
+        payload.split(",").filter { it.isNotBlank() }
 
     private fun response(status: Int = 200, body: String): RawHttpResponse = RawHttpResponse(
         status = status,

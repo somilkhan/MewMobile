@@ -86,7 +86,7 @@ fun Modifier.sumiBlossomVine(
     mirrored: Boolean = false,
     cornerRadius: Dp? = null,
 ): Modifier {
-    if (MaterialTheme.appTheme != AppTheme.SUMI) return this
+    if (MaterialTheme.appTheme.name != "SUMI") return this
     val ink = if (onAccent) SumiBlossomColors.OnWashi else SumiBlossomColors.OnInk
     return this.drawWithCache {
         val radiusPx = cornerRadius?.toPx()?.coerceAtMost(size.height / 2f) ?: (size.height / 2f)
@@ -317,43 +317,6 @@ internal fun DrawScope.drawSumiSprig(
     drawSumiSakura(points[5] - normal * blossomRadius * 0.3f, blossomRadius * 0.72f, 34f, 0.66f, ink, alpha = 0.7f)
     val tipAngle = atan2(dir.y, dir.x) * 180f / PI.toFloat() + 90f
     drawSumiBud(points[segments], blossomRadius * 0.38f, tipAngle, ink)
-}
-
-/** Theme picker swatch for Sumi: an ink circle holding a small blossom sprig. */
-@Composable
-fun SumiThemeSwatch(
-    isSelected: Boolean,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit = {},
-) {
-    androidx.compose.foundation.layout.Box(
-        modifier = modifier
-            .clip(androidx.compose.foundation.shape.CircleShape)
-            .background(ThemeColors.Sumi.background)
-            .border(1.dp, ThemeColors.Sumi.secondaryVariant.copy(alpha = 0.45f), androidx.compose.foundation.shape.CircleShape)
-            .drawWithCache {
-                val ink = SumiBlossomColors.OnInk
-                onDrawBehind {
-                    // Fade the art a little when selected so the check mark stays readable.
-                    val fadeAlpha = if (isSelected) 0.45f else 1f
-                    drawContext.canvas.saveLayer(
-                        androidx.compose.ui.geometry.Rect(Offset.Zero, size),
-                        androidx.compose.ui.graphics.Paint().apply { alpha = fadeAlpha },
-                    )
-                    drawSumiSprig(
-                        start = Offset(size.width * 0.96f, size.height * 0.18f),
-                        end = Offset(size.width * 0.18f, size.height * 0.78f),
-                        thickness = size.minDimension * 0.07f,
-                        ink = ink,
-                        blossomRadius = size.minDimension * 0.15f,
-                    )
-                    drawContext.canvas.restore()
-                }
-            },
-        contentAlignment = androidx.compose.ui.Alignment.Center,
-    ) {
-        content()
-    }
 }
 
 /**

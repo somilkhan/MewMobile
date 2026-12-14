@@ -1,39 +1,53 @@
 package com.nuvio.app.features.player
 
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.lang_chinese_traditional
+import nuvio.composeapp.generated.resources.lang_english
+import nuvio.composeapp.generated.resources.lang_malayalam
+import nuvio.composeapp.generated.resources.lang_portuguese_brazil
+import nuvio.composeapp.generated.resources.lang_spanish_latin_america
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 class PlayerLanguagePreferencesTest {
+
     @Test
-    fun normalizesCommonCodesAndNames() {
-        assertEquals("en", normalizeLanguageCode("en"))
-        assertEquals("pt-br", normalizeLanguageCode("pt_BR"))
-        assertEquals("fr", normalizeLanguageCode("French SDH"))
+    fun everyLanguageOptionResolvesToItsOwnLabel() {
+        AvailableLanguageOptions.forEach { option ->
+            assertEquals(option.labelRes, languageLabelResForCode(option.code), option.code)
+        }
     }
 
     @Test
-    fun filtersAddonSubtitlesUsingNormalizedTargets() {
-        val settings = PlayerSettingsUiState(
-            preferredSubtitleLanguage = "pt-BR",
-            subtitleStyle = SubtitleStyleState.DEFAULT.copy(showOnlyPreferredLanguages = true),
-        )
-        val subtitles = listOf(
-            addonSubtitle("portuguese", "por"),
-            addonSubtitle("english", "en"),
-        )
-
-        val filtered = filterAddonSubtitlesForSettings(subtitles, settings)
-
-        assertEquals(listOf("portuguese"), filtered.map(AddonSubtitle::id))
-        assertTrue(languageMatchesPreference("pt-BR", "pt"))
+    fun resolvesLabelsForAliasesNamesAndRegionalVariants() {
+        assertEquals(Res.string.lang_english, languageLabelResForCode("eng"))
+        assertEquals(Res.string.lang_english, languageLabelResForCode("English [Forced]"))
+        assertEquals(Res.string.lang_portuguese_brazil, languageLabelResForCode("pob"))
+        assertEquals(Res.string.lang_portuguese_brazil, languageLabelResForCode("Brazilian Portuguese"))
+        assertEquals(Res.string.lang_chinese_traditional, languageLabelResForCode("zh_TW"))
+        assertEquals(Res.string.lang_spanish_latin_america, languageLabelResForCode("Spanish (Latin America)"))
+        assertEquals(Res.string.lang_malayalam, languageLabelResForCode("Malayalam"))
+        assertEquals(Res.string.lang_malayalam, languageLabelResForCode("Malayalam SDH"))
+        assertEquals(Res.string.lang_english, languageLabelResForCode("English  \t SDH"))
     }
 
-    private fun addonSubtitle(id: String, language: String) = AddonSubtitle(
-        id = id,
-        url = "https://example.com/$id.srt",
-        language = language,
-        display = id,
-        addonName = "Test",
-    )
+    @Test
+    fun returnsNoLabelForMissingOrUnknownCodes() {
+        assertNull(languageLabelResForCode(null))
+        assertNull(languageLabelResForCode(" "))
+        assertNull(languageLabelResForCode("xx"))
+    }
+
+    @Test
+    fun prefersTheLongestLanguageNameInATrackTitle() {
+        assertEquals("vi", normalizeLanguageCode("Lao Vietnamese"))
+        assertEquals("vi", normalizeLanguageCode("Vietnamese Lao"))
+    }
+
+    @Test
+    fun breaksTiesBetweenEqualLengthNamesByDeclarationOrder() {
+        assertEquals("nl", normalizeLanguageCode("Hindi Dutch"))
+        assertEquals("nl", normalizeLanguageCode("Dutch Hindi"))
+    }
 }

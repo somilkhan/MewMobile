@@ -1,5 +1,7 @@
 package com.nuvio.app.features.search
 
+import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
+
 // Mew: CloudStream search sections, Discover providers and Discover main pages.
 // Kept out of the upstream SearchRepository.kt (same package, so callers are
 // unchanged) to keep luq merges conflict-free. See MEW_INTEGRATION.md.
@@ -21,11 +23,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal fun shouldUseCloudStreamExtensions(tmdbEnabled: Boolean): Boolean = !tmdbEnabled
+internal fun shouldUseCloudStreamExtensions(tmdbEnabled: Boolean): Boolean = isCloudStreamDiscoveryAllowed(tmdbEnabled)
 
 private const val CLOUDSTREAM_SEARCH_MIN_QUERY_LENGTH = 3
 private const val CLOUDSTREAM_SEARCH_CONCURRENCY = 8
-private const val CLOUDSTREAM_SEARCH_PROVIDER_TIMEOUT_MS = 15_000L
+private const val CLOUDSTREAM_SEARCH_PROVIDER_TIMEOUT_MS = 35_000L
+private const val CLOUDSTREAM_DISCOVER_PAGE_TIMEOUT_MS = 125_000L
 
 internal fun cloudStreamSearchPlugins(
     tmdbEnabled: Boolean,
@@ -71,7 +74,11 @@ internal suspend fun loadCloudStreamDiscoverPage(
     cloudStreamProviderId: String,
     requestedSkip: Int,
 ): CatalogPage {
-    val sections = CloudStreamRepository.getMainPage(cloudStreamProviderId, requestedSkip / 20 + 1).getOrThrow()
+    // Outer backstop above the 120s discovery stage maximum; the runtime enforces the
+    // per-request stage timeout inside getMainPage.
+    val sections = withTimeoutOrNull(CLOUDSTREAM_DISCOVER_PAGE_TIMEOUT_MS) {
+        CloudStreamRepository.getMainPage(cloudStreamProviderId, requestedSkip / 20 + 1).getOrThrow()
+    } ?: throw IllegalStateException("CloudStream discover page timed out")
     return CatalogPage(
         items = sections.flatMap { it.second }.map { it.toMetaPreview() },
         rawItemCount = sections.sumOf { it.second.size },
@@ -82,7 +89,7 @@ internal suspend fun loadCloudStreamDiscoverPage(
 internal suspend fun cloudSearchSections(
     query: String,
     plugins: List<CloudStreamPluginItem>,
-    onSection: (HomeCatalogSection) -> Unit,
+    onSection: suspend (HomeCatalogSection) -> Unit,
 ): List<HomeCatalogSection> = coroutineScope {
     val semaphore = Semaphore(CLOUDSTREAM_SEARCH_CONCURRENCY)
     val sectionMutex = Mutex()

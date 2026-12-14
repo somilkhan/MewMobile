@@ -6,6 +6,8 @@ import com.nuvio.app.features.plugins.PluginRepositoryItem
 import com.nuvio.app.features.plugins.PluginRuntimeResult
 import com.nuvio.app.features.plugins.PluginScraper
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runBlocking
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.streams_plugin_repository_fallback
@@ -15,6 +17,8 @@ internal data class InstalledStreamAddonTarget(
     val addonName: String,
     val addonId: String,
     val manifest: AddonManifest,
+    /** The installed addon's URL, which places built-in Usenet among the addons. */
+    val manifestUrl: String = "",
 )
 
 internal fun ManagedAddon.streamAddonInstanceId(manifestId: String): String =
@@ -82,6 +86,21 @@ internal suspend fun <T> runCatchingUnlessCancelled(block: suspend () -> T): Res
         Result.failure(error)
     }
 
+/**
+ * Like [runCatchingUnlessCancelled], but a [CancellationException] thrown by
+ * an internal timeout (`withTimeout` cancels only its own child scope while
+ * the caller is still active) is returned as an ordinary [Result.failure];
+ * only real caller cancellation propagates. `ensureActive()` rethrows iff
+ * the caller's job is actually cancelled.
+ */
+internal suspend fun <T> runCatchingUnlessCallerCancelled(block: suspend () -> T): Result<T> =
+    try {
+        runCatchingUnlessCancelled(block)
+    } catch (error: CancellationException) {
+        currentCoroutineContext().ensureActive()
+        Result.failure(error)
+    }
+
 internal fun PluginRuntimeResult.toStreamItem(
     scraper: PluginScraper,
     addonName: String = scraper.name,
@@ -109,20 +128,21 @@ internal fun PluginRuntimeResult.toStreamItem(
 
     return StreamItem(
         name = name ?: title,
-        title = title, // Mew hook: keep the plugin title for stream cards
+        title = title, // Mew hook
         description = subtitleParts.joinToString(" • ").ifBlank { null },
         url = url,
         infoHash = infoHash,
-        sourceName = provider?.takeIf { it.isNotBlank() } ?: scraper.name, // Mew hook: per-provider source name
+        sourceName = provider?.takeIf { it.isNotBlank() } ?: scraper.name, // Mew hook
         addonName = addonName,
         addonId = addonId,
         streamType = normalizeStreamType(type),
         behaviorHints = if (requestHeaders.isEmpty()) {
-            StreamBehaviorHints()
+            StreamBehaviorHints(clearKeys = clearKeys)
         } else {
             StreamBehaviorHints(
                 notWebReady = true,
                 proxyHeaders = StreamProxyHeaders(request = requestHeaders),
+                clearKeys = clearKeys,
             )
         },
         externalSubtitles = subtitles?.map {

@@ -1,6 +1,6 @@
 package com.nuvio.app.features.downloads
 
-import co.touchlab.kermit.Logger
+import com.nuvio.app.core.logging.InAppLogger
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MetaVideo
 import com.nuvio.app.features.profiles.ProfileRepository
@@ -18,7 +18,7 @@ internal data class BatchQueueItem(
 )
 
 /**
- * Turns the sources chosen in the batch download dialog into downloads, one episode at a time,
+ * Turns the sources chosen in the batch download dialog into downloads,
  * through the same enqueue path as the episode download sheet.
  */
 internal object BatchDownloadQueuer {
@@ -28,8 +28,8 @@ internal object BatchDownloadQueuer {
     private var queueJob = SupervisorJob()
 
     fun queue(meta: MetaDetails, items: List<BatchQueueItem>) {
-        val log = Logger.withTag("Downloads/Batch")
         val startingProfileId = ProfileRepository.activeProfileId
+        val queueMode = EpisodeDownloadSettingsStorage.load().downloadMode
         scope.launch(queueJob) {
             for (item in items) {
                 if (ProfileRepository.activeProfileId != startingProfileId) break
@@ -45,16 +45,16 @@ internal object BatchDownloadQueuer {
                         background = meta.background,
                         targets = listOf(target),
                         selectedOption = item.option,
-                        queueMode = DownloadQueueMode.OneAtATime,
+                        queueMode = queueMode,
                     )
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Throwable) {
-                    log.w(error) { "enqueue failed for S${target.seasonNumber}E${target.episodeNumber}" }
+                    InAppLogger.warn("Downloads/Batch", "enqueue failed for S${target.seasonNumber}E${target.episodeNumber}: ${error.message}")
                     null
                 }
-                if (result == null || result.started + result.replaced + result.awaitingSource == 0) {
-                    log.d { "enqueue returned nothing for S${target.seasonNumber}E${target.episodeNumber}" }
+                if (result == null || result.started + result.replaced == 0) {
+                    InAppLogger.warn("Downloads/Batch", "enqueue returned nothing for S${target.seasonNumber}E${target.episodeNumber}")
                 }
             }
         }

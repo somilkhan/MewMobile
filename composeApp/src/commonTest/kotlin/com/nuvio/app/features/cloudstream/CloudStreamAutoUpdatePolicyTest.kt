@@ -1,6 +1,7 @@
 package com.nuvio.app.features.cloudstream
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -83,6 +84,28 @@ class CloudStreamAutoUpdatePolicyTest {
     @Test
     fun repositoryRefreshDisablesEnabledPluginWhenItBecomesIncompatible() {
         assertFalse(shouldKeepCloudStreamPluginEnabled(true, statusCanInstall = true, compatibilityIsRunnable = false))
+    }
+
+    @Test
+    fun pluginLoadBackoffDoublesAndCapsAtFiveMinutes() {
+        assertEquals(30_000L, cloudStreamPluginLoadBackoffMs(1))
+        assertEquals(60_000L, cloudStreamPluginLoadBackoffMs(2))
+        assertEquals(120_000L, cloudStreamPluginLoadBackoffMs(3))
+        assertEquals(240_000L, cloudStreamPluginLoadBackoffMs(4))
+        assertEquals(300_000L, cloudStreamPluginLoadBackoffMs(5))
+        assertEquals(300_000L, cloudStreamPluginLoadBackoffMs(9))
+        assertEquals(30_000L, cloudStreamPluginLoadBackoffMs(0))
+        assertEquals(30_000L, cloudStreamPluginLoadBackoffMs(-3))
+    }
+
+    @Test
+    fun pluginLoadRetryWaitsForBackoffUnlessFingerprintChanged() {
+        // Same fingerprint: blocked before the deadline, allowed at/after it.
+        assertFalse(shouldRetryCloudStreamPluginLoad(true, nowMs = 999L, nextRetryAtMs = 1_000L))
+        assertTrue(shouldRetryCloudStreamPluginLoad(true, nowMs = 1_000L, nextRetryAtMs = 1_000L))
+        assertTrue(shouldRetryCloudStreamPluginLoad(true, nowMs = 1_001L, nextRetryAtMs = 1_000L))
+        // Changed fingerprint retries immediately, even inside the backoff window.
+        assertTrue(shouldRetryCloudStreamPluginLoad(false, nowMs = 0L, nextRetryAtMs = 1_000L))
     }
 
     @Test

@@ -2,14 +2,13 @@ name: PR Template Check
 
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened, ready_for_review]
+    types: [opened, edited, synchronize, reopened]
 
 permissions:
   pull-requests: read
 
 jobs:
   validate_pr_body:
-    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
       - name: Validate required PR sections
@@ -121,10 +120,8 @@ jobs:
               cleanedContent("Issue or approval") || "",
               cleanedContent("Linked issues") || "",
             ].join(" ");
-            const hasExplicitMaintainerApproval =
-              /approved in maintainer conversation|maintainer-requested project direction|explicit maintainer approval/i.test(issueText);
-            if (issueRequired && !hasIssueReference(issueText) && !hasExplicitMaintainerApproval) {
-              failedRules.push("Bug fixes, UI glitch fixes, behavior fixes, and approved changes must link an issue or state the explicit maintainer approval.");
+            if (issueRequired && !hasIssueReference(issueText)) {
+              failedRules.push("Bug fixes, UI glitch fixes, behavior fixes, and approved changes must link an issue or approved request.");
             }
 
             const uiChanged = checkedLines(impactContent).some((line) =>

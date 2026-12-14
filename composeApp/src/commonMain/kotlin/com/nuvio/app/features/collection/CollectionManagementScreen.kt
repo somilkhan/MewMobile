@@ -1,5 +1,3 @@
-@file:Suppress("DEPRECATION") // LocalClipboardManager is the clipboard API exposed by this Compose dependency.
-
 package com.nuvio.app.features.collection
 
 import androidx.compose.foundation.layout.Arrangement

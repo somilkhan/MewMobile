@@ -1,7 +1,7 @@
+@file:OptIn(kotlinx.coroutines.FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+
 package com.nuvio.app.features.settings
 
-import com.nuvio.app.features.watchprogress.ContinueWatchingItem
-import com.nuvio.app.features.details.FavoritePerson
 import com.nuvio.app.core.ui.background.LocalAppBackgroundActive
 import com.nuvio.app.core.ui.background.appBackgroundCover
 import com.nuvio.app.core.ui.background.appGlassBackdrop
@@ -114,11 +114,15 @@ import com.nuvio.app.core.ui.accentBrush
 import com.nuvio.app.core.ui.gradientMask
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.themePalette
+import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.NuvioAsyncImage
 import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.details.MetaLookupOutcome
 import com.nuvio.app.features.details.MetaDetails
+import com.nuvio.app.features.details.FavoritePerson
+import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 import com.nuvio.app.features.home.MetaPreview
+import com.nuvio.app.features.downloads.DownloadNetworkGuard
 import com.nuvio.app.features.library.LibraryItem
 import com.nuvio.app.features.library.LibraryRepository
 import com.nuvio.app.features.library.LibraryUiState
@@ -129,6 +133,7 @@ import com.nuvio.app.features.library.warmLibraryReleaseSchedule
 import com.nuvio.app.features.profiles.AvatarCatalogItem
 import com.nuvio.app.features.profiles.AvatarRepository
 import com.nuvio.app.features.profiles.NuvioProfile
+import com.nuvio.app.features.profiles.ProfileBackgroundBackdrop
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.profiles.parseHexColor
 import com.nuvio.app.features.profiles.profileAvatarImageUrl
@@ -151,7 +156,14 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -185,9 +197,9 @@ internal fun LazyListScope.profileInsightsContent(
             onEditProfile = onEditProfile,
             onPosterClick = onPosterClick,
             onBack = onBack,
-            onContinueWatchingClick = onContinueWatchingClick, // Mew hook
-            onFavoritePersonClick = onFavoritePersonClick, // Mew hook
-            onFavoritePeopleViewAllClick = onFavoritePeopleViewAllClick, // Mew hook
+            onContinueWatchingClick = onContinueWatchingClick,
+            onFavoritePersonClick = onFavoritePersonClick,
+            onFavoritePeopleViewAllClick = onFavoritePeopleViewAllClick,
         )
     }
 }
@@ -205,15 +217,10 @@ private fun ProfileInsightsBody(
 ) {
     val profileState by ProfileRepository.state.collectAsStateWithLifecycle()
     val avatars by AvatarRepository.avatars.collectAsStateWithLifecycle()
-    val watchProgressState by remember {
+    remember {
         WatchProgressRepository.ensureLoaded()
-        WatchProgressRepository.uiState
-    }.collectAsStateWithLifecycle()
-    val watchedState by remember {
         WatchedRepository.ensureLoaded()
-        WatchedRepository.uiState
-    }.collectAsStateWithLifecycle()
-    val fullyWatchedSeriesKeys by WatchedRepository.fullyWatchedSeriesKeys.collectAsStateWithLifecycle()
+    }
     val libraryState by remember {
         LibraryRepository.ensureLoaded()
         LibraryRepository.uiState
@@ -252,10 +259,6 @@ private fun ProfileInsightsBody(
     val core by produceState(
         ProfileInsightsSnapshotCache.coreFor(activeProfileIndex),
         activeProfileIndex,
-        watchProgressState,
-        watchedState,
-        fullyWatchedSeriesKeys,
-        libraryState,
         todayIsoDate,
         continueTitle,
         watchedTitle,
@@ -265,37 +268,46 @@ private fun ProfileInsightsBody(
         upcomingTitle,
     ) {
         val profileIndex = activeProfileIndex
-        val progressSnapshot = watchProgressState
-        val watchedSnapshot = watchedState
-        val fullyWatchedSnapshot = fullyWatchedSeriesKeys
-        val librarySnapshot = libraryState
-        val computed = withContext(Dispatchers.Default) {
-            try {
-                buildProfileInsightsCore(
-                    profileIndex = profileIndex,
-                    watchProgressState = progressSnapshot,
-                    watchedState = watchedSnapshot,
-                    fullyWatchedSeriesKeys = fullyWatchedSnapshot,
-                    libraryState = librarySnapshot,
-                    todayIsoDate = todayIsoDate,
-                    continueTitle = continueTitle,
-                    watchedTitle = watchedTitle,
-                    completedTitle = completedTitle,
-                    ongoingTitle = ongoingTitle,
-                    libraryTitle = libraryTitle,
-                    upcomingTitle = upcomingTitle,
-                )
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                profileInsightsLog.e(error) { "Failed to build profile insights profile=$profileIndex" }
-                null
+        combine(
+            WatchProgressRepository.uiState.map { it.entries }.distinctUntilChanged { old, new -> old === new },
+            WatchedRepository.uiState.map { it.items }.distinctUntilChanged { old, new -> old === new },
+            WatchedRepository.fullyWatchedSeriesKeys.distinctUntilChanged { old, new -> old === new },
+            LibraryRepository.uiState.map { it.items }.distinctUntilChanged { old, new -> old === new },
+        ) { progressEntries, watchedItems, fullyWatchedKeys, libraryItems ->
+            ProfileInsightsCoreInputs(progressEntries, watchedItems, fullyWatchedKeys, libraryItems)
+        }
+            .debounce(ProfileInsightsCoreDebounceMs)
+            .mapLatest { inputs ->
+                withContext(Dispatchers.Default) {
+                    try {
+                        buildProfileInsightsCore(
+                            profileIndex = profileIndex,
+                            watchProgressState = WatchProgressUiState(entries = inputs.progressEntries),
+                            watchedState = WatchedUiState(items = inputs.watchedItems),
+                            fullyWatchedSeriesKeys = inputs.fullyWatchedSeriesKeys,
+                            libraryState = LibraryUiState(items = inputs.libraryItems),
+                            todayIsoDate = todayIsoDate,
+                            continueTitle = continueTitle,
+                            watchedTitle = watchedTitle,
+                            completedTitle = completedTitle,
+                            ongoingTitle = ongoingTitle,
+                            libraryTitle = libraryTitle,
+                            upcomingTitle = upcomingTitle,
+                        )
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Throwable) {
+                        profileInsightsLog.e(error) { "Failed to build profile insights profile=$profileIndex" }
+                        null
+                    }
+                }
             }
-        }
-        if (computed != null) {
-            ProfileInsightsSnapshotCache.rememberCore(computed)
-            value = computed
-        }
+            .collect { computed ->
+                if (computed != null) {
+                    ProfileInsightsSnapshotCache.rememberCore(computed)
+                    value = computed
+                }
+            }
     }
     val activeCore = core?.takeIf { snapshot -> snapshot.profileIndex == activeProfileIndex }
     val titleFacts by ProfileTitleFactsStore.facts.collectAsStateWithLifecycle()
@@ -527,7 +539,6 @@ private fun ProfileInsightsHeroBounded(
                     .appGlassBackdrop(shape)
                     .background(tokens.colors.surface, shape),
             )
-            MewProfileHeroBackground(profile, Modifier.matchParentSize()) // Mew hook
         } else {
             Box(
                 modifier = Modifier
@@ -637,7 +648,6 @@ private fun ProfileInsightsHeroCinematic(
                         .matchParentSize()
                         .appBackgroundCover(Color.Transparent),
                 )
-                MewProfileHeroBackground(profile, Modifier.matchParentSize()) // Mew hook
             }
             val leftInset = tokens.spacing.screenHorizontal + 40.dp
             val rightInset = tokens.spacing.screenHorizontal + 160.dp
@@ -1112,15 +1122,28 @@ private fun ProfileInsightPosterTile(
     var resolvedReleaseInfo by remember(item.id, cachedReleaseInfo) {
         mutableStateOf(cachedReleaseInfo)
     }
-
-    LaunchedEffect(item.id, item.lookupType, item.lookupId, cachedImageUrl, cachedReleaseInfo) {
-        resolvedImageUrl = cachedImageUrl
-        resolvedReleaseInfo = cachedReleaseInfo
-        if (cachedImageUrl != null && cachedReleaseInfo != null) return@LaunchedEffect
-        val (artwork, releaseInfo) = profileFetchPosterMetadata(item.lookupType, item.lookupId)
-        resolvedImageUrl = cachedImageUrl ?: artwork
-        resolvedReleaseInfo = cachedReleaseInfo ?: releaseInfo
+    val storedTitle = item.title.profileDisplayName(item.lookupId)
+    val cachedTitle = remember(item.id, storedTitle, cachedMeta) {
+        storedTitle ?: cachedMeta?.name.profileDisplayName(item.lookupId)
     }
+    var resolvedTitle by remember(item.id, cachedTitle) { mutableStateOf(cachedTitle) }
+    var imageFailed by remember(item.id) { mutableStateOf(false) }
+    val metaArtwork = remember(item.id, cachedMeta) { cachedMeta.profileMetaArtworkUrl() }
+
+    LaunchedEffect(item.id, item.lookupType, item.lookupId, cachedImageUrl, cachedReleaseInfo, cachedTitle, imageFailed) {
+        if (!imageFailed) resolvedImageUrl = cachedImageUrl
+        resolvedReleaseInfo = cachedReleaseInfo
+        resolvedTitle = cachedTitle
+        val needsArtwork = resolvedImageUrl == null || (imageFailed && metaArtwork == null)
+        if (!needsArtwork && cachedReleaseInfo != null && cachedTitle != null) return@LaunchedEffect
+        val fetched = profileFetchPosterMetadata(item.lookupType, item.lookupId)
+        if (needsArtwork) {
+            fetched.artwork?.takeIf { it != resolvedImageUrl }?.let { resolvedImageUrl = it }
+        }
+        resolvedReleaseInfo = cachedReleaseInfo ?: fetched.releaseInfo
+        resolvedTitle = cachedTitle ?: fetched.title
+    }
+    val displayTitle = resolvedTitle ?: item.title
 
     val cleanType = item.lookupType?.trim()?.takeIf { it.isNotBlank() }
     val cleanId = item.lookupId?.trim()?.takeIf { it.isNotBlank() }
@@ -1141,7 +1164,7 @@ private fun ProfileInsightPosterTile(
                     MetaPreview(
                         id = cleanId,
                         type = cleanType,
-                        name = item.title,
+                        name = displayTitle,
                         poster = resolvedImageUrl,
                         releaseInfo = resolvedReleaseInfo,
                     ),
@@ -1162,16 +1185,20 @@ private fun ProfileInsightPosterTile(
             contentAlignment = Alignment.Center,
         ) {
             if (resolvedImageUrl != null) {
-                NuvioAsyncImage(
-                    imageUrl = resolvedImageUrl.orEmpty(),
-                    contentDescription = item.title,
+                AsyncImage(
+                    model = resolvedImageUrl,
+                    contentDescription = displayTitle,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
-                    animateIfPossible = true,
+                    onError = {
+                        val fallback = metaArtwork?.takeIf { it != resolvedImageUrl }
+                        if (fallback != null) resolvedImageUrl = fallback
+                        imageFailed = true
+                    },
                 )
             } else {
                 Text(
-                    text = item.title.take(1).uppercase(),
+                    text = displayTitle.take(1).uppercase(),
                     style = MaterialTheme.typography.headlineMedium,
                     color = tokens.colors.textMuted,
                     fontWeight = FontWeight.Black,
@@ -1179,7 +1206,7 @@ private fun ProfileInsightPosterTile(
             }
         }
         Text(
-            text = item.title,
+            text = displayTitle,
             style = MaterialTheme.typography.labelLarge,
             color = tokens.colors.textPrimary,
             fontWeight = FontWeight.SemiBold,
@@ -1705,12 +1732,13 @@ private class ProfileInsightsCore(
     private val watchedDurationRefs: List<ProfileWatchedDurationRef>,
     val hydrationRequest: ProfileTitleHydrationRequest,
 ) {
-    fun resolveStats(facts: Map<String, ProfileTitleFacts>): ProfileInsightsStats {
+    suspend fun resolveStats(facts: Map<String, ProfileTitleFacts>): ProfileInsightsStats {
         val watchTime = profileWatchTimeSplit(
             progressDurationByKey = progressDurationByKey,
             watchedDurationRefs = watchedDurationRefs,
             facts = facts,
         )
+        currentCoroutineContext().ensureActive()
         val segments = buildProfileWatchedTitleGenreSegments(
             titleKeys = typeBalance.titleKeys,
             libraryGenresByKey = libraryGenresByKey,
@@ -1753,7 +1781,16 @@ private object ProfileInsightsSnapshotCache {
     }
 }
 
-private fun buildProfileInsightsCore(
+private class ProfileInsightsCoreInputs(
+    val progressEntries: List<WatchProgressEntry>,
+    val watchedItems: List<WatchedItem>,
+    val fullyWatchedSeriesKeys: Set<String>,
+    val libraryItems: List<LibraryItem>,
+)
+
+private const val ProfileInsightsCoreDebounceMs = 300L
+
+private suspend fun buildProfileInsightsCore(
     profileIndex: Int,
     watchProgressState: WatchProgressUiState,
     watchedState: WatchedUiState,
@@ -1781,6 +1818,7 @@ private fun buildProfileInsightsCore(
                 entry.episodeNumber,
             ).joinToString("|")
         }
+    currentCoroutineContext().ensureActive()
     val continueEntries = progressEntries.profileInsightContinueWatchingEntries()
     val libraryItems = libraryState.items.filter(LibraryItem::isProfileInsightContent)
     val watchedItems = watchedState.items.filter(WatchedItem::isProfileInsightContent)
@@ -1790,6 +1828,7 @@ private fun buildProfileInsightsCore(
         libraryItems = libraryItems,
         progressEntries = progressEntries,
     )
+    currentCoroutineContext().ensureActive()
     val completedContentItems = watchedBuckets.completedItems
     val watchedMovieItems = watchedBuckets.watchedMovieItems
     val ongoingSeriesItems = watchedBuckets.ongoingSeriesItems
@@ -1801,6 +1840,7 @@ private fun buildProfileInsightsCore(
         progressEntries = progressEntries,
         fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
     )
+    currentCoroutineContext().ensureActive()
     val movieSeriesTotal = typeBalance.titleTotal
     val movieShare = typeBalance.movieShare
     val libraryGenresByKey = profileLibraryGenresByKey(libraryItems)
@@ -1812,6 +1852,7 @@ private fun buildProfileInsightsCore(
         progressEntries = progressEntries,
         recentCutoff = recentCutoff,
     )
+    currentCoroutineContext().ensureActive()
     val upcomingLibraryCount = libraryItems.count { item ->
         item.profileReleaseIsoDate()?.let { releaseDate -> releaseDate >= todayIsoDate } == true
     }
@@ -2104,9 +2145,9 @@ private fun buildProfileWatchedContentBuckets(
             ProfileCompletedContentItem(
                 id = item.id,
                 kind = "movie",
-                title = item.name.trim().takeIf { it.isNotBlank() }
-                    ?: libraryItem?.name?.trim()?.takeIf { it.isNotBlank() }
-                    ?: progressItem?.title?.trim()?.takeIf { it.isNotBlank() }
+                title = item.name.profileDisplayName(item.id)
+                    ?: libraryItem?.name.profileDisplayName(item.id)
+                    ?: progressItem?.title.profileDisplayName(item.id)
                     ?: item.id,
                 releaseInfo = item.releaseInfo?.trim()?.takeIf { it.isNotBlank() }
                     ?: libraryItem?.releaseInfo?.trim()?.takeIf { it.isNotBlank() },
@@ -2142,10 +2183,10 @@ private fun buildProfileWatchedContentBuckets(
                 completedSeriesItems += ProfileCompletedContentItem(
                     id = representative.id,
                     kind = "series",
-                    title = topLevelMarker?.name?.trim()?.takeIf { it.isNotBlank() }
-                        ?: libraryItem?.name?.trim()?.takeIf { it.isNotBlank() }
-                        ?: progressItem?.title?.trim()?.takeIf { it.isNotBlank() }
-                        ?: representative.name.trim().takeIf { it.isNotBlank() }
+                    title = topLevelMarker?.name.profileDisplayName(representative.id)
+                        ?: libraryItem?.name.profileDisplayName(representative.id)
+                        ?: progressItem?.title.profileDisplayName(representative.id)
+                        ?: representative.name.profileDisplayName(representative.id)
                         ?: representative.id,
                     releaseInfo = topLevelMarker?.releaseInfo?.trim()?.takeIf { it.isNotBlank() }
                         ?: libraryItem?.releaseInfo?.trim()?.takeIf { it.isNotBlank() }
@@ -2164,9 +2205,9 @@ private fun buildProfileWatchedContentBuckets(
                 ongoingSeriesItems += ProfileCompletedContentItem(
                     id = representative.id,
                     kind = "series",
-                    title = libraryItem?.name?.trim()?.takeIf { it.isNotBlank() }
-                        ?: progressItem?.title?.trim()?.takeIf { it.isNotBlank() }
-                        ?: representative.name.trim().takeIf { it.isNotBlank() }
+                    title = libraryItem?.name.profileDisplayName(representative.id)
+                        ?: progressItem?.title.profileDisplayName(representative.id)
+                        ?: representative.name.profileDisplayName(representative.id)
                         ?: representative.id,
                     releaseInfo = libraryItem?.releaseInfo?.trim()?.takeIf { it.isNotBlank() }
                         ?: representative.releaseInfo?.trim()?.takeIf { it.isNotBlank() },
@@ -2400,9 +2441,16 @@ private fun WatchProgressEntry.profileArtworkUrl(): String? =
         ?: background?.takeIf { it.isNotBlank() }
         ?: episodeThumbnail?.takeIf { it.isNotBlank() }
 
-private suspend fun profileFetchPosterMetadata(type: String?, id: String?): Pair<String?, String?> {
+private data class ProfilePosterMetadata(
+    val artwork: String?,
+    val releaseInfo: String?,
+    val title: String?,
+)
+
+private suspend fun profileFetchPosterMetadata(type: String?, id: String?): ProfilePosterMetadata {
     var artwork: String? = null
     var releaseInfo: String? = null
+    var title: String? = null
 
     for ((lookupType, lookupId) in profileMetaLookupCandidates(type, id)) {
         val meta = MetaDetailsRepository.peek(type = lookupType, id = lookupId)
@@ -2417,14 +2465,25 @@ private suspend fun profileFetchPosterMetadata(type: String?, id: String?): Pair
         if (meta != null) {
             artwork = artwork ?: meta.profileMetaArtworkUrl()
             releaseInfo = releaseInfo ?: meta.releaseInfo?.trim()?.takeIf { it.isNotBlank() }
-            if (artwork != null && releaseInfo != null) {
-                return artwork to releaseInfo
+            title = title ?: meta.name.trim().takeIf { it.isNotBlank() && !it.looksLikeProfileContentId(id) }
+            if (artwork != null && releaseInfo != null && title != null) {
+                return ProfilePosterMetadata(artwork, releaseInfo, title)
             }
         }
     }
 
-    return artwork to releaseInfo
+    return ProfilePosterMetadata(artwork, releaseInfo, title)
 }
+
+private val profileContentIdRegex = Regex("^(tt\\d+|(tmdb|tvdb|kitsu|mal|anilist|anidb|trakt)[:_-]\\S+)$", RegexOption.IGNORE_CASE)
+
+private fun String.looksLikeProfileContentId(id: String?): Boolean {
+    val value = trim()
+    return value.equals(id?.trim(), ignoreCase = true) || profileContentIdRegex.matches(value)
+}
+
+private fun String?.profileDisplayName(id: String?): String? =
+    this?.trim()?.takeIf { it.isNotBlank() && !it.looksLikeProfileContentId(id) }
 
 private fun MetaDetails?.profileMetaArtworkUrl(): String? =
     this?.poster?.trim()?.takeIf { it.isNotBlank() }
@@ -2641,6 +2700,8 @@ private data class StoredProfileTitleFacts(
     @SerialName("f") val failures: Map<String, Long> = emptyMap(),
     @SerialName("u") val refreshedAtByProfile: Map<String, Long> = emptyMap(),
     @SerialName("s") val fullSnapshotAtByProfile: Map<String, Long> = emptyMap(),
+    @SerialName("b") val budgetWindowStartedAtEpochMs: Long = 0L,
+    @SerialName("n") val fetchesInWindow: Int = 0,
 )
 
 @Serializable
@@ -2698,7 +2759,8 @@ private object ProfileTitleFactsStore {
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    private const val FETCH_BUDGET_PER_WINDOW = 150
+    private const val FETCH_BUDGET_PER_WINDOW_WIFI = 500
+    private const val FETCH_BUDGET_PER_WINDOW_CELLULAR = 150
     private const val FETCH_BUDGET_WINDOW_MS = 60L * 60_000L
     private var budgetWindowStartedAtEpochMs = 0L
     private var fetchesInWindow = 0
@@ -2706,6 +2768,12 @@ private object ProfileTitleFactsStore {
     private var lastRequest: ProfileTitleHydrationRequest? = null
     private var resumeJob: Job? = null
     private val fullSnapshotAtByProfile = mutableMapOf<Int, Long>()
+
+    private val _resumeAtEpochMs = MutableStateFlow<Long?>(null)
+    val resumeAtEpochMs: StateFlow<Long?> = _resumeAtEpochMs.asStateFlow()
+
+    private fun fetchBudgetPerWindow(): Int =
+        if (DownloadNetworkGuard.isOnWifi()) FETCH_BUDGET_PER_WINDOW_WIFI else FETCH_BUDGET_PER_WINDOW_CELLULAR
 
     private val _facts = MutableStateFlow<Map<String, ProfileTitleFacts>>(emptyMap())
     val facts: StateFlow<Map<String, ProfileTitleFacts>> = _facts.asStateFlow()
@@ -2745,6 +2813,17 @@ private object ProfileTitleFactsStore {
             val index = profileId.toIntOrNull() ?: return@forEach
             if (index !in fullSnapshotAtByProfile) fullSnapshotAtByProfile[index] = snapshotAt
         }
+        if (stored.budgetWindowStartedAtEpochMs > budgetWindowStartedAtEpochMs) {
+            budgetWindowStartedAtEpochMs = stored.budgetWindowStartedAtEpochMs
+            fetchesInWindow = maxOf(fetchesInWindow, stored.fetchesInWindow)
+        }
+    }
+
+    fun onAppForegrounded() {
+        val resumeAt = _resumeAtEpochMs.value ?: return
+        resumeJob?.cancel()
+        resumeJob = null
+        scheduleResume(resumeAt)
     }
 
     fun fullSnapshotAt(profileId: Int): Long? = fullSnapshotAtByProfile[profileId]
@@ -2758,6 +2837,7 @@ private object ProfileTitleFactsStore {
         ensureLoaded()
         resumeJob?.cancel()
         resumeJob = null
+        _resumeAtEpochMs.value = null
         _facts.value = emptyMap()
         failures.clear()
         attemptedFetchKeys.clear()
@@ -2825,8 +2905,11 @@ private object ProfileTitleFactsStore {
                 _facts.value[key].needsFetch(now) &&
                 failures[key]?.let { failedAt -> now - failedAt < FAILURE_RETRY_AFTER_MS } != true
         }
-        if (candidates.isEmpty()) return
-        val remainingBudget = FETCH_BUDGET_PER_WINDOW - fetchesInWindow
+        if (candidates.isEmpty()) {
+            _resumeAtEpochMs.value = null
+            return
+        }
+        val remainingBudget = fetchBudgetPerWindow() - fetchesInWindow
         if (remainingBudget <= 0) {
             scheduleResume(budgetWindowStartedAtEpochMs + FETCH_BUDGET_WINDOW_MS)
             return
@@ -2876,17 +2959,21 @@ private object ProfileTitleFactsStore {
         } finally {
             publish(pending)
         }
+        scheduleSave()
         val afterRun = WatchedClock.nowEpochMs()
         when {
             pausedUntilEpochMs > afterRun -> scheduleResume(pausedUntilEpochMs)
             candidates.size > targets.size -> scheduleResume(budgetWindowStartedAtEpochMs + FETCH_BUDGET_WINDOW_MS)
+            else -> _resumeAtEpochMs.value = null
         }
     }
 
     private fun scheduleResume(atEpochMs: Long) {
         if (resumeJob?.isActive == true) return
+        _resumeAtEpochMs.value = atEpochMs
         resumeJob = mainScope.launch {
             delay((atEpochMs - WatchedClock.nowEpochMs()).coerceAtLeast(1_000L))
+            _resumeAtEpochMs.value = null
             lastRequest?.let { request -> hydrate(request) }
         }
     }
@@ -2910,10 +2997,12 @@ private object ProfileTitleFactsStore {
         val failuresSnapshot = failures.toMap()
         val refreshedSnapshot = _refreshedAtByProfile.value
         val fullSnapshotTimes = fullSnapshotAtByProfile.toMap()
+        val budgetStartedAt = budgetWindowStartedAtEpochMs
+        val budgetUsed = fetchesInWindow
         saveJob?.cancel()
         saveJob = ioScope.launch {
             delay(SAVE_DEBOUNCE_MS)
-            writeToDisk(factsSnapshot, failuresSnapshot, refreshedSnapshot, fullSnapshotTimes)
+            writeToDisk(factsSnapshot, failuresSnapshot, refreshedSnapshot, fullSnapshotTimes, budgetStartedAt, budgetUsed)
         }
     }
 
@@ -2933,6 +3022,8 @@ private object ProfileTitleFactsStore {
         failuresSnapshot: Map<String, Long>,
         refreshedSnapshot: Map<Int, Long>,
         fullSnapshotTimes: Map<Int, Long>,
+        budgetStartedAt: Long,
+        budgetUsed: Int,
     ) {
         val now = WatchedClock.nowEpochMs()
         val stored = StoredProfileTitleFacts(
@@ -2940,6 +3031,8 @@ private object ProfileTitleFactsStore {
             failures = failuresSnapshot.filterValues { failedAt -> now - failedAt < FAILURE_RETRY_AFTER_MS },
             refreshedAtByProfile = refreshedSnapshot.mapKeys { (profileId, _) -> profileId.toString() },
             fullSnapshotAtByProfile = fullSnapshotTimes.mapKeys { (profileId, _) -> profileId.toString() },
+            budgetWindowStartedAtEpochMs = budgetStartedAt,
+            fetchesInWindow = budgetUsed,
         )
         try {
             ProfileTitleFactsStorage.save(json.encodeToString(StoredProfileTitleFacts.serializer(), stored))
@@ -2981,6 +3074,10 @@ private fun profileTitleFactsProgress(
 
 internal suspend fun clearProfileInsightTitleFacts() {
     ProfileTitleFactsStore.clearAll()
+}
+
+internal fun resumeProfileInsightTitleFacts() {
+    ProfileTitleFactsStore.onAppForegrounded()
 }
 
 private class ProfileInsightsRefreshContext(
@@ -3096,6 +3193,7 @@ private fun ProfileInsightsRefreshStatusRow(
     onRefresh: () -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
+    val resumeAtEpochMs by ProfileTitleFactsStore.resumeAtEpochMs.collectAsStateWithLifecycle()
     val now by produceState(WatchedClock.nowEpochMs()) {
         while (true) {
             delay(60_000L)
@@ -3132,12 +3230,24 @@ private fun ProfileInsightsRefreshStatusRow(
                 overflow = TextOverflow.Ellipsis,
             )
             if (factsProgress != null && factsProgress.detailsPending) {
+                val resumeInMinutes = resumeAtEpochMs
+                    ?.let { resumeAt -> ((resumeAt - now + ProfileInsightsMinuteMs - 1) / ProfileInsightsMinuteMs).toInt() }
+                    ?.takeIf { minutes -> minutes > 0 }
                 Text(
-                    text = stringResource(
-                        Res.string.profile_insights_details_progress,
-                        factsProgress.detailsResolved,
-                        factsProgress.detailsTotal,
-                    ),
+                    text = if (resumeInMinutes != null) {
+                        stringResource(
+                            Res.string.profile_insights_details_progress_paused,
+                            factsProgress.detailsResolved,
+                            factsProgress.detailsTotal,
+                            resumeInMinutes,
+                        )
+                    } else {
+                        stringResource(
+                            Res.string.profile_insights_details_progress,
+                            factsProgress.detailsResolved,
+                            factsProgress.detailsTotal,
+                        )
+                    },
                     style = MaterialTheme.typography.labelSmall,
                     color = tokens.colors.textMuted,
                     maxLines = 1,

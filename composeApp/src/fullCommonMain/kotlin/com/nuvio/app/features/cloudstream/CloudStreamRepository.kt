@@ -5,8 +5,10 @@ import com.nuvio.app.features.addons.httpGetBytesWithHeaders
 import com.nuvio.app.features.addons.httpGetText
 import com.nuvio.app.features.addons.httpRequestRaw
 import com.nuvio.app.features.plugins.currentEpochMillis
+import com.nuvio.app.core.diagnostics.DiagnosticLogSeverity
 import com.nuvio.app.core.diagnostics.RuntimeDiagnostics
 import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.streams.runCatchingUnlessCallerCancelled
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -65,11 +67,34 @@ actual object CloudStreamRepository {
         mutableMapOf<String, Deferred<Result<List<CloudStreamPlaybackSource>>>>()
     private val loadLinksCache = LinkedHashMap<String, CachedCloudStreamLinks>(16, 0.75f, true)
     private val loadLinksCacheMutex = Mutex()
-    private val loadResultCache = LinkedHashMap<String, CloudStreamLoadItem>(16, 0.75f, true)
+    private val loadResultCache =
+        LinkedHashMap<String, CachedCloudStreamLoadResult>(16, 0.75f, true)
     private val loadResultCacheMutex = Mutex()
+    // Short-lived search-result cache: dedups re-queries per keystroke/back-navigation
+    // without serving stale catalogs. Successes (including empty) are cached; a search
+    // with any per-provider failure is not cached, so transient failures retry at once.
+    // Keyed by (normalized query, providerId filter, registryRevision, profileId); installs,
+    // removals, enable toggles and refreshes bump registryRevision and miss naturally.
+    private val searchResultCache =
+        LinkedHashMap<String, CachedCloudStreamSearch>(32, 0.75f, true)
+    private val searchResultCacheMutex = Mutex()
+    private val searchQueryWhitespace = Regex("\\s+")
     private const val LOAD_LINKS_CACHE_MAX_ENTRIES = 16
-    private const val LOAD_LINKS_CACHE_TTL_MS = 120_000L
+    // Matches upstream's saturated loadLinks cache behavior (20 minutes).
+    private const val LOAD_LINKS_CACHE_TTL_MS = 1_200_000L
     private const val LOAD_RESULT_CACHE_MAX_ENTRIES = 16
+    // Matches upstream's load-result cache lifetime (10 minutes).
+    private const val LOAD_RESULT_CACHE_TTL_MS = 600_000L
+    private const val SEARCH_CACHE_MAX_ENTRIES = 32
+    private const val SEARCH_CACHE_TTL_MS = 30_000L
+    // Main-page results are cached for 3 minutes on top of the in-flight
+    // coalescing below. Registry changes within the TTL may not be reflected
+    // until expiry; that staleness window is accepted for home-page sections.
+    private val mainPageCache =
+        LinkedHashMap<String, CachedCloudStreamMainPage>(16, 0.75f, true)
+    private val mainPageCacheMutex = Mutex()
+    private const val MAIN_PAGE_CACHE_MAX_ENTRIES = 16
+    private const val MAIN_PAGE_CACHE_TTL_MS = 180_000L
     private const val REPOSITORY_DISCOVERY_CONCURRENCY = 6
     private const val PROVIDER_REQUEST_CONCURRENCY = 4
 
@@ -82,6 +107,12 @@ actual object CloudStreamRepository {
             initialized = true
             _uiState.value = restoreState(profileId)
         }
+    }
+
+    actual fun initializeInBackground() {
+        // initialize() is idempotent under profileMutationLock: concurrent
+        // launches collapse into a single restore, later calls no-op.
+        scope.launch(Dispatchers.IO) { initialize() }
     }
 
     actual fun onProfileChanged(profileId: Int) {
@@ -110,6 +141,16 @@ actual object CloudStreamRepository {
         loadResultCacheMutex.tryLock().let { locked ->
             if (locked) {
                 try { loadResultCache.clear() } finally { loadResultCacheMutex.unlock() }
+            }
+        }
+        searchResultCacheMutex.tryLock().let { locked ->
+            if (locked) {
+                try { searchResultCache.clear() } finally { searchResultCacheMutex.unlock() }
+            }
+        }
+        mainPageCacheMutex.tryLock().let { locked ->
+            if (locked) {
+                try { mainPageCache.clear() } finally { mainPageCacheMutex.unlock() }
             }
         }
         CloudStreamPlatformRuntime.clear()
@@ -142,6 +183,16 @@ actual object CloudStreamRepository {
                 try { loadResultCache.clear() } finally { loadResultCacheMutex.unlock() }
             }
         }
+        searchResultCacheMutex.tryLock().let { locked ->
+            if (locked) {
+                try { searchResultCache.clear() } finally { searchResultCacheMutex.unlock() }
+            }
+        }
+        mainPageCacheMutex.tryLock().let { locked ->
+            if (locked) {
+                try { mainPageCache.clear() } finally { mainPageCacheMutex.unlock() }
+            }
+        }
         CloudStreamPlatformRuntime.clear()
         CloudStreamPlatformStorage.clearPackages()
         CloudStreamPlatformStorage.clearAllState()
@@ -160,7 +211,7 @@ actual object CloudStreamRepository {
         val manifestUrl = runCatching { resolveCloudStreamRepositoryInput(rawUrl) }
             .getOrElse { return AddCloudStreamRepositoryResult.Error(it.message ?: "Invalid repository URL") }
         if (_uiState.value.repositories.any { it.manifest.sourceUrl == manifestUrl }) {
-            return AddCloudStreamRepositoryResult.Error("CloudStream repository is already added")
+            return AddCloudStreamRepositoryResult.AlreadyAdded
         }
 
         return runCatching { fetchRepository(manifestUrl) }
@@ -171,10 +222,12 @@ actual object CloudStreamRepository {
                     } else {
                         _uiState.update { current ->
                             current.copy(
-                                repositories = current.repositories + CloudStreamRepositoryItem(repository),
+                                repositories = (current.repositories + CloudStreamRepositoryItem(repository))
+                                    .distinctBy { it.manifest.sourceUrl },
                                 plugins = (current.plugins + plugins.map(::newPluginItem))
                                     .distinctBy { it.metadata.id.value }
                                     .sortedBy { it.metadata.name.lowercase() },
+                                registryRevision = current.registryRevision + 1,
                             )
                         }
                         CloudStreamPlatformRuntime.registerNativeRepository(
@@ -229,6 +282,8 @@ actual object CloudStreamRepository {
                         gate.withPermit {
                             runCatching {
                                 CloudStreamRepositoryParser.parseRepository(url, httpGetText(url))
+                            }.onFailure { error ->
+                                log.w(error) { "CloudStream repository discovery failed ${redactCloudStreamUrlForLog(url)}" }
                             }.getOrNull()
                         }
                     }
@@ -244,7 +299,8 @@ actual object CloudStreamRepository {
                     )
                 }
             }
-            log.i { "CloudStream repository discovery found " + manifests.size + " repositories" }
+            val failedCount = repositoryUrls.size - manifests.size
+            log.i { "CloudStream repository discovery found " + manifests.size + " repositories, failed=" + failedCount }
             manifests.size
         }
     }
@@ -580,8 +636,23 @@ actual object CloudStreamRepository {
         if (!enabled) {
             CloudStreamPlatformRuntime.unload(pluginId)
         } else {
+            // Explicit user re-enable is an immediate retry: drop any memoized load
+            // failure so the next provider request loads right away.
+            CloudStreamPlatformRuntime.clearPluginLoadFailure(pluginId)
             val enabledPlugin = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
             if (enabledPlugin?.isRunnable == true) {
+                // Eagerly load so Dex failures surface on the card now (via the same
+                // memoized-error path as providerResult) instead of on first use.
+                scope.launch {
+                    val currentPlugin = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
+                    if (currentPlugin?.isRunnable != true) return@launch
+                    val provider = CloudStreamProviderRegistry.find(pluginId)
+                        ?: CloudStreamPlatformRuntime.provider(currentPlugin)
+                    if (provider == null) {
+                        CloudStreamPlatformRuntime.pluginLoadError(pluginId)
+                            ?.let { setPluginLoadError(pluginId, it) }
+                    }
+                }
             }
         }
     }
@@ -617,8 +688,26 @@ actual object CloudStreamRepository {
         providerId: String,
         page: Int,
     ): Result<List<Pair<String, List<CloudStreamSearchItem>>>> {
+        // initialize() first: on cold start currentProfileId is still the default (1)
+        // until restore runs, and the profile is baked into the cache key below.
+        initialize()
         val normalizedPage = page.coerceAtLeast(1)
-        val requestKey = providerId + ":" + normalizedPage
+        val operationProfileId = currentProfileId
+        val requestKey = operationProfileId.toString() + "\u0000" + providerId + ":" + normalizedPage
+        val now = currentEpochMillis()
+        val cachedSections = mainPageCacheMutex.withLock {
+            val entry = mainPageCache[requestKey]
+            if (entry != null && entry.expiresAtEpochMs <= now) {
+                mainPageCache.remove(requestKey)
+                null
+            } else {
+                entry?.sections
+            }
+        }
+        if (cachedSections != null) {
+            RuntimeDiagnostics.recordLog("cs-mainpage-cache-hit id=$providerId page=$normalizedPage sections=${cachedSections.size}")
+            return Result.success(cachedSections)
+        }
         RuntimeDiagnostics.recordLog("cs-mainpage-start id=$providerId page=$normalizedPage")
 
         val request = synchronized(mainPageRequestMutex) {
@@ -639,6 +728,15 @@ actual object CloudStreamRepository {
 
         return request.await()
             .onSuccess { sections ->
+                mainPageCacheMutex.withLock {
+                    mainPageCache[requestKey] = CachedCloudStreamMainPage(
+                        sections = sections,
+                        expiresAtEpochMs = currentEpochMillis() + MAIN_PAGE_CACHE_TTL_MS,
+                    )
+                    while (mainPageCache.size > MAIN_PAGE_CACHE_MAX_ENTRIES) {
+                        mainPageCache.remove(mainPageCache.entries.first().key)
+                    }
+                }
                 RuntimeDiagnostics.recordLog(
                     "cs-mainpage-success id=$providerId sections=${sections.size} items=${sections.sumOf { it.second.size }}",
                 )
@@ -646,6 +744,7 @@ actual object CloudStreamRepository {
             .onFailure { error ->
                 RuntimeDiagnostics.recordLog(
                     "cs-mainpage-failure id=$providerId error=${error.message?.take(160)}",
+                    DiagnosticLogSeverity.Warn,
                 )
             }
     }
@@ -661,6 +760,26 @@ actual object CloudStreamRepository {
         providerId: String?,
     ): List<Result<List<CloudStreamSearchItem>>> {
         initialize()
+        val normalizedQuery = query.trim().lowercase().replace(searchQueryWhitespace, " ")
+        val providerKey = if (providerId == null) "<all>" else "id:$providerId"
+        val operationProfileId = currentProfileId
+        val searchCacheKey =
+            normalizedQuery + "\u0000" + providerKey + "\u0000" + _uiState.value.registryRevision +
+                "\u0000" + operationProfileId
+        val now = currentEpochMillis()
+        val cachedSearch = searchResultCacheMutex.withLock {
+            val entry = searchResultCache[searchCacheKey]
+            if (entry != null && entry.expiresAtEpochMs <= now) {
+                searchResultCache.remove(searchCacheKey)
+                null
+            } else {
+                entry?.results
+            }
+        }
+        if (cachedSearch != null) {
+            RuntimeDiagnostics.recordLog("cs-search-cache-hit provider=${providerId ?: "<all>"} providers=${cachedSearch.size}")
+            return cachedSearch
+        }
         val activeIds = runnableProviderIds().filter { providerId == null || it == providerId }
         val startedAt = currentEpochMillis()
         RuntimeDiagnostics.recordLog("cs-search-start providers=${activeIds.size}")
@@ -672,23 +791,45 @@ actual object CloudStreamRepository {
                         RuntimeDiagnostics.recordLog("cs-search-provider-start id=$id")
                         providerResult(id) { search(query.trim()) }
                             .onSuccess { items -> RuntimeDiagnostics.recordLog("cs-search-provider-success id=$id count=${items.size}") }
-                            .onFailure { error -> RuntimeDiagnostics.recordLog("cs-search-provider-failure id=$id error=${error.message?.take(160)}") }
+                            .onFailure { error -> RuntimeDiagnostics.recordLog("cs-search-provider-failure id=$id error=${error.message?.take(160)}", DiagnosticLogSeverity.Warn) }
                     }
                 }
             }.map { it.await() }
         }
         RuntimeDiagnostics.recordLog("cs-search-complete providers=${activeIds.size} successful=${results.count { it.isSuccess }} results=${results.sumOf { it.getOrNull()?.size ?: 0 }} durationMs=${currentEpochMillis() - startedAt}")
+        // Only cache fully successful searches (empty results included); any
+        // per-provider failure leaves the search uncached so it can retry.
+        if (results.all { it.isSuccess }) {
+            searchResultCacheMutex.withLock {
+                searchResultCache[searchCacheKey] = CachedCloudStreamSearch(
+                    results = results,
+                    expiresAtEpochMs = currentEpochMillis() + SEARCH_CACHE_TTL_MS,
+                )
+                while (searchResultCache.size > SEARCH_CACHE_MAX_ENTRIES) {
+                    searchResultCache.remove(searchResultCache.entries.first().key)
+                }
+            }
+        }
         return results
     }
 
     actual suspend fun load(providerId: String, data: String): Result<CloudStreamLoadItem> {
         initialize()
-        val cacheKey = "$providerId\\u0000$data"
-        loadResultCacheMutex.withLock {
-            loadResultCache[cacheKey]
-        }?.let { cached ->
+        val operationProfileId = currentProfileId
+        val cacheKey = "$operationProfileId\\u0000$providerId\\u0000$data"
+        val now = currentEpochMillis()
+        val cachedItem = loadResultCacheMutex.withLock {
+            val entry = loadResultCache[cacheKey]
+            if (entry != null && entry.expiresAtEpochMs <= now) {
+                loadResultCache.remove(cacheKey)
+                null
+            } else {
+                entry?.item
+            }
+        }
+        if (cachedItem != null) {
             RuntimeDiagnostics.recordLog("cs-load-cache-hit id=$providerId dataLength=${data.length}")
-            return Result.success(cached)
+            return Result.success(cachedItem)
         }
 
         val normalizedData = data.trimStart()
@@ -704,8 +845,12 @@ actual object CloudStreamRepository {
         return providerResult(providerId) { load(data) }
             .onSuccess { item ->
                 loadResultCacheMutex.withLock {
-                    loadResultCache[cacheKey] = item
-                    loadResultCache["$providerId\\u0000${item.data}"] = item
+                    val cached = CachedCloudStreamLoadResult(
+                        item = item,
+                        expiresAtEpochMs = currentEpochMillis() + LOAD_RESULT_CACHE_TTL_MS,
+                    )
+                    loadResultCache[cacheKey] = cached
+                    loadResultCache["$operationProfileId\\u0000$providerId\\u0000${item.data}"] = cached
                     while (loadResultCache.size > LOAD_RESULT_CACHE_MAX_ENTRIES) {
                         loadResultCache.remove(loadResultCache.entries.first().key)
                     }
@@ -713,7 +858,7 @@ actual object CloudStreamRepository {
                 RuntimeDiagnostics.recordLog("cs-load-success id=$providerId episodes=${item.episodes.size}")
             }
             .onFailure { error ->
-                RuntimeDiagnostics.recordLog("cs-load-failure id=$providerId dataKind=$dataKind error=${error.message?.take(160)}")
+                RuntimeDiagnostics.recordLog("cs-load-failure id=$providerId dataKind=$dataKind error=${error.message?.take(160)}", DiagnosticLogSeverity.Warn)
             }
     }
 
@@ -726,7 +871,8 @@ actual object CloudStreamRepository {
 
     actual suspend fun loadLinks(providerId: String, data: String): Result<List<CloudStreamPlaybackSource>> {
         initialize()
-        val requestKey = "$providerId\\u0000$data"
+        val operationProfileId = currentProfileId
+        val requestKey = operationProfileId.toString() + "\u0000" + providerId + "\u0000" + data
         val now = currentEpochMillis()
         loadLinksCacheMutex.withLock {
             loadLinksCache[requestKey]
@@ -777,6 +923,21 @@ actual object CloudStreamRepository {
     val expiresAtEpochMs: Long,
 )
 
+    private data class CachedCloudStreamSearch(
+        val results: List<Result<List<CloudStreamSearchItem>>>,
+        val expiresAtEpochMs: Long,
+    )
+
+    private data class CachedCloudStreamMainPage(
+        val sections: List<Pair<String, List<CloudStreamSearchItem>>>,
+        val expiresAtEpochMs: Long,
+    )
+
+    private data class CachedCloudStreamLoadResult(
+        val item: CloudStreamLoadItem,
+        val expiresAtEpochMs: Long,
+    )
+
 private fun cancelInFlightLoadLinksRequests() {
         scope.launch {
             val requests = loadLinksRequestMutex.withLock {
@@ -814,16 +975,24 @@ private fun cancelInFlightLoadLinksRequests() {
             currentCoroutineContext().ensureActive()
             require(bytes.isNotEmpty()) { "Downloaded .cs3 package is empty" }
             item.metadata.fileSize?.let { expectedSize ->
-                if (bytes.size.toLong() != expectedSize) {
-                    log.w {
-                        "CloudStream package metadata size mismatch id=$pluginId expected=$expectedSize actual=${bytes.size}"
-                    }
+                require(bytes.size.toLong() == expectedSize) {
+                    ".cs3 package size mismatch: expected $expectedSize bytes but downloaded ${bytes.size}"
                 }
             }
             val inspection = CloudStreamPackageInspector.inspect(bytes)
             CloudStreamPlatformRuntime.validatePackage(bytes, inspection)
             val expectedHash = item.metadata.fileHash
-            val verified = expectedHash?.matches(bytes) ?: true
+            // A present-but-unparseable hash must never verify: verified=false
+            // keeps the plugin out of the enabled/runnable set. The no-hash
+            // metadata path is unchanged (verified=true).
+            val verified = when {
+                item.metadata.fileHashUnparseable -> false
+                expectedHash != null -> expectedHash.matches(bytes)
+                else -> true
+            }
+            if (item.metadata.fileHashUnparseable) {
+                log.w { "CloudStream plugin has an unparseable SHA-256 hash; treating as unverified id=$pluginId" }
+            }
             if (expectedHash != null) require(verified) { ".cs3 SHA-256 hash mismatch" }
             currentCoroutineContext().ensureActive()
             synchronized(profileMutationLock) {
@@ -959,6 +1128,34 @@ private fun cancelInFlightLoadLinksRequests() {
             compatibility = resolveCompatibility(metadata),
         )
 
+    private fun clearPluginLoadErrorIfUnchanged(pluginId: String, expectedMessage: String) {
+        _uiState.update { current ->
+            current.copy(
+                plugins = current.plugins.map { item ->
+                    if (item.metadata.id.value == pluginId && item.errorMessage == expectedMessage) {
+                        item.copy(errorMessage = null)
+                    } else {
+                        item
+                    }
+                },
+            )
+        }
+    }
+
+    private fun setPluginLoadError(pluginId: String, message: String?) {
+        _uiState.update { current ->
+            current.copy(
+                plugins = current.plugins.map { item ->
+                    if (item.metadata.id.value == pluginId) {
+                        item.copy(errorMessage = message)
+                    } else {
+                        item
+                    }
+                },
+            )
+        }
+    }
+
     private fun markInstalling(pluginId: String, installing: Boolean, error: String?) {
         _uiState.update { current ->
             current.copy(
@@ -1010,8 +1207,9 @@ private fun cancelInFlightLoadLinksRequests() {
             )
         }
         return CloudStreamUiState(
-            repositories = repositories,
-            plugins = plugins,
+            // Dedup legacy persisted duplicates (LazyColumn keys are per-item ids/urls).
+            repositories = repositories.distinctBy { it.manifest.sourceUrl },
+            plugins = plugins.distinctBy { it.metadata.id.value },
             registryRevision = 1,
             securityWarningAccepted = stored.securityWarningAccepted,
             autoUpdatesEnabled = stored.autoUpdatesEnabled,
@@ -1055,6 +1253,7 @@ private fun cancelInFlightLoadLinksRequests() {
         iconUrl = metadata.iconUrl,
         apiVersion = metadata.apiVersion,
         fileHash = metadata.fileHash?.wireValue,
+        fileHashUnparseable = metadata.fileHashUnparseable,
         enabled = enabled,
         verified = verified,
         installedAtEpochMs = installedAtEpochMs.takeIf { installedVersion != null } ?: 0L,
@@ -1082,6 +1281,7 @@ private fun cancelInFlightLoadLinksRequests() {
             iconUrl = iconUrl,
             apiVersion = apiVersion,
             fileHash = CloudStreamFileHash.parse(fileHash),
+            fileHashUnparseable = fileHashUnparseable,
         )
     }
 
@@ -1102,13 +1302,31 @@ private fun cancelInFlightLoadLinksRequests() {
         if (providerId !in runnableProviderIds()) {
             return Result.failure(IllegalStateException("CloudStream provider is disabled or incompatible"))
         }
-        return runCatching {
+        // Caller cancellation propagates; a provider-internal withTimeout
+        // (TimeoutCancellationException while the caller is still active)
+        // is an ordinary failure for callers expecting Result/null.
+        return runCatchingUnlessCallerCancelled {
             val plugin = _uiState.value.plugins.firstOrNull { it.metadata.id.value == providerId }
                 ?: error("CloudStream plugin was not found")
             val provider = CloudStreamProviderRegistry.find(providerId)
                 ?: CloudStreamPlatformRuntime.provider(plugin)
-                ?: error("CloudStream provider adapter was not found")
+            if (provider == null) {
+                // Surface a memoized plugin load failure on the plugin card. Generic
+                // missing-provider failures keep the generic error below untouched.
+                CloudStreamPlatformRuntime.pluginLoadError(providerId)
+                    ?.let { setPluginLoadError(providerId, it) }
+            }
+            provider ?: error("CloudStream provider adapter was not found")
             val result = provider.block()
+            // Success clears a stale load-memo error still shown on the plugin card,
+            // but only if the card still shows that exact error (a newer failure may
+            // have replaced it concurrently). Single guarded update, no revision bump.
+            val staleError = _uiState.value.plugins
+                .firstOrNull { it.metadata.id.value == providerId }
+                ?.errorMessage
+            if (staleError != null) {
+                clearPluginLoadErrorIfUnchanged(providerId, staleError)
+            }
             result
         }
             .onFailure { log.w(it) { "CloudStream provider request failed id=$providerId" } }

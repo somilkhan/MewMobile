@@ -39,13 +39,16 @@ import com.lagradost.cloudstream3.utils.DrmExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
 import com.lagradost.cloudstream3.utils.extractorApis
+import com.nuvio.app.core.diagnostics.DiagnosticLogSeverity
 import com.nuvio.app.core.diagnostics.RuntimeDiagnostics
 import dalvik.system.PathClassLoader
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.lang.ref.WeakReference
+import java.security.MessageDigest
 import java.util.Collections
+import java.util.concurrent.TimeUnit
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.CancellationException
@@ -82,6 +85,16 @@ internal actual object CloudStreamPlatformRuntime {
     private val nativeRepositorySyncMutex = Mutex()
     private var nativeRepositorySyncJob: Job? = null
     private var nativeRepositorySyncGeneration = 0L
+
+    // Repository import memo, guarded by nativeRepositorySyncLock and cleared with each
+    // sync generation. Success/already-added keys stay in attemptedNativeRepoImports for
+    // the rest of the generation; transient failures move to failedNativeRepoImports
+    // (key -> attempt epoch ms) and may retry only on a plugin-load-triggered sync pass,
+    // never from the poll loop.
+    private val attemptedNativeRepoImports = mutableSetOf<String>()
+    private val failedNativeRepoImports = mutableMapOf<String, Long>()
+    private val pluginLoadFailureLock = Any()
+    private val pluginLoadFailures = mutableMapOf<String, PluginLoadFailure>()
     private val loadedLock = Any()
     private val loaded = linkedMapOf<String, LoadedPlugin>()
     private var appContext: Context? = null
@@ -160,14 +173,44 @@ internal actual object CloudStreamPlatformRuntime {
                 if (!isNativeRepositorySyncGenerationCurrent(syncGeneration)) {
                     return@synchronized null
                 }
-                val currentPlugin = synchronized(loadedLock) {
-                    loaded[plugin.metadata.id.value]
-                        ?: loadPlugin(plugin).also {
-                            loaded[plugin.metadata.id.value] = it
-                            loadedNow = true
-                        }
+                val pluginId = plugin.metadata.id.value
+                val currentPlugin = synchronized(loadedLock) { loaded[pluginId] }
+                if (currentPlugin != null) {
+                    return@synchronized if (isNativeRepositorySyncGenerationCurrent(syncGeneration)) {
+                        currentPlugin
+                    } else {
+                        null
+                    }
                 }
-                if (isNativeRepositorySyncGenerationCurrent(syncGeneration)) currentPlugin else null
+                // Negative cache: a fingerprint-identical plugin whose backoff has not
+                // elapsed is not retried. A changed fingerprint retries immediately.
+                val fingerprint = cloudStreamPluginLoadFingerprint(plugin)
+                val failure = synchronized(pluginLoadFailureLock) { pluginLoadFailures[pluginId] }
+                if (failure != null && !shouldRetryCloudStreamPluginLoad(
+                        fingerprintMatches = failure.fingerprint == fingerprint,
+                        nowMs = System.currentTimeMillis(),
+                        nextRetryAtMs = failure.nextRetryAtEpochMs,
+                    )
+                ) {
+                    return@synchronized null
+                }
+                val newlyLoaded = try {
+                    loadPlugin(plugin)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Throwable) {
+                    // Memoize with backoff instead of rethrowing so repeated provider
+                    // requests do not re-run a failing Dex load on every call. Stale
+                    // generations never memoize.
+                    if (isNativeRepositorySyncGenerationCurrent(syncGeneration)) {
+                        recordPluginLoadFailure(pluginId, fingerprint, error, plugin.metadata.apiVersion)
+                    }
+                    return@synchronized null
+                }
+                synchronized(pluginLoadFailureLock) { pluginLoadFailures.remove(pluginId) }
+                synchronized(loadedLock) { loaded[pluginId] = newlyLoaded }
+                loadedNow = true
+                if (isNativeRepositorySyncGenerationCurrent(syncGeneration)) newlyLoaded else null
             } ?: return@withContext null
 
             if (!isNativeRepositorySyncGenerationCurrent(syncGeneration)) return@withContext null
@@ -175,7 +218,9 @@ internal actual object CloudStreamPlatformRuntime {
                 // Reconcile synchronous registrations immediately. Keep a shared bounded poll
                 // running after every plugin load: bootstrap plugins can register repositories
                 // asynchronously even when that same plugin already exposes MainAPI providers.
-                syncNativeRepositories(syncGeneration)
+                // This load-triggered pass is the only one allowed to retry timestamped
+                // import failures.
+                syncNativeRepositories(syncGeneration, allowFailureRetry = true)
                 scheduleNativeRepositorySync(syncGeneration)
             }
             loadedPlugin.provider
@@ -183,7 +228,7 @@ internal actual object CloudStreamPlatformRuntime {
     }
 
     actual suspend fun registerNativeRepository(url: String, name: String, iconUrl: String?) {
-        val normalized = url.trim()
+        val normalized = cloudStreamRepositoryKey(url) ?: url.trim()
         if (normalized.isBlank()) return
         val context = appContext ?: return
         // Repository registration can happen before the first plugin load. In that path
@@ -210,7 +255,9 @@ internal actual object CloudStreamPlatformRuntime {
                 ?.call(manager)
                 ?.let { it as? Array<*> }
                 ?.count { entry ->
-                    entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString()?.trim() == normalized
+                    cloudStreamRepositoryKey(
+                        entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString().orEmpty(),
+                    ) == normalized
                 }
                 ?: 0
             RuntimeDiagnostics.updateCloudStreamNativeRepositories(
@@ -226,14 +273,14 @@ internal actual object CloudStreamPlatformRuntime {
             )
             log.i { "[CS-DYN] native repository registered url=$normalized" }
         }.onFailure { error ->
-            RuntimeDiagnostics.recordLog("CloudStream native-repository-register-failure url=$normalized error=${error.message?.take(160)}")
+            RuntimeDiagnostics.recordLog("CloudStream native-repository-register-failure url=$normalized error=${error.message?.take(160)}", DiagnosticLogSeverity.Warn)
             log.w(error) { "[CS-DYN] native repository registration unavailable/failed url=$normalized" }
         }
     }
 
     actual suspend fun removeNativeRepository(url: String) {
         val context = appContext ?: return
-        val normalized = url.trim()
+        val normalized = cloudStreamRepositoryKey(url) ?: url.trim()
         if (normalized.isBlank()) return
         runCatching {
             val managerClass = Class.forName(CLOUDSTREAM_REPOSITORY_MANAGER_CLASS).kotlin
@@ -243,7 +290,9 @@ internal actual object CloudStreamPlatformRuntime {
                 ?.call(manager)
                 ?.let { it as? Array<*> }
                 ?.firstOrNull { entry ->
-                    entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString()?.trim() == normalized
+                    cloudStreamRepositoryKey(
+                        entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString().orEmpty(),
+                    ) == normalized
                 }
                 ?: return@runCatching
             val removeRepository = managerClass.memberFunctions.firstOrNull {
@@ -257,8 +306,47 @@ internal actual object CloudStreamPlatformRuntime {
         }
     }
 
+    actual fun pluginLoadError(pluginId: String): String? =
+        synchronized(pluginLoadFailureLock) { pluginLoadFailures[pluginId]?.message }
+
+    actual fun clearPluginLoadFailure(pluginId: String) {
+        synchronized(pluginLoadFailureLock) { pluginLoadFailures.remove(pluginId) }
+    }
+
+    private fun cloudStreamPluginLoadFingerprint(plugin: CloudStreamPluginItem): String {
+        val metadata = plugin.metadata
+        return "${metadata.version}|${metadata.fileHash?.wireValue}|${metadata.fileSize}|${plugin.installedAtEpochMs}"
+    }
+
+    private fun recordPluginLoadFailure(
+        pluginId: String,
+        fingerprint: String,
+        error: Throwable,
+        apiVersion: Int?,
+    ) {
+        val nowMs = System.currentTimeMillis()
+        var attemptCount = 1
+        synchronized(pluginLoadFailureLock) {
+            val previous = pluginLoadFailures[pluginId]
+            attemptCount = if (previous?.fingerprint == fingerprint) previous.attemptCount + 1 else 1
+            pluginLoadFailures[pluginId] = PluginLoadFailure(
+                fingerprint = fingerprint,
+                message = error.message?.takeIf(String::isNotBlank) ?: error.javaClass.simpleName,
+                failedAtEpochMs = nowMs,
+                attemptCount = attemptCount,
+                nextRetryAtEpochMs = nowMs + cloudStreamPluginLoadBackoffMs(attemptCount),
+            )
+        }
+        RuntimeDiagnostics.recordLog(
+            "cs-plugin-load-memoized id=$pluginId attempt=$attemptCount " +
+                "errorType=${error.javaClass.name} apiVersion=$apiVersion error=" + error.message?.take(160),
+            DiagnosticLogSeverity.Warn,
+        )
+    }
+
     actual fun unload(pluginId: String) {
         synchronized(pluginLoadLock) {
+            synchronized(pluginLoadFailureLock) { pluginLoadFailures.remove(pluginId) }
             synchronized(loadedLock) { loaded.remove(pluginId) }?.unload()
         }
     }
@@ -267,9 +355,12 @@ internal actual object CloudStreamPlatformRuntime {
         synchronized(pluginLoadLock) {
             val repositorySyncJob = synchronized(nativeRepositorySyncLock) {
                 nativeRepositorySyncGeneration += 1L
+                attemptedNativeRepoImports.clear()
+                failedNativeRepoImports.clear()
                 nativeRepositorySyncJob.also { nativeRepositorySyncJob = null }
             }
             repositorySyncJob?.cancel()
+            synchronized(pluginLoadFailureLock) { pluginLoadFailures.clear() }
             val plugins = synchronized(loadedLock) {
                 loaded.values.toList().also { loaded.clear() }
             }
@@ -297,7 +388,7 @@ internal actual object CloudStreamPlatformRuntime {
             }
         }
         item.metadata.fileHash?.let { expectedHash ->
-            require(expectedHash.matches(file.readBytes())) {
+            require(expectedHash.matchesStreamingSha256(file)) {
                 "Installed CloudStream package SHA-256 no longer matches metadata"
             }
         }
@@ -378,6 +469,7 @@ internal actual object CloudStreamPlatformRuntime {
         } catch (error: Throwable) {
             RuntimeDiagnostics.recordLog(
                 "CloudStream plugin-load-failure id=" + item.metadata.id.value + " error=" + error.message,
+                DiagnosticLogSeverity.Warn,
             )
             log.e(error) { "Failed to load ${item.metadata.internalName}" }
             APIHolder.allProviders.removeAll { it !in providersBefore && it.sourcePlugin == file.absolutePath }
@@ -440,7 +532,13 @@ internal actual object CloudStreamPlatformRuntime {
                     repeat(NATIVE_REPOSITORY_SYNC_ATTEMPTS - 1) {
                         delay(NATIVE_REPOSITORY_SYNC_DELAY_MS)
                         if (!isNativeRepositorySyncGenerationCurrent(generation)) return@launch
-                        syncNativeRepositories(generation)
+                        // Poll passes never retry timestamped import failures; only the
+                        // plugin-load-triggered pass in provider() may. Always run all
+                        // passes (15 x 500ms): the import memo/AlreadyAdded path makes
+                        // repeat passes cheap registry reads with no network re-fetch,
+                        // and bootstrap plugins registering after >1s must be observed.
+                        syncNativeRepositories(generation, allowFailureRetry = false)
+                            ?: return@repeat
                     }
                 } finally {
                     synchronized(nativeRepositorySyncLock) {
@@ -458,20 +556,28 @@ internal actual object CloudStreamPlatformRuntime {
      * upstream API does not expose a repository-added callback. Read that native registry after
      * plugin loading and reconcile only repositories Mew does not already own.
      */
-    private suspend fun syncNativeRepositories(generation: Long) {
-        if (!isNativeRepositorySyncGenerationCurrent(generation)) return
+    private suspend fun syncNativeRepositories(
+        generation: Long,
+        allowFailureRetry: Boolean,
+    ): NativeRepositorySyncResult? {
+        if (!isNativeRepositorySyncGenerationCurrent(generation)) return null
         // Skip overlapping reconciliation rather than queueing duplicate manifest fetches.
-        if (!nativeRepositorySyncMutex.tryLock()) return
+        if (!nativeRepositorySyncMutex.tryLock()) return null
         try {
-            if (isNativeRepositorySyncGenerationCurrent(generation)) {
-                syncNativeRepositoriesLocked(generation)
+            return if (isNativeRepositorySyncGenerationCurrent(generation)) {
+                syncNativeRepositoriesLocked(generation, allowFailureRetry)
+            } else {
+                null
             }
         } finally {
             nativeRepositorySyncMutex.unlock()
         }
     }
 
-    private suspend fun syncNativeRepositoriesLocked(generation: Long) {
+    private suspend fun syncNativeRepositoriesLocked(
+        generation: Long,
+        allowFailureRetry: Boolean,
+    ): NativeRepositorySyncResult {
         val nativeRepositories: List<String> = runCatching {
             val managerClass = Class.forName(CLOUDSTREAM_REPOSITORY_MANAGER_CLASS).kotlin
             val manager = managerClass.java.getField("INSTANCE").get(null) ?: return@runCatching emptyList<String>()
@@ -486,7 +592,7 @@ internal actual object CloudStreamPlatformRuntime {
                 ?: emptyList()
         }.getOrElse { error ->
             log.d(error) { "[CS-DYN] native repository registry unavailable" }
-            return
+            return NativeRepositorySyncResult(attemptedImports = 0, nativeKeys = emptySet())
         }
         RuntimeDiagnostics.updateCloudStreamNativeRepositories(nativeRepositories.size)
         RuntimeDiagnostics.recordLog("CloudStream native-repository-registry-count count=${nativeRepositories.size}")
@@ -494,18 +600,39 @@ internal actual object CloudStreamPlatformRuntime {
 
         val knownUrls = CloudStreamRepository.uiState.value.repositories
             .asSequence()
-            .map { it.manifest.sourceUrl.trim() }
-            .filter(String::isNotBlank)
+            .mapNotNull { cloudStreamRepositoryKey(it.manifest.sourceUrl) }
             .toHashSet()
 
-        for (url in nativeRepositories.distinct()) {
-            if (!isNativeRepositorySyncGenerationCurrent(generation)) return
-            if (url !in knownUrls) importDynamicRepository(url)
+        val nativeKeys = nativeRepositories.mapNotNull { cloudStreamRepositoryKey(it) }.distinct()
+        var attemptedImports = 0
+        for (key in nativeKeys) {
+            if (!isNativeRepositorySyncGenerationCurrent(generation)) break
+            // Check-and-record under the sync lock so overlapping passes cannot double-import.
+            // The key is recorded BEFORE addRepository runs (see importDynamicRepository,
+            // which releases the permanent memo slot only for transient failures).
+            val shouldImport = synchronized(nativeRepositorySyncLock) {
+                when {
+                    key in knownUrls -> false
+                    key in attemptedNativeRepoImports -> false
+                    key in failedNativeRepoImports && !allowFailureRetry -> false
+                    else -> {
+                        failedNativeRepoImports.remove(key)
+                        attemptedNativeRepoImports += key
+                        true
+                    }
+                }
+            }
+            if (!shouldImport) continue
+            attemptedImports += 1
+            importDynamicRepository(key)
         }
+        return NativeRepositorySyncResult(
+            attemptedImports = attemptedImports,
+            nativeKeys = nativeKeys.toSet(),
+        )
     }
 
-    private suspend fun importDynamicRepository(url: String) {
-        val normalized = url.trim()
+    private suspend fun importDynamicRepository(normalized: String) {
         if (normalized.isBlank()) return
 
         log.i { "[CS-DYN] repository-import-start url=$normalized" }
@@ -513,11 +640,15 @@ internal actual object CloudStreamPlatformRuntime {
         val result = try {
             CloudStreamRepository.addRepository(normalized)
         } catch (error: CancellationException) {
+            // The key was recorded before addRepository ran; move it to the timestamped
+            // failure memo so poll passes do not retry it in a tight loop.
+            recordNativeRepositoryImportFailure(normalized)
             throw error
         } catch (error: Throwable) {
             log.w(error) {
                 "[CS-DYN] repository-import-failed url=$normalized error=" + error.message
             }
+            recordNativeRepositoryImportFailure(normalized)
             return
         }
 
@@ -526,18 +657,31 @@ internal actual object CloudStreamPlatformRuntime {
                 log.i { "[CS-DYN] repository-import-success url=$normalized" }
                 RuntimeDiagnostics.recordLog("CloudStream repository-import-success url=" + normalized)
             }
+            is AddCloudStreamRepositoryResult.AlreadyAdded -> {
+                log.i { "[CS-DYN] repository-import-already-known url=$normalized" }
+                RuntimeDiagnostics.recordLog("CloudStream repository-import-already-known url=" + normalized)
+            }
             is AddCloudStreamRepositoryResult.Error -> {
+                recordNativeRepositoryImportFailure(normalized)
                 log.w {
                     "[CS-DYN] repository-import-failed url=$normalized error=" + result.message
                 }
                 RuntimeDiagnostics.recordLog(
                     "CloudStream repository-import-failed url=" + normalized + " error=" + result.message,
+                    DiagnosticLogSeverity.Warn,
                 )
             }
         }
         log.i {
             "[CS-DYN] repository-state-count count=" +
                 CloudStreamRepository.uiState.value.repositories.size
+        }
+    }
+
+    private fun recordNativeRepositoryImportFailure(key: String) {
+        synchronized(nativeRepositorySyncLock) {
+            attemptedNativeRepoImports -= key
+            failedNativeRepoImports[key] = System.currentTimeMillis()
         }
     }
 
@@ -582,6 +726,19 @@ internal actual object CloudStreamPlatformRuntime {
     private const val CINESTREAM_PLUGIN_CLASS = "com.megix.CineStream"
     private const val CINESTREAM_SIMKL_PROVIDER_KEY = "ProviderSimkl"
 
+    private data class NativeRepositorySyncResult(
+        val attemptedImports: Int,
+        val nativeKeys: Set<String>,
+    )
+
+    private data class PluginLoadFailure(
+        val fingerprint: String,
+        val message: String,
+        val failedAtEpochMs: Long,
+        val attemptCount: Int,
+        val nextRetryAtEpochMs: Long,
+    )
+
     private data class LoadedPlugin(
         val id: String,
         val path: String,
@@ -608,6 +765,29 @@ internal actual object CloudStreamPlatformRuntime {
             PluginManager.unregister(path)
         }
     }
+}
+
+/**
+ * Streaming equivalent of [CloudStreamFileHash.matches] for on-disk packages:
+ * hashes the file in 64KB chunks instead of reading it wholly into memory.
+ * Semantics match the pure-Kotlin check exactly (sha256 only, case-insensitive
+ * hex comparison); the pure-Kotlin path remains for in-memory callers.
+ */
+private fun CloudStreamFileHash.matchesStreamingSha256(file: File): Boolean {
+    if (!algorithm.equals("sha256", ignoreCase = true)) return false
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            if (count > 0) digest.update(buffer, 0, count)
+        }
+    }
+    val actualHex = digest.digest().joinToString("") { byte ->
+        byte.toUByte().toString(16).padStart(2, '0')
+    }
+    return actualHex.equals(hex, ignoreCase = true)
 }
 
 private class CloudStreamIdentityContext(base: Context) : ContextWrapper(base) {
@@ -642,6 +822,18 @@ private class AndroidDexCloudStreamProvider(
         val sections = coroutineScope {
             apis.map { api ->
                 async {
+                    // ONE overall deadline for this provider's whole getMainPage call,
+                    // started BEFORE the apiGate permit so gate queueing also counts:
+                    // every MainPageData request (parallel or sequential) runs with only
+                    // the time remaining until the deadline, so N requests cannot
+                    // compound into N x discoveryTimeoutMs.
+                    val discoveryTimeoutMs = discoveryStageTimeout(api.getMainPageTimeoutMs)
+                    RuntimeDiagnostics.recordLog(
+                        "cs-discovery-timeout-config provider=${api.name} " +
+                            "hintMs=${api.getMainPageTimeoutMs} effectiveMs=$discoveryTimeoutMs",
+                    )
+                    val deadlineNanos = System.nanoTime() +
+                        TimeUnit.MILLISECONDS.toNanos(discoveryTimeoutMs)
                     apiGate.withPermit {
                         val requests = api.mainPage.ifEmpty {
                             listOf(com.lagradost.cloudstream3.MainPageData(api.name, api.mainUrl, false))
@@ -651,12 +843,26 @@ private class AndroidDexCloudStreamProvider(
                             data: com.lagradost.cloudstream3.MainPageData,
                         ): List<Pair<String, List<CloudStreamSearchItem>>> {
                             val response = requestGate.withPermit {
-                                runCatching {
-                                    withTimeout(stageTimeout(api.getMainPageTimeoutMs, DEFAULT_DISCOVERY_TIMEOUT_MS)) {
-                                        api.getMainPage(
-                                            page.coerceAtLeast(1),
-                                            MainPageRequest(data.name, data.data, data.horizontalImages),
+                                val remainingMs = TimeUnit.NANOSECONDS.toMillis(
+                                    deadlineNanos - System.nanoTime(),
+                                )
+                                if (remainingMs <= 0) {
+                                    // TimeoutCancellationException's constructor is internal;
+                                    // a plain failure here flows through the same per-request
+                                    // failure path as a genuine withTimeout expiry below.
+                                    runCatching {
+                                        throw IllegalStateException(
+                                            "CloudStream main page deadline exceeded api=${api.name} request=${data.name}",
                                         )
+                                    }
+                                } else {
+                                    runCatching {
+                                        withTimeout(remainingMs) {
+                                            api.getMainPage(
+                                                page.coerceAtLeast(1),
+                                                MainPageRequest(data.name, data.data, data.horizontalImages),
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -711,7 +917,7 @@ private class AndroidDexCloudStreamProvider(
             }.awaitAll().flatten()
         }
 
-        if (sections.isEmpty()) throw lastError ?: return@withContext emptyList()
+        if (sections.isEmpty()) throw lastError ?: IllegalStateException("CloudStream provider returned no sections")
         sections
     }
 
@@ -724,8 +930,13 @@ private class AndroidDexCloudStreamProvider(
             providers.map { api ->
                 async {
                     apiGate.withPermit {
+                        val discoveryTimeoutMs = discoveryStageTimeout(api.searchTimeoutMs)
+                        RuntimeDiagnostics.recordLog(
+                            "cs-search-timeout-config provider=${api.name} " +
+                                "hintMs=${api.searchTimeoutMs} effectiveMs=$discoveryTimeoutMs",
+                        )
                         runCatching {
-                            withTimeout(stageTimeout(api.searchTimeoutMs, DEFAULT_DISCOVERY_TIMEOUT_MS)) {
+                            withTimeout(discoveryTimeoutMs) {
                                 api.search(query, 1)?.items.orEmpty()
                             }
                         }.onSuccess { items ->
@@ -743,7 +954,7 @@ private class AndroidDexCloudStreamProvider(
             }.awaitAll()
         }
 
-        if (results.isEmpty()) throw lastError ?: return@withContext emptyList()
+        if (results.isEmpty()) throw lastError ?: IllegalStateException("CloudStream provider returned no results")
         synchronized(results) { results.toList().distinctBy { it.data } }
     }
     override suspend fun loadByExternalId(externalId: String): CloudStreamLoadItem? = withContext(Dispatchers.IO) {
@@ -754,10 +965,14 @@ private class AndroidDexCloudStreamProvider(
         providers.firstNotNullOfOrNull { api ->
             if (syncName !in api.supportedSyncNames) return@firstNotNullOfOrNull null
             runCatching {
-                val url = withTimeout(stageTimeout(api.loadTimeoutMs, DEFAULT_LOAD_TIMEOUT_MS)) {
+                val effectiveTimeoutMs = loadStageTimeout(api.loadTimeoutMs)
+                RuntimeDiagnostics.recordLog(
+                    "cs-load-timeout-config provider=${api.name} hintMs=${api.loadTimeoutMs} effectiveMs=$effectiveTimeoutMs",
+                )
+                val url = withTimeout(effectiveTimeoutMs) {
                     api.getLoadUrl(syncName, externalId)
                 }?.takeIf(String::isNotBlank) ?: return@runCatching null
-                withTimeout(stageTimeout(api.loadTimeoutMs, DEFAULT_LOAD_TIMEOUT_MS)) {
+                withTimeout(effectiveTimeoutMs) {
                     api.load(api.fixUrl(url))
                 }?.toNuvioLoadItem(api)
             }.onFailure { error ->
@@ -775,11 +990,49 @@ private class AndroidDexCloudStreamProvider(
         )
         // UPSTREAM: APIRepository.load rejects placeholder data and passes api.fixUrl(url),
         // so providers may return relative or protocol-relative search URLs.
-        require(!isInvalidCloudStreamData(route.data)) { "CloudStream provider returned no details" }
-        val response = withTimeout(effectiveTimeoutMs) {
-            api.load(api.fixUrl(route.data))
-        } ?: error("CloudStream provider returned no details")
-        response.toNuvioLoadItem(api)
+        // Discriminator logging only (no behaviour change): the invalid-data guard and
+        // a null provider response used to raise the identical message, making series
+        // "no details" failures indistinguishable on device. Kinds/lengths/host only.
+        require(!isInvalidCloudStreamData(route.data)) {
+            log.w {
+                "CloudStream load invalid-data guard provider=${api.name} " +
+                    "dataKind=${cloudStreamLoadDataKind(route.data)} dataLength=${route.data.length} " +
+                    "responseNull=guard-rejected fixUrl=not-applied"
+            }
+            "CloudStream provider returned no details (invalid route data)"
+        }
+        val fixedData = api.fixUrl(route.data)
+        // One timing line per load so a retest can tell a slow PROVIDER call
+        // (providerMs) from slow episode mapping (mapMs) for the same title.
+        val providerStartedAtMs = System.currentTimeMillis()
+        var providerMs = -1L
+        var episodeCount = -1
+        try {
+            val response = withTimeout(effectiveTimeoutMs) {
+                api.load(fixedData)
+            }
+            providerMs = System.currentTimeMillis() - providerStartedAtMs
+            val item = (response ?: run {
+                log.w {
+                    "CloudStream load provider returned null provider=${api.name} " +
+                        "dataKind=${cloudStreamLoadDataKind(route.data)} dataLength=${route.data.length} " +
+                        "responseNull=true fixedUrlHost=${cloudStreamFixedUrlHost(fixedData)} " +
+                        "fixedUrlPathKind=${cloudStreamFixedUrlPathKind(fixedData)} fixedUrlLength=${fixedData.length}"
+                }
+                error("CloudStream provider returned no details (provider returned null)")
+            }).toNuvioLoadItem(api)
+            episodeCount = item.episodes.size
+            item
+        } finally {
+            val elapsedMs = System.currentTimeMillis() - providerStartedAtMs
+            log.d {
+                "CloudStream load timing provider=${api.name} hintMs=${api.loadTimeoutMs} " +
+                    "effectiveMs=$effectiveTimeoutMs providerMs=$providerMs " +
+                    "mapMs=${if (providerMs >= 0) elapsedMs - providerMs else -1} elapsedMs=$elapsedMs " +
+                    "episodes=$episodeCount dataKind=${cloudStreamLoadDataKind(route.data)} " +
+                    "dataLength=${route.data.length}"
+            }
+        }
     }
 
     override suspend fun loadLinks(data: String): List<CloudStreamPlaybackSource> = withContext(Dispatchers.IO) {
@@ -794,9 +1047,11 @@ private class AndroidDexCloudStreamProvider(
         // Match the real CloudStream/Nuvio execution contract: loadLinks() is allowed
         // to return false and/or finish after producing callbacks. The callback collection
         // is the authoritative result. A timeout must not discard links already emitted.
-        val completed = withTimeoutOrNull(
-            stageTimeout(api.loadLinksTimeoutMs, DEFAULT_LINK_TIMEOUT_MS),
-        ) {
+        val effectiveTimeoutMs = loadLinksStageTimeout(api.loadLinksTimeoutMs)
+        RuntimeDiagnostics.recordLog(
+            "cs-load-links-timeout-config provider=${api.name} hintMs=${api.loadLinksTimeoutMs} effectiveMs=$effectiveTimeoutMs",
+        )
+        val completed = withTimeoutOrNull(effectiveTimeoutMs) {
             try {
                 api.loadLinks(
                     data = route.data,
@@ -932,8 +1187,8 @@ private class AndroidDexCloudStreamProvider(
             data = encodeAndroidDexRoute(api.javaClass.name, playbackData),
             name = name,
             type = type.toNuvioTvType(),
-            posterUrl = posterUrl,
-            backgroundUrl = backgroundPosterUrl,
+            posterUrl = posterUrl?.takeIf(String::isNotBlank),
+            backgroundUrl = backgroundPosterUrl?.takeIf(String::isNotBlank),
             description = plot,
             year = year,
             ratingPercent = score?.toInt(100),
@@ -982,31 +1237,56 @@ private class AndroidDexCloudStreamProvider(
 
     private companion object {
         private val IMDB_ID_REGEX = Regex("^tt\\d{5,12}$", RegexOption.IGNORE_CASE)
-        private fun stageTimeout(providerHint: Long?, hostMaximum: Long): Long =
-            providerHint?.coerceIn(5_000L, hostMaximum) ?: hostMaximum
 
-        /**
-         * CloudStream's current host uses 120s as the default load timeout and clamps
-         * provider hints between 5s and 8 minutes. The bundled runtime AAR can expose
-         * its legacy 5s default through MainAPI.loadTimeoutMs even when the provider
-         * does not explicitly request a 5s timeout. Treat that exact legacy default
-         * as unspecified so CS3 providers retain the upstream detail-load behavior.
-         */
-        private fun loadStageTimeout(providerHint: Long?): Long {
-            val effectiveHint = providerHint?.takeUnless { it == LEGACY_RUNTIME_DEFAULT_LOAD_TIMEOUT_MS }
-            return (effectiveHint ?: DEFAULT_LOAD_TIMEOUT_MS).coerceIn(
-                MIN_PROVIDER_TIMEOUT_MS,
-                MAX_LOAD_TIMEOUT_MS,
-            )
+        // Stage timeout policy lives in CloudStreamModels (pure, host-tested); these
+        // thin wrappers keep the provider call sites unchanged in shape.
+        private fun discoveryStageTimeout(providerHint: Long?): Long =
+            cloudStreamDiscoveryStageTimeoutMs(providerHint)
+
+        private fun loadStageTimeout(providerHint: Long?): Long =
+            cloudStreamLoadStageTimeoutMs(providerHint)
+
+        private fun loadLinksStageTimeout(providerHint: Long?): Long =
+            cloudStreamLoadLinksStageTimeoutMs(providerHint)
+
+        // Log-only classifiers for the load() discriminator lines: kind/length/host
+        // only, never the raw route data or fixed URL (may carry tokens).
+        private fun cloudStreamLoadDataKind(data: String): String = when {
+            data.isEmpty() -> "empty"
+            data == "[]" -> "[]"
+            data == "about:blank" -> "about:blank"
+            else -> "other"
+        }
+
+        private fun cloudStreamFixedUrlHost(url: String): String {
+            val withoutScheme = if (url.startsWith("//")) {
+                url.substring(2)
+            } else {
+                url.substringAfter("://", missingDelimiterValue = "")
+            }
+            val authority = withoutScheme
+                .substringBefore('/')
+                .substringBefore('?')
+                .substringBefore('#')
+            val host = authority.substringAfterLast('@').substringBefore(':')
+            return host.takeIf { it.isNotBlank() } ?: "none"
+        }
+
+        private fun cloudStreamFixedUrlPathKind(url: String): String {
+            val path = url.substringAfter("://", missingDelimiterValue = url)
+                .substringAfter('/', missingDelimiterValue = "")
+                .substringBefore('?')
+                .substringBefore('#')
+            return when {
+                path.isBlank() -> "no-path"
+                path.contains(".m3u8", ignoreCase = true) -> "hls-path"
+                path.contains(".mpd", ignoreCase = true) -> "dash-path"
+                path.contains('.') -> "file-path"
+                else -> "path"
+            }
         }
 
         private const val CLOUDSTREAM_API_CONCURRENCY = 4
-        private const val DEFAULT_DISCOVERY_TIMEOUT_MS = CLOUDSTREAM_DISCOVERY_TIMEOUT_MS
-        private const val DEFAULT_LOAD_TIMEOUT_MS = 120_000L
-        private const val DEFAULT_LINK_TIMEOUT_MS = 120_000L
-        private const val LEGACY_RUNTIME_DEFAULT_LOAD_TIMEOUT_MS = 5_000L
-        private const val MIN_PROVIDER_TIMEOUT_MS = 5_000L
-        private const val MAX_LOAD_TIMEOUT_MS = 480_000L
     }
 }
 

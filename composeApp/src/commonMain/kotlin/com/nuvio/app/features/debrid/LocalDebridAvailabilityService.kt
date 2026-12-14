@@ -126,7 +126,12 @@ internal fun StreamItem.localAvailabilityHash(): String? =
     infoHash
         ?.trim()
         ?.lowercase()
-        ?.takeIf { isInstalledAddonStream && needsLocalDebridResolve && it.isNotBlank() }
+        // CloudStream torrents with a parsed infoHash get the same cache annotation as
+        // installed-addon torrents, so the preparer can prioritize cached CS streams.
+        ?.takeIf {
+            (isInstalledAddonStream || isCloudStreamDebridCandidate) &&
+                needsLocalDebridResolve && it.isNotBlank()
+        }
 
 private fun List<AddonStreamGroup>.updateAvailabilityStatus(
     eligibleGroupIds: Set<String>?,

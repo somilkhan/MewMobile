@@ -1,10 +1,15 @@
 package com.nuvio.app.features.cloudstream
 
+import co.touchlab.kermit.Logger
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonArray
 
 object CloudStreamRepositoryParser {
+    // Kermit (same pattern as CloudStreamRepository) rather than
+    // RuntimeDiagnostics: Warn records always emit via android.util.Log,
+    // which throws in host tests and must never break parsing.
+    private val log = Logger.withTag("CloudStreamParser")
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -42,13 +47,32 @@ object CloudStreamRepositoryParser {
     ): List<CloudStreamPluginMetadata> {
         val normalizedRepositoryUrl = normalizeCloudStreamRepositoryUrl(repositoryManifestUrl)
         val normalizedPluginListUrl = resolveCloudStreamUrl(normalizedRepositoryUrl, pluginListUrl)
-        return json.parseToJsonElement(payload)
-            .jsonArray
-            .mapNotNull { element ->
-                runCatching { json.decodeFromJsonElement<CloudStreamPluginMetadataDto>(element) }
-                    .getOrNull()
-                    ?.toDomainOrNull(normalizedRepositoryUrl, normalizedPluginListUrl)
+        val elements = json.parseToJsonElement(payload).jsonArray
+        val plugins = mutableListOf<CloudStreamPluginMetadata>()
+        var dropped = 0
+        for (element in elements) {
+            val plugin = runCatching {
+                json.decodeFromJsonElement<CloudStreamPluginMetadataDto>(element)
+                    .toDomainOrNull(normalizedRepositoryUrl, normalizedPluginListUrl)
+            }.getOrNull()
+            if (plugin == null) {
+                dropped += 1
+            } else {
+                plugins += plugin
             }
+        }
+        if (dropped > 0) {
+            log.w {
+                "cs-plugin-list-dropped ${redactCloudStreamUrlForLog(normalizedPluginListUrl)} dropped=$dropped total=${elements.size}"
+            }
+        }
+        if (elements.isNotEmpty() && plugins.isEmpty()) {
+            throw IllegalStateException(
+                "CloudStream plugin list contained no valid plugins " +
+                    "(dropped=$dropped of ${elements.size}) ${redactCloudStreamUrlForLog(normalizedPluginListUrl)}",
+            )
+        }
+        return plugins
     }
 
     fun mergePluginLists(lists: List<List<CloudStreamPluginMetadata>>): List<CloudStreamPluginMetadata> {
@@ -74,6 +98,8 @@ object CloudStreamRepositoryParser {
         val packageUrl = url?.trim()?.takeIf(String::isNotBlank)?.let { resolveCloudStreamUrl(pluginListUrl, it) }
             ?: return null
         val resolvedVersion = version?.takeIf { it >= 0 } ?: 0
+        val parsedFileHash = CloudStreamFileHash.parse(fileHash)
+        val fileHashUnparseable = !fileHash.isNullOrBlank() && parsedFileHash == null
         val normalizedTvTypes = tvTypes.orEmpty()
             .map(String::trim)
             .filter(String::isNotBlank)
@@ -94,7 +120,8 @@ object CloudStreamRepositoryParser {
             rawTvTypes = normalizedTvTypes,
             iconUrl = iconUrl?.trim()?.takeIf(String::isNotBlank)?.let { resolveCloudStreamUrl(pluginListUrl, it) },
             apiVersion = apiVersion?.takeIf { it > 0 } ?: 1,
-            fileHash = CloudStreamFileHash.parse(fileHash),
+            fileHash = parsedFileHash,
+            fileHashUnparseable = fileHashUnparseable,
         )
     }
 }
@@ -159,6 +186,15 @@ fun normalizeCloudStreamRepositoryUrl(rawUrl: String): String {
     return normalizeHttpUrlPath(value)
 }
 
+/**
+ * Canonical identity for a repository URL, used to compare URLs that arrive in different
+ * forms (deep link, GitHub page, raw manifest). Falls back to the trimmed raw value when
+ * normalization rejects the input, and to null for blank input.
+ */
+fun cloudStreamRepositoryKey(rawUrl: String): String? =
+    runCatching { normalizeCloudStreamRepositoryUrl(rawUrl) }.getOrNull()
+        ?: rawUrl.trim().takeIf(String::isNotBlank)
+
 fun resolveCloudStreamUrl(baseUrl: String, candidate: String): String {
     val value = candidate.trim()
     require(value.isNotBlank()) { "CloudStream URL is blank" }
@@ -199,4 +235,23 @@ private fun normalizeHttpUrlPath(url: String): String {
         }
     }
     return "$origin/${normalizedSegments.joinToString("/")}" + query?.let { "?$it" }.orEmpty()
+}
+
+/**
+ * Host-only, length-bearing form of a repository/plugin-list URL for logs and
+ * user-facing error messages. Path, query and fragment are dropped because
+ * repository URLs can carry access tokens; `len` keeps the value useful when
+ * two URLs on the same host are compared.
+ */
+internal fun redactCloudStreamUrlForLog(url: String): String {
+    // missingDelimiterValue = "": a schemeless input has no host to report. Keeping
+    // the raw input here would leak it (it may be a token), which the pinning test
+    // CloudStreamRepositoryParserTest.redactCloudStreamUrlForLogKeepsOnlyHostAndLength
+    // rejects.
+    val host = url.substringAfter("://", "")
+        .substringBefore('/')
+        .substringBefore('?')
+        .substringBefore('#')
+        .substringAfter('@')
+    return "host=${host.ifBlank { "?" }} len=${url.length}"
 }

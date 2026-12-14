@@ -59,6 +59,25 @@ class OpeningOverlayTest {
     }
 
     @Test
+    fun subtitleProgressUsesTheTvCopy() {
+        compose.setContent {
+            NuvioTheme {
+                OpeningOverlay(
+                    artwork = null,
+                    logo = null,
+                    title = "Example movie",
+                    onBack = {},
+                    horizontalSafePadding = 0.dp,
+                    message = subtitleLoadingStatusMessage(
+                        SubtitleLoadingProgress(total = 3, completed = 1, addonName = "Example addon"),
+                    ),
+                )
+            }
+        }
+        compose.onNodeWithText("Subtitles: Example addon (1 / 3)").assertIsDisplayed()
+    }
+
+    @Test
     fun loadingContentIsCenteredWhenStatusIsHidden() {
         showOverlay()
         assertContentCentered()
@@ -110,7 +129,7 @@ class OpeningOverlayTest {
         compose.setContent {
             NuvioTheme {
                 Box(Modifier.size(640.dp, 360.dp)) {
-                    StableOpeningOverlay(
+                    OpeningOverlay(
                         artwork = null,
                         logo = null,
                         title = "Example title",

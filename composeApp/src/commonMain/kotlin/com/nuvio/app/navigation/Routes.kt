@@ -31,9 +31,6 @@ sealed interface SettingsDestinationRoute : AppRoute {
 }
 
 @Serializable
-data class WatchPartyRoute(val code: String = "") : AppRoute
-
-@Serializable
 data object TabsRoute : AppRoute
 
 @Serializable
@@ -113,6 +110,12 @@ data class AddonsSettingsRoute(override val title: String = "") : SettingsDestin
 
 @Serializable
 data class PluginsSettingsRoute(override val title: String = "") : SettingsDestinationRoute
+
+@Serializable
+data class PluginProviderTestRoute(
+    override val title: String = "",
+    val scraperId: String? = null,
+) : SettingsDestinationRoute
 
 @Serializable
 data class AccountSettingsRoute(override val title: String = "") : SettingsDestinationRoute

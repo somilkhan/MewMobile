@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.Icon
@@ -17,9 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.Dp
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.cd_in_library
 import nuvio.composeapp.generated.resources.episodes_cd_watched
 import org.jetbrains.compose.resources.stringResource
 
@@ -29,18 +30,39 @@ fun NuvioWatchedBadge(
 ) {
     val tokens = MaterialTheme.nuvio
     val palette = MaterialTheme.themePalette
-    val useGradient = palette.accentGradient.size >= 2
     Box(
         modifier = modifier
             .size(NuvioTokens.Icon.md)
             .clip(tokens.shapes.avatar)
-            .background(if (useGradient) palette.accentBrush() else SolidColor(tokens.colors.accent)),
+            .background(palette.accentBrush()),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             imageVector = Icons.Default.Visibility,
             contentDescription = stringResource(Res.string.episodes_cd_watched),
-            tint = if (useGradient) palette.onSecondary else tokens.colors.onAccent,
+            tint = palette.onSecondary,
+            modifier = Modifier.size(NuvioTokens.Icon.xs),
+        )
+    }
+}
+
+@Composable
+fun NuvioLibraryBadge(
+    modifier: Modifier = Modifier,
+) {
+    val tokens = MaterialTheme.nuvio
+    val palette = MaterialTheme.themePalette
+    Box(
+        modifier = modifier
+            .size(NuvioTokens.Icon.md)
+            .clip(tokens.shapes.avatar)
+            .background(palette.accentBrush()),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Default.Bookmark,
+            contentDescription = stringResource(Res.string.cd_in_library),
+            tint = palette.onSecondary,
             modifier = Modifier.size(NuvioTokens.Icon.xs),
         )
     }
@@ -66,6 +88,7 @@ fun BoxScope.NuvioPosterWatchedOverlay(
     isWatched: Boolean,
     modifier: Modifier = Modifier,
     padding: Dp = NuvioTokens.Space.s6,
+    isInLibrary: Boolean = false,
 ) {
     NuvioAnimatedWatchedBadge(
         isVisible = isWatched,
@@ -73,4 +96,14 @@ fun BoxScope.NuvioPosterWatchedOverlay(
             .align(Alignment.TopEnd)
             .padding(padding),
     )
+    AnimatedVisibility(
+        visible = isInLibrary && !isWatched,
+        enter = fadeIn(),
+        exit = fadeOut(),
+        modifier = modifier
+            .align(Alignment.TopEnd)
+            .padding(padding),
+    ) {
+        NuvioLibraryBadge()
+    }
 }

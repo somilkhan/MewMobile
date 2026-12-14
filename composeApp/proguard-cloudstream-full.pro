@@ -18,3 +18,25 @@
 -keep class dev.whyoleg.cryptography.** { *; }
 -keep interface dev.whyoleg.cryptography.** { *; }
 -dontwarn dev.whyoleg.cryptography.**
+
+-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
+-keep class com.lagradost.** { *; }
+-dontwarn com.lagradost.**
+-keep class okhttp3.** { *; }
+-dontwarn okhttp3.**
+-keep class okio.** { *; }
+-dontwarn okio.**
+-keep class org.jsoup.** { *; }
+-dontwarn org.jsoup.**
+-keep class com.fleeksoft.ksoup.** { *; }
+-dontwarn com.fleeksoft.ksoup.**
+-keep class com.fasterxml.jackson.** { *; }
+-dontwarn com.fasterxml.jackson.**
+-keep class com.google.gson.** { *; }
+-dontwarn com.google.gson.**
+-keep class org.mozilla.javascript.** { *; }
+-dontwarn org.mozilla.javascript.**
+-keep class org.schabi.newpipe.** { *; }
+-dontwarn org.schabi.newpipe.**
+-keep class com.uwetrottmann.tmdb2.** { *; }
+-dontwarn com.uwetrottmann.tmdb2.**

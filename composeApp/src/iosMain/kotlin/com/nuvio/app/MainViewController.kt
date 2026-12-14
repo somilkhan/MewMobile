@@ -6,17 +6,20 @@ import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import com.nuvio.app.core.ui.LocalFold
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
+import com.nuvio.app.core.ui.LocalVerticalBarWidth
 import com.nuvio.app.core.ui.NativeProfileSwitcherController
 import com.nuvio.app.features.profiles.ProfileBiometricAuth
 import com.nuvio.app.features.autosync.AutoSyncPreferencesIos
 import com.nuvio.app.navigation.AppRoute
+import com.nuvio.app.navigation.LibraryToolbarItem
+import com.nuvio.app.navigation.LocalLibraryToolbarItem
 import platform.UIKit.UIColor
+import platform.UIKit.UIViewController
 
 private val nuvioBackgroundColor = UIColor(red = 0.051, green = 0.051, blue = 0.051, alpha = 1.0)
 
-fun MainViewController() = ComposeUIViewController {
-    CrashDiagnostics.initialize(null)
-    CloudStreamPlatformStorage.initialize(null)
+@Suppress("unused")
+fun MainViewController(): UIViewController = nuvioComposeViewController {
     App()
 }
 
@@ -64,20 +67,23 @@ fun ScreenViewController(
     useTabletFloatingTabBar: Boolean = false,
     verticalBar: VerticalBar,
     hinge: Hinge,
+    libraryToolbarItem: LibraryToolbarItem,
 ): UIViewController = nuvioComposeViewController(verticalBar, hinge) {
-    App(
-        initialRoute = route,
-        useNativeNavigation = true,
-        useNativeTabBar = useNativeTabBar,
-        useTabletFloatingTabBar = useTabletFloatingTabBar,
-        ownsAppRuntime = false,
-        bypassAppGate = true,
-        onNavigate = onNavigate,
-        onGoBack = onGoBack,
-        onReplace = onReplace,
-        onActivate = { tab -> onActivate(tab.name) },
-        appGateController = appGateController,
-    )
+    CompositionLocalProvider(LocalLibraryToolbarItem provides libraryToolbarItem) {
+        App(
+            initialRoute = route,
+            useNativeNavigation = true,
+            useNativeTabBar = useNativeTabBar,
+            useTabletFloatingTabBar = useTabletFloatingTabBar,
+            ownsAppRuntime = false,
+            bypassAppGate = true,
+            onNavigate = onNavigate,
+            onGoBack = onGoBack,
+            onReplace = onReplace,
+            onActivate = { tab -> onActivate(tab.name) },
+            appGateController = appGateController,
+        )
+    }
 }
 
 @Suppress("unused")
@@ -123,6 +129,7 @@ private fun nuvioComposeViewController(
         content = {
             CompositionLocalProvider(
                 LocalVerticalBarPadding provides verticalBar.padding,
+                LocalVerticalBarWidth provides verticalBar.width,
                 LocalFold provides hinge.fold,
                 content = content,
             )

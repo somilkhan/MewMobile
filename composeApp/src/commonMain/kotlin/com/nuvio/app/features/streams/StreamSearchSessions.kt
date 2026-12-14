@@ -2,12 +2,16 @@ package com.nuvio.app.features.streams
 
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.logging.InAppLogger
+import com.nuvio.app.core.memory.PlaybackActivity
 import com.nuvio.app.features.addons.buildAddonResourceUrl
 import com.nuvio.app.features.addons.fetchAddonResponseText
 import com.nuvio.app.features.debrid.LocalDebridAvailabilityService
 import com.nuvio.app.features.plugins.PluginRepository
+import com.nuvio.app.features.plugins.PluginScraperSlots
+import com.nuvio.app.features.plugins.PluginScrapingSettings
 import com.nuvio.app.features.plugins.pluginContentId
 import com.nuvio.app.features.servers.ServerStreamSource
+import com.nuvio.app.features.usenet.UsenetStreamSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -48,24 +52,28 @@ internal class StreamSearchTargets(
     val streamAddons: List<InstalledStreamAddonTarget>,
     val serverSources: List<ServerStreamSource>,
     val pluginProviderGroups: List<PluginProviderGroup>,
+    /** The built-in Usenet search, when it is set up and can search this title. */
+    val usenetSource: UsenetStreamSource? = null,
     /** The debrid account streams are checked with, as the checked streams are kept with the search. */
     val debridConfiguration: String = LocalDebridAvailabilityService.cacheCheckConfiguration(),
-    val mewExtras: MewStreamSearchExtras = MewStreamSearchExtras.None, // Mew hook
+    val mewExtras: MewStreamSearchExtras = MewStreamSearchExtras(),
 ) {
     val totalTasks: Int
         get() = streamAddons.size + serverSources.size + pluginProviderGroups.sumOf { it.scrapers.size } +
-            mewExtras.taskCount // Mew hook
+            (if (usenetSource != null) 1 else 0) + mewExtras.taskCount
 
     /** Changes whenever the queried sources or the debrid account change, so a search for an older setup is not reused. */
     val sourceConfiguration: String
         get() = buildList {
             streamAddons.forEach { add("addon:${it.addonId}") }
             serverSources.forEach { add("server:${it.addonId}") }
+            usenetSource?.let { add("usenet:${it.configurationKey}") }
             pluginProviderGroups.forEach { group ->
                 add("plugin:${group.addonId}:${group.scrapers.joinToString(",") { it.id }}")
             }
             add("debrid:$debridConfiguration")
-            add(mewExtras.configurationKey) // Mew hook
+            val mewKey = mewExtras.configurationKey
+            if (mewKey.isNotEmpty()) add("mew:$mewKey")
         }.joinToString("|")
 }
 
@@ -94,6 +102,7 @@ internal object StreamSearchSessions {
         var job: Job? = null
         var completedAtMs: Long? = null
         var invalidated = false
+        var pluginsSkipped = false
     }
 
     /**
@@ -127,6 +136,22 @@ internal object StreamSearchSessions {
         )
     }
 
+    fun releaseIdleSessions() {
+        scope.launch {
+            mutex.withLock {
+                val latest = sessions.keys.lastOrNull()
+                val iterator = sessions.entries.iterator()
+                while (iterator.hasNext()) {
+                    val (key, session) = iterator.next()
+                    if (key != latest && session.completedAtMs != null) {
+                        iterator.remove()
+                        session.cancel()
+                    }
+                }
+            }
+        }
+    }
+
     /** Drops every held search, for example after the source setup or the profile changed. */
     suspend fun clear() = mutex.withLock {
         sessions.values.forEach { it.cancel() }
@@ -150,7 +175,16 @@ internal object StreamSearchSessions {
                 session.job = scope.launch(start = CoroutineStart.LAZY) {
                     try {
                         coroutineScope {
-                            launchStreamSearchTasks(targets, forceRefresh) { completion ->
+                            val startedDuringPlayback = PlaybackActivity.isActive
+                            launchStreamSearchTasks(
+                                targets = targets,
+                                forceRefresh = forceRefresh,
+                                skipPlugins = {
+                                    val skip = !startedDuringPlayback && PlaybackActivity.isActive
+                                    if (skip) session.pluginsSkipped = true
+                                    skip
+                                },
+                            ) { completion ->
                                 session.progress.update { it.copy(completions = it.completions + completion) }
                             }
                         }
@@ -178,7 +212,7 @@ internal object StreamSearchSessions {
                     is StreamLoadCompletion.PluginScraper -> completion.streams.isNotEmpty()
                 }
             }
-            if (hasResults) session.completedAtMs = epochMs() else sessions.remove(key)
+            if (hasResults && !session.pluginsSkipped) session.completedAtMs = epochMs() else sessions.remove(key)
         }
     }
 
@@ -233,16 +267,18 @@ internal object StreamSearchSessions {
 private fun CoroutineScope.launchStreamSearchTasks(
     targets: StreamSearchTargets,
     forceRefresh: Boolean,
+    skipPlugins: () -> Boolean,
     onCompletion: (StreamLoadCompletion) -> Unit,
 ) {
     val log = Logger.withTag("StreamSearch")
+    val pluginSlots = PluginScraperSlots(PluginScrapingSettings.concurrency())
     targets.streamAddons.forEach { addon ->
         launch {
             val url = buildAddonResourceUrl(
                 manifestUrl = addon.manifest.transportUrl,
                 resource = "stream",
                 type = targets.type,
-                id = targets.mewExtras.addonLookupId(targets.videoId) ?: targets.videoId, // Mew hook
+                id = targets.videoId,
             )
             log.d { "Fetching streams from: $url" }
             InAppLogger.info(
@@ -277,6 +313,11 @@ private fun CoroutineScope.launchStreamSearchTasks(
         launch { onCompletion(StreamLoadCompletion.Addon(source.load())) }
     }
 
+    targets.usenetSource?.let { source ->
+        // Each update replaces the group; it stays loading until every indexer answered.
+        launch { source.search().collect { group -> onCompletion(StreamLoadCompletion.Addon(group)) } }
+    }
+
     targets.pluginProviderGroups.forEach { providerGroup ->
         providerGroup.scrapers.forEach { scraper ->
             launch {
@@ -284,49 +325,57 @@ private fun CoroutineScope.launchStreamSearchTasks(
                     "Streams/PluginFetch",
                     "Executing scraper=${scraper.name} provider=${providerGroup.addonName} type=${targets.type} id=${targets.videoId} season=${targets.season ?: -1} episode=${targets.episode ?: -1}",
                 )
-                val completion = mewPluginScraperGate(scraper.name) { PluginRepository.executeScraper( // Mew hook
-                    scraper = scraper,
-                    tmdbId = pluginContentId(
-                        videoId = targets.videoId,
-                        season = targets.season,
-                        episode = targets.episode,
-                    ),
-                    mediaType = targets.type,
-                    season = targets.season,
-                    episode = targets.episode,
-                ) }.fold(
-                    onSuccess = { rawResults ->
-                        val results = targets.mewExtras.filterPluginResults(rawResults) // Mew hook
-                        InAppLogger.info("Streams/PluginFetch", "Scraper loaded scraper=${scraper.name} provider=${providerGroup.addonName} count=${results.size}")
-                        StreamLoadCompletion.PluginScraper(
-                            addonId = providerGroup.addonId,
-                            streams = results.map { result ->
-                                result.toStreamItem(
-                                    scraper = scraper,
-                                    addonName = providerGroup.addonName,
-                                    addonId = providerGroup.addonId,
-                                    includeScraperNameInSubtitle = false,
-                                )
-                            },
-                            error = null,
-                        )
-                    },
-                    onFailure = { error ->
-                        log.w(error) { "Plugin scraper failed: ${scraper.name}" }
-                        InAppLogger.warn("Streams/PluginFetch", "Scraper failed scraper=${scraper.name} provider=${providerGroup.addonName} error=${InAppLogger.throwableSummary(error)}")
-                        StreamLoadCompletion.PluginScraper(
+                val completion = pluginSlots.withSlot {
+                    if (skipPlugins()) {
+                        return@withSlot StreamLoadCompletion.PluginScraper(
                             addonId = providerGroup.addonId,
                             streams = emptyList(),
-                            error = error.message ?: getString(Res.string.streams_failed_to_load_scraper, scraper.name),
+                            error = null,
                         )
-                    },
-                )
+                    }
+                    PluginRepository.executeScraper(
+                        scraper = scraper,
+                        tmdbId = pluginContentId(
+                            videoId = targets.videoId,
+                            season = targets.season,
+                            episode = targets.episode,
+                        ),
+                        mediaType = targets.type,
+                        season = targets.season,
+                        episode = targets.episode,
+                    ).fold(
+                        onSuccess = { results ->
+                            InAppLogger.info("Streams/PluginFetch", "Scraper loaded scraper=${scraper.name} provider=${providerGroup.addonName} count=${results.size}")
+                            StreamLoadCompletion.PluginScraper(
+                                addonId = providerGroup.addonId,
+                                streams = results.map { result ->
+                                    result.toStreamItem(
+                                        scraper = scraper,
+                                        addonName = providerGroup.addonName,
+                                        addonId = providerGroup.addonId,
+                                        includeScraperNameInSubtitle = false,
+                                    )
+                                },
+                                error = null,
+                            )
+                        },
+                        onFailure = { error ->
+                            log.w(error) { "Plugin scraper failed: ${scraper.name}" }
+                            InAppLogger.warn("Streams/PluginFetch", "Scraper failed scraper=${scraper.name} provider=${providerGroup.addonName} error=${InAppLogger.throwableSummary(error)}")
+                            StreamLoadCompletion.PluginScraper(
+                                addonId = providerGroup.addonId,
+                                streams = emptyList(),
+                                error = error.message ?: getString(Res.string.streams_failed_to_load_scraper, scraper.name),
+                            )
+                        },
+                    )
+                }
                 onCompletion(completion)
             }
         }
     }
 
-    launchMewStreamSearchTasks(targets.mewExtras, onCompletion) // Mew hook
+    launchMewStreamSearchTasks(targets.mewExtras, onCompletion)
 }
 
 /**
@@ -334,7 +383,7 @@ private fun CoroutineScope.launchStreamSearchTasks(
  * as on TV, so every screen joining the search gets the checked streams instead of asking again.
  * A failed check leaves the streams unchecked rather than ending the whole search.
  */
-private suspend fun AddonStreamGroup.withDebridAvailability(): AddonStreamGroup {
+internal suspend fun AddonStreamGroup.withDebridAvailability(): AddonStreamGroup {
     if (streams.isEmpty()) return this
     val eligibleGroupIds = setOf(addonId)
     if (!LocalDebridAvailabilityService.hasPendingCacheCheck(listOf(this), eligibleGroupIds)) return this

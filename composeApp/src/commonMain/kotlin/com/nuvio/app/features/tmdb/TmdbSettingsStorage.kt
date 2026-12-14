@@ -6,12 +6,9 @@ internal expect object TmdbSettingsStorage {
     fun loadEnabled(): Boolean?
     fun saveEnabled(enabled: Boolean)
     fun loadApiKey(): String?
-    fun loadApiKeyUpdatedAtEpochMs(): Long?
-    fun saveApiKey(apiKey: String, updatedAtEpochMs: Long)
+    fun saveApiKey(apiKey: String)
     fun loadLanguage(): String?
     fun saveLanguage(language: String)
-    fun loadTitleLanguage(): String?
-    fun saveTitleLanguage(value: String)
     fun loadUseTrailers(): Boolean?
     fun saveUseTrailers(enabled: Boolean)
     fun loadUseArtwork(): Boolean?
@@ -20,8 +17,6 @@ internal expect object TmdbSettingsStorage {
     fun saveUseBasicInfo(enabled: Boolean)
     fun loadUseDetails(): Boolean?
     fun saveUseDetails(enabled: Boolean)
-    fun loadUseReleaseDates(): Boolean?
-    fun saveUseReleaseDates(enabled: Boolean)
     fun loadUseCredits(): Boolean?
     fun saveUseCredits(enabled: Boolean)
     fun loadUseProductions(): Boolean?
@@ -38,6 +33,10 @@ internal expect object TmdbSettingsStorage {
     fun saveUseMoreLikeThis(enabled: Boolean)
     fun loadUseCollections(): Boolean?
     fun saveUseCollections(enabled: Boolean)
+    fun loadTitleLanguage(): String?
+    fun saveTitleLanguage(value: String)
+    fun loadImdbIdCache(): String?
+    fun saveImdbIdCache(value: String)
     fun exportToSyncPayload(): JsonObject
     fun replaceFromSyncPayload(payload: JsonObject)
 }

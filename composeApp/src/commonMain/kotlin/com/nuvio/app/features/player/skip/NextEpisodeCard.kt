@@ -1,13 +1,9 @@
 package com.nuvio.app.features.player.skip
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -30,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -45,9 +42,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -65,9 +62,11 @@ import nuvio.composeapp.generated.resources.detail_btn_play
 import nuvio.composeapp.generated.resources.player_next_episode
 import nuvio.composeapp.generated.resources.player_next_episode_finding_source
 import nuvio.composeapp.generated.resources.player_next_episode_playing_via_countdown
-import nuvio.composeapp.generated.resources.player_next_episode_ready_via
 import nuvio.composeapp.generated.resources.player_next_episode_thumbnail
 import nuvio.composeapp.generated.resources.player_next_episode_unaired
+import nuvio.composeapp.generated.resources.player_still_watching_countdown
+import nuvio.composeapp.generated.resources.player_still_watching_exit
+import nuvio.composeapp.generated.resources.player_still_watching_title
 import org.jetbrains.compose.resources.stringResource
 import com.nuvio.app.core.ui.glass.ambientLiquidGlass
 
@@ -76,19 +75,17 @@ fun NextEpisodeCard(
     nextEpisode: NextEpisodeInfo?,
     visible: Boolean,
     isAutoPlaySearching: Boolean,
-    isAutoPlayReady: Boolean,
     autoPlaySourceName: String?,
     autoPlayCountdownSec: Int?,
+    stillWatchingCountdownSec: Int?,
     blurred: Boolean,
     onPlayNext: () -> Unit,
     onDismiss: () -> Unit,
-    /** When true, a right swipe or the back key dismisses the card without playing. Default off. */
-    swipeDismissEnabled: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     if (nextEpisode == null) return
 
-    PlatformBackHandler(enabled = visible && swipeDismissEnabled, onBack = onDismiss)
+    PlatformBackHandler(enabled = visible, onBack = onDismiss)
     val isPlayable = nextEpisode.hasAired
     var dragOffsetX by remember(nextEpisode.videoId) { mutableFloatStateOf(0f) }
     var dragging by remember(nextEpisode.videoId) { mutableStateOf(false) }
@@ -107,16 +104,6 @@ fun NextEpisodeCard(
         }
     }
 
-    val statusPulse by rememberInfiniteTransition(label = "nextEpisodeStatusPulse").animateFloat(
-        initialValue = 0.45f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(850),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "nextEpisodeStatusPulseValue",
-    )
-
     AnimatedVisibility(
         visible = visible,
         enter = slideInHorizontally(animationSpec = tween(260), initialOffsetX = { it / 2 }) +
@@ -128,7 +115,7 @@ fun NextEpisodeCard(
         val shape = RoundedCornerShape(16.dp)
         Row(
             modifier = Modifier
-                .widthIn(max = 292.dp)
+                .widthIn(max = if (stillWatchingCountdownSec != null) 360.dp else 292.dp)
                 .graphicsLayer { translationX = animatedOffsetX }
                 .clip(shape)
                 .ambientLiquidGlass(
@@ -140,8 +127,8 @@ fun NextEpisodeCard(
                     refractionAmount = 14.dp,
                 )
                 .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
-                .pointerInput(nextEpisode.videoId, visible, swipeDismissEnabled, dismissThreshold) {
-                    if (!visible || !swipeDismissEnabled) return@pointerInput
+                .pointerInput(nextEpisode.videoId, visible, dismissThreshold) {
+                    if (!visible) return@pointerInput
                     detectHorizontalDragGestures(
                         onDragStart = {
                             dragOffsetX = animatedOffsetX
@@ -166,9 +153,9 @@ fun NextEpisodeCard(
                     )
                 }
                 .semantics {
-                    if (visible && swipeDismissEnabled) dismiss { currentOnDismiss(); true }
+                    if (visible) dismiss { currentOnDismiss(); true }
                 }
-                .clickable { if (isPlayable) onPlayNext() }
+                .clickable(enabled = visible) { if (isPlayable) onPlayNext() }
                 .padding(horizontal = 9.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -208,7 +195,11 @@ fun NextEpisodeCard(
                 verticalArrangement = Arrangement.Center,
             ) {
                 Text(
-                    text = stringResource(Res.string.player_next_episode),
+                    text = if (stillWatchingCountdownSec != null) {
+                        stringResource(Res.string.player_still_watching_title)
+                    } else {
+                        stringResource(Res.string.player_next_episode)
+                    },
                     color = Color.White.copy(alpha = 0.8f),
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Medium,
@@ -228,12 +219,10 @@ fun NextEpisodeCard(
                     fontWeight = FontWeight.SemiBold,
                 )
                 val autoPlayStatus = when {
+                    stillWatchingCountdownSec != null ->
+                        stringResource(Res.string.player_still_watching_countdown, stillWatchingCountdownSec)
                     !isPlayable && !nextEpisode.unairedMessage.isNullOrBlank() -> nextEpisode.unairedMessage
                     isAutoPlaySearching -> stringResource(Res.string.player_next_episode_finding_source)
-                    isAutoPlayReady -> stringResource(
-                        Res.string.player_next_episode_ready_via,
-                        autoPlaySourceName ?: "Provider",
-                    )
                     !autoPlaySourceName.isNullOrBlank() && autoPlayCountdownSec != null ->
                         stringResource(
                             Res.string.player_next_episode_playing_via_countdown,
@@ -244,25 +233,13 @@ fun NextEpisodeCard(
                 }
                 if (autoPlayStatus != null) {
                     Spacer(modifier = Modifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .graphicsLayer { alpha = if (isAutoPlaySearching) statusPulse else 1f }
-                                .background(
-                                    if (isAutoPlayReady) Color(0xFF72E6A1) else Color(0xFF8AC7FF),
-                                    CircleShape,
-                                ),
-                        )
-                        Text(
-                            text = autoPlayStatus,
-                            color = if (isAutoPlayReady) Color(0xFF9AF0BD) else Color.White.copy(alpha = 0.78f),
-                            fontSize = 10.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(start = 5.dp),
-                        )
-                    }
+                    Text(
+                        text = autoPlayStatus,
+                        color = Color.White.copy(alpha = 0.78f),
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
 
@@ -291,6 +268,32 @@ fun NextEpisodeCard(
                     fontSize = 11.sp,
                     modifier = Modifier.padding(start = 3.dp),
                 )
+            }
+
+            // Exit badge
+            if (stillWatchingCountdownSec != null) {
+                Row(
+                    modifier = Modifier
+                        .padding(start = 6.dp)
+                        .clip(CircleShape)
+                        .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape)
+                        .clickable(onClick = onDismiss)
+                        .padding(horizontal = 8.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.65f),
+                        modifier = Modifier.size(13.dp),
+                    )
+                    Text(
+                        text = stringResource(Res.string.player_still_watching_exit),
+                        color = Color.White.copy(alpha = 0.72f),
+                        fontSize = 11.sp,
+                        modifier = Modifier.padding(start = 3.dp),
+                    )
+                }
             }
         }
     }

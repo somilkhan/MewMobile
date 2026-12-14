@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -65,23 +64,22 @@ internal fun BoxScope.PlayerPlaybackOverlays(
     nextEpisodeInfo: NextEpisodeInfo?,
     showNextEpisodeCard: Boolean,
     nextEpisodeAutoPlaySearching: Boolean,
-    nextEpisodeAutoPlayReady: Boolean,
     nextEpisodeAutoPlaySourceName: String?,
     nextEpisodeAutoPlayCountdown: Int?,
     blurUnwatchedEpisodes: Boolean,
     onPlayNextEpisode: () -> Unit,
     onDismissNextEpisode: () -> Unit,
-    nextEpisodeSwipeDismissEnabled: Boolean = false,
     movieRecommendations: List<MetaPreview> = emptyList(),
     showMovieRecommendationCard: Boolean = false,
     movieRecommendationStage: Int = 0,
     onOpenMovieRecommendation: (MetaPreview) -> Unit = {},
     onDismissMovieRecommendations: () -> Unit = {},
+    stillWatchingCountdown: Int?,
+    onContinueStillWatching: () -> Unit,
+    onExitStillWatching: () -> Unit,
     errorMessage: String?,
     onDismissError: () -> Unit,
-    onRetryError: () -> Unit,
 ) {
-    val stableOpeningOverlay = PlayerSettingsRepository.uiState.collectAsState().value.stableOpeningOverlayEnabled
     var skipHeightPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     val anchorBottom = with(density) { PlayerEndTimeAnchor.topFromBottomPx.toDp() }
@@ -115,30 +113,17 @@ internal fun BoxScope.PlayerPlaybackOverlays(
         enter = fadeIn(),
         exit = fadeOut(),
     ) {
-        if (stableOpeningOverlay) {
-            StableOpeningOverlay(
-                artwork = backdropArtwork,
-                logo = logo,
-                title = title,
-                onBack = onBackWithProgress,
-                horizontalSafePadding = horizontalSafePadding,
-                modifier = Modifier.fillMaxSize(),
-                message = openingLoadingMessage,
-                networkSpeed = openingNetworkSpeed,
-                progress = p2pInitialLoadingProgress,
-            )
-        } else {
-            OpeningOverlay(
-                artwork = backdropArtwork,
-                logo = logo,
-                title = title,
-                onBack = onBackWithProgress,
-                horizontalSafePadding = horizontalSafePadding,
-                modifier = Modifier.fillMaxSize(),
-                message = openingLoadingMessage,
-                progress = p2pInitialLoadingProgress,
-            )
-        }
+        OpeningOverlay(
+            artwork = backdropArtwork,
+            logo = logo,
+            title = title,
+            onBack = onBackWithProgress,
+            horizontalSafePadding = horizontalSafePadding,
+            modifier = Modifier.fillMaxSize(),
+            message = openingLoadingMessage,
+            networkSpeed = openingNetworkSpeed,
+            progress = p2pInitialLoadingProgress,
+        )
     }
 
     P2pLoadingStatus(
@@ -159,18 +144,18 @@ internal fun BoxScope.PlayerPlaybackOverlays(
     )
 
 
-    if (isSeries && !playerControlsLocked) {
+    if (isSeries && (!playerControlsLocked || stillWatchingCountdown != null)) {
         NextEpisodeCard(
             nextEpisode = nextEpisodeInfo,
-            visible = showNextEpisodeCard || nextEpisodeAutoPlaySearching || nextEpisodeAutoPlayCountdown != null,
+            visible = showNextEpisodeCard || nextEpisodeAutoPlaySearching || nextEpisodeAutoPlayCountdown != null ||
+                stillWatchingCountdown != null,
             isAutoPlaySearching = nextEpisodeAutoPlaySearching,
-            isAutoPlayReady = nextEpisodeAutoPlayReady,
             autoPlaySourceName = nextEpisodeAutoPlaySourceName,
             autoPlayCountdownSec = nextEpisodeAutoPlayCountdown,
-            onPlayNext = onPlayNextEpisode,
-            onDismiss = onDismissNextEpisode,
-            swipeDismissEnabled = nextEpisodeSwipeDismissEnabled,
+            stillWatchingCountdownSec = stillWatchingCountdown,
             blurred = blurUnwatchedEpisodes && nextEpisodeInfo?.isWatched == false,
+            onPlayNext = if (stillWatchingCountdown != null) onContinueStillWatching else onPlayNextEpisode,
+            onDismiss = if (stillWatchingCountdown != null) onExitStillWatching else onDismissNextEpisode,
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(end = stackEnd, bottom = cardBottom),
@@ -215,7 +200,6 @@ internal fun BoxScope.PlayerPlaybackOverlays(
         ErrorModal(
             message = errorMessage,
             onDismiss = onDismissError,
-            onRetry = onRetryError,
         )
     }
 }

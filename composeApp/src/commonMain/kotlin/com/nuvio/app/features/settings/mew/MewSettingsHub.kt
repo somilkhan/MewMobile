@@ -8,9 +8,14 @@ package com.nuvio.app.features.settings
 // so no setting moved storage or changed behaviour.
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import com.nuvio.app.core.diagnostics.CrashDiagnostics
 import com.nuvio.app.core.ui.NuvioActionLabel
 import com.nuvio.app.core.ui.nuvio
@@ -37,11 +42,6 @@ internal enum class MewSettingsSection(
             NuvioEnhancedFeature.QuietHomeMode,
             NuvioEnhancedFeature.LibraryHealth,
         ),
-    ),
-    Hero(
-        SettingsPage.MewHero,
-        Res.string.mew_settings_page_hero_desc,
-        setOf(NuvioEnhancedFeature.HeroControlsV2, NuvioEnhancedFeature.HeroExperienceControls),
     ),
     Details(
         SettingsPage.MewDetails,
@@ -73,7 +73,6 @@ internal enum class MewSettingsSection(
         Res.string.mew_settings_page_app_desc,
         setOf(
             NuvioEnhancedFeature.StatusBarVisibility,
-            NuvioEnhancedFeature.LiveTvControls,
             NuvioEnhancedFeature.FeatureHighlights,
         ),
     ),
@@ -81,12 +80,15 @@ internal enum class MewSettingsSection(
     Backup(SettingsPage.MewBackup, Res.string.mew_settings_page_backup_desc, setOf(NuvioEnhancedFeature.BackupImport)),
     Diagnostics(SettingsPage.MewDiagnostics, Res.string.mew_settings_page_diagnostics_desc, emptySet());
 
+    val supportsLivePreview: Boolean
+        get() = this == Home || this == Details || this == Player || this == App
+
     val isAvailable: Boolean
         get() = this != Diagnostics || CrashDiagnostics.reportsSupported
 
     companion object {
         fun forPage(page: SettingsPage): MewSettingsSection? = entries.firstOrNull { it.page == page }
-        val customize = listOf(Home, Hero, Details, Player)
+        val customize = listOf(Home, Details, Player)
         val appAndData = listOf(App, Downloads, Backup, Diagnostics)
     }
 }
@@ -136,6 +138,9 @@ private fun MewSettingsHubGroup(
             if (onMarkAllSeen != null) {
                 NuvioActionLabel(
                     text = stringResource(Res.string.nuvio_enhanced_mark_all_seen),
+                    modifier = Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .wrapContentHeight(Alignment.CenterVertically),
                     onClick = onMarkAllSeen,
                 )
             }

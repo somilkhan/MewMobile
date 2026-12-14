@@ -3,6 +3,8 @@ package com.nuvio.app.features.debrid
 import com.nuvio.app.features.player.PlayerSettingsUiState
 import com.nuvio.app.features.streams.StreamAutoPlayMode
 import com.nuvio.app.features.streams.StreamClientResolve
+import com.nuvio.app.features.streams.StreamDebridCacheState
+import com.nuvio.app.features.streams.StreamDebridCacheStatus
 import com.nuvio.app.features.streams.StreamItem
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,6 +48,32 @@ class DirectDebridStreamPreparerTest {
         )
 
         assertEquals(listOf(unresolved), selected)
+    }
+
+    @Test
+    fun `prioritizes cached cloudstream torrent with parsed infoHash`() {
+        val csStream = StreamItem(
+            name = "CS 1080p",
+            url = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&ix=1",
+            infoHash = "0123456789abcdef0123456789abcdef01234567",
+            fileIdx = 1,
+            addonName = "CS Provider",
+            addonId = "cloudstream:0123456789abcdef",
+            debridCacheStatus = StreamDebridCacheStatus(
+                providerId = DebridProviders.TORBOX_ID,
+                providerName = "TorBox",
+                state = StreamDebridCacheState.CACHED,
+            ),
+        )
+
+        val selected = DirectDebridStreamPreparer.prioritizeCandidates(
+            streams = listOf(csStream),
+            limit = 5,
+            playerSettings = PlayerSettingsUiState(),
+            installedAddonNames = emptySet(),
+        )
+
+        assertEquals(listOf(csStream), selected)
     }
 
     private fun directDebridStream(

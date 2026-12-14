@@ -7,6 +7,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.exoplayer.drm.DrmSessionManagerProvider
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.RenderersFactory
@@ -14,7 +15,6 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ExtractorsFactory
 import androidx.media3.extractor.mkv.MatroskaExtractor
-import androidx.media3.extractor.text.DefaultSubtitleParserFactory
 import androidx.media3.extractor.text.SubtitleParser
 import com.nuvio.app.features.autosync.AutoSyncLibassSubtitles
 import com.nuvio.tv.libass.media.AssHandler
@@ -28,6 +28,7 @@ import java.util.WeakHashMap
 private val assHandlersByPlayer = Collections.synchronizedMap(WeakHashMap<ExoPlayer, AssHandler>())
 private val assMediaSourceFactoriesByPlayer =
     Collections.synchronizedMap(WeakHashMap<ExoPlayer, DefaultMediaSourceFactory>())
+private val assFontScaleByHandler = Collections.synchronizedMap(WeakHashMap<AssHandler, Float>())
 
 @OptIn(UnstableApi::class)
 internal fun ExoPlayer.Builder.buildWithAssSupportCompat(
@@ -36,6 +37,7 @@ internal fun ExoPlayer.Builder.buildWithAssSupportCompat(
     extractorsFactory: ExtractorsFactory = DefaultExtractorsFactory(),
     renderersFactory: RenderersFactory = DefaultRenderersFactory(context),
     audioDelayUsProvider: () -> Long = { 0L },
+    drmSessionManagerProvider: DrmSessionManagerProvider? = null,
 ): ExoPlayer {
     val assHandler = AssHandler()
     val assSubtitleParserFactory = CompatAssSubtitleParserFactory(assHandler)
@@ -49,6 +51,7 @@ internal fun ExoPlayer.Builder.buildWithAssSupportCompat(
         assExtractorsFactory
     )
     mediaSourceFactory.setSubtitleParserFactory(assSubtitleParserFactory)
+    drmSessionManagerProvider?.let(mediaSourceFactory::setDrmSessionManagerProvider)
 
     // Wrap the renderers factory with AssRenderersFactory to add a
     // NoSampleRenderer-based position fallback for tunneled playback.
@@ -65,6 +68,16 @@ internal fun ExoPlayer.Builder.buildWithAssSupportCompat(
 }
 
 internal fun ExoPlayer.getAssHandlerCompat(): AssHandler? = assHandlersByPlayer[this]
+
+internal fun AssHandler.applyAssFontScaleCompat(scale: Float) {
+    val clamped = scale.coerceIn(0.25f, 3.0f)
+    assFontScaleByHandler[this] = clamped
+    renderCallback = { assRender ->
+        val desired = assFontScaleByHandler[this] ?: 1.0f
+        assRender?.setFontScale(desired)
+    }
+    render?.setFontScale(clamped)
+}
 
 /**
  * Whether a text track is ASS/SSA. Subtitles parsed during extraction (e.g. addon subtitles
@@ -88,6 +101,7 @@ internal fun ExoPlayer.getAssMediaSourceFactoryCompat(): DefaultMediaSourceFacto
 internal fun ExoPlayer.releaseWithAssSupportCompat() {
     val assHandler = assHandlersByPlayer.remove(this)
     assMediaSourceFactoriesByPlayer.remove(this)
+    assHandler?.let { assFontScaleByHandler.remove(it) }
     try {
         release()
     } finally {
@@ -100,24 +114,19 @@ private class CompatAssSubtitleParserFactory(
     private val assHandler: AssHandler
 ) : SubtitleParser.Factory {
     private val delegate = AssSubtitleParserFactory(assHandler)
-    private val media3Delegate = DefaultSubtitleParserFactory()
 
     override fun supportsFormat(format: Format): Boolean {
         return delegate.supportsFormat(normalizeSsaFormat(format))
     }
 
     override fun getCueReplacementBehavior(format: Format): Int {
-        val normalized = normalizeSsaFormat(format)
-        return parserFor(normalized).getCueReplacementBehavior(normalized)
+        return delegate.getCueReplacementBehavior(normalizeSsaFormat(format))
     }
 
     override fun create(format: Format): SubtitleParser {
         val normalized = normalizeSsaFormat(format)
-        return AutoSyncLibassSubtitles.wrapParser(assHandler, normalized, parserFor(normalized).create(normalized)) // AutoSync hook
+        return AutoSyncLibassSubtitles.wrapParser(assHandler, normalized, delegate.create(normalized)) // AutoSync hook
     }
-
-    private fun parserFor(format: Format): SubtitleParser.Factory =
-        if (shouldUseMedia3ParserForExternalSsa(format)) media3Delegate else delegate
 
     private fun normalizeSsaFormat(format: Format): Format {
         val isSsaByCodecs = format.codecs == MimeTypes.TEXT_SSA
@@ -131,10 +140,6 @@ private class CompatAssSubtitleParserFactory(
     }
 }
 
-internal fun shouldUseMedia3ParserForExternalSsa(format: Format): Boolean =
-    format.sampleMimeType == MimeTypes.TEXT_SSA &&
-        format.containerMimeType != MimeTypes.VIDEO_MATROSKA
-
 @OptIn(UnstableApi::class)
 private fun ExtractorsFactory.withAssMkvSupportCompat(
     subtitleParserFactory: SubtitleParser.Factory,
@@ -143,17 +148,10 @@ private fun ExtractorsFactory.withAssMkvSupportCompat(
     return ExtractorsFactory {
         val extractors = createExtractors()
         extractors.forEachIndexed { index, extractor ->
-            when {
-                extractor is MatroskaExtractor -> {
-                    extractors[index] = AssMatroskaExtractor(subtitleParserFactory, assHandler)
-                }
-                extractor.hasInnermostMatroskaExtractor() -> {
-                    // AutoSync wraps each extractor to observe embedded subtitle timing.
-                    // Preserve that wrapper while swapping the inner Matroska extractor for
-                    // the libass-aware implementation.
-                    val replacement = AssMatroskaExtractor(subtitleParserFactory, assHandler)
-                    extractors[index] = extractor.replaceInnermostExtractor(replacement)
-                }
+            if (extractor.underlyingImplementation is MatroskaExtractor) {
+                extractors[index] = extractor.replaceInnermostExtractor(
+                    AssMatroskaExtractor(subtitleParserFactory, assHandler),
+                )
             }
         }
         extractors

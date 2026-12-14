@@ -15,6 +15,8 @@ internal expect object CloudStreamPlatformRuntime {
     fun initialize(context: Any?)
     fun validatePackage(bytes: ByteArray, inspection: CloudStreamPackageInspection)
     suspend fun provider(plugin: CloudStreamPluginItem): CloudStreamProvider?
+    fun pluginLoadError(pluginId: String): String?
+    fun clearPluginLoadFailure(pluginId: String)
     fun unload(pluginId: String)
     suspend fun registerNativeRepository(url: String, name: String, iconUrl: String?)
     suspend fun removeNativeRepository(url: String)

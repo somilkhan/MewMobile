@@ -59,7 +59,7 @@ class AnimeTrackingRepositoryTest {
         )
 
         assertEquals(
-            "status=watching&is_rewatching=false&num_watched_episodes=3&score=8" +
+            "status=watching&is_rewatching=false&num_watched_episodes=3&score=9" +
                 "&start_date=2024-02-03&finish_date=" +
                 "&num_times_rewatched=2&comments=one%20%26%20two&priority=1&rewatch_value=4",
             payload,

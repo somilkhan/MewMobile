@@ -112,7 +112,7 @@ internal fun NavigationBarPreview(
                 val previewTabs = listOf(AppScreenTab.Home, AppScreenTab.Search, AppScreenTab.Library, AppScreenTab.Settings)
                 TabletFloatingTopBar(
                     selectedTab = previewTabs[selectedIndex],
-                    liveTvEnabled = false, // Mew App.kt signature
+                    showLiveTv = false,
                     onTabSelected = { tab -> previewTabs.indexOf(tab).takeIf { it >= 0 }?.let { selectedIndex = it } },
                     onProfileSelected = {},
                     onAddProfileRequested = {},

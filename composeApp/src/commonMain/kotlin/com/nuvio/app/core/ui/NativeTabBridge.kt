@@ -1,14 +1,14 @@
 package com.nuvio.app.core.ui
 
-import com.nuvio.app.features.profiles.AvatarCatalogItem
+import com.nuvio.app.features.settings.NuvioTabBarBehavior
 import com.nuvio.app.features.profiles.AvatarRepository
+import com.nuvio.app.features.profiles.AvatarCatalogItem
 import com.nuvio.app.features.profiles.MAX_PROFILES
 import com.nuvio.app.features.profiles.NuvioProfile
 import com.nuvio.app.features.profiles.PinVerifyResult
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.profiles.profileAvatarImageUrl
 import com.nuvio.app.features.profiles.showAlreadyActiveProfileToast
-import com.nuvio.app.features.settings.NuvioTabBarBehavior
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -27,8 +27,8 @@ import kotlinx.coroutines.launch
 internal enum class NativeNavigationTab {
     Home,
     Search,
-    LiveTv,
     Library,
+    LiveTv,
     Settings,
     ;
 
@@ -41,8 +41,6 @@ internal enum class NativeNavigationTab {
 internal object NativeTabBridge {
     private val _requestedTabs = MutableSharedFlow<NativeNavigationTab>(extraBufferCapacity = 1)
     val requestedTabs: SharedFlow<NativeNavigationTab> = _requestedTabs.asSharedFlow()
-    private val _profileTabLongPresses = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    val profileTabLongPresses: SharedFlow<Unit> = _profileTabLongPresses.asSharedFlow()
 
     private val _activeTab = MutableStateFlow(NativeNavigationTab.Home)
     val activeTab: StateFlow<NativeNavigationTab> = _activeTab.asStateFlow()
@@ -59,10 +57,6 @@ internal object NativeTabBridge {
         _requestedTabs.tryEmit(NativeNavigationTab.fromName(tabName))
     }
 
-    fun requestProfileTabLongPress() {
-        _profileTabLongPresses.tryEmit(Unit)
-    }
-
     fun publishSelectedTab(tab: NativeNavigationTab) {
         publishNativeSelectedTab(tab.name)
     }
@@ -71,10 +65,6 @@ internal object NativeTabBridge {
         val supported = isLiquidGlassNativeTabBarSupported()
         swiftTabBarVisibilityListener?.invoke(visible && supported)
         publishNativeTabBarVisible(visible && supported)
-    }
-
-    fun publishLiveTvEnabled(enabled: Boolean) {
-        publishNativeLiveTvEnabled(enabled)
     }
 
     fun publishLiquidGlassEnabled(enabled: Boolean) {
@@ -97,11 +87,10 @@ internal object NativeTabBridge {
     fun publishTabTitles(
         home: String,
         search: String,
-        liveTv: String,
         library: String,
         profile: String,
     ) {
-        publishNativeTabTitles(home, search, liveTv, library, profile)
+        publishNativeTabTitles(home, search, library, profile)
     }
 
     fun publishProfileTabIcon(
@@ -280,8 +269,6 @@ internal expect fun publishNativeTabBarBehavior(behaviorKey: String)
 
 internal expect fun publishNativeTabBarVisible(visible: Boolean)
 
-internal expect fun publishNativeLiveTvEnabled(enabled: Boolean)
-
 internal expect fun publishNativeSelectedTab(tabName: String)
 
 internal expect fun publishNativeTabAccentColor(hexColor: String, gradientHexColors: List<String>)
@@ -289,7 +276,6 @@ internal expect fun publishNativeTabAccentColor(hexColor: String, gradientHexCol
 internal expect fun publishNativeTabTitles(
     home: String,
     search: String,
-    liveTv: String,
     library: String,
     profile: String,
 )

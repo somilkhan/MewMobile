@@ -37,15 +37,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.ui.Menu
 import com.nuvio.app.core.ui.MenuItem
 import com.nuvio.app.core.ui.NuvioCardDepthSurface
-import com.nuvio.app.core.ui.CardDepthStyleUiState
 import com.nuvio.app.core.ui.backdropControlColor
-import com.nuvio.app.core.ui.rememberCardDepthStyleUiState
 import com.nuvio.app.core.ui.nuvioCardDepth
 import com.nuvio.app.core.ui.nuvioHorizontalScrollBleed
-import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import com.nuvio.app.features.details.MetaTrailer
 import nuvio.composeapp.generated.resources.*
@@ -61,13 +59,19 @@ fun DetailTrailersSection(
     modifier: Modifier = Modifier,
     showHeader: Boolean = true,
     horizontalScrollPadding: Dp = 0.dp,
+    fallbackThumbnail: String? = null,
 ) {
     if (trailers.isEmpty()) return
 
     val trailerLabel = stringResource(Res.string.detail_tab_trailer)
     val grouped = remember(trailers) {
+        val orderedTrailers = if (AppFeaturePolicy.youTubeTrailerPlaybackEnabled) {
+            trailers
+        } else {
+            trailers.sortedByDescending { it.url != null }
+        }
         linkedMapOf<String, MutableList<MetaTrailer>>().apply {
-            trailers.forEach { trailer ->
+            orderedTrailers.forEach { trailer ->
                 val category = trailer.type.ifBlank { trailerLabel }
                 getOrPut(category) { mutableListOf() }.add(trailer)
             }
@@ -86,7 +90,6 @@ fun DetailTrailersSection(
     val selectedTrailers = grouped[selectedCategory].orEmpty()
     val posterCardStyle = rememberPosterCardStyleUiState()
     val userCornerRadius = posterCardStyle.cornerRadiusDp.dp
-    val cardDepthStyle = rememberCardDepthStyleUiState()
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -114,7 +117,6 @@ fun DetailTrailersSection(
                         tonalElevation = 0.dp,
                         modifier = Modifier
                             .clip(RoundedCornerShape(sizing.selectorRadius))
-                            .nuvioKeyboardFocusIndicator(RoundedCornerShape(sizing.selectorRadius))
                             .clickable { menuExpanded = true },
                     ) {
                         Row(
@@ -178,12 +180,12 @@ fun DetailTrailersSection(
                 ) { _, trailer ->
                     TrailerCard(
                         trailer = trailer,
+                        fallbackThumbnail = fallbackThumbnail,
                         cardWidth = sizing.cardWidth,
                         cornerRadius = sizing.cardRadius,
                         titleFontSize = sizing.titleFontSize,
                         metaFontSize = sizing.metaFontSize,
                         onClick = { onTrailerClick(trailer) },
-                        cardDepthStyle = cardDepthStyle,
                     )
                 }
             }
@@ -194,12 +196,12 @@ fun DetailTrailersSection(
 @Composable
 private fun TrailerCard(
     trailer: MetaTrailer,
+    fallbackThumbnail: String?,
     cardWidth: androidx.compose.ui.unit.Dp,
     cornerRadius: androidx.compose.ui.unit.Dp,
     titleFontSize: androidx.compose.ui.unit.TextUnit,
     metaFontSize: androidx.compose.ui.unit.TextUnit,
     onClick: () -> Unit,
-    cardDepthStyle: CardDepthStyleUiState,
 ) {
     Column(
         modifier = Modifier.width(cardWidth),
@@ -212,13 +214,15 @@ private fun TrailerCard(
                 .nuvioCardDepth(
                     shape = RoundedCornerShape(cornerRadius),
                     surface = NuvioCardDepthSurface.Trailers,
-                    stateOverride = cardDepthStyle,
                 )
-                .nuvioKeyboardFocusIndicator(RoundedCornerShape(cornerRadius))
                 .clickable(onClick = onClick),
         ) {
             AsyncImage(
-                model = "https://img.youtube.com/vi/${trailer.key}/hqdefault.jpg",
+                model = if (trailer.url != null) {
+                    trailer.thumbnail ?: fallbackThumbnail
+                } else {
+                    "https://img.youtube.com/vi/${trailer.key}/hqdefault.jpg"
+                },
                 contentDescription = trailer.displayName ?: trailer.name,
                 modifier = Modifier
                     .fillMaxWidth()

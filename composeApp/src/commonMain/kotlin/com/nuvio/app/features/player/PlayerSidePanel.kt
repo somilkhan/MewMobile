@@ -33,9 +33,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +54,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.NuvioLoadingIndicator
 import com.nuvio.app.core.ui.PlatformBackHandler
-import com.nuvio.app.core.ui.isTvLayoutProfileEnabled
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.shimmer
 import com.nuvio.app.features.streams.ProviderFilterRow
@@ -75,7 +76,6 @@ internal fun PlayerSidePanel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    val useTvLayout = isTvLayoutProfileEnabled()
     val backgroundInteraction = remember { MutableInteractionSource() }
     val panelInteraction = remember { MutableInteractionSource() }
     val slideDirection = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
@@ -105,8 +105,8 @@ internal fun PlayerSidePanel(
                     },
                 ),
         ) {
-            val resolvedWidth = minOf(maxWidth, if (useTvLayout) 900.dp else width)
-            val shape = if (useTvLayout) RoundedCornerShape(0.dp) else RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp)
+            val resolvedWidth = minOf(maxWidth, width)
+            val shape = RoundedCornerShape(topStart = 16.dp, bottomStart = 16.dp)
 
             Column(
                 modifier = Modifier
@@ -132,8 +132,11 @@ internal fun PlayerSidePanel(
                         onClick = {},
                     )
                     .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.End)),
-                content = content,
-            )
+            ) {
+                CompositionLocalProvider(LocalContentColor provides tokens.colors.textPrimary) {
+                    content()
+                }
+            }
         }
     }
 }

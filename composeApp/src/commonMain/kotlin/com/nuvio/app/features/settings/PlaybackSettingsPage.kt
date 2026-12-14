@@ -34,13 +34,13 @@ internal fun LazyListScope.playbackSettingsContent(
                     }
                 }
             }
-            SettingsPage.PlaybackPlayer -> MewSettingsStack(isTablet) { PlaybackPlayerSettings(isTablet, settings); MewPlaybackPlayerExtras(isTablet, settings) } // Mew hook
+            SettingsPage.PlaybackPlayer -> PlaybackPlayerSettings(isTablet, settings)
             SettingsPage.PlaybackStreamSelection -> PlaybackStreamSettings(isTablet, settings)
-            SettingsPage.PlaybackUpNext -> MewSettingsStack(isTablet) { PlaybackUpNextSettings(isTablet, settings); MewPlaybackUpNextExtras(isTablet, settings) } // Mew hook
+            SettingsPage.PlaybackUpNext -> PlaybackUpNextSettings(isTablet, settings)
             SettingsPage.PlaybackSkipSegments -> PlaybackSkipSettings(isTablet, settings)
-            SettingsPage.PlaybackInterface -> MewSettingsStack(isTablet) { PlaybackInterfaceSettings(isTablet, settings); MewPlaybackInterfaceExtras(isTablet, settings) } // Mew hook
+            SettingsPage.PlaybackInterface -> PlaybackInterfaceSettings(isTablet, settings)
             SettingsPage.PlaybackAudio -> PlaybackAudioSettings(isTablet, settings)
-            SettingsPage.PlaybackSubtitles -> MewSettingsStack(isTablet) { PlaybackSubtitleSettings(isTablet, settings); MewPlaybackSubtitleExtras(isTablet, settings) } // Mew hook
+            SettingsPage.PlaybackSubtitles -> PlaybackSubtitleSettings(isTablet, settings)
             SettingsPage.PlaybackVideo -> PlaybackVideoSettings(isTablet, settings)
             SettingsPage.PlaybackBuffer -> if (!isIos) PlaybackBufferSettings(isTablet, settings)
             SettingsPage.PlaybackP2p -> if (P2pSettingsRepository.isVisible) PlaybackP2pSettings(isTablet)

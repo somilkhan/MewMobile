@@ -40,21 +40,17 @@ actual fun HeroTrailerPlayerSurface(
     val latestOnError = rememberUpdatedState(onError)
     val latestOnPlaybackStateChanged = rememberUpdatedState(onPlaybackStateChanged)
     val latestOnPositionUpdate = rememberUpdatedState(onPositionUpdate)
-    val bridge = remember {
-        NuvioPlayerBridgeFactory.create()
-    }
+    val bridge = remember { NuvioPlayerBridgeFactory.create() }
 
     if (bridge == null) {
-        LaunchedEffect(Unit) {
-            latestOnError.value()
-        }
+        LaunchedEffect(Unit) { latestOnError.value() }
         return
     }
 
     LaunchedEffect(bridge, sourceUrl, sourceAudioUrl) {
         runCatching {
             bridge.setEmbeddedPreviewMode(true)
-            bridge.setResizeMode(1)
+            bridge.setResizeMode(2) // Zoom: crop to fill, keep aspect ratio
             bridge.setMuted(muted)
             bridge.loadFileWithAudio(
                 videoUrl = sourceUrl,
@@ -62,11 +58,7 @@ actual fun HeroTrailerPlayerSurface(
                 headersJson = null,
                 subtitlesJson = null,
             )
-            if (playWhenReady) {
-                bridge.play()
-            } else {
-                bridge.pause()
-            }
+            if (playWhenReady) bridge.play() else bridge.pause()
         }.onFailure { error ->
             Logger.w(HERO_TRAILER_IOS_TAG, error) { "Failed to load iOS hero trailer preview" }
             latestOnError.value()
@@ -75,11 +67,7 @@ actual fun HeroTrailerPlayerSurface(
 
     LaunchedEffect(bridge, playWhenReady) {
         runCatching {
-            if (playWhenReady) {
-                bridge.play()
-            } else {
-                bridge.pause()
-            }
+            if (playWhenReady) bridge.play() else bridge.pause()
         }.onFailure { error ->
             Logger.w(HERO_TRAILER_IOS_TAG, error) { "Failed to update iOS hero trailer playback state" }
             latestOnError.value()
@@ -87,13 +75,11 @@ actual fun HeroTrailerPlayerSurface(
     }
 
     LaunchedEffect(bridge, muted) {
-        runCatching {
-            bridge.setMuted(muted)
-        }.onFailure { error ->
-            Logger.w(HERO_TRAILER_IOS_TAG, error) { "Failed to update iOS hero trailer mute state" }
-        }
+        runCatching { bridge.setMuted(muted) }
+            .onFailure { error ->
+                Logger.w(HERO_TRAILER_IOS_TAG, error) { "Failed to update iOS hero trailer mute state" }
+            }
     }
-
 
     LaunchedEffect(bridge, seekRequest?.id) {
         val request = seekRequest ?: return@LaunchedEffect
@@ -117,29 +103,43 @@ actual fun HeroTrailerPlayerSurface(
                 latestOnError.value()
                 return@LaunchedEffect
             }
+
             if (!readyReported) {
-                val hasVideo = runCatching { bridge.getVideoWidth() > 0 && bridge.getVideoHeight() > 0 }
-                    .getOrDefault(false)
+                val hasVideo = runCatching {
+                    bridge.getVideoWidth() > 0 && bridge.getVideoHeight() > 0
+                }.getOrDefault(false)
                 val isPlaying = runCatching { bridge.getIsPlaying() }.getOrDefault(false)
                 if (hasVideo || isPlaying) {
                     readyReported = true
+                    // Only safe to seek once the file is actually loaded — seeking right after
+                    // loadFileWithAudio() is issued is silently ignored since nothing is ready yet.
+                    if (startPositionMs > 0L) {
+                        runCatching { bridge.seekTo(startPositionMs) }
+                    }
                     latestOnReady.value()
                 }
             }
-            if (!endedReported && runCatching { bridge.getIsEnded() }.getOrDefault(false)) {
+
+            val isEnded = runCatching { bridge.getIsEnded() }.getOrDefault(false)
+            if (isEnded && !endedReported) {
                 endedReported = true
                 latestOnEnded.value()
-            } else if (endedReported && !runCatching { bridge.getIsEnded() }.getOrDefault(false)) {
+            } else if (!isEnded) {
                 endedReported = false
             }
-            latestOnPlaybackStateChanged.value(
-                HeroTrailerPlaybackSnapshot(
-                    positionMs = runCatching { bridge.getPositionMs() }.getOrDefault(0L).coerceAtLeast(0L),
-                    durationMs = runCatching { bridge.getDurationMs() }.getOrDefault(0L).coerceAtLeast(0L),
-                    isPlaying = runCatching { bridge.getIsPlaying() }.getOrDefault(false),
-                ),
-            )
-            latestOnPositionUpdate.value(runCatching { bridge.getPositionMs() }.getOrDefault(0L).coerceAtLeast(0L))
+            if (readyReported) {
+                val pos = runCatching { bridge.getPositionMs() }.getOrNull()?.coerceAtLeast(0L) ?: 0L
+                val dur = runCatching { bridge.getDurationMs() }.getOrNull()?.coerceAtLeast(0L) ?: 0L
+                val playing = runCatching { bridge.getIsPlaying() }.getOrDefault(false)
+                latestOnPlaybackStateChanged.value(
+                    HeroTrailerPlaybackSnapshot(
+                        positionMs = pos,
+                        durationMs = dur,
+                        isPlaying = playing,
+                    ),
+                )
+                latestOnPositionUpdate.value(pos)
+            }
             delay(250L)
         }
     }
@@ -148,7 +148,7 @@ actual fun HeroTrailerPlayerSurface(
         onDispose {
             runCatching {
                 bridge.pause()
-                bridge.setEmbeddedPreviewMode(false)
+                latestOnPositionUpdate.value(bridge.getPositionMs())
                 bridge.destroy()
             }.onFailure { error ->
                 Logger.w(HERO_TRAILER_IOS_TAG, error) { "Failed to dispose iOS hero trailer preview" }
@@ -156,9 +156,7 @@ actual fun HeroTrailerPlayerSurface(
         }
     }
 
-    Box(
-        modifier = modifier.background(Color.Black),
-    ) {
+    Box(modifier = modifier.background(Color.Black)) {
         UIKitViewController(
             factory = { bridge.createPlayerViewController() },
             modifier = Modifier.fillMaxSize(),

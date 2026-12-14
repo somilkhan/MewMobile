@@ -11,6 +11,11 @@ pluginManagement {
             }
         }
         mavenCentral()
+        maven("https://jitpack.io") {
+            content {
+                includeGroupByRegex("com\\.github\\..*")
+            }
+        }
         gradlePluginPortal()
     }
 }

@@ -70,49 +70,15 @@ fun buildHomeCatalogDefinitions(addons: List<ManagedAddon>): List<HomeCatalogDef
             }
     }.distinctBy(HomeCatalogDefinition::key) + ServerCatalog.homeDefinitions()
 
-internal fun buildHomeCatalogDescriptorSignature(
+private fun buildHomeCatalogDescriptorSignature(
     addon: ManagedAddon,
     manifest: AddonManifest,
     catalog: AddonCatalog,
 ): String {
     val signature = CatalogDescriptorSignature()
-    signature.add(addon.displayTitle)
-    signature.add(addon.enabled)
-    signature.add(addon.manifestUrl)
-    signature.add(manifest.id)
-    signature.add(manifest.name)
-    signature.add(manifest.version)
-    signature.add(manifest.description)
-    signature.add(manifest.logoUrl)
-    signature.add(manifest.transportUrl)
-    signature.add(manifest.types.size)
-    manifest.types.forEach(signature::add)
-    signature.add(manifest.idPrefixes.size)
-    manifest.idPrefixes.forEach(signature::add)
-    signature.add(manifest.resources.size)
-    manifest.resources.forEach { resource ->
-        signature.add(resource.name)
-        signature.add(resource.types.size)
-        resource.types.forEach(signature::add)
-        signature.add(resource.idPrefixes.size)
-        resource.idPrefixes.forEach(signature::add)
-    }
-    signature.add(manifest.behaviorHints.configurable)
-    signature.add(manifest.behaviorHints.configurationRequired)
-    signature.add(manifest.behaviorHints.adult)
-    signature.add(manifest.behaviorHints.p2p)
-    signature.add(catalog.type)
-    signature.add(catalog.id)
-    signature.add(catalog.name)
-    signature.add(catalog.supportsPagination())
-    signature.add(catalog.extra.size)
-    catalog.extra.forEach { extra ->
-        signature.add(extra.name)
-        signature.add(extra.isRequired)
-        signature.add(extra.options.size)
-        extra.options.forEach(signature::add)
-        signature.add(extra.optionsLimit)
-    }
+    signature.addAddon(addon)
+    signature.addManifest(manifest)
+    signature.addCatalog(catalog)
     return signature.value()
 }
 

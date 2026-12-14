@@ -3,10 +3,13 @@ package com.nuvio.app.features.trailer
 import kotlin.math.abs
 
 object LetterboxDetector {
+
     const val SAMPLE_INTERVAL_MS = 400L
     private const val SAMPLE_WINDOW_FRACTION = 0.2f
+
     const val SAMPLE_WIDTH = 64
     const val SAMPLE_HEIGHT = 120
+
     private const val DARK_LUMA = 40
     private const val BRIGHT_PIXEL_TOLERANCE = 0.03f
     private const val MIN_BAR_FRACTION = 0.03f
@@ -49,6 +52,7 @@ object LetterboxDetector {
 }
 
 class LetterboxTracker {
+
     private var streakBar: Float? = null
     private var streak = 0
 

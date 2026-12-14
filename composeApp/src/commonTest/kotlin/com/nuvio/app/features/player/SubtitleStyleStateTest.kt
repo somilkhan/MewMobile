@@ -8,41 +8,25 @@ import kotlin.test.assertTrue
 class SubtitleStyleStateTest {
     @Test
     fun defaultOutlineIsThin() {
-        assertEquals(1, SubtitleStyleState.DEFAULT.outlineWidth)
+        assertEquals(SUBTITLE_OUTLINE_WIDTH_DEFAULT, SubtitleStyleState.DEFAULT.outlineWidth)
     }
 
     @Test
     fun subtitleOutlineWidthIsBoundedToTheSupportedRange() {
-        assertEquals(SUBTITLE_OUTLINE_WIDTH_MIN, normalizeSubtitleOutlineWidth(Int.MIN_VALUE))
-        assertEquals(SUBTITLE_OUTLINE_WIDTH_MAX, normalizeSubtitleOutlineWidth(Int.MAX_VALUE))
-        assertEquals(3, normalizeSubtitleOutlineWidth(3))
+        assertEquals(subtitleOutlineWidthRange.first, Int.MIN_VALUE.coerceIn(subtitleOutlineWidthRange))
+        assertEquals(subtitleOutlineWidthRange.last, Int.MAX_VALUE.coerceIn(subtitleOutlineWidthRange))
+        assertEquals(3, 3.coerceIn(subtitleOutlineWidthRange))
     }
 
     @Test
-    fun subtitleShadowDefaultsToDisabledWithBoundedStrength() {
-        assertFalse(SubtitleStyleState.DEFAULT.shadowEnabled)
-        assertEquals(SUBTITLE_SHADOW_STRENGTH_DEFAULT, SubtitleStyleState.DEFAULT.shadowStrength)
-        assertEquals(SUBTITLE_SHADOW_STRENGTH_MIN, normalizeSubtitleShadowStrength(Int.MIN_VALUE))
-        assertEquals(SUBTITLE_SHADOW_STRENGTH_MAX, normalizeSubtitleShadowStrength(Int.MAX_VALUE))
-        assertEquals(SUBTITLE_SHADOW_STRENGTH_DEFAULT, normalizeSubtitleShadowStrength(SUBTITLE_SHADOW_STRENGTH_DEFAULT))
+    fun subtitleShadowDefaultsToDisabledWithBoundedSize() {
+        assertFalse(SubtitleStyleState.DEFAULT.appearance.shadowEnabled)
+        assertEquals(2, SubtitleStyleState.DEFAULT.appearance.shadowSize)
     }
 
     @Test
-    fun customFontDisablesLibassToKeepTheSelectedTypeface() {
-        val style = SubtitleStyleState(
-            fontFamily = SubtitleFontFamily.Custom,
-            customFontPath = "/private/fonts/custom.ttf",
-        )
-
-        assertTrue(style.usesCustomFont())
-        assertFalse(style.shouldUseLibass(libassEnabled = true))
-    }
-
-    @Test
-    fun emptyCustomFontPathDoesNotDisableLibass() {
-        val style = SubtitleStyleState(fontFamily = SubtitleFontFamily.Custom)
-
-        assertFalse(style.usesCustomFont())
-        assertTrue(style.shouldUseLibass(libassEnabled = true))
+    fun customFontIdSetsAppearance() {
+        val style = SubtitleStyleState(appearance = SubtitleAppearance(fontId = "custom"))
+        assertTrue(style.appearance.fontId == "custom")
     }
 }

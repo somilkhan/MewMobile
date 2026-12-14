@@ -3,7 +3,6 @@ package com.nuvio.app.core.sync
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
-import com.nuvio.app.core.auth.canSyncRemotely
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.time.EpisodeReleaseDatePlatform
 import com.nuvio.app.features.addons.AddonRepository
@@ -19,7 +18,6 @@ import com.nuvio.app.features.tracking.WatchProgressSource
 import com.nuvio.app.features.tracking.effectiveLibrarySourceMode
 import com.nuvio.app.features.tracking.effectiveWatchProgressSource
 import com.nuvio.app.features.watchprogress.WatchProgressSourceCoordinator
-import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
@@ -267,7 +265,6 @@ internal class ProfileSyncRequestGate {
         }
         job?.cancel()
     }
-
 }
 
 object SyncManager {
@@ -343,7 +340,7 @@ object SyncManager {
 
     fun requestForegroundPull(profileId: Int, force: Boolean = false) {
         val authState = AuthRepository.state.value
-        if (!authState.canSyncRemotely) return
+        if (authState !is AuthState.Authenticated || authState.isAnonymous) return
 
         if (!force && hasRecentActivityPull(profileId)) {
             return
@@ -398,7 +395,7 @@ object SyncManager {
         reason: String,
     ) {
         val authState = AuthRepository.state.value
-        if (!authState.canSyncRemotely) return
+        if (authState !is AuthState.Authenticated || authState.isAnonymous) return
         if (ProfileRepository.activeProfileId != profileId) return
         if (hasRecentFullPull(profileId)) return
 
@@ -408,7 +405,7 @@ object SyncManager {
             kind = ProfileSyncRequestKind.Full,
         ) {
             val currentAuthState = AuthRepository.state.value
-            if (!currentAuthState.canSyncRemotely) return@launch
+            if (currentAuthState !is AuthState.Authenticated || currentAuthState.isAnonymous) return@launch
             if (ProfileRepository.activeProfileId != profileId) return@launch
 
             log.i { "Full profile sync started profile=$profileId reason=$reason" }
@@ -442,9 +439,6 @@ object SyncManager {
                     "Full profile sync incomplete profile=$profileId reason=$reason " +
                         "failedSteps=${syncResult.failedSteps}"
                 }
-            }
-            if (syncResult.succeeded) {
-                WatchProgressRepository.flushPendingProgressToServer(profileId)
             }
             log.i { "Full profile sync completed profile=$profileId reason=$reason" }
         }
@@ -520,7 +514,7 @@ object SyncManager {
 
     fun startPeriodicNuvioSyncPull(profileId: Int) {
         val authState = AuthRepository.state.value
-        if (!authState.canSyncRemotely) {
+        if (authState !is AuthState.Authenticated || authState.isAnonymous) {
             stopPeriodicNuvioSyncPull()
             return
         }
@@ -533,7 +527,7 @@ object SyncManager {
                 delay(PERIODIC_NUVIO_SYNC_PULL_INTERVAL_MS)
 
                 val currentAuthState = AuthRepository.state.value
-                if (!currentAuthState.canSyncRemotely) {
+                if (currentAuthState !is AuthState.Authenticated || currentAuthState.isAnonymous) {
                     continue
                 }
                 if (ProfileRepository.activeProfileId != profileId) {

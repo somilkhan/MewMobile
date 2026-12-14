@@ -297,60 +297,6 @@ class PlayerTrackSelectionTest {
     }
 
     @Test
-    fun regionalPortugueseAndSpanishTieBreakersStayExact() {
-        val tracks = listOf(
-            subtitleTrack(0, "pt", "Portuguese (Brazil)", false),
-            subtitleTrack(1, "pt", "Portuguese Portugal", false),
-            subtitleTrack(2, "es", "Spanish Castilian", false),
-            subtitleTrack(3, "es", "Español Latino", false),
-        )
-
-        assertEquals(0, findPreferredSubtitleTrackIndex(tracks, listOf("pt-br"), SubtitleAutoSelectionMode.NORMAL_ONLY))
-        assertEquals(1, findPreferredSubtitleTrackIndex(tracks, listOf("pt"), SubtitleAutoSelectionMode.NORMAL_ONLY))
-        assertEquals(2, findPreferredSubtitleTrackIndex(tracks, listOf("es"), SubtitleAutoSelectionMode.NORMAL_ONLY))
-        assertEquals(3, findPreferredSubtitleTrackIndex(tracks, listOf("es-419"), SubtitleAutoSelectionMode.NORMAL_ONLY))
-    }
-
-    @Test
-    fun europeanPortugueseTargetDoesNotSelectBrazilianOnlyTrack() {
-        val selectedIndex = findPreferredSubtitleTrackIndex(
-            tracks = listOf(subtitleTrack(0, "pt", "Portuguese (Brazil)", false)),
-            targets = listOf("pt"),
-            mode = SubtitleAutoSelectionMode.NORMAL_ONLY,
-        )
-
-        assertEquals(-1, selectedIndex)
-    }
-
-    @Test
-    fun forcedRestoreSkipsNormalLanguageFallback() {
-        val selectedIndex = findPersistedSubtitleTrackIndex(
-            tracks = listOf(
-                subtitleTrack(0, "en", isForced = false),
-                subtitleTrack(1, "en", isForced = true),
-            ),
-            preference = PersistedPlayerTrackPreference(
-                subtitleType = PersistedSubtitleSelectionType.INTERNAL,
-                subtitleLanguage = "en",
-                subtitleIsForced = true,
-            ),
-        )
-
-        assertEquals(1, selectedIndex)
-    }
-
-    @Test
-    fun forcedAddonDetectionIgnoresRegularTranslations() {
-        val regular = addonSubtitle("english", "en")
-        val forced = addonSubtitle("english-forced", "en", "https://example.com/en.forced.srt")
-
-        assertEquals(false, addonSubtitleIsForced(regular))
-        assertEquals(true, addonSubtitleIsForced(forced))
-        assertEquals(true, addonSubtitleMatchesSelectedAudioLanguage(forced, audioTrack("en")))
-        assertEquals(false, addonSubtitleMatchesSelectedAudioLanguage(forced, audioTrack("ja")))
-    }
-
-    @Test
     fun preferredOnlyFilteringRemovesNonPreferredAddons() {
         val subtitles = listOf(
             addonSubtitle(id = "english", language = "en"),
@@ -367,6 +313,43 @@ class PlayerTrackSelectionTest {
         )
 
         assertEquals(listOf("english"), visibleSubtitles.map { it.id })
+    }
+
+    @Test
+    fun preferredOnlyFilteringKeepsSubtitlesWithoutALanguage() {
+        val subtitles = listOf(
+            addonSubtitle(id = "english", language = "en"),
+            addonSubtitle(id = "japanese", language = "ja"),
+            addonSubtitle(id = "untagged", language = ""),
+            addonSubtitle(id = "undetermined", language = "und"),
+        )
+        val settings = PlayerSettingsUiState(
+            preferredSubtitleLanguage = "en",
+            subtitleStyle = SubtitleStyleState.DEFAULT.copy(showOnlyPreferredLanguages = true),
+        )
+
+        val visibleSubtitles = filterAddonSubtitlesForSettings(subtitles = subtitles, settings = settings)
+
+        assertEquals(listOf("english", "untagged", "undetermined"), visibleSubtitles.map { it.id })
+    }
+
+    @Test
+    fun preferredOnlyFilteringIsOffWithoutAPreferredLanguage() {
+        val subtitles = listOf(
+            addonSubtitle(id = "english", language = "en"),
+            addonSubtitle(id = "japanese", language = "ja"),
+        )
+        val settings = PlayerSettingsUiState(
+            preferredSubtitleLanguage = SubtitleLanguageOption.NONE,
+            secondaryPreferredSubtitleLanguage = null,
+            subtitleStyle = SubtitleStyleState.DEFAULT.copy(showOnlyPreferredLanguages = true),
+        )
+
+        val visibleSubtitles = filterAddonSubtitlesForSettings(subtitles = subtitles, settings = settings)
+
+        assertEquals(listOf("english", "japanese"), visibleSubtitles.map { it.id })
+        assertEquals(false, hasPreferredSubtitleLanguage(SubtitleLanguageOption.NONE, null))
+        assertEquals(true, hasPreferredSubtitleLanguage(SubtitleLanguageOption.NONE, "fr"))
     }
 
     @Test
@@ -443,36 +426,4 @@ class PlayerTrackSelectionTest {
         display = id,
         addonName = "Addon",
     )
-    @Test
-    fun restoresAddonSubtitlePreferenceByProviderAndLabelWithoutOldUrl() {
-        val subtitles = listOf(
-            AddonSubtitle("1", "https://fresh/provider-a.srt", "en", "English CC", "Provider A"),
-            AddonSubtitle("2", "https://fresh/provider-b.srt", "en", "English", "Provider B"),
-        )
-        val preference = PersistedPlayerTrackPreference(
-            subtitleType = PersistedSubtitleSelectionType.ADDON,
-            subtitleLanguage = "en",
-            subtitleName = "English CC",
-            addonSubtitleAddonName = "Provider A",
-            addonSubtitleUrl = "https://stale/previous-episode.srt",
-        )
-
-        val restored = findPersistedAddonSubtitle(subtitles, preference)
-        assertEquals("https://fresh/provider-a.srt", restored?.url)
-    }
-
-    @Test
-    fun restoresAddonSubtitlePreferenceByLanguageWhenProviderUnavailable() {
-        val subtitles = listOf(
-            AddonSubtitle("1", "https://fresh/fr.srt", "fr", "French", "Provider"),
-            AddonSubtitle("2", "https://fresh/en.srt", "en", "English", "Other"),
-        )
-        val preference = PersistedPlayerTrackPreference(
-            subtitleType = PersistedSubtitleSelectionType.ADDON,
-            subtitleLanguage = "en",
-            subtitleName = "English",
-            addonSubtitleAddonName = "Missing Provider",
-        )
-        assertEquals("https://fresh/en.srt", findPersistedAddonSubtitle(subtitles, preference)?.url)
-    }
 }

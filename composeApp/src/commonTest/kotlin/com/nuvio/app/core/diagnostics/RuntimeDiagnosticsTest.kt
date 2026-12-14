@@ -34,7 +34,7 @@ class RuntimeDiagnosticsTest {
             id = "123",
             summary = "Failure",
             details = """
-                Nuvio Enhanced local crash report
+                Mew local crash report
                 Time: 2026-09-05 12:00:00 +0000
                 Package: com.nuvio.enhanced
                 Version: 0.4.13 (117)
@@ -125,5 +125,22 @@ class RuntimeDiagnosticsTest {
         assertTrue("ProfileBackground status=Failed" in snapshot)
         assertTrue("ProfileBackground foregroundRetry=1" in snapshot)
         assertFalse("http" in snapshot.lowercase())
+    }
+
+    @Test
+    fun recordLogKeepsRingRecordsWhenLogcatGatedInRelease() {
+        RuntimeDiagnostics.resetForTests()
+        RuntimeDiagnostics.setDebugBuildProviderForTests { false }
+        try {
+            // Debug-severity records are not emitted to Logcat in release, but
+            // storage is never gated: the diagnostics ring/snapshot (in-app
+            // viewer source) keeps every record.
+            RuntimeDiagnostics.recordLog("cs-debug-only-marker")
+
+            val snapshot = RuntimeDiagnostics.snapshotText()
+            assertTrue("cs-debug-only-marker" in snapshot)
+        } finally {
+            RuntimeDiagnostics.resetForTests()
+        }
     }
 }

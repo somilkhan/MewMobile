@@ -23,11 +23,12 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -73,13 +74,10 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
-import com.kyant.backdrop.Backdrop
 import com.nuvio.app.core.ui.NuvioAsyncImage
-import com.nuvio.app.core.ui.nuvioKeyboardFocusIndicator
-import com.nuvio.app.features.home.components.CollectionCardRemoteImage
+import com.kyant.backdrop.Backdrop
 import com.nuvio.app.isIos
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -96,7 +94,6 @@ fun ProfileSwitcherTab(
     onProfileSelected: (NuvioProfile) -> Unit,
     onAddProfileRequested: () -> Unit,
     triggerContent: (@Composable (selected: Boolean) -> Unit)? = null,
-    rememberTriggerAsContentFocus: Boolean = true,
     modifier: Modifier = Modifier,
     backdrop: Backdrop? = null,
     popupBelowAnchor: Boolean = false,
@@ -109,13 +106,11 @@ fun ProfileSwitcherTab(
     val avatars by AvatarRepository.avatars.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
-        AvatarRepository.fetchAvatars()
         AvatarRepository.refreshAvatars()
     }
 
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
-    val tokens = MaterialTheme.nuvio
 
     var showPopup by remember { mutableStateOf(false) }
     // Keep popup composed while exit animation plays
@@ -251,10 +246,6 @@ fun ProfileSwitcherTab(
     Box(
         modifier = modifier
             .onGloballyPositioned { triggerCoordinates = it }
-            .nuvioKeyboardFocusIndicator(
-                tokens.shapes.compactCard,
-                rememberAsContentFocus = rememberTriggerAsContentFocus,
-            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -385,7 +376,6 @@ fun NativeProfileSwitcherPopup(
     var biometricAuthenticating by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        AvatarRepository.fetchAvatars()
         AvatarRepository.refreshAvatars()
     }
 
@@ -630,7 +620,6 @@ private fun PopupAddProfileBubble(
                 scaleY = itemScale.value
             }
             .clip(tokens.shapes.compactCard)
-            .nuvioKeyboardFocusIndicator(tokens.shapes.compactCard)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -725,7 +714,6 @@ private fun PopupProfileBubble(
                 scaleY = itemScale.value * pressScale
             }
             .clip(tokens.shapes.compactCard)
-            .nuvioKeyboardFocusIndicator(tokens.shapes.compactCard)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -771,10 +759,10 @@ private fun PopupProfileBubble(
                 contentAlignment = Alignment.Center,
             ) {
                 if (avatarImageUrl != null) {
-                    CollectionCardRemoteImage(
+                    NuvioAsyncImage(
                         imageUrl = avatarImageUrl,
                         contentDescription = profile.name,
-                        modifier = Modifier.size(48.dp).clip(tokens.shapes.avatar),
+                        modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
                         animateIfPossible = true,
                     )
@@ -892,7 +880,7 @@ fun ActiveProfileMiniAvatar(
         contentAlignment = Alignment.Center,
     ) {
         if (avatarImageUrl != null) {
-            CollectionCardRemoteImage(
+            NuvioAsyncImage(
                 imageUrl = avatarImageUrl,
                 contentDescription = profile.name,
                 modifier = Modifier.size(size.dp).clip(tokens.shapes.avatar),

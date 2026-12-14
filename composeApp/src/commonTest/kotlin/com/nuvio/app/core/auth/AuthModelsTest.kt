@@ -7,51 +7,25 @@ import kotlin.test.assertTrue
 
 class AuthModelsTest {
     @Test
-    fun `remote session validation backs off then continues at a safe interval`() {
-        assertEquals(2_000L, remoteSessionValidationRetryDelayMs(0))
-        assertEquals(5_000L, remoteSessionValidationRetryDelayMs(1))
-        assertEquals(10_000L, remoteSessionValidationRetryDelayMs(2))
-        assertEquals(20_000L, remoteSessionValidationRetryDelayMs(3))
-        assertEquals(40_000L, remoteSessionValidationRetryDelayMs(4))
-        assertEquals(60_000L, remoteSessionValidationRetryDelayMs(5))
-        assertEquals(60_000L, remoteSessionValidationRetryDelayMs(100))
-        assertEquals(2_000L, remoteSessionValidationRetryDelayMs(-1))
-    }
+    fun `authenticated state exposes user identity and anonymous flag`() {
+        assertFalse(AuthState.Loading.isLoggedIn)
+        assertFalse(AuthState.Unauthenticated.isLoggedIn)
 
-    @Test
-    fun `remote sync requires a validated non anonymous session`() {
-        assertFalse(AuthState.Loading.canSyncRemotely)
-        assertFalse(AuthState.Unauthenticated.canSyncRemotely)
-        assertFalse(
-            AuthState.Authenticated(
-                userId = "anonymous-user",
-                email = null,
-                isAnonymous = true,
-                isRemoteSessionValidated = true,
-            ).canSyncRemotely,
+        val anon = AuthState.Authenticated(
+            userId = "anonymous-user",
+            email = null,
+            isAnonymous = true,
         )
-        assertFalse(
-            AuthState.Authenticated(
-                userId = "cached-user",
-                email = "cached@example.com",
-                isAnonymous = false,
-            ).canSyncRemotely,
+        assertTrue(anon.isLoggedIn)
+        assertTrue(anon.isAnonymous)
+
+        val user = AuthState.Authenticated(
+            userId = "validated-user",
+            email = "user@example.com",
+            isAnonymous = false,
         )
-        assertFalse(
-            AuthState.Authenticated(
-                userId = " ",
-                email = "user@example.com",
-                isAnonymous = false,
-                isRemoteSessionValidated = true,
-            ).canSyncRemotely,
-        )
-        assertTrue(
-            AuthState.Authenticated(
-                userId = "validated-user",
-                email = "user@example.com",
-                isAnonymous = false,
-                isRemoteSessionValidated = true,
-            ).canSyncRemotely,
-        )
+        assertTrue(user.isLoggedIn)
+        assertFalse(user.isAnonymous)
+        assertEquals("validated-user", user.userId)
     }
 }

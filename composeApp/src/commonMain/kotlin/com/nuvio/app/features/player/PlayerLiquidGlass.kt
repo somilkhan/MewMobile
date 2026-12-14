@@ -2,12 +2,12 @@ package com.nuvio.app.features.player
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.foundation.border
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,27 +57,15 @@ internal val PlayerGlassFallback = Color.White.copy(alpha = 0.08f)
 /** Hairline rim that sells the glass edge on top of Kyant's highlight. */
 internal val PlayerGlassRim = Color.White.copy(alpha = 0.22f)
 
-internal val LocalPlayerLiquidGlassEnabled = staticCompositionLocalOf { false }
-
 /** False when "Glass Backgrounds on Controls" is off: player buttons and pills draw no backing. */
 internal val LocalPlayerControlGlassEnabled = staticCompositionLocalOf { true }
+internal val LocalPlayerAvoidDisplayCutout = staticCompositionLocalOf { false }
 
 /**
  * The one glass recipe every player control uses: Kyant backdrop with vibrancy, a light blur, lens
  * refraction and edge highlight, sampled from the live video frame provided by
  * [rememberVideoFrameBackdrop]. Falls back to a translucent fill when the backdrop isn't available.
  */
-@Composable
-internal fun Modifier.playerLiquidGlassIfEnabled(
-    shape: Shape,
-    refractionHeight: Dp = 6.dp,
-    refractionAmount: Dp = 8.dp,
-): Modifier = if (LocalPlayerLiquidGlassEnabled.current) {
-    playerLiquidGlass(shape = shape, refractionHeight = refractionHeight, refractionAmount = refractionAmount)
-} else {
-    this
-}
-
 @Composable
 internal fun Modifier.playerLiquidGlass(
     shape: Shape,

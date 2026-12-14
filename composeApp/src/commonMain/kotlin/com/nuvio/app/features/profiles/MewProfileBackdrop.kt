@@ -31,7 +31,7 @@ fun MewProfileBackdrop(
     modifier: Modifier = Modifier,
 ) {
     val appTheme = MaterialTheme.appTheme
-    val effectiveBackground = remember(profile?.backgroundUrl, appTheme) {
+    val effectiveBackground = remember(profile?.profileBackgroundUrl, appTheme) {
         effectiveProfileBackground(profile, appTheme)
     }
 

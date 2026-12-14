@@ -10,14 +10,13 @@ class SimklHistoryPushGuardTest {
         type: String,
         season: Int? = null,
         episode: Int? = null,
-        id: String = "show-1",
     ) = WatchedItem(
-        id = id,
+        id = "tt2861424",
         type = type,
-        name = "Test title",
+        name = "Rick and Morty",
         season = season,
         episode = episode,
-        markedAtEpochMs = 1L,
+        markedAtEpochMs = 1_700_000_000_000,
     )
 
     @Test
@@ -50,38 +49,26 @@ class SimklHistoryPushGuardTest {
             listOf(
                 mark("series"),
                 mark("series", season = 1, episode = 1),
-                mark("movie", id = "movie-1"),
+                mark("series", season = 9, episode = 10),
+            ),
+        )
+
+        assertEquals(listOf(1 to 1, 9 to 10), pushed.map { it.season to it.episode })
+    }
+
+    @Test
+    fun `a mixed push keeps the films and the episodes`() {
+        val pushed = simklHistoryPushItems(
+            listOf(
+                mark("movie"),
+                mark("series"),
+                mark("series", season = 2, episode = 6),
             ),
         )
 
         assertEquals(2, pushed.size)
-        assertTrue(pushed.any { it.type == "series" && it.episode == 1 })
         assertTrue(pushed.any { it.type == "movie" })
-    }
-
-    @Test
-    fun `a series marked together with its episodes is moved to Completed`() {
-        val completed = simklExplicitlyCompletedSeries(
-            listOf(
-                mark("series"),
-                mark("series", season = 1, episode = 1),
-                mark("series", season = 1, episode = 2),
-            ),
-        )
-
-        assertEquals(1, completed.size)
-        assertEquals(null, completed.single().episode)
-    }
-
-    @Test
-    fun `an automatic series mark alone never moves Simkl to Completed`() {
-        assertTrue(simklExplicitlyCompletedSeries(listOf(mark("series"))).isEmpty())
-        assertTrue(
-            simklExplicitlyCompletedSeries(
-                listOf(mark("series", season = 3, episode = 4)),
-            ).isEmpty(),
-        )
-        assertTrue(simklExplicitlyCompletedSeries(listOf(mark("movie", id = "movie-1"))).isEmpty())
+        assertTrue(pushed.any { it.season == 2 && it.episode == 6 })
     }
 
     @Test

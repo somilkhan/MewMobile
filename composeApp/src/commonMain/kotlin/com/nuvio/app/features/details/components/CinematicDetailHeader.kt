@@ -46,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -597,7 +598,7 @@ internal fun CinematicDetailHeader(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .fillMaxWidth()
-                            .height(28.dp),
+                            .height(48.dp),
                         colors = SliderDefaults.colors(
                             thumbColor = Color.Transparent,
                             activeTrackColor = Color.Transparent,
@@ -707,9 +708,9 @@ internal fun CinematicDetailHeader(
                                     )
                                 }
                                 data.imdbRating?.let { rating ->
-                                    DetailImdbRating(
-                                        rating = rating,
-                                        fallbackColor = contentColor.copy(alpha = 0.78f),
+                                    DetailHeroMetaBadge(
+                                        text = "IMDb $rating",
+                                        contentColor = contentColor.copy(alpha = 0.78f),
                                     )
                                 }
                             }
