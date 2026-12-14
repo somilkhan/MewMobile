@@ -9,32 +9,49 @@ import com.nuvio.app.features.addons.AddonManifest
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.supportsResource
+import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
+import com.nuvio.app.features.cloudstream.CloudStreamRepository
+import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
 import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.plugins.PluginsUiState
 import com.nuvio.app.features.servers.ServerRepository
 import com.nuvio.app.features.servers.ServerStreams
+import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.features.usenet.UsenetRepository
 import com.nuvio.app.features.usenet.UsenetStreamSource
 
 internal fun AddonManifest.supportsStream(type: String, videoId: String): Boolean =
     supportsResource("stream", type, videoId)
 
+/**
+ * Mirrors the CloudStream fetch gate in cloudStreamProviderGroupsForRequest:
+ * discovery must be allowed and at least one installed provider must be runnable.
+ * CloudStream extensions are independent of Nuvio's pluginsEnabled switch.
+ */
+internal fun hasCloudStreamPlaybackSource(
+    discoveryAllowed: Boolean,
+    runnableProviderCount: Int,
+): Boolean = discoveryAllowed && runnableProviderCount > 0
+
 internal fun hasCompatiblePlaybackSource(
     addons: List<ManagedAddon>,
     plugins: PluginsUiState,
     type: String,
     videoId: String,
+    cloudStreamPlayable: Boolean = false,
 ): Boolean = addons.any { it.enabled && it.manifest?.supportsStream(type, videoId) == true } ||
-    (plugins.pluginsEnabled && plugins.scrapers.any { it.enabled && it.supportsType(type) })
+    (plugins.pluginsEnabled && plugins.scrapers.any { it.enabled && it.supportsType(type) }) ||
+    cloudStreamPlayable
 
 internal class PlaybackAvailability(
     private val addons: List<ManagedAddon>,
     private val plugins: PluginsUiState,
+    private val cloudStreamPlayable: Boolean = false,
 ) {
     fun canStream(type: String, videoId: String): Boolean =
-        hasCompatiblePlaybackSource(addons, plugins, type, videoId) ||
+        hasCompatiblePlaybackSource(addons, plugins, type, videoId, cloudStreamPlayable) ||
             MetaDetailsRepository.findEmbeddedStreams(videoId).isNotEmpty() ||
             ServerStreams.canServe(type, videoId) ||
             // Built-in sources are searched on play, so a title can play even with no addon installed.
@@ -54,14 +71,21 @@ internal class PlaybackAvailability(
     ) != null
 
     companion object {
-        fun current(): PlaybackAvailability = PlaybackAvailability(
-            addons = AddonRepository.uiState.value.addons,
-            plugins = if (AppFeaturePolicy.pluginsEnabled) {
-                PluginRepository.uiState.value
-            } else {
-                PluginsUiState(pluginsEnabled = false)
-            },
-        )
+        fun current(): PlaybackAvailability {
+            CloudStreamRepository.initialize()
+            return PlaybackAvailability(
+                addons = AddonRepository.uiState.value.addons,
+                plugins = if (AppFeaturePolicy.pluginsEnabled) {
+                    PluginRepository.uiState.value
+                } else {
+                    PluginsUiState(pluginsEnabled = false)
+                },
+                cloudStreamPlayable = hasCloudStreamPlaybackSource(
+                    discoveryAllowed = isCloudStreamDiscoveryAllowed(TmdbSettingsRepository.snapshot().enabled),
+                    runnableProviderCount = CloudStreamRepository.uiState.value.plugins.count(CloudStreamPluginItem::isRunnable),
+                ),
+            )
+        }
     }
 }
 
@@ -92,7 +116,19 @@ internal fun rememberPlaybackAvailability(): PlaybackAvailability {
         UsenetRepository.ensureLoaded()
         UsenetRepository.uiState
     }.collectAsStateWithLifecycle()
-    return remember(addons, plugins, downloads, servers.revision, usenet.sources.ready) {
-        PlaybackAvailability(addons.addons, plugins)
+    val cloudStream by remember {
+        CloudStreamRepository.initializeInBackground()
+        CloudStreamRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val tmdb by remember {
+        TmdbSettingsRepository.ensureLoaded()
+        TmdbSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val cloudStreamPlayable = hasCloudStreamPlaybackSource(
+        discoveryAllowed = isCloudStreamDiscoveryAllowed(tmdb.enabled),
+        runnableProviderCount = cloudStream.plugins.count(CloudStreamPluginItem::isRunnable),
+    )
+    return remember(addons, plugins, downloads, servers.revision, usenet.sources.ready, cloudStreamPlayable) {
+        PlaybackAvailability(addons.addons, plugins, cloudStreamPlayable)
     }
 }

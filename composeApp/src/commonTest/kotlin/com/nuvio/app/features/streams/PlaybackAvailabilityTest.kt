@@ -54,12 +54,52 @@ class PlaybackAvailabilityTest {
         ))
     }
 
+    @Test
+    fun `runnable cloudstream providers enable playback without addons or nuvio plugins`() {
+        val nuvioPluginsDisabled = PluginsUiState(pluginsEnabled = false)
+        assertTrue(available(
+            plugins = nuvioPluginsDisabled,
+            cloudStreamPlayable = hasCloudStreamPlaybackSource(
+                discoveryAllowed = true,
+                runnableProviderCount = 1,
+            ),
+        ))
+    }
+
+    @Test
+    fun `cloudstream playback requires both discovery and a runnable provider`() {
+        assertFalse(available(
+            cloudStreamPlayable = hasCloudStreamPlaybackSource(
+                discoveryAllowed = true,
+                runnableProviderCount = 0,
+            ),
+        ))
+        assertFalse(available(
+            cloudStreamPlayable = hasCloudStreamPlaybackSource(
+                discoveryAllowed = false,
+                runnableProviderCount = 1,
+            ),
+        ))
+    }
+
+    @Test
+    fun `cloudstream playback source reaches canStream`() {
+        assertTrue(
+            PlaybackAvailability(
+                addons = emptyList(),
+                plugins = PluginsUiState(pluginsEnabled = false),
+                cloudStreamPlayable = true,
+            ).canStream("movie", "tt123"),
+        )
+    }
+
     private fun available(
         addons: List<ManagedAddon> = emptyList(),
         plugins: PluginsUiState = PluginsUiState(),
         type: String = "movie",
         videoId: String = "tt123",
-    ): Boolean = hasCompatiblePlaybackSource(addons, plugins, type, videoId)
+        cloudStreamPlayable: Boolean = false,
+    ): Boolean = hasCompatiblePlaybackSource(addons, plugins, type, videoId, cloudStreamPlayable)
 
     private fun addon(
         resource: String = "stream",
