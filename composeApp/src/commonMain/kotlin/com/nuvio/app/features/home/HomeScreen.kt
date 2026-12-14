@@ -5,7 +5,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -18,6 +20,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.Dp
@@ -1162,23 +1165,6 @@ fun HomeScreen(
                     }
                 }
 
-                if (showCloudStreamProviderPicker) {
-                    // In-content dock: the CS3 chip used to float over the Continue
-                    // Watching carousel. As a list item it can never cover cards, and
-                    // it scrolls with the shelves it filters.
-                    item(key = "mew_cloudstream_provider_picker") {
-                        CloudStreamHomeProviderPicker(
-                            runnableCloudStreamProviders = runnableCloudStreamProviders,
-                            selectedCloudStreamProviderId = selectedCloudStreamProviderId,
-                            cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
-                            onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
-                            onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
-                            isLoading = homeUiState.isLoading,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                        )
-                    }
-                }
-
                 when {
                     isInitialHomeContentLoading -> {
                         homeContinueWatchingSections(
@@ -1394,7 +1380,35 @@ fun HomeScreen(
                         }
                     }
                 }
+
+                if (showCloudStreamProviderPicker) {
+                    // Reserve the floating pill's footprint at the end of the list:
+                    // NuvioScreen hardcodes its contentPadding (Components.kt), so a
+                    // trailing item is the only hook that keeps the last row
+                    // scrollable clear of the pill.
+                    item(key = "mew_cloudstream_picker_spacer") {
+                        Spacer(modifier = Modifier.height(CLOUDSTREAM_PROVIDER_PILL_HEIGHT + 16.dp))
+                    }
+                }
             }
+        }
+
+        if (showCloudStreamProviderPicker) {
+            // Floating CS3 chip, bottom-end above the native bottom navigation.
+            CloudStreamHomeProviderPicker(
+                runnableCloudStreamProviders = runnableCloudStreamProviders,
+                selectedCloudStreamProviderId = selectedCloudStreamProviderId,
+                cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
+                onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
+                onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
+                isLoading = homeUiState.isLoading,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(
+                        end = 16.dp,
+                        bottom = nativeBottomNavigationOverlayHeight + 16.dp,
+                    ),
+            )
         }
     }
 }
