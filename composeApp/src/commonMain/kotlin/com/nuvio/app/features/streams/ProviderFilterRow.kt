@@ -22,8 +22,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +36,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +65,7 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.collections_tab_all
 import nuvio.composeapp.generated.resources.streams_pin_source
 import nuvio.composeapp.generated.resources.streams_pinned_source
+import nuvio.composeapp.generated.resources.streams_more_sources
 import nuvio.composeapp.generated.resources.streams_refresh
 import nuvio.composeapp.generated.resources.streams_unpin_source
 import org.jetbrains.compose.resources.stringResource
@@ -102,19 +106,45 @@ internal fun ProviderFilterRow(
     }
     if (addonGroups.isEmpty() && onRefresh == null) return
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(contentPadding),
-        horizontalArrangement = Arrangement.spacedBy(spacing),
-    ) {
-        if (onRefresh != null) {
-            refreshChip(isRefreshing, onRefresh)
+    val scrollState = rememberScrollState()
+    val canScrollForward by remember {
+        derivedStateOf { scrollState.canScrollForward }
+    }
+    Box(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(scrollState)
+                .padding(contentPadding)
+                // Room for the affordance so the last chip can scroll fully into view.
+                .padding(end = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(spacing),
+        ) {
+            if (onRefresh != null) {
+                refreshChip(isRefreshing, onRefresh)
+            }
+            chip(null, selectedFilter == null) { onFilterSelected(null) }
+            addonGroups.forEach { group ->
+                chip(group, selectedFilter == group.addonId) { onFilterSelected(group.addonId) }
+            }
         }
-        chip(null, selectedFilter == null) { onFilterSelected(null) }
-        addonGroups.forEach { group ->
-            chip(group, selectedFilter == group.addonId) { onFilterSelected(group.addonId) }
+        if (canScrollForward) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 6.dp)
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = stringResource(Res.string.streams_more_sources),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
         }
     }
 
