@@ -2071,20 +2071,34 @@ fun MetaDetailsScreen(
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onBackground,
                         )
+                        // A meta that loaded but does not match the requested (type, id)
+                        // cannot be fixed by retrying: offer the way out instead.
+                        val mismatchedLoadedMeta = uiState.meta != null
                         Text(
-                            text = uiState.errorMessage
-                                ?: stringResource(Res.string.details_load_failed_all_addons),
+                            text = uiState.errorMessage ?: if (mismatchedLoadedMeta) {
+                                stringResource(Res.string.details_loaded_in_different_form)
+                            } else {
+                                stringResource(Res.string.details_load_failed_all_addons)
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Button(
                             onClick = {
-                                NetworkStatusRepository.requestRefresh(force = true)
-                                MetaDetailsRepository.load(type, id)
+                                if (mismatchedLoadedMeta) {
+                                    onBack()
+                                } else {
+                                    NetworkStatusRepository.requestRefresh(force = true)
+                                    MetaDetailsRepository.load(type, id)
+                                }
                             },
                         ) {
-                            Text(stringResource(Res.string.action_retry))
+                            Text(
+                                stringResource(
+                                    if (mismatchedLoadedMeta) Res.string.action_back else Res.string.action_retry,
+                                ),
+                            )
                         }
                     }
                 } else {
