@@ -1032,6 +1032,11 @@ fun HomeScreen(
             TmdbSettingsRepository.uiState
         }.collectAsStateWithLifecycle()
         val cloudStreamDiscoveryAllowed = isCloudStreamDiscoveryAllowed(tmdbSettings.enabled)
+        val showCloudStreamProviderPicker = shouldShowCloudStreamHomeProviderPicker(
+            hasActiveAddons = hasActiveAddons,
+            runnableProviderCount = runnableCloudStreamProviders.size,
+            discoveryAllowed = cloudStreamDiscoveryAllowed,
+        )
         var cloudStreamProviderMenuExpanded by remember { mutableStateOf(false) }
         val nativeBottomNavigationOverlayHeight =
             if (LocalNuvioBottomNavigationOverlayPadding.current > 0.dp) {
@@ -1129,6 +1134,22 @@ fun HomeScreen(
                                 )
                             }
                         }
+                    }
+                }
+
+                if (showCloudStreamProviderPicker) {
+                    // In-content dock: the CS3 chip used to float over the Continue
+                    // Watching carousel. As a list item it can never cover cards, and
+                    // it scrolls with the shelves it filters.
+                    item(key = "mew_cloudstream_provider_picker") {
+                        CloudStreamHomeProviderPicker(
+                            runnableCloudStreamProviders = runnableCloudStreamProviders,
+                            selectedCloudStreamProviderId = selectedCloudStreamProviderId,
+                            cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
+                            onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
+                            onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        )
                     }
                 }
 
@@ -1326,21 +1347,6 @@ fun HomeScreen(
                     }
                 }
             }
-        }
-        val showCloudStreamProviderPicker = shouldShowCloudStreamHomeProviderPicker(
-            hasActiveAddons = addonSignals.hasActiveAddons,
-            runnableProviderCount = runnableCloudStreamProviders.size,
-            discoveryAllowed = cloudStreamDiscoveryAllowed,
-        )
-        if (showCloudStreamProviderPicker) {
-            CloudStreamHomeProviderPicker(
-                runnableCloudStreamProviders = runnableCloudStreamProviders,
-                selectedCloudStreamProviderId = selectedCloudStreamProviderId,
-                cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
-                onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
-                nativeBottomNavigationOverlayHeight = nativeBottomNavigationOverlayHeight,
-                onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
-            )
         }
     }
 }
