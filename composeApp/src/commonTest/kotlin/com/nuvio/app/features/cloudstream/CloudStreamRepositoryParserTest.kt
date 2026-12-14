@@ -243,4 +243,17 @@ class CloudStreamRepositoryParserTest {
         assertEquals(CloudStreamRouteData(provider, data), parseCloudStreamRouteId(route))
         assertNull(parseCloudStreamRouteId("cloudstream:broken"))
     }
+
+    @Test
+    fun redactCloudStreamUrlForLogKeepsOnlyHostAndLength() {
+        val url = "https://user:pass@host.example:8443/path/plugin.json?token=secret#frag"
+        val redacted = redactCloudStreamUrlForLog(url)
+        assertEquals("host=host.example:8443 len=${url.length}", redacted)
+        assertFalse(redacted.contains("user"))
+        assertFalse(redacted.contains("pass"))
+        assertFalse(redacted.contains("token"))
+        assertFalse(redacted.contains("secret"))
+        assertFalse(redacted.contains("/path"))
+        assertEquals("host=? len=5", redactCloudStreamUrlForLog("abcde"))
+    }
 }
