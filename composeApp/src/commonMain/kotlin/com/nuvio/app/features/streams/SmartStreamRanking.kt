@@ -313,7 +313,7 @@ internal object SmartStreamRanking {
         // the selected provider group and to the search query. Ranking `allState`
         // here kept showing a "Play best for this device" pick from a group that is
         // no longer selected (even when the selected group had no streams at all).
-        val candidates = listState.groups.flatMap { it.streams }
+        val candidates = listState.filteredGroups.flatMap { it.streams }
             .filter { it.isSelectableForPlayback(debridEnabled) }
             .mapIndexed { index, stream ->
                 val info = infoOf(stream)
