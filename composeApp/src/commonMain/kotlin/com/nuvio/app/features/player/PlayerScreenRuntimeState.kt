@@ -87,6 +87,13 @@ internal class PlayerScreenRuntime(
     lateinit var scope: CoroutineScope
     lateinit var hapticFeedback: HapticFeedback
 
+    /**
+     * [scope] once the player screen attached one. Unit tests drive the runtime directly
+     * without a screen, so a side effect must not assume the scope exists.
+     */
+    val attachedScope: CoroutineScope?
+        get() = if (::scope.isInitialized) scope else null
+
     var playerSettingsUiState by mutableStateOf(PlayerSettingsUiState())
     var p2pSettingsUiState by mutableStateOf(P2pSettingsUiState())
     var p2pStreamingState by mutableStateOf<P2pStreamingState>(P2pStreamingState.Idle)

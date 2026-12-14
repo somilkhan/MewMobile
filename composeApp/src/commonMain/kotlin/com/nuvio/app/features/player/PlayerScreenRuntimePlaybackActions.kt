@@ -74,7 +74,8 @@ private fun PlayerScreenRuntime.guardAbruptEnd(
     if (abruptEndPositionMs == null && previous != null && !previous.isEnded) {
         val durationMs = snapshot.durationMs.takeIf { it > 0L } ?: previous.durationMs
         val lastPositionMs = scrubbingPositionMs ?: previous.positionMs
-        if (durationMs > 0L && !isShortPlaceholderDuration(durationMs) &&
+        // A position of 0 has no progress to keep: treat that end as a real end.
+        if (lastPositionMs > 0L && durationMs > 0L && !isShortPlaceholderDuration(durationMs) &&
             durationMs - lastPositionMs > AbruptEndMinRemainingMs
         ) {
             abruptEndPositionMs = lastPositionMs.coerceAtLeast(0L)
@@ -82,7 +83,7 @@ private fun PlayerScreenRuntime.guardAbruptEnd(
                 "Player",
                 "Playback ended at ${snapshot.positionMs}ms of ${durationMs}ms right after ${lastPositionMs}ms; keeping progress",
             )
-            scope.launch { errorMessage = getString(Res.string.player_error_stream_ended_early) }
+            attachedScope?.launch { errorMessage = getString(Res.string.player_error_stream_ended_early) }
         }
     }
     val keptPositionMs = abruptEndPositionMs ?: return snapshot
