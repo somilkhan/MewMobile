@@ -28,9 +28,10 @@ internal val AppIconOption.previewResource: DrawableResource
     }
 
 // Mew hook: the upstream per-icon wordmark artwork is Nuvio-branded (reintroduced
-// by the rebase), so every variant shows the Mew brand wordmark instead.
+// by the rebase), so every variant shows the Mew brand wordmark instead. PNG (not
+// the SVG) because SVG image resources cannot load in Android host tests.
 internal val AppIconOption.wordmarkResource: DrawableResource
-    get() = Res.drawable.mew_brand_logo
+    get() = Res.drawable.mew_wordmark
 
 internal fun AppTheme.wordmarkResource(fallback: AppIconOption): DrawableResource =
     when (this) {
