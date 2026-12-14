@@ -524,6 +524,7 @@ object MetaDetailsRepository {
                     log.w { "Server details failed: ${error.serverFailure()}" }
                     val cached = cachedMetaByRequestKey[requestKey]?.baseMeta
                     _uiState.value = MetaDetailsUiState(
+                        requestKey = requestKey,
                         meta = cached,
                         errorMessage = if (cached == null) getString(error.serverFailure().message()) else null,
                     )
