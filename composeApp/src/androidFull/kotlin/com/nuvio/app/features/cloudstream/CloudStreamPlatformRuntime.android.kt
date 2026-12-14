@@ -1002,18 +1002,37 @@ private class AndroidDexCloudStreamProvider(
             "CloudStream provider returned no details (invalid route data)"
         }
         val fixedData = api.fixUrl(route.data)
-        val response = withTimeout(effectiveTimeoutMs) {
-            api.load(fixedData)
-        } ?: run {
-            log.w {
-                "CloudStream load provider returned null provider=${api.name} " +
-                    "dataKind=${cloudStreamLoadDataKind(route.data)} dataLength=${route.data.length} " +
-                    "responseNull=true fixedUrlHost=${cloudStreamFixedUrlHost(fixedData)} " +
-                    "fixedUrlPathKind=${cloudStreamFixedUrlPathKind(fixedData)} fixedUrlLength=${fixedData.length}"
+        // One timing line per load so a retest can tell a slow PROVIDER call
+        // (providerMs) from slow episode mapping (mapMs) for the same title.
+        val providerStartedAtMs = System.currentTimeMillis()
+        var providerMs = -1L
+        var episodeCount = -1
+        try {
+            val response = withTimeout(effectiveTimeoutMs) {
+                api.load(fixedData)
             }
-            error("CloudStream provider returned no details (provider returned null)")
+            providerMs = System.currentTimeMillis() - providerStartedAtMs
+            val item = (response ?: run {
+                log.w {
+                    "CloudStream load provider returned null provider=${api.name} " +
+                        "dataKind=${cloudStreamLoadDataKind(route.data)} dataLength=${route.data.length} " +
+                        "responseNull=true fixedUrlHost=${cloudStreamFixedUrlHost(fixedData)} " +
+                        "fixedUrlPathKind=${cloudStreamFixedUrlPathKind(fixedData)} fixedUrlLength=${fixedData.length}"
+                }
+                error("CloudStream provider returned no details (provider returned null)")
+            }).toNuvioLoadItem(api)
+            episodeCount = item.episodes.size
+            item
+        } finally {
+            val elapsedMs = System.currentTimeMillis() - providerStartedAtMs
+            log.d {
+                "CloudStream load timing provider=${api.name} hintMs=${api.loadTimeoutMs} " +
+                    "effectiveMs=$effectiveTimeoutMs providerMs=$providerMs " +
+                    "mapMs=${if (providerMs >= 0) elapsedMs - providerMs else -1} elapsedMs=$elapsedMs " +
+                    "episodes=$episodeCount dataKind=${cloudStreamLoadDataKind(route.data)} " +
+                    "dataLength=${route.data.length}"
+            }
         }
-        response.toNuvioLoadItem(api)
     }
 
     override suspend fun loadLinks(data: String): List<CloudStreamPlaybackSource> = withContext(Dispatchers.IO) {
