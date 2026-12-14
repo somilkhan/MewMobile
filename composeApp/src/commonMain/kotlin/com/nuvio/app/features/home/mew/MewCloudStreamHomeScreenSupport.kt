@@ -276,7 +276,7 @@ internal fun CloudStreamHomeProviderPicker(
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                 ) {
-                                                    ProviderStatusDot(status = provider.status)
+                                                    ProviderStatusIndicator(status = provider.status)
                                                     if (provider.isSelected) {
                                                         Icon(
                                                             imageVector = Icons.Rounded.Check,
@@ -461,9 +461,13 @@ private fun ProviderMenuSectionHeader(title: String) {
     )
 }
 
-/** Registry health dot; Ok/Unknown rows stay clean instead of showing a meaningless dot. */
+/**
+ * Registry health beside the dot, with the label as visible text. The dot itself is
+ * decorative (no content description), so TalkBack announces the status once.
+ * Ok/Unknown rows stay clean instead of showing a meaningless dot.
+ */
 @Composable
-private fun ProviderStatusDot(status: CloudStreamPluginStatus) {
+private fun ProviderStatusIndicator(status: CloudStreamPluginStatus) {
     val tokens = MaterialTheme.nuvio
     val (label, color) = when (status) {
         CloudStreamPluginStatus.Down ->
@@ -477,11 +481,21 @@ private fun ProviderStatusDot(status: CloudStreamPluginStatus) {
 
         else -> return
     }
-    Box(
-        modifier = Modifier
-            .size(8.dp)
-            .clip(CircleShape)
-            .background(color)
-            .semantics { contentDescription = label },
-    )
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(color),
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+            maxLines = 1,
+        )
+    }
 }
