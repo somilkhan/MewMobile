@@ -41,10 +41,14 @@ import com.nuvio.app.core.ui.rememberScreenActiveInfiniteFloat
 
 @Composable
 private fun rememberHomeSkeletonBrush(): Brush {
+    // Skeleton blocks must contrast with whatever they sit on. Using the
+    // surface color made a block on a surface-colored hero backdrop invisible
+    // (the hero read as a blank reserved area); onSurface alphas read as a
+    // placeholder in both light and dark themes.
     val shimmerColors = listOf(
-        MaterialTheme.colorScheme.surface,
-        MaterialTheme.colorScheme.surface.copy(alpha = 0.5f),
-        MaterialTheme.colorScheme.surface,
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.18f),
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
     )
     val translateAnim by rememberScreenActiveInfiniteFloat(
         initialValue = 0f,
@@ -115,7 +119,9 @@ internal fun HomeSkeletonHero(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(heroHeight)
-                .background(brush),
+                // Flat scrim, not the block brush: the blocks are drawn with the
+                // same brush, so a shimmer backdrop erased them (zero contrast).
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
         ) {
             Box(
                 modifier = Modifier
