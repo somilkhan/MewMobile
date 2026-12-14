@@ -138,6 +138,7 @@ fun HomeScreen(
     onContinueWatchingLongPress: ((ContinueWatchingItem) -> Unit)? = null,
     continueWatchingDisintegrationRequest: DisintegrationRequest<String>? = null,
     onFolderClick: ((collectionId: String, folderId: String) -> Unit)? = null,
+    onCloudStreamSettingsClick: (() -> Unit)? = null,
     onFirstCatalogRendered: (() -> Unit)? = null,
 ) {
     LaunchedEffect(Unit) {
@@ -1338,6 +1339,7 @@ fun HomeScreen(
                 cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
                 onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
                 nativeBottomNavigationOverlayHeight = nativeBottomNavigationOverlayHeight,
+                onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
             )
         }
     }

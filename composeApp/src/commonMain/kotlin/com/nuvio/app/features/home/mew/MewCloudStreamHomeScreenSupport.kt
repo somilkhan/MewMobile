@@ -18,8 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +41,7 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
     cloudStreamProviderMenuExpanded: Boolean,
     onCloudStreamProviderMenuExpandedChange: (Boolean) -> Unit,
     nativeBottomNavigationOverlayHeight: Dp,
+    onManageCloudStreamExtensionsClick: (() -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier
@@ -104,6 +107,27 @@ internal fun BoxScope.CloudStreamHomeProviderPicker(
                     onClick = {
                         onCloudStreamProviderMenuExpandedChange(false)
                         HomeRepository.setSelectedCloudStreamProvider(provider.metadata.id.value)
+                    },
+                )
+            }
+            if (onManageCloudStreamExtensionsClick != null) {
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = Icons.Rounded.Extension,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Text("Manage extensions")
+                        }
+                    },
+                    onClick = {
+                        onCloudStreamProviderMenuExpandedChange(false)
+                        onManageCloudStreamExtensionsClick()
                     },
                 )
             }
