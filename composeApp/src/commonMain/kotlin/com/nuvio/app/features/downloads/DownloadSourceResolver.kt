@@ -279,11 +279,10 @@ internal object DownloadSourceResolver {
             emptyList()
         }
         val cloudStreamRequest = target.cloudStreamSearchRequest(contentType)
-        val cloudStreamProviders = if (AppFeaturePolicy.pluginsEnabled) {
-            cloudStreamProviderGroupsForRequest(contentType, cloudStreamRequest)
-        } else {
-            emptyList()
-        }
+        // CloudStream extensions are independent of Nuvio's pluginsEnabled switch: the
+        // streams path calls this unconditionally (MewStreamSearchExtras.kt:119-127) and
+        // the function applies its own CloudStream discovery gate (MewCloudStreamFetchSupport.kt:88).
+        val cloudStreamProviders = cloudStreamProviderGroupsForRequest(contentType, cloudStreamRequest)
         val providers = compatibleAddons + scrapers.map { scraper ->
             SourceProvider(
                 id = "plugin:${scraper.id}",
