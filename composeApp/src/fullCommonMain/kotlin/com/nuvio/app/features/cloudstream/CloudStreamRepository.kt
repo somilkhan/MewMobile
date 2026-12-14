@@ -283,7 +283,7 @@ actual object CloudStreamRepository {
                             runCatching {
                                 CloudStreamRepositoryParser.parseRepository(url, httpGetText(url))
                             }.onFailure { error ->
-                                log.w(error) { "CloudStream repository discovery failed url=$url" }
+                                log.w(error) { "CloudStream repository discovery failed ${redactCloudStreamUrlForLog(url)}" }
                             }.getOrNull()
                         }
                     }

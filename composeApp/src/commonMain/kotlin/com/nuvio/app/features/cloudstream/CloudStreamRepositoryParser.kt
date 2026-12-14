@@ -63,13 +63,13 @@ object CloudStreamRepositoryParser {
         }
         if (dropped > 0) {
             log.w {
-                "cs-plugin-list-dropped url=$normalizedPluginListUrl dropped=$dropped total=${elements.size}"
+                "cs-plugin-list-dropped ${redactCloudStreamUrlForLog(normalizedPluginListUrl)} dropped=$dropped total=${elements.size}"
             }
         }
         if (elements.isNotEmpty() && plugins.isEmpty()) {
             throw IllegalStateException(
                 "CloudStream plugin list contained no valid plugins " +
-                    "(dropped=$dropped of ${elements.size}) url=$normalizedPluginListUrl",
+                    "(dropped=$dropped of ${elements.size}) ${redactCloudStreamUrlForLog(normalizedPluginListUrl)}",
             )
         }
         return plugins
@@ -235,4 +235,19 @@ private fun normalizeHttpUrlPath(url: String): String {
         }
     }
     return "$origin/${normalizedSegments.joinToString("/")}" + query?.let { "?$it" }.orEmpty()
+}
+
+/**
+ * Host-only, length-bearing form of a repository/plugin-list URL for logs and
+ * user-facing error messages. Path, query and fragment are dropped because
+ * repository URLs can carry access tokens; `len` keeps the value useful when
+ * two URLs on the same host are compared.
+ */
+internal fun redactCloudStreamUrlForLog(url: String): String {
+    val host = url.substringAfter("://", url)
+        .substringBefore('/')
+        .substringBefore('?')
+        .substringBefore('#')
+        .substringAfter('@')
+    return "host=${host.ifBlank { "?" }} len=${url.length}"
 }
