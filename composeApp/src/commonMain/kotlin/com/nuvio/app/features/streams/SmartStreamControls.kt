@@ -78,6 +78,7 @@ internal data class SmartStreamsState(
     val result: SmartStreamsResult?,
     val settings: SmartStreamSettings,
     val device: SmartDeviceProfile,
+    val isLoading: Boolean = false,
 )
 
 private const val SmartStreamsLoadingDebounceMs = 150L
@@ -111,7 +112,14 @@ internal fun rememberSmartStreams(
         }
     }
     val result = computed?.takeIf { it.first == listState.selectedFilter }?.second
-    return SmartStreamsState(result, settings, device)
+    return SmartStreamsState(
+        result = result,
+        settings = settings,
+        device = device,
+        // Same scope as the ranked list: a filter narrows the count to that group,
+        // so only that group's loading can still grow the number.
+        isLoading = listState.filteredGroups.any { it.isLoading },
+    )
 }
 
 private fun updateFilters(transform: (SmartStreamFilters) -> SmartStreamFilters) {
@@ -298,7 +306,13 @@ internal fun SmartStreamControls(
                 SmartSortMode.ADDON_ORDER -> stringResource(Res.string.smart_streams_order_addon)
             }
             Text(
-                text = stringResource(Res.string.smart_streams_count, result.shownCount, result.totalCount, order),
+                text = if (state.isLoading) {
+                    // Some provider groups are still loading, so the total is a lower
+                    // bound: say so instead of re-labelling the same number as final.
+                    stringResource(Res.string.smart_streams_count_loading, result.shownCount, result.totalCount, order)
+                } else {
+                    stringResource(Res.string.smart_streams_count, result.shownCount, result.totalCount, order)
+                },
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
                 color = colors.textMuted,
                 modifier = Modifier.padding(top = 2.dp),
