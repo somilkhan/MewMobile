@@ -227,6 +227,7 @@ object MetaDetailsRepository {
                 log.w { "No addon provides meta for type=$type id=$id" }
                 InAppLogger.warn("Metadata/MetaDetailsRepository", "No addon provides meta type=$type id=$id lookup=$metaLookupId")
                 _uiState.value = MetaDetailsUiState(
+                    requestKey = requestKey,
                     errorMessage = getString(Res.string.details_no_addon_meta),
                 )
                 activeRequestKey = null
@@ -265,6 +266,7 @@ object MetaDetailsRepository {
 
             InAppLogger.error("Metadata/MetaDetailsRepository", "Failed to load meta from all providers type=$type id=$id lookup=$metaLookupId")
             _uiState.value = MetaDetailsUiState(
+                requestKey = requestKey,
                 errorMessage = getString(Res.string.details_load_failed_all_addons),
             )
             activeRequestKey = null
@@ -274,6 +276,16 @@ object MetaDetailsRepository {
     /** True while load() for this exact request is in flight (prefetch-safe check). */
     fun isLoadingRequest(type: String, id: String): Boolean =
         _uiState.value.isLoading && activeRequestKey == "$type:$id"
+
+    /**
+     * True when the last load for this request ended in an error. Auto-loading
+     * must not retry it: only an explicit user action (Retry, or opening the
+     * item again through openPreview) may start another attempt.
+     */
+    fun hasTerminalFailure(type: String, id: String): Boolean {
+        val state = _uiState.value
+        return !state.isLoading && state.requestKey == "$type:$id" && state.errorMessage != null
+    }
 
     /**
      * True when the meta for this request was produced with the currently active

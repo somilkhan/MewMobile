@@ -418,6 +418,10 @@ fun MetaDetailsScreen(
     LaunchedEffect(type, id, displayedMeta, uiState.isLoading, autoLoadAttempted) {
         if (autoLoadAttempted || displayedMeta != null || uiState.isLoading) return@LaunchedEffect
         autoLoadAttempted = true
+        // A provider failure is terminal until the user acts (Retry): never
+        // auto-load again for it, even if this effect restarts (e.g. the screen
+        // re-enters composition and remember(type, id) resets).
+        if (MetaDetailsRepository.hasTerminalFailure(type, id)) return@LaunchedEffect
         // openPreview may already have started this request before the screen
         // composed; the collected uiState lags a frame behind, so ask the
         // repository directly instead of launching a duplicate load.
@@ -459,7 +463,9 @@ fun MetaDetailsScreen(
             NetworkCondition.Online -> {
                 if (!observedOfflineState) return@LaunchedEffect
                 observedOfflineState = false
-                if (displayedMeta == null && !uiState.isLoading) {
+                // Reconnecting retries a network failure, not a provider failure:
+                // an honest provider error stays until the user taps Retry.
+                if (displayedMeta == null && !uiState.isLoading && !uiState.isSpecificErrorMessage) {
                     MetaDetailsRepository.load(type, id)
                 }
             }
