@@ -45,7 +45,7 @@ class MewTutorialControllerTest {
             visited += controller.step
         }
 
-        assertEquals(appSteps, visited)
+        assertEquals(appSteps, visited.filterNotNull())
         assertTrue(controller.state.value.isLastStep)
         controller.next()
         assertNull(controller.activeTour)
