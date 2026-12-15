@@ -82,7 +82,7 @@ internal fun MewAppLivePreview(
             Icon(Icons.Rounded.Home, null, tint = primary, modifier = Modifier.size(18.dp))
             Icon(Icons.Rounded.Search, null, tint = tokens.colors.textMuted, modifier = Modifier.size(18.dp))
             Icon(Icons.Rounded.VideoLibrary, null, tint = tokens.colors.textMuted, modifier = Modifier.size(18.dp))
-            if (enhanced.liveTvEnabled) {
+            if (state.liveTvNavigationEnabled) {
                 Icon(Icons.Rounded.LiveTv, null, tint = tokens.colors.textMuted, modifier = Modifier.size(18.dp))
             }
             Box {
