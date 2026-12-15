@@ -1,0 +1,35 @@
+<resources>
+    <string name="mew_tutorial_skip">Atla</string>
+    <string name="mew_tutorial_back">Geri</string>
+    <string name="mew_tutorial_next">İleri</string>
+    <string name="mew_tutorial_done">Bitti</string>
+    <string name="mew_tutorial_progress">Adım %1$d / %2$d</string>
+
+    <string name="mew_tutorial_app_home_title">Ana sayfan</string>
+    <string name="mew_tutorial_app_home_body">İzlemeye devam et, yeni çıkanlar ve sabitlediğin kataloglar Ana sayfa üzerinde.</string>
+    <string name="mew_tutorial_app_search_title">Her şeyi bul</string>
+    <string name="mew_tutorial_app_search_body">Eklentilerinde ve CloudStream sağlayıcılarında tek alandan arama yap.</string>
+    <string name="mew_tutorial_app_library_title">Kitaplığın</string>
+    <string name="mew_tutorial_app_library_body">Kaydettiğin, takip ettiğin veya indirdiğin her şey çevrimdışı bile Kitaplık içinde seni bekler.</string>
+    <string name="mew_tutorial_app_profile_title">Profilin</string>
+    <string name="mew_tutorial_app_profile_body">Profil değiştir, görünümü değiştir ve tüm ayarları Profil üzerinden düzenle.</string>
+    <string name="mew_tutorial_app_cloudstream_title">CloudStream</string>
+    <string name="mew_tutorial_app_cloudstream_body">Ek sağlayıcılar için CloudStream depoları ve eklentileri ekle.</string>
+
+    <string name="mew_tutorial_cloudstream_add_repository_title">Depo ekle</string>
+    <string name="mew_tutorial_cloudstream_add_repository_body">Eklentilerini ve sağlayıcılarını çekmek için bir depo adresi yapıştır.</string>
+    <string name="mew_tutorial_cloudstream_install_extensions_title">Eklentileri kur</string>
+    <string name="mew_tutorial_cloudstream_install_extensions_body">İhtiyacın olan eklentileri kur; her biri kendi sağlayıcılarını getirir.</string>
+    <string name="mew_tutorial_cloudstream_pick_provider_title">Sağlayıcı seç</string>
+    <string name="mew_tutorial_cloudstream_pick_provider_body">İzlemek istediğin yapımı bulunduran sağlayıcıyı seç.</string>
+    <string name="mew_tutorial_cloudstream_search_title">Yapım ara</string>
+    <string name="mew_tutorial_cloudstream_search_body">Sağlayıcı içinde ara veya son kataloglarına göz at.</string>
+    <string name="mew_tutorial_cloudstream_play_title">Oynat</string>
+    <string name="mew_tutorial_cloudstream_play_body">Bir yayın seç, yerleşik oynatıcıda oynat veya harici bir oynatıcıya gönder.</string>
+
+    <string name="mew_tutorial_settings_section">Eğiticileri yeniden göster</string>
+    <string name="mew_tutorial_settings_app_title">Uygulama turu</string>
+    <string name="mew_tutorial_settings_app_desc">Ana sayfa, Arama, Kitaplık, Profil ve CloudStream</string>
+    <string name="mew_tutorial_settings_cloudstream_title">CloudStream turu</string>
+    <string name="mew_tutorial_settings_cloudstream_desc">Depolar, eklentiler, sağlayıcılar ve oynatma</string>
+</resources>

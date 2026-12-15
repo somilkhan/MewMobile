@@ -1,0 +1,35 @@
+<resources>
+    <string name="mew_tutorial_skip">Skip</string>
+    <string name="mew_tutorial_back">Back</string>
+    <string name="mew_tutorial_next">Next</string>
+    <string name="mew_tutorial_done">Done</string>
+    <string name="mew_tutorial_progress">Step %1$d of %2$d</string>
+
+    <string name="mew_tutorial_app_home_title">Your home</string>
+    <string name="mew_tutorial_app_home_body">Continue watching, new releases and the catalogs you pinned all live on Home.</string>
+    <string name="mew_tutorial_app_search_title">Find anything</string>
+    <string name="mew_tutorial_app_search_body">Search your addons and CloudStream providers from one field.</string>
+    <string name="mew_tutorial_app_library_title">Your library</string>
+    <string name="mew_tutorial_app_library_body">Everything you save, track or download waits in Library, even offline.</string>
+    <string name="mew_tutorial_app_profile_title">Your profile</string>
+    <string name="mew_tutorial_app_profile_body">Switch profiles, change the look and tune every setting from Profile.</string>
+    <string name="mew_tutorial_app_cloudstream_title">CloudStream</string>
+    <string name="mew_tutorial_app_cloudstream_body">Add CloudStream repositories and extensions to unlock extra providers.</string>
+
+    <string name="mew_tutorial_cloudstream_add_repository_title">Add a repository</string>
+    <string name="mew_tutorial_cloudstream_add_repository_body">Paste a repository URL to pull in its plugins and providers.</string>
+    <string name="mew_tutorial_cloudstream_install_extensions_title">Install extensions</string>
+    <string name="mew_tutorial_cloudstream_install_extensions_body">Install the extensions you need; each one brings its own providers.</string>
+    <string name="mew_tutorial_cloudstream_pick_provider_title">Pick a provider</string>
+    <string name="mew_tutorial_cloudstream_pick_provider_body">Choose the provider that has the title you want to watch.</string>
+    <string name="mew_tutorial_cloudstream_search_title">Search a title</string>
+    <string name="mew_tutorial_cloudstream_search_body">Search inside the provider or browse its latest catalogs.</string>
+    <string name="mew_tutorial_cloudstream_play_title">Press play</string>
+    <string name="mew_tutorial_cloudstream_play_body">Pick a stream, then play it in the built-in player or send it to an external one.</string>
+
+    <string name="mew_tutorial_settings_section">Show tutorials again</string>
+    <string name="mew_tutorial_settings_app_title">App tour</string>
+    <string name="mew_tutorial_settings_app_desc">Home, Search, Library, Profile and CloudStream</string>
+    <string name="mew_tutorial_settings_cloudstream_title">CloudStream tour</string>
+    <string name="mew_tutorial_settings_cloudstream_desc">Repositories, extensions, providers and playback</string>
+</resources>
