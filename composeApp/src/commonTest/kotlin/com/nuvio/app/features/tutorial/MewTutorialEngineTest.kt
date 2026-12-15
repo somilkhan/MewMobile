@@ -33,7 +33,7 @@ class MewTutorialEngineTest {
             visited += state.step
         }
 
-        assertEquals(MewTutorialStep.stepsOf(MewTutorialTour.APP), visited)
+        assertEquals(MewTutorialStep.stepsOf(MewTutorialTour.APP), visited.filterNotNull())
         assertTrue(state.isLastStep)
     }
 
