@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
@@ -20,6 +21,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -65,6 +67,8 @@ import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.HomeHeroStyle
 import com.nuvio.app.features.player.AndroidPlaybackEngine
 import com.nuvio.app.features.player.PlayerSettingsRepository
+import com.nuvio.app.features.tutorial.MewTutorialTour
+import com.nuvio.app.features.tutorial.MewTutorials
 import com.nuvio.app.isIos
 import org.jetbrains.compose.resources.stringResource
 import nuvio.composeapp.generated.resources.*
@@ -821,6 +825,28 @@ private fun NuvioEnhancedSettingsPageContent(
                         checked = settings.livePreviewEnabled,
                         isTablet = isTablet,
                         onCheckedChange = NuvioEnhancedSettingsRepository::setLivePreviewEnabled,
+                    )
+                }
+            }
+            SettingsSection(
+                title = stringResource(Res.string.mew_tutorial_settings_section),
+                isTablet = isTablet,
+            ) {
+                SettingsGroup(isTablet = isTablet) {
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.mew_tutorial_settings_app_title),
+                        description = stringResource(Res.string.mew_tutorial_settings_app_desc),
+                        icon = Icons.Rounded.School,
+                        isTablet = isTablet,
+                        onClick = { MewTutorials.replay(MewTutorialTour.APP) },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.mew_tutorial_settings_cloudstream_title),
+                        description = stringResource(Res.string.mew_tutorial_settings_cloudstream_desc),
+                        icon = Icons.Rounded.Cloud,
+                        isTablet = isTablet,
+                        onClick = { MewTutorials.replay(MewTutorialTour.CLOUDSTREAM) },
                     )
                 }
             }
