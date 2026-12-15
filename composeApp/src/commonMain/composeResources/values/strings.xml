@@ -2025,6 +2025,7 @@
     <string name="resume_prompt_action">Resume</string>
     <string name="streams_active_scrapers">Active scrapers</string>
     <string name="streams_checking_more_addons">Checking more addons…</string>
+    <string name="streams_more_sources">More sources</string>
     <string name="streams_copy_link">Copy stream link</string>
     <string name="streams_download_file">Download file</string>
     <string name="streams_open_external_player">Open in external player</string>
@@ -4073,4 +4074,20 @@
     <string name="addons_move_down">Move addon down</string>
     <string name="addons_move_up">Move addon up</string>
     <string name="compose_player_fetch_subtitles">Tap to fetch subtitles</string>
+    <string name="mew_cs_picker_search_placeholder">Search extensions</string>
+    <string name="mew_cs_picker_all_extensions">All extensions</string>
+    <string name="mew_cs_picker_search_empty">No extensions match</string>
+    <string name="mew_cs_picker_showing_all">Showing all extensions</string>
+    <string name="mew_cs_picker_showing_provider">Showing %1$s</string>
+    <string name="mew_cs_picker_loading">Loading</string>
+    <string name="mew_cs_picker_manage_extensions">Manage extensions</string>
+    <string name="mew_cs_picker_status_down">Down</string>
+    <string name="mew_cs_picker_status_slow">Slow</string>
+    <string name="mew_cs_picker_status_beta_only">Beta only</string>
+    <string name="mew_cs_picker_section_extensions">Extensions</string>
+    <string name="mew_cs_picker_open_menu">Change extension</string>
+    <string name="mew_cs_picker_pill_description">CS3 extensions: %1$s</string>
+    <string name="mew_cs_picker_clear_search">Clear search</string>
+    <string name="mew_cs_home_empty_title">No shelves from this extension</string>
+    <string name="mew_cs_home_empty_message">%1$s returned no shelves. Try another extension or retry.</string>
 </resources>

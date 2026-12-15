@@ -70,6 +70,12 @@ data class EntityBrowseRoute(
 data class SettingsPageRoute(
     val pageName: String,
     override val title: String,
+    /**
+     * False for a settings page opened as a drill-in from another tab (the CS3
+     * Home picker): the route owns the whole screen, so Back returns to the
+     * opening tab instead of leaving a tab bar that highlights Profile.
+     */
+    val showsTabBar: Boolean = true,
 ) : SettingsDestinationRoute
 
 @Serializable

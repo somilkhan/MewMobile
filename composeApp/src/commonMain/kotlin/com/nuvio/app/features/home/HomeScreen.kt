@@ -5,7 +5,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -18,6 +20,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.Dp
@@ -1028,13 +1031,49 @@ fun HomeScreen(
             CloudStreamRepository.initializeInBackground()
             CloudStreamRepository.uiState
         }.collectMappedAsState { state -> state.plugins.filter { it.isRunnable } }
+        val cloudStreamRepositoryNames by remember {
+            CloudStreamRepository.initializeInBackground()
+            CloudStreamRepository.uiState
+        }.collectMappedAsState { state ->
+            state.repositories.associate { it.manifest.sourceUrl to it.manifest.name }
+        }
         val selectedCloudStreamProviderId by HomeRepository.selectedCloudStreamProviderId.collectAsStateWithLifecycle()
         val tmdbSettings by remember {
             TmdbSettingsRepository.ensureLoaded()
             TmdbSettingsRepository.uiState
         }.collectAsStateWithLifecycle()
         val cloudStreamDiscoveryAllowed = isCloudStreamDiscoveryAllowed(tmdbSettings.enabled)
+        val showCloudStreamProviderPicker = shouldShowCloudStreamHomeProviderPicker(
+            hasActiveAddons = hasActiveAddons,
+            runnableProviderCount = runnableCloudStreamProviders.size,
+            discoveryAllowed = cloudStreamDiscoveryAllowed,
+        )
         var cloudStreamProviderMenuExpanded by remember { mutableStateOf(false) }
+        val cloudStreamPickerSelection = remember(
+            runnableCloudStreamProviders,
+            selectedCloudStreamProviderId,
+        ) {
+            resolveCloudStreamPickerSelection(
+                runnableProviders = runnableCloudStreamProviders,
+                selectedProviderId = selectedCloudStreamProviderId,
+            )
+        }
+        val cloudStreamSectionCount = remember(homeUiState.sections) {
+            homeUiState.sections.count { it.key.startsWith("cloudstream:") }
+        }
+        // A selected extension that produced nothing must be said out loud, even
+        // when Continue Watching still gives the page a row to show.
+        val showCloudStreamEmptyCard = shouldShowCloudStreamHomeEmptyCard(
+            pickerVisible = showCloudStreamProviderPicker,
+            selectedProviderName = cloudStreamPickerSelection.effectiveProviderId?.let { id ->
+                runnableCloudStreamProviders
+                    .firstOrNull { it.metadata.id.value == id }
+                    ?.metadata
+                    ?.name
+            },
+            cloudStreamSectionCount = cloudStreamSectionCount,
+            isLoading = homeUiState.isLoading,
+        )
         val nativeBottomNavigationOverlayHeight =
             if (LocalNuvioBottomNavigationOverlayPadding.current > 0.dp) {
                 nuvioSafeBottomPadding()
@@ -1266,6 +1305,28 @@ fun HomeScreen(
                         disintegrationRequest = continueWatchingDisintegrationRequest,
                         )
 
+                        if (showCloudStreamEmptyCard) {
+                            item(key = "mew_cloudstream_empty_card") {
+                                HomeEmptyStateCard(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                    title = stringResource(Res.string.mew_cs_home_empty_title),
+                                    message = homeUiState.errorMessage
+                                        ?: stringResource(
+                                            Res.string.mew_cs_home_empty_message,
+                                            cloudStreamPickerSelection.label,
+                                        ),
+                                    actionLabel = stringResource(Res.string.action_retry),
+                                    onActionClick = {
+                                        NetworkStatusRepository.requestRefresh(force = true)
+                                        HomeRepository.refresh(
+                                            AddonRepository.uiState.value.addons.enabledAddons(),
+                                            force = true,
+                                        )
+                                    },
+                                )
+                            }
+                        }
+
                         keyedEnabledHomeItems.forEach { keyedSettingsItem ->
                             val settingsItem = keyedSettingsItem.value
                             if (settingsItem.isCollection) {
@@ -1327,21 +1388,35 @@ fun HomeScreen(
                         }
                     }
                 }
+
+                if (showCloudStreamProviderPicker) {
+                    // Reserve the floating pill's footprint at the end of the list:
+                    // NuvioScreen hardcodes its contentPadding (Components.kt), so a
+                    // trailing item is the only hook that keeps the last row
+                    // scrollable clear of the pill.
+                    item(key = "mew_cloudstream_picker_spacer") {
+                        Spacer(modifier = Modifier.height(CLOUDSTREAM_PROVIDER_PILL_HEIGHT + 16.dp))
+                    }
+                }
             }
         }
-        val showCloudStreamProviderPicker = shouldShowCloudStreamHomeProviderPicker(
-            hasActiveAddons = addonSignals.hasActiveAddons,
-            runnableProviderCount = runnableCloudStreamProviders.size,
-            discoveryAllowed = cloudStreamDiscoveryAllowed,
-        )
+
         if (showCloudStreamProviderPicker) {
+            // Floating CS3 chip, bottom-end above the native bottom navigation.
             CloudStreamHomeProviderPicker(
                 runnableCloudStreamProviders = runnableCloudStreamProviders,
                 selectedCloudStreamProviderId = selectedCloudStreamProviderId,
                 cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
                 onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
-                nativeBottomNavigationOverlayHeight = nativeBottomNavigationOverlayHeight,
                 onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
+                repositoryNames = cloudStreamRepositoryNames,
+                isLoading = homeUiState.isLoading,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(
+                        end = 16.dp,
+                        bottom = nativeBottomNavigationOverlayHeight + 16.dp,
+                    ),
             )
         }
     }

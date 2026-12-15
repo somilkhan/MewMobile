@@ -3178,4 +3178,20 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="addons_move_down">Eklentiyi aşağı taşı</string>
     <string name="addons_move_up">Eklentiyi yukarı taşı</string>
     <string name="compose_player_fetch_subtitles">Altyazıları almak için dokun</string>
+    <string name="mew_cs_picker_search_placeholder">Uzantı ara</string>
+    <string name="mew_cs_picker_all_extensions">Tüm uzantılar</string>
+    <string name="mew_cs_picker_search_empty">Eşleşen uzantı yok</string>
+    <string name="mew_cs_picker_showing_all">Tüm uzantılar gösteriliyor</string>
+    <string name="mew_cs_picker_showing_provider">%1$s gösteriliyor</string>
+    <string name="mew_cs_picker_loading">Yükleniyor</string>
+    <string name="mew_cs_picker_manage_extensions">Uzantıları yönet</string>
+    <string name="mew_cs_picker_status_down">Çalışmıyor</string>
+    <string name="mew_cs_picker_status_slow">Yavaş</string>
+    <string name="mew_cs_picker_status_beta_only">Yalnızca beta</string>
+    <string name="mew_cs_picker_section_extensions">Uzantılar</string>
+    <string name="mew_cs_picker_open_menu">Uzantıyı değiştir</string>
+    <string name="mew_cs_picker_pill_description">CS3 uzantıları: %1$s</string>
+    <string name="mew_cs_picker_clear_search">Aramayı temizle</string>
+    <string name="mew_cs_home_empty_title">Bu uzantıdan raf gelmedi</string>
+    <string name="mew_cs_home_empty_message">%1$s hiç raf döndürmedi. Başka bir uzantı deneyin veya yeniden deneyin.</string>
 </resources>

@@ -78,3 +78,11 @@ Builds: GitHub Actions only (`mew-cloudstream-build.yml`). Local phone builds ba
   - P0-4: legacy-5s hint treatment applied to all stages, falsifiable via new `cs-*-timeout-config` diagnostic logs.
   - Order: P0-2 → P0-3 → P0-4 sequential, each gated on CI host tests + compile green. P0-1 shim fix (aa6a0dbe6) must pass CI first.
 - 2026-12-11 (founder directive, supersedes sequential CI gates): **Batched mode** — implement P0-2+P0-3+P0-4 fully first (separate commit per task for bisect/revert safety), then run CI once and fix all compile/test errors in one pass. Rationale: CI run ≈9 min; Kotlin reports all module errors in one compile. P0-1 already proven green on old history (run 48734027637) and shim-identical after clean rebase onto `0ff62d0e8`; clean-base CI (48735421973) is a formality confirmation.
+
+## Branding invariant (permanent, every merge)
+
+- Branding assets must stay Mew on every merge/rebase into this branch: never accept upstream Nuvio wordmark artwork.
+- Startup/loading wordmark = the Mew SVG `composeApp/src/commonMain/composeResources/drawable/mew_brand_logo.svg`, rendered through Coil (`AppBrandWordmark` + `PreloadAppBrandWordmark` warms the cache). Compose Resources' SVG painter is not supported on Android; Coil's SVG decoder is.
+- Icon/theme wordmark mapping (`AppIconOption.wordmarkResource`, `AppTheme.wordmarkResource`) always resolves to the Mew wordmark drawable `mew_wordmark.xml` (vector XML, because SVG image resources cannot load in Android host tests).
+- Host tests pin it: `AppIconOptionTest.wordmarkIsAlwaysTheMewBrandLogo` asserts all `AppIconOption` entries and the gold theme map to the Mew wordmark, so a rebase that silently restores Nuvio artwork fails CI.
+- Gate: `python3 scripts/check_no_nuvio_branding.py` must stay OK.

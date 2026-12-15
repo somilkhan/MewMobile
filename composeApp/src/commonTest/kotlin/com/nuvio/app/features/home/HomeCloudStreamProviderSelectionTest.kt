@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home
 
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -197,8 +198,199 @@ class HomeCloudStreamProviderSelectionTest {
     }
 
     @Test
-    fun providerPickerRequiresDiscoveryAndRunnableProviders() {
+    fun pickerSearchAppearsOnlyWhenTheProviderListGetsLong() {
+        assertFalse(shouldShowCloudStreamPickerSearch(0))
+        assertFalse(shouldShowCloudStreamPickerSearch(CLOUDSTREAM_PICKER_SEARCH_MIN_PROVIDERS))
+        assertTrue(shouldShowCloudStreamPickerSearch(CLOUDSTREAM_PICKER_SEARCH_MIN_PROVIDERS + 1))
+    }
+
+    @Test
+    fun pickerMenuFiltersProviderNamesCaseInsensitivelyAndKeepsRegistryOrder() {
+        val providers = listOf(
+            runnableProvider("Alpha"),
+            runnableProvider("Beta"),
+            runnableProvider("Alphabet"),
+        )
+
+        assertEquals(
+            listOf("Alpha", "Beta", "Alphabet"),
+            buildCloudStreamPickerMenuProviders(providers, query = "", selectedProviderId = null)
+                .map { it.name },
+        )
+        assertEquals(
+            listOf("Alpha", "Alphabet"),
+            buildCloudStreamPickerMenuProviders(providers, query = "  ALP ", selectedProviderId = null)
+                .map { it.name },
+        )
         assertTrue(
+            buildCloudStreamPickerMenuProviders(providers, query = "zzz", selectedProviderId = null)
+                .isEmpty(),
+        )
+    }
+
+    @Test
+    fun pickerMenuMarksOnlyTheAppliedProviderRow() {
+        val alpha = runnableProvider("Alpha")
+        val beta = runnableProvider("Beta")
+
+        val rows = buildCloudStreamPickerMenuProviders(
+            runnableProviders = listOf(alpha, beta),
+            query = "",
+            selectedProviderId = beta.metadata.id.value,
+        )
+
+        assertEquals(listOf(false, true), rows.map { it.isSelected })
+        assertEquals(beta.metadata.id.value, rows.single { it.isSelected }.id)
+    }
+
+    @Test
+    fun pickerScrollIndexKeepsAllExtensionsAsRowZero() {
+        val alpha = runnableProvider("Alpha")
+        val beta = runnableProvider("Beta")
+
+        assertEquals(0, cloudStreamPickerSelectedRowIndex(pickerEntries(listOf(alpha, beta))))
+        // All extensions, repository header, Alpha, Beta.
+        assertEquals(
+            3,
+            cloudStreamPickerSelectedRowIndex(
+                pickerEntries(listOf(alpha, beta), selectedProviderId = beta.metadata.id.value),
+            ),
+        )
+        // Stale selection is not in the filtered list: fall back to the top row.
+        assertEquals(
+            0,
+            cloudStreamPickerSelectedRowIndex(
+                pickerEntries(
+                    listOf(alpha),
+                    selectedProviderId = "https://example.com/repo.json#Gone",
+                ),
+            ),
+        )
+    }
+
+    @Test
+    fun pickerGroupsProvidersByRepositoryAndSortsSectionsByName() {
+        val zetaAlpha = runnableProvider("Alpha", repositoryUrl = "https://zeta.example/repo.json")
+        val alphaBeta = runnableProvider("Beta", repositoryUrl = "https://alpha.example/repo.json")
+        val zetaGamma = runnableProvider("Gamma", repositoryUrl = "https://zeta.example/repo.json")
+
+        val groups = buildCloudStreamPickerMenuGroups(
+            providers = buildCloudStreamPickerMenuProviders(
+                runnableProviders = listOf(zetaAlpha, alphaBeta, zetaGamma),
+                query = "",
+                selectedProviderId = null,
+            ),
+            repositoryNames = mapOf(
+                "https://zeta.example/repo.json" to "Zeta Repo",
+                "https://alpha.example/repo.json" to "Alpha Repo",
+            ),
+        )
+
+        assertEquals(listOf("Alpha Repo", "Zeta Repo"), groups.map { it.displayName })
+        // Registry order is kept inside a repository group.
+        assertEquals(listOf("Alpha", "Gamma"), groups[1].providers.map { it.name })
+
+        // All extensions stays first, then one header per repository before its rows.
+        assertEquals(
+            listOf(
+                "all_extensions",
+                "repository:https://alpha.example/repo.json",
+                alphaBeta.metadata.id.value,
+                "repository:https://zeta.example/repo.json",
+                zetaAlpha.metadata.id.value,
+                zetaGamma.metadata.id.value,
+            ),
+            buildCloudStreamPickerMenuEntries(groups).map { it.key },
+        )
+    }
+
+    @Test
+    fun pickerRepositoryHeaderFallsBackToUrlHost() {
+        assertEquals(
+            "example.com",
+            cloudStreamPickerRepositoryDisplayName(
+                repositoryManifestUrl = "https://example.com/repo.json",
+                repositoryName = null,
+            ),
+        )
+        assertEquals(
+            "example.com",
+            cloudStreamPickerRepositoryDisplayName(
+                repositoryManifestUrl = "https://example.com/repo.json",
+                repositoryName = "  ",
+            ),
+        )
+        assertEquals(
+            "My Repo",
+            cloudStreamPickerRepositoryDisplayName(
+                repositoryManifestUrl = "https://example.com/repo.json",
+                repositoryName = " My Repo ",
+            ),
+        )
+        assertEquals(
+            "cdn.example.com",
+            cloudStreamRepositoryUrlHost("https://user@cdn.example.com:8443/repo.json"),
+        )
+        assertEquals("", cloudStreamRepositoryUrlHost(""))
+    }
+
+    @Test
+    fun pickerMenuHeightFollowsAvailableSpaceWithinUsableBounds() {
+        val medium = cloudStreamPickerMenuMaxHeight(300.dp)
+        assertTrue(medium < 320.dp)
+        assertTrue(medium >= 200.dp)
+        assertEquals(200.dp, cloudStreamPickerMenuMaxHeight(50.dp))
+        assertEquals(480.dp, cloudStreamPickerMenuMaxHeight(2_000.dp))
+    }
+
+    @Test
+    fun homeEmptyCardOnlyForASelectedProviderThatProducedNothing() {
+        assertTrue(
+            shouldShowCloudStreamHomeEmptyCard(
+                pickerVisible = true,
+                selectedProviderName = "Alpha",
+                cloudStreamSectionCount = 0,
+                isLoading = false,
+            ),
+        )
+        // While the shelves load, the picker spinner is the honest state.
+        assertFalse(
+            shouldShowCloudStreamHomeEmptyCard(
+                pickerVisible = true,
+                selectedProviderName = "Alpha",
+                cloudStreamSectionCount = 0,
+                isLoading = true,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeEmptyCard(
+                pickerVisible = true,
+                selectedProviderName = "Alpha",
+                cloudStreamSectionCount = 2,
+                isLoading = false,
+            ),
+        )
+        // "All extensions": one empty provider among many is not an empty Home.
+        assertFalse(
+            shouldShowCloudStreamHomeEmptyCard(
+                pickerVisible = true,
+                selectedProviderName = null,
+                cloudStreamSectionCount = 0,
+                isLoading = false,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeEmptyCard(
+                pickerVisible = false,
+                selectedProviderName = "Alpha",
+                cloudStreamSectionCount = 0,
+                isLoading = false,
+            ),
+        )
+    }
+
+    @Test
+    fun providerPickerRequiresDiscoveryAndRunnableProviders() {        assertTrue(
             shouldShowCloudStreamHomeProviderPicker(
                 hasActiveAddons = false,
                 runnableProviderCount = 1,
@@ -228,6 +420,22 @@ class HomeCloudStreamProviderSelectionTest {
             ),
         )
     }
+
+    private fun pickerEntries(
+        providers: List<CloudStreamPluginItem>,
+        selectedProviderId: String? = null,
+        query: String = "",
+        repositoryNames: Map<String, String> = emptyMap(),
+    ): List<CloudStreamPickerMenuEntry> = buildCloudStreamPickerMenuEntries(
+        buildCloudStreamPickerMenuGroups(
+            providers = buildCloudStreamPickerMenuProviders(
+                runnableProviders = providers,
+                query = query,
+                selectedProviderId = selectedProviderId,
+            ),
+            repositoryNames = repositoryNames,
+        ),
+    )
 
     private fun runnableProvider(
         name: String,

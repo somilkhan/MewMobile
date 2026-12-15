@@ -309,54 +309,71 @@ actual object CloudStreamRepository {
         initialize()
         val normalizedUrl = runCatching { normalizeCloudStreamRepositoryUrl(manifestUrl) }.getOrNull() ?: return
         if (_uiState.value.repositories.none { it.manifest.sourceUrl == normalizedUrl }) return
-        synchronized(refreshJobsLock) {
-            if (refreshJobs[normalizedUrl]?.isCompleted == false) return
-        }
         val profileId = currentProfileId
         val operationGeneration = updateCheckGeneration
+        lateinit var job: Job
+        synchronized(refreshJobsLock) {
+            if (refreshJobs[normalizedUrl]?.isCompleted == false) return
+            job = scope.launch(start = CoroutineStart.LAZY) {
+                try {
+                    runCatching { fetchRepository(normalizedUrl) }
+                        .fold(
+                            onSuccess = { (repository, plugins) ->
+                                if (!isCloudStreamOperationCurrent(profileId, currentProfileId, operationGeneration, updateCheckGeneration)) return@launch
+                                applyRepositoryRefresh(repository, plugins)
+                            },
+                            onFailure = { error ->
+                                if (error is CancellationException) throw error
+                                if (!isCloudStreamOperationCurrent(profileId, currentProfileId, operationGeneration, updateCheckGeneration)) return@launch
+                                log.w(error) { "CloudStream repository refresh failed url=$normalizedUrl" }
+                                _uiState.update { current ->
+                                    current.copy(
+                                        repositories = current.repositories.map { item ->
+                                            if (item.manifest.sourceUrl == normalizedUrl) {
+                                                item.copy(isRefreshing = false, errorMessage = error.message ?: "Refresh failed")
+                                            } else item
+                                        },
+                                    )
+                                }
+                            },
+                        )
+                    if (!isCloudStreamOperationCurrent(profileId, currentProfileId, operationGeneration, updateCheckGeneration)) return@launch
+                    persist()
+                } finally {
+                    val released = synchronized(refreshJobsLock) {
+                        if (refreshJobs[normalizedUrl] === job) {
+                            refreshJobs.remove(normalizedUrl)
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    if (released) {
+                        // Every exit path (profile switch, generation change,
+                        // persist failure, a manifest URL that came back
+                        // different) must release the badge and the buttons.
+                        _uiState.update { current ->
+                            current.copy(
+                                repositories = current.repositories.map { item ->
+                                    if (item.manifest.sourceUrl == normalizedUrl && item.isRefreshing) {
+                                        item.copy(isRefreshing = false)
+                                    } else item
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+            refreshJobs[normalizedUrl] = job
+        }
+        // Mark refreshing only once this call owns the slot: marking before the
+        // lock check let a racing caller return and leave the badge on forever.
         _uiState.update { current ->
             current.copy(
                 repositories = current.repositories.map { item ->
                     if (item.manifest.sourceUrl == normalizedUrl) item.copy(isRefreshing = true, errorMessage = null) else item
                 },
             )
-        }
-        var updateCheckCompletedSuccessfully = false
-        lateinit var job: Job
-        job = scope.launch(start = CoroutineStart.LAZY) {
-            try {
-                runCatching { fetchRepository(normalizedUrl) }
-                    .fold(
-                        onSuccess = { (repository, plugins) ->
-                            if (!isCloudStreamOperationCurrent(profileId, currentProfileId, operationGeneration, updateCheckGeneration)) return@launch
-                            applyRepositoryRefresh(repository, plugins)
-                        },
-                        onFailure = { error ->
-                            if (error is CancellationException) throw error
-                            if (!isCloudStreamOperationCurrent(profileId, currentProfileId, operationGeneration, updateCheckGeneration)) return@launch
-                            log.w(error) { "CloudStream repository refresh failed url=$normalizedUrl" }
-                            _uiState.update { current ->
-                                current.copy(
-                                    repositories = current.repositories.map { item ->
-                                        if (item.manifest.sourceUrl == normalizedUrl) {
-                                            item.copy(isRefreshing = false, errorMessage = error.message ?: "Refresh failed")
-                                        } else item
-                                    },
-                                )
-                            }
-                        },
-                    )
-                if (!isCloudStreamOperationCurrent(profileId, currentProfileId, operationGeneration, updateCheckGeneration)) return@launch
-                persist()
-            } finally {
-                synchronized(refreshJobsLock) {
-                    if (refreshJobs[normalizedUrl] === job) refreshJobs.remove(normalizedUrl)
-                }
-            }
-        }
-        synchronized(refreshJobsLock) {
-            if (refreshJobs[normalizedUrl]?.isCompleted == false) return
-            refreshJobs[normalizedUrl] = job
         }
         job.start()
     }

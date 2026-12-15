@@ -1613,11 +1613,14 @@ internal fun MainAppContent(
             modifier = Modifier.fillMaxSize(),
         ) {
             val nativeTabBarOwnsChrome = useNativeNavigation && useNativeTabBar
-            val settingsRouteBarVisible = currentRoute is SettingsDestinationRoute && !nativeTabBarOwnsChrome
+            val settingsRouteShowsTabBar = (currentRoute as? SettingsPageRoute)?.showsTabBar != false
+            val settingsRouteBarVisible = currentRoute is SettingsDestinationRoute &&
+                settingsRouteShowsTabBar &&
+                !nativeTabBarOwnsChrome
             val settingsRouteBarBackdrop = rememberNuvioBackdrop()
             var settingsRouteBarOverlay by remember { mutableStateOf(0.dp) }
             val settingsRouteBottomOverlay = when {
-                currentRoute !is SettingsDestinationRoute -> 0.dp
+                currentRoute !is SettingsDestinationRoute || !settingsRouteBarVisible -> 0.dp
                 nativeTabBarOwnsChrome -> 49.dp
                 else -> settingsRouteBarOverlay
             }
@@ -1789,11 +1792,18 @@ internal fun MainAppContent(
                                     }
                                 },
                                 onCloudStreamSettingsClick = {
-                                    if (useNativeNavigation && !isTabletLayout) {
+                                    // The CS3 picker lives on Home, so open CloudStream as a
+                                    // settings route pushed on top of Home: Back returns to
+                                    // Home, the bottom bar never claims the Profile tab, and
+                                    // the Settings tab keeps its own (root) page state.
+                                    // Tablets keep the tab-switch flow: their settings split
+                                    // layout is the tab itself.
+                                    if (!isTabletLayout) {
                                         navController.navigate(
                                             SettingsPageRoute(
                                                 pageName = "CloudStream",
                                                 title = cloudStreamSettingsTitle,
+                                                showsTabBar = false,
                                             )
                                         )
                                     } else {

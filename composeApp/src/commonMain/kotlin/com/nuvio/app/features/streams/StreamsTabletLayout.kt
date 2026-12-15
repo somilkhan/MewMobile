@@ -289,6 +289,7 @@ internal fun TabletStreamsLayout(
                                 resumeProgressFraction = resumeProgressFraction,
                                 modifier = Modifier.weight(1f),
                                 header = listHeader,
+                                onRetry = onRefresh,
                             )
                         }
                     }

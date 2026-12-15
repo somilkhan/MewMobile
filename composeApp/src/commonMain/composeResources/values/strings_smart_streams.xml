@@ -5,6 +5,7 @@
     <string name="smart_streams_remove_filter">Remove %1$s filter</string>
     <string name="smart_streams_clear_all">Clear all</string>
     <string name="smart_streams_count">%1$d OF %2$d STREAMS · %3$s</string>
+    <string name="smart_streams_count_loading">%1$d OF %2$d+ STREAMS · %3$s</string>
     <string name="smart_streams_order_best">BEST MATCH FIRST</string>
     <string name="smart_streams_order_quality">HIGHEST QUALITY FIRST</string>
     <string name="smart_streams_order_smallest">SMALLEST FIRST</string>

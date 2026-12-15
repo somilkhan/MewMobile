@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -167,6 +168,25 @@ internal fun LazyListScope.cloudStreamSettingsItems(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (state.repositories.any { it.isRefreshing }) {
+                // A refresh can finish faster than a toast is noticed; this stays for
+                // as long as the repository state says a refresh is still running.
+                Spacer(Modifier.height(10.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(14.dp),
+                        strokeWidth = 2.dp,
+                    )
+                    Text(
+                        text = copy.refreshingBadge,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 
@@ -262,6 +282,7 @@ internal fun LazyListScope.cloudStreamSettingsItems(
                         if (previous != null && requested == previous) {
                             CloudStreamRepository.refreshRepository(previous)
                             message = copy.repositoryRefreshing
+                            NuvioToastController.show(copy.repositoryRefreshing)
                         } else if (
                             previous == null && (
                                 requested.equals("MegaProvider", ignoreCase = true) ||

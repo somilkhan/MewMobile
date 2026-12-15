@@ -1,12 +1,16 @@
 package com.nuvio.app.features.streams
 
 import android.app.Application
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.features.player.PlayerProviderFilterRow
 import org.junit.Rule
@@ -22,6 +26,26 @@ import kotlin.test.assertNull
 class ProviderFilterRowTest {
     @get:Rule
     val compose = createComposeRule()
+
+    @Test
+    fun overflowHintAppearsWhenTheChipRowCanScroll() {
+        val groups = List(6) { index ->
+            AddonStreamGroup("Provider $index", "provider-$index", emptyList(), isLoading = true)
+        }
+        compose.setContent {
+            NuvioTheme {
+                Box(Modifier.width(180.dp)) {
+                    ProviderFilterRow(
+                        groups = groups,
+                        selectedFilter = null,
+                        onFilterSelected = {},
+                    )
+                }
+            }
+        }
+
+        compose.onNodeWithContentDescription("More sources").assertIsDisplayed()
+    }
 
     @Test
     fun manualSelectionTracksProviderResults() {
