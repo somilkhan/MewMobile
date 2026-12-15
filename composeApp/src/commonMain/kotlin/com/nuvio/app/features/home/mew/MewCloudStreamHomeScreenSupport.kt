@@ -36,6 +36,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +51,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -204,7 +206,7 @@ internal fun CloudStreamHomeProviderPicker(
                                         Column {
                                             DropdownMenuItem(
                                                 modifier = Modifier.semantics {
-                                                    role = Role.Button
+                                                    role = Role.RadioButton
                                                     selected = selection.checkedProviderId == null
                                                 },
                                                 leadingIcon = {
@@ -260,7 +262,7 @@ internal fun CloudStreamHomeProviderPicker(
                                         )
                                         DropdownMenuItem(
                                             modifier = Modifier.semantics {
-                                                role = Role.Button
+                                                role = Role.RadioButton
                                                 selected = provider.isSelected
                                             },
                                             leadingIcon = { ProviderMenuIcon(iconUrl = provider.iconUrl) },
@@ -298,12 +300,16 @@ internal fun CloudStreamHomeProviderPicker(
                             }
                             if (filteredProviders.isEmpty()) {
                                 item(key = "no_matches") {
-                                    Text(
-                                        text = stringResource(Res.string.mew_cs_picker_search_empty),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = tokens.colors.textMuted,
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                                    )
+                                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                                        Text(
+                                            text = stringResource(Res.string.mew_cs_picker_search_empty),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = tokens.colors.textMuted,
+                                        )
+                                        TextButton(onClick = { providerQuery = "" }) {
+                                            Text(stringResource(Res.string.mew_cs_picker_clear_search))
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -356,14 +362,17 @@ internal fun CloudStreamHomeProviderPicker(
                 )
                 .clickable(
                     role = Role.Button,
-                    onClickLabel = "Change extension",
+                    onClickLabel = stringResource(Res.string.mew_cs_picker_open_menu),
                 ) { onCloudStreamProviderMenuExpandedChange(true) }
                 // Merge the label into the button node so screen readers read one
                 // control, and spell out role/state/content for automation trees.
                 .semantics(mergeDescendants = true) {
                     role = Role.Button
                     stateDescription = pickerLabel
-                    contentDescription = "CS3 extensions: $pickerLabel"
+                    contentDescription = stringResource(
+                        Res.string.mew_cs_picker_pill_description,
+                        pickerLabel,
+                    )
                 }
                 .testTag(CLOUDSTREAM_PROVIDER_PICKER_TAG)
                 .padding(horizontal = 16.dp),
@@ -457,7 +466,9 @@ private fun ProviderMenuSectionHeader(title: String) {
         color = tokens.colors.textMuted,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+        modifier = Modifier
+            .semantics { heading() }
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
     )
 }
 
