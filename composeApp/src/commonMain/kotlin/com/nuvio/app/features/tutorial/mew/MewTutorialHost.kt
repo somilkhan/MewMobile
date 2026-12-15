@@ -8,16 +8,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.rememberAsyncImagePainter
 import nuvio.composeapp.generated.resources.*
 import nuvio.composeapp.generated.resources.Res
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * App-shell host: starts the app tour when it may run and draws whichever tour is
  * active. The facts come from the shell's existing navigation state.
  */
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 internal fun MewTutorialHost(
     ready: Boolean,
@@ -46,6 +47,10 @@ internal fun MewTutorialHost(
         )
     }
     val step = state.step ?: return
+    // The Mew artwork is kept as SVG; painterResource cannot load SVG on
+    // Android and crashes composition, so load it through Coil like the
+    // startup wordmark (see AppBrandWordmark).
+    val icon = rememberAsyncImagePainter(model = Res.getUri(mewTutorialStepIcon(step)))
     MewTutorialOverlay(
         state = state,
         stepCopy = mewTutorialStepCopy(step),
@@ -56,7 +61,7 @@ internal fun MewTutorialHost(
             done = stringResource(Res.string.mew_tutorial_done),
             progress = stringResource(Res.string.mew_tutorial_progress, state.stepIndex + 1, state.stepCount),
         ),
-        icon = painterResource(mewTutorialStepIcon(step)),
+        icon = icon,
         onNext = MewTutorials::next,
         onBack = MewTutorials::back,
         onSkip = MewTutorials::skip,
@@ -116,15 +121,15 @@ private fun mewTutorialStepCopy(step: MewTutorialStep): MewTutorialStepCopy = wh
 }
 
 /** Existing Mew artwork only: the mascots, logo and brand mark already in the app. */
-private fun mewTutorialStepIcon(step: MewTutorialStep): DrawableResource = when (step) {
-    MewTutorialStep.APP_HOME -> Res.drawable.mew_mascot_cat
-    MewTutorialStep.APP_SEARCH -> Res.drawable.mew_mascot_dizzy_cat
-    MewTutorialStep.APP_LIBRARY -> Res.drawable.mew_mascot_dizzy_rabbit
-    MewTutorialStep.APP_PROFILE -> Res.drawable.mew_logo
-    MewTutorialStep.APP_CLOUDSTREAM -> Res.drawable.mew_brand_logo
-    MewTutorialStep.CLOUDSTREAM_ADD_REPOSITORY -> Res.drawable.mew_brand_logo
-    MewTutorialStep.CLOUDSTREAM_INSTALL_EXTENSIONS -> Res.drawable.mew_mascot_dizzy_cat
-    MewTutorialStep.CLOUDSTREAM_PICK_PROVIDER -> Res.drawable.mew_mascot_cat
-    MewTutorialStep.CLOUDSTREAM_SEARCH -> Res.drawable.mew_mascot_dizzy_rabbit
-    MewTutorialStep.CLOUDSTREAM_PLAY -> Res.drawable.mew_logo
+private fun mewTutorialStepIcon(step: MewTutorialStep): String = when (step) {
+    MewTutorialStep.APP_HOME -> "drawable/mew_mascot_cat.svg"
+    MewTutorialStep.APP_SEARCH -> "drawable/mew_mascot_dizzy_cat.svg"
+    MewTutorialStep.APP_LIBRARY -> "drawable/mew_mascot_dizzy_rabbit.svg"
+    MewTutorialStep.APP_PROFILE -> "drawable/mew_logo.svg"
+    MewTutorialStep.APP_CLOUDSTREAM -> "drawable/mew_brand_logo.svg"
+    MewTutorialStep.CLOUDSTREAM_ADD_REPOSITORY -> "drawable/mew_brand_logo.svg"
+    MewTutorialStep.CLOUDSTREAM_INSTALL_EXTENSIONS -> "drawable/mew_mascot_dizzy_cat.svg"
+    MewTutorialStep.CLOUDSTREAM_PICK_PROVIDER -> "drawable/mew_mascot_cat.svg"
+    MewTutorialStep.CLOUDSTREAM_SEARCH -> "drawable/mew_mascot_dizzy_rabbit.svg"
+    MewTutorialStep.CLOUDSTREAM_PLAY -> "drawable/mew_logo.svg"
 }
