@@ -676,6 +676,28 @@ private fun LazyListScope.cloudStreamProviderDetailItems(
         }
     }
     val plugin = pluginId?.let { id -> state.plugins.firstOrNull { it.metadata.id.value == id } }
+    // Same restore race as repository detail: a provider detail entry can
+    // compose before state is restored, and "not available" would then blame
+    // the extension for a load that has not happened yet.
+    if (plugin == null && !state.isRestored) {
+        item(key = "cloudstream_provider_detail_loading") {
+            LaunchedEffect(Unit) { CloudStreamRepository.initializeInBackground() }
+            NuvioSurfaceCard {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Text(
+                        text = copy.providerLoading,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        return
+    }
     if (plugin == null) {
         item(key = "cloudstream_provider_detail_missing") {
             NuvioSurfaceCard {
@@ -1324,6 +1346,8 @@ private class CloudStreamSettingsCopy private constructor(
         if (turkish) "Repository bağlantısını düzenle" else "Edit repository link"
     val repositoryLoading: String =
         if (turkish) "Repository okunuyor…" else "Reading repository..."
+    val providerLoading: String =
+        if (turkish) "Uzantı okunuyor…" else "Reading extension..."
     val applyRepositoryChange: String =
         if (turkish) "Değişikliği uygula" else "Apply changes"
     val addRepository: String =
