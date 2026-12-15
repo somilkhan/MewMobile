@@ -9,7 +9,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nuvio.app.core.build.AppFeaturePolicy
-import com.nuvio.app.isIos
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
@@ -141,16 +140,6 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         icon = Icons.Rounded.PlayArrow,
     )
     addRow(
-        page = SettingsPage.MewPlayer,
-        key = "random-next-episode",
-        title = stringResource(Res.string.settings_playback_random_next_episode),
-        description = stringResource(Res.string.settings_playback_random_next_episode_description),
-        pageLabel = stringResource(SettingsPage.MewPlayer.titleRes),
-        section = stringResource(Res.string.nuvio_enhanced_section_player_tools),
-        category = enhancedCategory,
-        icon = Icons.Rounded.PlayArrow,
-    )
-    addRow(
         page = SettingsPage.MewDetails,
         key = "show-episode-ratings",
         title = stringResource(Res.string.settings_meta_show_episode_ratings),
@@ -190,18 +179,6 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         category = enhancedCategory,
         icon = Icons.Rounded.AutoAwesome,
     )
-    if (!isIos) {
-        addRow(
-            page = SettingsPage.MewPlayer,
-            key = "memory-safe-buffer",
-            title = stringResource(Res.string.settings_playback_android_memory_safe_buffer),
-            description = stringResource(Res.string.settings_playback_android_memory_safe_buffer_description),
-            pageLabel = stringResource(SettingsPage.MewPlayer.titleRes),
-            section = stringResource(Res.string.nuvio_enhanced_section_player_tools),
-            category = enhancedCategory,
-            icon = Icons.Rounded.PlayArrow,
-        )
-    }
     MewSettingsSection.entries
         .filter { it != MewSettingsSection.Hub && it.isAvailable }
         .forEach { section ->
