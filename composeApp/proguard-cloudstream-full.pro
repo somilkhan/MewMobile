@@ -40,3 +40,20 @@
 -dontwarn org.schabi.newpipe.**
 -keep class com.uwetrottmann.tmdb2.** { *; }
 -dontwarn com.uwetrottmann.tmdb2.**
+
+# Dynamically loaded .cs3 providers resolve host classes by their original JVM
+# names through the app classloader (PathClassLoader parent). Without these
+# keeps, R8 renames kotlin-stdlib / coroutines / AndroidX classes in release
+# builds and every provider fails with "Failed resolution of: ..." (verified
+# on device: kotlin.text.Regex, kotlin.collections.SetsKt,
+# kotlinx.coroutines.SupervisorKt, androidx.appcompat.app.AppCompatActivity
+# were absent from the release dex while present in debug builds).
+-keep class kotlin.** { *; }
+-keep interface kotlin.** { *; }
+-dontwarn kotlin.**
+-keep class kotlinx.coroutines.** { *; }
+-keep interface kotlinx.coroutines.** { *; }
+-dontwarn kotlinx.coroutines.**
+-keep class androidx.** { *; }
+-keep interface androidx.** { *; }
+-dontwarn androidx.**
