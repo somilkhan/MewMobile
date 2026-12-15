@@ -31,6 +31,22 @@ import com.nuvio.app.features.streams.StreamSourcePreferencesRepository
 import com.nuvio.app.features.details.FavoritePerson
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 
+/**
+ * CloudStream page selection, shared for the process lifetime.
+ *
+ * On phones every settings page is its own navigation entry, so a rememberSaveable
+ * holder inside one entry is gone by the time the detail entry composes: the hub row
+ * tap sets the selection in the hub entry, the detail entry reads null and shows
+ * "Repository not available". CloudStreamRepository's state is process-wide too, so
+ * the selection that points into it lives at the same scope. In-memory only: a detail
+ * page restored after process death has no selection and falls back to its
+ * not-available card.
+ */
+internal object CloudStreamSettingsSelection {
+    val repositoryUrl = mutableStateOf<String?>(null)
+    val pluginId = mutableStateOf<String?>(null)
+}
+
 @Immutable
 internal data class MewSettingsHost(
     val onDownloadsClick: (() -> Unit)? = null,
@@ -72,8 +88,8 @@ internal fun ProvideMewSettingsHost(
     val cloudStreamBulkInstallMessage = rememberSaveable { mutableStateOf<String?>(null) }
     val cloudStreamIsAddingRepository = remember { mutableStateOf(false) }
     val cloudStreamIsBulkInstalling = remember { mutableStateOf(false) }
-    val cloudStreamSelectedRepositoryUrl = rememberSaveable { mutableStateOf<String?>(null) }
-    val cloudStreamSelectedPluginId = rememberSaveable { mutableStateOf<String?>(null) }
+    val cloudStreamSelectedRepositoryUrl = CloudStreamSettingsSelection.repositoryUrl
+    val cloudStreamSelectedPluginId = CloudStreamSettingsSelection.pluginId
     // Subscribe this composition to the form/filter holders so changing them
     // (e.g. typing in the plugin search field) rebuilds the settings item list.
     cloudStreamRepositoryUrl.value

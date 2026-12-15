@@ -105,7 +105,7 @@ actual object CloudStreamRepository {
             currentProfileId = profileId
             CloudStreamPlatformStorage.setActiveProfile(profileId)
             initialized = true
-            _uiState.value = restoreState(profileId)
+            _uiState.value = restoreState(profileId).copy(isRestored = true)
         }
     }
 

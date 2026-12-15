@@ -787,6 +787,28 @@ private fun LazyListScope.cloudStreamRepositoryDetailItems(
     onPageChange: (SettingsPage) -> Unit,
 ) {
     val repository = requestedRepositoryUrl?.let { url -> state.repositories.firstOrNull { it.manifest.sourceUrl == url } }
+    // A detail entry can compose before the process-wide repository state has been
+    // restored (cold start / entry recreation). Showing "not available" then would
+    // blame the repository for a load that has not happened yet.
+    if (repository == null && !state.isRestored) {
+        item(key = "cloudstream_repository_detail_loading") {
+            LaunchedEffect(Unit) { CloudStreamRepository.initializeInBackground() }
+            NuvioSurfaceCard {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Text(
+                        text = copy.repositoryLoading,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+        return
+    }
     if (repository == null) {
         item(key = "cloudstream_repository_detail_missing") {
             NuvioSurfaceCard {

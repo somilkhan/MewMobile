@@ -35,6 +35,12 @@ data class CloudStreamUiState(
     val registryRevision: Long = 0L,
     val securityWarningAccepted: Boolean = false,
     val autoUpdatesEnabled: Boolean = true,
+    /**
+     * True once [CloudStreamRepository.initialize] has restored the active profile's
+     * state. Detail pages use it to tell "still loading" from "loaded and the requested
+     * repository/provider is gone".
+     */
+    val isRestored: Boolean = false,
 )
 
 sealed interface AddCloudStreamRepositoryResult {
