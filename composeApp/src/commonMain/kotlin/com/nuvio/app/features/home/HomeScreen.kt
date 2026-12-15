@@ -1027,6 +1027,7 @@ fun HomeScreen(
         val homeSectionPadding = homeSectionHorizontalPaddingForWidth(maxWidth.value)
         val posterCardStyle = rememberPosterCardStyleUiState()
         val continueWatchingLayout = rememberContinueWatchingLayout(maxWidth.value, posterCardStyle)
+        LaunchedEffect(Unit) { CloudStreamRepository.checkForUpdates() }
         val runnableCloudStreamProviders by remember {
             CloudStreamRepository.initializeInBackground()
             CloudStreamRepository.uiState
@@ -1244,6 +1245,8 @@ fun HomeScreen(
                                         modifier = Modifier.padding(horizontal = 16.dp),
                                         title = stringResource(Res.string.home_empty_no_sources_title),
                                         message = stringResource(Res.string.home_empty_no_sources_message),
+                                        actionLabel = stringResource(Res.string.mew_cs_picker_manage_extensions),
+                                        onActionClick = onCloudStreamSettingsClick,
                                     )
                                 }
                             }
@@ -2306,7 +2309,7 @@ private fun List<ManagedAddon>.toHomeAddonSignals(): HomeAddonSignals =
             .joinToString(separator = "|") { addon ->
                 "${addon.manifestUrl}:${addon.manifest != null}:${addon.isRefreshing}:${addon.errorMessage.orEmpty()}"
             },
-        hasActiveAddons = any { it.manifest != null },
+        hasActiveAddons = any { it.isActive },
         manifestsLoading = any { it.isRefreshing },
         manifestErrorMessage = firstEnabledManifestError(),
     )
