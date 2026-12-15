@@ -121,56 +121,6 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         icon = Icons.Rounded.Favorite,
     )
     addRow(
-        page = SettingsPage.MewHero,
-        key = "hero-auto-scroll",
-        title = stringResource(Res.string.settings_advanced_hero_auto_scroll),
-        description = stringResource(Res.string.settings_advanced_hero_auto_scroll_description),
-        pageLabel = stringResource(SettingsPage.MewHero.titleRes),
-        section = stringResource(Res.string.nuvio_enhanced_section_hero_experience),
-        category = enhancedCategory,
-        icon = Icons.Rounded.AutoAwesome,
-    )
-    addRow(
-        page = SettingsPage.MewHero,
-        key = "hero-motion-preview",
-        title = stringResource(Res.string.settings_advanced_hero_motion_preview),
-        description = stringResource(Res.string.settings_advanced_hero_motion_preview_description),
-        pageLabel = stringResource(SettingsPage.MewHero.titleRes),
-        section = stringResource(Res.string.nuvio_enhanced_section_hero_experience),
-        category = enhancedCategory,
-        icon = Icons.Rounded.AutoAwesome,
-    )
-    addRow(
-        page = SettingsPage.MewHero,
-        key = "streaming-showcase-hero",
-        title = stringResource(Res.string.nuvio_enhanced_showcase_hero_title),
-        description = stringResource(Res.string.nuvio_enhanced_showcase_hero_desc),
-        pageLabel = stringResource(SettingsPage.MewHero.titleRes),
-        section = stringResource(Res.string.nuvio_enhanced_section_hero_experience),
-        category = enhancedCategory,
-        icon = Icons.Rounded.AutoAwesome,
-    )
-    addRow(
-        page = SettingsPage.MewHero,
-        key = "streaming-showcase-video-preview",
-        title = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_title),
-        description = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_desc),
-        pageLabel = stringResource(SettingsPage.MewHero.titleRes),
-        section = stringResource(Res.string.nuvio_enhanced_section_hero_experience),
-        category = enhancedCategory,
-        icon = Icons.Rounded.AutoAwesome,
-    )
-    addRow(
-        page = SettingsPage.MewHero,
-        key = "streaming-showcase-video-preview-sound",
-        title = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_sound_title),
-        description = stringResource(Res.string.nuvio_enhanced_showcase_video_preview_sound_desc),
-        pageLabel = stringResource(SettingsPage.MewHero.titleRes),
-        section = stringResource(Res.string.nuvio_enhanced_section_hero_experience),
-        category = enhancedCategory,
-        icon = Icons.Rounded.AutoAwesome,
-    )
-    addRow(
         page = SettingsPage.MewDetails,
         key = "hero-trailer-playback",
         title = stringResource(Res.string.settings_meta_hero_trailer_playback),

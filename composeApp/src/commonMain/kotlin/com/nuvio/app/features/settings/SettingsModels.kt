@@ -298,11 +298,6 @@ internal enum class SettingsPage(
         category = SettingsCategory.System,
         parentPage = NuvioEnhanced,
     ),
-    MewHero(
-        titleRes = Res.string.mew_settings_page_hero,
-        category = SettingsCategory.System,
-        parentPage = NuvioEnhanced,
-    ),
     MewDetails(
         titleRes = Res.string.mew_settings_page_details,
         category = SettingsCategory.System,
@@ -438,7 +433,6 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.CloudStreamProviderDetail -> Icons.Default.Extension
         SettingsPage.NuvioEnhanced,
         SettingsPage.MewHome,
-        SettingsPage.MewHero,
         SettingsPage.MewDetails,
         SettingsPage.MewPlayer,
         SettingsPage.MewApp,

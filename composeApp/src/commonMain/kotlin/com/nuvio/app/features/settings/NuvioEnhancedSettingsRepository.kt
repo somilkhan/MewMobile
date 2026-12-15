@@ -24,19 +24,6 @@ internal data class NuvioEnhancedSettingsUiState(
     val nuvioReadEnabled: Boolean = false,
     val cinematicDetailHeaderEnabled: Boolean = false,
     val cinematicHeaderContentMode: CinematicHeaderContentMode = CinematicHeaderContentMode.Productions,
-    val heroDisplayMode: NuvioHeroDisplayMode = NuvioHeroDisplayMode.Balanced,
-    val heroArtworkSource: NuvioHeroArtworkSource = NuvioHeroArtworkSource.Backdrop,
-    val posterArtHeroEnabled: Boolean = false,
-    val streamingShowcaseHeroEnabled: Boolean = false,
-    val streamingShowcaseVideoPreviewEnabled: Boolean = true,
-    val streamingShowcaseVideoPreviewSoundEnabled: Boolean = true,
-    val compactHeroMetadata: Boolean = true,
-    val showHeroRatings: Boolean = true,
-    val ratingsAboveMetadata: Boolean = false,
-    val showHeroOverview: Boolean = false,
-    val showHeroDetailsButton: Boolean = true,
-    val originalNuvioHeroBannerEnabled: Boolean = false,
-    val heroRefreshHapticsEnabled: Boolean = true,
     val smartShelvesEnabled: Boolean = false,
     val releaseRadarDigestEnabled: Boolean = false,
     val quietHomeModeEnabled: Boolean = false,
@@ -63,17 +50,6 @@ internal data class NuvioEnhancedSettingsUiState(
         get() = featureHighlightsEnabled && NuvioEnhancedFeature.entries.any {
             it.showInEnhancedSettings && it.id !in seenFeatureIds
         }
-}
-
-internal enum class NuvioHeroDisplayMode {
-    Cinematic,
-    Balanced,
-    InfoRich,
-}
-
-internal enum class NuvioHeroArtworkSource {
-    Backdrop,
-    Poster,
 }
 
 internal enum class CinematicHeaderContentMode {
@@ -164,20 +140,6 @@ private data class StoredNuvioEnhancedSettings(
     val nuvioReadEnabled: Boolean = false,
     val cinematicDetailHeaderEnabled: Boolean = false,
     val cinematicHeaderContentMode: CinematicHeaderContentMode = CinematicHeaderContentMode.Productions,
-    val heroDisplayMode: NuvioHeroDisplayMode = NuvioHeroDisplayMode.Balanced,
-    val heroArtworkSource: NuvioHeroArtworkSource = NuvioHeroArtworkSource.Backdrop,
-    val posterArtHeroEnabled: Boolean = false,
-    val streamingShowcaseHeroEnabled: Boolean = false,
-    val streamingShowcaseVideoPreviewEnabled: Boolean = true,
-    val streamingShowcaseVideoPreviewSoundEnabled: Boolean = true,
-    val compactHeroMetadata: Boolean = true,
-    val showHeroRatings: Boolean = true,
-    val ratingsAboveMetadata: Boolean = false,
-    val showHeroOverview: Boolean = false,
-    val showHeroDetailsButton: Boolean = true,
-    val originalNuvioHeroBannerEnabled: Boolean = false,
-    val heroOverviewUserConfigured: Boolean = false,
-    val heroRefreshHapticsEnabled: Boolean = true,
     val smartShelvesEnabled: Boolean = false,
     val releaseRadarDigestEnabled: Boolean = false,
     val quietHomeModeEnabled: Boolean = false,
@@ -218,15 +180,10 @@ internal object NuvioEnhancedSettingsRepository {
             runCatching { json.decodeFromString<StoredNuvioEnhancedSettings>(payload) }
                 .getOrDefault(StoredNuvioEnhancedSettings())
                 .let { decoded ->
-                    val normalized = decoded.copy(
+                    decoded.copy(
                         seenFeatureIds = decoded.seenFeatureIds + previouslyReleasedFeatureIds,
                         nuvioReadEnabled = decoded.nuvioReadEnabled && !decoded.cinematicDetailHeaderEnabled,
                     )
-                    if (normalized.heroOverviewUserConfigured) {
-                        normalized
-                    } else {
-                        normalized.copy(showHeroOverview = false)
-                    }
                 }
         } else {
             StoredNuvioEnhancedSettings()
@@ -330,67 +287,6 @@ internal object NuvioEnhancedSettingsRepository {
 
     fun setCinematicHeaderContentMode(mode: CinematicHeaderContentMode) = update {
         copy(cinematicHeaderContentMode = mode)
-    }
-
-    fun setHeroDisplayMode(mode: NuvioHeroDisplayMode) = update {
-        copy(heroDisplayMode = mode)
-    }
-
-    fun setHeroArtworkSource(source: NuvioHeroArtworkSource) = update {
-        copy(heroArtworkSource = source)
-    }
-
-    fun setPosterArtHeroEnabled(enabled: Boolean) = update {
-        copy(
-            posterArtHeroEnabled = enabled,
-            streamingShowcaseHeroEnabled = if (enabled) false else streamingShowcaseHeroEnabled,
-        )
-    }
-
-    fun setStreamingShowcaseHeroEnabled(enabled: Boolean) = update {
-        copy(
-            streamingShowcaseHeroEnabled = enabled,
-            posterArtHeroEnabled = if (enabled) false else posterArtHeroEnabled,
-        )
-    }
-
-    fun setStreamingShowcaseVideoPreviewEnabled(enabled: Boolean) = update {
-        copy(streamingShowcaseVideoPreviewEnabled = enabled)
-    }
-
-    fun setStreamingShowcaseVideoPreviewSoundEnabled(enabled: Boolean) = update {
-        copy(streamingShowcaseVideoPreviewSoundEnabled = enabled)
-    }
-
-    fun setCompactHeroMetadata(enabled: Boolean) = update {
-        copy(compactHeroMetadata = enabled)
-    }
-
-    fun setShowHeroRatings(enabled: Boolean) = update {
-        copy(showHeroRatings = enabled)
-    }
-
-    fun setRatingsAboveMetadata(enabled: Boolean) = update {
-        copy(ratingsAboveMetadata = enabled)
-    }
-
-    fun setShowHeroOverview(enabled: Boolean) = update {
-        copy(
-            showHeroOverview = enabled,
-            heroOverviewUserConfigured = true,
-        )
-    }
-
-    fun setShowHeroDetailsButton(enabled: Boolean) = update {
-        copy(showHeroDetailsButton = enabled)
-    }
-
-    fun setOriginalNuvioHeroBannerEnabled(enabled: Boolean) = update {
-        copy(originalNuvioHeroBannerEnabled = enabled)
-    }
-
-    fun setHeroRefreshHapticsEnabled(enabled: Boolean) = update {
-        copy(heroRefreshHapticsEnabled = enabled)
     }
 
     fun setSmartShelvesEnabled(enabled: Boolean) = update {
@@ -500,19 +396,6 @@ internal object NuvioEnhancedSettingsRepository {
             nuvioReadEnabled = stored.nuvioReadEnabled,
             cinematicDetailHeaderEnabled = stored.cinematicDetailHeaderEnabled,
             cinematicHeaderContentMode = stored.cinematicHeaderContentMode,
-            heroDisplayMode = stored.heroDisplayMode,
-            heroArtworkSource = stored.heroArtworkSource,
-            posterArtHeroEnabled = stored.posterArtHeroEnabled,
-            streamingShowcaseHeroEnabled = stored.streamingShowcaseHeroEnabled,
-            streamingShowcaseVideoPreviewEnabled = stored.streamingShowcaseVideoPreviewEnabled,
-            streamingShowcaseVideoPreviewSoundEnabled = stored.streamingShowcaseVideoPreviewSoundEnabled,
-            compactHeroMetadata = stored.compactHeroMetadata,
-            showHeroRatings = stored.showHeroRatings,
-            ratingsAboveMetadata = stored.ratingsAboveMetadata,
-            showHeroOverview = stored.showHeroOverview,
-            showHeroDetailsButton = stored.showHeroDetailsButton,
-            originalNuvioHeroBannerEnabled = stored.originalNuvioHeroBannerEnabled,
-            heroRefreshHapticsEnabled = stored.heroRefreshHapticsEnabled,
             smartShelvesEnabled = stored.smartShelvesEnabled,
             releaseRadarDigestEnabled = stored.releaseRadarDigestEnabled,
             quietHomeModeEnabled = stored.quietHomeModeEnabled,
