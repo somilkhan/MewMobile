@@ -3282,7 +3282,7 @@
     <string name="theme_sumi">Sumi</string>
     <string name="addons_version_changed">Version changed: %1$s → %2$s</string>
     <string name="addons_dismiss_version_change">Dismiss version notice</string>
-    <string name="compose_about_nuvio_version_format">Based on upstream Mew %1$s</string>
+    <string name="compose_about_nuvio_version_format">Based on upstream Nuvio %1$s</string>
     <string name="compose_auth_brand_name">Mew</string>
     <string name="compose_player_outline_thickness">Outline Thickness</string>
     <string name="compose_player_retry">Try again</string>
