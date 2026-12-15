@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0-beta.7 - 2026-12-15
+
+Built on luqmanfadlli's NuvioMobile Enhanced 1.1.0-beta.7, with the full CloudStream (CS3) extension integration merged in. It is published as a pre-release and only reaches people on the Beta update channel.
+
+### Added
+
+- CloudStream extensions end to end: install repositories, manage providers, search and open details, load sources and play, all in MewMobile's own pages with honest loading, empty and error states.
+- A CloudStream provider picker on Home, grouped by repository, with search, provider status labels and a clear selected-extension state.
+- Two guided first-time tours — one for the app in general and one for CloudStream — that can be skipped, are remembered per profile, and can be replayed from Mew settings.
+- Stream search that finds CloudStream streams, reports its scope honestly, and keeps provider attribution on rows.
+
+### Fixed
+
+- CloudStream playback no longer depends on the Nuvio plugin switch, and provider failures report the real reason instead of a generic network error.
+- The Mew wordmark now renders on startup for every icon variant and theme.
+- Mew settings drill-in pages no longer re-show the tab bar, and search rows no longer point at removed pages or controls.
+
 ## 0.6.0-beta.1 - 2026-11-27
 
 First beta built on luqmanfadlli's NuvioMobile Enhanced 1.1.0-beta.3. It is published as a pre-release and only reaches people on the Beta update channel.
