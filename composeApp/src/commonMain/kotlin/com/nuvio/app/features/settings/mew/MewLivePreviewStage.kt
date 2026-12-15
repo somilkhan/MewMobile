@@ -58,6 +58,7 @@ import com.nuvio.app.features.details.MetaScreenSettingsUiState
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.HomeCatalogSettingsUiState
 import com.nuvio.app.features.home.HomeHeroStyle
+import com.nuvio.app.features.livetv.LiveTvRepository
 import com.nuvio.app.features.player.PlayerSettingsRepository
 import com.nuvio.app.features.player.PlayerSettingsUiState
 import kotlinx.coroutines.delay
@@ -75,6 +76,9 @@ internal data class MewLivePreviewState(
     val home: HomeCatalogSettingsUiState,
     val details: MetaScreenSettingsUiState,
     val player: PlayerSettingsUiState,
+    // Live TV tab visibility lives in LiveTvRepository (Integrations page);
+    // the legacy Mew liveTvEnabled field no longer drives it.
+    val liveTvNavigationEnabled: Boolean = true,
 ) {
     val upstreamHeroActive: Boolean
         get() = home.heroStyle == HomeHeroStyle.CARD || home.heroTrailerPlaybackEnabled
@@ -98,13 +102,18 @@ internal fun rememberMewLivePreviewState(): MewLivePreviewState {
         PlayerSettingsRepository.ensureLoaded()
         PlayerSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
+    val liveTv by remember {
+        LiveTvRepository.ensureLoaded()
+        LiveTvRepository.uiState
+    }.collectAsStateWithLifecycle()
 
-    return remember(enhanced, home, details, player) {
+    return remember(enhanced, home, details, player, liveTv.isNavigationEnabled) {
         MewLivePreviewState(
             enhanced = enhanced,
             home = home,
             details = details,
             player = player,
+            liveTvNavigationEnabled = liveTv.isNavigationEnabled,
         )
     }
 }
@@ -297,7 +306,7 @@ private fun sectionPreviewKey(section: MewSettingsSection, state: MewLivePreview
                     )
         MewSettingsSection.App -> listOf(
             state.enhanced.statusBarVisible,
-            state.enhanced.liveTvEnabled,
+            state.liveTvNavigationEnabled,
             state.enhanced.featureHighlightsEnabled,
         )
         else -> section
@@ -326,7 +335,7 @@ private fun sectionPreviewSummary(section: MewSettingsSection, state: MewLivePre
             "Subs: ${state.enhanced.subtitleSelectorStyle.name} \u00B7 Audio: ${state.enhanced.audioSelectorStyle.name}"
         MewSettingsSection.App -> buildList {
             add(if (state.enhanced.statusBarVisible) "Status Bar On" else "Immersive")
-            if (state.enhanced.liveTvEnabled) add("Live TV")
+            if (state.liveTvNavigationEnabled) add("Live TV")
         }.joinToString(" \u00B7 ")
         else -> ""
     }
