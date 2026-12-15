@@ -8,6 +8,7 @@ repository="${GITHUB_REPOSITORY:-}"
 offline=false
 exclude_commits="${RELEASE_NOTES_EXCLUDE_COMMITS:-}"
 exclude_refs=()
+first_parent_args=()
 upstream_ref=""
 upstream_repository=""
 
@@ -36,6 +37,10 @@ while [[ $# -gt 0 ]]; do
         --exclude-ref)
             exclude_refs+=("^${2:-}")
             shift 2
+            ;;
+        --first-parent)
+            first_parent_args+=(--first-parent)
+            shift
             ;;
         --upstream-ref)
             upstream_ref="${2:-}"
@@ -200,7 +205,7 @@ if [[ -n "$upstream_ref" ]] && git cat-file -e "${upstream_ref}^{commit}" 2>/dev
     upstream_base="$(git merge-base "$to_ref" "$upstream_ref" || true)"
 fi
 
-fork_notes="$(emit_notes "$repository" "${from_ref}..${to_ref}" ${exclude_refs[@]+"${exclude_refs[@]}"} ${upstream_args[@]+"${upstream_args[@]}"})"
+fork_notes="$(emit_notes "$repository" "${from_ref}..${to_ref}" ${exclude_refs[@]+"${exclude_refs[@]}"} ${upstream_args[@]+"${upstream_args[@]}"} ${first_parent_args[@]+"${first_parent_args[@]}"})"
 upstream_notes=""
 if [[ -n "$upstream_base" ]]; then
     upstream_notes="$(emit_notes "${upstream_repository:-$repository}" "$upstream_base" "^${from_ref}")"
