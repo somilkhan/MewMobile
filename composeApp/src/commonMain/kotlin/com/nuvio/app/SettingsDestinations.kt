@@ -54,7 +54,10 @@ internal fun SettingsRootDestination(
         initialPageName = route.pageName,
         rootActionsEnabled = false,
         onNavigatePage = { pageName, title ->
-            navController.navigate(SettingsPageRoute(pageName, title))
+            // Drill-ins keep the tab-bar visibility of the page they came from: a
+            // CloudStream page opened from Home hides the bar, and its repository or
+            // provider detail must not bring it back highlighting Profile.
+            navController.navigate(SettingsPageRoute(pageName, title, showsTabBar = route.showsTabBar))
         },
         onExternalBack = onBack,
         showInternalHeader = !useNativeNavigation,
