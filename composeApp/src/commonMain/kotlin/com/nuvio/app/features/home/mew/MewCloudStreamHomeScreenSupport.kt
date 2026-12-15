@@ -70,8 +70,11 @@ import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
 import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.mew_cs_picker_all_extensions
+import nuvio.composeapp.generated.resources.mew_cs_picker_clear_search
 import nuvio.composeapp.generated.resources.mew_cs_picker_loading
 import nuvio.composeapp.generated.resources.mew_cs_picker_manage_extensions
+import nuvio.composeapp.generated.resources.mew_cs_picker_open_menu
+import nuvio.composeapp.generated.resources.mew_cs_picker_pill_description
 import nuvio.composeapp.generated.resources.mew_cs_picker_search_empty
 import nuvio.composeapp.generated.resources.mew_cs_picker_search_placeholder
 import nuvio.composeapp.generated.resources.mew_cs_picker_section_extensions
@@ -119,6 +122,7 @@ internal fun CloudStreamHomeProviderPicker(
         )
         val allExtensionsLabel = stringResource(Res.string.mew_cs_picker_all_extensions)
         val pickerLabel = if (selection.checkedProviderId == null) allExtensionsLabel else selection.label
+        val pillDescription = stringResource(Res.string.mew_cs_picker_pill_description, pickerLabel)
         var providerQuery by remember { mutableStateOf("") }
         val filteredProviders = remember(
             runnableCloudStreamProviders,
@@ -369,10 +373,7 @@ internal fun CloudStreamHomeProviderPicker(
                 .semantics(mergeDescendants = true) {
                     role = Role.Button
                     stateDescription = pickerLabel
-                    contentDescription = stringResource(
-                        Res.string.mew_cs_picker_pill_description,
-                        pickerLabel,
-                    )
+                    contentDescription = pillDescription
                 }
                 .testTag(CLOUDSTREAM_PROVIDER_PICKER_TAG)
                 .padding(horizontal = 16.dp),
