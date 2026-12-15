@@ -74,6 +74,7 @@ import com.nuvio.app.features.settings.CloudStreamSettingsContentParams
 import com.nuvio.app.features.settings.SettingsPage
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.features.streams.StreamSourcePreferencesRepository
+import com.nuvio.app.features.tutorial.MewTutorialCloudStreamHook // Mew hook
 import com.nuvio.app.features.streams.cloudStreamAddonId
 import kotlinx.coroutines.launch
 
@@ -143,6 +144,7 @@ internal fun LazyListScope.cloudStreamSettingsItems(
     }
 
     item(key = "cloudstream_section_label") {
+        MewTutorialCloudStreamHook() // Mew hook
         LaunchedEffect(Unit) {
             ThemeSettingsRepository.ensureLoaded()
             CloudStreamRepository.initializeInBackground()

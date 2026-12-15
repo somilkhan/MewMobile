@@ -197,6 +197,7 @@ import com.nuvio.app.features.tracking.TrackingLibraryTab
 import com.nuvio.app.features.tracking.TrackingMembershipApplyResult
 import com.nuvio.app.features.tracking.TrackingProviderId
 import com.nuvio.app.features.tracking.toggleTrackingLibraryMembership
+import com.nuvio.app.features.tutorial.MewTutorialHost // Mew hook
 import com.nuvio.app.features.updater.AppUpdaterHost
 import com.nuvio.app.features.updater.AppUpdaterPlatform
 import com.nuvio.app.features.updater.rememberAppUpdaterController
@@ -2564,6 +2565,8 @@ internal fun MainAppContent(
                     .align(Alignment.TopCenter)
                     .zIndex(20f),
             )
+
+            MewTutorialHost(ready = rootContentReady, onMainTabs = currentRoute is TabsRoute, onHome = selectedTab == AppScreenTab.Home, playbackActive = currentRoute is StreamRoute || currentRoute is PlayerRoute || currentRoute is PartyRoute, switchingProfile = profileSwitchLoading) // Mew hook
 
             }
         }
