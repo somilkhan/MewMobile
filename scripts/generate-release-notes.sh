@@ -170,16 +170,22 @@ emit_notes() {
         IFS=$'\t' read -r pull_request_number pull_request_title pull_request_username <<< "$pull_request"
         if [[ -n "$pull_request_number" ]]; then
             [[ "$seen_pull_requests" != *$'\n'"$pull_request_number"$'\n'* ]] || continue
-            seen_pull_requests+="${pull_request_number}"$'\n'
-            is_release_note "$pull_request_title" || continue
-            display_pull_request_title="$(printf '%s' "$pull_request_title" | sed -E 's/[[:space:]]+$//')"
-            printf -- '- [%s (#%s)](https://github.com/%s/pull/%s) @%s  \n' \
-                "$display_pull_request_title" \
-                "$pull_request_number" \
-                "$notes_repository" \
-                "$pull_request_number" \
-                "${pull_request_username:-unknown}"
-            continue
+            # A filtered PR title (e.g. chore:/docs:) must not swallow the
+            # commit: fall through and judge this commit's own subject below.
+            # Only mark the PR seen once its line is actually emitted, or a
+            # filtered first commit would block fallbacks for later commits
+            # belonging to the same PR.
+            if is_release_note "$pull_request_title"; then
+                seen_pull_requests+="${pull_request_number}"$'\n'
+                display_pull_request_title="$(printf '%s' "$pull_request_title" | sed -E 's/[[:space:]]+$//')"
+                printf -- '- [%s (#%s)](https://github.com/%s/pull/%s) @%s  \n' \
+                    "$display_pull_request_title" \
+                    "$pull_request_number" \
+                    "$notes_repository" \
+                    "$pull_request_number" \
+                    "${pull_request_username:-unknown}"
+                continue
+            fi
         fi
     fi
 
