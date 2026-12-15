@@ -119,26 +119,30 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         category = enhancedCategory,
         icon = Icons.Rounded.Favorite,
     )
-    addRow(
-        page = SettingsPage.MewDetails,
-        key = "hero-trailer-playback",
-        title = stringResource(Res.string.settings_meta_hero_trailer_playback),
-        description = stringResource(Res.string.settings_meta_hero_trailer_playback_description),
-        pageLabel = stringResource(SettingsPage.MewDetails.titleRes),
-        section = stringResource(Res.string.nuvio_enhanced_section_details_experience),
-        category = enhancedCategory,
-        icon = Icons.Rounded.PlayArrow,
-    )
-    addRow(
-        page = SettingsPage.MewDetails,
-        key = "hero-trailer-sound",
-        title = stringResource(Res.string.settings_meta_hero_trailer_sound),
-        description = stringResource(Res.string.settings_meta_hero_trailer_sound_description),
-        pageLabel = stringResource(SettingsPage.MewDetails.titleRes),
-        section = stringResource(Res.string.nuvio_enhanced_section_details_experience),
-        category = enhancedCategory,
-        icon = Icons.Rounded.PlayArrow,
-    )
+    // Same gate as the Details page: the trailer rows are hidden there when the
+    // build cannot play trailers in-app, so do not offer them in search either.
+    if (detailHeroTrailerPlaybackSupported) {
+        addRow(
+            page = SettingsPage.MewDetails,
+            key = "hero-trailer-playback",
+            title = stringResource(Res.string.settings_meta_hero_trailer_playback),
+            description = stringResource(Res.string.settings_meta_hero_trailer_playback_description),
+            pageLabel = stringResource(SettingsPage.MewDetails.titleRes),
+            section = stringResource(Res.string.nuvio_enhanced_section_details_experience),
+            category = enhancedCategory,
+            icon = Icons.Rounded.PlayArrow,
+        )
+        addRow(
+            page = SettingsPage.MewDetails,
+            key = "hero-trailer-sound",
+            title = stringResource(Res.string.settings_meta_hero_trailer_sound),
+            description = stringResource(Res.string.settings_meta_hero_trailer_sound_description),
+            pageLabel = stringResource(SettingsPage.MewDetails.titleRes),
+            section = stringResource(Res.string.nuvio_enhanced_section_details_experience),
+            category = enhancedCategory,
+            icon = Icons.Rounded.PlayArrow,
+        )
+    }
     addRow(
         page = SettingsPage.MewDetails,
         key = "show-episode-ratings",

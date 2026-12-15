@@ -70,6 +70,14 @@ import org.jetbrains.compose.resources.stringResource
 import nuvio.composeapp.generated.resources.*
 import nuvio.composeapp.generated.resources.Res
 
+/**
+ * Hero trailer rows (page and search) only exist when the build supports trailer
+ * playback and it is played in-app. Keep one definition so they cannot drift.
+ */
+internal val detailHeroTrailerPlaybackSupported: Boolean
+    get() = AppFeaturePolicy.heroTrailerPlaybackSupported &&
+        AppFeaturePolicy.trailerPlaybackMode == TrailerPlaybackMode.IN_APP
+
 private const val NuvioEnhancedGithubUrl = "https://github.com/somilkhan/MewMobile"
 internal const val MewTelegramUrl = "https://t.me/MewRelease"
 private const val MewDonateUrl = "https://www.thankyouverymuch.co/zehen"
@@ -149,8 +157,6 @@ private fun NuvioEnhancedSettingsPageContent(
     val crashCopiedMessage = stringResource(Res.string.nuvio_enhanced_toast_crash_copied)
     val diagnosticsCopiedMessage = stringResource(Res.string.nuvio_enhanced_toast_diagnostics_copied)
     val externalFolderFailedMessage = stringResource(Res.string.nuvio_enhanced_external_folder_failed)
-    val detailHeroTrailerPlaybackSupported = AppFeaturePolicy.heroTrailerPlaybackSupported &&
-        AppFeaturePolicy.trailerPlaybackMode == TrailerPlaybackMode.IN_APP
 
     fun isNew(feature: NuvioEnhancedFeature): Boolean = settings.isNew(feature)
     fun markSeen(feature: NuvioEnhancedFeature) {
