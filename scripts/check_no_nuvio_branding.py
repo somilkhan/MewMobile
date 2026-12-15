@@ -16,11 +16,19 @@ ROOT = Path(__file__).resolve().parents[1]
 BRAND = re.compile(r"Nuvio")
 TEXT_NODE = re.compile(r">([^<]*)<")
 
+# Whitelisted upstream attribution (MEW_INTEGRATION.md: "upstream Nuvio" is
+# an intentional exception to the Mew-only user-visible branding rule).
+ALLOWED_TEXT_NODES = {
+    "Based on upstream Nuvio %1$s",
+}
+
 failures: list[str] = []
 
 
 def check_text_nodes(path: Path) -> None:
     for node in TEXT_NODE.findall(path.read_text(errors="ignore")):
+        if node.strip() in ALLOWED_TEXT_NODES:
+            continue
         if BRAND.search(node):
             failures.append(f"{path.relative_to(ROOT)}: {node.strip()[:120]!r}")
 
