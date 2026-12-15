@@ -4077,6 +4077,9 @@
     <string name="mew_cs_picker_status_slow">Slow</string>
     <string name="mew_cs_picker_status_beta_only">Beta only</string>
     <string name="mew_cs_picker_section_extensions">Extensions</string>
+    <string name="mew_cs_picker_open_menu">Change extension</string>
+    <string name="mew_cs_picker_pill_description">CS3 extensions: %1$s</string>
+    <string name="mew_cs_picker_clear_search">Clear search</string>
     <string name="mew_cs_home_empty_title">No shelves from this extension</string>
     <string name="mew_cs_home_empty_message">%1$s returned no shelves. Try another extension or retry.</string>
 </resources>
