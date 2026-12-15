@@ -248,4 +248,31 @@ class SettingsPagesTest {
             assertTrue(entries.any { it.target == SettingsSearchTarget.Page(SettingsPage.PlaybackVideo) })
         }
     }
+
+    @Test
+    fun mewSearchTargetsOpenRenderablePages() {
+        var entries = emptyList<SettingsSearchEntry>()
+        compose.setContent {
+            NuvioTheme {
+                entries = mewSettingsSearchEntries()
+            }
+        }
+        compose.runOnIdle {
+            assertTrue(entries.isNotEmpty())
+            entries.forEach { entry ->
+                val target = entry.target
+                if (target is SettingsSearchTarget.Page) {
+                    val page = target.page
+                    assertTrue(
+                        MewSettingsSection.forPage(page) != null || page in mewExplicitSettingsPages,
+                        "Mew search entry '${entry.key}' opens $page, which renders no Mew settings content",
+                    )
+                    assertTrue(
+                        page.isEnabledByPolicy(),
+                        "Mew search entry '${entry.key}' opens $page, which the build policy disables",
+                    )
+                }
+            }
+        }
+    }
 }

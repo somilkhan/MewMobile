@@ -129,13 +129,17 @@ internal fun ProvideMewSettingsHost(
     CompositionLocalProvider(LocalMewSettingsHost provides host, content = content)
 }
 
+/** Mew pages rendered by [mewSettingsPageContent] outside the section-driven content. */
+internal val mewExplicitSettingsPages: Set<SettingsPage> = setOf(
+    SettingsPage.FavoriteActors,
+    SettingsPage.CloudStream,
+    SettingsPage.CloudStreamRepositoryDetail,
+    SettingsPage.CloudStreamProviderDetail,
+    SettingsPage.AiAssistant,
+)
+
 internal val SettingsPage.isMewPage: Boolean
-    get() = this == SettingsPage.FavoriteActors ||
-        this == SettingsPage.NuvioEnhanced ||
-        this == SettingsPage.CloudStream ||
-        this == SettingsPage.CloudStreamRepositoryDetail ||
-        this == SettingsPage.CloudStreamProviderDetail ||
-        this == SettingsPage.AiAssistant ||
+    get() = this in mewExplicitSettingsPages ||
         MewSettingsSection.forPage(this) != null
 
 /** Renders the Mew-only settings pages. Called from one `when` branch per layout. */
