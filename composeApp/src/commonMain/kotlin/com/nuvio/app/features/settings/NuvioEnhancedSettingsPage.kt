@@ -65,6 +65,7 @@ import com.nuvio.app.features.details.MetaScreenSettingsRepository
 import com.nuvio.app.features.downloads.DownloadsExternalFolderPlatform
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.HomeHeroStyle
+import com.nuvio.app.features.livetv.LiveTvRepository
 import com.nuvio.app.features.player.AndroidPlaybackEngine
 import com.nuvio.app.features.player.PlayerSettingsRepository
 import com.nuvio.app.features.tutorial.MewTutorialTour
@@ -141,6 +142,10 @@ private fun NuvioEnhancedSettingsPageContent(
     val playerSettings by remember {
         PlayerSettingsRepository.ensureLoaded()
         PlayerSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val liveTvSettings by remember {
+        LiveTvRepository.ensureLoaded()
+        LiveTvRepository.uiState
     }.collectAsStateWithLifecycle()
     val externalFolderState by DownloadsExternalFolderPlatform.state.collectAsStateWithLifecycle()
     val lastCrashReport by remember {
@@ -618,6 +623,18 @@ private fun NuvioEnhancedSettingsPageContent(
                     onCheckedChange = {
                         markSeen(NuvioEnhancedFeature.StatusBarVisibility)
                         NuvioEnhancedSettingsRepository.setStatusBarVisible(it)
+                    },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.nuvio_enhanced_live_tv_title),
+                    description = stringResource(Res.string.nuvio_enhanced_live_tv_desc),
+                    checked = liveTvSettings.isNavigationEnabled,
+                    isTablet = isTablet,
+                    highlighted = isNew(NuvioEnhancedFeature.LiveTvControls),
+                    onCheckedChange = {
+                        markSeen(NuvioEnhancedFeature.LiveTvControls)
+                        LiveTvRepository.setNavigationEnabled(it)
                     },
                 )
             }
