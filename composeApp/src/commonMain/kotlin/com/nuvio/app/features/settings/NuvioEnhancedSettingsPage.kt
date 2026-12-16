@@ -63,6 +63,7 @@ import com.nuvio.app.features.details.EpisodeRatingsVisibility
 import com.nuvio.app.features.details.MetaEpisodeCardStyle
 import com.nuvio.app.features.details.MetaScreenSettingsRepository
 import com.nuvio.app.features.downloads.DownloadsExternalFolderPlatform
+import com.nuvio.app.features.downloads.DownloadsSettingsRepository
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.HomeHeroStyle
 import com.nuvio.app.features.livetv.LiveTvRepository
@@ -146,6 +147,10 @@ private fun NuvioEnhancedSettingsPageContent(
     val liveTvSettings by remember {
         LiveTvRepository.ensureLoaded()
         LiveTvRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val showDownloadButton by remember {
+        DownloadsSettingsRepository.ensureLoaded()
+        DownloadsSettingsRepository.showDownloadButton
     }.collectAsStateWithLifecycle()
     val externalFolderState by DownloadsExternalFolderPlatform.state.collectAsStateWithLifecycle()
     val lastCrashReport by remember {
@@ -827,6 +832,18 @@ private fun NuvioEnhancedSettingsPageContent(
                         onSelected = {
                             markSeen(NuvioEnhancedFeature.DetailPresentationControlsV2)
                             MetaScreenSettingsRepository.setEpisodeCardStyle(it)
+                        },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.nuvio_enhanced_show_download_button_title),
+                        description = stringResource(Res.string.nuvio_enhanced_show_download_button_desc),
+                        checked = showDownloadButton,
+                        isTablet = isTablet,
+                        highlighted = isNew(NuvioEnhancedFeature.DetailPresentationControlsV2),
+                        onCheckedChange = {
+                            markSeen(NuvioEnhancedFeature.DetailPresentationControlsV2)
+                            DownloadsSettingsRepository.setShowDownloadButton(it)
                         },
                     )
                 }
