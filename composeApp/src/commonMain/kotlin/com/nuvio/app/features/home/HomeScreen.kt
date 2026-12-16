@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
@@ -65,6 +66,11 @@ import com.nuvio.app.features.home.components.HomeContinueWatchingSection
 import com.nuvio.app.features.home.components.HomeEmptyStateCard
 import com.nuvio.app.features.home.components.HomeHeroReservedSpace
 import com.nuvio.app.features.home.components.HomeHeroSection
+import com.nuvio.app.features.home.components.MewHomeHeroReservedSpace
+import com.nuvio.app.features.home.components.MewHomeHeroSection
+import com.nuvio.app.features.library.LibraryRepository
+import com.nuvio.app.features.library.toLibraryItem
+import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
 import com.nuvio.app.features.home.components.HomeSkeletonHero
 import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.features.home.components.HomeContinueWatchingSectionBottomPadding
@@ -164,6 +170,11 @@ fun HomeScreen(
     val homeSettingsUiState by remember {
         HomeCatalogSettingsRepository.snapshot()
         HomeCatalogSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val homeCoroutineScope = rememberCoroutineScope()
+    val nuvioEnhancedSettings by remember {
+        NuvioEnhancedSettingsRepository.ensureLoaded()
+        NuvioEnhancedSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
     val homeListState = rememberLazyListState()
     val continueWatchingListState = rememberLazyListState()
@@ -1105,6 +1116,15 @@ fun HomeScreen(
             }
         }
 
+        // Mew hook: effective Mew hero style. Card style / hero trailers switch Home to the upstream
+        // hero, and the classic banner ignores poster-art / showcase, so placeholders must match.
+        val useUpstreamHero = homeSettingsUiState.heroStyle == HomeHeroStyle.CARD ||
+            homeSettingsUiState.heroTrailerPlaybackEnabled
+        val mewStyledHeroActive = !useUpstreamHero && !nuvioEnhancedSettings.originalNuvioHeroBannerEnabled
+        val effectivePosterArtHero = mewStyledHeroActive && nuvioEnhancedSettings.posterArtHeroEnabled
+        val effectiveStreamingShowcaseHero = mewStyledHeroActive &&
+            nuvioEnhancedSettings.streamingShowcaseHeroEnabled
+
         val heroStretchState = rememberHeroStretchState(homeListState)
         val heroStretchModifier = if (showHeroSlot) {
             Modifier.nestedScroll(heroStretchState.nestedScrollConnection)
@@ -1142,7 +1162,7 @@ fun HomeScreen(
                                     heroStyle = homeSettingsUiState.heroStyle,
                                 )
 
-                                homeUiState.heroItems.isNotEmpty() -> HomeHeroSection(
+                                useUpstreamHero && homeUiState.heroItems.isNotEmpty() -> HomeHeroSection(
                                     items = homeHeroState.items,
                                     modifier = Modifier,
                                     viewportHeight = maxHeight,
@@ -1163,11 +1183,67 @@ fun HomeScreen(
                                     onActiveArtworkChange = onActiveHeroArtworkChange,
                                 )
 
-                                else -> HomeHeroReservedSpace(
+                                useUpstreamHero -> HomeHeroReservedSpace(
                                     modifier = Modifier,
                                     viewportHeight = maxHeight,
                                     mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
                                     heroStyle = homeSettingsUiState.heroStyle,
+                                )
+
+                                // Mew hook: Mew hero (hero refresh haptics/pull progress from 9033
+                                // are not ported; refreshPullProgress stays 0f)
+                                homeUiState.heroItems.isNotEmpty() -> MewHomeHeroSection(
+                                    items = homeUiState.heroItems,
+                                    modifier = Modifier,
+                                    viewportHeight = maxHeight,
+                                    mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
+                                    listState = homeListState,
+                                    autoScrollEnabled = !nuvioEnhancedSettings.originalNuvioHeroBannerEnabled &&
+                                        homeSettingsUiState.heroAutoScrollEnabled,
+                                    motionPreviewEnabled = !nuvioEnhancedSettings.originalNuvioHeroBannerEnabled &&
+                                        homeSettingsUiState.heroMotionPreviewEnabled,
+                                    heroDisplayMode = nuvioEnhancedSettings.heroDisplayMode,
+                                    heroArtworkSource = nuvioEnhancedSettings.heroArtworkSource,
+                                    posterArtHeroEnabled = effectivePosterArtHero,
+                                    streamingShowcaseHeroEnabled = effectiveStreamingShowcaseHero,
+                                    streamingShowcaseVideoPreviewEnabled =
+                                        nuvioEnhancedSettings.streamingShowcaseVideoPreviewEnabled,
+                                    streamingShowcaseVideoPreviewSoundEnabled =
+                                        nuvioEnhancedSettings.streamingShowcaseVideoPreviewSoundEnabled,
+                                    compactMetadata = nuvioEnhancedSettings.compactHeroMetadata,
+                                    showRatings = nuvioEnhancedSettings.showHeroRatings,
+                                    ratingsAboveMetadata = nuvioEnhancedSettings.ratingsAboveMetadata,
+                                    showOverview = effectiveStreamingShowcaseHero ||
+                                        (
+                                            nuvioEnhancedSettings.showHeroOverview &&
+                                                !nuvioEnhancedSettings.quietHomeModeEnabled
+                                            ),
+                                    showDetailsButton = nuvioEnhancedSettings.showHeroDetailsButton,
+                                    originalNuvioHeroBannerEnabled = nuvioEnhancedSettings.originalNuvioHeroBannerEnabled,
+                                    metadataRefreshKey = tmdbSettings.language,
+                                    refreshPullProgress = 0f,
+                                    stretchPx = { heroStretchState.stretchPx },
+                                    onItemClick = onPosterClick,
+                                    onPlayClick = onPosterClick,
+                                    onSaveClick = { item ->
+                                        homeCoroutineScope.launch {
+                                            LibraryRepository.toggleSaved(item.toLibraryItem(savedAtEpochMs = 0L))
+                                        }
+                                    },
+                                    onStreamingShowcaseVideoPreviewSoundChange = { enabled ->
+                                        NuvioEnhancedSettingsRepository.setStreamingShowcaseVideoPreviewSoundEnabled(enabled)
+                                    },
+                                    isSaved = { item ->
+                                        LibraryRepository.isSaved(item.id, item.type)
+                                    },
+                                )
+
+                                else -> MewHomeHeroReservedSpace(
+                                    modifier = Modifier,
+                                    viewportHeight = maxHeight,
+                                    mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
+                                    posterArtHeroEnabled = effectivePosterArtHero,
+                                    streamingShowcaseHeroEnabled = effectiveStreamingShowcaseHero,
                                 )
                             }
                         }
