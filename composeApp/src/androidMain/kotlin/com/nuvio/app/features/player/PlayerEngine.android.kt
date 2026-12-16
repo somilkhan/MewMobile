@@ -685,7 +685,10 @@ private fun ExoPlayerSurface(
             setParameters(parameters)
         }
 
-        val loadControl = playerSettings.buildPlaybackLoadControl(localFileSource = isLocalFileSource)
+        val loadControl = playerSettings.buildPlaybackLoadControl(
+            localFileSource = isLocalFileSource,
+            memorySafeBufferEnabled = playerSettings.androidMemorySafeBufferEnabled, // Mew hook
+        )
             .let { control -> if (liveStream) LiveStartLoadControl(control) else control }
 
         val liveAnimeSettings = PlayerSettingsRepository.uiState.value

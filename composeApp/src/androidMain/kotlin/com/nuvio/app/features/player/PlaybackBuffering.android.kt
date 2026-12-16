@@ -36,7 +36,10 @@ internal fun isProgressivePlaybackSource(
     playbackMediaItemFromUrl(url, responseHeaders, streamType).localConfiguration?.mimeType,
 ) == C.CONTENT_TYPE_OTHER
 
-internal fun PlayerSettingsUiState.buildPlaybackLoadControl(localFileSource: Boolean = false): DefaultLoadControl {
+internal fun PlayerSettingsUiState.buildPlaybackLoadControl(
+    localFileSource: Boolean = false,
+    memorySafeBufferEnabled: Boolean = false,
+): DefaultLoadControl {
     val heapLimitBytes = PlaybackMemoryInfo.javaHeapBufferLimitMb() * MB
     val builder = DefaultLoadControl.Builder()
     when {
@@ -71,6 +74,18 @@ internal fun PlayerSettingsUiState.buildPlaybackLoadControl(localFileSource: Boo
                 DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
             )
             .setTargetBufferBytes(heapLimitBytes.toInt())
+        // Mew: memory-safe buffer (values from buildAndroidLoadControl(true),
+        // heap-capped like the other branches). Off = HEAD else-branch below.
+        memorySafeBufferEnabled -> builder
+            .setBackBuffer(0, false)
+            .setBufferDurationsMs(
+                10_000,
+                40_000,
+                DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
+                4_000,
+            )
+            .setTargetBufferBytes(minOf(48 * MB, heapLimitBytes).toInt())
+            .setPrioritizeTimeOverSizeThresholds(false)
         else -> builder
             .setBackBuffer(10_000, true)
             .setBufferDurationsMs(
