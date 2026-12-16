@@ -688,6 +688,18 @@ private fun NuvioEnhancedSettingsPageContent(
                         },
                     )
                     SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.nuvio_enhanced_subtitle_sync_title),
+                        description = stringResource(Res.string.nuvio_enhanced_subtitle_sync_desc),
+                        checked = playerSettings.subtitleSyncMenuEnabled,
+                        isTablet = isTablet,
+                        highlighted = isNew(NuvioEnhancedFeature.SubtitleSyncMenu),
+                        onCheckedChange = {
+                            markSeen(NuvioEnhancedFeature.SubtitleSyncMenu)
+                            PlayerSettingsRepository.setSubtitleSyncMenuEnabled(it)
+                        },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
                     EnhancedChoiceRow(
                         title = stringResource(Res.string.nuvio_enhanced_subtitle_selector_title),
                         description = stringResource(Res.string.nuvio_enhanced_subtitle_selector_desc),
@@ -745,6 +757,18 @@ private fun NuvioEnhancedSettingsPageContent(
                     )
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsSwitchRow(
+                        title = stringResource(Res.string.settings_playback_random_next_episode),
+                        description = stringResource(Res.string.settings_playback_random_next_episode_description),
+                        checked = playerSettings.randomNextEpisodeEnabled,
+                        isTablet = isTablet,
+                        highlighted = isNew(NuvioEnhancedFeature.PersistentEpisodeShuffle),
+                        onCheckedChange = {
+                            markSeen(NuvioEnhancedFeature.PersistentEpisodeShuffle)
+                            PlayerSettingsRepository.setRandomNextEpisodeEnabled(it)
+                        },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
                         title = stringResource(Res.string.nuvio_enhanced_next_episode_button_title),
                         description = stringResource(Res.string.nuvio_enhanced_next_episode_button_desc),
                         checked = settings.nextEpisodeButtonEnabled,
@@ -755,6 +779,18 @@ private fun NuvioEnhancedSettingsPageContent(
                             NuvioEnhancedSettingsRepository.setNextEpisodeButtonEnabled(it)
                         },
                     )
+                    if (!isIos) {
+                        SettingsGroupDivider(isTablet = isTablet)
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.settings_playback_android_memory_safe_buffer),
+                            description = stringResource(Res.string.settings_playback_android_memory_safe_buffer_description),
+                            checked = playerSettings.androidMemorySafeBufferEnabled,
+                            enabled = !playerSettings.externalPlayerEnabled &&
+                                playerSettings.androidPlaybackEngine != AndroidPlaybackEngine.Libmpv,
+                            isTablet = isTablet,
+                            onCheckedChange = PlayerSettingsRepository::setAndroidMemorySafeBufferEnabled,
+                        )
+                    }
                 }
             }
         }
