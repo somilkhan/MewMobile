@@ -201,6 +201,7 @@ internal fun PlayerControlActions(
     onRateClick: (() -> Unit)? = null,
     userRating: Int? = null,
     onInteraction: () -> Unit,
+    onSubtitleSyncClick: (() -> Unit)? = null, // Mew hook
 ) {
     val availableActions = buildMap<PlayerToolbarButton, PlayerControlAction> {
         onNextEpisodeClick?.let {
@@ -297,6 +298,7 @@ internal fun PlayerControlActions(
                 icon = Icons.Rounded.Flag,
             )
         }
+        mewPlayerToolbarActions(onSubtitleSyncClick, onStreamInfoClick) // Mew hook
     }
     val playerSettings by PlayerSettingsRepository.uiState.collectAsState()
     val toolbarLayout = playerSettings.toolbarLayout

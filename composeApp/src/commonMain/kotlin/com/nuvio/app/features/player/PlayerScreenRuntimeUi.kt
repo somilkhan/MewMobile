@@ -60,6 +60,7 @@ import com.nuvio.app.features.ratings.rememberUserRating
 import com.nuvio.app.features.ratings.toUserRatingTarget
 import com.nuvio.app.features.tracking.TrackingRatingTarget
 import com.nuvio.app.features.livetv.LiveTvRepository
+import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
 import com.nuvio.app.features.livetv.currentProgram
 import com.nuvio.app.features.livetv.rememberLiveTvEpgNowMillis
 import nuvio.composeapp.generated.resources.*
@@ -558,6 +559,15 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
         val portraitPlayback by PlayerOrientationPreference.portrait.collectAsStateWithLifecycle()
         val pipAvailable = isIos && playerSettingsUiState.miniPlayerEnabled &&
             playerController?.isPictureInPictureSupported() == true
+        val nuvioEnhancedSettingsUiState by remember {
+            NuvioEnhancedSettingsRepository.ensureLoaded()
+            NuvioEnhancedSettingsRepository.uiState
+        }.collectAsStateWithLifecycle()
+        val showQuietDeviceStatusOverlay = nuvioEnhancedSettingsUiState.playerStatusOverlayEnabled &&
+            !controlsVisible &&
+            !showParentalGuide &&
+            !playerControlsLocked &&
+            !(playerSettingsUiState.pauseOverlayEnabled && pausedOverlayVisible)
         PlayerControlsShell(
             title = title,
             titleLogo = playerTitleLogo,
@@ -580,6 +590,27 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             onNextEpisodeClick = if (nextEpisodeInfo?.hasAired == true && !nextEpisodeAutoPlaySearching && nextEpisodeAutoPlayCountdown == null) {
                 {
                     if (!partyBlocksControl()) playNextEpisode()
+                }
+            } else null,
+            // Mew: next-episode readiness + random-episode mode, device status, clock end time
+            randomNextEpisodeMode = randomNextEpisodeMode,
+            onRandomNextEpisodeModeToggle = if (
+                isSeries &&
+                playerSettingsUiState.randomNextEpisodeEnabled
+            ) {
+                { randomNextEpisodeMode = !randomNextEpisodeMode }
+            } else null,
+            showDeviceStatusOverlay = showQuietDeviceStatusOverlay,
+            showClockEndTime = playerSettingsUiState.showEndTime &&
+                !isLiveTvPlayback,
+            onSubtitleSyncClick = if (
+                !isLiveTvPlayback &&
+                playerSettingsUiState.subtitleSyncMenuEnabled
+            ) {
+                {
+                    refreshTracks()
+                    loadSubtitleAutoSyncCues()
+                    showSubtitleModal = true
                 }
             } else null,
             onInteraction = { controlsActivityTick += 1 },

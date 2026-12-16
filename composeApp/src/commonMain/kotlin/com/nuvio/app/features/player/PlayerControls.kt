@@ -188,6 +188,12 @@ internal fun PlayerControlsShell(
     onWake: () -> Unit = {},
     titleLogo: String? = null,
     showTitleLogo: Boolean = false,
+    // Mew hook: Mew-only controls (see mew/MewPlayerControlsExtras.kt)
+    showDeviceStatusOverlay: Boolean = false,
+    showClockEndTime: Boolean = false,
+    onSubtitleSyncClick: (() -> Unit)? = null,
+    randomNextEpisodeMode: Boolean = false,
+    onRandomNextEpisodeModeToggle: (() -> Unit)? = null,
 ) {
     if (foldLayout) {
         FoldControls(
@@ -358,6 +364,18 @@ internal fun PlayerControlsShell(
                 )
             }
 
+            MewPlayerControlsOverlays( // Mew hook
+                showPlaybackControls = showPlaybackControls,
+                showParentalGuide = showParentalGuide,
+                isLocked = isLocked,
+                showDeviceStatusOverlay = showDeviceStatusOverlay,
+                showClockEndTime = showClockEndTime,
+                randomNextEpisodeMode = randomNextEpisodeMode,
+                onRandomNextEpisodeModeToggle = onRandomNextEpisodeModeToggle,
+                playbackSnapshot = playbackSnapshot,
+                metrics = metrics,
+            )
+
             if (showPlaybackControls) {
                 CompositionLocalProvider(
                     LocalLayoutDirection provides if (useLegacyLayout) LocalLayoutDirection.current else LayoutDirection.Ltr,
@@ -490,6 +508,7 @@ internal fun PlayerControlsShell(
                         metrics = metrics,
                         resizeMode = resizeMode,
                         onSubtitleClick = { onSubtitleClick?.invoke() },
+                        onSubtitleSyncClick = onSubtitleSyncClick, // Mew hook
                         onAudioClick = { onAudioClick?.invoke() },
                         onSourcesClick = onSourcesClick,
                         onEpisodesClick = onEpisodesClick,
