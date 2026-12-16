@@ -64,6 +64,12 @@ internal expect object PlayerSettingsStorage {
     fun saveShowSkipButtons(enabled: Boolean)
     fun loadShowEndTime(): Boolean?
     fun saveShowEndTime(enabled: Boolean)
+    fun loadSubtitleSyncMenuEnabled(): Boolean?
+    fun saveSubtitleSyncMenuEnabled(enabled: Boolean)
+    fun loadRandomNextEpisodeEnabled(): Boolean?
+    fun saveRandomNextEpisodeEnabled(enabled: Boolean)
+    fun loadAndroidMemorySafeBufferEnabled(): Boolean?
+    fun saveAndroidMemorySafeBufferEnabled(enabled: Boolean)
     fun saveSwipeToSeekEnabled(enabled: Boolean)
     fun loadSeekPreviewEnabled(): Boolean?
     fun saveSeekPreviewEnabled(enabled: Boolean)

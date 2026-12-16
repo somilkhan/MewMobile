@@ -44,6 +44,9 @@ actual object PlayerSettingsStorage {
     private const val liftSubtitlesWithControlsKey = "player_lift_subtitles_with_controls"
     private const val showSkipButtonsKey = "player_show_skip_buttons"
     private const val showEndTimeKey = "player_show_end_time"
+    private const val subtitleSyncMenuEnabledKey = "subtitle_sync_menu_enabled"
+    private const val randomNextEpisodeEnabledKey = "random_next_episode_enabled"
+    private const val androidMemorySafeBufferEnabledKey = "android_memory_safe_buffer_enabled"
     private const val seekPreviewEnabledKey = "seek_preview_enabled"
     private const val movieRecommendationsEnabledKey = "movie_recommendations_enabled"
     private const val autoShowSubtitlesOnRewindEnabledKey = "auto_show_subtitles_on_rewind_enabled"
@@ -564,6 +567,36 @@ actual object PlayerSettingsStorage {
 
     actual fun saveShowEndTime(enabled: Boolean) {
         preferences?.edit()?.putBoolean(ProfileScopedKey.of(showEndTimeKey), enabled)?.apply()
+    }
+
+    actual fun loadSubtitleSyncMenuEnabled(): Boolean? =
+        preferences?.let { prefs ->
+            val key = ProfileScopedKey.of(subtitleSyncMenuEnabledKey)
+            if (prefs.contains(key)) prefs.getBoolean(key, false) else null
+        }
+
+    actual fun saveSubtitleSyncMenuEnabled(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(subtitleSyncMenuEnabledKey), enabled)?.apply()
+    }
+
+    actual fun loadRandomNextEpisodeEnabled(): Boolean? =
+        preferences?.let { prefs ->
+            val key = ProfileScopedKey.of(randomNextEpisodeEnabledKey)
+            if (prefs.contains(key)) prefs.getBoolean(key, false) else null
+        }
+
+    actual fun saveRandomNextEpisodeEnabled(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(randomNextEpisodeEnabledKey), enabled)?.apply()
+    }
+
+    actual fun loadAndroidMemorySafeBufferEnabled(): Boolean? =
+        preferences?.let { prefs ->
+            val key = ProfileScopedKey.of(androidMemorySafeBufferEnabledKey)
+            if (prefs.contains(key)) prefs.getBoolean(key, false) else null
+        }
+
+    actual fun saveAndroidMemorySafeBufferEnabled(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(androidMemorySafeBufferEnabledKey), enabled)?.apply()
     }
 
     actual fun loadSeekPreviewEnabled(): Boolean? =

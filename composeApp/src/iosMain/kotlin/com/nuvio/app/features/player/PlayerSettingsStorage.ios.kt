@@ -42,6 +42,9 @@ actual object PlayerSettingsStorage {
     private const val liftSubtitlesWithControlsKey = "player_lift_subtitles_with_controls"
     private const val showSkipButtonsKey = "player_show_skip_buttons"
     private const val showEndTimeKey = "player_show_end_time"
+    private const val subtitleSyncMenuEnabledKey = "subtitle_sync_menu_enabled"
+    private const val randomNextEpisodeEnabledKey = "random_next_episode_enabled"
+    private const val androidMemorySafeBufferEnabledKey = "android_memory_safe_buffer_enabled"
     private const val seekPreviewEnabledKey = "seek_preview_enabled"
     private const val movieRecommendationsEnabledKey = "movie_recommendations_enabled"
     private const val autoShowSubtitlesOnRewindEnabledKey = "auto_show_subtitles_on_rewind_enabled"
@@ -482,6 +485,24 @@ actual object PlayerSettingsStorage {
 
     actual fun saveShowEndTime(enabled: Boolean) {
         saveBoolean(showEndTimeKey, enabled)
+    }
+
+    actual fun loadSubtitleSyncMenuEnabled(): Boolean? = loadBoolean(subtitleSyncMenuEnabledKey)
+
+    actual fun saveSubtitleSyncMenuEnabled(enabled: Boolean) {
+        saveBoolean(subtitleSyncMenuEnabledKey, enabled)
+    }
+
+    actual fun loadRandomNextEpisodeEnabled(): Boolean? = loadBoolean(randomNextEpisodeEnabledKey)
+
+    actual fun saveRandomNextEpisodeEnabled(enabled: Boolean) {
+        saveBoolean(randomNextEpisodeEnabledKey, enabled)
+    }
+
+    actual fun loadAndroidMemorySafeBufferEnabled(): Boolean? = loadBoolean(androidMemorySafeBufferEnabledKey)
+
+    actual fun saveAndroidMemorySafeBufferEnabled(enabled: Boolean) {
+        saveBoolean(androidMemorySafeBufferEnabledKey, enabled)
     }
 
     actual fun loadSeekPreviewEnabled(): Boolean? = loadBoolean(seekPreviewEnabledKey)

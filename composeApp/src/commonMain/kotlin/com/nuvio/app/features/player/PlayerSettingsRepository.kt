@@ -60,6 +60,9 @@ data class PlayerSettingsUiState(
     val liftSubtitlesWithControls: Boolean = false,
     val showSkipButtons: Boolean = true,
     val showEndTime: Boolean = true,
+    val subtitleSyncMenuEnabled: Boolean = false,
+    val randomNextEpisodeEnabled: Boolean = false,
+    val androidMemorySafeBufferEnabled: Boolean = false,
     val seekPreviewEnabled: Boolean = true,
     val movieRecommendationsEnabled: Boolean = true,
     val autoShowSubtitlesOnRewindEnabled: Boolean = true,
@@ -209,6 +212,9 @@ object PlayerSettingsRepository {
     private var liftSubtitlesWithControls = false
     private var showSkipButtons = true
     private var showEndTime = true
+    private var subtitleSyncMenuEnabled = false
+    private var randomNextEpisodeEnabled = false
+    private var androidMemorySafeBufferEnabled = false
     private var seekPreviewEnabled = true
     private var movieRecommendationsEnabled = true
     private var autoShowSubtitlesOnRewindEnabled = true
@@ -344,6 +350,9 @@ object PlayerSettingsRepository {
         liftSubtitlesWithControls = false
         showSkipButtons = true
         showEndTime = true
+        subtitleSyncMenuEnabled = false
+        randomNextEpisodeEnabled = false
+        androidMemorySafeBufferEnabled = false
         seekPreviewEnabled = true
         movieRecommendationsEnabled = true
         autoShowSubtitlesOnRewindEnabled = true
@@ -476,6 +485,9 @@ object PlayerSettingsRepository {
         liftSubtitlesWithControls = PlayerSettingsStorage.loadLiftSubtitlesWithControls() ?: false
         showSkipButtons = PlayerSettingsStorage.loadShowSkipButtons() ?: true
         showEndTime = PlayerSettingsStorage.loadShowEndTime() ?: true
+        subtitleSyncMenuEnabled = PlayerSettingsStorage.loadSubtitleSyncMenuEnabled() ?: false
+        randomNextEpisodeEnabled = PlayerSettingsStorage.loadRandomNextEpisodeEnabled() ?: false
+        androidMemorySafeBufferEnabled = PlayerSettingsStorage.loadAndroidMemorySafeBufferEnabled() ?: false
         seekPreviewEnabled = PlayerSettingsStorage.loadSeekPreviewEnabled() ?: true
         movieRecommendationsEnabled = PlayerSettingsStorage.loadMovieRecommendationsEnabled() ?: true
         autoShowSubtitlesOnRewindEnabled = PlayerSettingsStorage.loadAutoShowSubtitlesOnRewindEnabled() ?: true
@@ -865,6 +877,30 @@ object PlayerSettingsRepository {
         showEndTime = enabled
         publish()
         PlayerSettingsStorage.saveShowEndTime(enabled)
+    }
+
+    fun setSubtitleSyncMenuEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (subtitleSyncMenuEnabled == enabled) return
+        subtitleSyncMenuEnabled = enabled
+        publish()
+        PlayerSettingsStorage.saveSubtitleSyncMenuEnabled(enabled)
+    }
+
+    fun setRandomNextEpisodeEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (randomNextEpisodeEnabled == enabled) return
+        randomNextEpisodeEnabled = enabled
+        publish()
+        PlayerSettingsStorage.saveRandomNextEpisodeEnabled(enabled)
+    }
+
+    fun setAndroidMemorySafeBufferEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (androidMemorySafeBufferEnabled == enabled) return
+        androidMemorySafeBufferEnabled = enabled
+        publish()
+        PlayerSettingsStorage.saveAndroidMemorySafeBufferEnabled(enabled)
     }
 
     fun setSeekPreviewEnabled(enabled: Boolean) {
@@ -1780,6 +1816,9 @@ object PlayerSettingsRepository {
             liftSubtitlesWithControls = liftSubtitlesWithControls,
             showSkipButtons = showSkipButtons,
             showEndTime = showEndTime,
+            subtitleSyncMenuEnabled = subtitleSyncMenuEnabled,
+            randomNextEpisodeEnabled = randomNextEpisodeEnabled,
+            androidMemorySafeBufferEnabled = androidMemorySafeBufferEnabled,
             seekPreviewEnabled = seekPreviewEnabled,
             movieRecommendationsEnabled = movieRecommendationsEnabled,
             autoShowSubtitlesOnRewindEnabled = autoShowSubtitlesOnRewindEnabled,
