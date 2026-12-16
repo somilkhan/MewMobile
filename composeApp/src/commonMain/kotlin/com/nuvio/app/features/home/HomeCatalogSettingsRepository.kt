@@ -51,6 +51,8 @@ internal data class HomeCatalogSettingsUiState(
     val heroTrailerPlaybackEnabled: Boolean = false,
     val heroTrailerStartDelaySeconds: Int = HomeCatalogSettingsRepository.DEFAULT_HERO_TRAILER_START_DELAY_SECONDS,
     val heroTrailerStartUnmuted: Boolean = false,
+    val heroAutoScrollEnabled: Boolean = true,
+    val heroMotionPreviewEnabled: Boolean = false,
     val showCatalogType: Boolean = true,
     val hideUnreleasedContent: Boolean = false,
     val followAddonsOrder: Boolean = false,
@@ -67,6 +69,10 @@ internal data class HomeCatalogSettingsUiState(
             append(heroTrailerStartDelaySeconds)
             append('|')
             append(heroTrailerStartUnmuted)
+            append('|')
+            append(heroAutoScrollEnabled)
+            append('|')
+            append(heroMotionPreviewEnabled)
             append('|')
             append(showCatalogType)
             append('|')
@@ -149,6 +155,8 @@ private data class StoredHomeCatalogSettingsPayload(
     val heroTrailerPlaybackEnabled: Boolean = false,
     val heroTrailerStartDelaySeconds: Int = HomeCatalogSettingsRepository.DEFAULT_HERO_TRAILER_START_DELAY_SECONDS,
     val heroTrailerStartUnmuted: Boolean = false,
+    val heroAutoScrollEnabled: Boolean = true,
+    val heroMotionPreviewEnabled: Boolean = false,
     val showCatalogType: Boolean = true,
     val hideUnreleasedContent: Boolean = false,
     val followAddonsOrder: Boolean = false,
@@ -188,6 +196,8 @@ object HomeCatalogSettingsRepository {
     private var heroTrailerPlaybackEnabled = false
     private var heroTrailerStartDelaySeconds = DEFAULT_HERO_TRAILER_START_DELAY_SECONDS
     private var heroTrailerStartUnmuted = false
+    private var heroAutoScrollEnabled = true
+    private var heroMotionPreviewEnabled = false
     private var showCatalogType = true
     private var hideUnreleasedContent = false
     private var heroSourcesChosen = false
@@ -201,6 +211,8 @@ object HomeCatalogSettingsRepository {
         heroTrailerPlaybackEnabled = false
         heroTrailerStartDelaySeconds = DEFAULT_HERO_TRAILER_START_DELAY_SECONDS
         heroTrailerStartUnmuted = false
+        heroAutoScrollEnabled = true
+        heroMotionPreviewEnabled = false
         showCatalogType = true
         hideUnreleasedContent = false
         heroSourcesChosen = false
@@ -224,6 +236,8 @@ object HomeCatalogSettingsRepository {
         heroTrailerPlaybackEnabled = false
         heroTrailerStartDelaySeconds = DEFAULT_HERO_TRAILER_START_DELAY_SECONDS
         heroTrailerStartUnmuted = false
+        heroAutoScrollEnabled = true
+        heroMotionPreviewEnabled = false
         showCatalogType = true
         hideUnreleasedContent = false
         heroSourcesChosen = false
@@ -339,6 +353,22 @@ object HomeCatalogSettingsRepository {
         persist()
     }
 
+    fun setHeroAutoScrollEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (heroAutoScrollEnabled == enabled) return
+        heroAutoScrollEnabled = enabled
+        publish()
+        persist()
+    }
+
+    fun setHeroMotionPreviewEnabled(enabled: Boolean) {
+        ensureLoaded()
+        if (heroMotionPreviewEnabled == enabled) return
+        heroMotionPreviewEnabled = enabled
+        publish()
+        persist()
+    }
+
     fun setShowCatalogType(enabled: Boolean) {
         ensureLoaded()
         if (showCatalogType == enabled) return
@@ -412,6 +442,8 @@ object HomeCatalogSettingsRepository {
         heroTrailerPlaybackEnabled = false
         heroTrailerStartDelaySeconds = DEFAULT_HERO_TRAILER_START_DELAY_SECONDS
         heroTrailerStartUnmuted = false
+        heroAutoScrollEnabled = true
+        heroMotionPreviewEnabled = false
         showCatalogType = true
         hideUnreleasedContent = false
         heroSourcesChosen = false
@@ -545,6 +577,8 @@ object HomeCatalogSettingsRepository {
                 MAX_HERO_TRAILER_START_DELAY_SECONDS,
             )
             heroTrailerStartUnmuted = parsedPayload.heroTrailerStartUnmuted
+            heroAutoScrollEnabled = parsedPayload.heroAutoScrollEnabled
+            heroMotionPreviewEnabled = parsedPayload.heroMotionPreviewEnabled
             showCatalogType = parsedPayload.showCatalogType
             hideUnreleasedContent = parsedPayload.hideUnreleasedContent
             followAddonsOrder = parsedPayload.followAddonsOrder
@@ -676,6 +710,8 @@ object HomeCatalogSettingsRepository {
             heroTrailerPlaybackEnabled = heroTrailerPlaybackEnabled,
             heroTrailerStartDelaySeconds = heroTrailerStartDelaySeconds,
             heroTrailerStartUnmuted = heroTrailerStartUnmuted,
+            heroAutoScrollEnabled = heroAutoScrollEnabled,
+            heroMotionPreviewEnabled = heroMotionPreviewEnabled,
             showCatalogType = showCatalogType,
             hideUnreleasedContent = hideUnreleasedContent,
             followAddonsOrder = followAddonsOrder,
@@ -692,6 +728,8 @@ object HomeCatalogSettingsRepository {
                     heroTrailerPlaybackEnabled = heroTrailerPlaybackEnabled,
                     heroTrailerStartDelaySeconds = heroTrailerStartDelaySeconds,
                     heroTrailerStartUnmuted = heroTrailerStartUnmuted,
+                    heroAutoScrollEnabled = heroAutoScrollEnabled,
+                    heroMotionPreviewEnabled = heroMotionPreviewEnabled,
                     showCatalogType = showCatalogType,
                     hideUnreleasedContent = hideUnreleasedContent,
                     followAddonsOrder = followAddonsOrder,
