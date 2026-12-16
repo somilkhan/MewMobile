@@ -22,6 +22,17 @@ class NuvioEnhancedSettingsRepositoryTest {
     }
 
     @Test
+    fun posterArtAndStreamingShowcaseHeroAreMutuallyExclusive() {
+        NuvioEnhancedSettingsRepository.setPosterArtHeroEnabled(true)
+        assertTrue(NuvioEnhancedSettingsRepository.uiState.value.posterArtHeroEnabled)
+        assertFalse(NuvioEnhancedSettingsRepository.uiState.value.streamingShowcaseHeroEnabled)
+
+        NuvioEnhancedSettingsRepository.setStreamingShowcaseHeroEnabled(true)
+        assertTrue(NuvioEnhancedSettingsRepository.uiState.value.streamingShowcaseHeroEnabled)
+        assertFalse(NuvioEnhancedSettingsRepository.uiState.value.posterArtHeroEnabled)
+    }
+
+    @Test
     fun markFeatureSeenAndMarkAllSeenUpdateBadgeState() {
         NuvioEnhancedSettingsRepository.setDownloadsWifiOnly(false)
         assertFalse(NuvioEnhancedSettingsRepository.uiState.value.downloadsWifiOnly)
