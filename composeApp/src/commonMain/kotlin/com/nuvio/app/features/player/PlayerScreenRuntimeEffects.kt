@@ -850,6 +850,8 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         activeEpisodeNumber,
         watchProgressUiState.entries,
         watchedUiState.watchedKeys,
+        randomNextEpisodeMode, // Mew hook
+        playerSettingsUiState.randomNextEpisodeEnabled,
     ) {
         if (!isSeries || playerMetaVideos.isEmpty()) {
             nextEpisodeInfo = null
@@ -870,6 +872,9 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
                 videos = playerMetaVideos,
                 currentSeason = curSeason,
                 currentEpisode = curEpisode,
+                randomMode = randomNextEpisodeMode && // Mew hook: in-player random mode
+                    playerSettingsUiState.randomNextEpisodeEnabled,
+                randomHistoryKey = parentMetaId,
             )
         }
         val nextSeason = nextVideo?.season
