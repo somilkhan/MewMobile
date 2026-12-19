@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.1.0-beta.7 - 2026-12-15
+## 1.1.0 - 2026-12-20
 
-Built on luqmanfadlli's NuvioMobile Enhanced 1.1.0-beta.7, with the full CloudStream (CS3) extension integration merged in. It is published as a pre-release and only reaches people on the Beta update channel.
+Built on luqmanfadlli's NuvioMobile Enhanced 1.1.0-beta.7, with the full CloudStream (CS3) extension integration merged in.
 
 ### Added
 
@@ -10,12 +10,28 @@ Built on luqmanfadlli's NuvioMobile Enhanced 1.1.0-beta.7, with the full CloudSt
 - A CloudStream provider picker on Home, grouped by repository, with search, provider status labels and a clear selected-extension state.
 - Two guided first-time tours — one for the app in general and one for CloudStream — that can be skipped, are remembered per profile, and can be replayed from Mew settings.
 - Stream search that finds CloudStream streams, reports its scope honestly, and keeps provider attribution on rows.
+- The Mew Hero settings page is back: banner style, artwork source, poster-art and streaming-showcase designs, motion and trailer previews, with a live preview.
+- Live TV toggle in the Mew App settings, subtitle-sync, random-next-episode and memory-safe buffer rows in the Mew Player settings, and a show-download-button row in the Mew Details settings.
 
 ### Fixed
 
 - CloudStream playback no longer depends on the Nuvio plugin switch, and provider failures report the real reason instead of a generic network error.
-- The Mew wordmark now renders on startup for every icon variant and theme.
-- Mew settings drill-in pages no longer re-show the tab bar, and search rows no longer point at removed pages or controls.
+- CloudStream providers whose link loader expects the loaded payload (for example BollyFlix) now receive it instead of the bare page URL.
+- Release builds keep the Kotlin, coroutines and AndroidX class names that CloudStream Dex extensions resolve, so extensions load instead of failing with "Failed resolution".
+- Home offers a Manage extensions action when there are no content sources, a disabled addon no longer hides the CS3 picker, and the automatic extension update check now runs on Home entry.
+- Provider detail no longer claims an extension is unavailable while the repository state is still restoring.
+- The Mew wordmark now renders on startup for every icon variant and theme, and the About footer credits upstream Nuvio correctly.
+- Mew settings drill-in pages no longer re-show the tab bar, and search rows no longer point at removed pages or controls. Settings search now also finds the restored player rows.
+- AltStore feeds and repository docs point at the Mew repository instead of the upstream Nuvio projects.
+
+### Known issues
+
+- Some CloudStream providers still fail inside their own extractor chain or return no results; this is provider-side and tracked separately.
+- Providers from the BigBullApp repository may need a reinstall after a package integrity mismatch.
+
+### Release
+
+- Mew 1.1.0 (166).
 
 ## 0.6.0-beta.1 - 2026-11-27
 
