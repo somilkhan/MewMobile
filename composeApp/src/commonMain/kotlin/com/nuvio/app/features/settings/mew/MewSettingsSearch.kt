@@ -224,6 +224,36 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         icon = Icons.Rounded.PlayArrow,
     )
     addRow(
+        page = SettingsPage.MewPlayer,
+        key = "subtitle-sync",
+        title = stringResource(Res.string.nuvio_enhanced_subtitle_sync_title),
+        description = stringResource(Res.string.nuvio_enhanced_subtitle_sync_desc),
+        pageLabel = stringResource(SettingsPage.MewPlayer.titleRes),
+        section = stringResource(Res.string.nuvio_enhanced_section_player_tools),
+        category = enhancedCategory,
+        icon = Icons.Rounded.PlayArrow,
+    )
+    addRow(
+        page = SettingsPage.MewPlayer,
+        key = "random-next-episode",
+        title = stringResource(Res.string.settings_playback_random_next_episode),
+        description = stringResource(Res.string.settings_playback_random_next_episode_description),
+        pageLabel = stringResource(SettingsPage.MewPlayer.titleRes),
+        section = stringResource(Res.string.nuvio_enhanced_section_player_tools),
+        category = enhancedCategory,
+        icon = Icons.Rounded.PlayArrow,
+    )
+    addRow(
+        page = SettingsPage.MewPlayer,
+        key = "memory-safe-buffer",
+        title = stringResource(Res.string.settings_playback_android_memory_safe_buffer),
+        description = stringResource(Res.string.settings_playback_android_memory_safe_buffer_description),
+        pageLabel = stringResource(SettingsPage.MewPlayer.titleRes),
+        section = stringResource(Res.string.nuvio_enhanced_section_player_tools),
+        category = enhancedCategory,
+        icon = Icons.Rounded.PlayArrow,
+    )
+    addRow(
         page = SettingsPage.MewHome,
         key = "enhanced-ready-badge",
         title = stringResource(Res.string.settings_continue_watching_ready_badge_title),
