@@ -276,6 +276,43 @@ internal suspend fun resolveCloudStreamProviderStreams(
                     }
             }
 
+            suspend fun resolveFromRouteData(routeData: String): List<StreamItem>? {
+                val loaded = runCatchingUnlessCancelled {
+                    CloudStreamRepository.load(providerGroup.providerId, routeData).getOrThrow()
+                }.onFailure { error -> lastError = error }
+                    .getOrNull()
+                    ?: return null
+                val linkData = loaded.linkDataForCloudStreamRequest(activeSearchRequest)
+                if (linkData == null) {
+                    lastError = IllegalStateException("CloudStream episode not found")
+                    return null
+                }
+                val sources = runCatchingUnlessCancelled {
+                    CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
+                }.onFailure { error -> lastError = error }
+                    .getOrNull()
+                    ?: return null
+                return cloudStreamSourcesToStreamItems(
+                    providerId = providerGroup.providerId,
+                    providerName = providerGroup.addonName,
+                    sources = sources,
+                ).takeIf { streams -> streams.isNotEmpty() }
+                    ?: run {
+                        lastError = IllegalStateException("No links found")
+                        null
+                    }
+            }
+
+            // Some providers expect the loaded payload (e.g. a JSON link list)
+            // in loadLinks rather than the search/detail URL, so the direct-data
+            // fast path above cannot work for them. Resolve the exact route the
+            // user opened through load() first, then loadLinks on its payload.
+            providerGroup.directData?.let { directData ->
+                resolveFromRouteData(directData)?.let {
+                    return@runCatchingUnlessCancelled it
+                }
+            }
+
             val indexedRoutes = CloudStreamSearchRouteIndex.find(
                 providerId = providerGroup.providerId,
                 titles = activeSearchRequest.titleCandidates,
