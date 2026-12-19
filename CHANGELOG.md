@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 - 2026-12-20
+
+### Fixed
+
+- Sign-in works again: the Nuvio account backend URL and its public key are now built-in defaults, so a build without backend configuration no longer tries to reach localhost and reports a connection error instead of a real server response.
+
 ## 1.1.0 - 2026-12-20
 
 Built on luqmanfadlli's NuvioMobile Enhanced 1.1.0-beta.7, with the full CloudStream (CS3) extension integration merged in.
