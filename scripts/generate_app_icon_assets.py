@@ -14,7 +14,7 @@ ANDROID_SPLASH = ANDROID_RES / "drawable-nodpi"
 COMPOSE_DRAWABLE = ROOT / "composeApp/src/commonMain/composeResources/drawable"
 IOS_ASSETS = ROOT / "iosApp/iosApp/Assets.xcassets"
 PREVIEW_BOARD = ROOT / "build/app-icon-full-catalogue.png"
-WORDMARK_SOURCE = COMPOSE_DRAWABLE / "app_logo_wordmark.png"
+WORDMARK_SOURCE = COMPOSE_DRAWABLE / "mew_wordmark.png"
 FONT = Path("/System/Library/Fonts/SFNS.ttf")
 
 ALL_VARIANTS = [
@@ -317,11 +317,17 @@ def generate() -> None:
             "PNG",
             optimize=True,
         )
-        wordmark_for(transparent).save(
-            COMPOSE_DRAWABLE / f"app_logo_wordmark_{key}.png",
-            "PNG",
-            optimize=True,
-        )
+        if WORDMARK_SOURCE.exists():
+            wordmark_for(transparent).save(
+                COMPOSE_DRAWABLE / f"app_logo_wordmark_{key}.png",
+                "PNG",
+                optimize=True,
+            )
+        else:
+            print(
+                f"warning: {WORDMARK_SOURCE.name} is missing; "
+                "skipping wordmark assets"
+            )
 
         icon_set = IOS_ASSETS / f"{ios_name}.appiconset"
         icon_set.mkdir(parents=True, exist_ok=True)
