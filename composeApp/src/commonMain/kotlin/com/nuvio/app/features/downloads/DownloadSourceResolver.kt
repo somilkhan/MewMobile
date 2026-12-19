@@ -18,6 +18,7 @@ import com.nuvio.app.features.streams.buildCloudStreamSearchRequest
 import com.nuvio.app.features.streams.cloudStreamAddonId
 import com.nuvio.app.features.streams.cloudStreamProviderGroupsForRequest
 import com.nuvio.app.features.streams.cloudStreamSourcesToStreamItems
+import com.nuvio.app.features.streams.linkDataForCloudStreamRequest
 import com.nuvio.app.features.streams.resolveCloudStreamProviderStreams
 import com.nuvio.app.features.streams.streamAddonInstanceId
 import com.nuvio.app.features.streams.toStreamItem
@@ -555,9 +556,29 @@ internal object DownloadSourceResolver {
                 val route = parseCloudStreamRouteId(target.videoId)
                 if (route != null && cloudStreamAddonId(route.providerId) == providerAddonId) {
                     // Direct CloudStream route: load links for that exact episode/title.
-                    val sources = withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
-                        CloudStreamRepository.loadLinks(route.providerId, route.data).getOrThrow()
-                    } ?: error("Timed out")
+                    // Some providers expect the loaded payload (e.g. a JSON link list)
+                    // in loadLinks rather than the search URL, so fall back to a
+                    // load()-first resolution when the direct attempt yields nothing.
+                    val directSources = try {
+                        withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
+                            CloudStreamRepository.loadLinks(route.providerId, route.data).getOrThrow()
+                        }
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Throwable) {
+                        null
+                    }
+                    val sources = directSources?.takeIf { it.isNotEmpty() } ?: run {
+                        val loaded = withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
+                            CloudStreamRepository.load(route.providerId, route.data).getOrThrow()
+                        } ?: error("Timed out")
+                        val linkData = loaded.linkDataForCloudStreamRequest(
+                            target.cloudStreamSearchRequest(contentType),
+                        ) ?: error("CloudStream episode not found")
+                        withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
+                            CloudStreamRepository.loadLinks(route.providerId, linkData).getOrThrow()
+                        } ?: error("Timed out")
+                    }
                     cloudStreamSourcesToStreamItems(
                         providerId = route.providerId,
                         providerName = providerName,
