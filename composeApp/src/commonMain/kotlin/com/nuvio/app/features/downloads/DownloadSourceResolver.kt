@@ -572,9 +572,10 @@ internal object DownloadSourceResolver {
                         val loaded = withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
                             CloudStreamRepository.load(route.providerId, route.data).getOrThrow()
                         } ?: error("Timed out")
-                        val linkData = loaded.linkDataForCloudStreamRequest(
-                            target.cloudStreamSearchRequest(contentType),
-                        ) ?: error("CloudStream episode not found")
+                        val downloadRequest = target.cloudStreamSearchRequest(contentType)
+                            ?: error("CloudStream search title is unavailable")
+                        val linkData = loaded.linkDataForCloudStreamRequest(downloadRequest)
+                            ?: error("CloudStream episode not found")
                         withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
                             CloudStreamRepository.loadLinks(route.providerId, linkData).getOrThrow()
                         } ?: error("Timed out")
