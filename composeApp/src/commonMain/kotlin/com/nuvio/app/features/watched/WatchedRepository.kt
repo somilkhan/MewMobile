@@ -1344,7 +1344,7 @@ object WatchedRepository {
         } catch (error: CancellationException) {
             throw error
         } catch (error: Throwable) {
-            log.e(error) { "Failed to push watched items to Nuvio Sync" }
+            log.e(error) { "Failed to push watched items to Mew Sync" }
         }
 
         if (trackerHistorySync == WatchedTrackerHistorySync.Mirror) {
@@ -1379,7 +1379,7 @@ object WatchedRepository {
         } catch (error: CancellationException) {
             throw error
         } catch (error: Throwable) {
-            log.e(error) { "Failed to delete watched items from Nuvio Sync" }
+            log.e(error) { "Failed to delete watched items from Mew Sync" }
         }
 
         TrackingProviderRegistry.connectedWatchedProviders().forEach { provider ->
