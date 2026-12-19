@@ -25,7 +25,7 @@
 
 ## About
 
-Mew is an independent Android fork of [NuvioMobile Enhanced](https://github.com/AKRusso/NuvioMobile-Enhanced), which is based on [NuvioMobile](https://github.com/NuvioMedia/NuvioMobile). It also integrates the work in [luqmanfadlli/NuvioMobile-Enhanced](https://github.com/luqmanfadlli/NuvioMobile-Enhanced) up to `1.1.0-beta.7` (rebased on `NuvioMobile-Enhanced` `1.1.0-beta.7` with full CloudStream3, AI Assistant, MyAnimeList/AniList, and Mew features layered on top).
+Mew is an independent Android fork of [NuvioMobile Enhanced](https://github.com/luqmanfadlli/NuvioMobile-Enhanced), which is based on [NuvioMobile](https://github.com/NuvioMedia/NuvioMobile). It also integrates the work in [luqmanfadlli/NuvioMobile-Enhanced](https://github.com/luqmanfadlli/NuvioMobile-Enhanced) up to `1.1.0-beta.7` (rebased on `NuvioMobile-Enhanced` `1.1.0-beta.7` with full CloudStream3, AI Assistant, MyAnimeList/AniList, and Mew features layered on top).
 
 Mew ships no content of its own. You add the repositories, providers and addons you trust, and Mew handles browsing, playback, tracking and downloads around them.
 

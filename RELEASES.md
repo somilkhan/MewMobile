@@ -87,8 +87,8 @@ GitHub Actions builds automatically use the owner of the repository running the
 workflow. A local build can override the update source in `local.properties`:
 
 ```properties
-NUVIO_UPDATE_GITHUB_OWNER=somilkhan
-NUVIO_UPDATE_GITHUB_REPO=MewMobile
+MEW_UPDATE_GITHUB_OWNER=somilkhan
+MEW_UPDATE_GITHUB_REPO=MewMobile
 ```
 
 These property names are retained as internal compatibility identifiers; their

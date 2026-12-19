@@ -1,14 +1,14 @@
 # Add these entries to your existing local.properties file.
 TRAKT_CLIENT_ID=
 TRAKT_CLIENT_SECRET=
-TRAKT_REDIRECT_URI=nuvioenhanced://auth/trakt
+TRAKT_REDIRECT_URI=nuvio://auth/trakt
 SIMKL_CLIENT_ID=
-SIMKL_REDIRECT_URI=nuvioenhanced://auth/simkl
+SIMKL_REDIRECT_URI=nuvio://auth/simkl
 SIMKL_APP_NAME=Mew
 ANILIST_CLIENT_ID=
-ANILIST_REDIRECT_URI=nuvioenhanced://auth/anilist
+ANILIST_REDIRECT_URI=nuvio://auth/anilist
 MAL_CLIENT_ID=
-MAL_REDIRECT_URI=nuvioenhanced://auth/mal
+MAL_REDIRECT_URI=nuvio://auth/mal
 PREMIUMIZE_CLIENT_ID=
-NUVIO_UPDATE_GITHUB_OWNER=somilkhan
-NUVIO_UPDATE_GITHUB_REPO=MewMobile
+MEW_UPDATE_GITHUB_OWNER=somilkhan
+MEW_UPDATE_GITHUB_REPO=MewMobile
