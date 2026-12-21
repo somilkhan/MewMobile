@@ -1,0 +1,141 @@
+name: Upstream Sync
+
+# Merges luqmanfadlli/NuvioMobile-Enhanced into this fork as a reviewable PR.
+# Never rebases: a long-lived fork keeps its history and resolves each conflict once.
+# The sync branch uses the integrate/ prefix so the push-triggered
+# "Mew CloudStream Build" (compile + host tests) runs on it automatically.
+# Note: a PR opened with GITHUB_TOKEN does not trigger pull_request workflows,
+# which is why the push-triggered build is the CI signal for the sync branch.
+
+on:
+  schedule:
+    # Every Monday 03:00 UTC.
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: Upstream branch to merge.
+        required: false
+        default: enhanced
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_REPOSITORY: luqmanfadlli/NuvioMobile-Enhanced
+  UPSTREAM_URL: https://github.com/luqmanfadlli/NuvioMobile-Enhanced
+
+jobs:
+  sync:
+    name: Open upstream merge PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM_REF: ${{ inputs.upstream_ref || 'enhanced' }}
+    steps:
+      - name: Check out enhanced with full history
+        uses: actions/checkout@v6
+        with:
+          ref: enhanced
+          fetch-depth: 0
+
+      - name: Restore conflict resolutions (git rerere)
+        uses: actions/cache@v4
+        with:
+          path: .git/rr-cache
+          key: rerere-${{ github.repository }}-${{ github.run_id }}
+          restore-keys: |
+            rerere-${{ github.repository }}-
+
+      - name: Configure git
+        run: |
+          set -euo pipefail
+          git config user.name "mew-upstream-sync[bot]"
+          git config user.email "mew-upstream-sync@users.noreply.github.com"
+          # Remember conflict resolutions across runs and show compact conflicts.
+          git config rerere.enabled true
+          git config merge.conflictStyle zdiff3
+
+      - name: Fetch upstream
+        run: |
+          set -euo pipefail
+          if git remote get-url upstream >/dev/null 2>&1; then
+            git remote set-url upstream "${UPSTREAM_URL}"
+          else
+            git remote add upstream "${UPSTREAM_URL}"
+          fi
+          git fetch --no-tags upstream "${UPSTREAM_REF}"
+
+      - name: Decide whether a sync is needed
+        id: decide
+        run: |
+          set -euo pipefail
+          read -r behind ahead < <(git rev-list --left-right --count "HEAD...upstream/${UPSTREAM_REF}")
+          echo "behind=${behind}" >> "${GITHUB_OUTPUT}"
+          echo "ahead=${ahead}" >> "${GITHUB_OUTPUT}"
+          echo "upstream_head=$(git rev-parse --short "upstream/${UPSTREAM_REF}")" >> "${GITHUB_OUTPUT}"
+          {
+            echo "### Upstream sync"
+            echo "- upstream/${UPSTREAM_REF} @ $(git rev-parse --short "upstream/${UPSTREAM_REF}")"
+            echo "- behind: ${behind} commit(s), ahead: ${ahead} commit(s)"
+          } >> "${GITHUB_STEP_SUMMARY}"
+          if [[ "${behind}" == "0" ]]; then
+            echo "need_sync=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "need_sync=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Create sync branch and merge
+        if: steps.decide.outputs.need_sync == 'true'
+        id: merge
+        run: |
+          set -euo pipefail
+          branch="integrate/upstream-sync-$(date -u +%Y%m%d-%H%M)"
+          echo "branch=${branch}" >> "${GITHUB_OUTPUT}"
+          git switch -c "${branch}"
+          if git merge --no-ff --no-edit "upstream/${UPSTREAM_REF}"; then
+            echo "merged=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "merged=false" >> "${GITHUB_OUTPUT}"
+            {
+              echo "### Upstream merge has conflicts"
+              git diff --name-only --diff-filter=U | sed 's/^/- /'
+              echo
+              echo "Resolve locally: git fetch upstream && git merge upstream/${UPSTREAM_REF}"
+            } >> "${GITHUB_STEP_SUMMARY}"
+            git merge --abort
+            exit 1
+          fi
+
+      - name: Push sync branch and open PR
+        if: steps.decide.outputs.need_sync == 'true' && steps.merge.outputs.merged == 'true'
+        env:
+          BRANCH: ${{ steps.merge.outputs.branch }}
+          UPSTREAM_HEAD: ${{ steps.decide.outputs.upstream_head }}
+        run: |
+          set -euo pipefail
+          git push origin "${BRANCH}"
+          existing="$(gh pr list --repo "${GITHUB_REPOSITORY}" --head "${BRANCH}" --state open --json number --jq 'length')"
+          if [[ "${existing}" != "0" ]]; then
+            echo "A PR for ${BRANCH} already exists."
+            exit 0
+          fi
+          cat > /tmp/pr-body.md <<EOF
+          Automated merge of \`${UPSTREAM_REPOSITORY}\` (\`${UPSTREAM_REF}\` @ ${UPSTREAM_HEAD}) into \`enhanced\`.
+
+          - Merge only, never rebase: history is preserved and conflicts are solved once.
+          - CI: the push to this \`integrate/\` branch runs the Mew CloudStream Build (compile + host tests). Check it before merging.
+          - Review the upstream diff: \`git diff enhanced...${BRANCH}\`
+          EOF
+          gh pr create \
+            --repo "${GITHUB_REPOSITORY}" \
+            --base enhanced \
+            --head "${BRANCH}" \
+            --title "chore: merge upstream ${UPSTREAM_REF} (${UPSTREAM_HEAD})" \
+            --body-file /tmp/pr-body.md
