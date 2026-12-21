@@ -86,7 +86,7 @@ internal fun PlayerScreenRuntime.loadSubtitleAutoSyncCues(force: Boolean = false
                 headers = subtitleHeaders.takeIf { it.isNotEmpty() }
                     ?: sanitizePlaybackHeaders(activeSourceHeaders),
             )
-            PlayerSubtitleCueParser.parse(body, subtitle.url)
+            fixSubtitleSyncCuesForDisplay(PlayerSubtitleCueParser.parse(body, subtitle.url))
         }
         result.fold(
             onSuccess = { cues ->

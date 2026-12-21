@@ -121,6 +121,7 @@ private fun EpisodeSelectionDialog(
     onDismissRequest: () -> Unit,
 ) {
     DialogSurface(
+        scrollContent = false,
         onDismissRequest = onDismissRequest,
         title = plan.meta.name,
     ) {
@@ -329,6 +330,7 @@ private fun SourceSelectionDialog(
     }
 
     DialogSurface(
+        scrollContent = false,
         onDismissRequest = onDismissRequest,
         title = dialogTitle,
     ) {
@@ -535,6 +537,7 @@ private fun StreamOverrideDialog(
         stringResource(Res.string.downloads_select_source_dialog_title_single)
     }
     DialogSurface(
+        scrollContent = false,
         onDismissRequest = onDismiss,
         title = dialogTitle,
     ) {

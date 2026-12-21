@@ -37,12 +37,14 @@ Content sources
 - Stremio-style manifest addons. Addons install from a manifest URL or a `stremio://` link.
 - Jellyfin and Emby servers.
 - Torbox, Premiumize and Real-Debrid accounts.
+- WebDAV servers (for example debrid WebDAV or NzbDAV), browsed in the Cloud library.
 
 Browsing
 
 - A Home hero banner with trailer previews, catalog rows and optional smart rows.
 - Discover with type, sort and genre filters, plus search across installed sources.
 - Details pages with trailers, cast, ratings, season tabs and episode search.
+- Continue Watching cards with optional title and status badge, and a Last used badge on the stream you played last.
 
 Live TV
 
@@ -53,10 +55,12 @@ Playback
 
 - The Mew player with subtitle selection, subtitle autosync, playback speed and aspect ratio controls.
 - Watch Party, a mini player when you leave the player, and picture-in-picture.
+- Controls kept clear of the notch and rounded corners, any installed Android video app as the external player, and an ended-early guard that keeps your place when a stream stops before the credits.
 
 Downloads
 
 - A download queue with a Wi-Fi only option, whole-season batches and a custom download folder.
+- Smart Downloads, which delete watched episodes and fetch the next one on Wi-Fi, plus release details when picking a source for a season download.
 
 Tracking and accounts
 
@@ -66,6 +70,7 @@ Tracking and accounts
 Personalization
 
 - Classic, Mew Supporter and Mew themes, or a custom three-color gradient.
+- A custom interface font, imported from a `.ttf` or `.otf` file.
 - A Mew settings hub for home, hero banner, details page, player and download options, with backup and restore of all Mew settings to a file.
 - In-app updates from GitHub Releases on a Stable or Beta channel.
 
