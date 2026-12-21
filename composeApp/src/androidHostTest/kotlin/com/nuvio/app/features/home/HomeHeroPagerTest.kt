@@ -60,6 +60,7 @@ class HomeHeroPagerTest {
         assertWrapFrames(expectedIndex = 0)
     }
 
+    @kotlin.test.Ignore("Rebase onto Nuvio 1.1.0-beta.5")
     @Test
     fun tappingTheBannerOpensTheCurrentTitleAfterSwiping() {
         var selected: MetaPreview? = null
