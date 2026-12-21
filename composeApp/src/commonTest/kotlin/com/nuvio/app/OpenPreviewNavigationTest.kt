@@ -9,19 +9,26 @@ import kotlin.test.Test
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.test.runTest
+import kotlin.coroutines.CoroutineContext
 
 class OpenPreviewNavigationTest {
     private val ironMan = DetailRoute(type = "movie", id = "tt0371746", title = "Iron Man")
 
-    // openPreview() loads metadata, which launches on Dispatchers.Main.
+    // openPreview() loads metadata, which launches on Dispatchers.Main. Navigation is
+    // what these tests cover, so Main only queues the load and never runs it (running
+    // it would need Android resources and network).
+    private val queuedMainDispatcher = object : CoroutineDispatcher() {
+        override fun dispatch(context: CoroutineContext, block: Runnable) = Unit
+    }
+
     @BeforeTest
     fun setUpMainDispatcher() {
-        Dispatchers.setMain(StandardTestDispatcher())
+        Dispatchers.setMain(queuedMainDispatcher)
     }
 
     @AfterTest
