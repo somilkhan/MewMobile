@@ -801,19 +801,6 @@ object LibraryRepository {
 
 private val LibraryItem.isServerItem: Boolean
     get() = ServerItemRef.isServerId(id)
-private const val DEFAULT_LOCAL_LIBRARY_TAB_TITLE = "Mew Library" // Mew hook
-private const val DEFAULT_LIBRARY_OTHER_TITLE = "Other"
-
-internal fun localLibraryListTab(): TrackingLibraryTab =
-    TrackingLibraryTab(
-        key = LOCAL_LIBRARY_LIST_KEY,
-        title = localizedStringOrDefault(
-            resource = Res.string.library_local_tab_title,
-            fallback = DEFAULT_LOCAL_LIBRARY_TAB_TITLE,
-        ),
-        providerId = null,
-        kind = TrackingLibraryTabKind.WATCHLIST,
-    )
 
 internal fun libraryTabsWithLocal(providerTabs: List<TrackingLibraryTab>): List<TrackingLibraryTab> =
     localLibraryStatusTabs() + providerTabs
