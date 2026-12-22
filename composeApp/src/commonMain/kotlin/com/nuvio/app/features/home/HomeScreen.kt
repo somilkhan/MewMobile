@@ -185,6 +185,13 @@ fun HomeScreen(
         NuvioEnhancedSettingsRepository.ensureLoaded()
         NuvioEnhancedSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
+    // Mew: re-run Home when "CloudStream on Home" changes so the shelves follow
+    // the picker instead of waiting for an add-on change or an app restart.
+    LaunchedEffect(nuvioEnhancedSettings.cloudStreamOnHome) {
+        HomeRepository.refreshIfCloudStreamHomeModeChanged(
+            AddonRepository.uiState.value.addons.enabledAddons(),
+        )
+    }
     val homeListState = rememberLazyListState()
     val continueWatchingListState = rememberLazyListState()
     val upcomingListState = rememberLazyListState()
@@ -1169,6 +1176,7 @@ fun HomeScreen(
             hasActiveAddons = hasActiveAddons,
             runnableProviderCount = runnableCloudStreamProviders.size,
             discoveryAllowed = cloudStreamDiscoveryAllowed,
+            mode = nuvioEnhancedSettings.cloudStreamOnHome,
         )
         var cloudStreamProviderMenuExpanded by remember { mutableStateOf(false) }
         val cloudStreamPickerSelection = remember(

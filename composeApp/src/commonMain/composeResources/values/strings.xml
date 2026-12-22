@@ -3767,6 +3767,11 @@
     <string name="nuvio_enhanced_release_signals_desc">Lets upcoming releases influence Concierge cards and profile stats. Library Release Radar remains available.</string>
     <string name="nuvio_enhanced_profile_stats_title">Concierge profile stats</string>
     <string name="nuvio_enhanced_profile_stats_desc">Shows small counts like watch queue, radar items and library size inside the Concierge panel.</string>
+    <string name="nuvio_enhanced_cloudstream_home_title">CloudStream on Home</string>
+    <string name="nuvio_enhanced_cloudstream_home_desc">Controls whether CloudStream extension shelves and the CS3 pill appear on Home alongside add-on catalogs.</string>
+    <string name="nuvio_enhanced_cloudstream_home_always">Always</string>
+    <string name="nuvio_enhanced_cloudstream_home_auto">Auto</string>
+    <string name="nuvio_enhanced_cloudstream_home_off">Off</string>
     <string name="nuvio_enhanced_smart_shelf_title">Smart Shelf Composer</string>
     <string name="nuvio_enhanced_smart_shelf_desc">Adds opt-in intelligent home shelves built from your progress, library and catalog signals.</string>
     <string name="nuvio_enhanced_release_digest_title">Release Radar Digest</string>

@@ -14,6 +14,7 @@ import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.cloudstream.CloudStreamSearchItem
 import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
 import com.nuvio.app.features.cloudstream.toMetaPreview
+import com.nuvio.app.features.settings.NuvioCloudStreamHomeMode
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.channels.Channel
@@ -35,19 +36,33 @@ internal fun cloudStreamSectionKey(
 ): String = "cloudstream:$providerStorageKey:$categoryIndex:$categoryName"
 
 /**
- * CloudStream home shelves are a fallback discovery surface only. When at least one
- * Stremio-style add-on catalog is enabled, its catalogs own Home; CloudStream remains
- * available independently for stream extraction.
+ * CloudStream home shelves are a fallback discovery surface in [NuvioCloudStreamHomeMode.Auto]:
+ * when at least one Stremio-style add-on catalog is enabled, its catalogs own Home.
+ * [NuvioCloudStreamHomeMode.Always] lets both surfaces coexist (the user asked for it),
+ * and [NuvioCloudStreamHomeMode.Off] removes CloudStream from Home entirely.
+ * CloudStream stream extraction is independent of this gate.
  */
 internal fun shouldShowCloudStreamHomeCatalogs(
     hasAddonCatalogs: Boolean,
     tmdbEnabled: Boolean,
-): Boolean = !hasAddonCatalogs && tmdbEnabled
+    mode: NuvioCloudStreamHomeMode,
+): Boolean = when (mode) {
+    NuvioCloudStreamHomeMode.Always -> tmdbEnabled
+    NuvioCloudStreamHomeMode.Auto -> !hasAddonCatalogs && tmdbEnabled
+    NuvioCloudStreamHomeMode.Off -> false
+}
 
 internal fun effectiveHomeCloudStreamProviderId(
     selectedProviderId: String?,
     hasAddonCatalogs: Boolean,
-): String? = selectedProviderId.takeUnless { hasAddonCatalogs }
+    mode: NuvioCloudStreamHomeMode,
+): String? = when (mode) {
+    // Always keeps the user's pick even when add-on catalogs are present.
+    NuvioCloudStreamHomeMode.Always -> selectedProviderId
+    NuvioCloudStreamHomeMode.Auto,
+    NuvioCloudStreamHomeMode.Off,
+    -> selectedProviderId.takeUnless { hasAddonCatalogs }
+}
 
 internal fun buildCloudStreamHomeSections(
     providerStorageKey: String,
@@ -100,12 +115,13 @@ internal fun selectHomeCloudStreamPlugins(
     plugins: List<CloudStreamPluginItem>,
     hasAddonCatalogs: Boolean,
     selectedProviderId: String?,
+    mode: NuvioCloudStreamHomeMode,
 ): List<CloudStreamPluginItem> {
-    // CloudStream catalogs are a fallback only. Do not mix their home shelves with
-    // enabled add-on catalogs; CloudStream provider execution for stream extraction
-    // is handled independently by StreamsRepository.
+    // CloudStream catalogs follow the user's "CloudStream on Home" mode (see
+    // shouldShowCloudStreamHomeCatalogs). CloudStream provider execution for
+    // stream extraction is handled independently by StreamsRepository.
     val tmdbEnabled = isCloudStreamDiscoveryAllowed(TmdbSettingsRepository.snapshot().enabled)
-    return if (shouldShowCloudStreamHomeCatalogs(hasAddonCatalogs, tmdbEnabled)) {
+    return if (shouldShowCloudStreamHomeCatalogs(hasAddonCatalogs, tmdbEnabled, mode)) {
         val runnablePlugins = plugins.filter(CloudStreamPluginItem::isRunnable)
         // A stale selection (provider removed/disabled since it was picked) must
         // fall back to "all providers", not an empty shelf list. The id itself is
@@ -132,12 +148,21 @@ internal const val CLOUDSTREAM_ALL_EXTENSIONS_LABEL = "All extensions"
  * The CS3 Home picker only makes sense when CloudStream discovery is allowed and at
  * least one provider can run. Without this gate the picker stayed visible (and did
  * nothing) when discovery was off, because it only looked at the provider list.
+ *
+ * [NuvioCloudStreamHomeMode.Always] drops the add-on-catalog condition (both sources
+ * may share Home), [NuvioCloudStreamHomeMode.Auto] keeps the old fallback behaviour
+ * and [NuvioCloudStreamHomeMode.Off] hides the pill.
  */
 internal fun shouldShowCloudStreamHomeProviderPicker(
     hasActiveAddons: Boolean,
     runnableProviderCount: Int,
     discoveryAllowed: Boolean,
-): Boolean = !hasActiveAddons && runnableProviderCount > 0 && discoveryAllowed
+    mode: NuvioCloudStreamHomeMode,
+): Boolean = when (mode) {
+    NuvioCloudStreamHomeMode.Always -> runnableProviderCount > 0 && discoveryAllowed
+    NuvioCloudStreamHomeMode.Auto -> !hasActiveAddons && runnableProviderCount > 0 && discoveryAllowed
+    NuvioCloudStreamHomeMode.Off -> false
+}
 
 /**
  * What the CS3 Home picker shows for a repository selection: the button label, which

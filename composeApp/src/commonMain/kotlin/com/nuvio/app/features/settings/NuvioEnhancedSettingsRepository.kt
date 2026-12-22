@@ -40,6 +40,7 @@ internal data class NuvioEnhancedSettingsUiState(
     val smartShelvesEnabled: Boolean = false,
     val releaseRadarDigestEnabled: Boolean = false,
     val quietHomeModeEnabled: Boolean = false,
+    val cloudStreamOnHome: NuvioCloudStreamHomeMode = NuvioCloudStreamHomeMode.Always,
     val libraryHealthEnabled: Boolean = false,
     val statusBarVisible: Boolean = true,
     val playerStatusOverlayEnabled: Boolean = false,
@@ -96,6 +97,19 @@ internal enum class NuvioSubtitleSelectorStyle {
 internal enum class NuvioAudioSelectorStyle {
     Enhanced,
     Nuvio,
+}
+
+/**
+ * When CloudStream extension shelves and the CS3 Home pill appear on Home.
+ *
+ * [Always] keeps them alongside add-on catalogs, [Auto] is the old fallback
+ * behaviour (CloudStream only owns Home when no add-on catalog is enabled) and
+ * [Off] removes them from Home while leaving stream extraction untouched.
+ */
+internal enum class NuvioCloudStreamHomeMode {
+    Always,
+    Auto,
+    Off,
 }
 
 internal enum class NuvioEnhancedFeature(
@@ -180,6 +194,7 @@ private data class StoredNuvioEnhancedSettings(
     val smartShelvesEnabled: Boolean = false,
     val releaseRadarDigestEnabled: Boolean = false,
     val quietHomeModeEnabled: Boolean = false,
+    val cloudStreamOnHome: NuvioCloudStreamHomeMode = NuvioCloudStreamHomeMode.Always,
     val libraryHealthEnabled: Boolean = false,
     val statusBarVisible: Boolean = true,
     val playerStatusOverlayEnabled: Boolean = false,
@@ -238,6 +253,12 @@ internal object NuvioEnhancedSettingsRepository {
         hasLoaded = false
         stored = StoredNuvioEnhancedSettings()
         ensureLoaded()
+    }
+
+    /** Current `CloudStream on Home` mode; loads the settings first if needed. */
+    fun cloudStreamHomeMode(): NuvioCloudStreamHomeMode {
+        ensureLoaded()
+        return _uiState.value.cloudStreamOnHome
     }
 
     fun exportPayload(): String {
@@ -405,6 +426,10 @@ internal object NuvioEnhancedSettingsRepository {
         copy(quietHomeModeEnabled = enabled)
     }
 
+    fun setCloudStreamOnHome(mode: NuvioCloudStreamHomeMode) = update {
+        copy(cloudStreamOnHome = mode)
+    }
+
     fun setLibraryHealthEnabled(enabled: Boolean) = update {
         copy(libraryHealthEnabled = enabled)
     }
@@ -516,6 +541,7 @@ internal object NuvioEnhancedSettingsRepository {
             smartShelvesEnabled = stored.smartShelvesEnabled,
             releaseRadarDigestEnabled = stored.releaseRadarDigestEnabled,
             quietHomeModeEnabled = stored.quietHomeModeEnabled,
+            cloudStreamOnHome = stored.cloudStreamOnHome,
             libraryHealthEnabled = stored.libraryHealthEnabled,
             statusBarVisible = stored.statusBarVisible,
             playerStatusOverlayEnabled = stored.playerStatusOverlayEnabled,

@@ -16,6 +16,7 @@ import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
 import com.nuvio.app.features.cloudstream.CloudStreamRuntimeKind
 import com.nuvio.app.features.cloudstream.CloudStreamSearchItem
 import com.nuvio.app.features.cloudstream.CloudStreamTvType
+import com.nuvio.app.features.settings.NuvioCloudStreamHomeMode
 
 class HomeCloudStreamProviderSelectionTest {
     @Test
@@ -25,6 +26,7 @@ class HomeCloudStreamProviderSelectionTest {
             effectiveHomeCloudStreamProviderId(
                 selectedProviderId = "provider-a",
                 hasAddonCatalogs = false,
+                mode = NuvioCloudStreamHomeMode.Auto,
             ),
         )
     }
@@ -33,7 +35,11 @@ class HomeCloudStreamProviderSelectionTest {
     fun hidesCloudStreamHomeCatalogsWhenAddonCatalogsAreAvailable() {
         assertEquals(
             false,
-            shouldShowCloudStreamHomeCatalogs(hasAddonCatalogs = true, tmdbEnabled = true),
+            shouldShowCloudStreamHomeCatalogs(
+                hasAddonCatalogs = true,
+                tmdbEnabled = true,
+                mode = NuvioCloudStreamHomeMode.Auto,
+            ),
         )
     }
 
@@ -41,11 +47,19 @@ class HomeCloudStreamProviderSelectionTest {
     fun showsCloudStreamHomeCatalogsAsFallbackWhenNoAddonCatalogsAreEnabled() {
         assertEquals(
             true,
-            shouldShowCloudStreamHomeCatalogs(hasAddonCatalogs = false, tmdbEnabled = true),
+            shouldShowCloudStreamHomeCatalogs(
+                hasAddonCatalogs = false,
+                tmdbEnabled = true,
+                mode = NuvioCloudStreamHomeMode.Auto,
+            ),
         )
         assertEquals(
             false,
-            shouldShowCloudStreamHomeCatalogs(hasAddonCatalogs = false, tmdbEnabled = false),
+            shouldShowCloudStreamHomeCatalogs(
+                hasAddonCatalogs = false,
+                tmdbEnabled = false,
+                mode = NuvioCloudStreamHomeMode.Auto,
+            ),
         )
     }
 
@@ -56,6 +70,7 @@ class HomeCloudStreamProviderSelectionTest {
             effectiveHomeCloudStreamProviderId(
                 selectedProviderId = null,
                 hasAddonCatalogs = false,
+                mode = NuvioCloudStreamHomeMode.Auto,
             ),
         )
     }
@@ -169,6 +184,7 @@ class HomeCloudStreamProviderSelectionTest {
                 plugins = providers,
                 hasAddonCatalogs = false,
                 selectedProviderId = "https://example.com/repo.json#Removed",
+                mode = NuvioCloudStreamHomeMode.Auto,
             ),
         )
         assertEquals(
@@ -177,6 +193,7 @@ class HomeCloudStreamProviderSelectionTest {
                 plugins = providers,
                 hasAddonCatalogs = false,
                 selectedProviderId = alpha.metadata.id.value,
+                mode = NuvioCloudStreamHomeMode.Auto,
             ),
         )
         assertEquals(
@@ -185,6 +202,7 @@ class HomeCloudStreamProviderSelectionTest {
                 plugins = emptyList(),
                 hasAddonCatalogs = false,
                 selectedProviderId = "https://example.com/repo.json#Removed",
+                mode = NuvioCloudStreamHomeMode.Auto,
             ),
         )
         assertEquals(
@@ -193,6 +211,7 @@ class HomeCloudStreamProviderSelectionTest {
                 plugins = providers,
                 hasAddonCatalogs = true,
                 selectedProviderId = alpha.metadata.id.value,
+                mode = NuvioCloudStreamHomeMode.Auto,
             ),
         )
     }
@@ -395,6 +414,7 @@ class HomeCloudStreamProviderSelectionTest {
                 hasActiveAddons = false,
                 runnableProviderCount = 1,
                 discoveryAllowed = true,
+                mode = NuvioCloudStreamHomeMode.Auto,
             ),
         )
         // Discovery off: the picker would be a dead control, so it is hidden.
@@ -403,6 +423,7 @@ class HomeCloudStreamProviderSelectionTest {
                 hasActiveAddons = false,
                 runnableProviderCount = 1,
                 discoveryAllowed = false,
+                mode = NuvioCloudStreamHomeMode.Auto,
             ),
         )
         assertFalse(
@@ -410,6 +431,7 @@ class HomeCloudStreamProviderSelectionTest {
                 hasActiveAddons = true,
                 runnableProviderCount = 1,
                 discoveryAllowed = true,
+                mode = NuvioCloudStreamHomeMode.Auto,
             ),
         )
         assertFalse(
@@ -417,6 +439,160 @@ class HomeCloudStreamProviderSelectionTest {
                 hasActiveAddons = false,
                 runnableProviderCount = 0,
                 discoveryAllowed = true,
+                mode = NuvioCloudStreamHomeMode.Auto,
+            ),
+        )
+    }
+
+    @Test
+    fun cloudStreamOnHomeModesDriveShelves() {
+        // Always: CloudStream shelves may share Home with add-on catalogs, but
+        // TMDB discovery still has to be allowed.
+        assertTrue(
+            shouldShowCloudStreamHomeCatalogs(
+                hasAddonCatalogs = true,
+                tmdbEnabled = true,
+                mode = NuvioCloudStreamHomeMode.Always,
+            ),
+        )
+        assertTrue(
+            shouldShowCloudStreamHomeCatalogs(
+                hasAddonCatalogs = false,
+                tmdbEnabled = true,
+                mode = NuvioCloudStreamHomeMode.Always,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeCatalogs(
+                hasAddonCatalogs = true,
+                tmdbEnabled = false,
+                mode = NuvioCloudStreamHomeMode.Always,
+            ),
+        )
+        // Auto: the previous fallback behaviour.
+        assertFalse(
+            shouldShowCloudStreamHomeCatalogs(
+                hasAddonCatalogs = true,
+                tmdbEnabled = true,
+                mode = NuvioCloudStreamHomeMode.Auto,
+            ),
+        )
+        assertTrue(
+            shouldShowCloudStreamHomeCatalogs(
+                hasAddonCatalogs = false,
+                tmdbEnabled = true,
+                mode = NuvioCloudStreamHomeMode.Auto,
+            ),
+        )
+        // Off: no CloudStream shelves at all.
+        assertFalse(
+            shouldShowCloudStreamHomeCatalogs(
+                hasAddonCatalogs = false,
+                tmdbEnabled = true,
+                mode = NuvioCloudStreamHomeMode.Off,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeCatalogs(
+                hasAddonCatalogs = true,
+                tmdbEnabled = true,
+                mode = NuvioCloudStreamHomeMode.Off,
+            ),
+        )
+    }
+
+    @Test
+    fun cloudStreamOnHomeModesDrivePickerGate() {
+        // Always ignores add-on catalogs but still needs a runnable provider and discovery.
+        assertTrue(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = true,
+                runnableProviderCount = 1,
+                discoveryAllowed = true,
+                mode = NuvioCloudStreamHomeMode.Always,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = true,
+                runnableProviderCount = 0,
+                discoveryAllowed = true,
+                mode = NuvioCloudStreamHomeMode.Always,
+            ),
+        )
+        assertFalse(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = true,
+                runnableProviderCount = 1,
+                discoveryAllowed = false,
+                mode = NuvioCloudStreamHomeMode.Always,
+            ),
+        )
+        // Auto: add-on catalogs hide the pill.
+        assertFalse(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = true,
+                runnableProviderCount = 1,
+                discoveryAllowed = true,
+                mode = NuvioCloudStreamHomeMode.Auto,
+            ),
+        )
+        assertTrue(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = false,
+                runnableProviderCount = 1,
+                discoveryAllowed = true,
+                mode = NuvioCloudStreamHomeMode.Auto,
+            ),
+        )
+        // Off: never.
+        assertFalse(
+            shouldShowCloudStreamHomeProviderPicker(
+                hasActiveAddons = false,
+                runnableProviderCount = 1,
+                discoveryAllowed = true,
+                mode = NuvioCloudStreamHomeMode.Off,
+            ),
+        )
+    }
+
+    @Test
+    fun cloudStreamOnHomeModesDriveProviderSelectionAndPluginSelection() {
+        val alpha = runnableProvider("Alpha")
+        val beta = runnableProvider("Beta")
+
+        // Always keeps the user's provider even when add-on catalogs exist.
+        assertEquals(
+            alpha.metadata.id.value,
+            effectiveHomeCloudStreamProviderId(
+                selectedProviderId = alpha.metadata.id.value,
+                hasAddonCatalogs = true,
+                mode = NuvioCloudStreamHomeMode.Always,
+            ),
+        )
+        assertNull(
+            effectiveHomeCloudStreamProviderId(
+                selectedProviderId = alpha.metadata.id.value,
+                hasAddonCatalogs = true,
+                mode = NuvioCloudStreamHomeMode.Auto,
+            ),
+        )
+        assertEquals(
+            listOf(alpha),
+            selectHomeCloudStreamPlugins(
+                plugins = listOf(alpha, beta),
+                hasAddonCatalogs = true,
+                selectedProviderId = alpha.metadata.id.value,
+                mode = NuvioCloudStreamHomeMode.Always,
+            ),
+        )
+        assertEquals(
+            emptyList(),
+            selectHomeCloudStreamPlugins(
+                plugins = listOf(alpha, beta),
+                hasAddonCatalogs = false,
+                selectedProviderId = alpha.metadata.id.value,
+                mode = NuvioCloudStreamHomeMode.Off,
             ),
         )
     }

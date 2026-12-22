@@ -18,6 +18,8 @@ import com.nuvio.app.features.collection.catalogRouteKey
 import com.nuvio.app.features.collection.findCollectionCatalog
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
+import com.nuvio.app.features.settings.NuvioCloudStreamHomeMode
+import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
 import com.nuvio.app.features.servers.ServerCatalog
 import com.nuvio.app.features.trakt.TraktPublicListSourceResolver
 import com.nuvio.app.features.watchprogress.CurrentDateProvider
@@ -52,11 +54,23 @@ object HomeRepository {
     private val _selectedCloudStreamProviderId = MutableStateFlow<String?>(null)
     val selectedCloudStreamProviderId: StateFlow<String?> = _selectedCloudStreamProviderId.asStateFlow()
 
+    private var lastCloudStreamHomeMode: NuvioCloudStreamHomeMode? = null
+
     fun setSelectedCloudStreamProvider(providerId: String?) {
         val normalized = providerId?.trim()?.takeIf { it.isNotEmpty() }
         if (_selectedCloudStreamProviderId.value == normalized) return
         _selectedCloudStreamProviderId.value = normalized
         refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = true)
+    }
+
+    /**
+     * Refreshes Home only when the "CloudStream on Home" setting changed since the
+     * last load, so switching it updates the shelves without a duplicate refresh
+     * on every Home entry.
+     */
+    fun refreshIfCloudStreamHomeModeChanged(addons: List<ManagedAddon>) {
+        if (NuvioEnhancedSettingsRepository.cloudStreamHomeMode() == lastCloudStreamHomeMode) return
+        refresh(addons, force = true)
     }
 
     private var activeJob: Job? = null
@@ -96,11 +110,19 @@ object HomeRepository {
         CloudStreamRepository.initialize()
         val cloudState = CloudStreamRepository.uiState.value
         val hasAddonCatalogs = requests.isNotEmpty()
+        val cloudStreamHomeMode = NuvioEnhancedSettingsRepository.cloudStreamHomeMode()
+        lastCloudStreamHomeMode = cloudStreamHomeMode
         val selectedProviderId = effectiveHomeCloudStreamProviderId(
             selectedProviderId = _selectedCloudStreamProviderId.value,
             hasAddonCatalogs = hasAddonCatalogs,
+            mode = cloudStreamHomeMode,
         )
-        val cloudPlugins = selectHomeCloudStreamPlugins(cloudState.plugins, hasAddonCatalogs, selectedProviderId)
+        val cloudPlugins = selectHomeCloudStreamPlugins(
+            plugins = cloudState.plugins,
+            hasAddonCatalogs = hasAddonCatalogs,
+            selectedProviderId = selectedProviderId,
+            mode = cloudStreamHomeMode,
+        )
         val requestKey = buildString {
             append(requests.joinToString(separator = "|", transform = HomeCatalogDefinition::cacheKey))
             appendCloudStreamHomeRequestKey(cloudState.registryRevision, cloudPlugins, selectedProviderId)

@@ -265,6 +265,29 @@ private fun NuvioEnhancedSettingsPageContent(
                     },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
+                EnhancedChoiceRow(
+                    title = stringResource(Res.string.nuvio_enhanced_cloudstream_home_title),
+                    description = stringResource(Res.string.nuvio_enhanced_cloudstream_home_desc),
+                    selected = settings.cloudStreamOnHome,
+                    options = listOf(
+                        EnhancedChoiceOption(
+                            NuvioCloudStreamHomeMode.Always,
+                            stringResource(Res.string.nuvio_enhanced_cloudstream_home_always),
+                        ),
+                        EnhancedChoiceOption(
+                            NuvioCloudStreamHomeMode.Auto,
+                            stringResource(Res.string.nuvio_enhanced_cloudstream_home_auto),
+                        ),
+                        EnhancedChoiceOption(
+                            NuvioCloudStreamHomeMode.Off,
+                            stringResource(Res.string.nuvio_enhanced_cloudstream_home_off),
+                        ),
+                    ),
+                    isTablet = isTablet,
+                    highlighted = false,
+                    onSelected = NuvioEnhancedSettingsRepository::setCloudStreamOnHome,
+                )
+                SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.nuvio_enhanced_release_signals_title),
                     description = if (settings.enhancedHomeFeaturesEnabled && settings.nuvioConciergeEnabled) stringResource(Res.string.nuvio_enhanced_release_signals_desc) else stringResource(Res.string.nuvio_enhanced_requires_home_concierge_desc),

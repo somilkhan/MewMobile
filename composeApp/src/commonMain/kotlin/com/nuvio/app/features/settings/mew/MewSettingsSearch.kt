@@ -263,6 +263,16 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         category = enhancedCategory,
         icon = Icons.Rounded.AutoAwesome,
     )
+    addRow(
+        page = SettingsPage.MewHome,
+        key = "cloudstream-on-home",
+        title = stringResource(Res.string.nuvio_enhanced_cloudstream_home_title),
+        description = stringResource(Res.string.nuvio_enhanced_cloudstream_home_desc),
+        pageLabel = stringResource(SettingsPage.MewHome.titleRes),
+        section = stringResource(Res.string.nuvio_enhanced_section_nuvio_experience),
+        category = enhancedCategory,
+        icon = Icons.Rounded.AutoAwesome,
+    )
     MewSettingsSection.entries
         .filter { it != MewSettingsSection.Hub && it.isAvailable }
         .forEach { section ->
