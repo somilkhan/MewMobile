@@ -73,6 +73,7 @@ import nuvio.composeapp.generated.resources.mew_cs_picker_all_extensions
 import nuvio.composeapp.generated.resources.mew_cs_picker_clear_search
 import nuvio.composeapp.generated.resources.mew_cs_picker_loading
 import nuvio.composeapp.generated.resources.mew_cs_picker_manage_extensions
+import nuvio.composeapp.generated.resources.mew_cs_picker_no_extensions
 import nuvio.composeapp.generated.resources.mew_cs_picker_open_menu
 import nuvio.composeapp.generated.resources.mew_cs_picker_pill_description
 import nuvio.composeapp.generated.resources.mew_cs_picker_search_empty
