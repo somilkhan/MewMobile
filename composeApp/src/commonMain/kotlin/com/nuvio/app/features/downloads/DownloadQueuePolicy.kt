@@ -1,6 +1,5 @@
 package com.nuvio.app.features.downloads
 
-import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
 
 /** Decides which downloads may run, given the user's concurrency limits and network policy. */
 internal data class DownloadQueuePolicy(
@@ -61,9 +60,7 @@ internal data class DownloadQueuePolicy(
 /** False when the user only allows downloads on Wi-Fi and the device is on mobile data. */
 internal fun isDownloadNetworkAllowed(): Boolean {
     DownloadsSettingsRepository.ensureLoaded()
-    NuvioEnhancedSettingsRepository.ensureLoaded()
-    val allowMobile = DownloadsSettingsRepository.allowMobileDataDownloads.value &&
-        !NuvioEnhancedSettingsRepository.uiState.value.downloadsWifiOnly
+    val allowMobile = DownloadsSettingsRepository.allowMobileDataDownloads.value
     return allowMobile || DownloadNetworkGuard.transportState.value
 }
 
