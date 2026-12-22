@@ -411,7 +411,7 @@ class HomeCloudStreamProviderSelectionTest {
     @Test
     fun providerPickerRequiresDiscoveryAndRunnableProviders() {        assertTrue(
             shouldShowCloudStreamHomeProviderPicker(
-                hasActiveAddons = false,
+                hasAddonCatalogs = false,
                 runnableProviderCount = 1,
                 discoveryAllowed = true,
                 mode = NuvioCloudStreamHomeMode.Auto,
@@ -420,7 +420,7 @@ class HomeCloudStreamProviderSelectionTest {
         // Discovery off: the picker would be a dead control, so it is hidden.
         assertFalse(
             shouldShowCloudStreamHomeProviderPicker(
-                hasActiveAddons = false,
+                hasAddonCatalogs = false,
                 runnableProviderCount = 1,
                 discoveryAllowed = false,
                 mode = NuvioCloudStreamHomeMode.Auto,
@@ -428,7 +428,7 @@ class HomeCloudStreamProviderSelectionTest {
         )
         assertFalse(
             shouldShowCloudStreamHomeProviderPicker(
-                hasActiveAddons = true,
+                hasAddonCatalogs = true,
                 runnableProviderCount = 1,
                 discoveryAllowed = true,
                 mode = NuvioCloudStreamHomeMode.Auto,
@@ -436,7 +436,7 @@ class HomeCloudStreamProviderSelectionTest {
         )
         assertFalse(
             shouldShowCloudStreamHomeProviderPicker(
-                hasActiveAddons = false,
+                hasAddonCatalogs = false,
                 runnableProviderCount = 0,
                 discoveryAllowed = true,
                 mode = NuvioCloudStreamHomeMode.Auto,
@@ -506,7 +506,7 @@ class HomeCloudStreamProviderSelectionTest {
         // Always ignores add-on catalogs but still needs a runnable provider and discovery.
         assertTrue(
             shouldShowCloudStreamHomeProviderPicker(
-                hasActiveAddons = true,
+                hasAddonCatalogs = true,
                 runnableProviderCount = 1,
                 discoveryAllowed = true,
                 mode = NuvioCloudStreamHomeMode.Always,
@@ -514,7 +514,7 @@ class HomeCloudStreamProviderSelectionTest {
         )
         assertFalse(
             shouldShowCloudStreamHomeProviderPicker(
-                hasActiveAddons = true,
+                hasAddonCatalogs = true,
                 runnableProviderCount = 0,
                 discoveryAllowed = true,
                 mode = NuvioCloudStreamHomeMode.Always,
@@ -522,7 +522,7 @@ class HomeCloudStreamProviderSelectionTest {
         )
         assertFalse(
             shouldShowCloudStreamHomeProviderPicker(
-                hasActiveAddons = true,
+                hasAddonCatalogs = true,
                 runnableProviderCount = 1,
                 discoveryAllowed = false,
                 mode = NuvioCloudStreamHomeMode.Always,
@@ -531,7 +531,7 @@ class HomeCloudStreamProviderSelectionTest {
         // Auto: add-on catalogs hide the pill.
         assertFalse(
             shouldShowCloudStreamHomeProviderPicker(
-                hasActiveAddons = true,
+                hasAddonCatalogs = true,
                 runnableProviderCount = 1,
                 discoveryAllowed = true,
                 mode = NuvioCloudStreamHomeMode.Auto,
@@ -539,7 +539,7 @@ class HomeCloudStreamProviderSelectionTest {
         )
         assertTrue(
             shouldShowCloudStreamHomeProviderPicker(
-                hasActiveAddons = false,
+                hasAddonCatalogs = false,
                 runnableProviderCount = 1,
                 discoveryAllowed = true,
                 mode = NuvioCloudStreamHomeMode.Auto,
@@ -548,7 +548,7 @@ class HomeCloudStreamProviderSelectionTest {
         // Off: never.
         assertFalse(
             shouldShowCloudStreamHomeProviderPicker(
-                hasActiveAddons = false,
+                hasAddonCatalogs = false,
                 runnableProviderCount = 1,
                 discoveryAllowed = true,
                 mode = NuvioCloudStreamHomeMode.Off,

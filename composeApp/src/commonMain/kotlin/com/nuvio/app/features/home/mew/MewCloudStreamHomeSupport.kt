@@ -154,13 +154,13 @@ internal const val CLOUDSTREAM_ALL_EXTENSIONS_LABEL = "All extensions"
  * and [NuvioCloudStreamHomeMode.Off] hides the pill.
  */
 internal fun shouldShowCloudStreamHomeProviderPicker(
-    hasActiveAddons: Boolean,
+    hasAddonCatalogs: Boolean,
     runnableProviderCount: Int,
     discoveryAllowed: Boolean,
     mode: NuvioCloudStreamHomeMode,
 ): Boolean = when (mode) {
     NuvioCloudStreamHomeMode.Always -> runnableProviderCount > 0 && discoveryAllowed
-    NuvioCloudStreamHomeMode.Auto -> !hasActiveAddons && runnableProviderCount > 0 && discoveryAllowed
+    NuvioCloudStreamHomeMode.Auto -> !hasAddonCatalogs && runnableProviderCount > 0 && discoveryAllowed
     NuvioCloudStreamHomeMode.Off -> false
 }
 

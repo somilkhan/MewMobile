@@ -175,6 +175,7 @@ fun HomeScreen(
         state.addons.enabledAddons().toHomeAddonSignals()
     }
     val homeUiState by HomeRepository.uiState.collectAsStateWithLifecycle()
+    val hasAddonCatalogSources by HomeRepository.hasAddonCatalogSources.collectAsStateWithLifecycle()
     HomeHeroMetaLoadEffect(homeUiState.heroItems)
     val homeSettingsUiState by remember {
         HomeCatalogSettingsRepository.snapshot()
@@ -1173,7 +1174,7 @@ fun HomeScreen(
         }.collectAsStateWithLifecycle()
         val cloudStreamDiscoveryAllowed = isCloudStreamDiscoveryAllowed(tmdbSettings.enabled)
         val showCloudStreamProviderPicker = shouldShowCloudStreamHomeProviderPicker(
-            hasActiveAddons = hasActiveAddons,
+            hasAddonCatalogs = hasAddonCatalogSources,
             runnableProviderCount = runnableCloudStreamProviders.size,
             discoveryAllowed = cloudStreamDiscoveryAllowed,
             mode = nuvioEnhancedSettings.cloudStreamOnHome,

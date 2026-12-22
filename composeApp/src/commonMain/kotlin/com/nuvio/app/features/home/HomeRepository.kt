@@ -54,6 +54,12 @@ object HomeRepository {
     private val _selectedCloudStreamProviderId = MutableStateFlow<String?>(null)
     val selectedCloudStreamProviderId: StateFlow<String?> = _selectedCloudStreamProviderId.asStateFlow()
 
+    // Same signal Home uses for the CloudStream gate (catalog definitions, not
+    // merely "an add-on is enabled"), exposed so the CS3 pill cannot disagree
+    // with the shelves in Auto mode.
+    private val _hasAddonCatalogSources = MutableStateFlow(false)
+    val hasAddonCatalogSources: StateFlow<Boolean> = _hasAddonCatalogSources.asStateFlow()
+
     private var lastCloudStreamHomeMode: NuvioCloudStreamHomeMode? = null
 
     fun setSelectedCloudStreamProvider(providerId: String?) {
@@ -110,6 +116,7 @@ object HomeRepository {
         CloudStreamRepository.initialize()
         val cloudState = CloudStreamRepository.uiState.value
         val hasAddonCatalogs = requests.isNotEmpty()
+        _hasAddonCatalogSources.value = hasAddonCatalogs
         val cloudStreamHomeMode = NuvioEnhancedSettingsRepository.cloudStreamHomeMode()
         lastCloudStreamHomeMode = cloudStreamHomeMode
         val selectedProviderId = effectiveHomeCloudStreamProviderId(
