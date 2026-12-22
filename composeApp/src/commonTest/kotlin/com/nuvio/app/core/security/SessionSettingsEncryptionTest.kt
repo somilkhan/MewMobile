@@ -13,7 +13,9 @@ class SessionSettingsEncryptionTest {
         private val values: MutableMap<String, Any> = mutableMapOf(),
     ) : Settings {
         constructor(vararg entries: Pair<String, String>) : this(
-            entries.associateTo(mutableMapOf()) { it.first to it.second as Any },
+            mutableMapOf<String, Any>().apply {
+                entries.forEach { (key, value) -> put(key, value) }
+            },
         )
 
         override val keys: Set<String> get() = values.keys
