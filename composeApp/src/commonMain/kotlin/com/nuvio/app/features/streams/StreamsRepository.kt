@@ -746,6 +746,9 @@ object StreamsRepository {
         PluginRepository.setLocalPluginSearchPaused(true)
         activeJob?.cancel()
         activeJob = null
+        // Playback is starting (or the list is being left): drop the remaining CS
+        // fan-out so a provider's WebView tail cannot keep the groups loading.
+        cancelMewCloudStreamSearchTasks()
         // This hands over to playback: badges wait so they don't slow its start.
         deferredBadges?.pause()
         _uiState.update { current ->

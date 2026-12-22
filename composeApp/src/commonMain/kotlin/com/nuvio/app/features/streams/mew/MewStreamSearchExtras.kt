@@ -21,6 +21,9 @@ import com.nuvio.app.features.plugins.PluginRuntimeResult
 import com.nuvio.app.features.plugins.isExcludedByPluginQualityFilter
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -33,6 +36,25 @@ private const val MEW_PLUGIN_SCRAPER_TIMEOUT_MS = 65_000L
 
 private val mewStreamLog = Logger.withTag("MewStreamSearch")
 private val mewPluginScraperGate = Semaphore(MEW_PLUGIN_SCRAPER_CONCURRENCY)
+
+// CS providers can keep a WebView tail after they produced their streams. Once
+// playback starts there is nothing left to show, so the remaining jobs are
+// cancelled instead of holding the session open.
+private val activeMewCloudStreamSearchJobs = MutableStateFlow<Set<Job>>(emptySet())
+
+internal fun registerMewCloudStreamSearchJob(job: Job) {
+    activeMewCloudStreamSearchJobs.update { it + job }
+}
+
+internal fun unregisterMewCloudStreamSearchJob(job: Job) {
+    activeMewCloudStreamSearchJobs.update { it - job }
+}
+
+internal fun cancelMewCloudStreamSearchTasks() {
+    val jobs = activeMewCloudStreamSearchJobs.value
+    activeMewCloudStreamSearchJobs.value = emptySet()
+    jobs.forEach { it.cancel() }
+}
 
 internal class MewStreamSearchExtras(
     val cloudStreamRequest: CloudStreamSearchRequest? = null,
@@ -147,7 +169,7 @@ internal fun CoroutineScope.launchMewStreamSearchTasks(
     if (extras.cloudStreamGroups.isEmpty()) return
     val gate = Semaphore(MEW_CLOUDSTREAM_PROVIDER_CONCURRENCY)
     extras.cloudStreamGroups.forEach { providerGroup ->
-        launch {
+        val job = launch {
             val group = gate.withPermit {
                 withTimeoutOrNull(MEW_CLOUDSTREAM_PROVIDER_TIMEOUT_MS) {
                     runCatchingUnlessCancelled {
@@ -174,6 +196,8 @@ internal fun CoroutineScope.launchMewStreamSearchTasks(
             // CloudStream torrents with a parsed infoHash are prioritized when cached.
             onCompletion(StreamLoadCompletion.Addon(group.withDebridAvailability()))
         }
+        registerMewCloudStreamSearchJob(job)
+        job.invokeOnCompletion { unregisterMewCloudStreamSearchJob(job) }
     }
 }
 
