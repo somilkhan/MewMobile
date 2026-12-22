@@ -805,7 +805,7 @@ private fun LazyListScope.cloudStreamProviderDetailItems(
             Text(
                 text = copy.compatibilityReason(plugin.compatibility.platformSupport),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (plugin.compatibility.isRunnable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                color = if (plugin.compatibility.isRunnable) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
             )
         }
     }
@@ -1180,7 +1180,7 @@ private fun CloudStreamPluginCard(
         Text(
             text = copy.compatibilityReason(plugin.compatibility.platformSupport),
             style = MaterialTheme.typography.bodySmall,
-            color = if (plugin.compatibility.isRunnable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            color = if (plugin.compatibility.isRunnable) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
         )
         plugin.errorMessage
             ?.takeUnless { isCloudStreamPackageIntegrityFailure(it) }

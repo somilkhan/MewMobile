@@ -532,7 +532,7 @@ private fun ProviderStatusIndicator(status: CloudStreamPluginStatus) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = color,
+            color = tokens.colors.textSecondary,
             maxLines = 1,
         )
     }
