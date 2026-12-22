@@ -300,11 +300,20 @@ fun SettingsScreen(
             HomeCatalogSettingsRepository.syncCollections(collections)
         }
 
-        val initialPage = remember(initialPageName) {
+        val initialRequestedPage = remember(initialPageName) {
             runCatching { SettingsPage.valueOf(initialPageName) }
                 .getOrDefault(SettingsPage.Root)
-                .takeIf { it.isEnabledByPolicy() }
-                ?: SettingsPage.Root
+        }
+        val initialPage = remember(initialPageName) { initialRequestedPage.resolvedDeepLinkTarget() }
+        // A deep link to a Mew page this build cannot open lands on the hub instead of Root,
+        // and the hub explains why once (MewHubNotice).
+        LaunchedEffect(initialPageName) {
+            if (initialRequestedPage != initialPage &&
+                initialRequestedPage.isMewPage &&
+                !initialRequestedPage.isEnabledByPolicy()
+            ) {
+                MewHubNotice.pendingPage = initialRequestedPage
+            }
         }
         var currentPage by rememberSaveable(initialPageName) { mutableStateOf(initialPage.name) }
         val scrollToTopRequests = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
@@ -312,13 +321,13 @@ fun SettingsScreen(
         val page = remember(currentPage) {
             runCatching { SettingsPage.valueOf(currentPage) }
                 .getOrDefault(SettingsPage.Root)
-                .takeIf { it.isEnabledByPolicy() }
-                ?: SettingsPage.Root
+                .resolvedDeepLinkTarget()
         }
         val previousPage = page.previousPage()
 
         fun openPage(targetPage: SettingsPage) {
             if (!targetPage.isEnabledByPolicy()) return
+            if (targetPage != SettingsPage.NuvioEnhanced) MewHubNotice.pendingPage = null
             val externalNavigator = onNavigatePage
             if (externalNavigator == null) {
                 currentPage = targetPage.name
@@ -335,6 +344,7 @@ fun SettingsScreen(
         }
 
         fun navigateBack() {
+            MewHubNotice.pendingPage = null
             val parentPage = previousPage ?: return
             if (onNavigatePage != null && onExternalBack != null) {
                 onExternalBack()
@@ -396,6 +406,13 @@ fun SettingsScreen(
 
         LaunchedEffect(page, currentPage) {
             if (page.name != currentPage) {
+                val requestedPage = runCatching { SettingsPage.valueOf(currentPage) }.getOrNull()
+                if (requestedPage != null &&
+                    requestedPage.isMewPage &&
+                    !requestedPage.isEnabledByPolicy()
+                ) {
+                    MewHubNotice.pendingPage = requestedPage
+                }
                 currentPage = page.name
             }
         }
@@ -416,7 +433,15 @@ fun SettingsScreen(
             if (!active || !rootActionsEnabled) return@ScreenActivityEffect
             val requestedPage = requestedPageName ?: return@ScreenActivityEffect
             val targetPage = runCatching { SettingsPage.valueOf(requestedPage) }.getOrNull()
-            if (targetPage == null || !targetPage.isEnabledByPolicy()) {
+            if (targetPage == null) {
+                onRequestedPageConsumed()
+                return@ScreenActivityEffect
+            }
+            if (!targetPage.isEnabledByPolicy()) {
+                if (targetPage.isMewPage) {
+                    MewHubNotice.pendingPage = targetPage
+                    openPage(SettingsPage.NuvioEnhanced)
+                }
                 onRequestedPageConsumed()
                 return@ScreenActivityEffect
             }
