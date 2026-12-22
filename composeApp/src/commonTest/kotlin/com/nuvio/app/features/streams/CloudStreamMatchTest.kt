@@ -512,4 +512,31 @@ class CloudStreamMatchTest {
         assertNull(emptyList<CloudStreamProviderTarget>().preferredCloudStreamDirectTarget())
         assertNull(listOf(plain, other).preferredCloudStreamDirectTarget())
     }
+
+    @Test
+    fun routeMismatchKindReportsOnlyTheKind() {
+        val request = CloudStreamSearchRequest(
+            title = "Show",
+            type = "series",
+            year = 2024,
+            season = 1,
+            episode = 1,
+        )
+        val matching = CloudStreamLoadItem(
+            providerId = "provider",
+            data = "loaded",
+            name = "Show",
+            type = CloudStreamTvType.TvSeries,
+            year = 2024,
+        )
+
+        assertNull(matching.routeMismatchKind(request))
+        assertEquals("year", matching.copy(year = 2020).routeMismatchKind(request))
+        assertEquals(
+            "title",
+            matching.copy(name = "Other Show", year = null)
+                .routeMismatchKind(request.copy(year = null)),
+        )
+        assertEquals("title+year", matching.copy(name = "Other Show", year = 2020).routeMismatchKind(request))
+    }
 }

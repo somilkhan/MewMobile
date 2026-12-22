@@ -305,6 +305,16 @@ internal suspend fun resolveCloudStreamProviderStreams(
                 }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                     ?: return null
+                loaded.routeMismatchKind(activeSearchRequest)?.let { kind ->
+                    // Providers legitimately rename titles, so this is a diagnostic
+                    // only: kind and lengths, never the raw titles.
+                    cloudStreamFetchLog.d {
+                        "cs-route-unverified kind=$kind titleLength=${loaded.name.length} " +
+                            "requestedTitleLength=${activeSearchRequest.title.length} " +
+                            "loadedYearPresent=${(loaded.year ?: loaded.name.normalizedCloudStreamSearchTitle().trailingCloudStreamReleaseYear()) != null} " +
+                            "requestedYearPresent=${activeSearchRequest.year != null} type=${activeSearchRequest.type}"
+                    }
+                }
                 val linkData = loaded.linkDataForCloudStreamRequest(activeSearchRequest)
                 if (linkData == null) {
                     lastError = recordCloudStreamFailure(lastError, IllegalStateException("CloudStream episode not found"))
@@ -953,6 +963,26 @@ private fun normalizeCloudStreamNuvioType(type: String): String = when (type.tri
     "tv", "show" -> "series"
     "livetv", "channel" -> "live"
     else -> type.trim().lowercase().ifBlank { "other" }
+}
+
+/**
+ * Diagnostic discriminator for a direct route whose loaded item disagrees with
+ * the request. Null means the route is consistent. Never rejects: providers
+ * legitimately rename titles.
+ */
+internal fun CloudStreamLoadItem.routeMismatchKind(request: CloudStreamSearchRequest): String? {
+    val loadedTitle = name.normalizedCloudStreamSearchTitle()
+    val titleMatches = request.titleCandidates.any { requested ->
+        loadedTitle.matchesRequestedCloudStreamTitle(requested.normalizedCloudStreamSearchTitle())
+    }
+    val loadedYear = year ?: loadedTitle.trailingCloudStreamReleaseYear()
+    val yearMismatch = request.year != null && loadedYear != null && loadedYear != request.year
+    return when {
+        !titleMatches && yearMismatch -> "title+year"
+        !titleMatches -> "title"
+        yearMismatch -> "year"
+        else -> null
+    }
 }
 
 internal fun String?.cloudStreamReleaseYear(): Int? =
