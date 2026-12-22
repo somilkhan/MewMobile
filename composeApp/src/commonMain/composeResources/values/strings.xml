@@ -3769,7 +3769,7 @@
     <string name="nuvio_enhanced_profile_stats_title">Concierge profile stats</string>
     <string name="nuvio_enhanced_profile_stats_desc">Shows small counts like watch queue, radar items and library size inside the Concierge panel.</string>
     <string name="nuvio_enhanced_cloudstream_home_title">CloudStream on Home</string>
-    <string name="nuvio_enhanced_cloudstream_home_desc">Controls whether CloudStream extension shelves and the CS3 pill appear on Home alongside add-on catalogs.</string>
+    <string name="nuvio_enhanced_cloudstream_home_desc">Always shows CloudStream shelves and the CS3 pill on Home, Auto only while no add-on catalogs are enabled, Off hides them. Stream extraction is unaffected.</string>
     <string name="nuvio_enhanced_cloudstream_home_always">Always</string>
     <string name="nuvio_enhanced_cloudstream_home_auto">Auto</string>
     <string name="nuvio_enhanced_cloudstream_home_off">Off</string>
