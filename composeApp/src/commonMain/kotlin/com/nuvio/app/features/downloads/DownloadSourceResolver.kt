@@ -1009,7 +1009,7 @@ internal class RemainingBudget(budgetMs: Long) {
 internal suspend fun <T> RemainingBudget.withRemainingTimeout(block: suspend () -> T): T? {
     val remaining = remainingMs()
     if (remaining <= 0L) return null
-    return withTimeoutOrNull(remaining, block)
+    return withTimeoutOrNull(remaining) { block() }
 }
 
 internal enum class DownloadPreferredQuality(val resolution: Int? = null) {
