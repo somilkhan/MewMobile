@@ -12,11 +12,13 @@ import com.nuvio.app.features.cloudstream.CloudStreamLoadItem
 import com.nuvio.app.features.cloudstream.CloudStreamRouteData
 import com.nuvio.app.features.cloudstream.CloudStreamEpisode
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
+import com.nuvio.app.features.cloudstream.CloudStreamPlatformRuntime
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.cloudstream.CloudStreamSearchItem
 import com.nuvio.app.features.cloudstream.CloudStreamSearchRouteIndex
 import com.nuvio.app.features.cloudstream.CloudStreamTvType
 import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
+import com.nuvio.app.features.cloudstream.isPermanentCloudStreamLoadFailure
 import com.nuvio.app.features.cloudstream.CloudStreamPlaybackSource
 import com.nuvio.app.features.cloudstream.sha256Hex
 import com.nuvio.app.features.cloudstream.sortCloudStreamEpisodes
@@ -117,6 +119,11 @@ internal fun cloudStreamProviderGroupsForRequest(
     }
     val targets = state.plugins
         .filter(CloudStreamPluginItem::isRunnable)
+        .filterNot { plugin ->
+            isPermanentCloudStreamLoadFailure(
+                CloudStreamPlatformRuntime.pluginLoadError(plugin.metadata.id.value),
+            )
+        }
         .filter { plugin ->
             plugin.matchesCloudStreamProviderScope(
                 type = type,

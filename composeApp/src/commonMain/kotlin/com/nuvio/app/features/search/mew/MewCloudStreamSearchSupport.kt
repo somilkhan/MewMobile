@@ -9,8 +9,10 @@ import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
 import com.nuvio.app.features.catalog.CatalogPage
 import com.nuvio.app.features.catalog.CatalogTarget
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
+import com.nuvio.app.features.cloudstream.CloudStreamPlatformRuntime
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.cloudstream.CloudStreamSearchRouteIndex
+import com.nuvio.app.features.cloudstream.isPermanentCloudStreamLoadFailure
 import com.nuvio.app.features.cloudstream.toMetaPreview
 import com.nuvio.app.features.home.HomeCatalogSection
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
@@ -38,7 +40,13 @@ internal fun cloudStreamSearchPlugins(
         shouldUseCloudStreamExtensions(tmdbEnabled) &&
         normalizedQuery.length >= CLOUDSTREAM_SEARCH_MIN_QUERY_LENGTH
     ) {
-        CloudStreamRepository.uiState.value.plugins.filter(CloudStreamPluginItem::isRunnable)
+        CloudStreamRepository.uiState.value.plugins
+            .filter(CloudStreamPluginItem::isRunnable)
+            .filterNot { plugin ->
+                isPermanentCloudStreamLoadFailure(
+                    CloudStreamPlatformRuntime.pluginLoadError(plugin.metadata.id.value),
+                )
+            }
     } else {
         emptyList()
     }

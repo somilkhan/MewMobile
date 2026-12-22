@@ -10,3 +10,12 @@ internal fun isCloudStreamPackageIntegrityFailure(message: String?): Boolean {
         "size mismatch" in normalized ||
         "sha-256 hash mismatch" in normalized
 }
+
+/**
+ * An integrity failure (package hash/size no longer matches metadata) cannot be
+ * fixed by retrying: drop the plugin from the search/stream fan-out while the
+ * backoff memo keeps it visible in Manage with its error. Transient load errors
+ * stay retryable.
+ */
+internal fun isPermanentCloudStreamLoadFailure(loadError: String?): Boolean =
+    isCloudStreamPackageIntegrityFailure(loadError)

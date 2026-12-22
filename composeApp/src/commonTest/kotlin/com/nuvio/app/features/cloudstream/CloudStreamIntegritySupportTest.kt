@@ -39,4 +39,20 @@ class CloudStreamIntegritySupportTest {
         assertFalse(isCloudStreamPackageIntegrityFailure("CloudStream plugin was not found"))
         assertFalse(isCloudStreamPackageIntegrityFailure("Timed out"))
     }
+
+    @Test
+    fun `only integrity failures are permanent`() {
+        assertTrue(
+            isPermanentCloudStreamLoadFailure(
+                "Installed CloudStream package SHA-256 no longer matches metadata",
+            ),
+        )
+        assertTrue(
+            isPermanentCloudStreamLoadFailure("Installed CloudStream package metadata size mismatch"),
+        )
+        // Transient load errors stay retryable.
+        assertFalse(isPermanentCloudStreamLoadFailure("java.lang.ClassNotFoundException: com.x.Provider"))
+        assertFalse(isPermanentCloudStreamLoadFailure("Timed out"))
+        assertFalse(isPermanentCloudStreamLoadFailure(null))
+    }
 }
