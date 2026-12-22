@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
  * source-level mistake; it is intentionally a plain JVM test.
  */
 class MewUpstreamDuplicateOptionTest {
-    private val setterPattern = Regex("""([A-Za-z0-9]+Repository)(?:::|\\.)(set[A-Za-z0-9]+)""")
+    private val setterPattern = Regex("""([A-Za-z0-9]+Repository)(?:::|\.)(set[A-Za-z0-9]+)""")
 
     /**
      * Shared setters that are deliberately also exposed on a Mew page, with the reason.
