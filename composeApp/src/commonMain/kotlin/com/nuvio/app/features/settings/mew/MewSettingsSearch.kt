@@ -81,14 +81,6 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         category = stringResource(SettingsCategory.Services.labelRes),
         icon = SettingsPage.AiAssistant.icon,
     )
-    addPage(
-        page = SettingsPage.NuvioEnhanced,
-        key = "nuvio-enhanced",
-        title = nuvioEnhancedPage,
-        description = stringResource(Res.string.settings_nuvio_enhanced_description),
-        category = enhancedCategory,
-        icon = Icons.Rounded.AutoAwesome,
-    )
     addRow(
         page = SettingsPage.MewDetails,
         key = "cinematic-detail-header",
@@ -169,50 +161,6 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         category = enhancedCategory,
         icon = Icons.Rounded.AutoAwesome,
     )
-    // Same gate as the Details page: the trailer rows are hidden there when the
-    // build cannot play trailers in-app, so do not offer them in search either.
-    if (detailHeroTrailerPlaybackSupported) {
-        addRow(
-            page = SettingsPage.MewDetails,
-            key = "hero-trailer-playback",
-            title = stringResource(Res.string.settings_meta_hero_trailer_playback),
-            description = stringResource(Res.string.settings_meta_hero_trailer_playback_description),
-            pageLabel = stringResource(SettingsPage.MewDetails.titleRes),
-            section = stringResource(Res.string.nuvio_enhanced_section_details_experience),
-            category = enhancedCategory,
-            icon = Icons.Rounded.PlayArrow,
-        )
-        addRow(
-            page = SettingsPage.MewDetails,
-            key = "hero-trailer-sound",
-            title = stringResource(Res.string.settings_meta_hero_trailer_sound),
-            description = stringResource(Res.string.settings_meta_hero_trailer_sound_description),
-            pageLabel = stringResource(SettingsPage.MewDetails.titleRes),
-            section = stringResource(Res.string.nuvio_enhanced_section_details_experience),
-            category = enhancedCategory,
-            icon = Icons.Rounded.PlayArrow,
-        )
-    }
-    addRow(
-        page = SettingsPage.MewDetails,
-        key = "show-episode-ratings",
-        title = stringResource(Res.string.settings_meta_show_episode_ratings),
-        description = stringResource(Res.string.settings_meta_show_episode_ratings_description),
-        pageLabel = stringResource(SettingsPage.MewDetails.titleRes),
-        section = stringResource(Res.string.nuvio_enhanced_section_details_experience),
-        category = enhancedCategory,
-        icon = Icons.Rounded.PlayArrow,
-    )
-    addRow(
-        page = SettingsPage.MewPlayer,
-        key = "content-warnings",
-        title = stringResource(Res.string.settings_playback_parental_guide),
-        description = stringResource(Res.string.settings_playback_parental_guide_description),
-        pageLabel = stringResource(SettingsPage.MewPlayer.titleRes),
-        section = stringResource(Res.string.nuvio_enhanced_section_player_tools),
-        category = enhancedCategory,
-        icon = Icons.Rounded.PlayArrow,
-    )
     addRow(
         page = SettingsPage.MewPlayer,
         key = "background-stream-prefetch",
@@ -283,15 +231,17 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         category = enhancedCategory,
         icon = Icons.Rounded.AutoAwesome,
     )
+    // Every Mew page entry comes from the section table, so a new page appears in
+    // search by adding its MewSettingsSection (unavailable pages are filtered out).
     MewSettingsSection.entries
-        .filter { it != MewSettingsSection.Hub && it.isAvailable }
+        .filter { it.isAvailable }
         .forEach { section ->
             addPage(
                 page = section.page,
                 key = "page-${section.name.lowercase()}",
                 title = stringResource(section.page.titleRes),
                 description = section.descriptionRes?.let { stringResource(it) }.orEmpty(),
-                icon = section.page.icon,
+                icon = section.icon,
             )
         }
     return entries
