@@ -507,6 +507,19 @@ object StreamsRepository {
                     return
                 }
 
+                // Nothing left can produce a stream: do not keep the overlay up.
+                val groupsNow = _uiState.value.groups
+                if (shouldAbandonAutoPlay(groups = groupsNow, timeoutElapsed = timeoutElapsed)) {
+                    val evaluation = evaluateAutoPlay()
+                    if (evaluation.stream == null) {
+                        groupsNow.firstNotNullOfOrNull(AddonStreamGroup::error)?.let { reason ->
+                            log.w { "auto-play gave up: $reason" }
+                        }
+                        settleAutoPlay(evaluation)
+                        return
+                    }
+                }
+
                 if (
                     _uiState.value.groups.areAutoPlaySourcesLoaded(
                         source = playerSettings.streamAutoPlaySource,
@@ -573,6 +586,7 @@ object StreamsRepository {
                 //   with 60s hard fallback to stream picker
                 if (timeoutSeconds <= 0 || isUnlimitedTimeout) {
                     timeoutElapsed = true
+                    updateAutoPlayAfterStreamsChanged()
                     // For unlimited: launch a hard 60s fallback to dismiss overlay
                     if (isUnlimitedTimeout) {
                         launch {
@@ -589,15 +603,7 @@ object StreamsRepository {
                     launch {
                         delay(timeoutSeconds * 1_000L)
                         timeoutElapsed = true
-                        if (!autoSelectTriggered) {
-                            val allStreams = _uiState.value.groups.flatMap { it.streams }
-                            if (allStreams.isNotEmpty()) {
-                                val evaluation = evaluateAutoPlay()
-                                if (evaluation.stream != null || !evaluation.hasPendingDebridCandidate) {
-                                    settleAutoPlay(evaluation)
-                                }
-                            }
-                        }
+                        updateAutoPlayAfterStreamsChanged()
                     }
                 }
             } else {
@@ -752,22 +758,24 @@ object StreamsRepository {
         // This hands over to playback: badges wait so they don't slow its start.
         deferredBadges?.pause()
         _uiState.update { current ->
-            if (!current.isAnyLoading && current.groups.none { it.isLoading }) {
-                current
-            } else {
-                val updatedGroups = current.groups.map { group ->
-                    if (group.isLoading) group.copy(isLoading = false) else group
-                }
-                current.copy(
-                    groups = updatedGroups,
-                    isAnyLoading = false,
-                    emptyStateReason = if (updatedGroups.isEmpty()) {
-                        current.emptyStateReason
-                    } else {
-                        updatedGroups.toEmptyStateReason(anyLoading = false)
-                    },
-                )
+            val updatedGroups = current.groups.map { group ->
+                if (group.isLoading) group.copy(isLoading = false) else group
             }
+            current.copy(
+                groups = updatedGroups,
+                isAnyLoading = false,
+                // Leaving the list or starting playback must not leave a pending
+                // auto-play overlay behind (it would spin forever on re-entry).
+                isDirectAutoPlayFlow = false,
+                showDirectAutoPlayOverlay = false,
+                autoPlayStream = null,
+                autoPlayCandidates = emptyList(),
+                emptyStateReason = if (updatedGroups.isEmpty()) {
+                    current.emptyStateReason
+                } else {
+                    updatedGroups.toEmptyStateReason(anyLoading = false)
+                },
+            )
         }
     }
 

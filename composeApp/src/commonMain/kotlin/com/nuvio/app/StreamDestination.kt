@@ -102,6 +102,11 @@ internal fun StreamDestination(
     }
     val pauseDescription = launch.pauseDescription
     val streamRouteScope = rememberCoroutineScope()
+    // Mew: popping the streams route while auto-play waits must settle the
+    // repository state, otherwise the overlay is shown again on re-entry.
+    DisposableEffect(Unit) {
+        onDispose { StreamsRepository.cancelLoading() }
+    }
     var autoPlayNavigationStarted by remember(route.launchId) { mutableStateOf(false) }
     var resolvingDebridStream by rememberSaveable(route.launchId) { mutableStateOf(false) }
     var resolvingYouTubeStream by rememberSaveable(route.launchId) { mutableStateOf(false) }

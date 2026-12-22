@@ -243,6 +243,18 @@ class StreamAutoPlayLoadingPolicyTest {
         )
     }
 
+    @Test
+    fun `autoplay is abandoned only when nothing can produce a stream`() {
+        val loading = listOf(group(addonId = "addon:a", isLoading = true))
+        val finishedEmpty = listOf(group(addonId = "addon:a", isLoading = false))
+        val withStream = listOf(group(addonId = "addon:a", isLoading = true, streamCount = 1))
+
+        assertFalse(shouldAbandonAutoPlay(loading, timeoutElapsed = false))
+        assertTrue(shouldAbandonAutoPlay(loading, timeoutElapsed = true))
+        assertTrue(shouldAbandonAutoPlay(finishedEmpty, timeoutElapsed = false))
+        assertFalse(shouldAbandonAutoPlay(withStream, timeoutElapsed = true))
+    }
+
     private fun group(
         addonId: String,
         isLoading: Boolean,

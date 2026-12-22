@@ -32,6 +32,18 @@ internal fun StreamsUiState.shouldUseLandscapeAutoPlayLoading(
 internal fun List<AddonStreamGroup>.hasSettledCloudStreamGroup(): Boolean =
     any { group -> group.isCloudStreamGroup && !group.isLoading && group.streams.isNotEmpty() }
 
+/**
+ * No candidate can produce a playable stream any more: every group finished
+ * without streams, or the auto-play wait timed out with nothing to play. In that
+ * case the overlay must close so the user gets the Streams list instead of a
+ * spinner forever.
+ */
+internal fun shouldAbandonAutoPlay(
+    groups: List<AddonStreamGroup>,
+    timeoutElapsed: Boolean,
+): Boolean = groups.none { group -> group.streams.isNotEmpty() } &&
+    (timeoutElapsed || groups.none { group -> group.isLoading })
+
 internal fun List<AddonStreamGroup>.areAutoPlaySourcesLoaded(
     source: StreamAutoPlaySource,
     installedAddonIds: Set<String>,
