@@ -3774,6 +3774,8 @@
     <string name="nuvio_enhanced_cloudstream_home_always">Always</string>
     <string name="nuvio_enhanced_cloudstream_home_auto">Auto</string>
     <string name="nuvio_enhanced_cloudstream_home_off">Off</string>
+    <string name="nuvio_enhanced_cs_auto_play_title">Auto-play CloudStream</string>
+    <string name="nuvio_enhanced_cs_auto_play_desc">Starts the best resolved CloudStream stream when you tap Play on a CloudStream title. Turn off to always see the stream list first.</string>
     <string name="nuvio_enhanced_smart_shelf_title">Smart Shelf Composer</string>
     <string name="nuvio_enhanced_smart_shelf_desc">Adds opt-in intelligent home shelves built from your progress, library and catalog signals.</string>
     <string name="nuvio_enhanced_release_digest_title">Release Radar Digest</string>

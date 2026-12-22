@@ -225,6 +225,16 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
     )
     addRow(
         page = SettingsPage.MewPlayer,
+        key = "cloudstream-auto-play",
+        title = stringResource(Res.string.nuvio_enhanced_cs_auto_play_title),
+        description = stringResource(Res.string.nuvio_enhanced_cs_auto_play_desc),
+        pageLabel = stringResource(SettingsPage.MewPlayer.titleRes),
+        section = stringResource(Res.string.nuvio_enhanced_section_player_tools),
+        category = enhancedCategory,
+        icon = Icons.Rounded.PlayArrow,
+    )
+    addRow(
+        page = SettingsPage.MewPlayer,
         key = "subtitle-sync",
         title = stringResource(Res.string.nuvio_enhanced_subtitle_sync_title),
         description = stringResource(Res.string.nuvio_enhanced_subtitle_sync_desc),

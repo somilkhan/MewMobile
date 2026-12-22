@@ -41,6 +41,7 @@ internal data class NuvioEnhancedSettingsUiState(
     val releaseRadarDigestEnabled: Boolean = false,
     val quietHomeModeEnabled: Boolean = false,
     val cloudStreamOnHome: NuvioCloudStreamHomeMode = NuvioCloudStreamHomeMode.Auto,
+    val cloudStreamAutoPlayEnabled: Boolean = true,
     val libraryHealthEnabled: Boolean = false,
     val statusBarVisible: Boolean = true,
     val playerStatusOverlayEnabled: Boolean = false,
@@ -195,6 +196,7 @@ private data class StoredNuvioEnhancedSettings(
     val releaseRadarDigestEnabled: Boolean = false,
     val quietHomeModeEnabled: Boolean = false,
     val cloudStreamOnHome: NuvioCloudStreamHomeMode = NuvioCloudStreamHomeMode.Auto,
+    val cloudStreamAutoPlayEnabled: Boolean = true,
     val libraryHealthEnabled: Boolean = false,
     val statusBarVisible: Boolean = true,
     val playerStatusOverlayEnabled: Boolean = false,
@@ -430,6 +432,10 @@ internal object NuvioEnhancedSettingsRepository {
         copy(cloudStreamOnHome = mode)
     }
 
+    fun setCloudStreamAutoPlayEnabled(enabled: Boolean) = update {
+        copy(cloudStreamAutoPlayEnabled = enabled)
+    }
+
     fun setLibraryHealthEnabled(enabled: Boolean) = update {
         copy(libraryHealthEnabled = enabled)
     }
@@ -542,6 +548,7 @@ internal object NuvioEnhancedSettingsRepository {
             releaseRadarDigestEnabled = stored.releaseRadarDigestEnabled,
             quietHomeModeEnabled = stored.quietHomeModeEnabled,
             cloudStreamOnHome = stored.cloudStreamOnHome,
+            cloudStreamAutoPlayEnabled = stored.cloudStreamAutoPlayEnabled,
             libraryHealthEnabled = stored.libraryHealthEnabled,
             statusBarVisible = stored.statusBarVisible,
             playerStatusOverlayEnabled = stored.playerStatusOverlayEnabled,

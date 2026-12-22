@@ -700,6 +700,15 @@ private fun NuvioEnhancedSettingsPageContent(
                     )
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsSwitchRow(
+                        title = stringResource(Res.string.nuvio_enhanced_cs_auto_play_title),
+                        description = stringResource(Res.string.nuvio_enhanced_cs_auto_play_desc),
+                        checked = settings.cloudStreamAutoPlayEnabled,
+                        isTablet = isTablet,
+                        highlighted = false,
+                        onCheckedChange = NuvioEnhancedSettingsRepository::setCloudStreamAutoPlayEnabled,
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
                         title = stringResource(Res.string.nuvio_enhanced_player_status_overlay_title),
                         description = stringResource(Res.string.nuvio_enhanced_player_status_overlay_desc),
                         checked = settings.playerStatusOverlayEnabled,
