@@ -147,6 +147,7 @@ object StreamsRepository {
                 "manual=$manualSelection force=$forceRefresh",
         )
         val isCloudStreamRoute = parseCloudStreamRouteId(videoId) != null
+        val routeProviderId = parseCloudStreamRouteId(videoId)?.providerId
         val cloudStreamRouteAutoPlay = !manualSelection && isCloudStreamRoute && cloudStreamAutoPlayEnabled
         val autoPlayMode = StreamAutoPlayPolicy.effectiveMode(
             settings = playerSettings,
@@ -281,6 +282,12 @@ object StreamsRepository {
             searchTitle = searchTitle,
             groupByRepository = pluginUiState.groupStreamsByRepository,
         )
+        val preferredCloudStreamGroupAddonId = routeProviderId?.let { providerId ->
+            mewExtras.cloudStreamGroups.firstOrNull { group ->
+                group.providerId == providerId ||
+                    group.providers.any { target -> target.providerId == providerId }
+            }?.addonId
+        }
         if (installedAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && usenetSource == null && mewExtras.isEmpty) {
             showOnlyDownloadedOrEmpty(
                 StreamsEmptyStateReason.NoAddonsInstalled,
@@ -362,6 +369,7 @@ object StreamsRepository {
             isDirectAutoPlayFlow = isDirectAutoPlayFlow,
             autoPlayDecided = true,
             showDirectAutoPlayOverlay = isDirectAutoPlayFlow,
+            preferredCloudStreamGroupAddonId = preferredCloudStreamGroupAddonId,
         )
 
         val badges = DeferredStreamBadges(scope, streamBadgeRules) { matched ->
@@ -405,6 +413,7 @@ object StreamsRepository {
                 } else StreamAutoPlaySelector.evaluateAutoPlayStream(
                     streams = _uiState.value.groups.autoPlayStreams(
                         cloudStreamFirst = cloudStreamRouteAutoPlay,
+                        preferredAddonId = _uiState.value.preferredCloudStreamGroupAddonId,
                     ),
                     mode = autoPlayMode,
                     regexPattern = playerSettings.streamAutoPlayRegex,

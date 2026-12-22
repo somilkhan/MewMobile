@@ -249,12 +249,19 @@ object StreamAutoPlaySelector {
 
 /**
  * Streams for auto-play. On a CloudStream route the CloudStream groups are
- * placed first (stable order otherwise), seeding the candidates with the
- * provider the user opened so its best resolved stream wins over addon noise.
+ * placed first (stable order otherwise), and [preferredAddonId] (the provider
+ * the user opened) comes before every other group, seeding the candidates with
+ * its best resolved stream.
  */
-internal fun List<AddonStreamGroup>.autoPlayStreams(cloudStreamFirst: Boolean): List<StreamItem> =
-    (if (cloudStreamFirst) sortedByDescending { it.isCloudStreamGroup } else this)
+internal fun List<AddonStreamGroup>.autoPlayStreams(
+    cloudStreamFirst: Boolean,
+    preferredAddonId: String? = null,
+): List<StreamItem> {
+    val ordered = if (cloudStreamFirst) sortedByDescending { it.isCloudStreamGroup } else this
+    val preferred = preferredAddonId?.let { id -> ordered.firstOrNull { it.addonId == id } }
+    return (listOfNotNull(preferred) + ordered.filterNot { it.addonId == preferred?.addonId })
         .flatMap { group -> group.streams }
+}
 
 data class StreamAutoPlayEvaluation(
     val stream: StreamItem? = null,

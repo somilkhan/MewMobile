@@ -68,6 +68,36 @@ class StreamCloudStreamAutoPlayTest {
         assertEquals(listOf(addonStream, csStream), groups.autoPlayStreams(cloudStreamFirst = false))
     }
 
+    @Test
+    fun `the opened provider group is seeded before other CS groups`() {
+        val addonStream = stream("addon", "https://addon.example/1.mp4")
+        val firstCs = stream("cloudstream:first", "https://cs.example/first.mp4")
+        val openedCs = stream("cloudstream:opened", "https://cs.example/opened.mp4")
+        val groups = listOf(
+            AddonStreamGroup(addonName = "Addon", addonId = "addon:a", streams = listOf(addonStream), isLoading = false),
+            AddonStreamGroup(
+                addonName = "First",
+                addonId = "cloudstream:first",
+                streams = listOf(firstCs),
+                isLoading = false,
+            ),
+            AddonStreamGroup(
+                addonName = "Opened",
+                addonId = "cloudstream:opened",
+                streams = listOf(openedCs),
+                isLoading = false,
+            ),
+        )
+
+        assertEquals(
+            listOf(openedCs, firstCs, addonStream),
+            groups.autoPlayStreams(
+                cloudStreamFirst = true,
+                preferredAddonId = "cloudstream:opened",
+            ),
+        )
+    }
+
     private fun stream(addonId: String, url: String): StreamItem =
         StreamItem(url = url, addonName = addonId, addonId = addonId)
 }

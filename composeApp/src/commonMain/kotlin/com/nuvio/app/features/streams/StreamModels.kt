@@ -381,6 +381,8 @@ data class StreamsUiState(
     val emptyStateReason: StreamsEmptyStateReason? = null,
     val autoPlayStream: StreamItem? = null,
     val autoPlayCandidates: List<StreamItem> = emptyList(),
+    /** On a CS route, the group of the provider the user opened (pinned in rankings). */
+    val preferredCloudStreamGroupAddonId: String? = null,
     val isDirectAutoPlayFlow: Boolean = false,
     val showDirectAutoPlayOverlay: Boolean = false,
     val overlayMessage: String? = null,

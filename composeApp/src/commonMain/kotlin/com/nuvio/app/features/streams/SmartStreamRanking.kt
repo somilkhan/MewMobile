@@ -320,7 +320,15 @@ internal object SmartStreamRanking {
                 SmartRankedStream(stream, info, score(info, device, target, runtime), index)
             }
         val decent = candidates.filterNot { it.info.isLowQuality }.ifEmpty { candidates }
-        val top = decent.maxWithOrNull(compareBy<SmartRankedStream> { it.score }.thenByDescending { it.index })
+        // On a CS route the opened provider's group is pinned ahead of the smart
+        // ranking, so "Play best for this device" stays on the provider the user
+        // came from (only when that group is actually listed/filtered in).
+        val preferredTop = listState.preferredCloudStreamGroupAddonId?.let { preferredId ->
+            decent.filter { ranked -> ranked.stream.addonId == preferredId }
+                .maxWithOrNull(compareBy<SmartRankedStream> { it.score }.thenByDescending { it.index })
+        }
+        val top = preferredTop
+            ?: decent.maxWithOrNull(compareBy<SmartRankedStream> { it.score }.thenByDescending { it.index })
         val best = top?.let { SmartPick(it.stream, it.info, reasons(it.info, device, target)) }
 
         val filters = settings.filters
