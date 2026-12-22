@@ -156,15 +156,23 @@ internal fun cloudStreamProviderGroupsForRequest(
                 ?: repositoryUrl.substringAfter("://").substringBefore('/').ifBlank { "CloudStream" }
             val groupId = "cloudstream-repo:${sha256Hex(repositoryUrl.encodeToByteArray()).take(16)}"
             val firstProvider = providers.first()
+            // The opened route's provider keeps its direct data as the preferred
+            // sub-target even when the repository group has more providers.
+            val preferredTarget = providers.preferredCloudStreamDirectTarget()
             CloudStreamProviderGroup(
                 addonId = groupId,
                 addonName = repositoryName,
-                providerId = firstProvider.providerId,
-                directData = firstProvider.directData.takeIf { providers.size == 1 },
+                providerId = preferredTarget?.providerId ?: firstProvider.providerId,
+                directData = preferredTarget?.directData
+                    ?: firstProvider.directData.takeIf { providers.size == 1 },
                 providers = providers.takeIf { providers.size > 1 }.orEmpty(),
             )
         }
 }
+
+/** The opened route's provider inside a repository group, if it is present. */
+internal fun List<CloudStreamProviderTarget>.preferredCloudStreamDirectTarget(): CloudStreamProviderTarget? =
+    firstOrNull { target -> target.directData != null }
 internal fun flattenCloudStreamProviderTasks(
     groups: List<CloudStreamProviderGroup>,
 ): List<CloudStreamProviderGroup> =

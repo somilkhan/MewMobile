@@ -496,4 +496,20 @@ class CloudStreamMatchTest {
                 ),
         )
     }
+
+    @Test
+    fun preferredDirectTargetIsTheOpenedRouteProvider() {
+        val plain = CloudStreamProviderTarget("plain", "Plain", "https://example.com/repo.json")
+        val opened = CloudStreamProviderTarget(
+            "opened",
+            "Opened",
+            "https://example.com/repo.json",
+            directData = "episode-data",
+        )
+        val other = CloudStreamProviderTarget("other", "Other", "https://example.com/repo.json")
+
+        assertEquals(opened, listOf(plain, opened, other).preferredCloudStreamDirectTarget())
+        assertNull(emptyList<CloudStreamProviderTarget>().preferredCloudStreamDirectTarget())
+        assertNull(listOf(plain, other).preferredCloudStreamDirectTarget())
+    }
 }
