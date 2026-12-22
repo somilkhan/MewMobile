@@ -1327,13 +1327,21 @@ private fun cancelInFlightLoadLinksRequests() {
                 ?: error("CloudStream plugin was not found")
             val provider = CloudStreamProviderRegistry.find(providerId)
                 ?: CloudStreamPlatformRuntime.provider(plugin)
-            if (provider == null) {
-                // Surface a memoized plugin load failure on the plugin card. Generic
-                // missing-provider failures keep the generic error below untouched.
+            val loadError = if (provider == null) {
+                // Surface a memoized plugin load failure on the plugin card, and
+                // keep its detail in the thrown message so callers are not left
+                // with a generic "adapter was not found".
                 CloudStreamPlatformRuntime.pluginLoadError(providerId)
-                    ?.let { setPluginLoadError(providerId, it) }
+                    ?.also { setPluginLoadError(providerId, it) }
+            } else {
+                null
             }
-            provider ?: error("CloudStream provider adapter was not found")
+            provider ?: error(
+                buildString {
+                    append("CloudStream provider adapter was not found")
+                    loadError?.let { append(": ").append(it) }
+                },
+            )
             val result = provider.block()
             // Success clears a stale load-memo error still shown on the plugin card,
             // but only if the card still shows that exact error (a newer failure may
