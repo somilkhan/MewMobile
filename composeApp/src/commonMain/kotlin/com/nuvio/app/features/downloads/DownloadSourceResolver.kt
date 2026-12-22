@@ -17,8 +17,6 @@ import com.nuvio.app.features.streams.StreamParser
 import com.nuvio.app.features.streams.buildCloudStreamSearchRequest
 import com.nuvio.app.features.streams.cloudStreamAddonId
 import com.nuvio.app.features.streams.cloudStreamProviderGroupsForRequest
-import com.nuvio.app.features.streams.cloudStreamSourcesToStreamItems
-import com.nuvio.app.features.streams.linkDataForCloudStreamRequest
 import com.nuvio.app.features.streams.resolveCloudStreamProviderStreams
 import com.nuvio.app.features.streams.streamAddonInstanceId
 import com.nuvio.app.features.streams.toStreamItem
@@ -32,6 +30,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.TimeSource
 
 data class DownloadSourceOption(
     val providerName: String,
@@ -554,75 +553,32 @@ internal object DownloadSourceResolver {
             return runCatching {
                 CloudStreamRepository.initialize()
                 val route = parseCloudStreamRouteId(target.videoId)
-                if (route != null && cloudStreamAddonId(route.providerId) == providerAddonId) {
-                    // Direct CloudStream route: load links for that exact episode/title.
-                    // Some providers expect the loaded payload (e.g. a JSON link list)
-                    // in loadLinks rather than the search URL, so fall back to a
-                    // load()-first resolution when the direct attempt yields nothing.
-                    val log = Logger.withTag("DownloadSources")
-                    var directError: Throwable? = null
-                    val directSources = try {
-                        withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
-                            CloudStreamRepository.loadLinks(route.providerId, route.data).getOrThrow()
-                        }
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (error: Throwable) {
-                        directError = error
-                        null
-                    }
-                    val sources = directSources?.takeIf { it.isNotEmpty() } ?: run {
-                        directError?.let { error ->
-                            log.w(error) {
-                                "CloudStream direct link load failed; retrying after load() provider=${route.providerId}"
-                            }
-                        }
-                        val loaded = withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
-                            CloudStreamRepository.load(route.providerId, route.data).getOrThrow()
-                        } ?: error("Timed out")
-                        val downloadRequest = target.cloudStreamSearchRequest(contentType)
-                            ?: error("CloudStream search title is unavailable")
-                        // The loaded item already is the route (or has no episode to
-                        // pick): reuse route.data instead of resolving a metadata
-                        // episode that may not match what the user opened.
-                        val linkData = (
-                            if (
-                                loaded.data == route.data ||
-                                (downloadRequest.season == null && downloadRequest.episode == null)
-                            ) {
-                                route.data
-                            } else {
-                                loaded.linkDataForCloudStreamRequest(downloadRequest)
-                            }
-                        ) ?: error("CloudStream episode not found")
-                        withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
-                            CloudStreamRepository.loadLinks(route.providerId, linkData).getOrThrow()
-                        } ?: error("Timed out")
-                    }
-                    cloudStreamSourcesToStreamItems(
-                        providerId = route.providerId,
-                        providerName = providerName,
-                        sources = sources,
-                    )
+                val routeProviderId = route?.providerId
+                val pluginId = if (routeProviderId != null && cloudStreamAddonId(routeProviderId) == providerAddonId) {
+                    routeProviderId
                 } else {
-                    // Search-based CloudStream provider group, resolved the same way the
-                    // Streams screen resolves it (title matching + loadLinks verification).
-                    val plugin = CloudStreamRepository.uiState.value.plugins
+                    CloudStreamRepository.uiState.value.plugins
                         .firstOrNull { cloudStreamAddonId(it.metadata.id.value) == providerAddonId }
+                        ?.metadata?.id?.value
                         ?: error("CloudStream provider unavailable: $providerAddonId")
-                    val group = CloudStreamProviderGroup(
-                        addonId = providerAddonId,
-                        addonName = providerName,
-                        providerId = plugin.metadata.id.value,
-                    )
-                    val resolved = withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
-                        resolveCloudStreamProviderStreams(
-                            providerGroup = group,
-                            request = target.cloudStreamSearchRequest(contentType),
-                        )
-                    }
-                    resolved?.streams.orEmpty()
                 }
+                val group = CloudStreamProviderGroup(
+                    addonId = providerAddonId,
+                    addonName = providerName,
+                    providerId = pluginId,
+                    directData = route?.takeIf { it.providerId == pluginId }?.data,
+                )
+                // One budget for the whole chain: resolveCloudStreamProviderStreams
+                // already tries direct loadLinks, load-first, the route index,
+                // externalId and search, so the download path must not wrap each
+                // stage in its own 300s timeout.
+                val budget = RemainingBudget(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS)
+                budget.withRemainingTimeout {
+                    resolveCloudStreamProviderStreams(
+                        providerGroup = group,
+                        request = target.cloudStreamSearchRequest(contentType),
+                    )
+                }?.streams.orEmpty()
             }
         }
         if (providerAddonId.startsWith("plugin:")) {
@@ -1031,6 +987,24 @@ private const val MANIFEST_LOAD_WAIT_MS = 8_000L
 private const val MAX_CONCURRENT_PROVIDERS = 4
 private const val MAX_CONCURRENT_EPISODE_SELECTIONS = 3
 private const val MAX_SOURCE_SEARCH_ATTEMPTS = 10
+
+/**
+ * One deadline for a chain of fallback requests. Each step gets whatever is left
+ * instead of a fresh full timeout, so the chain cannot outlive the budget.
+ */
+internal class RemainingBudget(budgetMs: Long) {
+    private val started = TimeSource.Monotonic.markNow()
+    private val budget = budgetMs
+
+    fun remainingMs(): Long =
+        (budget - started.elapsedNow().inWholeMilliseconds).coerceAtLeast(0L)
+}
+
+internal suspend fun <T> RemainingBudget.withRemainingTimeout(block: suspend () -> T): T? {
+    val remaining = remainingMs()
+    if (remaining <= 0L) return null
+    return withTimeoutOrNull(remaining, block)
+}
 
 internal enum class DownloadPreferredQuality(val resolution: Int? = null) {
     Best(null),
