@@ -7,6 +7,7 @@ import com.nuvio.app.features.cloudstream.CloudStreamTvType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -584,5 +585,21 @@ class CloudStreamMatchTest {
 
         // No episode 5 exists: the title must not pull in episode 6.
         assertNull(loaded.linkDataForCloudStreamRequest(request))
+    }
+
+    @Test
+    fun cacheKeyIncludesProviderRouteIdentity() {
+        val base = CloudStreamSearchRequest(
+            title = "Show",
+            type = "movie",
+            year = null,
+            season = null,
+            episode = null,
+        )
+        val providerA = base.copy(routeIdentity = "provider-a:abc123")
+        val providerB = base.copy(routeIdentity = "provider-b:abc123")
+
+        assertNotEquals(base.cacheKey, providerA.cacheKey)
+        assertNotEquals(providerA.cacheKey, providerB.cacheKey)
     }
 }

@@ -65,6 +65,11 @@ internal data class CloudStreamSearchRequest(
     val episodeTitle: String? = null,
     val externalId: String? = null,
     val genres: List<String> = emptyList(),
+    /**
+     * Provider/route identity (`providerId:dataHash`) so a cached search or
+     * session cannot be reused across different CloudStream providers.
+     */
+    val routeIdentity: String? = null,
 ) {
     val titleCandidates: List<String> =
         (listOf(title) + aliases)
@@ -74,7 +79,8 @@ internal data class CloudStreamSearchRequest(
     val cacheKey: String =
         "${type.trim().lowercase()}::${titleCandidates.joinToString("|") { it.lowercase() }}::" +
             "${year ?: ""}::${season ?: ""}::${episode ?: ""}::${episodeTitle.orEmpty().trim().lowercase()}::" +
-            "${externalId.orEmpty().lowercase()}::${genres.joinToString(",") { it.trim().lowercase() }}"
+            "${externalId.orEmpty().lowercase()}::${genres.joinToString(",") { it.trim().lowercase() }}::" +
+            routeIdentity.orEmpty()
 }
 
 internal fun cloudStreamAddonId(providerId: String): String =
@@ -575,6 +581,10 @@ internal fun buildCloudStreamSearchRequest(
         episodeTitle = episodeTitle,
         externalId = externalId,
         genres = meta?.genres.orEmpty(),
+        routeIdentity = parseCloudStreamRouteId(videoId)?.let { route ->
+            // Provider id plus a hash: never the raw opaque route data.
+            route.providerId + ":" + sha256Hex(route.data.encodeToByteArray()).take(16)
+        },
     )
 }
 
