@@ -78,11 +78,18 @@ internal object DownloadSubtitles {
         }
         currentCoroutineContext().ensureActive()
         // Only a run where every pending source succeeded may be marked complete;
-        // otherwise the failed sources stay pending for the next attempt.
+        // otherwise the failed sources stay pending for the next attempt. With
+        // nothing pending and an incomplete manifest, a previously failed source
+        // may simply have disappeared from the addon list: do not claim success.
+        val complete = downloadedSubtitleManifestComplete(
+            hadFailure = hadFailure,
+            attemptedPending = pending.isNotEmpty(),
+            previouslyComplete = manifest.complete,
+        )
         runCatching {
             storage.write(
                 "manifest.json",
-                json.encodeToString(SubtitleManifest(complete = !hadFailure, tracks = saved)),
+                json.encodeToString(SubtitleManifest(complete = complete, tracks = saved)),
             )
         }
         Unit
@@ -121,6 +128,17 @@ internal fun mergeDownloadedSubtitle(
     tracks: List<DownloadedSubtitle>,
     track: DownloadedSubtitle,
 ): List<DownloadedSubtitle> = tracks.filterNot { it.sourceUrl == track.sourceUrl } + track
+
+/**
+ * `complete` only when every pending source succeeded. If nothing was pending and
+ * the manifest was not complete, keep it incomplete: a previously failed source
+ * may have disappeared from the addon list instead of being fixed.
+ */
+internal fun downloadedSubtitleManifestComplete(
+    hadFailure: Boolean,
+    attemptedPending: Boolean,
+    previouslyComplete: Boolean,
+): Boolean = !hadFailure && (attemptedPending || previouslyComplete)
 
 internal expect class DownloadSubtitleStorage(localVideoUri: String) {
     fun read(fileName: String): String?
