@@ -3,6 +3,8 @@ package com.nuvio.app.features.updater
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -13,14 +15,19 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.updates_download_checksum_mismatch
 import nuvio.composeapp.generated.resources.updates_download_failed_http
 import nuvio.composeapp.generated.resources.updates_downloaded_file_missing
 import nuvio.composeapp.generated.resources.updates_empty_download_body
+import nuvio.composeapp.generated.resources.updates_install_downgrade
+import nuvio.composeapp.generated.resources.updates_install_signature_mismatch
+import nuvio.composeapp.generated.resources.updates_install_unreadable_apk
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.jetbrains.compose.resources.getString
 import java.io.File
 import java.io.FileOutputStream
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 object AndroidAppUpdaterPlatform {
@@ -81,6 +88,7 @@ object AndroidAppUpdaterPlatform {
     suspend fun downloadApk(
         assetUrl: String,
         assetName: String,
+        expectedSha256: String?,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
@@ -96,6 +104,7 @@ object AndroidAppUpdaterPlatform {
                 .url(assetUrl)
                 .build()
 
+            val sha256 = MessageDigest.getInstance("SHA-256")
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     error(runBlocking { getString(Res.string.updates_download_failed_http, response.code) })
@@ -113,11 +122,20 @@ object AndroidAppUpdaterPlatform {
                             currentCoroutineContext().ensureActive()
                             if (read <= 0) break
                             output.write(buffer, 0, read)
+                            sha256.update(buffer, 0, read)
                             downloadedBytes += read
                             onProgress(downloadedBytes, totalBytes)
                         }
                         output.flush()
                     }
+                }
+            }
+
+            if (expectedSha256 != null) {
+                val actualSha256 = sha256.digest().toHex()
+                if (!actualSha256.equals(expectedSha256.trim(), ignoreCase = true)) {
+                    destination.delete()
+                    error(runBlocking { getString(Res.string.updates_download_checksum_mismatch) })
                 }
             }
 
@@ -153,6 +171,7 @@ object AndroidAppUpdaterPlatform {
         val context = requireContext()
         val apkFile = File(path)
         check(apkFile.exists()) { runBlocking { getString(Res.string.updates_downloaded_file_missing) } }
+        verifyDownloadedApk(context, apkFile)
 
         val apkUri = FileProvider.getUriForFile(
             context,
@@ -167,6 +186,62 @@ object AndroidAppUpdaterPlatform {
 
         context.startActivity(intent)
     }
+
+    private fun verifyDownloadedApk(context: Context, apkFile: File) {
+        val packageManager = context.packageManager
+        val archive = packageManager.getPackageArchiveInfo(apkFile.absolutePath, packageInfoFlags())
+        val installed = packageManager.getPackageInfo(context.packageName, packageInfoFlags())
+
+        when (
+            evaluateApkInstall(
+                archiveVersionCode = archive?.versionCodeCompat(),
+                archiveSignerSha256 = archive?.signerSha256().orEmpty(),
+                installedVersionCode = installed.versionCodeCompat(),
+                installedSignerSha256 = installed.signerSha256(),
+            )
+        ) {
+            ApkInstallDecision.Allow -> Unit
+            ApkInstallDecision.RejectUnreadableApk ->
+                error(runBlocking { getString(Res.string.updates_install_unreadable_apk) })
+            ApkInstallDecision.RejectSignerMismatch ->
+                error(runBlocking { getString(Res.string.updates_install_signature_mismatch) })
+            ApkInstallDecision.RejectDowngrade ->
+                error(runBlocking { getString(Res.string.updates_install_downgrade) })
+        }
+    }
+
+    private fun packageInfoFlags(): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            @Suppress("DEPRECATION")
+            PackageManager.GET_SIGNATURES
+        }
+
+    private fun PackageInfo.versionCodeCompat(): Long =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            longVersionCode
+        } else {
+            @Suppress("DEPRECATION")
+            versionCode.toLong()
+        }
+
+    private fun PackageInfo.signerSha256(): Set<String> {
+        val signers = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            signingInfo?.apkContentsSigners
+        } else {
+            @Suppress("DEPRECATION")
+            signatures
+        }.orEmpty()
+        val digest = MessageDigest.getInstance("SHA-256")
+        return signers.mapTo(mutableSetOf()) { signature ->
+            digest.reset()
+            digest.digest(signature.toByteArray()).toHex()
+        }
+    }
+
+    private fun ByteArray.toHex(): String =
+        joinToString(separator = "") { byte -> byte.toUByte().toString(16).padStart(2, '0') }
 
     private fun preferences() = requireContext().getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
 
