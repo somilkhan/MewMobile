@@ -1100,6 +1100,26 @@ private class AndroidDexCloudStreamProvider(
                 "returned=${completed ?: "timeout"} links=${linkSnapshot.size} subtitles=${subtitleSnapshot.size}",
         )
 
+        if (completed == true && linkSnapshot.isEmpty()) {
+            // A provider that finished "successfully" with no links either had an
+            // empty source list or swallowed an extractor exception. Snapshot the
+            // registered extractors (names/URLs only, never raw route data) so one
+            // device run can tell the two apart.
+            val pluginExtractors = extractorApis
+                .filter { it.sourcePlugin == api.sourcePlugin }
+                .distinct()
+            RuntimeDiagnostics.recordLog(
+                "cs-load-links-empty provider=${api.name} " +
+                    "dataKind=${cloudStreamLoadDataKind(route.data)} dataLength=${route.data.length} " +
+                    "extractors=${pluginExtractors.size} " +
+                    "extractorNames=${pluginExtractors.joinToString(",") { it.name }} " +
+                    "extractorMainUrls=${pluginExtractors.map { it.mainUrl }.distinct().joinToString(",")} " +
+                    "extractorSourcePlugins=${pluginExtractors.map { it.sourcePlugin }.distinct().size} " +
+                    "callbacks=${emittedLinks.size} subtitles=${subtitleSnapshot.size}",
+                DiagnosticLogSeverity.Warn,
+            )
+        }
+
         if (completed == null) {
             log.w {
                 "CloudStream loadLinks timed out provider=${api.name} " +
