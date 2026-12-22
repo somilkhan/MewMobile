@@ -118,8 +118,11 @@ internal fun cloudStreamProviderGroupsForRequest(
     val targets = state.plugins
         .filter(CloudStreamPluginItem::isRunnable)
         .filter { plugin ->
-            plugin.metadata.id.value == directRoute?.providerId ||
-                plugin.supportsCloudStreamRequest(type, request)
+            plugin.matchesCloudStreamProviderScope(
+                type = type,
+                request = request,
+                directRoute = directRoute,
+            )
         }
         .sortedWith(
             compareBy<CloudStreamPluginItem> { plugin ->
@@ -586,6 +589,21 @@ internal fun CloudStreamPluginItem.supportsCloudStreamRequest(
     type = type,
     genres = request?.genres.orEmpty(),
 )
+
+/**
+ * Provider scope for one fan-out. A direct `cloudstream:` route names exactly one
+ * provider (the fetch gate accepts it even when its declared type does not match);
+ * any other request keeps the declared-type eligibility rules.
+ */
+internal fun CloudStreamPluginItem.matchesCloudStreamProviderScope(
+    type: String,
+    request: CloudStreamSearchRequest?,
+    directRoute: CloudStreamRouteData?,
+): Boolean = if (directRoute != null) {
+    metadata.id.value == directRoute.providerId
+} else {
+    supportsCloudStreamRequest(type, request)
+}
 
 /** Pure provider-type eligibility logic so supported CloudStream types stay regression-tested. */
 internal fun cloudStreamTypeSupportsRequest(
