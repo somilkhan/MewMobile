@@ -247,6 +247,15 @@ object StreamAutoPlaySelector {
     }
 }
 
+/**
+ * Streams for auto-play. On a CloudStream route the CloudStream groups are
+ * placed first (stable order otherwise), seeding the candidates with the
+ * provider the user opened so its best resolved stream wins over addon noise.
+ */
+internal fun List<AddonStreamGroup>.autoPlayStreams(cloudStreamFirst: Boolean): List<StreamItem> =
+    (if (cloudStreamFirst) sortedByDescending { it.isCloudStreamGroup } else this)
+        .flatMap { group -> group.streams }
+
 data class StreamAutoPlayEvaluation(
     val stream: StreamItem? = null,
     val readyStreams: List<StreamItem> = emptyList(),

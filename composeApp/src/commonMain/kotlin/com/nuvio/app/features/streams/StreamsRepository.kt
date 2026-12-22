@@ -7,6 +7,7 @@ import com.nuvio.app.core.logging.InAppLogger
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.enabledAddons
+import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.features.debrid.DirectDebridStreamPreparer
 import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.debrid.DebridStreamPresentation
@@ -19,6 +20,7 @@ import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.plugins.PluginsUiState
 import com.nuvio.app.features.servers.ServerStreams
+import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
 import com.nuvio.app.features.usenet.BuiltInUsenetOrder
 import com.nuvio.app.features.usenet.UsenetPlayback
 import com.nuvio.app.features.usenet.UsenetRepository
@@ -134,6 +136,9 @@ object StreamsRepository {
 
         PlayerSettingsRepository.ensureLoaded()
         val playerSettings = PlayerSettingsRepository.uiState.value
+        NuvioEnhancedSettingsRepository.ensureLoaded()
+        val cloudStreamAutoPlayEnabled =
+            NuvioEnhancedSettingsRepository.uiState.value.cloudStreamAutoPlayEnabled
         val debridSettings = DebridSettingsRepository.snapshot()
         val streamBadgeRules = StreamBadgeSettingsRepository.snapshot()
         InAppLogger.info(
@@ -141,7 +146,13 @@ object StreamsRepository {
             "Loading streams type=$type id=$videoId season=${season ?: -1} episode=${episode ?: -1} " +
                 "manual=$manualSelection force=$forceRefresh",
         )
-        val autoPlayMode = playerSettings.streamAutoPlayMode
+        val isCloudStreamRoute = parseCloudStreamRouteId(videoId) != null
+        val cloudStreamRouteAutoPlay = !manualSelection && isCloudStreamRoute && cloudStreamAutoPlayEnabled
+        val autoPlayMode = StreamAutoPlayPolicy.effectiveMode(
+            settings = playerSettings,
+            cloudStreamRoute = !manualSelection && isCloudStreamRoute,
+            cloudStreamAutoPlayEnabled = cloudStreamAutoPlayEnabled,
+        )
         val smartSettings = SmartStreamSettingsRepository.state.value
         val smartAutoPlay = !manualSelection && smartSettings.autoPlay
         val smartDevice = if (smartAutoPlay) currentSmartDeviceProfile() else null
@@ -392,7 +403,9 @@ object StreamsRepository {
                 if (smartAutoPlay && !bingeGroupOnly) {
                     smartRanking()?.let(::smartEvaluation) ?: StreamAutoPlayEvaluation()
                 } else StreamAutoPlaySelector.evaluateAutoPlayStream(
-                    streams = _uiState.value.groups.flatMap { it.streams },
+                    streams = _uiState.value.groups.autoPlayStreams(
+                        cloudStreamFirst = cloudStreamRouteAutoPlay,
+                    ),
                     mode = autoPlayMode,
                     regexPattern = playerSettings.streamAutoPlayRegex,
                     source = playerSettings.streamAutoPlaySource,
@@ -498,6 +511,7 @@ object StreamsRepository {
                     _uiState.value.groups.areAutoPlaySourcesLoaded(
                         source = playerSettings.streamAutoPlaySource,
                         installedAddonIds = autoPlayAddonIds,
+                        cloudStreamSettled = _uiState.value.groups.hasSettledCloudStreamGroup(),
                     )
                 ) {
                     settleAutoPlay(evaluateAutoPlay())
