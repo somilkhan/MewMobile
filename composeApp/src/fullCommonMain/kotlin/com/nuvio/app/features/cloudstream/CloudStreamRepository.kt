@@ -833,7 +833,10 @@ actual object CloudStreamRepository {
     actual suspend fun load(providerId: String, data: String): Result<CloudStreamLoadItem> {
         initialize()
         val operationProfileId = currentProfileId
-        val cacheKey = "$operationProfileId\\u0000$providerId\\u0000$data"
+        // Registry revision invalidates cached results after enable/disable,
+        // removal or update instead of serving a stale provider response.
+        val registryRevision = _uiState.value.registryRevision
+        val cacheKey = "$operationProfileId\\u0000$providerId\\u0000$data\\u0000$registryRevision"
         val now = currentEpochMillis()
         val cachedItem = loadResultCacheMutex.withLock {
             val entry = loadResultCache[cacheKey]
@@ -867,7 +870,7 @@ actual object CloudStreamRepository {
                         expiresAtEpochMs = currentEpochMillis() + LOAD_RESULT_CACHE_TTL_MS,
                     )
                     loadResultCache[cacheKey] = cached
-                    loadResultCache["$operationProfileId\\u0000$providerId\\u0000${item.data}"] = cached
+                    loadResultCache["$operationProfileId\\u0000$providerId\\u0000${item.data}\\u0000$registryRevision"] = cached
                     while (loadResultCache.size > LOAD_RESULT_CACHE_MAX_ENTRIES) {
                         loadResultCache.remove(loadResultCache.entries.first().key)
                     }
@@ -889,7 +892,10 @@ actual object CloudStreamRepository {
     actual suspend fun loadLinks(providerId: String, data: String): Result<List<CloudStreamPlaybackSource>> {
         initialize()
         val operationProfileId = currentProfileId
-        val requestKey = operationProfileId.toString() + "\u0000" + providerId + "\u0000" + data
+        // Same revision guard as load(): a disabled/removed/updated plugin must
+        // not answer from a cache filled by its previous registration.
+        val registryRevision = _uiState.value.registryRevision
+        val requestKey = operationProfileId.toString() + "\u0000" + providerId + "\u0000" + data + "\u0000" + registryRevision
         val now = currentEpochMillis()
         loadLinksCacheMutex.withLock {
             loadLinksCache[requestKey]
