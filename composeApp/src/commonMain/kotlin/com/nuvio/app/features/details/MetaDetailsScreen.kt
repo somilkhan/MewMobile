@@ -217,6 +217,25 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 private val watchedMarkerDiagnosticLog = Logger.withTag("WatchedMarkerDiag")
+private val metaLoadLog = Logger.withTag("MetaDetailsLoad")
+
+/**
+ * A loaded meta may use a different form than the card that opened it (a CS
+ * provider can label a Movie card while load() returns a series). Movie and the
+ * episodic forms are interchangeable; anything else (live, channel, unknown)
+ * is a truly different content form and stays rejected.
+ */
+internal fun isCompatibleMetaForm(requested: String, loaded: String): Boolean {
+    fun String.form(): String? = when {
+        equals("movie", ignoreCase = true) -> "movie"
+        isEpisodicType() -> "series"
+        else -> null
+    }
+    if (requested.equals(loaded, ignoreCase = true)) return true
+    val requestedForm = requested.form() ?: return false
+    val loadedForm = loaded.form() ?: return false
+    return requestedForm in setOf("movie", "series") && loadedForm in setOf("movie", "series")
+}
 
 @Composable
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -252,8 +271,19 @@ fun MetaDetailsScreen(
         shuffleWasInactive = !active
     }
     val uiState by MetaDetailsRepository.uiState.collectAsStateWithLifecycle()
-    val displayedMeta = uiState.meta?.takeIf { it.type == type && it.id == id }
-        ?: MetaDetailsRepository.peek(type, id)
+    val displayedMeta = uiState.meta?.let { meta ->
+        when {
+            meta.id != id -> null
+            meta.type == type -> meta
+            isCompatibleMetaForm(requested = type, loaded = meta.type) -> {
+                metaLoadLog.d {
+                    "Accepted loaded meta type mismatch requested=$type produced=${meta.type} idLength=${id.length}"
+                }
+                meta
+            }
+            else -> null
+        }
+    } ?: MetaDetailsRepository.peek(type, id)
     val metaScreenSettingsUiState by remember {
         MetaScreenSettingsRepository.ensureLoaded()
         MetaScreenSettingsRepository.uiState
