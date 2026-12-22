@@ -887,4 +887,4 @@ internal fun String.isSupportedDownloadUrl(): Boolean {
  * so both the source list and the enqueue gate reject it.
  */
 internal fun isDownloadableStreamType(streamType: String?): Boolean =
-    streamType?.trim()?.lowercase() !in setOf("hls", "dash")
+    streamType?.trim()?.lowercase() !in setOf("hls", "dash", "m3u8", "mpd")

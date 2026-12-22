@@ -11,6 +11,9 @@ class DownloadStreamTypeTest {
         assertFalse(isDownloadableStreamType("HLS"))
         assertFalse(isDownloadableStreamType(" dash "))
         assertFalse(isDownloadableStreamType("Dash"))
+        // Alias type names used by some add-ons.
+        assertFalse(isDownloadableStreamType("m3u8"))
+        assertFalse(isDownloadableStreamType("MPD"))
     }
 
     @Test
