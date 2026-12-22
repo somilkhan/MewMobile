@@ -28,6 +28,8 @@ internal data class GitHubAssetDto(
     @SerialName("browser_download_url") val browserDownloadUrl: String,
     val size: Long? = null,
     @SerialName("content_type") val contentType: String? = null,
+    /** GitHub reports "sha256:<hex>" for uploaded assets when available. */
+    val digest: String? = null,
 )
 
 internal class NoChannelReleaseException : IllegalStateException()
@@ -87,6 +89,10 @@ internal object AppUpdaterRepository {
                 assetName = asset.name,
                 assetUrl = asset.browserDownloadUrl,
                 assetSizeBytes = asset.size,
+                assetSha256 = asset.digest
+                    ?.removePrefix("sha256:")
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() },
             )
         }
     }
