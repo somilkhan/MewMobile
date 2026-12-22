@@ -78,6 +78,28 @@ internal data class CloudStreamSearchRequest(
 internal fun cloudStreamAddonId(providerId: String): String =
     "cloudstream:${sha256Hex(providerId.encodeToByteArray()).take(16)}"
 
+private val genericCloudStreamFailureMessages = setOf(
+    "CloudStream episode not found",
+    "No links found",
+    "CloudStream search title is unavailable",
+)
+
+/**
+ * Keeps the first meaningful provider failure: a later generic "nothing matched"
+ * error must not hide the root cause, and cancellation-derived exceptions
+ * (including internal timeouts) are never stored.
+ */
+internal fun recordCloudStreamFailure(current: Throwable?, candidate: Throwable?): Throwable? {
+    if (candidate == null || candidate is CancellationException) return current
+    if (current == null) return candidate
+    val currentIsGeneric = current.isGenericCloudStreamFailure()
+    val candidateIsGeneric = candidate.isGenericCloudStreamFailure()
+    return if (currentIsGeneric && !candidateIsGeneric) candidate else current
+}
+
+private fun Throwable.isGenericCloudStreamFailure(): Boolean =
+    this is IllegalStateException && message in genericCloudStreamFailureMessages
+
 internal fun cloudStreamProviderGroupsForRequest(
     type: String,
     request: CloudStreamSearchRequest?,
@@ -225,7 +247,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
             providerGroup.directData?.let { directData ->
                 val directSources = runCatchingUnlessCancelled {
                     CloudStreamRepository.loadLinks(providerGroup.providerId, directData).getOrThrow()
-                }.onFailure { error -> lastError = error }
+                }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                 val directStreams = directSources?.let { sources ->
                     cloudStreamSourcesToStreamItems(
@@ -244,7 +266,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
             ): List<StreamItem>? {
                 val loaded = runCatchingUnlessCancelled {
                     CloudStreamRepository.load(providerGroup.providerId, match.data).getOrThrow()
-                }.onFailure { error -> lastError = error }
+                }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                     ?: return null
                 if (!loaded.matchesCloudStreamRequest(
@@ -256,13 +278,13 @@ internal suspend fun resolveCloudStreamProviderStreams(
 
                 val linkData = loaded.linkDataForCloudStreamRequest(activeSearchRequest)
                 if (linkData == null) {
-                    lastError = IllegalStateException("CloudStream episode not found")
+                    lastError = recordCloudStreamFailure(lastError, IllegalStateException("CloudStream episode not found"))
                     return null
                 }
 
                 val sources = runCatchingUnlessCancelled {
                     CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
-                }.onFailure { error -> lastError = error }
+                }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                     ?: return null
                 return cloudStreamSourcesToStreamItems(
@@ -271,7 +293,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
                     sources = sources,
                 ).takeIf { streams -> streams.isNotEmpty() }
                     ?: run {
-                        lastError = IllegalStateException("No links found")
+                        lastError = recordCloudStreamFailure(lastError, IllegalStateException("No links found"))
                         null
                     }
             }
@@ -279,17 +301,17 @@ internal suspend fun resolveCloudStreamProviderStreams(
             suspend fun resolveFromRouteData(routeData: String): List<StreamItem>? {
                 val loaded = runCatchingUnlessCancelled {
                     CloudStreamRepository.load(providerGroup.providerId, routeData).getOrThrow()
-                }.onFailure { error -> lastError = error }
+                }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                     ?: return null
                 val linkData = loaded.linkDataForCloudStreamRequest(activeSearchRequest)
                 if (linkData == null) {
-                    lastError = IllegalStateException("CloudStream episode not found")
+                    lastError = recordCloudStreamFailure(lastError, IllegalStateException("CloudStream episode not found"))
                     return null
                 }
                 val sources = runCatchingUnlessCancelled {
                     CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
-                }.onFailure { error -> lastError = error }
+                }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                     ?: return null
                 return cloudStreamSourcesToStreamItems(
@@ -298,7 +320,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
                     sources = sources,
                 ).takeIf { streams -> streams.isNotEmpty() }
                     ?: run {
-                        lastError = IllegalStateException("No links found")
+                        lastError = recordCloudStreamFailure(lastError, IllegalStateException("No links found"))
                         null
                     }
             }
@@ -328,14 +350,14 @@ internal suspend fun resolveCloudStreamProviderStreams(
             activeSearchRequest.externalId?.let { externalId ->
                 val loaded = runCatchingUnlessCancelled {
                     CloudStreamRepository.loadByExternalId(providerGroup.providerId, externalId).getOrThrow()
-                }.onFailure { error -> lastError = error }
+                }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                 if (loaded != null) {
                     val linkData = loaded.linkDataForCloudStreamRequest(activeSearchRequest)
                     if (linkData != null) {
                         val directSources = runCatchingUnlessCancelled {
                             CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
-                        }.onFailure { error -> lastError = error }
+                        }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                             .getOrNull()
                         if (directSources != null) {
                             val directStreams = cloudStreamSourcesToStreamItems(
@@ -355,7 +377,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
                         ?.getOrThrow()
                         .orEmpty()
                         .distinctBy { item -> item.type to item.data }
-                }.onFailure { error -> lastError = error }
+                }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrDefault(emptyList())
 
                 val strictMatches = searchResults.bestCloudStreamMatches(activeSearchRequest)
