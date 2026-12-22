@@ -34,6 +34,21 @@ fun parseCloudStreamRouteId(value: String): CloudStreamRouteData? {
     return CloudStreamRouteData(providerId = providerId, data = data)
 }
 
+/**
+ * Last path segment of a link when it looks like a file name (2-5 alphanumeric
+ * extension). Used as the download filename hint so the saved container matches
+ * the provider's URL instead of always defaulting to .mp4.
+ */
+internal fun downloadFileNameHintFromUrl(url: String): String? {
+    val path = url.substringBefore('?').substringBefore('#').trimEnd('/')
+    val last = path.substringAfterLast('/')
+    if (last.isBlank() || last.startsWith(".")) return null
+    val extension = last.substringAfterLast('.', missingDelimiterValue = "")
+        .lowercase()
+        .trim()
+    return last.takeIf { extension.length in 2..5 && extension.all(Char::isLetterOrDigit) }
+}
+
 fun CloudStreamSearchItem.toMetaPreview(): MetaPreview = MetaPreview(
     id = cloudStreamRouteId(providerId, data),
     type = type.nuvioType,
@@ -133,6 +148,10 @@ fun CloudStreamPlaybackSource.toStreamItem(
         behaviorHints = StreamBehaviorHints(
             notWebReady = requestHeaders.isNotEmpty(),
             proxyHeaders = requestHeaders.takeIf { it.isNotEmpty() }?.let { StreamProxyHeaders(request = it) },
+            // Extensionless provider URLs still fall back to the default
+            // container, but a named link keeps its real extension (e.g. .mkv)
+            // instead of being saved as .mp4.
+            filename = downloadFileNameHintFromUrl(parsedUrl.url),
         ),
         externalSubtitles = subtitles.map { subtitle ->
             StreamSubtitle(

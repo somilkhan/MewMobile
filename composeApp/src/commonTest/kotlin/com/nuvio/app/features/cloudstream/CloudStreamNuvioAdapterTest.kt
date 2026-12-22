@@ -290,6 +290,21 @@ class CloudStreamNuvioAdapterTest {
     }
 
     @Test
+    fun fileNameHintKeepsTheProviderContainer() {
+        assertEquals(
+            "movie.mkv",
+            downloadFileNameHintFromUrl("https://cdn.example/movie.mkv?token=1"),
+        )
+        assertEquals(
+            "episode.mp4",
+            downloadFileNameHintFromUrl("https://cdn.example/episode.mp4"),
+        )
+        // Extensionless links keep the default container.
+        assertNull(downloadFileNameHintFromUrl("https://cdn.example/play/42"))
+        assertNull(downloadFileNameHintFromUrl("https://cdn.example/"))
+    }
+
+    @Test
     fun liveDetailsUseProviderTitleInsteadOfHardcodedLabel() {
         val details = CloudStreamLoadItem(
             providerId = "https://example.com/repo.json#LiveProvider",
