@@ -96,6 +96,7 @@ import nuvio.composeapp.generated.resources.compose_search_empty_no_search_catal
 import nuvio.composeapp.generated.resources.compose_search_placeholder
 import nuvio.composeapp.generated.resources.compose_search_recent_searches
 import nuvio.composeapp.generated.resources.compose_search_remove_recent_search
+import nuvio.composeapp.generated.resources.search_scope_all_providers
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -425,6 +426,19 @@ fun SearchScreen(
                         }
 
                         else -> {
+                            item(key = "search_scope_caption") {
+                                Text(
+                                    text = stringResource(Res.string.search_scope_all_providers),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(
+                                        start = homeSectionPadding,
+                                        end = homeSectionPadding,
+                                        top = 4.dp,
+                                        bottom = 8.dp,
+                                    ),
+                                )
+                            }
                             items(
                                 items = uiState.sections.withDuplicateSafeLazyKeys { section -> section.key },
                                 key = { section -> section.lazyKey },
