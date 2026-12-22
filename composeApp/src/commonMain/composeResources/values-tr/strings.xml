@@ -3197,4 +3197,31 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="mew_cs_picker_clear_search">Aramayı temizle</string>
     <string name="mew_cs_home_empty_title">Bu uzantıdan raf gelmedi</string>
     <string name="mew_cs_home_empty_message">%1$s hiç raf döndürmedi. Başka bir uzantı deneyin veya yeniden deneyin.</string>
+    <string name="mew_settings_hub_group_experience">Deneyim</string>
+    <string name="mew_settings_hub_group_app_data">Uygulama ve veriler</string>
+    <string name="mew_settings_hub_group_help_community">Yardım ve topluluk</string>
+    <string name="mew_settings_new_badge">Yeni</string>
+    <string name="mew_settings_new_badge_description">Yeni ayar</string>
+    <plurals name="mew_settings_new_feature_count">
+        <item quantity="one">%d yeni</item>
+        <item quantity="other">%d yeni</item>
+    </plurals>
+    <string name="mew_hub_summary_toggles_on">%1$d / %2$d açık</string>
+    <string name="mew_hub_summary_home_standard">Gelişmiş ana ekran kapalı</string>
+    <string name="mew_hub_summary_home_quiet">Sessiz ana ekran açık</string>
+    <string name="mew_hub_summary_hero_original">Özgün afiş</string>
+    <string name="mew_hub_summary_hero_showcase">Yayın vitrini</string>
+    <string name="mew_hub_summary_hero_poster">Afiş sanatı kahramanı</string>
+    <string name="mew_hub_summary_details_reader">Okuyucu modu</string>
+    <string name="mew_hub_summary_details_cinematic">Geniş ekran başlık</string>
+    <string name="mew_hub_summary_details_classic">Klasik ayrıntı başlığı</string>
+    <string name="mew_hub_summary_downloads_on">Sezon toplu indirmeleri açık</string>
+    <string name="mew_hub_summary_downloads_off">Sezon toplu indirmeleri kapalı</string>
+    <string name="mew_hub_summary_backup">Yedeği dışa aktar, içe aktar veya kopyala</string>
+    <string name="mew_hub_summary_diagnostics">Destek için raporları kopyala</string>
+    <string name="mew_settings_hub_notice_title">%1$s kullanılamıyor</string>
+    <string name="mew_settings_hub_notice_desc">Bu sürüm o sayfayı açamıyor. Mew ayarlarındasınız.</string>
+    <string name="mew_settings_hub_notice_dismiss">Kapat</string>
+    <string name="nuvio_enhanced_cs_auto_play_title">CloudStream akışlarını otomatik oynat</string>
+    <string name="nuvio_enhanced_cs_auto_play_desc">Yalnızca CloudStream bağlantılarını etkiler. Oynatıcının genel otomatik oynatma ayarı diğer kaynaklar için geçerli kalır. CloudStream akış listesini önce görmek için kapatın.</string>
 </resources>
