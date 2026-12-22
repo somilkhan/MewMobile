@@ -11,7 +11,9 @@ class DownloadProgressThrottleTest {
     @Test
     fun manyChunksPublishAtMostOncePerIntervalAndKeepTheFinalValues() {
         val throttle = DownloadProgressThrottle(minIntervalMs = 250L)
-        val total = 100_000_000L
+        // A 2 GB total keeps 1% far above what 250 ms of 64 KB chunks accumulates,
+        // so this exercises the time throttle rather than the 1% bypass.
+        val total = 2_000_000_000L
         val chunk = 64L * 1024L
         val chunkIntervalMs = 10L
         val chunks = 500
