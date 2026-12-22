@@ -4,10 +4,15 @@ The Android full distribution embeds the `library` Android artifact built from
 the official CloudStream repository:
 
 - Repository: https://github.com/recloudstream/cloudstream
-- Commit: `3496e5f8d2ebae4c1b5bdf264782f58375c1eb06`
-- Upstream version at build time: `4.8.0` / library `1.0.1`
-- Embedded artifact: `composeApp/libs/cloudstream-runtime-api-4.8.0-3496e5f.aar`
-- SHA-256: `b67a4384bea1f4072123b86c5f164471422d9c6c12845d5067f12db44674d427`
+- Upstream release: `v4.9.1` (November 2026)
+- Commit: `c92e0cf02eda0429fbb4b2fcea4b528cb65aa9fb`
+- Upstream version at build time: `4.9.1` / library `1.0.1`
+- Embedded artifact: `composeApp/libs/cloudstream-runtime-api-4.9.1-c92e0cf.aar`
+- SHA-256: `f12044fcf149aec9328b02da712a5896da600f03cfd21388f2ffa3fa4431d07a`
+
+The artifact is built by `.github/workflows/build-cloudstream-aar.yml`
+(`:library:assemble` -> `library/build/outputs/aar/library.aar`) and must be
+rebuilt from the same commit when the runtime is updated.
 
 CloudStream is licensed under GPL-3.0. Nuvio Enhanced is also distributed
 under GPL-3.0; the repository root `LICENSE` contains the applicable license.
