@@ -24,6 +24,7 @@ import com.nuvio.app.features.catalog.nextCatalogPaginationState
 import com.nuvio.app.features.catalog.supportsPagination
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.HomeCatalogSection
+import com.nuvio.app.features.home.HomeRepository
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.filterReleasedItems
 import com.nuvio.app.core.poster.withCustomPosterUrls
@@ -53,10 +54,23 @@ internal fun resolveDiscoverCatalog(
     sources: List<DiscoverCatalogOption>,
     preferredCatalogKey: String?,
     currentCatalogKey: String?,
-): DiscoverCatalogOption? =
-    sources.firstOrNull { it.key == preferredCatalogKey }
+    preferredCloudStreamProviderId: String? = null,
+): DiscoverCatalogOption? {
+    val storedKey = preferredCatalogKey?.trim()?.takeIf { it.isNotEmpty() }
+    // A persisted non-CloudStream choice is the user's own pick and always wins,
+    // even when that catalog is not in the current source list.
+    if (storedKey != null && !storedKey.startsWith("cloudstream:")) {
+        return sources.firstOrNull { it.key == storedKey }
+            ?: sources.firstOrNull { it.key == currentCatalogKey }
+            ?: sources.firstOrNull()
+    }
+    // No stored choice, or it points at a CloudStream chip: follow the CS3 pill
+    // on Home so both surfaces show the same extension.
+    return preferredCloudStreamProviderId
+        ?.let { providerId -> sources.firstOrNull { it.cloudStreamProviderId == providerId } }
         ?: sources.firstOrNull { it.key == currentCatalogKey }
         ?: sources.firstOrNull()
+}
 
 private data class DiscoverRequestKey(
     val sources: List<DiscoverCatalogOption>,
@@ -350,6 +364,7 @@ object SearchRepository {
                 sources = sources,
                 preferredCatalogKey = preferredCatalogKey,
                 currentCatalogKey = current.selectedCatalogKey,
+                preferredCloudStreamProviderId = HomeRepository.selectedCloudStreamProviderId.value,
             ),
         )
         val typeOptions = sources.map { it.type }.distinct()

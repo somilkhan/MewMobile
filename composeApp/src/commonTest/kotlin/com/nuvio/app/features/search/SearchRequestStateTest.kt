@@ -150,7 +150,93 @@ class SearchRequestStateTest {
         }
     }
 
-    private fun discoverCatalog(key: String, type: String): DiscoverCatalogOption =
+    @Test
+    fun `stored cloudstream discover key follows the home provider`() {
+        val homeProvider = discoverCatalog(
+            key = "cloudstream:home",
+            type = "movie",
+            cloudStreamProviderId = "home-provider",
+        )
+        val otherProvider = discoverCatalog(
+            key = "cloudstream:other",
+            type = "movie",
+            cloudStreamProviderId = "other-provider",
+        )
+
+        assertEquals(
+            homeProvider,
+            resolveDiscoverCatalog(
+                sources = listOf(otherProvider, homeProvider),
+                preferredCatalogKey = otherProvider.key,
+                currentCatalogKey = null,
+                preferredCloudStreamProviderId = homeProvider.cloudStreamProviderId,
+            ),
+        )
+    }
+
+    @Test
+    fun `absent discover selection follows the home provider`() {
+        val homeProvider = discoverCatalog(
+            key = "cloudstream:home",
+            type = "movie",
+            cloudStreamProviderId = "home-provider",
+        )
+
+        assertEquals(
+            homeProvider,
+            resolveDiscoverCatalog(
+                sources = listOf(discoverCatalog(key = "addon:movie:popular", type = "movie"), homeProvider),
+                preferredCatalogKey = null,
+                currentCatalogKey = null,
+                preferredCloudStreamProviderId = homeProvider.cloudStreamProviderId,
+            ),
+        )
+    }
+
+    @Test
+    fun `persisted non cloudstream discover selection wins over the home provider`() {
+        val addon = discoverCatalog(key = "addon:movie:popular", type = "movie")
+        val homeProvider = discoverCatalog(
+            key = "cloudstream:home",
+            type = "movie",
+            cloudStreamProviderId = "home-provider",
+        )
+
+        assertEquals(
+            addon,
+            resolveDiscoverCatalog(
+                sources = listOf(homeProvider, addon),
+                preferredCatalogKey = addon.key,
+                currentCatalogKey = homeProvider.key,
+                preferredCloudStreamProviderId = homeProvider.cloudStreamProviderId,
+            ),
+        )
+    }
+
+    @Test
+    fun `missing home provider keeps the current discover selection`() {
+        val current = discoverCatalog(
+            key = "cloudstream:current",
+            type = "movie",
+            cloudStreamProviderId = "current-provider",
+        )
+
+        assertEquals(
+            current,
+            resolveDiscoverCatalog(
+                sources = listOf(current),
+                preferredCatalogKey = "cloudstream:stale",
+                currentCatalogKey = current.key,
+                preferredCloudStreamProviderId = "removed-provider",
+            ),
+        )
+    }
+
+    private fun discoverCatalog(
+        key: String,
+        type: String,
+        cloudStreamProviderId: String? = null,
+    ): DiscoverCatalogOption =
         DiscoverCatalogOption(
             key = key,
             addonName = "Addon",
@@ -158,5 +244,6 @@ class SearchRequestStateTest {
             type = type,
             catalogId = key,
             catalogName = key,
+            cloudStreamProviderId = cloudStreamProviderId,
         )
 }
