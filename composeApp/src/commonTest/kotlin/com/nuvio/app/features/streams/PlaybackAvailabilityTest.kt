@@ -11,6 +11,7 @@ import com.nuvio.app.features.cloudstream.CloudStreamPluginMetadata
 import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
 import com.nuvio.app.features.cloudstream.CloudStreamRuntimeKind
 import com.nuvio.app.features.cloudstream.CloudStreamTvType
+import com.nuvio.app.features.cloudstream.cloudStreamRouteId
 import com.nuvio.app.features.plugins.PluginScraper
 import com.nuvio.app.features.plugins.PluginsUiState
 import kotlin.test.Test
@@ -114,6 +115,34 @@ class PlaybackAvailabilityTest {
             providers = listOf(tvOnly),
             type = "series",
         ))
+    }
+
+    @Test
+    fun `direct cloudstream route enables playback for its provider`() {
+        val tvOnly = cloudStreamPlugin(tvTypes = listOf(CloudStreamTvType.TvSeries))
+        val routeId = cloudStreamRouteId(tvOnly.metadata.id.value, "episode-data")
+
+        assertTrue(hasCloudStreamPlaybackSource(
+            discoveryAllowed = true,
+            providers = listOf(tvOnly),
+            type = "movie",
+            directRouteProviderId = tvOnly.metadata.id.value,
+        ))
+        assertFalse(hasCloudStreamPlaybackSource(
+            discoveryAllowed = true,
+            providers = listOf(tvOnly),
+            type = "movie",
+            directRouteProviderId = "https://example.com/repo.json#Other",
+        ))
+        // The same direct route also reaches canStream without a type match.
+        assertTrue(
+            PlaybackAvailability(
+                addons = emptyList(),
+                plugins = PluginsUiState(pluginsEnabled = false),
+                cloudStreamProviders = listOf(tvOnly),
+                cloudStreamDiscoveryAllowed = true,
+            ).canStream("movie", routeId),
+        )
     }
 
     @Test

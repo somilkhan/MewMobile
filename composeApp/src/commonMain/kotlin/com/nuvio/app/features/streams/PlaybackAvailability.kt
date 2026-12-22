@@ -12,6 +12,7 @@ import com.nuvio.app.features.addons.supportsResource
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
+import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.features.plugins.PluginRepository
@@ -39,10 +40,14 @@ internal fun hasCloudStreamPlaybackSource(
     providers: List<CloudStreamPluginItem>,
     type: String,
     request: CloudStreamSearchRequest? = null,
+    directRouteProviderId: String? = null,
 ): Boolean {
     if (!discoveryAllowed || runnableCloudStreamProviderCount(providers) == 0) return false
     return providers.any { provider ->
-        provider.isRunnable && provider.supportsCloudStreamRequest(type, request)
+        provider.isRunnable && (
+            provider.metadata.id.value == directRouteProviderId ||
+                provider.supportsCloudStreamRequest(type, request)
+            )
     }
 }
 
@@ -147,6 +152,9 @@ internal class PlaybackAvailability(
             providers = cloudStreamProviders,
             type = type,
             request = request,
+            // A direct `cloudstream:` route names its provider; the fetch gate
+            // accepts it even when the request type does not match a tvType.
+            directRouteProviderId = parseCloudStreamRouteId(videoId)?.providerId,
         )
     }
 
