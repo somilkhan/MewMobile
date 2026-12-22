@@ -373,27 +373,32 @@ internal suspend fun resolveCloudStreamProviderStreams(
                     }
                 }
             }
-            for (query in activeSearchRequest.searchQueries()) {
-                val searchResults = runCatchingUnlessCancelled {
-                    CloudStreamRepository.search(query, providerGroup.providerId)
-                        .firstOrNull()
-                        ?.getOrThrow()
-                        .orEmpty()
-                        .distinctBy { item -> item.type to item.data }
-                }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
-                    .getOrDefault(emptyList())
+            for (round in activeSearchRequest.searchQueryRounds()) {
+                for (query in round) {
+                    val searchResults = runCatchingUnlessCancelled {
+                        CloudStreamRepository.search(query, providerGroup.providerId)
+                            .firstOrNull()
+                            ?.getOrThrow()
+                            .orEmpty()
+                            .distinctBy { item -> item.type to item.data }
+                    }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
+                        .getOrDefault(emptyList())
 
-                val strictMatches = searchResults.bestCloudStreamMatches(activeSearchRequest)
-                val matches = strictMatches.ifEmpty {
-                    searchResults.providerRankedCloudStreamFallbacks(activeSearchRequest)
-                }
-                if (matches.isEmpty()) continue
-                val isProviderRankedFallback = strictMatches.isEmpty()
-
-                for (match in matches) {
-                    resolveMatch(match, isProviderRankedFallback)?.let {
-                        return@runCatchingUnlessCancelled it
+                    val strictMatches = searchResults.bestCloudStreamMatches(activeSearchRequest)
+                    val matches = strictMatches.ifEmpty {
+                        searchResults.providerRankedCloudStreamFallbacks(activeSearchRequest)
                     }
+                    if (matches.isEmpty()) continue
+                    val isProviderRankedFallback = strictMatches.isEmpty()
+
+                    for (match in matches) {
+                        resolveMatch(match, isProviderRankedFallback)?.let {
+                            return@runCatchingUnlessCancelled it
+                        }
+                    }
+                    // The plain title produced matches: the year variant is only
+                    // for a round that returned nothing.
+                    break
                 }
             }
 
@@ -900,18 +905,19 @@ internal fun String?.cloudStreamReleaseYear(): Int? =
         ?.toIntOrNull()
         ?.takeIf { it in 1900..2099 }
 
-private fun CloudStreamSearchRequest.searchQueries(): List<String> {
-    return titleCandidates.flatMap { candidate ->
+internal fun CloudStreamSearchRequest.searchQueryRounds(): List<List<String>> {
+    // One round per title candidate: the plain title first, the year variant only
+    // when that round returned nothing (see the search loop). Most CloudStream
+    // providers implement literal site searches, and a year often turns a valid
+    // result into an empty page on WordPress-style providers such as Bollyflix.
+    return titleCandidates.map { candidate ->
         val title = candidate.trim()
         val yearQuery = year?.let { "$title $it" }
-        // Most CloudStream providers implement literal site searches. The unmodified
-        // title must be attempted first; adding a year often turns a valid result into
-        // an empty page on WordPress-style providers such as Bollyflix.
         listOfNotNull(title, yearQuery)
-    }
-        .map { it.trim() }
-        .filter { it.isNotBlank() }
-        .distinctBy { it.normalizedCloudStreamSearchTitle() }
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { it.normalizedCloudStreamSearchTitle() }
+    }.filter { it.isNotEmpty() }
 }
 
 private fun String.normalizedCloudStreamSearchTitle(): String =

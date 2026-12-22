@@ -12,6 +12,39 @@ import kotlin.test.assertTrue
 
 class CloudStreamMatchTest {
     @Test
+    fun yearVariantIsASecondRoundAfterThePlainTitle() {
+        val request = CloudStreamSearchRequest(
+            title = "Example Show",
+            aliases = listOf("Example"),
+            type = "series",
+            year = 2024,
+            season = 1,
+            episode = 2,
+        )
+
+        assertEquals(
+            listOf(
+                listOf("Example Show", "Example Show 2024"),
+                listOf("Example", "Example 2024"),
+            ),
+            request.searchQueryRounds(),
+        )
+    }
+
+    @Test
+    fun withoutAYearEachTitleHasOneRound() {
+        val request = CloudStreamSearchRequest(
+            title = "Example Show",
+            type = "movie",
+            year = null,
+            season = null,
+            episode = null,
+        )
+
+        assertEquals(listOf(listOf("Example Show")), request.searchQueryRounds())
+    }
+
+    @Test
     fun groupedCloudStreamProvidersBecomeIndependentTasksButKeepRepositoryIdentity() {
         val groups = listOf(
             CloudStreamProviderGroup(
