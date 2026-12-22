@@ -32,6 +32,23 @@ internal fun StreamsUiState.shouldUseLandscapeAutoPlayLoading(
 internal fun List<AddonStreamGroup>.hasSettledCloudStreamGroup(): Boolean =
     any { group -> group.isCloudStreamGroup && !group.isLoading && group.streams.isNotEmpty() }
 
+internal const val CLOUDSTREAM_AUTO_PLAY_MIN_WAIT_MS = 10_000L
+
+/**
+ * Auto-play wait before the timeout fallback. A CloudStream direct flow waits at
+ * least 10s because CS providers commonly take 1.5-20s to resolve; a longer
+ * configured timeout still wins. A configured 0 keeps its instant behaviour for
+ * non-CS flows only.
+ */
+internal fun autoPlayWaitMs(timeoutSeconds: Int, cloudStreamDirect: Boolean): Long {
+    val configured = timeoutSeconds.coerceAtLeast(0) * 1_000L
+    return if (cloudStreamDirect) {
+        maxOf(configured, CLOUDSTREAM_AUTO_PLAY_MIN_WAIT_MS)
+    } else {
+        configured
+    }
+}
+
 /**
  * No candidate can produce a playable stream any more: every group finished
  * without streams, or the auto-play wait timed out with nothing to play. In that

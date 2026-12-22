@@ -2,6 +2,7 @@ package com.nuvio.app.features.streams
 
 import com.nuvio.app.features.player.PlayerSettingsUiState
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -241,6 +242,16 @@ class StreamAutoPlayLoadingPolicyTest {
             listOf(group(addonId = "addon:torrentio", isLoading = false, streamCount = 3))
                 .hasSettledCloudStreamGroup(),
         )
+    }
+
+    @Test
+    fun `a CS direct flow waits at least ten seconds before the timeout fallback`() {
+        assertEquals(10_000L, autoPlayWaitMs(timeoutSeconds = 3, cloudStreamDirect = true))
+        assertEquals(10_000L, autoPlayWaitMs(timeoutSeconds = 0, cloudStreamDirect = true))
+        assertEquals(20_000L, autoPlayWaitMs(timeoutSeconds = 20, cloudStreamDirect = true))
+        // Non-CS flows keep the configured delay (0 stays instant).
+        assertEquals(3_000L, autoPlayWaitMs(timeoutSeconds = 3, cloudStreamDirect = false))
+        assertEquals(0L, autoPlayWaitMs(timeoutSeconds = 0, cloudStreamDirect = false))
     }
 
     @Test

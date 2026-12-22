@@ -508,6 +508,9 @@ object StreamsRepository {
                 }
 
                 // Nothing left can produce a stream: do not keep the overlay up.
+                // This deliberately does not cancel still-loading CS groups: the
+                // Streams list keeps filling behind the fallback, and only leaving
+                // the route calls cancelLoading().
                 val groupsNow = _uiState.value.groups
                 if (shouldAbandonAutoPlay(groups = groupsNow, timeoutElapsed = timeoutElapsed)) {
                     val evaluation = evaluateAutoPlay()
@@ -580,30 +583,33 @@ object StreamsRepository {
                 val timeoutSeconds = playerSettings.streamAutoPlayTimeoutSeconds
                 val isUnlimitedTimeout = timeoutSeconds == Int.MAX_VALUE
                 // Timeout semantics:
-                // - 0 (instant): timeoutElapsed immediately, full select on each response
-                // - 1-30 (bounded): wait the configured delay, then full select
-                // - unlimited (Int.MAX_VALUE): timeoutElapsed immediately, full select on each response,
-                //   with 60s hard fallback to stream picker
-                if (timeoutSeconds <= 0 || isUnlimitedTimeout) {
+                // - unlimited (Int.MAX_VALUE): timeoutElapsed immediately, full select on
+                //   each response, with a 60s hard fallback to the stream picker
+                // - otherwise: wait the configured delay, then stop waiting. A CS direct
+                //   flow waits at least 10s because CS providers commonly take 1.5-20s.
+                if (isUnlimitedTimeout) {
                     timeoutElapsed = true
                     updateAutoPlayAfterStreamsChanged()
-                    // For unlimited: launch a hard 60s fallback to dismiss overlay
-                    if (isUnlimitedTimeout) {
-                        launch {
-                            delay(60_000L)
-                            if (!autoSelectTriggered) {
-                                settleAutoPlay(evaluateAutoPlay())
-                            }
+                    launch {
+                        delay(60_000L)
+                        if (!autoSelectTriggered) {
+                            settleAutoPlay(evaluateAutoPlay())
                         }
-                    } else {
-                        null
                     }
                 } else {
-                    // Bounded timeout (1-30s)
-                    launch {
-                        delay(timeoutSeconds * 1_000L)
+                    val waitMs = autoPlayWaitMs(
+                        timeoutSeconds = timeoutSeconds,
+                        cloudStreamDirect = cloudStreamRouteAutoPlay,
+                    )
+                    if (waitMs <= 0L) {
                         timeoutElapsed = true
                         updateAutoPlayAfterStreamsChanged()
+                    } else {
+                        launch {
+                            delay(waitMs)
+                            timeoutElapsed = true
+                            updateAutoPlayAfterStreamsChanged()
+                        }
                     }
                 }
             } else {
