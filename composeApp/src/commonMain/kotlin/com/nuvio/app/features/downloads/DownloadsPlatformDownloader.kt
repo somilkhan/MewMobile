@@ -15,6 +15,16 @@ internal data class DownloadPlatformRequest(
 }
 
 internal interface DownloadsTaskHandle {
+    /**
+     * Stops the transfer but keeps its record and partial file, so a resume can
+     * continue with a Range request. Platforms without a distinct pause keep the
+     * old cancel behaviour.
+     */
+    fun pause() {
+        cancel()
+    }
+
+    /** Stops the transfer and discards its record and partial files. */
     fun cancel()
 }
 

@@ -69,6 +69,14 @@ internal actual object DownloadsPlatformDownloader {
                 }.collect()
         }
         return object : DownloadsTaskHandle {
+            override fun pause() {
+                observer.cancel()
+                if (scheduler.store.get(request.destinationFileName)?.generation == transfer.generation) {
+                    // Keep the transfer record and .part file for a Range resume.
+                    scheduler.pause(request.destinationFileName)
+                }
+            }
+
             override fun cancel() {
                 observer.cancel()
                 // Cancel the transfer (and its scheduled work) instead of

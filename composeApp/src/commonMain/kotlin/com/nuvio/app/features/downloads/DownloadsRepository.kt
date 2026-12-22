@@ -411,7 +411,7 @@ object DownloadsRepository {
     private fun setStatus(ids: Set<String>, status: DownloadStatus) {
         if (ids.isEmpty()) return
         val current = _uiState.value.items
-        ids.forEach { dropHandle(it)?.cancel() }
+        ids.forEach { dropHandle(it)?.pause() }
         val now = DownloadsClock.nowEpochMs()
         publish(current.map { item ->
             if (item.id in ids) item.copy(status = status, updatedAtEpochMs = now, errorMessage = null) else item
