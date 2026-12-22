@@ -40,7 +40,9 @@ class MewUpstreamDuplicateOptionTest {
                 file.readLines().forEachIndexed { index, line ->
                     setterPattern.findAll(line).forEach { match ->
                         val setter = "${match.groupValues[1]}.${match.groupValues[2]}"
-                        upstreamSetters.putIfAbsent(setter, "${file.name}:${index + 1}")
+                        if (setter !in upstreamSetters) {
+                            upstreamSetters[setter] = "${file.name}:${index + 1}"
+                        }
                     }
                 }
             }
