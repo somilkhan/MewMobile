@@ -401,7 +401,7 @@ internal fun SettingsPage.resolvedDeepLinkTarget(): SettingsPage =
     resolveDeepLinkTarget(
         target = this,
         isEnabled = SettingsPage::isEnabledByPolicy,
-        isMewPage = SettingsPage::isMewPage,
+        isMewPage = { it.isMewPage },
     )
 
 internal fun settingsCategoryForName(name: String): SettingsCategory = when (name) {
