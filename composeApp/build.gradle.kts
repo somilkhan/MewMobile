@@ -696,7 +696,7 @@ kotlin {
                 implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("lib-*.aar"))))
                 if (androidDistribution == "full") {
                     implementation(files("libs/quickjs-kt-android-1.0.5-nuvio.aar"))
-                    implementation(files("libs/cloudstream-runtime-api-4.8.0-3496e5f.aar"))
+                    implementation(files("libs/cloudstream-runtime-api-4.9.1-c92e0cf.aar"))
                     implementation("androidx.annotation:annotation:1.10.0")
                     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.13.1")
                     implementation("org.jsoup:jsoup:1.22.1")
