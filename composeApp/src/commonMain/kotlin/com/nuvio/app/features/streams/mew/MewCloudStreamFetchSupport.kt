@@ -575,6 +575,7 @@ private fun List<String>.cleanCloudStreamRequestAliases(primaryTitle: String): L
 private const val CLOUDSTREAM_PROVIDER_STREAM_TIMEOUT_MS = 300_000L
 private const val CLOUDSTREAM_PROVIDER_CANCEL_GRACE_MS = 30_000L
 private const val CLOUDSTREAM_SEARCH_CANDIDATE_LIMIT = 3
+private const val CLOUDSTREAM_MIN_FALLBACK_TITLE_SIMILARITY = 0.5
 
 internal fun CloudStreamPluginItem.supportsCloudStreamRequest(
     type: String,
@@ -902,11 +903,39 @@ internal fun CloudStreamLoadItem.matchesCloudStreamRequest(
     }
 
     // Provider-ranked fallback can be useful for localized movie titles only when
-    // the requested year independently verifies the result. For series, accepting a
-    // title mismatch can resolve an unrelated show's episode with the same S/E numbers.
-    if (!titleMatches && (requestedType != "movie" || requestedYear == null)) return false
+    // the requested year independently verifies the result and the titles are
+    // still similar. For series, accepting a title mismatch can resolve an
+    // unrelated show's episode with the same S/E numbers.
+    if (!titleMatches) {
+        if (!allowProviderRankedFallback) return false
+        if (requestedType != "movie" || requestedYear == null) return false
+        val yearVerified = searchYear == requestedYear || loadedYear == requestedYear
+        if (!yearVerified) return false
+        val bestSimilarity = requestedTitles.maxOfOrNull { requestedTitle ->
+            cloudStreamTitleSimilarity(loadedTitle, requestedTitle)
+        } ?: 0.0
+        if (bestSimilarity < CLOUDSTREAM_MIN_FALLBACK_TITLE_SIMILARITY) return false
+    }
 
-    return titleMatches || allowProviderRankedFallback
+    return true
+}
+
+/**
+ * Token overlap of two normalized titles (canonical: year and leading article
+ * removed), 0..1. Used only to decide whether a provider-ranked fallback is
+ * close enough to the requested title to be safe.
+ */
+internal fun cloudStreamTitleSimilarity(first: String, second: String): Double {
+    fun tokens(value: String): Set<String> =
+        value.cloudStreamCanonicalTitle()
+            .split(' ')
+            .filter(String::isNotBlank)
+            .toSet()
+    val firstTokens = tokens(first)
+    val secondTokens = tokens(second)
+    if (firstTokens.isEmpty() || secondTokens.isEmpty()) return 0.0
+    val shared = firstTokens.count { it in secondTokens }
+    return shared.toDouble() / maxOf(firstTokens.size, secondTokens.size)
 }
 
 private fun CloudStreamTvType.matchesCloudStreamType(type: String): Boolean =

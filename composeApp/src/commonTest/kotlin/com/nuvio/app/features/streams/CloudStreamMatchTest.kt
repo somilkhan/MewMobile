@@ -443,4 +443,57 @@ class CloudStreamMatchTest {
 
         assertEquals("e1", loaded.linkDataForCloudStreamRequest(request))
     }
+
+    @Test
+    fun titleSimilarityDropsUnrelatedLocalizedTitles() {
+        assertEquals(1.0, cloudStreamTitleSimilarity("the matrix", "matrix"))
+        assertTrue(cloudStreamTitleSimilarity("dune part two", "dune") < 0.5)
+        assertEquals(0.0, cloudStreamTitleSimilarity("les evades", "the escaped"))
+    }
+
+    @Test
+    fun providerRankedFallbackNeedsSimilarTitleAndVerifiedMovieYear() {
+        val request = CloudStreamSearchRequest(
+            title = "Matrix",
+            type = "movie",
+            year = 1999,
+            season = null,
+            episode = null,
+        )
+        val search = CloudStreamSearchItem(
+            providerId = "provider",
+            data = "search",
+            name = "Matrix",
+            type = CloudStreamTvType.Movie,
+            year = 1999,
+        )
+        val loaded = CloudStreamLoadItem(
+            providerId = "provider",
+            data = "loaded",
+            name = "Matrix Reloaded",
+            type = CloudStreamTvType.Movie,
+            year = 1999,
+        )
+
+        assertTrue(loaded.matchesCloudStreamRequest(request, search, allowProviderRankedFallback = true))
+        // A different title is not rescued by the fallback.
+        assertFalse(
+            loaded.copy(name = "Different Movie")
+                .matchesCloudStreamRequest(request, search, allowProviderRankedFallback = true),
+        )
+        // No verified year -> no fallback.
+        assertFalse(
+            loaded.copy(year = null)
+                .matchesCloudStreamRequest(request, search.copy(year = null), allowProviderRankedFallback = true),
+        )
+        // Never for series, even with a matching year.
+        assertFalse(
+            loaded.copy(type = CloudStreamTvType.TvSeries)
+                .matchesCloudStreamRequest(
+                    request.copy(type = "series"),
+                    search.copy(type = CloudStreamTvType.TvSeries),
+                    allowProviderRankedFallback = true,
+                ),
+        )
+    }
 }
