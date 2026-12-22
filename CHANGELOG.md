@@ -1,5 +1,46 @@
 # Changelog
 
+## 1.2.0 - 2026-12-23
+
+Brings in 349 upstream commits (NuvioMobile Enhanced 1.1.0-beta.10 era) plus a hardening pass across CloudStream, security, settings and downloads.
+
+### Added
+
+- CloudStream runtime updated to upstream 4.9.1, so extensions built against current CloudStream APIs load.
+- CloudStream auto-play: Play on a CloudStream title starts the best resolved stream and cancels the remaining providers.
+- Library status lists, a Cloud library as posters, saved-library source switch, and status sync from watch activity (upstream).
+- Seek-bar filmstrip, subtitle sync panel, remembered brightness and libass/RTL subtitle fixes (upstream).
+- Rebuilt Trakt snapshot sync, full Simkl rewatch handling, MDBList v2 endpoints (upstream).
+- Provider manifest logos, "Best match / Last used" stream labels, animated splash (upstream).
+- A redesigned Mew Enhanced hub: three named groups, live state summaries, "New" pills, a real deep-link fallback notice, and Help & community in one place.
+- ONNX-based speech models, iOS GitHub updater and other upstream improvements.
+
+### Changed
+
+- Settings that upstream already owns now live only there: Live TV tab, downloads (Wi-Fi/mobile data, folder), hero trailer, ratings, episode card style, player clock and parental guide. No duplicate toggles remain in Mew pages.
+
+### Fixed
+
+- CloudStream extensions load in release builds: the Kotlin, coroutines and AndroidX class names Dynamic extensions resolve are kept from R8.
+- CloudStream providers whose link loader expects the loaded payload (e.g. BollyFlix) receive it instead of the bare page URL.
+- CloudStream speed against the official app: a direct route resolves only its provider, the year variant is searched only when needed, permanently broken plugins no longer consume fan-out slots, and the remaining providers stop loading once playback starts.
+- CloudStream downloads: HLS/DASH playlists are no longer offered as fake file downloads, the whole chain shares one deadline, finished providers are kept on timeout, the CS link's container name is kept, SAF/exported downloads can read their subtitles, subtitle manifests no longer claim false completion, and cancel deletes the real sidecar path instead of pausing.
+- Security: offline profile PIN verification is throttled with constant-time comparison, the stored account session is encrypted with the platform keystore/keychain, and a downloaded update APK is verified (checksum, signer, version) before install.
+- Live TV guides are no longer silently truncated at 16 MB and can no longer OOM the app; oversized guides become a guide error.
+- A settings change made during an in-flight sync is pushed afterwards instead of being dropped.
+- Download progress no longer floods the main thread (coalesced to 250 ms / 1%).
+- Mew branding: app label, wordmark on startup, About footer upstream attribution, AltStore feeds, issue templates and docs all point at Mew and the Mew repository.
+
+### Known issues
+
+- Some CloudStream providers still yield no links because their own extractor chain fails (e.g. BollyFlix), or return no results; this is provider-side and tracked.
+- Providers from the BigBullApp repository may need a reinstall after a package integrity mismatch.
+- The iOS session storage and some iOS-only paths are not compiled by the Android CI.
+
+### Release
+
+- Mew 1.2.0 (168).
+
 ## 1.1.1 - 2026-12-20
 
 ### Fixed
