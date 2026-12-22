@@ -23,7 +23,10 @@ internal object DownloadSubtitles {
     suspend fun prepare(item: DownloadItem, localVideoUri: String): Unit = withContext(Dispatchers.Default) {
         val storage = DownloadSubtitleStorage(localVideoUri)
         val manifest = readManifest(storage)
-        val saved = manifest.tracks.filter { storage.localFileUri(it.fileName) != null }.toMutableList()
+        var saved = manifest.tracks
+            .filter { storage.localFileUri(it.fileName) != null }
+            .distinctBy { it.sourceUrl }
+            .toList()
         if (manifest.complete && saved.size == manifest.tracks.size) return@withContext
         var nextFileIndex = (saved.maxOfOrNull { it.fileName.substringBefore('.').toIntOrNull() ?: -1 } ?: -1) + 1
         val addonSubtitles = loadAddonSubtitles(item.subtitleRequests).map {
@@ -35,6 +38,7 @@ internal object DownloadSubtitles {
                 (subtitle.url.startsWith("https://", true) || subtitle.url.startsWith("http://", true)) &&
                     saved.none { it.sourceUrl == subtitle.url }
             }
+        var hadFailure = false
         for (batch in pending.chunked(4)) {
             val fetched = coroutineScope {
                 batch.map { subtitle ->
@@ -53,21 +57,33 @@ internal object DownloadSubtitles {
             }
             for ((subtitle, body) in fetched) {
                 currentCoroutineContext().ensureActive()
-                if (body == null) continue
+                if (body == null) {
+                    hadFailure = true
+                    continue
+                }
                 val extension = PlayerSubtitleCueParser.fileExtension(body, subtitle.url)
                 val fileName = "${nextFileIndex++}.$extension"
                 try {
                     storage.write(fileName, body)
-                    saved += DownloadedSubtitle(subtitle.url, fileName, subtitle.language, subtitle.name)
-                    storage.write("manifest.json", json.encodeToString(SubtitleManifest(tracks = saved.toList())))
+                    // One track per source: a retry replaces the old entry instead
+                    // of appending a duplicate.
+                    val track = DownloadedSubtitle(subtitle.url, fileName, subtitle.language, subtitle.name)
+                    saved = mergeDownloadedSubtitle(saved, track)
+                    storage.write("manifest.json", json.encodeToString(SubtitleManifest(tracks = saved)))
                 } catch (error: Exception) {
                     if (error is CancellationException) throw error
+                    hadFailure = true
                 }
             }
         }
         currentCoroutineContext().ensureActive()
+        // Only a run where every pending source succeeded may be marked complete;
+        // otherwise the failed sources stay pending for the next attempt.
         runCatching {
-            storage.write("manifest.json", json.encodeToString(SubtitleManifest(complete = true, tracks = saved)))
+            storage.write(
+                "manifest.json",
+                json.encodeToString(SubtitleManifest(complete = !hadFailure, tracks = saved)),
+            )
         }
         Unit
     }
@@ -93,12 +109,18 @@ private data class SubtitleManifest(
 )
 
 @Serializable
-private data class DownloadedSubtitle(
+internal data class DownloadedSubtitle(
     val sourceUrl: String,
     val fileName: String,
     val language: String,
     val name: String? = null,
 )
+
+/** Adds [track], replacing any earlier track from the same source URL. */
+internal fun mergeDownloadedSubtitle(
+    tracks: List<DownloadedSubtitle>,
+    track: DownloadedSubtitle,
+): List<DownloadedSubtitle> = tracks.filterNot { it.sourceUrl == track.sourceUrl } + track
 
 internal expect class DownloadSubtitleStorage(localVideoUri: String) {
     fun read(fileName: String): String?
