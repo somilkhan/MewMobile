@@ -69,6 +69,7 @@ import kotlinx.serialization.json.put
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import kotlin.time.Clock
 
 @Serializable
 private data class StoredProfilePayload(
@@ -691,12 +692,24 @@ object ProfileRepository {
             )
         }
 
-        val digest = hashProfilePin(profileIndex = profileIndex, salt = cached.salt, pin = pin)
-        return if (digest == cached.digest) {
-            PinVerifyResult(unlocked = true)
-        } else {
-            PinVerifyResult(unlocked = false, message = localizedString(Res.string.pin_incorrect))
+        val outcome = verifyPinWithThrottle(
+            cached = cached,
+            pin = pin,
+            nowEpochMs = Clock.System.now().toEpochMilliseconds(),
+            hash = { candidate -> hashProfilePin(profileIndex, cached.salt, candidate) },
+        )
+        outcome.updatedPayload?.let { updated ->
+            ProfilePinCacheStorage.savePayload(profileIndex, json.encodeToString(updated))
         }
+        return PinVerifyResult(
+            unlocked = outcome.unlocked,
+            retryAfterSeconds = outcome.retryAfterSeconds,
+            message = if (!outcome.unlocked && outcome.retryAfterSeconds == 0) {
+                localizedString(Res.string.pin_incorrect)
+            } else {
+                null
+            },
+        )
     }
 
     private fun syncPinCache(profiles: List<NuvioProfile>) {
