@@ -500,10 +500,6 @@ actual object CloudStreamRepository {
                 pluginInstallGenerationById[pluginId] = (pluginInstallGenerationById[pluginId] ?: 0L) + 1L
             }
         }
-        removedPlugins.forEach {
-            CloudStreamPlatformRuntime.unload(it.metadata.id.value)
-            CloudStreamPlatformStorage.deletePackage(it.metadata.id.storageKey)
-        }
         scope.launch {
             CloudStreamPlatformRuntime.removeNativeRepository(normalizedUrl)
         }
@@ -515,6 +511,11 @@ actual object CloudStreamRepository {
             )
         }
         persist()
+        // Drop the packages only after the state no longer lists them; the
+        // background unload guard then cannot tear down a reinstall.
+        removedPlugins.forEach {
+            unloadPluginAsync(it.metadata.id.value, it.metadata.id.storageKey)
+        }
     }
 
     actual suspend fun installPlugin(pluginId: String): CloudStreamInstallResult = scope.async { installOrUpdate(pluginId) }.await()
@@ -630,6 +631,25 @@ actual object CloudStreamRepository {
         )
     }
 
+    /**
+     * Unloads a plugin without blocking the caller: settings clicks run on the
+     * main thread while a plugin load can hold the runtime load lock for seconds.
+     * The guard skips the unload when the provider became runnable again in the
+     * meantime, so a quick re-enable or reinstall is not torn down by a stale
+     * request. The package is only deleted together with its unload.
+     */
+    private fun unloadPluginAsync(pluginId: String, packageStorageKey: String? = null) {
+        scope.launch {
+            if (_uiState.value.plugins.any { it.metadata.id.value == pluginId && it.isRunnable }) {
+                return@launch
+            }
+            CloudStreamPlatformRuntime.unload(pluginId)
+            if (packageStorageKey != null) {
+                CloudStreamPlatformStorage.deletePackage(packageStorageKey)
+            }
+        }
+    }
+
     actual fun setPluginEnabled(pluginId: String, enabled: Boolean) {
         initialize()
         RuntimeDiagnostics.recordLog("cs-provider-enabled id=$pluginId enabled=$enabled")
@@ -651,7 +671,7 @@ actual object CloudStreamRepository {
             persist()
         }
         if (!enabled) {
-            CloudStreamPlatformRuntime.unload(pluginId)
+            unloadPluginAsync(pluginId)
         } else {
             // Explicit user re-enable is an immediate retry: drop any memoized load
             // failure so the next provider request loads right away.
@@ -680,8 +700,6 @@ actual object CloudStreamRepository {
         synchronized(profileMutationLock) {
             pluginInstallGenerationById[pluginId] = (pluginInstallGenerationById[pluginId] ?: 0L) + 1L
         }
-        CloudStreamPlatformRuntime.unload(pluginId)
-        CloudStreamPlatformStorage.deletePackage(plugin.metadata.id.storageKey)
         _uiState.update { current ->
             current.copy(
                 plugins = current.plugins.map { item ->
@@ -699,6 +717,9 @@ actual object CloudStreamRepository {
             )
         }
         persist()
+        // State first, then the background unload, so its guard sees the plugin as
+        // removed and a reinstall in between is not unloaded.
+        unloadPluginAsync(pluginId, plugin.metadata.id.storageKey)
     }
 
     actual suspend fun getMainPage(
