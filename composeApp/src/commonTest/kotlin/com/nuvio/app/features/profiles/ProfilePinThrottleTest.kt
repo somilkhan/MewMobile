@@ -10,7 +10,10 @@ class ProfilePinThrottleTest {
     private val correctDigest = "digest-correct"
 
     /** In-memory stand-in for the Keystore-encrypted cache plus a counting hasher. */
-    private class FakePinStorage(correctPin: String, correctDigest: String) {
+    private class FakePinStorage(
+        private val correctPin: String,
+        private val correctDigest: String,
+    ) {
         var payload: CachedProfilePinPayload = CachedProfilePinPayload(
             salt = "salt",
             digest = correctDigest,
