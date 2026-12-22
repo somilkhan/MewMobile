@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +47,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -311,7 +315,7 @@ private fun FilterChip(
                 scaleX = scale
                 scaleY = scale
             }
-            .height(36.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(16.dp))
             .ambientLiquidGlass(
                 shape = RoundedCornerShape(16.dp),
@@ -321,6 +325,10 @@ private fun FilterChip(
                 refractionHeight = 8.dp,
                 staticFromBackdrop = true,
             )
+            .semantics {
+                role = Role.Tab
+                selected = isSelected
+            }
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
