@@ -25,6 +25,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -342,13 +343,15 @@ internal object DownloadSourceResolver {
         publishProgress()
 
         val collected = mutableListOf<DownloadSourceOption>()
+        val collectedLock = Mutex()
         val resolved = withTimeoutOrNull(DOWNLOAD_SOURCE_TOTAL_TIMEOUT_MS) {
             // Query every compatible provider concurrently (bounded) so that a slow or
             // unresponsive addon can no longer starve the providers behind it. Each
             // provider keeps its own request timeout and publishes its status when done.
             val semaphore = Semaphore(MAX_CONCURRENT_PROVIDERS)
-            providers.mapIndexed { index, provider ->
-                async {
+            coroutineScope {
+                providers.mapIndexed { index, provider ->
+                    launch {
                     semaphore.withPermit {
                         val url = provider.manifestUrl?.let {
                             buildAddonResourceUrl(
@@ -383,6 +386,10 @@ internal object DownloadSourceResolver {
                             }
                         }
                         if (options.isNotEmpty()) {
+                            // Record as soon as this provider finishes, not when its
+                            // turn comes in provider order: a timeout keeps every
+                            // finished provider's sources.
+                            collectedLock.withLock { collected += options }
                             // Stream the found sources to the UI immediately so the user can
                             // start picking/downloading while the remaining providers fetch.
                             onFound(options)
@@ -401,14 +408,13 @@ internal object DownloadSourceResolver {
                         publishProgress()
                         options
                     }
+                    }
                 }
-            }.forEach { deferred ->
-                collected += deferred.await()
             }
-            collected.toDownloadOptions()
+            true
         }
 
-        val finalOptions = resolved ?: collected.toDownloadOptions()
+        val finalOptions = collectedLock.withLock { collected.toDownloadOptions() }
         val finalStatuses = statusLock.withLock { statuses.toList() }
         val stillSearching = finalStatuses.count { it.state == ProviderSearchState.Searching }
         if (stillSearching > 0) {
