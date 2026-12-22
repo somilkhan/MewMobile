@@ -305,17 +305,18 @@ fun SettingsScreen(
                 .getOrDefault(SettingsPage.Root)
         }
         val initialPage = remember(initialPageName) { initialRequestedPage.resolvedDeepLinkTarget() }
+        var currentPage by rememberSaveable(initialPageName) { mutableStateOf(initialPage.name) }
         // A deep link to a Mew page this build cannot open lands on the hub instead of Root,
-        // and the hub explains why once (MewHubNotice).
+        // and the hub explains why once (MewHubNotice). A restored page wins over the link.
         LaunchedEffect(initialPageName) {
-            if (initialRequestedPage != initialPage &&
+            if (currentPage == initialPage.name &&
+                initialRequestedPage != initialPage &&
                 initialRequestedPage.isMewPage &&
                 !initialRequestedPage.isEnabledByPolicy()
             ) {
                 MewHubNotice.pendingPage = initialRequestedPage
             }
         }
-        var currentPage by rememberSaveable(initialPageName) { mutableStateOf(initialPage.name) }
         val scrollToTopRequests = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
         val pageTitles = if (onNavigatePage != null) settingsPageTitles() else emptyMap()
         val page = remember(currentPage) {
