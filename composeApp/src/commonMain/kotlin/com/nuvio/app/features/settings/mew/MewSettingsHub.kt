@@ -362,9 +362,10 @@ internal fun LazyListScope.mewSettingsHubItems(
     onPageChange: (SettingsPage) -> Unit,
     onMarkAllSeen: () -> Unit,
 ) {
-    item(key = "mew_hub_notice") {
-        if (MewHubNotice.pendingPage != null) {
-            MewHubNoticeRow(isTablet = isTablet)
+    val noticePage = MewHubNotice.pendingPage
+    if (noticePage != null) {
+        item(key = "mew_hub_notice") {
+            MewHubNoticeRow(page = noticePage, isTablet = isTablet)
         }
     }
     MewHubGroupId.entries.forEach { groupId ->
@@ -471,8 +472,7 @@ private fun MewHubEntryRow(
 }
 
 @Composable
-private fun MewHubNoticeRow(isTablet: Boolean) {
-    val page = MewHubNotice.pendingPage ?: return
+private fun MewHubNoticeRow(page: SettingsPage, isTablet: Boolean) {
     SettingsGroup(isTablet = isTablet) {
         SettingsNavigationRow(
             title = stringResource(
