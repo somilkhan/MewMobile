@@ -11,6 +11,7 @@ import nuvio.composeapp.generated.resources.downloads_enqueue_p2p_disabled
 import nuvio.composeapp.generated.resources.downloads_enqueue_replaced
 import nuvio.composeapp.generated.resources.downloads_enqueue_queued
 import nuvio.composeapp.generated.resources.downloads_enqueue_started
+import nuvio.composeapp.generated.resources.downloads_enqueue_stream_playlist
 import nuvio.composeapp.generated.resources.downloads_enqueue_unsupported_format
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.StringResource
@@ -182,6 +183,7 @@ enum class DownloadEnqueueResult {
     Queued,
     MissingUrl,
     UnsupportedFormat,
+    StreamPlaylist,
     P2pDisabled;
 
     val isSuccess: Boolean
@@ -194,6 +196,7 @@ enum class DownloadEnqueueResult {
             Queued -> getString(Res.string.downloads_enqueue_queued)
             MissingUrl -> getString(Res.string.downloads_enqueue_missing_url)
             UnsupportedFormat -> getString(Res.string.downloads_enqueue_unsupported_format)
+            StreamPlaylist -> getString(Res.string.downloads_enqueue_stream_playlist)
             P2pDisabled -> getString(Res.string.downloads_enqueue_p2p_disabled)
         }
     }

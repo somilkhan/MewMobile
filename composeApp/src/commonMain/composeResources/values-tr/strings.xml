@@ -1732,6 +1732,7 @@
     <string name="downloads_enqueue_replaced">Önceki indirmenin yerine geçti</string>
     <string name="downloads_enqueue_started">İndirme başladı</string>
     <string name="downloads_enqueue_unsupported_format">Bu yayın formatı indirme için desteklenmiyor</string>
+    <string name="downloads_enqueue_stream_playlist">Bu kaynak bir yayın listesi (playlist); henüz indirilemiyor</string>
     <string name="downloads_error_empty_body">Boş yanıt gövdesi</string>
     <string name="downloads_error_finalize_failed">İndirme dosyası tamamlanamadı</string>
     <string name="downloads_error_http_failed">İstek HTTP %1$d ile başarısız oldu</string>

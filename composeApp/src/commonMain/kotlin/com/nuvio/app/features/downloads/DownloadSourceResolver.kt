@@ -791,6 +791,7 @@ internal object EpisodeDownloadCoordinator {
                 }
                 DownloadEnqueueResult.MissingUrl,
                 DownloadEnqueueResult.UnsupportedFormat,
+                DownloadEnqueueResult.StreamPlaylist,
                 DownloadEnqueueResult.P2pDisabled,
                 -> {
                         unavailable++
@@ -903,6 +904,7 @@ internal object EpisodeDownloadCoordinator {
                 }
                 DownloadEnqueueResult.MissingUrl,
                 DownloadEnqueueResult.UnsupportedFormat,
+                DownloadEnqueueResult.StreamPlaylist,
                 DownloadEnqueueResult.P2pDisabled,
                 -> {
                         unavailable++
@@ -961,8 +963,9 @@ private fun StreamItem.providerManifestUrl(): String? =
         ?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
 
 private fun isDownloadCandidate(stream: StreamItem): Boolean =
-    stream.playableDirectUrl?.isSupportedDownloadUrl() == true ||
-        DirectDebridPlaybackResolver.shouldResolveToPlayableStream(stream)
+    isDownloadableStreamType(stream.streamType) &&
+        (stream.playableDirectUrl?.isSupportedDownloadUrl() == true ||
+            DirectDebridPlaybackResolver.shouldResolveToPlayableStream(stream))
 
 internal fun List<DownloadSourceOption>.pickBestForQuality(
     preferred: DownloadPreferredQuality,

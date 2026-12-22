@@ -225,6 +225,9 @@ object DownloadsRepository {
             ?: return DownloadEnqueueResult.MissingUrl
 
         // A ClearKey file would be stored encrypted, with no keys to play it back.
+        if (!isDownloadableStreamType(stream.streamType)) {
+            return DownloadEnqueueResult.StreamPlaylist
+        }
         if ((torrentSource == null && !sourceUrl.isSupportedDownloadUrl()) || stream.behaviorHints.clearKeys != null) {
             return DownloadEnqueueResult.UnsupportedFormat
         }
@@ -877,3 +880,11 @@ internal fun String.isSupportedDownloadUrl(): Boolean {
     if (normalized.endsWith(".torrent") || normalized.contains(".torrent?")) return false
     return normalized.startsWith("http://") || normalized.startsWith("https://")
 }
+
+/**
+ * A stream playlist (HLS/DASH) is not a file that can be saved as one download:
+ * it is a manifest pointing at segments. Segmented download is not implemented,
+ * so both the source list and the enqueue gate reject it.
+ */
+internal fun isDownloadableStreamType(streamType: String?): Boolean =
+    streamType?.trim()?.lowercase() !in setOf("hls", "dash")
