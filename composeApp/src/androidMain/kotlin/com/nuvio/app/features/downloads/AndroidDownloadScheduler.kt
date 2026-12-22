@@ -161,11 +161,17 @@ internal class AndroidDownloadScheduler(val context: Context) {
         transfer?.let(::cancelScheduled)
         transfer?.let { DownloadsLiveStatusPlatform.removeNotification(it.item.id) }
         cleanupScope.launch {
+            // The lock waits for a still-running transfer to unwind before the
+            // files are deleted.
             lock(fileName).withLock {
                 if (store.get(fileName) == null) {
                     File(directory, "$fileName.part").delete()
                     transfer?.partialDocumentUri?.let(AndroidDownloadExport::delete)
-                    DownloadSubtitleStorage(File(directory, fileName).toURI().toString()).remove()
+                    // Exported downloads live at a content URI, not in the
+                    // downloads directory: delete the sidecar for the item's real path.
+                    val subtitleUri = transfer?.item?.localFileUri?.takeIf { it.isNotBlank() }
+                        ?: File(directory, fileName).toURI().toString()
+                    DownloadSubtitleStorage(subtitleUri).remove()
                 }
             }
         }

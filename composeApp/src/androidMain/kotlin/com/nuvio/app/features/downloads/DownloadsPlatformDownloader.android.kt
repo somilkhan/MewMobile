@@ -71,8 +71,10 @@ internal actual object DownloadsPlatformDownloader {
         return object : DownloadsTaskHandle {
             override fun cancel() {
                 observer.cancel()
+                // Cancel the transfer (and its scheduled work) instead of
+                // pausing it: a paused transfer keeps its network call alive.
                 if (scheduler.store.get(request.destinationFileName)?.generation == transfer.generation) {
-                    scheduler.pause(request.destinationFileName)
+                    scheduler.remove(request.destinationFileName)
                 }
             }
         }
