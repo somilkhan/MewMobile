@@ -1,7 +1,12 @@
 package com.nuvio.app.features.home
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -188,6 +193,26 @@ fun HomeScreen(
             homeListState.stopScroll(MutatePriority.PreventUserInput)
             continueWatchingListState.stopScroll(MutatePriority.PreventUserInput)
             upcomingListState.stopScroll(MutatePriority.PreventUserInput)
+        }
+    }
+    // Mew: the CS3 pill folds away on a downward Home scroll and returns on an
+    // upward one (pure decision in shouldShowCloudStreamFab, unit-tested).
+    var cloudStreamFabVisible by remember { mutableStateOf(true) }
+    LaunchedEffect(homeListState) {
+        var previousIndex = homeListState.firstVisibleItemIndex
+        var previousOffset = homeListState.firstVisibleItemScrollOffset
+        snapshotFlow {
+            homeListState.firstVisibleItemIndex to homeListState.firstVisibleItemScrollOffset
+        }.collect { (index, offset) ->
+            cloudStreamFabVisible = shouldShowCloudStreamFab(
+                previousFirstIndex = previousIndex,
+                previousOffset = previousOffset,
+                firstIndex = index,
+                offset = offset,
+                currentVisible = cloudStreamFabVisible,
+            )
+            previousIndex = index
+            previousOffset = offset
         }
     }
     val collections by CollectionRepository.collections.collectAsStateWithLifecycle()
@@ -1569,21 +1594,28 @@ fun HomeScreen(
 
         if (showCloudStreamProviderPicker) {
             // Floating CS3 chip, bottom-end above the native bottom navigation.
-            CloudStreamHomeProviderPicker(
-                runnableCloudStreamProviders = runnableCloudStreamProviders,
-                selectedCloudStreamProviderId = selectedCloudStreamProviderId,
-                cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
-                onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
-                onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
-                repositoryNames = cloudStreamRepositoryNames,
-                isLoading = homeUiState.isLoading,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(
+            // It folds away while Home scrolls down; keeping it up while its menu
+            // is open avoids yanking the anchor out from under the popup.
+            AnimatedVisibility(
+                visible = cloudStreamFabVisible || cloudStreamProviderMenuExpanded,
+                modifier = Modifier.align(Alignment.BottomEnd),
+                enter = fadeIn(tween(180)) + slideInVertically(tween(180)) { it / 2 },
+                exit = fadeOut(tween(140)) + slideOutVertically(tween(140)) { it / 2 },
+            ) {
+                CloudStreamHomeProviderPicker(
+                    runnableCloudStreamProviders = runnableCloudStreamProviders,
+                    selectedCloudStreamProviderId = selectedCloudStreamProviderId,
+                    cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
+                    onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
+                    onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
+                    repositoryNames = cloudStreamRepositoryNames,
+                    isLoading = homeUiState.isLoading,
+                    modifier = Modifier.padding(
                         end = 16.dp,
                         bottom = nativeBottomNavigationOverlayHeight + 16.dp,
                     ),
-            )
+                )
+            }
         }
     }
 }
