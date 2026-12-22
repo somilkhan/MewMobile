@@ -51,6 +51,7 @@ import com.nuvio.app.features.streams.StreamLaunchStore
 import com.nuvio.app.features.streams.StreamLinkCacheRepository
 import com.nuvio.app.features.streams.StreamsRepository
 import com.nuvio.app.features.streams.StreamsScreen
+import com.nuvio.app.features.streams.cancelMewCloudStreamSearchTasks
 import com.nuvio.app.features.streams.shouldShowAutoPlayLoading
 import com.nuvio.app.features.streams.shouldUseLandscapeAutoPlayLoading
 import com.nuvio.app.features.streams.StreamsUiState
@@ -102,12 +103,16 @@ internal fun StreamDestination(
     }
     val pauseDescription = launch.pauseDescription
     val streamRouteScope = rememberCoroutineScope()
-    // Mew: popping the streams route while auto-play waits must settle the
-    // repository state, otherwise the overlay is shown again on re-entry.
-    DisposableEffect(Unit) {
-        onDispose { StreamsRepository.cancelLoading() }
-    }
     var autoPlayNavigationStarted by remember(route.launchId) { mutableStateOf(false) }
+    // Mew: leaving the streams route settles the repository state. A hand-off to
+    // the player keeps the remaining CS groups loading so the list is complete on
+    // return; a real exit stops them.
+    DisposableEffect(Unit) {
+        onDispose {
+            if (!autoPlayNavigationStarted) cancelMewCloudStreamSearchTasks()
+            StreamsRepository.cancelLoading()
+        }
+    }
     var resolvingDebridStream by rememberSaveable(route.launchId) { mutableStateOf(false) }
     var resolvingYouTubeStream by rememberSaveable(route.launchId) { mutableStateOf(false) }
     var preparingServerStream by remember(route.launchId) { mutableStateOf(false) }
