@@ -19,7 +19,6 @@ internal data class NuvioEnhancedSettingsUiState(
     val liveTvEnabled: Boolean = true,
     val streamSourcePinningEnabled: Boolean = false,
     val backgroundStreamPrefetchEnabled: Boolean = false,
-    val downloadsWifiOnly: Boolean = false,
     val seasonBatchDownloadEnabled: Boolean = false,
     val nuvioReadEnabled: Boolean = false,
     val cinematicDetailHeaderEnabled: Boolean = false,
@@ -54,7 +53,6 @@ internal data class NuvioEnhancedSettingsUiState(
     val releaseRadarContentFilter: NuvioReleaseRadarContentFilter = NuvioReleaseRadarContentFilter.All,
     val featureHighlightsEnabled: Boolean = true,
     val livePreviewEnabled: Boolean = true,
-    val livePreviewPinned: Boolean = true,
     val discordWelcomeSeen: Boolean = false,
     val seenFeatureIds: Set<String> = emptySet(),
 ) {
@@ -119,23 +117,24 @@ internal enum class NuvioEnhancedFeature(
 ) {
     HomeExperienceControls("home_experience_controls"),
     HeroControlsV2("hero_controls_v2"),
-    DetailPresentationControlsV2("detail_presentation_controls_v2"),
+    // Mew: these controls now live on their upstream page only; kept so stored ids stay valid.
+    DetailPresentationControlsV2("detail_presentation_controls_v2", showInEnhancedSettings = false),
     NuvioRead("nuvio_read_v1"),
     CinematicDetailHeader("cinematic_detail_header_v1"),
     SmartResume2("smart_resume_2"),
     BackupImport("backup_import"),
     FeatureHighlights("feature_highlights"),
-    LiveTvControls("live_tv_controls"),
+    LiveTvControls("live_tv_controls", showInEnhancedSettings = false),
     ContactSupport("contact_support"),
     HeroExperienceControls("hero_experience_controls"),
     ReleaseRadarFilters("release_radar_filters"),
-    DetailExperienceControls("detail_experience_controls"),
+    DetailExperienceControls("detail_experience_controls", showInEnhancedSettings = false),
     PlayerStatusOverlay("player_status_overlay"),
     SubtitleSyncMenu("subtitle_sync_menu_v3"),
     SubtitleSelectorStyle("subtitle_selector_style_v1"),
     AudioSelectorStyle("audio_selector_style_v1"),
     NextEpisodeButton("next_episode_button_v1"),
-    PlayerTimeOverlay("player_time_overlay_v3"),
+    PlayerTimeOverlay("player_time_overlay_v3", showInEnhancedSettings = false),
     PersistentEpisodeShuffle("persistent_episode_shuffle_v3"),
     StatusBarVisibility("status_bar_visibility"),
     // Mew: the DNS row moved to Settings > Advanced; kept so stored "seen" ids stay valid.
@@ -148,7 +147,7 @@ internal enum class NuvioEnhancedFeature(
     LibraryHealth("library_health"),
     StreamSourcePinning("stream_source_pinning"),
     BackgroundStreamPrefetch("background_stream_prefetch"),
-    ContentWarnings("content_warnings"),
+    ContentWarnings("content_warnings", showInEnhancedSettings = false),
     AnimeTracking("anime_tracking_v1", showInEnhancedSettings = false),
 }
 
@@ -174,7 +173,6 @@ private data class StoredNuvioEnhancedSettings(
     val liveTvEnabled: Boolean = true,
     val streamSourcePinningEnabled: Boolean = false,
     val backgroundStreamPrefetchEnabled: Boolean = false,
-    val downloadsWifiOnly: Boolean = false,
     val seasonBatchDownloadEnabled: Boolean = false,
     val nuvioReadEnabled: Boolean = false,
     val cinematicDetailHeaderEnabled: Boolean = false,
@@ -209,7 +207,6 @@ private data class StoredNuvioEnhancedSettings(
     val releaseRadarContentFilter: NuvioReleaseRadarContentFilter = NuvioReleaseRadarContentFilter.All,
     val featureHighlightsEnabled: Boolean = true,
     val livePreviewEnabled: Boolean = true,
-    val livePreviewPinned: Boolean = true,
     val discordWelcomeSeen: Boolean = false,
     val seenFeatureIds: Set<String> = previouslyReleasedFeatureIds,
     val heroOverviewUserConfigured: Boolean = false,
@@ -327,10 +324,6 @@ internal object NuvioEnhancedSettingsRepository {
 
     fun setBackgroundStreamPrefetchEnabled(enabled: Boolean) = update {
         copy(backgroundStreamPrefetchEnabled = enabled)
-    }
-
-    fun setDownloadsWifiOnly(enabled: Boolean) = update {
-        copy(downloadsWifiOnly = enabled)
     }
 
     fun setSeasonBatchDownloadEnabled(enabled: Boolean) = update {
@@ -480,10 +473,6 @@ internal object NuvioEnhancedSettingsRepository {
         copy(livePreviewEnabled = enabled)
     }
 
-    fun setLivePreviewPinned(pinned: Boolean) = update {
-        copy(livePreviewPinned = pinned)
-    }
-
     fun setFeatureHighlightsEnabled(enabled: Boolean) = update {
         copy(featureHighlightsEnabled = enabled)
     }
@@ -526,7 +515,6 @@ internal object NuvioEnhancedSettingsRepository {
             liveTvEnabled = stored.liveTvEnabled,
             streamSourcePinningEnabled = stored.streamSourcePinningEnabled,
             backgroundStreamPrefetchEnabled = stored.backgroundStreamPrefetchEnabled,
-            downloadsWifiOnly = stored.downloadsWifiOnly,
             seasonBatchDownloadEnabled = stored.seasonBatchDownloadEnabled,
             nuvioReadEnabled = stored.nuvioReadEnabled,
             cinematicDetailHeaderEnabled = stored.cinematicDetailHeaderEnabled,
@@ -561,7 +549,6 @@ internal object NuvioEnhancedSettingsRepository {
             releaseRadarContentFilter = stored.releaseRadarContentFilter,
             featureHighlightsEnabled = stored.featureHighlightsEnabled,
             livePreviewEnabled = stored.livePreviewEnabled,
-            livePreviewPinned = stored.livePreviewPinned,
             discordWelcomeSeen = stored.discordWelcomeSeen,
             seenFeatureIds = stored.seenFeatureIds,
         )

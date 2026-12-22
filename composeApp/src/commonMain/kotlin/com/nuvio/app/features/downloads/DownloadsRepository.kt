@@ -1,6 +1,5 @@
 package com.nuvio.app.features.downloads
 
-import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
 
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.core.sync.AppForegroundMonitor
@@ -16,7 +15,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
@@ -57,14 +55,12 @@ object DownloadsRepository {
         if (isObservingInputs) return
         isObservingInputs = true
         var lastAllowMobile: Boolean? = null
-        NuvioEnhancedSettingsRepository.ensureLoaded()
         combine(
             DownloadsSettingsRepository.concurrencyLimits,
             DownloadsSettingsRepository.allowMobileDataDownloads,
-            NuvioEnhancedSettingsRepository.uiState.map { it.downloadsWifiOnly }.distinctUntilChanged(),
             DownloadNetworkGuard.transportState,
-        ) { limits, allowMobile, wifiOnly, _ ->
-            Triple(limits, allowMobile && !wifiOnly, isDownloadNetworkAllowed())
+        ) { limits, allowMobile, _ ->
+            Triple(limits, allowMobile, isDownloadNetworkAllowed())
         }
             .distinctUntilChanged()
             .onEach { (_, allowMobile, networkAllowed) ->

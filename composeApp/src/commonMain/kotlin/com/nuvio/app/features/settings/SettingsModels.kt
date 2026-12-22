@@ -381,6 +381,29 @@ internal val SettingsPage.opensInlineOnTablet: Boolean
 
 internal fun SettingsPage.previousPage(): SettingsPage? = parentPage
 
+/**
+ * Where a deep link should land when its target cannot be opened.
+ *
+ * A disabled Mew page resolves to the Mew hub (which explains the fallback with a
+ * one-shot notice row); anything else keeps the old Root fallback.
+ */
+internal fun resolveDeepLinkTarget(
+    target: SettingsPage,
+    isEnabled: (SettingsPage) -> Boolean,
+    isMewPage: (SettingsPage) -> Boolean,
+): SettingsPage = when {
+    isEnabled(target) -> target
+    isMewPage(target) -> SettingsPage.NuvioEnhanced
+    else -> SettingsPage.Root
+}
+
+internal fun SettingsPage.resolvedDeepLinkTarget(): SettingsPage =
+    resolveDeepLinkTarget(
+        target = this,
+        isEnabled = SettingsPage::isEnabledByPolicy,
+        isMewPage = { it.isMewPage },
+    )
+
 internal fun settingsCategoryForName(name: String): SettingsCategory = when (name) {
     "Account" -> SettingsCategory.You
     "General" -> SettingsCategory.Look

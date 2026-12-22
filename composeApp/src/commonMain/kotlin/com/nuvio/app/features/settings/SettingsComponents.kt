@@ -53,6 +53,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -84,6 +88,8 @@ import nuvio.composeapp.generated.resources.settings_homescreen_placement_defaul
 import nuvio.composeapp.generated.resources.settings_homescreen_pin_top
 import nuvio.composeapp.generated.resources.settings_homescreen_pin_bottom
 import nuvio.composeapp.generated.resources.settings_homescreen_reorder
+import nuvio.composeapp.generated.resources.mew_settings_new_badge
+import nuvio.composeapp.generated.resources.mew_settings_new_badge_description
 import nuvio.composeapp.generated.resources.settings_homescreen_visible
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableCollectionItemScope
@@ -303,7 +309,10 @@ internal fun SettingsSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NuvioSectionLabel(text = title)
+            NuvioSectionLabel(
+                text = title,
+                modifier = Modifier.semantics { heading() },
+            )
             Row(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
@@ -340,6 +349,26 @@ internal fun SettingsClickableRow(
             style = MaterialTheme.typography.bodyLarge,
             color = tokens.colors.accent,
             fontWeight = FontWeight.Medium,
+        )
+    }
+}
+
+/** Small "New" pill shown next to a row that has unseen features. */
+@Composable
+internal fun NewSettingBadge(modifier: Modifier = Modifier) {
+    val tokens = MaterialTheme.nuvio
+    val description = stringResource(Res.string.mew_settings_new_badge_description)
+    Surface(
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+        color = tokens.colors.accent.copy(alpha = tokens.opacity.selected),
+        shape = RoundedCornerShape(percent = 50),
+    ) {
+        Text(
+            text = stringResource(Res.string.mew_settings_new_badge),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = tokens.colors.accent,
+            fontWeight = FontWeight.Bold,
         )
     }
 }
@@ -425,6 +454,10 @@ internal fun SettingsNavigationRow(
                 }
             }
         }
+        if (highlighted) {
+            NewSettingBadge()
+            Spacer(modifier = Modifier.width(8.dp))
+        }
         trailingContent?.invoke(this)
     }
 }
@@ -472,6 +505,9 @@ internal fun SettingsSwitchRow(
                     color = tokens.colors.textMuted,
                 )
             }
+        }
+        if (highlighted) {
+            NewSettingBadge(modifier = Modifier.padding(start = 4.dp))
         }
         Switch(
             checked = checked,

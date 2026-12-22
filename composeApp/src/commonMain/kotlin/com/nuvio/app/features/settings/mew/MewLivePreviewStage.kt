@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -40,10 +39,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -66,8 +65,6 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.mew_live_preview_badge
 import nuvio.composeapp.generated.resources.mew_live_preview_collapse
 import nuvio.composeapp.generated.resources.mew_live_preview_expand
-import nuvio.composeapp.generated.resources.mew_live_preview_pin
-import nuvio.composeapp.generated.resources.mew_live_preview_unpin
 import org.jetbrains.compose.resources.stringResource
 
 @Immutable
@@ -123,16 +120,13 @@ internal fun MewLivePreviewStage(
     section: MewSettingsSection,
     state: MewLivePreviewState,
     isTablet: Boolean,
-    showPinControl: Boolean,
-    pinned: Boolean,
-    onTogglePinned: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     if (!section.supportsLivePreview || !state.enhanced.livePreviewEnabled) return
 
     val tokens = MaterialTheme.nuvio
     val typeScale = MaterialTheme.nuvioTypeScale
-    var collapsed by remember(section) { mutableStateOf(false) }
+    var collapsed by rememberSaveable(section) { mutableStateOf(false) }
 
     // Subtle hairline pulse when a setting mutates (skips initial composition)
     var initialized by remember(section) { mutableStateOf(false) }
@@ -206,23 +200,6 @@ internal fun MewLivePreviewStage(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
-                    if (showPinControl) {
-                        IconButton(
-                            onClick = onTogglePinned,
-                            modifier = Modifier.size(40.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.PushPin,
-                                contentDescription = stringResource(
-                                    if (pinned) Res.string.mew_live_preview_unpin else Res.string.mew_live_preview_pin,
-                                ),
-                                tint = if (pinned) MaterialTheme.colorScheme.primary else tokens.colors.textMuted,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .alpha(if (pinned) 1f else 0.65f),
-                            )
-                        }
-                    }
                     IconButton(
                         onClick = { collapsed = !collapsed },
                         modifier = Modifier.size(40.dp),
@@ -329,7 +306,7 @@ private fun sectionPreviewKey(section: MewSettingsSection, state: MewLivePreview
         else -> section
     }
 
-private fun sectionPreviewSummary(section: MewSettingsSection, state: MewLivePreviewState): String =
+internal fun sectionPreviewSummary(section: MewSettingsSection, state: MewLivePreviewState): String =
     when (section) {
         MewSettingsSection.Hero -> when {
             state.upstreamHeroActive -> "Upstream Card Hero"

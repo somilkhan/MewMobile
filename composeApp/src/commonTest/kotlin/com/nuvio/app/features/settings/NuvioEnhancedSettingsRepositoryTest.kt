@@ -34,13 +34,38 @@ class NuvioEnhancedSettingsRepositoryTest {
 
     @Test
     fun markFeatureSeenAndMarkAllSeenUpdateBadgeState() {
-        NuvioEnhancedSettingsRepository.setDownloadsWifiOnly(false)
-        assertFalse(NuvioEnhancedSettingsRepository.uiState.value.downloadsWifiOnly)
-        NuvioEnhancedSettingsRepository.setDownloadsWifiOnly(true)
-        assertTrue(NuvioEnhancedSettingsRepository.uiState.value.downloadsWifiOnly)
+        NuvioEnhancedSettingsRepository.setSeasonBatchDownloadEnabled(false)
+        assertFalse(NuvioEnhancedSettingsRepository.uiState.value.seasonBatchDownloadEnabled)
+        NuvioEnhancedSettingsRepository.setSeasonBatchDownloadEnabled(true)
+        assertTrue(NuvioEnhancedSettingsRepository.uiState.value.seasonBatchDownloadEnabled)
 
         NuvioEnhancedSettingsRepository.markAllFeaturesSeen()
         assertFalse(NuvioEnhancedSettingsRepository.uiState.value.hasNewFeatures)
         assertEquals(false, NuvioEnhancedSettingsRepository.uiState.value.isNew(NuvioEnhancedFeature.HeroControlsV2))
+    }
+
+    @Test
+    fun markAllSeenZeroesEveryHubCount() {
+        NuvioEnhancedSettingsRepository.markAllFeaturesSeen()
+        val groups = MewHubModel.groups(
+            NuvioEnhancedSettingsRepository.uiState.value,
+            diagnosticsAvailable = true,
+        )
+        assertTrue(groups.all { it.newCount == 0 })
+        assertFalse(NuvioEnhancedSettingsRepository.uiState.value.hasNewFeatures)
+    }
+
+    @Test
+    fun highlightsOffZeroesEveryHubCount() {
+        NuvioEnhancedSettingsRepository.setFeatureHighlightsEnabled(false)
+        try {
+            val groups = MewHubModel.groups(
+                NuvioEnhancedSettingsRepository.uiState.value,
+                diagnosticsAvailable = true,
+            )
+            assertTrue(groups.all { it.newCount == 0 })
+        } finally {
+            NuvioEnhancedSettingsRepository.setFeatureHighlightsEnabled(true)
+        }
     }
 }
