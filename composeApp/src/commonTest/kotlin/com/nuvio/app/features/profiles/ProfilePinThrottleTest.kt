@@ -71,8 +71,11 @@ class ProfilePinThrottleTest {
     fun `backoff doubles per failure and caps at one hour`() {
         val storage = FakePinStorage(correctPin, correctDigest)
         val retries = mutableListOf<Int>()
+        var nowEpochMs = 0L
         repeat(12) {
-            retries += storage.verify("0000", nowEpochMs = 0L).retryAfterSeconds
+            retries += storage.verify("0000", nowEpochMs = nowEpochMs).retryAfterSeconds
+            // Move past the resulting lock so the next attempt counts again.
+            nowEpochMs += PIN_MAX_BACKOFF_SECONDS * 1000L
         }
 
         assertEquals(
