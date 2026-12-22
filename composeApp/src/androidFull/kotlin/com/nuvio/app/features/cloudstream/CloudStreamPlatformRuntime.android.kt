@@ -415,7 +415,7 @@ internal actual object CloudStreamPlatformRuntime {
         PluginManager.currentlyLoading = item.metadata.internalName
         val identityContext = CloudStreamIdentityContext(context)
         CloudStreamApp.context = identityContext
-        setContext(WeakReference(identityContext))
+        setContext(identityContext)
         applyHostCompatibilityDefaults(pluginClassName)
         if (manifest.requiresResources) instance.attachResources(identityContext, file)
 
@@ -484,7 +484,7 @@ internal actual object CloudStreamPlatformRuntime {
     private fun prepareHostContext(context: Context) {
         activityReference?.get()?.let(CommonActivity::setActivityInstance)
         CloudStreamApp.context = context
-        setContext(WeakReference(context))
+        setContext(context)
         installSyncIdPrefixes()
 
         if (hostInitialized) return

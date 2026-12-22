@@ -15,7 +15,7 @@ class CloudStreamApp {
             get() = contextReference?.get()
             set(value) {
                 contextReference = value?.let(::WeakReference)
-                if (value != null) com.lagradost.api.setContext(WeakReference(value as Any))
+                if (value != null) com.lagradost.api.setContext(value)
             }
 
         tailrec fun Context.getActivity(): Activity? = when (this) {
