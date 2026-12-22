@@ -539,4 +539,50 @@ class CloudStreamMatchTest {
         )
         assertEquals("title+year", matching.copy(name = "Other Show", year = 2020).routeMismatchKind(request))
     }
+
+    @Test
+    fun episodeTitleMatchIsExact() {
+        val loaded = CloudStreamLoadItem(
+            providerId = "provider",
+            data = "series",
+            name = "Show",
+            type = CloudStreamTvType.TvSeries,
+            episodes = listOf(
+                CloudStreamEpisode("wrong", "Pilot Part 2", season = 1, episode = 5),
+                CloudStreamEpisode("right", "Pilot", season = 1, episode = 5),
+            ),
+        )
+        val request = CloudStreamSearchRequest(
+            title = "Show",
+            type = "series",
+            year = null,
+            season = 1,
+            episode = 5,
+            episodeTitle = "Pilot",
+        )
+
+        assertEquals("right", loaded.linkDataForCloudStreamRequest(request))
+    }
+
+    @Test
+    fun episodeFallbackDoesNotLeaveTheRequestedEpisodeSet() {
+        val loaded = CloudStreamLoadItem(
+            providerId = "provider",
+            data = "series",
+            name = "Show",
+            type = CloudStreamTvType.TvSeries,
+            episodes = listOf(CloudStreamEpisode("other", "Pilot", season = 1, episode = 6)),
+        )
+        val request = CloudStreamSearchRequest(
+            title = "Show",
+            type = "series",
+            year = null,
+            season = null,
+            episode = 5,
+            episodeTitle = "Pilot",
+        )
+
+        // No episode 5 exists: the title must not pull in episode 6.
+        assertNull(loaded.linkDataForCloudStreamRequest(request))
+    }
 }

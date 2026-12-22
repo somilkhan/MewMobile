@@ -828,7 +828,6 @@ internal fun CloudStreamLoadItem.linkDataForCloudStreamRequest(
         return sortedEpisodes.firstOrNull()?.data
     }
 
-    val titledEpisode = sortedEpisodes.bestEpisodeTitleMatch(request)
     if (request.season != null && request.episode != null) {
         val exactEpisodes = sortedEpisodes.filter { item ->
             item.season == request.season && item.episode == request.episode
@@ -845,7 +844,6 @@ internal fun CloudStreamLoadItem.linkDataForCloudStreamRequest(
         val episodeMatches = sortedEpisodes.filter { item -> item.episode == request.episode }
         return episodeMatches.bestEpisodeTitleMatch(request)?.data
             ?: episodeMatches.firstOrNull()?.data
-            ?: titledEpisode?.data
     }
 
     if (request.season != null) {
@@ -1027,9 +1025,8 @@ private fun String.matchesRequestedCloudStreamEpisodeTitle(requestedTitle: Strin
     val candidate = cloudStreamCanonicalTitle()
     val requested = requestedTitle.cloudStreamCanonicalTitle()
     if (candidate.isBlank() || requested.isBlank()) return false
-    return candidate == requested ||
-        candidate.startsWith("$requested ") ||
-        candidate.endsWith(" $requested")
+    // Exact only: "Pilot" must not match "Pilot Part 2".
+    return candidate == requested
 }
 
 private fun String.isGenericCloudStreamEpisodeTitle(): Boolean =
