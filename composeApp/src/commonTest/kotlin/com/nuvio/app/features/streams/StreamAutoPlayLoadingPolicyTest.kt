@@ -182,11 +182,82 @@ class StreamAutoPlayLoadingPolicyTest {
         )
     }
 
-    private fun group(addonId: String, isLoading: Boolean): AddonStreamGroup =
+    @Test
+    fun `one settled cloudstream group releases autoplay`() {
+        val groups = listOf(
+            group(addonId = "addon:torrentio", isLoading = false),
+            group(addonId = "cloudstream:provider-a", isLoading = false, streamCount = 2),
+            group(addonId = "cloudstream:provider-b", isLoading = true),
+        )
+
+        assertTrue(
+            groups.areAutoPlaySourcesLoaded(
+                source = StreamAutoPlaySource.ALL_SOURCES,
+                installedAddonIds = setOf("addon:torrentio"),
+                cloudStreamSettled = groups.hasSettledCloudStreamGroup(),
+            ),
+        )
+        // Nothing settled yet: the remaining CS groups still count as loading.
+        assertFalse(
+            groups.areAutoPlaySourcesLoaded(
+                source = StreamAutoPlaySource.ALL_SOURCES,
+                installedAddonIds = setOf("addon:torrentio"),
+                cloudStreamSettled = false,
+            ),
+        )
+    }
+
+    @Test
+    fun `a settled CS group does not release non-CS plugin work`() {
+        val groups = listOf(
+            group(addonId = "cloudstream:provider-a", isLoading = false, streamCount = 1),
+            group(addonId = "plugin:comet", isLoading = true),
+        )
+
+        assertFalse(
+            groups.areAutoPlaySourcesLoaded(
+                source = StreamAutoPlaySource.ENABLED_PLUGINS_ONLY,
+                installedAddonIds = emptySet(),
+                cloudStreamSettled = groups.hasSettledCloudStreamGroup(),
+            ),
+        )
+    }
+
+    @Test
+    fun `settled CS group needs streams and a finished load`() {
+        assertTrue(
+            listOf(group(addonId = "cloudstream:a", isLoading = false, streamCount = 1))
+                .hasSettledCloudStreamGroup(),
+        )
+        assertFalse(
+            listOf(group(addonId = "cloudstream:a", isLoading = true, streamCount = 1))
+                .hasSettledCloudStreamGroup(),
+        )
+        assertFalse(
+            listOf(group(addonId = "cloudstream:a", isLoading = false))
+                .hasSettledCloudStreamGroup(),
+        )
+        assertFalse(
+            listOf(group(addonId = "addon:torrentio", isLoading = false, streamCount = 3))
+                .hasSettledCloudStreamGroup(),
+        )
+    }
+
+    private fun group(
+        addonId: String,
+        isLoading: Boolean,
+        streamCount: Int = 0,
+    ): AddonStreamGroup =
         AddonStreamGroup(
             addonName = addonId,
             addonId = addonId,
-            streams = emptyList(),
+            streams = List(streamCount) { index ->
+                StreamItem(
+                    url = "https://example.com/$addonId/$index.mp4",
+                    addonName = addonId,
+                    addonId = addonId,
+                )
+            },
             isLoading = isLoading,
         )
 }
