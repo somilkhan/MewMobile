@@ -1,13 +1,17 @@
 package com.nuvio.app.features.livetv
 
-import com.nuvio.app.features.addons.httpGetTextWithHeaders
 import com.nuvio.app.features.addons.httpRequestRaw
 
 internal const val LIVE_TV_EPG_PAST_WINDOW_MILLIS = 3L * 60L * 60L * 1000L
 internal const val LIVE_TV_EPG_FUTURE_WINDOW_MILLIS = 48L * 60L * 60L * 1000L
 private const val LIVE_TV_EPG_DEFAULT_DURATION_MILLIS = 60L * 60L * 1000L
 private const val LIVE_TV_EPG_MAX_DOWNLOAD_BYTES = 64 * 1024 * 1024
-private const val LIVE_TV_EPG_MAX_XML_BYTES = 160 * 1024 * 1024
+
+/** Heap-safe ceiling for the decompressed guide text (it is held as a String while parsing). */
+internal const val LIVE_TV_EPG_MAX_XML_BYTES = 48 * 1024 * 1024
+
+/** Appended by the platform HTTP layer when a response body was cut at the size limit. */
+private const val TRUNCATED_RESPONSE_SUFFIX = "\n...[truncated]"
 
 private val epgRequestHeaders = mapOf(
     "Accept" to "application/xml, text/xml, application/gzip, application/octet-stream, */*",
@@ -22,19 +26,21 @@ internal data class LiveTvEpgGuide(
 
 internal suspend fun fetchXmltvGuide(url: String, nowMillis: Long): LiveTvEpgGuide {
     val xml = downloadXmltv(url)
-    return parseXmltvGuide(
-        xml = xml,
-        windowStartMillis = nowMillis - LIVE_TV_EPG_PAST_WINDOW_MILLIS,
-        windowEndMillis = nowMillis + LIVE_TV_EPG_FUTURE_WINDOW_MILLIS,
-    )
+    return try {
+        parseXmltvGuide(
+            xml = xml,
+            windowStartMillis = nowMillis - LIVE_TV_EPG_PAST_WINDOW_MILLIS,
+            windowEndMillis = nowMillis + LIVE_TV_EPG_FUTURE_WINDOW_MILLIS,
+        )
+    } catch (error: OutOfMemoryError) {
+        // A huge guide must surface as a guide error in the UI, not take the app down.
+        throw IllegalStateException("Not enough memory to parse the TV guide", error)
+    }
 }
 
 private suspend fun downloadXmltv(url: String): String {
-    val path = url.substringBefore('#').substringBefore('?')
-    if (!path.endsWith(".gz", ignoreCase = true)) {
-        val text = httpGetTextWithHeaders(url, epgRequestHeaders)
-        if (!text.startsWith('\u001F')) return text
-    }
+    // Always read the raw bytes: the text helper silently truncates at its own limit and
+    // may already have decompressed the body, which hides both the size and gzip problems.
     val response = httpRequestRaw(
         method = "GET",
         url = url,
@@ -43,9 +49,22 @@ private suspend fun downloadXmltv(url: String): String {
         maxResponseBodyBytes = LIVE_TV_EPG_MAX_DOWNLOAD_BYTES,
     )
     require(response.status in 200..299) { "Guide request failed with HTTP ${response.status}" }
+    require(!response.body.endsWith(TRUNCATED_RESPONSE_SUFFIX)) {
+        "Guide download exceeds the ${LIVE_TV_EPG_MAX_DOWNLOAD_BYTES / (1024 * 1024)} MB limit"
+    }
     val bytes = response.bodyBytes
     val isGzip = bytes.size >= 2 && bytes[0] == 0x1F.toByte() && bytes[1] == 0x8B.toByte()
     val xmlBytes = if (isGzip) liveTvGunzip(bytes, LIVE_TV_EPG_MAX_XML_BYTES) else bytes
+    // liveTvGunzip stops at the ceiling without reporting truncation, so hitting it exactly
+    // means the guide was cut and must be rejected rather than parsed partially.
+    val sizeLimitExceeded = if (isGzip) {
+        xmlBytes.size >= LIVE_TV_EPG_MAX_XML_BYTES
+    } else {
+        xmlBytes.size > LIVE_TV_EPG_MAX_XML_BYTES
+    }
+    require(!sizeLimitExceeded) {
+        "Guide exceeds the ${LIVE_TV_EPG_MAX_XML_BYTES / (1024 * 1024)} MB limit"
+    }
     return xmlBytes.decodeToString()
 }
 
@@ -73,7 +92,7 @@ internal fun parseXmltvGuide(
         val id = readXmlAttribute(openTag, "id")?.let(::decodeXmlEntities)?.trim()?.takeIf(String::isNotBlank) ?: continue
         val key = liveTvEpgKey(id)
         if (!selfClosing) {
-            readXmlElementTexts(xml.substring(tagEnd + 1, close), "display-name").forEach { name ->
+            readXmlElementTexts(xml, "display-name", tagEnd + 1, close).forEach { name ->
                 normalizeEpgChannelName(name).takeIf(String::isNotBlank)?.let { keysByName.getOrPut(it) { key } }
             }
         }
@@ -101,14 +120,14 @@ internal fun parseXmltvGuide(
         val stopMillis = readXmlAttribute(openTag, "stop")?.let(::parseXmltvTime)
         if (startMillis > windowEndMillis) continue
         if (stopMillis != null && stopMillis < windowStartMillis) continue
-        val body = xml.substring(tagEnd + 1, close)
-        val title = readXmlElementTexts(body, "title", limit = 1).firstOrNull() ?: continue
+        val bodyStart = tagEnd + 1
+        val title = readXmlElementTexts(xml, "title", bodyStart, close, limit = 1).firstOrNull() ?: continue
         programs.getOrPut(liveTvEpgKey(channel)) { mutableListOf() } += LiveTvEpgProgram(
             title = title,
             startMillis = startMillis,
             endMillis = stopMillis ?: -1L,
-            description = readXmlElementTexts(body, "desc", limit = 1).firstOrNull(),
-            category = readXmlElementTexts(body, "category", limit = 1).firstOrNull(),
+            description = readXmlElementTexts(xml, "desc", bodyStart, close, limit = 1).firstOrNull(),
+            category = readXmlElementTexts(xml, "category", bodyStart, close, limit = 1).firstOrNull(),
         )
     }
 
@@ -289,31 +308,37 @@ private fun readXmlAttribute(tag: String, name: String): String? {
     }
 }
 
+/**
+ * Reads the text of [name] elements between [rangeStart] (inclusive) and [rangeEnd] (exclusive)
+ * of [xml] without copying the whole element body first.
+ */
 private fun readXmlElementTexts(
-    body: String,
+    xml: String,
     name: String,
+    rangeStart: Int,
+    rangeEnd: Int,
     limit: Int = Int.MAX_VALUE,
 ): List<String> {
     val results = mutableListOf<String>()
     val open = "<$name"
     val close = "</$name>"
-    var index = 0
+    var index = rangeStart
     while (results.size < limit) {
-        val start = body.indexOf(open, index)
-        if (start < 0) break
-        if (!isXmlTagBoundary(body.getOrNull(start + open.length))) {
+        val start = xml.indexOf(open, index)
+        if (start < 0 || start >= rangeEnd) break
+        if (!isXmlTagBoundary(xml.getOrNull(start + open.length))) {
             index = start + open.length
             continue
         }
-        val tagEnd = body.indexOf('>', start)
-        if (tagEnd < 0) break
-        if (body[tagEnd - 1] == '/') {
+        val tagEnd = xml.indexOf('>', start)
+        if (tagEnd < 0 || tagEnd >= rangeEnd) break
+        if (xml[tagEnd - 1] == '/') {
             index = tagEnd + 1
             continue
         }
-        val end = body.indexOf(close, tagEnd)
-        if (end < 0) break
-        val text = decodeXmlText(body.substring(tagEnd + 1, end)).trim()
+        val end = xml.indexOf(close, tagEnd)
+        if (end < 0 || end >= rangeEnd) break
+        val text = decodeXmlText(xml.substring(tagEnd + 1, end)).trim()
         if (text.isNotEmpty()) results += text
         index = end + close.length
     }
