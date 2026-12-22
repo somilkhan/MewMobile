@@ -154,6 +154,7 @@ internal data class AppTabActions(
     val onLibrarySectionViewAllClick: ((LibrarySection, LibrarySortOption) -> Unit)? = null,
     val onCloudFilePlay: ((CloudLibraryItem, CloudLibraryFile) -> Unit)? = null,
     val onConnectCloudClick: (() -> Unit)? = null,
+    val onConnectTrackingClick: (() -> Unit)? = null,
     val onDownloadsClick: () -> Unit = {},
     val onOpenDownload: ((DownloadItem) -> Unit)? = null,
     val onContinueWatchingClick: ((ContinueWatchingItem) -> Unit)? = null,
@@ -164,6 +165,7 @@ internal data class AppTabActions(
     val onEditProfile: (() -> Unit)? = null,
     val onSettingsPageClick: ((pageName: String, title: String) -> Unit)? = null,
     val onHomescreenSettingsClick: () -> Unit = {},
+    val onCatalogsSettingsClick: () -> Unit = {},
     val onMetaScreenSettingsClick: () -> Unit = {},
     val onContinueWatchingSettingsClick: () -> Unit = {},
     val onAddonsSettingsClick: () -> Unit = {},
@@ -213,7 +215,7 @@ internal fun AppTabHost(
                             continueWatchingDisintegrationRequest = state.continueWatchingDisintegrationRequest,
                             onFolderClick = actions.onFolderClick,
                             onCloudStreamSettingsClick = actions.onCloudStreamSettingsClick,
-                            onFirstCatalogRendered = actions.onInitialHomeContentRendered,
+                            onInitialContentRendered = actions.onInitialHomeContentRendered,
                         )
                     }
                 }
@@ -240,6 +242,7 @@ internal fun AppTabHost(
                     onSectionViewAllClick = actions.onLibrarySectionViewAllClick,
                     onCloudFilePlay = actions.onCloudFilePlay,
                     onConnectCloudClick = actions.onConnectCloudClick,
+                    onConnectTrackingClick = actions.onConnectTrackingClick,
                     onCatalogClick = actions.onCatalogClick,
                     onPreviewClick = actions.onPosterClick,
                     onPreviewLongClick = actions.onPosterLongClick,
@@ -254,6 +257,7 @@ internal fun AppTabHost(
                     scrollToTopRequests = requests.liveTvScrollToTopRequests,
                     onChannelClick = actions.onLiveTvChannelClick,
                     onVodClick = actions.onLiveTvVodClick,
+                    onSportsEventClick = { preview -> actions.onPosterClick?.invoke(preview) },
                 )
             }
 
@@ -270,6 +274,7 @@ internal fun AppTabHost(
                     onEditProfile = actions.onEditProfile,
                     onPosterClick = actions.onPosterClick,
                     onHomescreenClick = actions.onHomescreenSettingsClick,
+                    onCatalogsClick = actions.onCatalogsSettingsClick,
                     onMetaScreenClick = actions.onMetaScreenSettingsClick,
                     onContinueWatchingClick = actions.onContinueWatchingSettingsClick,
                     onAddonsClick = actions.onAddonsSettingsClick,

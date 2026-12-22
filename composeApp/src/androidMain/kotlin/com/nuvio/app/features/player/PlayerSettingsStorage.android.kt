@@ -48,9 +48,14 @@ actual object PlayerSettingsStorage {
     private const val randomNextEpisodeEnabledKey = "random_next_episode_enabled"
     private const val androidMemorySafeBufferEnabledKey = "android_memory_safe_buffer_enabled"
     private const val seekPreviewEnabledKey = "seek_preview_enabled"
+    private const val seekPreviewMobileDataKey = "seek_preview_mobile_data_enabled"
+    private const val seekPreviewMakersKey = "seek_preview_makers"
+    private const val lastVideoZoomKey = "last_video_zoom"
+    private const val seekPreviewDetailedLogsKey = "seek_preview_detailed_logs_enabled"
     private const val movieRecommendationsEnabledKey = "movie_recommendations_enabled"
     private const val autoShowSubtitlesOnRewindEnabledKey = "auto_show_subtitles_on_rewind_enabled"
     private const val autoShowSubtitlesOnMuteEnabledKey = "auto_show_subtitles_on_mute_enabled"
+    private const val rememberBrightnessKey = "remember_brightness"
     private const val externalPlayerEnabledKey = "external_player_enabled"
     private const val externalPlayerForwardSubtitlesKey = "external_player_forward_subtitles"
     private const val addonSubtitleStartupModeKey = "addon_subtitle_startup_mode"
@@ -80,6 +85,7 @@ actual object PlayerSettingsStorage {
     private const val androidAnimeUpscaleEnabledKey = "android_anime_upscale_enabled"
     private const val androidAnimeLineSharpenEnabledKey = "android_anime_line_sharpen_enabled"
     private const val animePresetIndexKey = "anime_preset_index"
+    private const val androidAnimeSharpenModeKey = "android_anime_sharpen_mode"
     private const val animeAllMediaKey = "anime_all_media"
     private const val iosInterpolationAllMediaKey = "ios_interpolation_all_media"
     private const val androidPlaybackEngineKey = "android_playback_engine"
@@ -183,6 +189,7 @@ actual object PlayerSettingsStorage {
         holdToSpeedEnabledKey,
         holdToSpeedValueKey,
         touchGesturesEnabledKey,
+        rememberBrightnessKey,
         externalPlayerEnabledKey,
         externalPlayerForwardSubtitlesKey,
         externalPlayerSendSkipSegmentsKey,
@@ -616,6 +623,44 @@ actual object PlayerSettingsStorage {
             ?.apply()
     }
 
+    actual fun loadSeekPreviewMakers(): Int? =
+        preferences?.let { sharedPreferences ->
+            val key = ProfileScopedKey.of(seekPreviewMakersKey)
+            if (sharedPreferences.contains(key)) sharedPreferences.getInt(key, DefaultSeekPreviewMakers) else null
+        }
+
+    actual fun saveSeekPreviewMakers(count: Int) {
+        preferences?.edit()?.putInt(ProfileScopedKey.of(seekPreviewMakersKey), count)?.apply()
+    }
+
+    actual fun loadLastVideoZoom(): String? =
+        preferences?.getString(ProfileScopedKey.of(lastVideoZoomKey), null)
+
+    actual fun saveLastVideoZoom(payload: String?) {
+        val editor = preferences?.edit() ?: return
+        val key = ProfileScopedKey.of(lastVideoZoomKey)
+        if (payload == null) editor.remove(key) else editor.putString(key, payload)
+        editor.apply()
+    }
+
+    actual fun loadSeekPreviewMobileDataEnabled(): Boolean? = loadSeekPreviewFlag(seekPreviewMobileDataKey)
+
+    actual fun saveSeekPreviewMobileDataEnabled(enabled: Boolean) = saveSeekPreviewFlag(seekPreviewMobileDataKey, enabled)
+
+    actual fun loadSeekPreviewDetailedLogsEnabled(): Boolean? = loadSeekPreviewFlag(seekPreviewDetailedLogsKey)
+
+    actual fun saveSeekPreviewDetailedLogsEnabled(enabled: Boolean) = saveSeekPreviewFlag(seekPreviewDetailedLogsKey, enabled)
+
+    private fun loadSeekPreviewFlag(name: String): Boolean? =
+        preferences?.let { sharedPreferences ->
+            val key = ProfileScopedKey.of(name)
+            if (sharedPreferences.contains(key)) sharedPreferences.getBoolean(key, false) else null
+        }
+
+    private fun saveSeekPreviewFlag(name: String, enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(name), enabled)?.apply()
+    }
+
     actual fun loadMovieRecommendationsEnabled(): Boolean? =
         preferences?.let { sharedPreferences ->
             val key = ProfileScopedKey.of(movieRecommendationsEnabledKey)
@@ -665,6 +710,16 @@ actual object PlayerSettingsStorage {
             ?.edit()
             ?.putBoolean(ProfileScopedKey.of(autoShowSubtitlesOnMuteEnabledKey), enabled)
             ?.apply()
+    }
+
+    actual fun loadRememberBrightness(): Boolean? =
+        preferences?.let { sharedPreferences ->
+            val key = ProfileScopedKey.of(rememberBrightnessKey)
+            if (sharedPreferences.contains(key)) sharedPreferences.getBoolean(key, false) else null
+        }
+
+    actual fun saveRememberBrightness(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(rememberBrightnessKey), enabled)?.apply()
     }
 
     actual fun loadExternalPlayerEnabled(): Boolean? =
@@ -1166,6 +1221,23 @@ actual object PlayerSettingsStorage {
         preferences
             ?.edit()
             ?.putBoolean(ProfileScopedKey.of(androidAnimeLineSharpenEnabledKey), enabled)
+            ?.apply()
+    }
+
+    actual fun loadAndroidAnimeSharpenMode(): Int? =
+        preferences?.let { sharedPreferences ->
+            val key = ProfileScopedKey.of(androidAnimeSharpenModeKey)
+            if (sharedPreferences.contains(key)) {
+                sharedPreferences.getInt(key, 0)
+            } else {
+                null
+            }
+        }
+
+    actual fun saveAndroidAnimeSharpenMode(mode: Int) {
+        preferences
+            ?.edit()
+            ?.putInt(ProfileScopedKey.of(androidAnimeSharpenModeKey), mode)
             ?.apply()
     }
 
@@ -2261,6 +2333,7 @@ actual object PlayerSettingsStorage {
         loadMovieRecommendationsEnabled()?.let { put(movieRecommendationsEnabledKey, encodeSyncBoolean(it)) }
         loadAutoShowSubtitlesOnRewindEnabled()?.let { put(autoShowSubtitlesOnRewindEnabledKey, encodeSyncBoolean(it)) }
         loadAutoShowSubtitlesOnMuteEnabled()?.let { put(autoShowSubtitlesOnMuteEnabledKey, encodeSyncBoolean(it)) }
+        loadRememberBrightness()?.let { put(rememberBrightnessKey, encodeSyncBoolean(it)) }
         loadExternalPlayerEnabled()?.let { put(externalPlayerEnabledKey, encodeSyncBoolean(it)) }
         loadExternalPlayerForwardSubtitles()?.let { put(externalPlayerForwardSubtitlesKey, encodeSyncBoolean(it)) }
         loadExternalPlayerSendSkipSegments()?.let { put(externalPlayerSendSkipSegmentsKey, encodeSyncBoolean(it)) }
@@ -2363,6 +2436,7 @@ actual object PlayerSettingsStorage {
         payload.decodeSyncBoolean(movieRecommendationsEnabledKey)?.let(::saveMovieRecommendationsEnabled)
         payload.decodeSyncBoolean(autoShowSubtitlesOnRewindEnabledKey)?.let(::saveAutoShowSubtitlesOnRewindEnabled)
         payload.decodeSyncBoolean(autoShowSubtitlesOnMuteEnabledKey)?.let(::saveAutoShowSubtitlesOnMuteEnabled)
+        payload.decodeSyncBoolean(rememberBrightnessKey)?.let(::saveRememberBrightness)
         payload.decodeSyncBoolean(externalPlayerEnabledKey)?.let(::saveExternalPlayerEnabled)
         payload.decodeSyncBoolean(externalPlayerForwardSubtitlesKey)?.let(::saveExternalPlayerForwardSubtitles)
         payload.decodeSyncBoolean(externalPlayerSendSkipSegmentsKey)?.let(::saveExternalPlayerSendSkipSegments)

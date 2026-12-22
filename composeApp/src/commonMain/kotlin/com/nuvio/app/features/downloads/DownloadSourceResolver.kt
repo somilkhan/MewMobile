@@ -772,6 +772,7 @@ internal object EpisodeDownloadCoordinator {
                 }
                 DownloadEnqueueResult.MissingUrl,
                 DownloadEnqueueResult.UnsupportedFormat,
+                DownloadEnqueueResult.P2pDisabled,
                 -> {
                         unavailable++
                 }
@@ -883,6 +884,7 @@ internal object EpisodeDownloadCoordinator {
                 }
                 DownloadEnqueueResult.MissingUrl,
                 DownloadEnqueueResult.UnsupportedFormat,
+                DownloadEnqueueResult.P2pDisabled,
                 -> {
                         unavailable++
                 }
