@@ -117,29 +117,12 @@ internal fun cloudStreamProviderGroupsForRequest(
     val repositoryNames = state.repositories.associate { repository ->
         repository.manifest.sourceUrl.trimEnd('/') to repository.manifest.name
     }
-    val targets = state.plugins
-        .filter(CloudStreamPluginItem::isRunnable)
-        .filterNot { plugin ->
-            isPermanentCloudStreamLoadFailure(
-                CloudStreamPlatformRuntime.pluginLoadError(plugin.metadata.id.value),
-            )
-        }
-        .filter { plugin ->
-            plugin.matchesCloudStreamProviderScope(
-                type = type,
-                request = request,
-                directRoute = directRoute,
-            )
-        }
-        .sortedWith(
-            compareBy<CloudStreamPluginItem> { plugin ->
-                plugin.cloudStreamTypePriority(type)
-            }.thenBy { plugin ->
-                plugin.metadata.language?.lowercase() != "tr"
-            }.thenBy { plugin ->
-                plugin.metadata.name.lowercase()
-            },
-        )
+    val targets = orderCloudStreamProviders(
+        plugins = state.plugins,
+        type = type,
+        request = request,
+        directRoute = directRoute,
+    )
         .map { plugin ->
             CloudStreamProviderTarget(
                 providerId = plugin.metadata.id.value,
@@ -603,19 +586,49 @@ internal fun CloudStreamPluginItem.supportsCloudStreamRequest(
 )
 
 /**
- * Provider scope for one fan-out. A direct `cloudstream:` route names exactly one
- * provider (the fetch gate accepts it even when its declared type does not match);
- * any other request keeps the declared-type eligibility rules.
+ * Provider scope for one fan-out. The route provider is always eligible (the
+ * fetch gate accepts it even when its declared type does not match); every other
+ * provider keeps the declared-type eligibility rules.
  */
 internal fun CloudStreamPluginItem.matchesCloudStreamProviderScope(
     type: String,
     request: CloudStreamSearchRequest?,
     directRoute: CloudStreamRouteData?,
-): Boolean = if (directRoute != null) {
-    metadata.id.value == directRoute.providerId
-} else {
+): Boolean = metadata.id.value == directRoute?.providerId ||
     supportsCloudStreamRequest(type, request)
-}
+
+/**
+ * Runnable providers for a fan-out, route provider first. The whole list keeps
+ * loading so the Streams screen is complete; ordering only lets auto-play start
+ * from the provider the user opened.
+ */
+internal fun orderCloudStreamProviders(
+    plugins: List<CloudStreamPluginItem>,
+    type: String,
+    request: CloudStreamSearchRequest?,
+    directRoute: CloudStreamRouteData?,
+): List<CloudStreamPluginItem> =
+    plugins
+        .filter(CloudStreamPluginItem::isRunnable)
+        .filterNot { plugin ->
+            isPermanentCloudStreamLoadFailure(
+                CloudStreamPlatformRuntime.pluginLoadError(plugin.metadata.id.value),
+            )
+        }
+        .filter { plugin ->
+            plugin.matchesCloudStreamProviderScope(type, request, directRoute)
+        }
+        .sortedWith(
+            compareBy<CloudStreamPluginItem> { plugin ->
+                if (plugin.metadata.id.value == directRoute?.providerId) 0 else 1
+            }.thenBy { plugin ->
+                plugin.cloudStreamTypePriority(type)
+            }.thenBy { plugin ->
+                plugin.metadata.language?.lowercase() != "tr"
+            }.thenBy { plugin ->
+                plugin.metadata.name.lowercase()
+            },
+        )
 
 /** Pure provider-type eligibility logic so supported CloudStream types stay regression-tested. */
 internal fun cloudStreamTypeSupportsRequest(
