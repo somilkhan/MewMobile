@@ -6,6 +6,7 @@ import com.nuvio.app.features.addons.ManagedAddon
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class SearchRequestStateTest {
@@ -228,6 +229,34 @@ class SearchRequestStateTest {
                 preferredCatalogKey = "cloudstream:stale",
                 currentCatalogKey = current.key,
                 preferredCloudStreamProviderId = "removed-provider",
+            ),
+        )
+    }
+
+    @Test
+    fun `discover request key changes when the home cloudstream provider changes`() {
+        val sources = listOf(discoverCatalog(key = "cloudstream:home", type = "movie"))
+        val cached = DiscoverRequestKey(
+            sources = sources,
+            hideUnreleasedContent = false,
+            hasPendingAddonManifests = false,
+            preferredCloudStreamProviderId = "provider-a",
+        )
+        val next = cached.copy(preferredCloudStreamProviderId = "provider-b")
+
+        assertNotEquals(cached, next)
+        assertFalse(
+            canReuseRequestState(
+                forceRefresh = false,
+                requestKey = next,
+                cachedRequestKey = cached,
+            ),
+        )
+        assertTrue(
+            canReuseRequestState(
+                forceRefresh = false,
+                requestKey = cached.copy(),
+                cachedRequestKey = cached,
             ),
         )
     }

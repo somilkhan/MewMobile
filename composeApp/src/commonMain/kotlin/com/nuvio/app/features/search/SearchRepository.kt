@@ -72,10 +72,11 @@ internal fun resolveDiscoverCatalog(
         ?: sources.firstOrNull()
 }
 
-private data class DiscoverRequestKey(
+internal data class DiscoverRequestKey(
     val sources: List<DiscoverCatalogOption>,
     val hideUnreleasedContent: Boolean,
     val hasPendingAddonManifests: Boolean,
+    val preferredCloudStreamProviderId: String? = null,
 )
 
 object SearchRepository {
@@ -331,10 +332,14 @@ object SearchRepository {
         } + cloudStreamDiscoverSources(cloudPlugins)
         val current = _discoverUiState.value
         val hideUnreleasedContent = HomeCatalogSettingsRepository.snapshot().hideUnreleasedContent
+        // The CS3 pill can change without any add-on change; it is part of the
+        // request key so a stale Discover state is not reused.
+        val preferredCloudStreamProviderId = HomeRepository.selectedCloudStreamProviderId.value
         val requestKey = DiscoverRequestKey(
             sources = sources,
             hideUnreleasedContent = hideUnreleasedContent,
             hasPendingAddonManifests = hasPendingAddonManifests,
+            preferredCloudStreamProviderId = preferredCloudStreamProviderId,
         )
         if (canReuseRequestState(forceRefresh, requestKey, lastDiscoverRequestKey)) {
             log.d {
@@ -364,7 +369,7 @@ object SearchRepository {
                 sources = sources,
                 preferredCatalogKey = preferredCatalogKey,
                 currentCatalogKey = current.selectedCatalogKey,
-                preferredCloudStreamProviderId = HomeRepository.selectedCloudStreamProviderId.value,
+                preferredCloudStreamProviderId = preferredCloudStreamProviderId,
             ),
         )
         val typeOptions = sources.map { it.type }.distinct()
