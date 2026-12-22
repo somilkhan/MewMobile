@@ -78,7 +78,7 @@ object ProfileSettingsSync {
     private var isServerSyncInFlight: Boolean = false
 
     @Volatile
-    private var skipNextPushSignature: String? = null
+    private var pushTracker = SettingsPushTracker()
 
     private var observeJob: Job? = null
 
@@ -93,20 +93,20 @@ object ProfileSettingsSync {
     fun clearAccountState() {
         observeJob?.cancel()
         observeJob = null
-        skipNextPushSignature = null
+        pushTracker = SettingsPushTracker()
         ProviderCredentialSync.clearAccountState()
         MediaServerSync.clearAccountState()
     }
 
     fun onProfileChanged() {
         if (observeJob?.isActive != true) return
-        skipNextPushSignature = currentObservedStateSignature()
+        pushTracker.skipNext(currentObservedStateSignature())
         ProviderCredentialSync.onProfileChanged()
     }
 
     suspend fun pull(profileId: Int): Boolean {
         ensureRepositoriesLoaded()
-        return syncMutex.withLock {
+        val pulled = syncMutex.withLock {
             if (ProfileRepository.activeProfileId != profileId) {
                 log.d { "pull(profileId=$profileId) — skipped because profile is no longer active" }
                 return@withLock false
@@ -147,7 +147,7 @@ object ProfileSettingsSync {
 
                     if (ProfileRepository.activeProfileId != profileId) return@withLock false
                     applyRemoteBlob(remoteBlob)
-                    skipNextPushSignature = currentObservedStateSignature()
+                    pushTracker.skipNext(currentObservedStateSignature())
                 } finally {
                     isApplyingRemoteBlob = false
                 }
@@ -161,6 +161,9 @@ object ProfileSettingsSync {
                 isServerSyncInFlight = false
             }
         }
+        // A local change made while the pull was running was deferred; push it now.
+        flushPendingPush()
+        return pulled
     }
 
     suspend fun pushCurrentProfileToRemote(): Boolean {
@@ -175,6 +178,31 @@ object ProfileSettingsSync {
             }.onFailure { error ->
                 log.e(error) { "pushCurrentProfileToRemote() — FAILED" }
             }.getOrDefault(false)
+        }
+    }
+
+    /**
+     * Pushes at most one change that was deferred while a sync was in flight. The caller
+     * must not hold [syncMutex]; nothing is retried when there is no pending change.
+     */
+    private suspend fun flushPendingPush() {
+        if (pushTracker.pendingSignature == null) return
+        val authState = AuthRepository.state.value
+        if (authState !is AuthState.Authenticated || authState.isAnonymous) return
+        syncMutex.withLock {
+            val deferred = pushTracker.takePending() ?: return@withLock
+            runCatching {
+                val profileId = ProfileRepository.activeProfileId
+                val blob = exportSettingsBlob()
+                pushToRemoteLocked(profileId, blob)
+                buildSignature(blob)
+            }.onSuccess { pushedSignature ->
+                pushTracker.onPushFinished(pushedSignature, success = true)
+                log.d { "flushPendingPush() — pushed deferred change ($deferred)" }
+            }.onFailure { error ->
+                pushTracker.onPushFinished(deferred, success = false)
+                log.e(error) { "flushPendingPush() — FAILED" }
+            }
         }
     }
 
@@ -204,22 +232,23 @@ object ProfileSettingsSync {
         )
 
         observeJob = scope.launch {
-            var lastSyncedSignature = currentObservedStateSignature()
+            pushTracker.resetLastSynced(currentObservedStateSignature())
             combine(signatureFlows) { }
                 .drop(1)
                 .debounce(PUSH_DEBOUNCE_MS)
                 .collect {
                     val signature = currentObservedStateSignature()
-                    if (signature == lastSyncedSignature) return@collect
-                    if (signature == skipNextPushSignature) {
-                        skipNextPushSignature = null
-                        lastSyncedSignature = signature
-                        return@collect
-                    }
+                    if (pushTracker.onObserved(signature) != SettingsPushObservation.Changed) return@collect
                     val authState = AuthRepository.state.value
                     if (authState !is AuthState.Authenticated || authState.isAnonymous) return@collect
-                    if (isApplyingRemoteBlob || isServerSyncInFlight) return@collect
-                    if (pushCurrentProfileToRemote()) lastSyncedSignature = signature
+                    if (isApplyingRemoteBlob || isServerSyncInFlight) {
+                        // Keep the change instead of dropping it; pull() retries it once done.
+                        pushTracker.defer(signature)
+                        return@collect
+                    }
+                    if (pushCurrentProfileToRemote()) {
+                        pushTracker.onPushFinished(signature, success = true)
+                    }
                 }
         }
     }
