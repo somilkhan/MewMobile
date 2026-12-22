@@ -205,19 +205,19 @@ fun HomeScreen(
     }
     // Mew: the CS3 pill folds away on a downward Home scroll and returns on an
     // upward one (pure decision in shouldShowCloudStreamFab, unit-tested).
-    var cloudStreamFabVisible by remember { mutableStateOf(true) }
+    var cloudStreamFabScroll by remember { mutableStateOf(CloudStreamFabScrollState()) }
     LaunchedEffect(homeListState) {
         var previousIndex = homeListState.firstVisibleItemIndex
         var previousOffset = homeListState.firstVisibleItemScrollOffset
         snapshotFlow {
             homeListState.firstVisibleItemIndex to homeListState.firstVisibleItemScrollOffset
         }.collect { (index, offset) ->
-            cloudStreamFabVisible = shouldShowCloudStreamFab(
+            cloudStreamFabScroll = nextCloudStreamFabScrollState(
                 previousFirstIndex = previousIndex,
                 previousOffset = previousOffset,
                 firstIndex = index,
                 offset = offset,
-                currentVisible = cloudStreamFabVisible,
+                state = cloudStreamFabScroll,
             )
             previousIndex = index
             previousOffset = offset
@@ -1606,7 +1606,7 @@ fun HomeScreen(
             // It folds away while Home scrolls down; keeping it up while its menu
             // is open avoids yanking the anchor out from under the popup.
             AnimatedVisibility(
-                visible = cloudStreamFabVisible || cloudStreamProviderMenuExpanded,
+                visible = cloudStreamFabScroll.visible || cloudStreamProviderMenuExpanded,
                 modifier = Modifier.align(Alignment.BottomEnd),
                 enter = fadeIn(tween(180)) + slideInVertically(tween(180)) { it / 2 },
                 exit = fadeOut(tween(140)) + slideOutVertically(tween(140)) { it / 2 },
