@@ -278,6 +278,18 @@ class CloudStreamNuvioAdapterTest {
     }
 
     @Test
+    fun routeIdRoundTripsEmptyProviderData() {
+        val providerId = "https://example.com/repo.json#Provider"
+
+        assertEquals(
+            CloudStreamRouteData(providerId, ""),
+            parseCloudStreamRouteId(cloudStreamRouteId(providerId, "")),
+        )
+        // A route without a provider is still rejected.
+        assertNull(parseCloudStreamRouteId(cloudStreamRouteId("", "data")))
+    }
+
+    @Test
     fun liveDetailsUseProviderTitleInsteadOfHardcodedLabel() {
         val details = CloudStreamLoadItem(
             providerId = "https://example.com/repo.json#LiveProvider",

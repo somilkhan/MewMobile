@@ -30,7 +30,7 @@ fun parseCloudStreamRouteId(value: String): CloudStreamRouteData? {
     if (providerLength <= 0 || providerLength > content.length) return null
     val providerId = content.substring(0, providerLength)
     val data = content.substring(providerLength)
-    if (providerId.isBlank() || data.isBlank()) return null
+    if (providerId.isBlank()) return null
     return CloudStreamRouteData(providerId = providerId, data = data)
 }
 
