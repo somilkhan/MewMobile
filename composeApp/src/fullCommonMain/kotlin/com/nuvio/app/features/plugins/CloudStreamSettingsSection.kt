@@ -73,6 +73,7 @@ import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
 import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
 import com.nuvio.app.features.cloudstream.CloudStreamUiState
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
+import com.nuvio.app.features.cloudstream.isCloudStreamPackageIntegrityFailure
 import com.nuvio.app.features.settings.AppLanguage
 import com.nuvio.app.features.settings.CloudStreamSettingsContentParams
 import com.nuvio.app.features.settings.SettingsPage
@@ -325,7 +326,12 @@ internal fun LazyListScope.cloudStreamSettingsItems(
         }
     }
 
-    if (state.repositories.isNotEmpty()) {
+    if (!state.isRestored) {
+        item(key = "cloudstream_repositories_loading") {
+            LaunchedEffect(Unit) { CloudStreamRepository.initializeInBackground() }
+            CloudStreamLoadingCard(copy.repositoryLoading)
+        }
+    } else if (state.repositories.isNotEmpty()) {
         item(key = "cloudstream_repositories_header") {
             NuvioSectionLabel(copy.repositoriesSectionTitle)
         }
@@ -600,6 +606,11 @@ internal fun LazyListScope.cloudStreamSettingsItems(
                 }
             }
         }
+    } else if (!state.isRestored) {
+        item(key = "cloudstream_providers_loading") {
+            LaunchedEffect(Unit) { CloudStreamRepository.initializeInBackground() }
+            CloudStreamLoadingCard(copy.providerLoading)
+        }
     } else {
         item(key = "cloudstream_empty_providers") {
             NuvioSurfaceCard {
@@ -771,8 +782,10 @@ private fun LazyListScope.cloudStreamProviderDetailItems(
                 plugin.installedVersion?.let { NuvioInfoBadge(text = copy.installedVersion(it)) }
                 plugin.metadata.language?.let { NuvioInfoBadge(text = it.uppercase()) }
                 plugin.metadata.rawTvTypes.forEach { NuvioInfoBadge(text = it) }
+                val packageIntegrityFailed = isCloudStreamPackageIntegrityFailure(plugin.errorMessage)
                 NuvioInfoBadge(
                     text = when {
+                        packageIntegrityFailed -> copy.packageIntegrityFailure
                         plugin.metadata.fileHash != null && plugin.verified -> copy.sha256Verified
                         plugin.metadata.fileHash != null -> copy.hashUnverified
                         plugin.verified -> copy.packageChecked
@@ -1169,10 +1182,16 @@ private fun CloudStreamPluginCard(
             style = MaterialTheme.typography.bodySmall,
             color = if (plugin.compatibility.isRunnable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
         )
-        plugin.errorMessage?.let {
-            Spacer(Modifier.height(6.dp))
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-        }
+        plugin.errorMessage
+            ?.takeUnless { isCloudStreamPackageIntegrityFailure(it) }
+            ?.let {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    it.localizedCloudStreamFailure(copy),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         if (actionBlockers.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
             actionBlockers.forEach { reason ->
@@ -1428,6 +1447,8 @@ private class CloudStreamSettingsCopy private constructor(
         } else {
             "This extension is no longer installed or was removed."
         }
+    val packageIntegrityFailure: String =
+        if (turkish) "Paket bütünlüğü doğrulanamadı - Yeniden yükleyin" else "Package integrity failed - Reinstall"
     val repositoryNotAvailableTitle: String =
         if (turkish) "Repository kullanılamıyor" else "Repository not available"
     val repositoryNotAvailableBody: String =
@@ -1646,7 +1667,9 @@ private class CloudStreamSettingsCopy private constructor(
 }
 
 private fun String.localizedCloudStreamFailure(copy: CloudStreamSettingsCopy): String =
-    when (this) {
+    if (isCloudStreamPackageIntegrityFailure(this)) {
+        copy.packageIntegrityFailure
+    } else when (this) {
         "Accept the third-party plugin security warning before installation",
         "Accept the third-party plugin security warning.",
         "Üçüncü taraf eklenti güvenlik uyarısını kabul edin." -> copy.acceptSecurityWarningFailure
@@ -1660,6 +1683,23 @@ private fun String.localizedCloudStreamFailure(copy: CloudStreamSettingsCopy): S
         "Paket kuruldu ama doğrulama/uyumluluk şartları nedeniyle aktif edilemedi." -> copy.packageEnableFailure
         else -> this
     }
+
+@Composable
+private fun CloudStreamLoadingCard(label: String) {
+    NuvioSurfaceCard {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
 
 @Composable
 private fun CloudStreamFilterChip(

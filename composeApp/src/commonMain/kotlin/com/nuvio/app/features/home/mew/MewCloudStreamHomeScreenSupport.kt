@@ -303,15 +303,41 @@ internal fun CloudStreamHomeProviderPicker(
                                 }
                             }
                             if (filteredProviders.isEmpty()) {
-                                item(key = "no_matches") {
-                                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                                        Text(
-                                            text = stringResource(Res.string.mew_cs_picker_search_empty),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = tokens.colors.textMuted,
-                                        )
-                                        TextButton(onClick = { providerQuery = "" }) {
-                                            Text(stringResource(Res.string.mew_cs_picker_clear_search))
+                                if (isLoading && runnableCloudStreamProviders.isEmpty()) {
+                                    item(key = "providers_loading") {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                        ) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(18.dp),
+                                                strokeWidth = 2.dp,
+                                            )
+                                            Text(
+                                                text = stringResource(Res.string.mew_cs_picker_loading),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = tokens.colors.textMuted,
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    item(key = "no_matches") {
+                                        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                                            Text(
+                                                text = if (providerQuery.isBlank()) {
+                                                    stringResource(Res.string.mew_cs_picker_no_extensions)
+                                                } else {
+                                                    stringResource(Res.string.mew_cs_picker_search_empty)
+                                                },
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = tokens.colors.textMuted,
+                                            )
+                                            if (providerQuery.isNotBlank()) {
+                                                TextButton(onClick = { providerQuery = "" }) {
+                                                    Text(stringResource(Res.string.mew_cs_picker_clear_search))
+                                                }
+                                            }
                                         }
                                     }
                                 }

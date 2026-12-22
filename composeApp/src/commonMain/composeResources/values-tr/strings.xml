@@ -3181,6 +3181,7 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="mew_cs_picker_search_placeholder">Uzantı ara</string>
     <string name="mew_cs_picker_all_extensions">Tüm uzantılar</string>
     <string name="mew_cs_picker_search_empty">Eşleşen uzantı yok</string>
+    <string name="mew_cs_picker_no_extensions">Kurulu uzantı yok</string>
     <string name="mew_cs_picker_showing_all">Tüm uzantılar gösteriliyor</string>
     <string name="mew_cs_picker_showing_provider">%1$s gösteriliyor</string>
     <string name="mew_cs_picker_loading">Yükleniyor</string>
