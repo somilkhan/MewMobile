@@ -559,6 +559,8 @@ internal object DownloadSourceResolver {
                     // Some providers expect the loaded payload (e.g. a JSON link list)
                     // in loadLinks rather than the search URL, so fall back to a
                     // load()-first resolution when the direct attempt yields nothing.
+                    val log = Logger.withTag("DownloadSources")
+                    var directError: Throwable? = null
                     val directSources = try {
                         withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
                             CloudStreamRepository.loadLinks(route.providerId, route.data).getOrThrow()
@@ -566,16 +568,33 @@ internal object DownloadSourceResolver {
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Throwable) {
+                        directError = error
                         null
                     }
                     val sources = directSources?.takeIf { it.isNotEmpty() } ?: run {
+                        directError?.let { error ->
+                            log.w(error) {
+                                "CloudStream direct link load failed; retrying after load() provider=${route.providerId}"
+                            }
+                        }
                         val loaded = withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
                             CloudStreamRepository.load(route.providerId, route.data).getOrThrow()
                         } ?: error("Timed out")
                         val downloadRequest = target.cloudStreamSearchRequest(contentType)
                             ?: error("CloudStream search title is unavailable")
-                        val linkData = loaded.linkDataForCloudStreamRequest(downloadRequest)
-                            ?: error("CloudStream episode not found")
+                        // The loaded item already is the route (or has no episode to
+                        // pick): reuse route.data instead of resolving a metadata
+                        // episode that may not match what the user opened.
+                        val linkData = (
+                            if (
+                                loaded.data == route.data ||
+                                (downloadRequest.season == null && downloadRequest.episode == null)
+                            ) {
+                                route.data
+                            } else {
+                                loaded.linkDataForCloudStreamRequest(downloadRequest)
+                            }
+                        ) ?: error("CloudStream episode not found")
                         withTimeoutOrNull(CLOUDSTREAM_DOWNLOAD_PROVIDER_TIMEOUT_MS) {
                             CloudStreamRepository.loadLinks(route.providerId, linkData).getOrThrow()
                         } ?: error("Timed out")
