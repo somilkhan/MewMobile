@@ -1,9 +1,12 @@
 package com.nuvio.app.core.network
 
 import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.core.security.PlatformSessionSettings
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.annotations.SupabaseInternal
 import io.github.jan.supabase.auth.Auth
+import io.github.jan.supabase.auth.SettingsSessionManager
+import io.github.jan.supabase.auth.createDefaultSettingsKey
 import io.github.jan.supabase.createSupabaseClient
 import io.github.jan.supabase.functions.Functions
 import io.github.jan.supabase.postgrest.Postgrest
@@ -116,7 +119,15 @@ object SupabaseProvider {
                     contentConverter = KotlinxWebsocketSerializationConverter(supabaseJson)
                 }
             }
-            install(Auth)
+            install(Auth) {
+                // Encrypt the persisted session instead of the SDK's plaintext
+                // SharedPreferences/NSUserDefaults default, keeping the SDK's
+                // key so an existing session is migrated rather than dropped.
+                sessionManager = SettingsSessionManager(
+                    PlatformSessionSettings.settings(),
+                    createDefaultSettingsKey(configuration.backendUrl) + "-session",
+                )
+            }
             install(Postgrest)
             install(Functions)
             install(Storage)
