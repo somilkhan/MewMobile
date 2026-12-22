@@ -34,13 +34,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install compile SDK
+      - name: Inspect the runner Android SDK
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f | head -n1)
-          test -n "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-37"
+          echo "SDK_ROOT=$SDK_ROOT"
+          ls "$SDK_ROOT/platforms" || true
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
