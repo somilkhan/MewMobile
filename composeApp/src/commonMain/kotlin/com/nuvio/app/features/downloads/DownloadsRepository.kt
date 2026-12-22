@@ -575,18 +575,24 @@ object DownloadsRepository {
 
     private fun startDownload(item: DownloadItem) {
         val request = DownloadPlatformRequest(item)
+        val progressThrottle = DownloadProgressThrottle()
 
         val handle = DownloadsPlatformDownloader.start(
             request = request,
-            onProgress = { downloadedBytes, totalBytes ->
+            onProgress = progress@{ downloadedBytes, totalBytes ->
+                val sample = progressThrottle.onProgress(
+                    downloadedBytes = downloadedBytes,
+                    totalBytes = totalBytes,
+                    nowMillis = DownloadsClock.nowEpochMs(),
+                ) ?: return@progress
                 scope.launch {
                     mutateItem(item.id) { current ->
                         if (current.status != DownloadStatus.Downloading) {
                             current
                         } else {
                             current.copy(
-                                downloadedBytes = downloadedBytes.coerceAtLeast(0L),
-                                totalBytes = totalBytes?.takeIf { it > 0L },
+                                downloadedBytes = sample.downloadedBytes,
+                                totalBytes = sample.totalBytes ?: current.totalBytes,
                                 updatedAtEpochMs = DownloadsClock.nowEpochMs(),
                                 errorMessage = null,
                             )
@@ -595,6 +601,7 @@ object DownloadsRepository {
                 }
             },
             onSuccess = { localFileUri, totalBytes ->
+                val finalSample = progressThrottle.flush(DownloadsClock.nowEpochMs())
                 scope.launch {
                     dropHandle(item.id)
                     mutateItem(item.id) { current ->
@@ -605,9 +612,9 @@ object DownloadsRepository {
                             downloadedBytes = if (totalBytes != null && totalBytes > 0L) {
                                 totalBytes
                             } else {
-                                current.downloadedBytes
+                                finalSample?.downloadedBytes ?: current.downloadedBytes
                             },
-                            totalBytes = totalBytes?.takeIf { it > 0L } ?: current.totalBytes,
+                            totalBytes = totalBytes?.takeIf { it > 0L } ?: finalSample?.totalBytes ?: current.totalBytes,
                             errorMessage = null,
                             updatedAtEpochMs = DownloadsClock.nowEpochMs(),
                         )
@@ -616,6 +623,7 @@ object DownloadsRepository {
                 }
             },
             onFailure = { message ->
+                val finalSample = progressThrottle.flush(DownloadsClock.nowEpochMs())
                 scope.launch {
                     dropHandle(item.id)
                     val resolvedError = message.ifBlank { getString(Res.string.download_failed) }
@@ -626,6 +634,8 @@ object DownloadsRepository {
                             current.copy(
                                 status = DownloadStatus.Failed,
                                 errorMessage = resolvedError,
+                                downloadedBytes = finalSample?.downloadedBytes ?: current.downloadedBytes,
+                                totalBytes = finalSample?.totalBytes ?: current.totalBytes,
                                 updatedAtEpochMs = DownloadsClock.nowEpochMs(),
                             )
                         }
@@ -634,11 +644,17 @@ object DownloadsRepository {
                 }
             },
             onPaused = {
+                val finalSample = progressThrottle.flush(DownloadsClock.nowEpochMs())
                 scope.launch {
                     dropHandle(item.id)
                     mutateItem(item.id) { current ->
                         if (current.status != DownloadStatus.Downloading) return@mutateItem current
-                        current.copy(status = DownloadStatus.Paused, errorMessage = null)
+                        current.copy(
+                            status = DownloadStatus.Paused,
+                            errorMessage = null,
+                            downloadedBytes = finalSample?.downloadedBytes ?: current.downloadedBytes,
+                            totalBytes = finalSample?.totalBytes ?: current.totalBytes,
+                        )
                     }
                     advanceDownloadQueue()
                 }
@@ -660,18 +676,21 @@ object DownloadsRepository {
         var changed = false
         val updated = _uiState.value.items.map { item ->
             if (item.id == downloadId) {
-                changed = true
-                transform(item)
+                transform(item).also { transformed ->
+                    if (transformed != item) changed = true
+                }
             } else {
                 item
             }
         }
 
-        if (changed) {
-            publish(updated)
-            val item = updated.firstOrNull { it.id == downloadId }
-            if (item == null || item.status != DownloadStatus.Downloading || shouldPersistProgress(item)) persist()
-        }
+        // Skip the copy of the whole list plus the notification/offline-metadata refresh
+        // when the transform did not actually change the item (e.g. a coalesced no-op).
+        if (!changed) return
+
+        publish(updated)
+        val item = updated.firstOrNull { it.id == downloadId }
+        if (item == null || item.status != DownloadStatus.Downloading || shouldPersistProgress(item)) persist()
     }
 
     /** Forgets a transfer's handle and its progress-save timestamp. */
