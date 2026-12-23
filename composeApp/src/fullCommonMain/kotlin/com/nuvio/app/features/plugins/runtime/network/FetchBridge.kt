@@ -8,6 +8,7 @@ import com.dokar.quickjs.binding.asyncFunction
 import com.nuvio.app.core.build.AppVersionConfig
 import com.nuvio.app.features.addons.RawHttpResponse
 import com.nuvio.app.features.addons.httpRequestRaw
+import com.nuvio.app.features.plugins.PluginNetworkPolicy
 import com.nuvio.app.features.plugins.runtime.host.HostModule
 import com.nuvio.app.features.plugins.runtime.PLUGIN_TIMEOUT_MS
 import kotlinx.coroutines.runBlocking
@@ -24,6 +25,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 private const val MAX_FETCH_HEADER_VALUE_CHARS = 8 * 1024
 private const val NUL_CHAR = '\u0000'
 private const val FETCH_TRUNCATION_SUFFIX = "\n...[truncated]"
+private val REDIRECT_STATUSES = setOf(301, 302, 303, 307, 308)
 
 internal class FetchBridge(
     private val deadline: TimeMark? = null,
@@ -88,13 +90,13 @@ internal class FetchBridge(
         }
         val response = runBlocking {
             withTimeout(remainingMs ?: PLUGIN_TIMEOUT_MS) {
-                httpRequestRaw(
+                fetchWithDestinationPolicy(
                     method = method,
                     url = url,
                     headers = headers,
-                    body = if (bodyKind == "text") body else "",
+                    bodyKind = bodyKind,
+                    body = body,
                     followRedirects = followRedirects,
-                    bodyBytes = decodeBinaryBody(bodyKind, body),
                 )
             }
         }
@@ -123,6 +125,56 @@ internal class FetchBridge(
             ),
         )
         return result.toString()
+    }
+
+    /**
+     * Plugins are untrusted: every hop, including redirect targets, must pass
+     * [PluginNetworkPolicy] so a scraper cannot reach loopback or the user's LAN.
+     * Redirects are therefore followed here, one checked hop at a time.
+     */
+    private suspend fun fetchWithDestinationPolicy(
+        method: String,
+        url: String,
+        headers: Map<String, String>,
+        bodyKind: String,
+        body: String,
+        followRedirects: Boolean,
+    ): RawHttpResponse {
+        var currentUrl = url
+        var currentMethod = method
+        var currentBodyKind = bodyKind
+        var currentBody = body
+        var hops = 0
+        while (true) {
+            PluginNetworkPolicy.blockReason(currentUrl)?.let { reason ->
+                InAppLogger.warn(
+                    "PluginRuntime/Fetch",
+                    "Blocked plugin request to ${InAppLogger.redactUrl(currentUrl)}: $reason",
+                )
+                error("Blocked by Mew plugin network policy: $reason")
+            }
+            val response = httpRequestRaw(
+                method = currentMethod,
+                url = currentUrl,
+                headers = headers,
+                body = if (currentBodyKind == "text") currentBody else "",
+                followRedirects = false,
+                bodyBytes = decodeBinaryBody(currentBodyKind, currentBody),
+            )
+            val location = response.headers["location"]
+            if (!followRedirects || response.status !in REDIRECT_STATUSES || location.isNullOrBlank()) {
+                return response
+            }
+            if (++hops > PluginNetworkPolicy.MAX_REDIRECTS) error("Too many redirects")
+            currentUrl = PluginNetworkPolicy.resolveRedirect(currentUrl, location)
+                ?: error("Invalid redirect location")
+            // 301/302/303 turn a non-GET/HEAD request into a body-less GET, as browsers do.
+            if (response.status in 301..303 && !currentMethod.equals("HEAD", ignoreCase = true)) {
+                currentMethod = "GET"
+                currentBodyKind = "none"
+                currentBody = ""
+            }
+        }
     }
 
     @OptIn(ExperimentalEncodingApi::class)
