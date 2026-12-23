@@ -160,6 +160,7 @@ internal class FetchBridge(
                 body = if (currentBodyKind == "text") currentBody else "",
                 followRedirects = false,
                 bodyBytes = decodeBinaryBody(currentBodyKind, currentBody),
+                blockPrivateNetworks = true,
             )
             val location = response.headers["location"]
             if (!followRedirects || response.status !in REDIRECT_STATUSES || location.isNullOrBlank()) {

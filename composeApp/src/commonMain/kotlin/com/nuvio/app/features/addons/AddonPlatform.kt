@@ -55,4 +55,6 @@ expect suspend fun httpRequestRaw(
     followRedirects: Boolean = true,
     maxResponseBodyBytes: Int = DefaultRawHttpResponseMaxBytes,
     bodyBytes: ByteArray? = null,
+    // Mew hook: untrusted plugin requests refuse DNS answers in local/private ranges.
+    blockPrivateNetworks: Boolean = false,
 ): RawHttpResponse

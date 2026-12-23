@@ -29,6 +29,11 @@ import okhttp3.Cache
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Dispatcher
+import okhttp3.Dns
+import com.nuvio.app.features.plugins.PluginNetworkPolicy
+import java.net.Inet6Address
+import java.net.InetAddress
+import java.net.UnknownHostException
 import okhttp3.Response
 import okhttp3.ResponseBody
 import okhttp3.MediaType.Companion.toMediaType
@@ -415,6 +420,7 @@ actual suspend fun httpRequestRaw(
     followRedirects: Boolean,
     maxResponseBodyBytes: Int,
     bodyBytes: ByteArray?,
+    blockPrivateNetworks: Boolean,
 ): RawHttpResponse {
     val normalizedMethod = method.uppercase()
     val sanitizedHeaders = headers.withoutAcceptEncoding()
@@ -439,6 +445,9 @@ actual suspend fun httpRequestRaw(
             .followRedirects(false)
             .followSslRedirects(false)
             .build()
+    }.let { base ->
+        // Mew hook: plugin requests drop DNS answers in local/private ranges (DNS rebinding).
+        if (blockPrivateNetworks) base.newBuilder().dns(PublicOnlyDns(base.dns)).build() else base
     }
 
     return executeCancellableRequest(client.newCall(request)) { response ->
@@ -461,5 +470,28 @@ actual suspend fun httpRequestRaw(
                 name.lowercase()
             },
         )
+    }
+}
+
+/**
+ * Mew: resolves through [delegate] and drops answers that [PluginNetworkPolicy] treats as
+ * local or private, so a public hostname cannot be pointed at the user's network.
+ */
+internal class PublicOnlyDns(private val delegate: Dns) : Dns {
+    override fun lookup(hostname: String): List<InetAddress> {
+        val answers = delegate.lookup(hostname)
+        val allowed = answers.filter { address -> isPublicAddress(address) }
+        if (allowed.isEmpty()) {
+            throw UnknownHostException("Blocked by Mew plugin network policy: $hostname resolves to a local network address")
+        }
+        return allowed
+    }
+
+    companion object {
+        fun isPublicAddress(address: InetAddress): Boolean {
+            val literal = address.hostAddress ?: return false
+            val url = if (address is Inet6Address) "http://[$literal]/" else "http://$literal/"
+            return PluginNetworkPolicy.isAllowed(url)
+        }
     }
 }
