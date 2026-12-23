@@ -231,7 +231,9 @@ class CloudStreamMatchTest {
     }
 
     @Test
-    fun acceptsProviderRankedLocalizedTitleWhenMovieYearMatches() {
+    fun rejectsProviderRankedLocalizedTitleVerifiedOnlyByYear() {
+        // 8ee89f1c0: a title with no token overlap is not verified by a matching
+        // year alone (many films share a year), so it must not resolve or auto-play.
         val request = CloudStreamSearchRequest(
             title = "The Shawshank Redemption",
             type = "movie",
@@ -253,13 +255,40 @@ class CloudStreamMatchTest {
             year = 1994,
         )
 
-        assertTrue(
+        assertFalse(
             loaded.matchesCloudStreamRequest(
                 request = request,
                 searchItem = searchItem,
                 allowProviderRankedFallback = true,
             ),
         )
+    }
+
+    @Test
+    fun acceptsLocalizedTitleWhenItIsAKnownAliasAndYearMatches() {
+        val request = CloudStreamSearchRequest(
+            title = "The Shawshank Redemption",
+            aliases = listOf("Les Evades"),
+            type = "movie",
+            year = 1994,
+            season = null,
+            episode = null,
+        )
+        val searchItem = CloudStreamSearchItem(
+            providerId = "provider",
+            data = "shawshank",
+            name = "Les Evades",
+            type = CloudStreamTvType.Movie,
+        )
+        val loaded = CloudStreamLoadItem(
+            providerId = "provider",
+            data = "shawshank",
+            name = "Les Evades",
+            type = CloudStreamTvType.Movie,
+            year = 1994,
+        )
+
+        assertTrue(loaded.matchesCloudStreamRequest(request, searchItem))
     }
 
     @Test
