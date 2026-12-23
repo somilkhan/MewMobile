@@ -231,6 +231,8 @@ actual suspend fun httpRequestRaw(
     followRedirects: Boolean,
     maxResponseBodyBytes: Int,
     bodyBytes: ByteArray?,
+    // Mew hook: not enforced on iOS yet (docs/RISKS.md R1/R2); URL policy still applies.
+    blockPrivateNetworks: Boolean,
 ): RawHttpResponse =
     addonHttpClient
         .prepareRequest {
