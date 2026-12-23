@@ -19,12 +19,12 @@ No emulator or physical device was available in this session; every UI claim bel
 
 | # | Finding | Class | Impact | Status |
 |---|---|---|---|---|
-| F1 | `compileAndroidMain` fails: missing `parseCloudStreamRouteId` import; `timeoutJob` widened to `Any` | bug (P0, release blocker) | No build, no APK, no tests | Fixed in PR #78 (`d2077048d`) |
+| F1 | `compileAndroidMain` fails: missing `parseCloudStreamRouteId` import; `timeoutJob` widened to `Any` | bug (P0, release blocker) | No build, no APK, no tests | Fixed, PR #78 (`d2077048d`), CI 51459994229 green |
 | F2 | 3 CS matching tests stale against intentional hardening (`49d4aaa37`, `8ee89f1c0`) | bug (test) | CI red | Fixed in PR #78 (`50f357a05`) |
-| F3 | `TraktHistoryServiceTest.removing a movie by tmdb id...` failed on code identical to last green | flaky test | CI noise | Under observation; see RISKS R5 |
-| F4 | JS plugin `fetch()` could reach loopback, LAN, link-local/metadata hosts, also via redirects | security risk (P1) | Untrusted scraper can probe user network | Fixed on `security/plugin-network-guard` (`73187eb52`) |
+| F3 | `TraktHistoryServiceTest.removing a movie by tmdb id...` failed on code identical to last green | flaky test | CI noise | Flaky: passed on the next 3 runs; RISKS R5 |
+| F4 | JS plugin `fetch()` could reach loopback, LAN, link-local/metadata hosts, also via redirects | security risk (P1) | Untrusted scraper can probe user network | Fixed, PR #79 (`73187eb52`) |
 | F5 | iOS `httpRequestRaw` ignores `followRedirects` | missing guard | iOS plugin redirects not hop-checked | Open (RISKS R2) |
-| F6 | Plugin network policy is URL-text based; DNS rebinding not covered | missing guard | Residual SSRF path | Open (RISKS R1) |
+| F6 | Plugin network policy is URL-text based; DNS rebinding not covered | missing guard | Residual SSRF path | Fixed on Android, PR #79 (`32fcb9963`); iOS open (RISKS R1) |
 | F7 | Integration doc references non-existent tooling | docs drift | Merge safety checks cannot be run as documented | Open (ROADMAP P2) |
 | F8 | CI uses deprecated `actions/setup-java@v4` | maintenance | Future CI break | Open (ROADMAP P3) |
 

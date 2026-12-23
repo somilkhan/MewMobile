@@ -2,9 +2,9 @@
 
 | Pri | Item | Value | Effort | Depends | Acceptance test | Status |
 |---|---|---|---|---|---|---|
-| P0 | Restore `enhanced` compilation + green host tests | Any build at all | S | - | `Mew CloudStream Build` green on PR #78 | in progress |
-| P1 | Plugin network guard (loopback/LAN/redirect) | Untrusted plugins cannot probe the user's network | S | P0 | `PluginNetworkPolicyTest` green in CI | in progress |
-| P1 | DNS-rebinding guard for the Android plugin client (R1) | Closes the residual SSRF path | M | P1 guard | Host test: hostname resolving to 127.0.0.1 is refused | proposed |
+| P0 | Restore `enhanced` compilation + green host tests | Any build at all | S | - | `Mew CloudStream Build` green on PR #78 | verified (run 51459994229; `enhanced` run 51462293448) |
+| P1 | Plugin network guard (loopback/LAN/redirect) | Untrusted plugins cannot probe the user's network | S | P0 | `PluginNetworkPolicyTest` green in CI | verified (PR #79, run 51462478246) |
+| P1 | DNS-rebinding guard for the Android plugin client (R1) | Closes the residual SSRF path | M | P1 guard | Host test: hostname resolving to 127.0.0.1 is refused | verified on Android (`PublicOnlyDnsTest`); iOS proposed |
 | P1 | Branch protection: require `Mew CloudStream Build` | Prevents another red streak | S | Owner | Settings show required check | blocked (Owner) |
 | P1 | Built-in sources engine (Phase 1) | Zero-setup playback | L | Owner-approved legal source list (R4) | Per-source enable/order/test persists across restart | blocked (Owner) |
 | P2 | Sources Hub landing with per-type pages (Phase 2) | One clear place to manage sources | L | P0 | Tiles show live counts; each type opens its own page | proposed |

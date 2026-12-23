@@ -3,20 +3,18 @@
 Updated 2026-12-24.
 
 ## Current state
-- `enhanced` @ `4cdba3c99` does not compile (since `e3cf8f4ac`).
-- PR #78 (`fix/enhanced-compile`) restores compilation and aligns 3 stale tests.
-- `security/plugin-network-guard` adds the plugin network policy (stacked on PR #78).
+- `enhanced` compiles and passes all Android host tests again (run 51462293448 at `05293a5e0`).
+- Plugin network guard merged via PR #79.
+- Built-in sources (Phase 1) are blocked on an Owner decision about a legal source set (RISKS R4).
 
 ## Done (with evidence)
-- Compile fix `d2077048d`: CI run 51458187019 compiled and ran 3852 host tests (4 failures, analysed in AUDIT F2/F3).
-- Test alignment `50f357a05`.
-- Plugin network guard `73187eb52`: `PluginNetworkPolicyTest` 7/7 passing on a local JVM run; CI pending.
+- PR #78: compile fix `d2077048d` + stale test alignment `50f357a05`. CI 51459994229 green, fullDebug APK built.
+- PR #79: `PluginNetworkPolicy` + per-hop redirect checks (`73187eb52`) and Android `PublicOnlyDns` (`32fcb9963`). CI 51462478246 green, fullDebug APK built. Policy tests also passed 7/7 on a local JVM run.
 
-## Blockers
-- Owner decision on a legal built-in source set (RISKS R4) before Phase 1.
-- No emulator/device in this environment: branding and UI flows are NOT VERIFIED.
+## Not verified
+- No emulator or device in this environment: branding screens, plugin playback after the guard, and all UI flows need a physical-device check.
 
 ## Next
-1. Green CI on PR #78, merge to `enhanced`.
-2. Green CI on the network-guard PR, merge.
-3. DNS-rebinding guard (R1), then Phase 2 Sources Hub design.
+1. Owner: approve a built-in source policy (licensed or user-owned sources only) and enable branch protection on `enhanced`.
+2. Phase 2 Sources Hub design over existing add-on, plugin and CS3 pages.
+3. iOS plugin redirect/DNS parity (R1/R2) and restoring `tools/upstream-merge` (R7).
