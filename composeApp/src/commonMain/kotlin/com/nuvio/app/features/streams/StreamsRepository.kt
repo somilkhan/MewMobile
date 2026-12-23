@@ -613,6 +613,7 @@ object StreamsRepository {
                     if (waitMs <= 0L) {
                         timeoutElapsed = true
                         updateAutoPlayAfterStreamsChanged()
+                        null
                     } else {
                         launch {
                             delay(waitMs)
