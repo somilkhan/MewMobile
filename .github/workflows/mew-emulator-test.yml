@@ -16,6 +16,14 @@ on:
         description: "Android API level"
         required: false
         default: "34"
+      gpu:
+        description: "Emulator GPU mode (swiftshader_indirect, guest, host)"
+        required: false
+        default: "swiftshader_indirect"
+      extra_options:
+        description: "Extra emulator options; '-feature -Vulkan' avoids the SwiftShader Vulkan crash seen with Compose"
+        required: false
+        default: "-feature -Vulkan"
 
 permissions:
   contents: read
@@ -53,7 +61,7 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu ${{ inputs.gpu }} -noaudio -no-boot-anim -no-snapshot ${{ inputs.extra_options }}
           script: bash scripts/device-test/run.sh
 
       - name: Upload results
