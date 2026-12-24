@@ -33,7 +33,8 @@ fi
 
 START=$(date +%s)
 launch
-while IFS= read -r line; do
+# Steps are read from fd 3: adb reads stdin and would otherwise swallow the remaining steps.
+while IFS= read -r line <&3; do
   [ -z "$line" ] && continue
   cmd=${line%% *}; arg=${line#* }
   case "$cmd" in
@@ -49,7 +50,7 @@ while IFS= read -r line; do
     assertText) dump _assert; python3 scripts/device-test/find_node.py "$OUT/_assert.xml" "$arg" >/dev/null && echo "assert ok: $arg" || { echo "ASSERT FAILED: $arg"; FAILS=$((FAILS+1)); } ;;
     *) echo "unknown step: $line" ;;
   esac
-done <<< "$STEPS"
+done 3<<< "$STEPS"
 
 echo "elapsed=$(( $(date +%s) - START ))s failures=$FAILS" | tee "$OUT/summary.txt"
 adb shell pidof "$PKG" >/dev/null && echo "app process alive" | tee -a "$OUT/summary.txt" || echo "APP NOT RUNNING (crash?)" | tee -a "$OUT/summary.txt"
