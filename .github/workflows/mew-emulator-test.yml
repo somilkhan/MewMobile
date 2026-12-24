@@ -19,11 +19,11 @@ on:
       gpu:
         description: "Emulator GPU mode (swiftshader_indirect, guest, host)"
         required: false
-        default: "swiftshader_indirect"
+        default: "guest"
       extra_options:
-        description: "Extra emulator options; '-feature -Vulkan' avoids the SwiftShader Vulkan crash seen with Compose"
+        description: "Extra emulator options, e.g. -feature -Vulkan"
         required: false
-        default: "-feature -Vulkan"
+        default: ""
 
 permissions:
   contents: read
