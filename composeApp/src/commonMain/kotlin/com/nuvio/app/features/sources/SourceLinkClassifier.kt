@@ -42,9 +42,10 @@ internal fun sourceLinkCandidateUrls(raw: String): List<String> {
         "://" in value -> return emptyList()
         else -> "https://$value"
     }
+    val host = value.substringAfter("://").substringBefore('/').substringBefore('?')
+    if (host.isBlank()) return emptyList()
     val path = value.substringBefore('?').trimEnd('/')
     val query = value.substringAfter('?', "")
-    if (path.substringAfter("://").isBlank()) return emptyList()
     val withQuery: (String) -> String = { if (query.isEmpty()) it else "$it?$query" }
     val direct = withQuery(path)
     if (path.lowercase().endsWith(".json")) return listOf(direct)
