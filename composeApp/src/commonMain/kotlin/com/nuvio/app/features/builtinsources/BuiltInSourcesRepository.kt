@@ -31,7 +31,7 @@ internal object BuiltInSourcesRepository {
     private const val LOG_TAG = "Streams/BuiltIn"
 
     /** Every built-in source, in default order. Add new ones at the end. */
-    private val registry: List<BuiltInSource> = listOf(InternetArchiveSource())
+    private val registry: List<BuiltInSource> = listOf(InternetArchiveSource(), WikimediaCommonsSource())
 
     private val _uiState = MutableStateFlow(BuiltInSourcesUiState(sources = registry))
     /** Profile whose choices are loaded; choices are saved per profile. */

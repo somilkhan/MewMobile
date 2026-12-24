@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_hub_add_title">Add a source link</string>
+    <string name="sources_hub_add_help">Paste any add-on, plugin repo or CloudStream repo link. Mew works out which kind it is and adds it to the right page. Added repos update themselves.</string>
+    <string name="sources_hub_add_field">Link</string>
+    <string name="sources_hub_add_button">Add</string>
+    <string name="sources_hub_adding">Checking link…</string>
+    <string name="sources_hub_added_addon">Added add-on \"%1$s\".</string>
+    <string name="sources_hub_added_plugins">Added plugin repo \"%1$s\". Its plugins are on the Plugins page.</string>
+    <string name="sources_hub_added_cloudstream">Added CloudStream repo \"%1$s\". Pick providers on the CloudStream page.</string>
+    <string name="sources_hub_already_added">This repo is already added.</string>
+    <string name="sources_hub_needs_addons_page">This add-on needs your OK first. Add it from the Add-ons page.</string>
+    <string name="sources_hub_not_in_build">This kind of source is not available in this version of Mew.</string>
+    <string name="sources_hub_not_recognised">Mew could not recognise this link. Check that it is a full add-on, plugin repo or CloudStream repo link.</string>
+    <string name="sources_hub_failed">Could not add it: %1$s</string>
+    <string name="sources_hub_count_on">%1$d of %2$d on</string>
+    <string name="sources_hub_count">%1$d added</string>
+</resources>

@@ -63,7 +63,12 @@ internal fun LazyListScope.contentDiscoveryContent(
         }
     }
 
+    item(key = "sources_hub_add_link") {
+        SourcesHubAddLinkCard(isTablet = isTablet)
+    }
+
     item {
+        val counts = rememberSourcesHubCounts()
         SettingsSection(
             title = stringResource(Res.string.settings_content_discovery_section_sources),
             isTablet = isTablet,
@@ -77,13 +82,13 @@ internal fun LazyListScope.contentDiscoveryContent(
                         } else {
                             Res.string.settings_content_discovery_addons_description
                         },
-                    ),
+                    ) + "\n" + sourcesHubCountText(counts.addons),
                     isTablet = isTablet,
                     onClick = onAddonsClick,
                 )
                 SettingsNavigationRow(
                     title = stringResource(Res.string.compose_settings_page_built_in_sources),
-                    description = stringResource(Res.string.settings_content_discovery_built_in_sources_description),
+                    description = stringResource(Res.string.settings_content_discovery_built_in_sources_description) + "\n" + sourcesHubOnText(counts.builtInOn, counts.builtInTotal),
                     isTablet = isTablet,
                     onClick = onBuiltInSourcesClick,
                 )
@@ -96,7 +101,7 @@ internal fun LazyListScope.contentDiscoveryContent(
                 if (showPluginsEntry) {
                     SettingsNavigationRow(
                         title = stringResource(Res.string.compose_settings_page_plugins),
-                        description = stringResource(Res.string.settings_content_discovery_plugins_description),
+                        description = stringResource(Res.string.settings_content_discovery_plugins_description) + "\n" + sourcesHubCountText(counts.pluginRepos),
                         isTablet = isTablet,
                         onClick = onPluginsClick,
                     )
@@ -104,7 +109,7 @@ internal fun LazyListScope.contentDiscoveryContent(
                 if (showCloudStreamEntry) {
                     SettingsNavigationRow(
                         title = stringResource(Res.string.compose_settings_page_cloudstream),
-                        description = stringResource(Res.string.settings_content_discovery_cloudstream_description),
+                        description = stringResource(Res.string.settings_content_discovery_cloudstream_description) + "\n" + sourcesHubCountText(counts.cloudStreamRepos),
                         isTablet = isTablet,
                         onClick = onCloudStreamClick,
                     )
