@@ -8,3 +8,6 @@
 | 2026-12-24 | Plugin network policy in `commonMain`, enforced in `FetchBridge` with manual redirect hops | Untrusted plugins had unrestricted fetch | Platform-only Android guard | Pure logic is unit-testable on the JVM; one enforcement point for all platforms |
 | 2026-12-24 | Do not add the historical built-in source list | Most entries are unlicensed streaming sites | Ship 5-10 of them | Legal, store and trust risk; Owner-level decision (RISKS R4) |
 | 2026-12-24 | Work on feature branches with PRs into `enhanced` | `enhanced` CI only runs on push to `enhanced`/`integrate/**` and PRs | Push straight to `enhanced` | PR runs CI before the change lands |
+| 2026-12-24 | Built-in sources: build the engine with per-source on/off, seed it with the Internet Archive only | Owner: "Add it but add a option to disable and enable options" (#84) | Bundle the historical list | Legal and store risk (R4). Licence-checked public-domain/CC films only |
+| 2026-12-24 | Emulator testing on GitHub Actions (`Mew Emulator Test`, `-gpu guest`) | Sandbox has no KVM | Local emulator | Runners have KVM; swiftshader_indirect crashed the emulator, guest graphics is stable |
+| 2026-12-24 | No branch protection on `enhanced` | Owner: "no need, you start now" | Enable protection | Owner decision (R9) |

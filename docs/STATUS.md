@@ -3,18 +3,23 @@
 Updated 2026-12-24.
 
 ## Current state
-- `enhanced` compiles and passes all Android host tests again (run 51462293448 at `05293a5e0`).
-- Plugin network guard merged via PR #79.
-- Built-in sources (Phase 1) are blocked on an Owner decision about a legal source set (RISKS R4).
+- `enhanced` builds and passes Android host tests.
+- Built-in sources (Phase 1): engine, Internet Archive source and Settings page in PR #85.
+- Emulator testing: `Mew Emulator Test` workflow (manual) installs a PR APK, runs scripted taps, returns screenshots and logcat.
 
 ## Done (with evidence)
-- PR #78: compile fix `d2077048d` + stale test alignment `50f357a05`. CI 51459994229 green, fullDebug APK built.
-- PR #79: `PluginNetworkPolicy` + per-hop redirect checks (`73187eb52`) and Android `PublicOnlyDns` (`32fcb9963`). CI 51462478246 green, fullDebug APK built. Policy tests also passed 7/7 on a local JVM run.
+- PR #78: compile fix and stale tests. CI 51459994229 green.
+- PR #79: plugin network guard. CI 51462478246 green.
+- PR #80: audit, roadmap, risks and decisions docs.
+- PR #82, #83, #86: emulator workflow. Run 51665124143: APK installed, Mew splash and Mew sign-in screen rendered, no crash (emulator, not a physical phone).
+- PR #85: built-in sources. 14 unit tests pass locally; live archive.org check returns streams for public-domain films and none for a 2023 film.
 
 ## Not verified
-- No emulator or device in this environment: branding screens, plugin playback after the guard, and all UI flows need a physical-device check.
+- Built-in sources page and playback on a device: emulator evidence pending; needs physical device.
+- iOS: nothing in this mission is verified on iOS.
 
 ## Next
-1. Owner: approve a built-in source policy (licensed or user-owned sources only) and enable branch protection on `enhanced`.
-2. Phase 2 Sources Hub design over existing add-on, plugin and CS3 pages.
-3. iOS plugin redirect/DNS parity (R1/R2) and restoring `tools/upstream-merge` (R7).
+1. Emulator walk-through of Settings > Content > Built-in sources and a public-domain title.
+2. Phase 2 Sources Hub: one page per source type over the existing add-on, plugin, CloudStream and built-in pages.
+3. Phase 3 conflict detection and de-duplication across sources.
+4. iOS plugin redirect/DNS parity (R1/R2) and restoring `tools/upstream-merge` (R7).
