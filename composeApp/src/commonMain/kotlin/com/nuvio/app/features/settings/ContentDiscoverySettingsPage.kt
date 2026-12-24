@@ -8,6 +8,8 @@ import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.features.search.SearchHistoryRepository
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_cloudstream
+import nuvio.composeapp.generated.resources.compose_settings_page_built_in_sources
+import nuvio.composeapp.generated.resources.settings_content_discovery_built_in_sources_description
 import nuvio.composeapp.generated.resources.settings_content_discovery_cloudstream_description
 import nuvio.composeapp.generated.resources.collections_header
 import nuvio.composeapp.generated.resources.compose_settings_page_addons
@@ -35,6 +37,7 @@ internal fun LazyListScope.contentDiscoveryContent(
     onMediaServersClick: () -> Unit,
     showCloudStreamEntry: Boolean = AppFeaturePolicy.pluginsEnabled,
     onCloudStreamClick: () -> Unit = {},
+    onBuiltInSourcesClick: () -> Unit = {},
     onCatalogsClick: () -> Unit,
     onCollectionsClick: () -> Unit,
 ) {
@@ -77,6 +80,12 @@ internal fun LazyListScope.contentDiscoveryContent(
                     ),
                     isTablet = isTablet,
                     onClick = onAddonsClick,
+                )
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.compose_settings_page_built_in_sources),
+                    description = stringResource(Res.string.settings_content_discovery_built_in_sources_description),
+                    isTablet = isTablet,
+                    onClick = onBuiltInSourcesClick,
                 )
                 SettingsNavigationRow(
                     title = stringResource(Res.string.compose_settings_page_media_servers),

@@ -9,16 +9,22 @@ package com.nuvio.app.features.streams
 //  - plugin quality filter (Plugins settings -> excluded qualities)
 //  - per-scraper timeout and concurrency gate for plugin scrapers
 //  - RuntimeDiagnostics stream events
+//  - built-in sources (Settings > Content > Built-in sources)
 
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.diagnostics.DiagnosticEvent
 import com.nuvio.app.core.diagnostics.RuntimeDiagnostics
 import com.nuvio.app.features.addons.AddonManifest
+import com.nuvio.app.features.builtinsources.BuiltInSource
+import com.nuvio.app.features.builtinsources.BuiltInSourceRequest
+import com.nuvio.app.features.builtinsources.BuiltInSourcesRepository
+import com.nuvio.app.features.builtinsources.builtInSourceGroupId
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
 import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.features.plugins.PluginRuntimeResult
 import com.nuvio.app.features.plugins.isExcludedByPluginQualityFilter
+import com.nuvio.app.features.servers.ServerStreams
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -63,10 +69,13 @@ internal class MewStreamSearchExtras(
     val isCloudStreamRoute: Boolean = false,
     val cloudStreamRegistryRevision: Long = 0L,
     val excludedPluginQualities: Set<String> = emptySet(),
+    val builtInRequest: BuiltInSourceRequest? = null,
+    /** Enabled built-in sources for this title, in the user's order. */
+    val builtInSources: List<BuiltInSource> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = cloudStreamGroups.isEmpty()
+    val isEmpty: Boolean get() = cloudStreamGroups.isEmpty() && builtInSources.isEmpty()
 
-    val taskCount: Int get() = cloudStreamGroups.size
+    val taskCount: Int get() = cloudStreamGroups.size + builtInSources.size
 
     /** Added to the upstream request/session keys so a changed CloudStream or quality setup re-searches. */
     val configurationKey: String
@@ -75,12 +84,20 @@ internal class MewStreamSearchExtras(
             if (cloudStreamGroups.isNotEmpty()) add("cloudstreamRev:$cloudStreamRegistryRevision")
             cloudStreamRequest?.let { add("cloudTarget:${it.cacheKey}") }
             if (excludedPluginQualities.isNotEmpty()) add("pluginQuality:${excludedPluginQualities.sorted().joinToString(",")}")
+            builtInSources.forEach { add("builtin:${it.id}") }
         }.joinToString("|")
 
     fun loadingGroups(): List<AddonStreamGroup> = cloudStreamGroups.map { group ->
         AddonStreamGroup(
             addonName = group.addonName,
             addonId = group.addonId,
+            streams = emptyList(),
+            isLoading = true,
+        )
+    } + builtInSources.map { source ->
+        AddonStreamGroup(
+            addonName = source.name,
+            addonId = builtInSourceGroupId(source.id),
             streams = emptyList(),
             isLoading = true,
         )
@@ -152,12 +169,20 @@ internal fun mewStreamSearchExtras(
     } else {
         0L
     }
+    val builtInRequest = request
+        ?.takeIf { !ServerStreams.isNativeRequest(videoId) }
+        ?.let { BuiltInSourceRequest(it.title, it.aliases, it.type, it.year, it.season, it.episode) }
+    val builtInSources = builtInRequest
+        ?.let { runCatching { BuiltInSourcesRepository.activeSourcesFor(it.type) }.getOrDefault(emptyList()) }
+        .orEmpty()
     return MewStreamSearchExtras(
         cloudStreamRequest = request,
         cloudStreamGroups = groups,
         isCloudStreamRoute = route != null,
         cloudStreamRegistryRevision = revision,
         excludedPluginQualities = excludedPluginQualities,
+        builtInRequest = builtInRequest,
+        builtInSources = builtInSources,
     )
 }
 
@@ -166,6 +191,7 @@ internal fun CoroutineScope.launchMewStreamSearchTasks(
     extras: MewStreamSearchExtras,
     onCompletion: (StreamLoadCompletion) -> Unit,
 ) {
+    launchMewBuiltInSourceTasks(extras, onCompletion)
     if (extras.cloudStreamGroups.isEmpty()) return
     val gate = Semaphore(MEW_CLOUDSTREAM_PROVIDER_CONCURRENCY)
     extras.cloudStreamGroups.forEach { providerGroup ->
@@ -198,6 +224,30 @@ internal fun CoroutineScope.launchMewStreamSearchTasks(
         }
         registerMewCloudStreamSearchJob(job)
         job.invokeOnCompletion { unregisterMewCloudStreamSearchJob(job) }
+    }
+}
+
+/** Each built-in source runs on its own with its own timeout; see BuiltInSourcesRepository.run. */
+private fun CoroutineScope.launchMewBuiltInSourceTasks(
+    extras: MewStreamSearchExtras,
+    onCompletion: (StreamLoadCompletion) -> Unit,
+) {
+    val request = extras.builtInRequest ?: return
+    extras.builtInSources.forEach { source ->
+        launch {
+            val result = BuiltInSourcesRepository.run(source, request)
+            onCompletion(
+                StreamLoadCompletion.Addon(
+                    AddonStreamGroup(
+                        addonName = source.name,
+                        addonId = builtInSourceGroupId(source.id),
+                        streams = result.streams,
+                        isLoading = false,
+                        error = result.health.error,
+                    ),
+                ),
+            )
+        }
     }
 }
 

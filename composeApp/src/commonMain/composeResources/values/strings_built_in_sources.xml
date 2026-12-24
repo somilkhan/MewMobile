@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="compose_settings_page_built_in_sources">Built-in sources</string>
+    <string name="settings_content_discovery_built_in_sources_description">Sources that come with Mew. Turn each one on or off, change their order, or test them.</string>
+    <string name="built_in_sources_master_title">Use built-in sources</string>
+    <string name="built_in_sources_master_description">When on, Mew also searches the sources below when you open a title.</string>
+    <string name="built_in_sources_section_sources">Sources</string>
+    <string name="built_in_sources_section_about">About</string>
+    <string name="built_in_sources_about">Built-in sources only offer content that is free to watch, such as public-domain films. Your own add-ons, plugins and CloudStream providers are managed on their own pages and are not affected here.</string>
+    <string name="built_in_sources_media_movies">Movies</string>
+    <string name="built_in_sources_media_series">Series</string>
+    <string name="built_in_sources_media_movies_series">Movies and series</string>
+    <string name="built_in_sources_status_unknown">Not checked yet</string>
+    <string name="built_in_sources_status_working">Working · %1$d results · %2$d ms</string>
+    <string name="built_in_sources_status_no_results">Working · no results for the last title</string>
+    <string name="built_in_sources_status_failed">Failed: %1$s</string>
+    <string name="built_in_sources_status_timed_out">Timed out after %1$d seconds</string>
+    <string name="built_in_sources_status_testing">Testing…</string>
+    <string name="built_in_sources_needs_setup">Needs setup: %1$s</string>
+    <string name="built_in_sources_action_test">Test</string>
+    <string name="built_in_sources_action_move_up">Move up</string>
+    <string name="built_in_sources_action_move_down">Move down</string>
+</resources>

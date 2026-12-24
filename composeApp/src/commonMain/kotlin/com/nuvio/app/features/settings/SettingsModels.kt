@@ -284,6 +284,11 @@ internal enum class SettingsPage(
         // back navigation must return there, not to the Plugins page.
         parentPage = ContentDiscovery,
     ),
+    BuiltInSources(
+        titleRes = Res.string.compose_settings_page_built_in_sources,
+        category = SettingsCategory.Services,
+        parentPage = ContentDiscovery,
+    ),
     CloudStreamRepositoryDetail(
         titleRes = Res.string.compose_settings_page_cloudstream_repository_detail,
         category = SettingsCategory.Services,
@@ -466,6 +471,7 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.CloudStream -> Icons.Default.Extension
         SettingsPage.CloudStreamRepositoryDetail -> Icons.Default.Dns
         SettingsPage.CloudStreamProviderDetail -> Icons.Default.Extension
+        SettingsPage.BuiltInSources -> Icons.Default.Extension
         SettingsPage.NuvioEnhanced,
         SettingsPage.MewHome,
         SettingsPage.MewHero,

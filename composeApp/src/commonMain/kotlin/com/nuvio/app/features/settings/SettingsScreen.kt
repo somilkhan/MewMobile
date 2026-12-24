@@ -877,6 +877,7 @@ private fun MobileSettingsScreen(
                     onMediaServersClick = { onPageChange(SettingsPage.MediaServers) },
                     showCloudStreamEntry = AppFeaturePolicy.pluginsEnabled,
                     onCloudStreamClick = { onPageChange(SettingsPage.CloudStream) },
+                    onBuiltInSourcesClick = { onPageChange(SettingsPage.BuiltInSources) },
                     onCatalogsClick = onCatalogsClick,
                     onCollectionsClick = onCollectionsClick,
                 )
@@ -1364,6 +1365,7 @@ private fun TabletSettingsScreen(
                         onMediaServersClick = { openInlinePage(SettingsPage.MediaServers) },
                         showCloudStreamEntry = AppFeaturePolicy.pluginsEnabled,
                         onCloudStreamClick = { onPageChange(SettingsPage.CloudStream) },
+                    onBuiltInSourcesClick = { onPageChange(SettingsPage.BuiltInSources) },
                         onCatalogsClick = { openInlinePage(SettingsPage.Catalogs) },
                         onCollectionsClick = onCollectionsClick,
                     )
