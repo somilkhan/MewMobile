@@ -133,6 +133,7 @@ internal fun ProvideMewSettingsHost(
 internal val mewExplicitSettingsPages: Set<SettingsPage> = setOf(
     SettingsPage.FavoriteActors,
     SettingsPage.CloudStream,
+    SettingsPage.BuiltInSources,
     SettingsPage.CloudStreamRepositoryDetail,
     SettingsPage.CloudStreamProviderDetail,
     SettingsPage.AiAssistant,
@@ -169,6 +170,7 @@ internal fun LazyListScope.mewSettingsPageContent(
         SettingsPage.CloudStreamProviderDetail -> if (AppFeaturePolicy.pluginsEnabled) {
             cloudStreamSettingsContent(host.cloudStreamSettings, page, onPageChange)
         }
+        SettingsPage.BuiltInSources -> builtInSourcesSettingsContent(isTablet = isTablet)
         SettingsPage.AiAssistant -> aiAssistantSettingsContent(
             isTablet = isTablet,
             settings = host.aiAssistantSettings,
