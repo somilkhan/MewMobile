@@ -368,6 +368,77 @@ class StreamAutoPlayLoadingPolicyTest {
     }
 
     @Test
+    fun `verified preferred stream present while other groups still load settles on preferred only`() {
+        val groups = listOf(
+            group(addonId = "cloudstream:opened", isLoading = true, streamCount = 1),
+            group(addonId = "cloudstream:other", isLoading = true, streamCount = 0),
+        )
+        assertTrue(
+            shouldSettleInstantlyOnPreferredStream(
+                preferredAddonIds = setOf("cloudstream:opened"),
+                groups = groups,
+                winnerAddonId = "cloudstream:opened",
+            ),
+        )
+        // Never settle on another provider, even if it somehow wins.
+        assertFalse(
+            shouldSettleInstantlyOnPreferredStream(
+                preferredAddonIds = setOf("cloudstream:opened"),
+                groups = groups,
+                winnerAddonId = "cloudstream:other",
+            ),
+        )
+        // No preferred stream published yet -> no instant settle.
+        assertFalse(
+            shouldSettleInstantlyOnPreferredStream(
+                preferredAddonIds = setOf("cloudstream:opened"),
+                groups = listOf(
+                    group(addonId = "cloudstream:opened", isLoading = true, streamCount = 0),
+                    group(addonId = "cloudstream:other", isLoading = true, streamCount = 1),
+                ),
+                winnerAddonId = "cloudstream:other",
+            ),
+        )
+    }
+
+    @Test
+    fun `verified preferred stream present while other groups still load settles instantly on preferred never other provider`() {
+        val preferredId = "cloudstream:opened"
+        val otherId = "cloudstream:other"
+        val groups = listOf(
+            group(addonId = preferredId, isLoading = true, streamCount = 1),
+            group(addonId = otherId, isLoading = true, streamCount = 1),
+        )
+
+        assertTrue(
+            shouldSettleInstantlyOnPreferredStream(
+                preferredAddonIds = setOf(preferredId),
+                groups = groups,
+                winnerAddonId = preferredId,
+            ),
+        )
+        // Never settle on another provider, even if it has streams.
+        assertFalse(
+            shouldSettleInstantlyOnPreferredStream(
+                preferredAddonIds = setOf(preferredId),
+                groups = groups,
+                winnerAddonId = otherId,
+            ),
+        )
+        // No preferred stream published yet -> keep existing gates.
+        assertFalse(
+            shouldSettleInstantlyOnPreferredStream(
+                preferredAddonIds = setOf(preferredId),
+                groups = listOf(
+                    group(addonId = preferredId, isLoading = true, streamCount = 0),
+                    group(addonId = otherId, isLoading = false, streamCount = 1),
+                ),
+                winnerAddonId = preferredId,
+            ),
+        )
+    }
+
+    @Test
     fun `autoplay is abandoned only when nothing can produce a stream`() {
         val loading = listOf(group(addonId = "addon:a", isLoading = true))
         val finishedEmpty = listOf(group(addonId = "addon:a", isLoading = false))
