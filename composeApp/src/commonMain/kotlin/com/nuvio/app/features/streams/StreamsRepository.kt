@@ -515,6 +515,28 @@ object StreamsRepository {
                     }
                 }
 
+                // INSTANT priority-safe settle: a verified stream from the opened
+                // CS provider wins immediately, ahead of sibling providers still
+                // loading, the CS minimum wait, timeout fallback and Smart's
+                // all-loaded gate. Never settles on another provider.
+                val preferredAddonIds = setOfNotNull(
+                    _uiState.value.preferredCloudStreamGroupAddonId,
+                    _uiState.value.preferredCloudStreamProviderAddonId,
+                )
+                if (preferredAddonIds.isNotEmpty()) {
+                    val instantEvaluation = evaluateAutoPlay()
+                    if (
+                        shouldSettleInstantlyOnPreferredStream(
+                            preferredAddonIds = preferredAddonIds,
+                            groups = _uiState.value.groups,
+                            winnerAddonId = instantEvaluation.stream?.addonId,
+                        )
+                    ) {
+                        settleAutoPlay(instantEvaluation)
+                        return
+                    }
+                }
+
                 if (smartAutoPlay) {
                     val ranking = smartRanking() ?: return
                     val groups = _uiState.value.groups.filterNot { it.isLocalDownload }
@@ -607,6 +629,43 @@ object StreamsRepository {
                 ).firstOrNull() ?: badgeGroup
             }
 
+            val preparedDebridKeys = mutableSetOf<String>()
+            fun prepareDebridIncrementally(sourceGroups: List<AddonStreamGroup>) {
+                val debridEligibleGroupIds = installedAddonIds +
+                    sourceGroups.filter { it.isCloudStreamGroup }.map { it.addonId }
+                val streamsToPrepare = sourceGroups
+                    .filter { it.addonId in debridEligibleGroupIds }
+                    .flatMap { it.streams }
+                    .filter { stream ->
+                        val key = stream.url ?: stream.infoHash ?: stream.streamLabel
+                        preparedDebridKeys.add(key)
+                    }
+                if (streamsToPrepare.isEmpty()) return
+                launch {
+                    DirectDebridStreamPreparer.prepare(
+                        streams = streamsToPrepare,
+                        season = season,
+                        episode = episode,
+                        playerSettings = playerSettings,
+                        installedAddonNames = installedAddonNames,
+                    ) { original, prepared ->
+                        _uiState.update { current ->
+                            val currentEligibleIds = installedAddonIds +
+                                current.groups.filter { it.isCloudStreamGroup }.map { it.addonId }
+                            current.copy(
+                                groups = DirectDebridStreamPreparer.replacePreparedStream(
+                                    groups = current.groups,
+                                    original = original,
+                                    prepared = prepared,
+                                    eligibleGroupIds = currentEligibleIds,
+                                ),
+                            )
+                        }
+                        updateAutoPlayAfterStreamsChanged()
+                    }
+                }
+            }
+
             fun publishAddonGroup(group: AddonStreamGroup) {
                 _uiState.update { current ->
                     val updated = StreamAutoPlaySelector.orderAddonStreams(
@@ -622,6 +681,10 @@ object StreamsRepository {
                         isAnyLoading = anyLoading,
                         emptyStateReason = updated.toEmptyStateReason(anyLoading),
                     )
+                }
+                val preferredIds = setOfNotNull(preferredCloudStreamGroupAddonId, routeProviderId?.let(::cloudStreamAddonId))
+                if (group.addonId in preferredIds && group.streams.isNotEmpty()) {
+                    prepareDebridIncrementally(listOf(group))
                 }
                 updateAutoPlayAfterStreamsChanged()
             }
@@ -748,33 +811,9 @@ object StreamsRepository {
             // A search dropped before it finished leaves its remaining sources without a result.
             _uiState.update { it.withoutPendingGroups() }
 
-            launch {
-                // CloudStream groups are debrid-eligible too (torrents with a parsed
-                // infoHash); include them alongside installed addon groups.
-                val debridEligibleGroupIds = installedAddonIds +
-                    _uiState.value.groups.filter { it.isCloudStreamGroup }.map { it.addonId }
-                DirectDebridStreamPreparer.prepare(
-                    streams = _uiState.value.groups
-                        .filter { it.addonId in debridEligibleGroupIds }
-                        .flatMap { it.streams },
-                    season = season,
-                    episode = episode,
-                    playerSettings = playerSettings,
-                    installedAddonNames = installedAddonNames,
-                ) { original, prepared ->
-                    _uiState.update { current ->
-                        current.copy(
-                            groups = DirectDebridStreamPreparer.replacePreparedStream(
-                                groups = current.groups,
-                                original = original,
-                                prepared = prepared,
-                                eligibleGroupIds = debridEligibleGroupIds,
-                            ),
-                        )
-                    }
-                    updateAutoPlayAfterStreamsChanged()
-                }
-            }
+            // Final pass catches non-preferred groups; preferred was already prepared
+            // incrementally on publish (deduped by preparedDebridKeys).
+            prepareDebridIncrementally(_uiState.value.groups)
 
             if (isDirectAutoPlayFlow && !autoSelectTriggered) {
                 settleAutoPlay(evaluateAutoPlay())
