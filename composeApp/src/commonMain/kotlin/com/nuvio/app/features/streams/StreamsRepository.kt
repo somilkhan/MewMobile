@@ -392,6 +392,10 @@ object StreamsRepository {
             val autoPlayAddonIds = installedAddonIds + listOfNotNull(usenetSource?.addonId)
             var autoSelectTriggered = false
             var timeoutElapsed = false
+            // Preferred-group loading as of the previous evaluation, so the
+            // re-evaluation right after it finishes is recognisable (the
+            // binge exact-match check is allowed to run then, see below).
+            var preferredGroupWasLoading = false
             fun smartRanking(): SmartAutoPlayRanking? = smartDevice?.let { device ->
                 SmartStreamRanking.rankForAutoPlay(
                     streams = _uiState.value.groups.flatMap { it.streams },
@@ -458,8 +462,26 @@ object StreamsRepository {
             fun updateAutoPlayAfterStreamsChanged() {
                 if (!isDirectAutoPlayFlow || autoSelectTriggered) return
 
+                // Snapshot preferred-group loading for this evaluation, then
+                // remember it for the next one. The binge exact-match check
+                // below may settle only when the opened CS group is not
+                // loading -- including on this preferred-finish re-evaluation
+                // even if the timeout flipped in the meantime (exact-match
+                // only; general settling keeps its existing timeout rules).
+                val preferredLoadingNow = _uiState.value.groups
+                    .isPreferredCloudStreamGroupLoading(
+                        _uiState.value.preferredCloudStreamGroupAddonId,
+                    )
+                val runBingeExactMatch = shouldRunBingeExactMatchCheck(
+                    hasPersistedBingeGroup = persistedBingeGroup != null,
+                    timeoutElapsed = timeoutElapsed,
+                    preferredGroupLoading = preferredLoadingNow,
+                    preferredGroupWasLoading = preferredGroupWasLoading,
+                )
+                preferredGroupWasLoading = preferredLoadingNow
+
                 // Try binge group + filename first (most precise), then infoHash
-                if (persistedBingeGroup != null && !timeoutElapsed) {
+                if (runBingeExactMatch) {
                     val allStreams = _uiState.value.groups.flatMap { it.streams }
                     // Filename match
                     if (persistedFilename != null) {
@@ -507,8 +529,10 @@ object StreamsRepository {
                     }
                     val allLoaded = groups.none { it.isLoading }
                     // Past the wait, still do not settle while the opened CS
-                    // provider is loading; its publish (bounded by the 360s
-                    // task cap) re-evaluates with timeoutElapsed still set.
+                    // provider is loading; its publish re-evaluates with
+                    // timeoutElapsed still set. The wait stays finite (the
+                    // 360s provider timeout sits inside the concurrency-8
+                    // gate, so queue time can add beyond it).
                     val preferredGroupLoading = groups.isPreferredCloudStreamGroupLoading(
                         _uiState.value.preferredCloudStreamGroupAddonId,
                     )
