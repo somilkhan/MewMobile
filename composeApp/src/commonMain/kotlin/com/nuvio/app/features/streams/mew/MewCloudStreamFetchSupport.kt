@@ -222,7 +222,7 @@ private fun mergeGroupedCloudStreamResults(
 internal suspend fun resolveCloudStreamProviderStreams(
     providerGroup: CloudStreamProviderGroup,
     request: CloudStreamSearchRequest?,
-    onPartial: ((AddonStreamGroup) -> Unit)? = null,
+    onPartial: (suspend (AddonStreamGroup) -> Unit)? = null,
 ): AddonStreamGroup {
     if (providerGroup.providers.size > 1) {
         val gate = Semaphore(CLOUDSTREAM_GROUPED_PROVIDER_CONCURRENCY)
