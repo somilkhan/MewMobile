@@ -1176,6 +1176,20 @@ private fun PlayerScreenRuntime.RenderPlayerModals() {
             controlsVisible = true
         },
     )
+    LaunchedEffect(showQualityPanel, playerController, playbackSnapshot.videoWidth, playbackSnapshot.videoHeight, activeSourceUrl) {
+        val controller = playerController ?: return@LaunchedEffect
+        val trackVariants = runCatching { controller.getVideoQualityTracks() }.getOrDefault(emptyList())
+        if (trackVariants.size > 1) {
+            val selectedStillValid = selectedPlayerQualityId == null || trackVariants.any { it.id == selectedPlayerQualityId }
+            if (!selectedStillValid) selectedPlayerQualityId = null
+            playerQualityState = PlayerQualitySelectionState(
+                sourceUrl = activeSourceUrl,
+                variants = trackVariants,
+                recommendedVariantId = null,
+            )
+        }
+    }
+
     PlayerScreenModalHosts(
         pendingP2pSwitch = pendingP2pSwitch,
         onPendingP2pSwitchChanged = { pendingP2pSwitch = it },
