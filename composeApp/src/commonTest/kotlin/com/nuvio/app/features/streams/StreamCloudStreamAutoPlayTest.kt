@@ -98,6 +98,31 @@ class StreamCloudStreamAutoPlayTest {
         )
     }
 
+    @Test
+    fun `verified preferred stream present while other groups still load settles instantly on preferred never other provider`() {
+        val preferred = stream("cloudstream:opened", "https://cs.example/opened.mp4")
+        val other = stream("cloudstream:other", "https://cs.example/other.mp4")
+        val groups = listOf(
+            AddonStreamGroup(addonName = "Opened", addonId = "cloudstream:opened", streams = listOf(preferred), isLoading = true),
+            AddonStreamGroup(addonName = "Other", addonId = "cloudstream:other", streams = listOf(other), isLoading = true),
+        )
+
+        assertTrue(
+            shouldSettleInstantlyOnPreferredStream(
+                preferredAddonIds = setOf("cloudstream:opened"),
+                groups = groups,
+                winnerAddonId = "cloudstream:opened",
+            ),
+        )
+        assertFalse(
+            shouldSettleInstantlyOnPreferredStream(
+                preferredAddonIds = setOf("cloudstream:opened"),
+                groups = groups,
+                winnerAddonId = "cloudstream:other",
+            ),
+        )
+    }
+
     private fun stream(addonId: String, url: String): StreamItem =
         StreamItem(url = url, addonName = addonId, addonId = addonId)
 }
