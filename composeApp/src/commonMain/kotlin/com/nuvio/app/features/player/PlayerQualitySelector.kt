@@ -321,13 +321,13 @@ internal data class HlsMasterPlaylist(
     }
 }
 
-private data class HlsMediaLine(
+internal data class HlsMediaLine(
     val type: String,
     val groupId: String?,
     val rewrittenLine: String,
 )
 
-private data class HlsVariant(
+internal data class HlsVariant(
     val id: String,
     val streamInfoLine: String,
     val name: String,
