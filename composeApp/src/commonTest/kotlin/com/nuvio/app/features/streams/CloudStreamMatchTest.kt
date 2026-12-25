@@ -231,7 +231,7 @@ class CloudStreamMatchTest {
     }
 
     @Test
-    fun acceptsProviderRankedLocalizedTitleWhenMovieYearMatches() {
+    fun rejectsProviderRankedFullyLocalizedTitleEvenWhenMovieYearMatches() {
         val request = CloudStreamSearchRequest(
             title = "The Shawshank Redemption",
             type = "movie",
@@ -253,7 +253,16 @@ class CloudStreamMatchTest {
             year = 1994,
         )
 
-        assertTrue(
+        // Hardening 8ee89f1c0 requires the provider-ranked fallback to have
+        // both a verified year and >= 0.5 token similarity
+        // (CLOUDSTREAM_MIN_FALLBACK_TITLE_SIMILARITY in
+        // MewCloudStreamFetchSupport.kt). "Les Evades" shares no token with
+        // "The Shawshank Redemption" (similarity 0.0), so a year match alone
+        // must not rescue it -- otherwise any unrelated 1994 film a provider
+        // returns would play for this title. A partially similar localized
+        // title is still accepted; see
+        // providerRankedFallbackNeedsSimilarTitleAndVerifiedMovieYear.
+        assertFalse(
             loaded.matchesCloudStreamRequest(
                 request = request,
                 searchItem = searchItem,
