@@ -50,8 +50,9 @@ class PlayerQualitySelectorTest {
 
         val parsed = HlsMasterPlaylist.parse("https://cdn.example.com/master.m3u8", playlist)
         assertEquals(3, parsed.variants.size)
-        assertEquals("1080p", parsed.variants.maxBy { it.height ?: 0 }.name)
+        assertEquals(1080, parsed.variants.maxBy { it.height ?: 0 }.height)
         assertTrue(parsed.variants.all { it.absoluteUri.startsWith("https://cdn.example.com/") })
+        assertTrue(parsed.variants.any { it.absoluteUri.endsWith("/low.m3u8") })
     }
 
     private fun variant(name: String, width: Int, height: Int): PlayerQualityVariant =
