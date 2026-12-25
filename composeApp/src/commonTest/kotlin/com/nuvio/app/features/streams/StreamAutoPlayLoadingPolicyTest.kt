@@ -245,6 +245,87 @@ class StreamAutoPlayLoadingPolicyTest {
     }
 
     @Test
+    fun `preferred CS group still loading blocks the settled shortcut`() {
+        val groups = listOf(
+            group(addonId = "cloudstream:opened", isLoading = true),
+            group(addonId = "cloudstream:provider-b", isLoading = false, streamCount = 2),
+            group(addonId = "cloudstream:provider-c", isLoading = true),
+        )
+
+        assertTrue(groups.hasSettledCloudStreamGroup())
+        // A settled sibling group must not release auto-play while the opened
+        // provider's group is still loading.
+        assertFalse(
+            groups.areAutoPlaySourcesLoaded(
+                source = StreamAutoPlaySource.ALL_SOURCES,
+                installedAddonIds = emptySet(),
+                cloudStreamSettled = true,
+                preferredCloudStreamGroupAddonId = "cloudstream:opened",
+            ),
+        )
+        // Without a pin the settled shortcut still releases the other CS groups.
+        assertTrue(
+            groups.areAutoPlaySourcesLoaded(
+                source = StreamAutoPlaySource.ALL_SOURCES,
+                installedAddonIds = emptySet(),
+                cloudStreamSettled = true,
+            ),
+        )
+        // Preferred group finished (here: failed, no streams) -> settled again:
+        // the still-loading sibling CS group is ignored via the shortcut.
+        val preferredFinished = listOf(
+            group(addonId = "cloudstream:opened", isLoading = false),
+            group(addonId = "cloudstream:provider-b", isLoading = false, streamCount = 2),
+            group(addonId = "cloudstream:provider-c", isLoading = true),
+        )
+        assertTrue(
+            preferredFinished.areAutoPlaySourcesLoaded(
+                source = StreamAutoPlaySource.ALL_SOURCES,
+                installedAddonIds = emptySet(),
+                cloudStreamSettled = preferredFinished.hasSettledCloudStreamGroup(),
+                preferredCloudStreamGroupAddonId = "cloudstream:opened",
+            ),
+        )
+    }
+
+    @Test
+    fun `timeout does not settle or abandon while the preferred CS group loads`() {
+        val groups = listOf(
+            group(addonId = "cloudstream:opened", isLoading = true),
+            group(addonId = "addon:other", isLoading = false),
+        )
+
+        assertTrue(groups.isPreferredCloudStreamGroupLoading("cloudstream:opened"))
+        assertFalse(groups.isPreferredCloudStreamGroupLoading("cloudstream:missing"))
+        assertFalse(groups.isPreferredCloudStreamGroupLoading(null))
+        // Even past the auto-play wait, a still-loading preferred group can
+        // still produce a stream: do not abandon yet (the 360s task cap
+        // bounds the wait).
+        assertFalse(
+            shouldAbandonAutoPlay(
+                groups = groups,
+                timeoutElapsed = true,
+                preferredCloudStreamGroupAddonId = "cloudstream:opened",
+            ),
+        )
+        // Unpinned behaviour is unchanged.
+        assertTrue(shouldAbandonAutoPlay(groups = groups, timeoutElapsed = true))
+        // Preferred group finished empty -> abandon on timeout as before.
+        val preferredFinished = listOf(
+            group(addonId = "cloudstream:opened", isLoading = false),
+            group(addonId = "addon:other", isLoading = false),
+        )
+        assertFalse(preferredFinished.isPreferredCloudStreamGroupLoading("cloudstream:opened"))
+        assertTrue(
+            shouldAbandonAutoPlay(
+                groups = preferredFinished,
+                timeoutElapsed = true,
+                preferredCloudStreamGroupAddonId = "cloudstream:opened",
+            ),
+        )
+    }
+
+    @Test
     fun `a CS direct flow waits at least ten seconds before the timeout fallback`() {
         assertEquals(10_000L, autoPlayWaitMs(timeoutSeconds = 3, cloudStreamDirect = true))
         assertEquals(10_000L, autoPlayWaitMs(timeoutSeconds = 0, cloudStreamDirect = true))
