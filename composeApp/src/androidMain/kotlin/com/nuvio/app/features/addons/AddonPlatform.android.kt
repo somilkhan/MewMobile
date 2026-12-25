@@ -337,7 +337,7 @@ actual suspend fun httpGetText(url: String): String =
     executeTextRequest(
         method = "GET",
         url = url,
-        headers = mapOf("Accept" to "application/json"),
+        headers = mapOf("Accept" to "application/json, text/plain, application/vnd.apple.mpegurl, application/dash+xml, */*"),
     )
 
 actual suspend fun httpPostJson(url: String, body: String): String =
@@ -358,7 +358,7 @@ actual suspend fun httpGetTextWithHeaders(
     executeTextRequest(
         method = "GET",
         url = url,
-        headers = mapOf("Accept" to "application/json") + headers,
+        headers = mapOf("Accept" to "application/json, text/plain, application/vnd.apple.mpegurl, application/dash+xml, */*") + headers,
     )
 
 actual suspend fun httpGetBytesWithHeaders(
