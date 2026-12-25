@@ -99,6 +99,22 @@ data class PlayerQualitySelectionState(
     }
 }
 
+internal fun shouldInspectPlayerQualityManifest(
+    url: String,
+    streamType: String? = null,
+    forceHls: Boolean = false,
+): Boolean {
+    if (forceHls) return true
+    when (streamType?.trim()?.lowercase()) {
+        "hls", "m3u8", "dash", "mpd" -> return true
+    }
+    val normalized = url.trim().lowercase()
+    val path = normalized.substringBefore('?').substringBefore('#')
+    return path.endsWith(".m3u8") || path.endsWith(".mpd") ||
+        normalized.contains(".m3u8", ignoreCase = true) ||
+        normalized.contains(".mpd", ignoreCase = true)
+}
+
 internal object PlayerQualityResolver {
     private val log = Logger.withTag("PlayerQuality")
 
@@ -106,12 +122,13 @@ internal object PlayerQualityResolver {
         sourceUrl: String,
         requestHeaders: Map<String, String> = emptyMap(),
         forceHls: Boolean = false, // Mew hook: Mew stream types can force HLS inspection
+        streamType: String? = null,
     ): PlayerQualitySelectionState {
         val normalizedUrl = sourceUrl.trim()
-        if (!forceHls && !looksLikeHlsPlaylist(normalizedUrl)) {
+        if (!shouldInspectPlayerQualityManifest(normalizedUrl, streamType = streamType, forceHls = forceHls)) {
             InAppLogger.debug(
                 "Player/Quality",
-                "skip HLS quality inspection url=${InAppLogger.redactUrl(normalizedUrl)}",
+                "skip quality manifest inspection url=${InAppLogger.redactUrl(normalizedUrl)} streamType=${streamType.orEmpty()}",
             )
             return PlayerQualitySelectionState(sourceUrl = normalizedUrl)
         }
@@ -210,7 +227,7 @@ internal object PlayerQualityResolver {
     }
 }
 
-private data class HlsMasterPlaylist(
+internal data class HlsMasterPlaylist(
     val baseUrl: String,
     val headerLines: List<String>,
     val mediaLines: List<HlsMediaLine>,
@@ -236,7 +253,7 @@ private data class HlsMasterPlaylist(
     }
 
     companion object {
-        fun parse(baseUrl: String, playlistText: String): HlsMasterPlaylist {
+        internal fun parse(baseUrl: String, playlistText: String): HlsMasterPlaylist {
             val headerLines = mutableListOf<String>()
             val mediaLines = mutableListOf<HlsMediaLine>()
             val variants = mutableListOf<HlsVariant>()
