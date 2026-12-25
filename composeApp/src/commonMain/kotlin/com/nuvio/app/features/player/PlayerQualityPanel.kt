@@ -144,17 +144,22 @@ internal fun PlayerQualityPanel(
                                     val currentQualityTitle = currentResolutionLabel
                                         ?.takeIf { it.isNotBlank() }
                                         ?: "Current quality"
+                                    val singleQualityLabel = currentResolutionLabel?.takeIf { it.isNotBlank() }
                                     QualityOptionRow(
                                         title = currentQualityTitle,
                                         subtitle = "Currently playing",
-                                        isSelected = true,
+                                        isSelected = false,
                                         hasWarning = false,
                                         enabled = false,
                                         onClick = {},
                                     )
                                     Text(
                                         text = state.errorMessage
-                                            ?: "This stream does not expose selectable quality variants.",
+                                            ?: if (singleQualityLabel != null) {
+                                                "Only one quality is available for this stream ($singleQualityLabel)."
+                                            } else {
+                                                "This stream does not expose selectable quality variants."
+                                            },
                                         color = tokens.colors.textMuted,
                                         style = MaterialTheme.typography.bodyMedium,
                                     )
