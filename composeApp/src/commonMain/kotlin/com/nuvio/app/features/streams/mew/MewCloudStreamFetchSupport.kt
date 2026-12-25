@@ -198,14 +198,36 @@ internal fun flattenCloudStreamProviderTasks(
         }
     }
 
+private fun mergeGroupedCloudStreamResults(
+    providerGroup: CloudStreamProviderGroup,
+    providerResults: List<AddonStreamGroup>,
+    isLoading: Boolean,
+): AddonStreamGroup {
+    val mergedStreams = providerResults
+        .flatMap(AddonStreamGroup::streams)
+        .distinctBy { stream -> "${stream.addonId}:${stream.url}" }
+    return AddonStreamGroup(
+        addonName = providerGroup.addonName,
+        addonId = providerGroup.addonId,
+        streams = mergedStreams,
+        isLoading = isLoading,
+        error = if (!isLoading && mergedStreams.isEmpty()) {
+            providerResults.firstNotNullOfOrNull(AddonStreamGroup::error)
+        } else {
+            null
+        },
+    )
+}
+
 internal suspend fun resolveCloudStreamProviderStreams(
     providerGroup: CloudStreamProviderGroup,
     request: CloudStreamSearchRequest?,
+    onPartial: ((AddonStreamGroup) -> Unit)? = null,
 ): AddonStreamGroup {
     if (providerGroup.providers.size > 1) {
         val gate = Semaphore(CLOUDSTREAM_GROUPED_PROVIDER_CONCURRENCY)
-        val providerResults = coroutineScope {
-            providerGroup.providers.map { target ->
+        return coroutineScope {
+            val deferreds = providerGroup.providers.map { target ->
                 async {
                     gate.withPermit {
                         resolveCloudStreamProviderStreams(
@@ -219,22 +241,33 @@ internal suspend fun resolveCloudStreamProviderStreams(
                         )
                     }
                 }
-            }.awaitAll()
-        }
-        val mergedStreams = providerResults
-            .flatMap(AddonStreamGroup::streams)
-            .distinctBy { stream -> "${stream.addonId}:${stream.url}" }
-        return AddonStreamGroup(
-            addonName = providerGroup.addonName,
-            addonId = providerGroup.addonId,
-            streams = mergedStreams,
-            isLoading = false,
-            error = if (mergedStreams.isEmpty()) {
-                providerResults.firstNotNullOfOrNull(AddonStreamGroup::error)
+            }
+            val preferredIndex = providerGroup.providers.indexOfFirst { it.directData != null }
+            val results = LinkedHashMap<Int, AddonStreamGroup>()
+            if (preferredIndex >= 0 && onPartial != null) {
+                val preferredResult = deferreds[preferredIndex].await()
+                results[preferredIndex] = preferredResult
+                val partial = mergeGroupedCloudStreamResults(
+                    providerGroup = providerGroup,
+                    providerResults = results.values.toList(),
+                    isLoading = true,
+                )
+                if (partial.streams.isNotEmpty()) {
+                    onPartial(partial)
+                }
+                deferreds.forEachIndexed { index, deferred ->
+                    if (index == preferredIndex) return@forEachIndexed
+                    results[index] = deferred.await()
+                }
             } else {
-                null
-            },
-        )
+                deferreds.awaitAll().forEachIndexed { index, group -> results[index] = group }
+            }
+            mergeGroupedCloudStreamResults(
+                providerGroup = providerGroup,
+                providerResults = results.values.toList(),
+                isLoading = false,
+            )
+        }
     }
 
     val searchRequest = request?.takeIf { it.title.isNotBlank() }
@@ -480,22 +513,26 @@ internal suspend fun cloudStreamSourcesToStreamItems(
     providerName: String,
     sources: List<CloudStreamPlaybackSource>,
 ): List<StreamItem> =
-    sources
-        .map { source ->
-            source.toStreamItem(
-                providerId = providerId,
-                providerName = providerName,
-            )
-        }
-        .flatMap { stream -> stream.expandCloudStreamHlsVariants() }
-        .distinctBy { stream ->
-            listOf(
-                stream.addonId,
-                stream.sourceName.orEmpty(),
-                stream.streamLabel,
-                stream.playableDirectUrl.orEmpty(),
-            )
-        }
+    coroutineScope {
+        sources
+            .map { source ->
+                source.toStreamItem(
+                    providerId = providerId,
+                    providerName = providerName,
+                )
+            }
+            .map { stream -> async { stream.expandCloudStreamHlsVariants() } }
+            .awaitAll()
+            .flatten()
+            .distinctBy { stream ->
+                listOf(
+                    stream.addonId,
+                    stream.sourceName.orEmpty(),
+                    stream.streamLabel,
+                    stream.playableDirectUrl.orEmpty(),
+                )
+            }
+    }
 
 private suspend fun StreamItem.expandCloudStreamHlsVariants(): List<StreamItem> {
     val sourceUrl = playableDirectUrl?.takeIf { it.isNotBlank() } ?: return listOf(this)
