@@ -168,12 +168,27 @@ internal fun CoroutineScope.launchMewStreamSearchTasks(
 ) {
     if (extras.cloudStreamGroups.isEmpty()) return
     val gate = Semaphore(MEW_CLOUDSTREAM_PROVIDER_CONCURRENCY)
-    extras.cloudStreamGroups.forEach { providerGroup ->
+    // Schedule the opened/direct provider first so it wins the Dex pluginLoadLock
+    // and publishes playable streams before sibling providers.
+    val orderedGroups = extras.cloudStreamGroups.sortedByDescending { group ->
+        when {
+            group.directData != null -> 2
+            group.providers.any { it.directData != null } -> 1
+            else -> 0
+        }
+    }
+    orderedGroups.forEach { providerGroup ->
         val job = launch {
             val group = gate.withPermit {
                 withTimeoutOrNull(MEW_CLOUDSTREAM_PROVIDER_TIMEOUT_MS) {
                     runCatchingUnlessCancelled {
-                        resolveCloudStreamProviderStreams(providerGroup, extras.cloudStreamRequest)
+                        resolveCloudStreamProviderStreams(
+                            providerGroup = providerGroup,
+                            request = extras.cloudStreamRequest,
+                            onPartial = { partial ->
+                                onCompletion(StreamLoadCompletion.Addon(partial.withDebridAvailability()))
+                            },
+                        )
                     }.getOrElse { error ->
                         mewStreamLog.w(error) { "CloudStream provider failed: ${providerGroup.addonName}" }
                         AddonStreamGroup(
