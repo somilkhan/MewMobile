@@ -383,6 +383,12 @@ data class StreamsUiState(
     val autoPlayCandidates: List<StreamItem> = emptyList(),
     /** On a CS route, the group of the provider the user opened (pinned in rankings). */
     val preferredCloudStreamGroupAddonId: String? = null,
+    /**
+     * Per-provider CS addon id (`cloudstream:<hash>`) of the opened provider.
+     * Grouped (repository) groups carry a `cloudstream-repo:` group id while
+     * their streams carry per-provider ids, so rankings must match either id.
+     */
+    val preferredCloudStreamProviderAddonId: String? = null,
     val isDirectAutoPlayFlow: Boolean = false,
     val showDirectAutoPlayOverlay: Boolean = false,
     val overlayMessage: String? = null,
