@@ -36,12 +36,33 @@ internal fun List<AddonStreamGroup>.hasSettledCloudStreamGroup(): Boolean =
  * True while the group of the CS provider the user opened is still loading.
  * Auto-play must not settle on another provider's streams in that window:
  * "settled" for a CS route means the preferred group finished (success or
- * failure), which the existing per-provider task cap bounds.
+ * failure). The wait stays finite: the 360s per-provider task timeout sits
+ * inside the concurrency-8 gate (`gate.withPermit`), so queue time can add
+ * beyond 360s -- the bound is finite, just not strictly 360s.
  */
 internal fun List<AddonStreamGroup>.isPreferredCloudStreamGroupLoading(
     preferredCloudStreamGroupAddonId: String?,
 ): Boolean = preferredCloudStreamGroupAddonId != null &&
     any { group -> group.addonId == preferredCloudStreamGroupAddonId && group.isLoading }
+
+/**
+ * Whether the binge exact-match check (filename, then infoHash) may run now.
+ * It never runs while the preferred CS group is loading, so a binge match
+ * from another provider cannot lock in before the opened provider finishes.
+ * Normally it also stops once the auto-play wait has elapsed -- except on
+ * the preferred-finish re-evaluation ([preferredGroupWasLoading] and now
+ * finished), where gating alone would lose the match: the timeout may have
+ * flipped while the preferred group was still loading. Exact-match only;
+ * this does not loosen general settling after the timeout.
+ */
+internal fun shouldRunBingeExactMatchCheck(
+    hasPersistedBingeGroup: Boolean,
+    timeoutElapsed: Boolean,
+    preferredGroupLoading: Boolean,
+    preferredGroupWasLoading: Boolean,
+): Boolean = hasPersistedBingeGroup &&
+    !preferredGroupLoading &&
+    (!timeoutElapsed || preferredGroupWasLoading)
 
 internal const val CLOUDSTREAM_AUTO_PLAY_MIN_WAIT_MS = 10_000L
 
