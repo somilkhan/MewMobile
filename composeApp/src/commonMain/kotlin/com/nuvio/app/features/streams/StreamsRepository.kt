@@ -370,6 +370,7 @@ object StreamsRepository {
             autoPlayDecided = true,
             showDirectAutoPlayOverlay = isDirectAutoPlayFlow,
             preferredCloudStreamGroupAddonId = preferredCloudStreamGroupAddonId,
+            preferredCloudStreamProviderAddonId = routeProviderId?.let(::cloudStreamAddonId),
         )
 
         val badges = DeferredStreamBadges(scope, streamBadgeRules) { matched ->
@@ -399,6 +400,12 @@ object StreamsRepository {
                     debridEnabled = debridSettings.canResolvePlayableLinks,
                     isEpisode = season != null && episode != null,
                     preferredBingeGroup = persistedBingeGroup,
+                    // Both ids: the group id covers per-provider groups, the
+                    // provider id covers grouped streams (see compute()).
+                    preferredAddonIds = setOfNotNull(
+                        preferredCloudStreamGroupAddonId,
+                        routeProviderId?.let(::cloudStreamAddonId),
+                    ),
                 )
             }
 
@@ -499,9 +506,16 @@ object StreamsRepository {
                         )
                     }
                     val allLoaded = groups.none { it.isLoading }
+                    // Past the wait, still do not settle while the opened CS
+                    // provider is loading; its publish (bounded by the 360s
+                    // task cap) re-evaluates with timeoutElapsed still set.
+                    val preferredGroupLoading = groups.isPreferredCloudStreamGroupLoading(
+                        _uiState.value.preferredCloudStreamGroupAddonId,
+                    )
                     when {
                         allLoaded -> settleAutoPlay(smartEvaluation(ranking))
-                        timeoutElapsed && ranking.ranked.isNotEmpty() -> settleAutoPlay(smartEvaluation(ranking))
+                        timeoutElapsed && ranking.ranked.isNotEmpty() && !preferredGroupLoading ->
+                            settleAutoPlay(smartEvaluation(ranking))
                     }
                     return
                 }
@@ -511,7 +525,14 @@ object StreamsRepository {
                     persistedBingeGroup != null -> evaluateAutoPlay(bingeGroupOnly = true)
                     else -> null
                 }
-                if (earlyEvaluation?.stream != null) {
+                // Early (timeout/binge) evaluation must not settle on another
+                // provider while the opened CS group is still loading.
+                if (
+                    earlyEvaluation?.stream != null &&
+                        !_uiState.value.groups.isPreferredCloudStreamGroupLoading(
+                            _uiState.value.preferredCloudStreamGroupAddonId,
+                        )
+                ) {
                     settleAutoPlay(earlyEvaluation)
                     return
                 }
@@ -521,7 +542,13 @@ object StreamsRepository {
                 // Streams list keeps filling behind the fallback, and only leaving
                 // the route calls cancelLoading().
                 val groupsNow = _uiState.value.groups
-                if (shouldAbandonAutoPlay(groups = groupsNow, timeoutElapsed = timeoutElapsed)) {
+                if (
+                    shouldAbandonAutoPlay(
+                        groups = groupsNow,
+                        timeoutElapsed = timeoutElapsed,
+                        preferredCloudStreamGroupAddonId = _uiState.value.preferredCloudStreamGroupAddonId,
+                    )
+                ) {
                     val evaluation = evaluateAutoPlay()
                     if (evaluation.stream == null) {
                         groupsNow.firstNotNullOfOrNull(AddonStreamGroup::error)?.let { reason ->
@@ -537,6 +564,7 @@ object StreamsRepository {
                         source = playerSettings.streamAutoPlaySource,
                         installedAddonIds = autoPlayAddonIds,
                         cloudStreamSettled = _uiState.value.groups.hasSettledCloudStreamGroup(),
+                        preferredCloudStreamGroupAddonId = _uiState.value.preferredCloudStreamGroupAddonId,
                     )
                 ) {
                     settleAutoPlay(evaluateAutoPlay())
@@ -601,7 +629,15 @@ object StreamsRepository {
                     updateAutoPlayAfterStreamsChanged()
                     launch {
                         delay(60_000L)
-                        if (!autoSelectTriggered) {
+                        // Same rule as the other timeout settles: not while the
+                        // opened CS provider is still loading; its publish (or
+                        // the final settle after the search) will re-evaluate.
+                        if (
+                            !autoSelectTriggered &&
+                                !_uiState.value.groups.isPreferredCloudStreamGroupLoading(
+                                    _uiState.value.preferredCloudStreamGroupAddonId,
+                                )
+                        ) {
                             settleAutoPlay(evaluateAutoPlay())
                         }
                     }
