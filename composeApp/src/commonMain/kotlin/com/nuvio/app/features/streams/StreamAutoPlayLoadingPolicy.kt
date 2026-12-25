@@ -67,6 +67,29 @@ internal fun shouldRunBingeExactMatchCheck(
 internal const val CLOUDSTREAM_AUTO_PLAY_MIN_WAIT_MS = 10_000L
 
 /**
+ * INSTANT playback: a verified stream from the opened CloudStream provider is
+ * playable now. When the auto-play evaluation's winner belongs to the preferred
+ * group (repository group id) or provider (provider-level addon id), auto-play
+ * may settle immediately -- ahead of still-loading sibling providers, the CS
+ * minimum wait, the timeout fallback and Smart's all-loaded gate.
+ *
+ * Any other winner keeps every existing gate unchanged: the check never settles
+ * on another provider, and without a preferred stream published it does not
+ * fire at all, so the existing priority/timeout semantics are untouched.
+ */
+internal fun shouldSettleInstantlyOnPreferredStream(
+    preferredAddonIds: Set<String>,
+    groups: List<AddonStreamGroup>,
+    winnerAddonId: String?,
+): Boolean = preferredAddonIds.isNotEmpty() &&
+    winnerAddonId != null &&
+    winnerAddonId in preferredAddonIds &&
+    // The preferred group must actually have published streams. It may still be
+    // isLoading=true: in grouped mode siblings keep merging into the same
+    // group after the opened provider's early publish.
+    groups.any { group -> group.addonId in preferredAddonIds && group.streams.isNotEmpty() }
+
+/**
  * Auto-play wait before the timeout fallback. A CloudStream direct flow waits at
  * least 10s because CS providers commonly take 1.5-20s to resolve; a longer
  * configured timeout still wins. A configured 0 keeps its instant behaviour for
