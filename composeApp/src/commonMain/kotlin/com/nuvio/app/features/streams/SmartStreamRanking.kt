@@ -277,6 +277,7 @@ internal object SmartStreamRanking {
         debridEnabled: Boolean,
         isEpisode: Boolean,
         preferredBingeGroup: String? = null,
+        preferredAddonIds: Set<String> = emptySet(),
     ): SmartAutoPlayRanking {
         val bingeGroup = preferredBingeGroup?.trim()?.takeIf { it.isNotEmpty() }
         val runtime = runtimeSeconds(isEpisode)
@@ -291,6 +292,13 @@ internal object SmartStreamRanking {
             .filter { matches(it.info, settings.filters.copy(hideLowQuality = true)) }
             .sortedWith(compareByDescending<SmartRankedStream> { it.score }.thenBy { it.index })
             .let { all -> all.filter { it.info.instant != SmartInstant.NO }.ifEmpty { all } }
+            .let { scored ->
+                // On a CS route the opened provider wins over score: stable-
+                // partition its streams (in score order) ahead of the rest.
+                if (preferredAddonIds.isEmpty()) scored
+                else scored.partition { it.stream.addonId in preferredAddonIds }
+                    .let { (preferred, rest) -> preferred + rest }
+            }
         val best = ranked.firstOrNull()
         val goodEnough = best != null &&
             best.info.instant == SmartInstant.YES &&
@@ -323,8 +331,14 @@ internal object SmartStreamRanking {
         // On a CS route the opened provider's group is pinned ahead of the smart
         // ranking, so "Play best for this device" stays on the provider the user
         // came from (only when that group is actually listed/filtered in).
-        val preferredTop = listState.preferredCloudStreamGroupAddonId?.let { preferredId ->
-            decent.filter { ranked -> ranked.stream.addonId == preferredId }
+        // Accept either id: non-grouped streams carry the group (provider) id,
+        // grouped streams carry per-provider ids under a cloudstream-repo: group.
+        val preferredAddonIds = setOfNotNull(
+            listState.preferredCloudStreamGroupAddonId,
+            listState.preferredCloudStreamProviderAddonId,
+        )
+        val preferredTop = preferredAddonIds.takeIf { it.isNotEmpty() }?.let { preferredIds ->
+            decent.filter { ranked -> ranked.stream.addonId in preferredIds }
                 .maxWithOrNull(compareBy<SmartRankedStream> { it.score }.thenByDescending { it.index })
         }
         val top = preferredTop
