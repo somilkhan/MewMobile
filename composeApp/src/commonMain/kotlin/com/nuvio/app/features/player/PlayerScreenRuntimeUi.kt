@@ -184,10 +184,15 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
         val resolvingTorrentInfoHash = activeTorrentInfoHash
 
         selectedPlayerQualityId = null
-        val shouldInspectHls = activeTorrentInfoHash == null &&
+        val forceHlsForResolve = streamType.equals("hls", ignoreCase = true) || streamType.equals("m3u8", ignoreCase = true)
+        val shouldInspectQuality = activeTorrentInfoHash == null &&
             activeSourceAudioUrl == null &&
-            activeSourceUrl.contains(".m3u8", ignoreCase = true)
-        val waitForQuality = shouldInspectHls && !isLiveTvPlayback
+            shouldInspectPlayerQualityManifest(
+                url = activeSourceUrl,
+                streamType = streamType,
+                forceHls = forceHlsForResolve,
+            )
+        val waitForQuality = shouldInspectQuality && !isLiveTvPlayback
         activePlaybackSourceUrl = if (waitForQuality) null else activeSourceUrl
         playerQualityState = PlayerQualitySelectionState(
             isLoading = waitForQuality,
@@ -195,16 +200,18 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
         )
         InAppLogger.debug(
             "Player/Quality",
-            "source changed inspectHls=$shouldInspectHls url=${InAppLogger.redactUrl(resolvingSourceUrl)} " +
-                "audio=${!resolvingAudioUrl.isNullOrBlank()} torrent=${!resolvingTorrentInfoHash.isNullOrBlank()} " +
+            "source changed inspectQuality=$shouldInspectQuality url=${InAppLogger.redactUrl(resolvingSourceUrl)} " +
+                "streamType=${streamType.orEmpty()} audio=${!resolvingAudioUrl.isNullOrBlank()} torrent=${!resolvingTorrentInfoHash.isNullOrBlank()} " +
                 "requestHeaders=${InAppLogger.headerKeys(resolvingHeaders)}",
         )
 
-        if (shouldInspectHls) {
+        if (shouldInspectQuality) {
             val resolved = runCatching {
                 PlayerQualityResolver.resolve(
                     sourceUrl = resolvingSourceUrl,
                     requestHeaders = resolvingHeaders,
+                    forceHls = forceHlsForResolve,
+                    streamType = streamType,
                 )
             }.getOrElse { error ->
                 InAppLogger.warn(
@@ -214,7 +221,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 )
                 PlayerQualitySelectionState(
                     sourceUrl = resolvingSourceUrl,
-                    errorMessage = error.message ?: "Unable to inspect HLS quality variants.",
+                    errorMessage = error.message ?: "Unable to inspect quality variants.",
                 )
             }
 
