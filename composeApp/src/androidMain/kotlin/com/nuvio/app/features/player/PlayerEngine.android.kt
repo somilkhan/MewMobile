@@ -1662,6 +1662,29 @@ private fun ExoPlayerSurface(
                 override fun getAudioTracks(): List<AudioTrack> =
                     audioTrackCache.tracks(exoPlayer, context)
 
+                override fun getVideoQualityTracks(): List<PlayerQualityVariant> {
+                    val source = exoPlayer.currentMediaItem?.localConfiguration?.uri?.toString().orEmpty()
+                    return exoPlayer.currentVideoQualityOptions(source).map { it.variant }
+                }
+
+                override fun selectVideoQualityTrack(variantId: String?) {
+                    if (variantId.isNullOrBlank() || variantId == PlayerQualityAutoId) {
+                        exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
+                            .buildUpon()
+                            .clearOverridesOfType(C.TRACK_TYPE_VIDEO)
+                            .build()
+                        return
+                    }
+                    val source = exoPlayer.currentMediaItem?.localConfiguration?.uri?.toString().orEmpty()
+                    val option = exoPlayer.currentVideoQualityOptions(source).firstOrNull { it.variant.id == variantId } ?: return
+                    val group = exoPlayer.currentTracks.groups.getOrNull(option.groupIndex) ?: return
+                    if (group.type != C.TRACK_TYPE_VIDEO) return
+                    exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
+                        .buildUpon()
+                        .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, option.trackIndex))
+                        .build()
+                }
+
                 override fun selectDiscTitle(index: Int) {
                     val session = bluraySession ?: return
                     val startMs = session.select(index, exoPlayer.currentPosition) ?: return
