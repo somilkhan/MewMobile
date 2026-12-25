@@ -912,6 +912,21 @@ internal fun PlayerScreenRuntime.saveDirectStreamForReuse(
 internal fun PlayerScreenRuntime.selectPlayerQuality(qualityId: String?) {
     selectedPlayerQualityId = qualityId.takeUnless { it == PlayerQualityAutoId }
     val selectedVariant = playerQualityState.selectedVariantFor(selectedPlayerQualityId)
+    val isTrackSelection = selectedVariant?.id?.startsWith("track:") == true ||
+        selectedPlayerQualityId?.startsWith("track:") == true ||
+        (selectedPlayerQualityId == null && playerQualityState.variants.any { it.id.startsWith("track:") })
+    if (isTrackSelection) {
+        playerController?.selectVideoQualityTrack(selectedPlayerQualityId)
+        showQualityPanel = false
+        showSpeedPanel = false
+        controlsVisible = true
+        InAppLogger.info(
+            "Player/Quality",
+            "selected track requested=${selectedPlayerQualityId ?: "auto"} " +
+                "label=${selectedVariant?.qualityName ?: "auto"} variants=${playerQualityState.variants.size}",
+        )
+        return
+    }
     activePlaybackSourceUrl = playerQualityState.playbackUrlFor(selectedPlayerQualityId) ?: activeSourceUrl
     playbackSnapshot = playbackSnapshot.copy(
         isLoading = true,
