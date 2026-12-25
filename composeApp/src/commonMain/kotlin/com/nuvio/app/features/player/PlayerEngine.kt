@@ -29,6 +29,8 @@ interface PlayerEngineController {
     fun setMuted(muted: Boolean) {}
     fun getAudioTracks(): List<AudioTrack>
     fun getSubtitleTracks(): List<SubtitleTrack>
+    fun getVideoQualityTracks(): List<PlayerQualityVariant> = emptyList()
+    fun selectVideoQualityTrack(variantId: String?) {}
     fun applyAudioLanguagePreferences(languages: List<String>)
     fun selectAudioTrack(index: Int)
     fun selectSubtitleTrack(index: Int)
