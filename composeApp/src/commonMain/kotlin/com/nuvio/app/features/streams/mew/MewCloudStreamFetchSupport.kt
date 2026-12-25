@@ -552,6 +552,10 @@ private suspend fun StreamItem.expandCloudStreamHlsVariants(): List<StreamItem> 
         ?.variants
         .orEmpty()
         .distinctBy { variant -> variant.qualityName to variant.absoluteUri }
+        .filter { variant ->
+            val url = variant.playbackUrl.trim()
+            !url.startsWith("file://", ignoreCase = true)
+        }
     if (variants.size <= 1) return listOf(this)
 
     return variants
