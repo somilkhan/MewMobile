@@ -32,6 +32,17 @@ internal fun StreamsUiState.shouldUseLandscapeAutoPlayLoading(
 internal fun List<AddonStreamGroup>.hasSettledCloudStreamGroup(): Boolean =
     any { group -> group.isCloudStreamGroup && !group.isLoading && group.streams.isNotEmpty() }
 
+/**
+ * True while the group of the CS provider the user opened is still loading.
+ * Auto-play must not settle on another provider's streams in that window:
+ * "settled" for a CS route means the preferred group finished (success or
+ * failure), which the existing per-provider task cap bounds.
+ */
+internal fun List<AddonStreamGroup>.isPreferredCloudStreamGroupLoading(
+    preferredCloudStreamGroupAddonId: String?,
+): Boolean = preferredCloudStreamGroupAddonId != null &&
+    any { group -> group.addonId == preferredCloudStreamGroupAddonId && group.isLoading }
+
 internal const val CLOUDSTREAM_AUTO_PLAY_MIN_WAIT_MS = 10_000L
 
 /**
@@ -58,14 +69,20 @@ internal fun autoPlayWaitMs(timeoutSeconds: Int, cloudStreamDirect: Boolean): Lo
 internal fun shouldAbandonAutoPlay(
     groups: List<AddonStreamGroup>,
     timeoutElapsed: Boolean,
-): Boolean = groups.none { group -> group.streams.isNotEmpty() } &&
+    preferredCloudStreamGroupAddonId: String? = null,
+): Boolean = !groups.isPreferredCloudStreamGroupLoading(preferredCloudStreamGroupAddonId) &&
+    groups.none { group -> group.streams.isNotEmpty() } &&
     (timeoutElapsed || groups.none { group -> group.isLoading })
 
 internal fun List<AddonStreamGroup>.areAutoPlaySourcesLoaded(
     source: StreamAutoPlaySource,
     installedAddonIds: Set<String>,
     cloudStreamSettled: Boolean = false,
-): Boolean = none { group ->
+    preferredCloudStreamGroupAddonId: String? = null,
+): Boolean =
+    // A settled CS group releases the other CS groups, but never the opened
+    // provider's own group: it must finish (success or failure) first.
+    !isPreferredCloudStreamGroupLoading(preferredCloudStreamGroupAddonId) && none { group ->
     group.isLoading &&
         // Once one CloudStream group has streams, remaining CS groups (some keep a
         // WebView tail) must not delay auto-play.
