@@ -122,7 +122,9 @@ object AuthRepository {
     @OptIn(ExperimentalUuidApi::class)
     fun signInAnonymously() {
         _error.value = null
-        val userId = Uuid.random().toString()
+        // Keep the device's local guest identity when one already exists so local profiles
+        // keyed to it are not orphaned by a fresh anonymous id.
+        val userId = AuthStorage.loadAnonymousUserId() ?: Uuid.random().toString()
         AuthStorage.saveAnonymousUserId(userId)
         _state.value = AuthState.Authenticated(
             userId = userId,

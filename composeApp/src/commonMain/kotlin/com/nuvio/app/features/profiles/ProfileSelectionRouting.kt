@@ -11,6 +11,23 @@ internal sealed interface RememberedStartup {
     data class Unlock(val profile: NuvioProfile) : RememberedStartup
 }
 
+internal enum class CachedProfileSnapshotDecision {
+    Load,
+    AdoptAnonymous,
+    Reject,
+}
+
+internal fun cachedProfileSnapshotDecision(
+    storedUserId: String,
+    currentUserId: String,
+    storedIsAnonymous: Boolean,
+    currentIsAnonymous: Boolean,
+): CachedProfileSnapshotDecision = when {
+    storedUserId == currentUserId -> CachedProfileSnapshotDecision.Load
+    storedIsAnonymous && currentIsAnonymous -> CachedProfileSnapshotDecision.AdoptAnonymous
+    else -> CachedProfileSnapshotDecision.Reject
+}
+
 internal fun rememberedStartup(
     profiles: List<NuvioProfile>,
     rememberLastProfileEnabled: Boolean,

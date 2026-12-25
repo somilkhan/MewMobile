@@ -78,6 +78,9 @@ private data class StoredProfilePayload(
     val hasEverSelectedProfile: Boolean = false,
     val rememberLastProfileEnabled: Boolean = false,
     val profiles: List<NuvioProfile> = emptyList(),
+    // Only local "Continue Without Account" profiles set this; legacy snapshots default to
+    // false so a signed-in account's cache is never adopted into a different session.
+    val isAnonymous: Boolean = false,
 )
 
 object ProfileRepository {
@@ -121,20 +124,37 @@ object ProfileRepository {
             return
         }
 
-        if (stored.userId != userId) {
-            // A persisted profile snapshot can belong to a previous account. Clear its
-            // in-memory state and local PIN payloads before suspending so cleanup cannot
-            // overwrite new-account state or remove newly populated cache entries.
-            _state.value = ProfileState()
-            activeProfileIndex = 1
-            (1..MAX_PROFILES).forEach { ProfilePinCacheStorage.removePayload(it) }
-            withContext(Dispatchers.IO) {
-                ProfileBiometricAuth.disable(1, stored.userId)
+        val currentIsAnonymous =
+            (AuthRepository.state.value as? AuthState.Authenticated)?.isAnonymous == true
+        when (
+            cachedProfileSnapshotDecision(
+                storedUserId = stored.userId,
+                currentUserId = userId,
+                storedIsAnonymous = stored.isAnonymous,
+                currentIsAnonymous = currentIsAnonymous,
+            )
+        ) {
+            CachedProfileSnapshotDecision.Load -> applyStoredPayload(stored)
+            CachedProfileSnapshotDecision.AdoptAnonymous -> {
+                // Local guest profiles are keyed to a generated anonymous id that can change
+                // (e.g. after a server switch). Re-key the snapshot to the current anonymous
+                // session without rewriting per-profile userIds so local PIN/biometric
+                // credentials remain bound to their original scope.
+                applyStoredPayload(stored.copy(userId = userId))
+                persist()
             }
-            return
+            CachedProfileSnapshotDecision.Reject -> {
+                // A persisted profile snapshot can belong to a previous account. Clear its
+                // in-memory state and local PIN payloads before suspending so cleanup cannot
+                // overwrite new-account state or remove newly populated cache entries.
+                _state.value = ProfileState()
+                activeProfileIndex = 1
+                (1..MAX_PROFILES).forEach { ProfilePinCacheStorage.removePayload(it) }
+                withContext(Dispatchers.IO) {
+                    ProfileBiometricAuth.disable(1, stored.userId)
+                }
+            }
         }
-
-        applyStoredPayload(stored)
     }
 
     fun clearInMemory() {
@@ -768,6 +788,7 @@ object ProfileRepository {
                     hasEverSelectedProfile = state.hasEverSelectedProfile,
                     rememberLastProfileEnabled = state.rememberLastProfileEnabled,
                     profiles = state.profiles,
+                    isAnonymous = authState.isAnonymous,
                 ),
             ),
         )

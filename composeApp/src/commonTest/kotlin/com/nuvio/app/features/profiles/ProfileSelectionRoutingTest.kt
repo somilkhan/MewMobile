@@ -120,4 +120,38 @@ class ProfileSelectionRoutingTest {
             assertEquals(listOf(if (pinEnabled) "pin" else "select"), requests)
         }
     }
+
+    @Test
+    fun `cached profile snapshot is adopted only for local anonymous to anonymous`() {
+        assertEquals(
+            CachedProfileSnapshotDecision.Load,
+            cachedProfileSnapshotDecision("user-1", "user-1", false, false),
+        )
+        assertEquals(
+            CachedProfileSnapshotDecision.Load,
+            cachedProfileSnapshotDecision("anon-1", "anon-1", true, true),
+        )
+        assertEquals(
+            CachedProfileSnapshotDecision.AdoptAnonymous,
+            cachedProfileSnapshotDecision("anon-1", "anon-2", true, true),
+        )
+        // A legacy snapshot without the anonymous marker must never be adopted.
+        assertEquals(
+            CachedProfileSnapshotDecision.Reject,
+            cachedProfileSnapshotDecision("anon-1", "anon-2", false, true),
+        )
+        // A signed-in account's cache must never be adopted into another account or guest.
+        assertEquals(
+            CachedProfileSnapshotDecision.Reject,
+            cachedProfileSnapshotDecision("account-1", "account-2", false, false),
+        )
+        assertEquals(
+            CachedProfileSnapshotDecision.Reject,
+            cachedProfileSnapshotDecision("account-1", "anon-2", false, true),
+        )
+        assertEquals(
+            CachedProfileSnapshotDecision.Reject,
+            cachedProfileSnapshotDecision("anon-1", "account-2", true, false),
+        )
+    }
 }
