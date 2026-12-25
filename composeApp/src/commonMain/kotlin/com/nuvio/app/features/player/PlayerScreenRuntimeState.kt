@@ -135,7 +135,7 @@ internal class PlayerScreenRuntime(
         get() = !isLiveTvPlayback &&
             torrentInfoHash == null &&
             sourceAudioUrl == null &&
-            sourceUrl.contains(".m3u8", ignoreCase = true)
+            shouldInspectPlayerQualityManifest(sourceUrl, streamType = streamType)
 
     var activeSourceUrl by mutableStateOf(sourceUrl)
     var selectedPlayerQualityId by mutableStateOf<String?>(null)
