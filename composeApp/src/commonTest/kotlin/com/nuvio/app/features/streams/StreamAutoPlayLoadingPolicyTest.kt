@@ -299,8 +299,9 @@ class StreamAutoPlayLoadingPolicyTest {
         assertFalse(groups.isPreferredCloudStreamGroupLoading("cloudstream:missing"))
         assertFalse(groups.isPreferredCloudStreamGroupLoading(null))
         // Even past the auto-play wait, a still-loading preferred group can
-        // still produce a stream: do not abandon yet (the 360s task cap
-        // bounds the wait).
+        // still produce a stream: do not abandon yet. The wait stays finite
+        // (360s provider timeout inside the concurrency-8 gate; queue time
+        // can add beyond it).
         assertFalse(
             shouldAbandonAutoPlay(
                 groups = groups,
@@ -323,6 +324,37 @@ class StreamAutoPlayLoadingPolicyTest {
                 preferredCloudStreamGroupAddonId = "cloudstream:opened",
             ),
         )
+    }
+
+    @Test
+    fun `binge exact match waits for the preferred group but survives the timeout flip`() {
+        fun runs(
+            hasPersistedBingeGroup: Boolean = true,
+            timeoutElapsed: Boolean,
+            preferredGroupLoading: Boolean,
+            preferredGroupWasLoading: Boolean = false,
+        ) = shouldRunBingeExactMatchCheck(
+            hasPersistedBingeGroup = hasPersistedBingeGroup,
+            timeoutElapsed = timeoutElapsed,
+            preferredGroupLoading = preferredGroupLoading,
+            preferredGroupWasLoading = preferredGroupWasLoading,
+        )
+
+        // No binge group persisted: never runs.
+        assertFalse(runs(hasPersistedBingeGroup = false, timeoutElapsed = false, preferredGroupLoading = false))
+        // Normal pre-timeout behaviour, preferred group not involved.
+        assertTrue(runs(timeoutElapsed = false, preferredGroupLoading = false))
+        // Preferred group still loading: a binge match from another provider
+        // must not lock in yet, before or after the wait elapses.
+        assertFalse(runs(timeoutElapsed = false, preferredGroupLoading = true, preferredGroupWasLoading = true))
+        assertFalse(runs(timeoutElapsed = true, preferredGroupLoading = true, preferredGroupWasLoading = true))
+        // Preferred-finish re-evaluation: the group was loading at the last
+        // evaluation and has now finished, so the exact-match check runs even
+        // though the timeout flipped while it was loading.
+        assertTrue(runs(timeoutElapsed = true, preferredGroupLoading = false, preferredGroupWasLoading = true))
+        // Post-timeout without a preferred-finish re-evaluation (e.g. no CS
+        // pin): unchanged behaviour -- the check stays off.
+        assertFalse(runs(timeoutElapsed = true, preferredGroupLoading = false, preferredGroupWasLoading = false))
     }
 
     @Test
