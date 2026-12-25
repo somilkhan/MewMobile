@@ -4292,6 +4292,48 @@ private fun ExoPlayer.buildExoPlayerMediaInfoJson(videoDecoder: String?, audioDe
     }
 }
 
+internal data class PlayerQualityTrackOption(
+    val variant: PlayerQualityVariant,
+    val groupIndex: Int,
+    val trackIndex: Int,
+)
+
+internal fun ExoPlayer.currentVideoQualityOptions(sourceUrl: String): List<PlayerQualityTrackOption> {
+    val options = mutableListOf<PlayerQualityTrackOption>()
+    currentTracks.groups.forEachIndexed { groupIndex, group ->
+        if (group.type != C.TRACK_TYPE_VIDEO) return@forEachIndexed
+        for (trackIndex in 0 until group.length) {
+            val format = group.getTrackFormat(trackIndex)
+            val height = format.height.takeIf { it > 0 }
+            val width = format.width.takeIf { it > 0 }
+            val bitrate = format.bitrate.takeIf { it > 0 }?.toLong()
+            val codecs = format.codecs.orEmpty()
+            val label = format.label?.takeIf { it.isNotBlank() }
+                ?: height?.let { "${it}p" }
+                ?: width?.let { "${it}w" }
+                ?: "Track ${trackIndex + 1}"
+            options += PlayerQualityTrackOption(
+                variant = PlayerQualityVariant(
+                    id = "track:$groupIndex:$trackIndex",
+                    name = label,
+                    width = width,
+                    height = height,
+                    bandwidth = bitrate,
+                    codecs = codecs,
+                    audioGroupId = null,
+                    absoluteUri = sourceUrl,
+                    playbackUrl = sourceUrl,
+                ),
+                groupIndex = groupIndex,
+                trackIndex = trackIndex,
+            )
+        }
+    }
+    return options
+        .distinctBy { "${it.variant.width}x${it.variant.height}@${it.variant.bandwidth}:${it.variant.codecs}" }
+        .sortedWith(compareByDescending<PlayerQualityTrackOption> { it.variant.sortHeight }.thenByDescending { it.variant.bandwidth ?: 0L })
+}
+
 private fun ExoPlayer.selectedPlaybackInfoFormat(trackType: Int): Format? {
     for (group in currentTracks.groups) {
         if (group.type != trackType || !group.isSelected) continue
