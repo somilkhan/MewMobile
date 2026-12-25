@@ -58,7 +58,9 @@ class CloudStreamSearchRouteIndexTest {
         CloudStreamSearchRouteIndex.remember(
             providerId = provider,
             query = "show",
-            items = listOf(item(provider, data = "no-year", name = "Show")),
+            items = listOf(
+                item(provider, data = "no-year", name = "Show", type = CloudStreamTvType.TvSeries),
+            ),
         )
 
         assertTrue(
@@ -77,7 +79,9 @@ class CloudStreamSearchRouteIndexTest {
         CloudStreamSearchRouteIndex.remember(
             providerId = provider,
             query = "show",
-            items = listOf(item(provider, data = "title-year", name = "Show (2024)")),
+            items = listOf(
+                item(provider, data = "title-year", name = "Show (2024)", type = CloudStreamTvType.TvSeries),
+            ),
         )
 
         assertEquals(
