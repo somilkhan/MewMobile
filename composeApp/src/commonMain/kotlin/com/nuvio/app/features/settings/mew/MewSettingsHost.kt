@@ -18,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -79,27 +80,21 @@ internal fun ProvideMewSettingsHost(
         StreamSourcePreferencesRepository.ensureLoaded()
         StreamSourcePreferencesRepository.uiState
     }.collectAsState()
-    val cloudStreamRepositoryUrl = rememberSaveable { mutableStateOf("") }
-    val cloudStreamEditingRepositoryUrl = rememberSaveable { mutableStateOf<String?>(null) }
     val cloudStreamQuery = rememberSaveable { mutableStateOf("") }
-    val cloudStreamSelectedLanguage = rememberSaveable { mutableStateOf<String?>(null) }
+    val cloudStreamSelectedLanguage = rememberSaveable(
+        stateSaver = listSaver(save = { it.toList() }, restore = { it.toSet() }),
+    ) { mutableStateOf(emptySet<String>()) }
     val cloudStreamSelectedType = rememberSaveable { mutableStateOf<String?>(null) }
-    val cloudStreamMessage = rememberSaveable { mutableStateOf<String?>(null) }
     val cloudStreamBulkInstallMessage = rememberSaveable { mutableStateOf<String?>(null) }
-    val cloudStreamIsAddingRepository = remember { mutableStateOf(false) }
     val cloudStreamIsBulkInstalling = remember { mutableStateOf(false) }
     val cloudStreamSelectedRepositoryUrl = CloudStreamSettingsSelection.repositoryUrl
     val cloudStreamSelectedPluginId = CloudStreamSettingsSelection.pluginId
     // Subscribe this composition to the form/filter holders so changing them
     // (e.g. typing in the plugin search field) rebuilds the settings item list.
-    cloudStreamRepositoryUrl.value
-    cloudStreamEditingRepositoryUrl.value
     cloudStreamQuery.value
     cloudStreamSelectedLanguage.value
     cloudStreamSelectedType.value
-    cloudStreamMessage.value
     cloudStreamBulkInstallMessage.value
-    cloudStreamIsAddingRepository.value
     cloudStreamIsBulkInstalling.value
     cloudStreamSelectedRepositoryUrl.value
     cloudStreamSelectedPluginId.value
@@ -107,13 +102,9 @@ internal fun ProvideMewSettingsHost(
         uiState = cloudStreamUiState,
         selectedAppLanguage = cloudStreamAppLanguage,
         sourcePreferences = cloudStreamSourcePreferences,
-        repositoryUrl = cloudStreamRepositoryUrl,
-        editingRepositoryUrl = cloudStreamEditingRepositoryUrl,
-        isAddingRepository = cloudStreamIsAddingRepository,
         query = cloudStreamQuery,
         selectedLanguage = cloudStreamSelectedLanguage,
         selectedType = cloudStreamSelectedType,
-        message = cloudStreamMessage,
         bulkInstallMessage = cloudStreamBulkInstallMessage,
         isBulkInstalling = cloudStreamIsBulkInstalling,
         selectedRepositoryUrl = cloudStreamSelectedRepositoryUrl,

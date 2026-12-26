@@ -83,12 +83,14 @@ expect object CloudStreamRepository {
     fun acceptSecurityWarning()
 
     suspend fun addRepository(rawUrl: String): AddCloudStreamRepositoryResult
+    suspend fun replaceRepository(oldManifestUrl: String, rawNewUrl: String): AddCloudStreamRepositoryResult
     suspend fun discoverRepositories(rawInput: String): Result<Int>
     fun refreshRepository(manifestUrl: String)
     fun refreshAll()
-    fun checkForUpdates()
+    fun checkForUpdates(force: Boolean = false): Boolean
     fun setAutoUpdatesEnabled(enabled: Boolean)
     fun removeRepository(manifestUrl: String)
+    fun removePluginsInRepository(manifestUrl: String)
 
     suspend fun installPlugin(pluginId: String): CloudStreamInstallResult
     suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult

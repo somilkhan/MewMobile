@@ -21,10 +21,13 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudDownload
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -35,6 +38,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,12 +47,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,7 +80,9 @@ import com.nuvio.app.features.cloudstream.CloudStreamInstallResult
 import com.nuvio.app.features.cloudstream.CloudStreamPlatformSupport
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
 import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
+import com.nuvio.app.features.cloudstream.CloudStreamRepositoryItem
 import com.nuvio.app.features.cloudstream.CloudStreamUiState
+import com.nuvio.app.features.cloudstream.cloudStreamRepositoryCounts
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.cloudstream.isCloudStreamPackageIntegrityFailure
 import com.nuvio.app.features.settings.AppLanguage
@@ -83,6 +94,21 @@ import com.nuvio.app.features.tutorial.MewTutorialCloudStreamHook // Mew hook
 import com.nuvio.app.features.streams.cloudStreamAddonId
 import kotlinx.coroutines.launch
 
+private sealed interface CloudStreamModal {
+    data object None : CloudStreamModal
+    data object ManagementMenu : CloudStreamModal
+    data class AddRepository(val prefill: String = "") : CloudStreamModal
+    data class EditRepository(val repositoryUrl: String, val repositoryName: String) : CloudStreamModal
+    data class RepositoryActions(val repositoryUrl: String) : CloudStreamModal
+    data class RepositoryError(
+        val repositoryUrl: String?,
+        val repositoryName: String,
+        val message: String,
+    ) : CloudStreamModal
+    data class RemoveRepository(val repositoryUrl: String, val repositoryName: String) : CloudStreamModal
+    data class RemoveInstalledPlugins(val repositoryUrl: String, val repositoryName: String) : CloudStreamModal
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 internal fun LazyListScope.cloudStreamSettingsItems(
     params: CloudStreamSettingsContentParams,
@@ -92,22 +118,17 @@ internal fun LazyListScope.cloudStreamSettingsItems(
     val state = params.uiState
     val copy = CloudStreamSettingsCopy.forLanguage(params.selectedAppLanguage)
     val query = params.query.value
-    val selectedLanguage = params.selectedLanguage.value
+    val selectedLanguages = params.selectedLanguage.value
     val selectedType = params.selectedType.value
 
     val languages = state.plugins.mapNotNull { it.metadata.language }.distinct().sorted()
     val types = state.plugins.flatMap { it.metadata.rawTvTypes }.distinct().sorted()
-    val normalizedQuery = query.trim().lowercase()
-    val visiblePlugins = state.plugins.filter { item ->
-        (normalizedQuery.isBlank() || listOf(
-            item.metadata.name,
-            item.metadata.internalName,
-            item.metadata.description.orEmpty(),
-            item.metadata.authors.joinToString(" "),
-        ).any { it.lowercase().contains(normalizedQuery) }) &&
-            (selectedLanguage == null || item.metadata.language == selectedLanguage) &&
-            (selectedType == null || selectedType in item.metadata.rawTvTypes)
-    }
+    val visiblePlugins = filterCloudStreamPlugins(
+        plugins = state.plugins,
+        query = query,
+        selectedLanguages = selectedLanguages,
+        selectedType = selectedType,
+    )
     val bulkActionPlugins = visiblePlugins.filter { item ->
         !item.isInstalling &&
             item.metadata.status.canInstall &&
@@ -118,83 +139,183 @@ internal fun LazyListScope.cloudStreamSettingsItems(
     val installedRepositoryUrls = state.repositories.map { it.manifest.sourceUrl }.toSet()
     val discoveredRepositories = state.discoveredRepositories.filterNot { it.sourceUrl in installedRepositoryUrls }
 
-    val selectedPluginId = params.selectedPluginId.value
-    val selectedRepositoryUrl = params.selectedRepositoryUrl.value
-    // The rendered content is derived from the current SettingsPage, not from the
-    // selection holders: the holders survive navigation (e.g. system back only changes
-    // the page), so keying off them left the hub unreachable until a clearing handler ran.
-    when (page) {
-        SettingsPage.CloudStreamProviderDetail -> {
-            cloudStreamProviderDetailItems(
-                params = params,
-                state = state,
+    item(key = "cloudstream_modal_owner") {
+        val modalState = remember { mutableStateOf<CloudStreamModal>(CloudStreamModal.None) }
+        val activeModal = modalState.value
+        val dismissModal = { modalState.value = CloudStreamModal.None }
+        val selectedRepository = (activeModal as? CloudStreamModal.RepositoryActions)?.let { action ->
+            state.repositories.firstOrNull { it.manifest.sourceUrl == action.repositoryUrl }
+        }
+        if (activeModal is CloudStreamModal.ManagementMenu) {
+            CloudStreamManagementMenuSheet(
                 copy = copy,
-                pluginId = selectedPluginId,
-                selectedRepositoryUrl = selectedRepositoryUrl,
-                onPageChange = onPageChange,
+                onAdd = { modalState.value = CloudStreamModal.AddRepository() },
+                onDiscover = { modalState.value = CloudStreamModal.AddRepository(prefill = "MegaProvider") },
+                onRefreshAll = {
+                    CloudStreamRepository.refreshAll()
+                    NuvioToastController.show(copy.repositoryRefreshing)
+                    dismissModal()
+                },
+                onUpdateAll = {
+                    val started = CloudStreamRepository.checkForUpdates(force = true)
+                    NuvioToastController.show(
+                        if (started) copy.updateCheckStarted else copy.updateCheckInProgress,
+                    )
+                    dismissModal()
+                },
+                onDismiss = dismissModal,
             )
-            return
         }
-        SettingsPage.CloudStreamRepositoryDetail -> {
-            cloudStreamRepositoryDetailItems(
-                params = params,
-                state = state,
+        if (activeModal is CloudStreamModal.AddRepository) {
+            CloudStreamRepositoryEditSheet(
+                initialUrl = null,
+                initialPrefill = activeModal.prefill,
                 copy = copy,
-                requestedRepositoryUrl = selectedRepositoryUrl,
-                onPageChange = onPageChange,
+                onDismiss = dismissModal,
+                onError = { name, message ->
+                    modalState.value = CloudStreamModal.RepositoryError(null, name, message)
+                },
             )
-            return
         }
-        else -> Unit
-    }
-
-    item(key = "cloudstream_section_label") {
-        MewTutorialCloudStreamHook() // Mew hook
-        LaunchedEffect(Unit) {
-            ThemeSettingsRepository.ensureLoaded()
-            CloudStreamRepository.initializeInBackground()
+        if (activeModal is CloudStreamModal.EditRepository) {
+            CloudStreamRepositoryEditSheet(
+                initialUrl = activeModal.repositoryUrl,
+                initialPrefill = activeModal.repositoryUrl,
+                copy = copy,
+                onDismiss = dismissModal,
+                onError = { name, message ->
+                    modalState.value = CloudStreamModal.RepositoryError(activeModal.repositoryUrl, name, message)
+                },
+            )
         }
-        NuvioSectionLabel(copy.sectionTitle)
-    }
+        if (activeModal is CloudStreamModal.RepositoryActions) {
+            val repository = selectedRepository
+            if (repository == null) {
+                dismissModal()
+            } else {
+                val clipboardManager = LocalClipboardManager.current
+                CloudStreamRepositoryActionsSheet(
+                    repository = repository,
+                    copy = copy,
+                    onCopy = {
+                        clipboardManager.setText(
+                            AnnotatedString("${repository.manifest.name} : ${repository.manifest.sourceUrl}"),
+                        )
+                        NuvioToastController.show(copy.repositoryLinkCopied)
+                        dismissModal()
+                    },
+                    onEdit = {
+                        modalState.value = CloudStreamModal.EditRepository(
+                            repositoryUrl = repository.manifest.sourceUrl,
+                            repositoryName = repository.manifest.name,
+                        )
+                    },
+                    onRefresh = {
+                        CloudStreamRepository.refreshRepository(repository.manifest.sourceUrl)
+                        NuvioToastController.show(copy.repositoryRefreshing)
+                        dismissModal()
+                    },
+                    onRemove = {
+                        modalState.value = CloudStreamModal.RemoveRepository(
+                            repositoryUrl = repository.manifest.sourceUrl,
+                            repositoryName = repository.manifest.name,
+                        )
+                    },
+                    onDismiss = dismissModal,
+                )
+            }
+        }
+        if (activeModal is CloudStreamModal.RepositoryError) {
+            CloudStreamRepositoryErrorDialog(
+                title = activeModal.repositoryName.ifBlank { copy.repositoryErrorTitle },
+                message = activeModal.message,
+                retryText = copy.retry,
+                dismissText = copy.cancel,
+                removeText = if (activeModal.repositoryUrl != null) copy.remove else null,
+                onRetry = {
+                    val repositoryUrl = activeModal.repositoryUrl
+                    if (repositoryUrl != null) {
+                        CloudStreamRepository.refreshRepository(repositoryUrl)
+                        NuvioToastController.show(copy.repositoryRefreshing)
+                    }
+                    dismissModal()
+                },
+                onRemove = {
+                    val repositoryUrl = activeModal.repositoryUrl
+                    if (repositoryUrl != null) {
+                        CloudStreamRepository.removeRepository(repositoryUrl)
+                        NuvioToastController.show(copy.repositoryRemoved(activeModal.repositoryName))
+                    }
+                    dismissModal()
+                },
+                onDismiss = dismissModal,
+            )
+        }
+        if (activeModal is CloudStreamModal.RemoveRepository) {
+            CloudStreamConfirmRemoveSheet(
+                title = activeModal.repositoryName,
+                body = copy.removeRepositoryConfirmBody(activeModal.repositoryName),
+                confirmText = copy.remove,
+                cancelText = copy.cancel,
+                onConfirm = {
+                    CloudStreamRepository.removeRepository(activeModal.repositoryUrl)
+                    NuvioToastController.show(copy.repositoryRemoved(activeModal.repositoryName))
+                    if (params.selectedRepositoryUrl.value == activeModal.repositoryUrl) {
+                        params.selectedRepositoryUrl.value = null
+                    }
+                },
+                onDismiss = dismissModal,
+            )
+        }
+        if (activeModal is CloudStreamModal.RemoveInstalledPlugins) {
+            CloudStreamConfirmRemoveSheet(
+                title = activeModal.repositoryName,
+                body = copy.removeInstalledPluginsConfirmBody(activeModal.repositoryName),
+                confirmText = copy.remove,
+                cancelText = copy.cancel,
+                onConfirm = {
+                    CloudStreamRepository.removePluginsInRepository(activeModal.repositoryUrl)
+                    NuvioToastController.show(copy.installedPluginsRemoved(activeModal.repositoryName))
+                },
+                onDismiss = dismissModal,
+            )
+        }
 
-    item(key = "cloudstream_overview") {
         NuvioSurfaceCard {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                NuvioInfoBadge(text = copy.repositoryCount(state.repositories.size))
-                NuvioInfoBadge(text = copy.installedCount(state.plugins.count { it.isInstalled }))
-                // isRunnable = installed + enabled + verified + compatible
-                // (CloudStreamPluginItem.isRunnable), not merely "enabled".
-                NuvioInfoBadge(text = copy.runnableProviderCount(state.plugins.count { it.isRunnable }))
-            }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = copy.sectionDescription,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (state.repositories.any { it.isRefreshing }) {
-                // A refresh can finish faster than a toast is noticed; this stays for
-                // as long as the repository state says a refresh is still running.
-                Spacer(Modifier.height(10.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(14.dp),
-                        strokeWidth = 2.dp,
-                    )
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = copy.refreshingBadge,
-                        style = MaterialTheme.typography.bodySmall,
+                        text = copy.sectionTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = copy.sectionDescription,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                IconButton(onClick = { modalState.value = CloudStreamModal.ManagementMenu }) {
+                    Icon(Icons.Rounded.MoreVert, contentDescription = copy.managementMenuTitle)
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val counts = cloudStreamRepositoryCounts(state.plugins)
+                NuvioInfoBadge(text = copy.repositoryCount(state.repositories.size))
+                NuvioInfoBadge(text = copy.enabledCount(counts.enabled))
+                NuvioInfoBadge(text = copy.disabledCount(counts.disabled))
+                NuvioInfoBadge(text = copy.notDownloadedCount(counts.notDownloaded))
             }
         }
+
+        // expose modal owner state to rows via remembered callbacks in composition-local-like holders
+        CloudStreamModalStore.modal = modalState
     }
 
     item(key = "cloudstream_auto_update") {
@@ -206,23 +327,6 @@ internal fun LazyListScope.cloudStreamSettingsItems(
                     Text(text = copy.autoUpdateDescription, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(checked = state.autoUpdatesEnabled, onCheckedChange = CloudStreamRepository::setAutoUpdatesEnabled)
-            }
-        }
-    }
-
-    item(key = "cloudstream_grouping_toggle") {
-        val pluginsUiState by PluginRepository.uiState.collectAsState()
-        NuvioSurfaceCard {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(text = copy.groupStreamsByRepositoryTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(6.dp))
-                    Text(text = copy.groupStreamsByRepositoryBody, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Switch(
-                    checked = pluginsUiState.groupStreamsByRepository,
-                    onCheckedChange = PluginRepository::setGroupStreamsByRepository,
-                )
             }
         }
     }
@@ -251,81 +355,6 @@ internal fun LazyListScope.cloudStreamSettingsItems(
         }
     }
 
-    item(key = "cloudstream_add_repository") {
-        var repositoryUrl by params.repositoryUrl
-        var editingRepositoryUrl by params.editingRepositoryUrl
-        var isAddingRepository by params.isAddingRepository
-        var message by params.message
-        val scope = rememberCoroutineScope()
-        NuvioSurfaceCard {
-            Text(
-                text = if (editingRepositoryUrl == null) copy.addRepositoryTitle else copy.editRepositoryTitle,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.height(10.dp))
-            NuvioInputField(
-                value = repositoryUrl,
-                onValueChange = {
-                    repositoryUrl = it
-                    message = null
-                },
-                placeholder = "Repository URL, MegaProvider, or MegaRepo",
-            )
-            Spacer(Modifier.height(12.dp))
-            NuvioPrimaryButton(
-                text = when {
-                    isAddingRepository -> copy.repositoryLoading
-                    editingRepositoryUrl != null -> copy.applyRepositoryChange
-                    else -> copy.addRepository
-                },
-                enabled = repositoryUrl.isNotBlank() && !isAddingRepository,
-                onClick = {
-                    val requested = repositoryUrl.trim()
-                    val previous = editingRepositoryUrl
-                    isAddingRepository = true
-                    message = null
-                    scope.launch {
-                        if (previous != null && requested == previous) {
-                            CloudStreamRepository.refreshRepository(previous)
-                            message = copy.repositoryRefreshing
-                            NuvioToastController.show(copy.repositoryRefreshing)
-                        } else if (
-                            previous == null && (
-                                requested.equals("MegaProvider", ignoreCase = true) ||
-                                    requested.equals("MegaRepo", ignoreCase = true) ||
-                                    requested.contains("self-similarity/MegaRepo", ignoreCase = true)
-                                )
-                        ) {
-                            val result = CloudStreamRepository.discoverRepositories(requested)
-                            message = if (result.isSuccess) {
-                                copy.repositoriesDiscovered(result.getOrThrow())
-                            } else {
-                                result.exceptionOrNull()?.message ?: copy.repositoryDiscoveryFailed
-                            }
-                        } else {
-                            when (val result = CloudStreamRepository.addRepository(requested)) {
-                                is AddCloudStreamRepositoryResult.Success -> {
-                                    previous?.let(CloudStreamRepository::removeRepository)
-                                    repositoryUrl = ""
-                                    editingRepositoryUrl = null
-                                    message = copy.repositoryAdded(result.repository.name)
-                                }
-                                is AddCloudStreamRepositoryResult.AlreadyAdded -> message = copy.repositoryAlreadyAdded()
-                                is AddCloudStreamRepositoryResult.Error -> message = result.message
-                            }
-                        }
-                        isAddingRepository = false
-                    }
-                },
-            )
-            message?.let {
-                Spacer(Modifier.height(10.dp))
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-
     if (!state.isRestored) {
         item(key = "cloudstream_repositories_loading") {
             LaunchedEffect(Unit) { CloudStreamRepository.initializeInBackground() }
@@ -336,9 +365,7 @@ internal fun LazyListScope.cloudStreamSettingsItems(
             NuvioSectionLabel(copy.repositoriesSectionTitle)
         }
         items(state.repositories, key = { it.manifest.sourceUrl }) { repository ->
-            var repositoryUrl by params.repositoryUrl
-            var editingRepositoryUrl by params.editingRepositoryUrl
-            var showRemoveRepositoryConfirm by remember(repository.manifest.sourceUrl) { mutableStateOf(false) }
+            val repositoryCounts = cloudStreamRepositoryCounts(state.plugins, repository.manifest.sourceUrl)
             NuvioSurfaceCard {
                 Row(
                     modifier = Modifier
@@ -358,52 +385,39 @@ internal fun LazyListScope.cloudStreamSettingsItems(
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        repository.errorMessage?.let {
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        Spacer(Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (repository.isRefreshing) {
+                                NuvioInfoBadge(text = copy.refreshingBadge)
+                            }
+                            NuvioInfoBadge(text = copy.enabledCount(repositoryCounts.enabled))
+                            NuvioInfoBadge(text = copy.disabledCount(repositoryCounts.disabled))
+                            NuvioInfoBadge(text = copy.repositoryPluginCount(repositoryCounts.enabled + repositoryCounts.disabled + repositoryCounts.notDownloaded))
+                        }
+                        repository.errorMessage?.let { error ->
+                            Spacer(Modifier.height(8.dp))
+                            Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            TextButton(onClick = {
+                                CloudStreamModalStore.modal?.value = CloudStreamModal.RepositoryError(
+                                    repository.manifest.sourceUrl,
+                                    repository.manifest.name,
+                                    error,
+                                )
+                            }) {
+                                Text(copy.details)
+                            }
                         }
                     }
                     IconButton(
                         enabled = !repository.isRefreshing,
-                        onClick = {
-                            repositoryUrl = repository.manifest.sourceUrl
-                            editingRepositoryUrl = repository.manifest.sourceUrl
-                        },
+                        onClick = { CloudStreamModalStore.modal?.value = CloudStreamModal.RepositoryActions(repository.manifest.sourceUrl) },
                     ) {
-                        Icon(Icons.Rounded.Edit, contentDescription = copy.editRepositoryContentDescription)
-                    }
-                    IconButton(
-                        enabled = !repository.isRefreshing,
-                        onClick = {
-                            CloudStreamRepository.refreshRepository(repository.manifest.sourceUrl)
-                            NuvioToastController.show(copy.repositoryRefreshing)
-                        },
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = copy.refreshRepositoryContentDescription)
-                    }
-                    IconButton(
-                        enabled = !repository.isRefreshing,
-                        onClick = { showRemoveRepositoryConfirm = true },
-                    ) {
-                        Icon(Icons.Rounded.Delete, contentDescription = copy.removeRepositoryContentDescription)
+                        Icon(
+                            Icons.Rounded.MoreVert,
+                            contentDescription = copy.repositoryActionsContentDescription(repository.manifest.name),
+                        )
                     }
                 }
-                if (repository.isRefreshing) {
-                    Spacer(Modifier.height(8.dp))
-                    NuvioInfoBadge(text = copy.refreshingBadge)
-                }
-            }
-            if (showRemoveRepositoryConfirm) {
-                CloudStreamConfirmRemoveSheet(
-                    title = repository.manifest.name,
-                    body = copy.removeRepositoryConfirmBody(repository.manifest.name),
-                    confirmText = copy.remove,
-                    cancelText = copy.cancel,
-                    onConfirm = {
-                        CloudStreamRepository.removeRepository(repository.manifest.sourceUrl)
-                        NuvioToastController.show(copy.repositoryRemoved(repository.manifest.name))
-                    },
-                    onDismiss = { showRemoveRepositoryConfirm = false },
-                )
             }
         }
     } else {
@@ -421,6 +435,11 @@ internal fun LazyListScope.cloudStreamSettingsItems(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Spacer(Modifier.height(12.dp))
+                NuvioPrimaryButton(
+                    text = copy.addRepository,
+                    onClick = { CloudStreamModalStore.modal?.value = CloudStreamModal.AddRepository() },
+                )
             }
         }
     }
@@ -430,8 +449,7 @@ internal fun LazyListScope.cloudStreamSettingsItems(
             NuvioSectionLabel(copy.discoveredRepositoriesSectionTitle)
         }
         items(discoveredRepositories, key = { it.sourceUrl }) { repository ->
-            var isAddingRepository by params.isAddingRepository
-            var message by params.message
+            var isAddingRepository by remember(repository.sourceUrl) { mutableStateOf(false) }
             val scope = rememberCoroutineScope()
             NuvioSurfaceCard {
                 Row(
@@ -460,14 +478,12 @@ internal fun LazyListScope.cloudStreamSettingsItems(
                         enabled = !isAddingRepository,
                         onClick = {
                             isAddingRepository = true
-                            message = null
                             scope.launch {
                                 val resultMessage = when (val result = CloudStreamRepository.addRepository(repository.sourceUrl)) {
                                     is AddCloudStreamRepositoryResult.Success -> copy.repositoryAdded(result.repository.name)
                                     is AddCloudStreamRepositoryResult.AlreadyAdded -> copy.repositoryAlreadyAdded()
                                     is AddCloudStreamRepositoryResult.Error -> result.message
                                 }
-                                message = resultMessage
                                 NuvioToastController.show(resultMessage)
                                 isAddingRepository = false
                             }
@@ -485,47 +501,22 @@ internal fun LazyListScope.cloudStreamSettingsItems(
             NuvioSectionLabel(copy.providersSectionTitle)
         }
         item(key = "cloudstream_search_filter") {
-            var query by params.query
-            var selectedLanguage by params.selectedLanguage
-            var selectedType by params.selectedType
-            var message by params.message
             var bulkInstallMessage by params.bulkInstallMessage
             var isBulkInstalling by params.isBulkInstalling
             val scope = rememberCoroutineScope()
             NuvioSurfaceCard {
                 Text(copy.searchAndFilterTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
-                NuvioInputField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = copy.searchPlaceholder,
+                CloudStreamProviderFilterBar(
+                    availablePlugins = state.plugins,
+                    query = query,
+                    selectedLanguages = selectedLanguages,
+                    selectedType = selectedType,
+                    onQueryChange = { params.query.value = it },
+                    onLanguagesChange = { params.selectedLanguage.value = it },
+                    onTypeChange = { params.selectedType.value = it },
+                    copy = copy,
                 )
-                Spacer(Modifier.height(10.dp))
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    CloudStreamFilterChip(copy.allLanguages, selectedLanguage == null) { selectedLanguage = null }
-                    languages.forEach { language ->
-                        CloudStreamFilterChip(language.uppercase(), selectedLanguage == language) {
-                            selectedLanguage = language.takeUnless { selectedLanguage == language }
-                        }
-                    }
-                }
-                if (types.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        CloudStreamFilterChip(copy.allTypes, selectedType == null) { selectedType = null }
-                        types.forEach { type ->
-                            CloudStreamFilterChip(type, selectedType == type) {
-                                selectedType = type.takeUnless { selectedType == type }
-                            }
-                        }
-                    }
-                }
                 Spacer(Modifier.height(12.dp))
                 Button(
                     modifier = Modifier
@@ -536,7 +527,6 @@ internal fun LazyListScope.cloudStreamSettingsItems(
                         val targetIds = bulkActionPlugins.map { it.metadata.id.value }
                         isBulkInstalling = true
                         bulkInstallMessage = null
-                        message = null
                         scope.launch {
                             bulkInstallMessage = runCatching {
                                 CloudStreamRepository.installAndEnablePlugins(targetIds).toUserMessage(copy)
@@ -577,9 +567,6 @@ internal fun LazyListScope.cloudStreamSettingsItems(
         }
         if (visiblePlugins.isEmpty()) {
             item(key = "cloudstream_no_matching_plugins") {
-                var query by params.query
-                var selectedLanguage by params.selectedLanguage
-                var selectedType by params.selectedType
                 NuvioSurfaceCard {
                     Text(
                         text = copy.noMatchingPluginsTitle,
@@ -596,9 +583,9 @@ internal fun LazyListScope.cloudStreamSettingsItems(
                     Spacer(Modifier.height(12.dp))
                     OutlinedButton(
                         onClick = {
-                            query = ""
-                            selectedLanguage = null
-                            selectedType = null
+                            params.query.value = ""
+                            params.selectedLanguage.value = emptySet()
+                            params.selectedType.value = null
                         },
                     ) {
                         Text(copy.clearSearchAndFilters)
@@ -645,6 +632,10 @@ internal fun LazyListScope.cloudStreamSettingsItems(
             },
         )
     }
+}
+
+private object CloudStreamModalStore {
+    var modal: MutableState<CloudStreamModal>? = null
 }
 
 private fun CloudStreamBulkInstallResult.toUserMessage(copy: CloudStreamSettingsCopy): String {
@@ -741,74 +732,7 @@ private fun LazyListScope.cloudStreamProviderDetailItems(
         }
         return
     }
-    item(key = "cloudstream_provider_detail_header") {
-        NuvioSurfaceCard {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                AsyncImage(
-                    model = plugin.metadata.iconUrl,
-                    contentDescription = null,
-                    modifier = Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)),
-                    contentScale = ContentScale.Crop,
-                )
-                Spacer(Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        plugin.metadata.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        plugin.metadata.authors.joinToString().ifBlank { copy.unknownAuthor },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                plugin.metadata.description ?: copy.noDescription,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(10.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                when (plugin.metadata.status) {
-                    CloudStreamPluginStatus.Down -> NuvioInfoBadge(text = copy.statusDown)
-                    CloudStreamPluginStatus.Slow -> NuvioInfoBadge(text = copy.statusSlow)
-                    CloudStreamPluginStatus.BetaOnly -> NuvioInfoBadge(text = copy.statusBetaOnly)
-                    CloudStreamPluginStatus.Ok, CloudStreamPluginStatus.Unknown -> Unit
-                }
-                NuvioInfoBadge(text = copy.currentVersion(plugin.metadata.version))
-                plugin.installedVersion?.let { NuvioInfoBadge(text = copy.installedVersion(it)) }
-                plugin.metadata.language?.let { NuvioInfoBadge(text = it.uppercase()) }
-                plugin.metadata.rawTvTypes.forEach { NuvioInfoBadge(text = it) }
-                val packageIntegrityFailed = isCloudStreamPackageIntegrityFailure(plugin.errorMessage)
-                NuvioInfoBadge(
-                    text = when {
-                        packageIntegrityFailed -> copy.packageIntegrityFailure
-                        plugin.metadata.fileHash != null && plugin.verified -> copy.sha256Verified
-                        plugin.metadata.fileHash != null -> copy.hashUnverified
-                        plugin.verified -> copy.packageChecked
-                        else -> copy.packageUnchecked
-                    },
-                )
-                NuvioInfoBadge(
-                    text = when (plugin.compatibility.platformSupport) {
-                        CloudStreamPlatformSupport.AndroidAndIos -> copy.androidAndIosCompatible
-                        CloudStreamPlatformSupport.AndroidOnly -> copy.androidCompatible
-                        CloudStreamPlatformSupport.Unsupported -> copy.runtimeIncompatible
-                    },
-                )
-                plugin.metadata.fileSize?.let { NuvioInfoBadge(text = copy.fileSize(it)) }
-            }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = copy.compatibilityReason(plugin.compatibility.platformSupport),
-                style = MaterialTheme.typography.bodySmall,
-                color = if (plugin.compatibility.isRunnable) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
-            )
-        }
-    }
+
     item(key = "cloudstream_provider_detail_card") {
         CloudStreamPluginCard(
             plugin = plugin,
@@ -828,9 +752,6 @@ private fun LazyListScope.cloudStreamRepositoryDetailItems(
     onPageChange: (SettingsPage) -> Unit,
 ) {
     val repository = requestedRepositoryUrl?.let { url -> state.repositories.firstOrNull { it.manifest.sourceUrl == url } }
-    // A detail entry can compose before the process-wide repository state has been
-    // restored (cold start / entry recreation). Showing "not available" then would
-    // blame the repository for a load that has not happened yet.
     if (repository == null && !state.isRestored) {
         item(key = "cloudstream_repository_detail_loading") {
             LaunchedEffect(Unit) { CloudStreamRepository.initializeInBackground() }
@@ -879,15 +800,13 @@ private fun LazyListScope.cloudStreamRepositoryDetailItems(
         return
     }
     val manifest = repository.manifest
-    // Non-null from here on: the detail body keys off the manifest URL it resolved.
     val repositoryUrl = manifest.sourceUrl
     val repositoryPlugins = state.plugins.filter { it.metadata.repositoryManifestUrl == repositoryUrl }
     val pinnedSourceIds = params.sourcePreferences.pinnedSources.map { it.id }.toSet()
+
     item(key = "cloudstream_repository_detail_header") {
-        var showRemoveConfirm by remember(repositoryUrl) { mutableStateOf(false) }
-        var editingUrl by remember(repositoryUrl) { mutableStateOf(repositoryUrl) }
-        var isApplyingEdit by remember(repositoryUrl) { mutableStateOf(false) }
-        val scope = rememberCoroutineScope()
+        val counts = cloudStreamRepositoryCounts(repositoryPlugins)
+        var showRemoveInstalledConfirm by remember(repositoryUrl) { mutableStateOf(false) }
         NuvioSurfaceCard {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 AsyncImage(
@@ -922,9 +841,10 @@ private fun LazyListScope.cloudStreamRepositoryDetailItems(
             }
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                NuvioInfoBadge(text = copy.enabledCount(counts.enabled))
+                NuvioInfoBadge(text = copy.disabledCount(counts.disabled))
+                NuvioInfoBadge(text = copy.notDownloadedCount(counts.notDownloaded))
                 NuvioInfoBadge(text = copy.repositoryPluginCount(repositoryPlugins.size))
-                NuvioInfoBadge(text = copy.installedCount(repositoryPlugins.count { it.isInstalled }))
-                NuvioInfoBadge(text = copy.runnableProviderCount(repositoryPlugins.count { it.isRunnable }))
                 if (repository.isRefreshing) {
                     NuvioInfoBadge(text = copy.refreshingBadge)
                 }
@@ -933,80 +853,107 @@ private fun LazyListScope.cloudStreamRepositoryDetailItems(
                 Spacer(Modifier.height(6.dp))
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    enabled = !repository.isRefreshing,
-                    onClick = {
-                        CloudStreamRepository.refreshRepository(repositoryUrl)
-                        NuvioToastController.show(copy.repositoryRefreshing)
-                    },
-                ) {
-                    Text(copy.refreshRepositoryContentDescription)
-                }
-                OutlinedButton(
-                    enabled = !repository.isRefreshing,
-                    onClick = { showRemoveConfirm = true },
-                ) {
-                    Text(copy.remove)
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = copy.editRepositoryTitle,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(Modifier.height(8.dp))
-            NuvioInputField(
-                value = editingUrl,
-                onValueChange = { editingUrl = it },
-                placeholder = "Repository URL, MegaProvider, or MegaRepo",
-            )
-            Spacer(Modifier.height(12.dp))
-            NuvioPrimaryButton(
-                text = if (isApplyingEdit) copy.repositoryLoading else copy.applyRepositoryChange,
-                enabled = editingUrl.isNotBlank() && editingUrl.trim() != repositoryUrl && !isApplyingEdit,
-                onClick = {
-                    val requested = editingUrl.trim()
-                    isApplyingEdit = true
-                    scope.launch {
-                        when (val result = CloudStreamRepository.addRepository(requested)) {
-                            is AddCloudStreamRepositoryResult.Success -> {
-                                CloudStreamRepository.removeRepository(repositoryUrl)
-                                NuvioToastController.show(copy.repositoryAdded(result.repository.name))
-                                params.selectedRepositoryUrl.value = null
-                                onPageChange(SettingsPage.CloudStream)
-                            }
-                            is AddCloudStreamRepositoryResult.AlreadyAdded -> {
-                                NuvioToastController.show(copy.repositoryAlreadyAdded())
-                            }
-                            is AddCloudStreamRepositoryResult.Error -> {
-                                NuvioToastController.show(result.message)
-                            }
-                        }
-                        isApplyingEdit = false
-                    }
-                },
-            )
         }
-        if (showRemoveConfirm) {
+        if (showRemoveInstalledConfirm) {
             CloudStreamConfirmRemoveSheet(
                 title = manifest.name,
-                body = copy.removeRepositoryConfirmBody(manifest.name),
+                body = copy.removeInstalledPluginsConfirmBody(manifest.name),
                 confirmText = copy.remove,
                 cancelText = copy.cancel,
                 onConfirm = {
-                    CloudStreamRepository.removeRepository(repositoryUrl)
-                    NuvioToastController.show(copy.repositoryRemoved(manifest.name))
-                    params.selectedRepositoryUrl.value = null
-                    onPageChange(SettingsPage.CloudStream)
+                    CloudStreamRepository.removePluginsInRepository(repositoryUrl)
+                    NuvioToastController.show(copy.installedPluginsRemoved(manifest.name))
                 },
-                onDismiss = { showRemoveConfirm = false },
+                onDismiss = { showRemoveInstalledConfirm = false },
             )
         }
+        RepositoryDetailActionsState.removeInstalledConfirm = { showRemoveInstalledConfirm = true }
     }
+
+    item(key = "cloudstream_repository_detail_filters") {
+        val query = rememberSaveable(repositoryUrl) { mutableStateOf("") }
+        val selectedLanguages = rememberSaveable(
+            repositoryUrl,
+            stateSaver = listSaver(save = { it.toList() }, restore = { it.toSet() }),
+        ) { mutableStateOf(emptySet<String>()) }
+        val selectedType = rememberSaveable<String?>(repositoryUrl) { mutableStateOf(null) }
+        val filtered = filterCloudStreamPlugins(
+            plugins = repositoryPlugins,
+            query = query.value,
+            selectedLanguages = selectedLanguages.value,
+            selectedType = selectedType.value,
+        )
+        val bulkActionPlugins = filtered.filter { item ->
+            !item.isInstalling &&
+                item.metadata.status.canInstall &&
+                item.compatibility.isRunnable &&
+                (!item.isRunnable || item.hasUpdate || !item.isInstalled || !item.verified)
+        }
+        val scope = rememberCoroutineScope()
+        var isBulkInstalling by remember(repositoryUrl) { mutableStateOf(false) }
+        var bulkMessage by remember(repositoryUrl) { mutableStateOf<String?>(null) }
+        NuvioSurfaceCard {
+            Text(copy.searchAndFilterTitle, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(10.dp))
+            CloudStreamProviderFilterBar(
+                availablePlugins = repositoryPlugins,
+                query = query.value,
+                selectedLanguages = selectedLanguages.value,
+                selectedType = selectedType.value,
+                onQueryChange = { query.value = it },
+                onLanguagesChange = { selectedLanguages.value = it },
+                onTypeChange = { selectedType.value = it },
+                copy = copy,
+            )
+            Spacer(Modifier.height(12.dp))
+            Button(
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                enabled = state.securityWarningAccepted && !isBulkInstalling && bulkActionPlugins.isNotEmpty(),
+                onClick = {
+                    val targetIds = bulkActionPlugins.map { it.metadata.id.value }
+                    isBulkInstalling = true
+                    bulkMessage = null
+                    scope.launch {
+                        bulkMessage = runCatching {
+                            CloudStreamRepository.installAndEnablePlugins(targetIds).toUserMessage(copy)
+                        }.getOrElse { error ->
+                            error.message ?: copy.bulkInstallFailed
+                        }
+                        isBulkInstalling = false
+                    }
+                },
+            ) {
+                Icon(Icons.Rounded.CloudDownload, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = when {
+                        isBulkInstalling -> copy.bulkInstalling
+                        bulkActionPlugins.isEmpty() -> copy.allInstalledAndActive
+                        else -> copy.installAndEnableAll(bulkActionPlugins.size)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                modifier = Modifier.fillMaxWidth(),
+                enabled = repositoryPlugins.any { it.isInstalled },
+                onClick = { RepositoryDetailActionsState.removeInstalledConfirm() },
+            ) {
+                Text(copy.removeInstalledPlugins)
+            }
+            bulkMessage?.let {
+                Spacer(Modifier.height(10.dp))
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        RepositoryDetailActionsState.filteredPlugins = filtered
+    }
+
+    val filteredPlugins = RepositoryDetailActionsState.filteredPlugins
     if (repositoryPlugins.isEmpty()) {
         item(key = "cloudstream_repository_detail_empty") {
             NuvioSurfaceCard {
@@ -1024,11 +971,27 @@ private fun LazyListScope.cloudStreamRepositoryDetailItems(
                 )
             }
         }
+    } else if (filteredPlugins.isEmpty()) {
+        item(key = "cloudstream_repository_detail_no_match") {
+            NuvioSurfaceCard {
+                Text(
+                    text = copy.noMatchingPluginsTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = copy.noMatchingPluginsBody,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     } else {
         item(key = "cloudstream_repository_detail_plugins_header") {
             NuvioSectionLabel(copy.providersSectionTitle)
         }
-        items(repositoryPlugins, key = { it.metadata.id.value }) { plugin ->
+        items(filteredPlugins, key = { it.metadata.id.value }) { plugin ->
             CloudStreamPluginCard(
                 plugin = plugin,
                 securityWarningAccepted = state.securityWarningAccepted,
@@ -1041,6 +1004,11 @@ private fun LazyListScope.cloudStreamRepositoryDetailItems(
             )
         }
     }
+}
+
+private object RepositoryDetailActionsState {
+    var removeInstalledConfirm: () -> Unit = {}
+    var filteredPlugins: List<CloudStreamPluginItem> = emptyList()
 }
 
 @Composable
@@ -1075,11 +1043,11 @@ private fun CloudStreamPluginCard(
         if (plugin.isInstalled && !plugin.verified) add(copy.unverifiedReason)
     }
     NuvioSurfaceCard(
-        modifier = if (onClick != null) {
+        modifier = (if (onClick != null) {
             Modifier.clickable { onClick() }
         } else {
             Modifier
-        },
+        }).testTag("cloudstream_plugin_card_${plugin.metadata.id.value}"),
     ) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
@@ -1175,6 +1143,7 @@ private fun CloudStreamPluginCard(
                     CloudStreamPlatformSupport.Unsupported -> copy.runtimeIncompatible
                 },
             )
+            plugin.metadata.fileSize?.let { NuvioInfoBadge(text = copy.fileSize(it)) }
         }
         Spacer(Modifier.height(10.dp))
         Text(
@@ -1263,6 +1232,304 @@ private fun CloudStreamPluginCard(
             },
             onDismiss = { showRemovePluginConfirm = false },
         )
+    }
+}
+
+private fun isCloudStreamDiscoveryInput(value: String): Boolean {
+    val trimmed = value.trim()
+    return trimmed.equals("MegaProvider", ignoreCase = true) ||
+        trimmed.equals("MegaRepo", ignoreCase = true) ||
+        trimmed.contains("self-similarity/MegaRepo", ignoreCase = true)
+}
+
+private fun filterCloudStreamPlugins(
+    plugins: List<CloudStreamPluginItem>,
+    query: String,
+    selectedLanguages: Set<String>,
+    selectedType: String?,
+): List<CloudStreamPluginItem> {
+    val normalizedQuery = query.trim().lowercase()
+    return plugins.filter { item ->
+        (normalizedQuery.isBlank() || listOf(
+            item.metadata.name,
+            item.metadata.internalName,
+            item.metadata.description.orEmpty(),
+            item.metadata.authors.joinToString(" "),
+        ).any { it.lowercase().contains(normalizedQuery) }) &&
+            (selectedLanguages.isEmpty() || item.metadata.language in selectedLanguages) &&
+            (selectedType == null || selectedType in item.metadata.rawTvTypes)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CloudStreamProviderFilterBar(
+    availablePlugins: List<CloudStreamPluginItem>,
+    query: String,
+    selectedLanguages: Set<String>,
+    selectedType: String?,
+    onQueryChange: (String) -> Unit,
+    onLanguagesChange: (Set<String>) -> Unit,
+    onTypeChange: (String?) -> Unit,
+    copy: CloudStreamSettingsCopy,
+) {
+    val languages = availablePlugins.mapNotNull { it.metadata.language }.distinct().sorted()
+    val types = availablePlugins.flatMap { it.metadata.rawTvTypes }.distinct().sorted()
+    NuvioInputField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = copy.searchPlaceholder,
+    )
+    Spacer(Modifier.height(10.dp))
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        CloudStreamFilterChip(copy.allLanguages, selectedLanguages.isEmpty()) { onLanguagesChange(emptySet()) }
+        languages.forEach { language ->
+            val selected = language in selectedLanguages
+            CloudStreamFilterChip(language.uppercase(), selected) {
+                val next = selectedLanguages.toMutableSet()
+                if (selected) next.remove(language) else next.add(language)
+                onLanguagesChange(next)
+            }
+        }
+    }
+    if (types.isNotEmpty()) {
+        Spacer(Modifier.height(8.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CloudStreamFilterChip(copy.allTypes, selectedType == null) { onTypeChange(null) }
+            types.forEach { type ->
+                CloudStreamFilterChip(type, selectedType == type) {
+                    onTypeChange(type.takeUnless { selectedType == type })
+                }
+            }
+        }
+    }
+    if (query.isNotBlank() || selectedLanguages.isNotEmpty() || selectedType != null) {
+        Spacer(Modifier.height(8.dp))
+        TextButton(
+            onClick = {
+                onQueryChange("")
+                onLanguagesChange(emptySet())
+                onTypeChange(null)
+            },
+        ) {
+            Text(copy.clearSearchAndFilters)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CloudStreamManagementMenuSheet(
+    copy: CloudStreamSettingsCopy,
+    onAdd: () -> Unit,
+    onDiscover: () -> Unit,
+    onRefreshAll: () -> Unit,
+    onUpdateAll: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    NuvioModalBottomSheet(
+        onDismissRequest = { scope.launch { dismissNuvioBottomSheet(sheetState, onDismiss) } },
+        sheetState = sheetState,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = nuvioSafeBottomPadding(16.dp))) {
+            Text(copy.managementMenuTitle, modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            NuvioBottomSheetDivider()
+            NuvioBottomSheetActionRow(title = copy.addRepository, onClick = onAdd)
+            NuvioBottomSheetActionRow(title = copy.discoverRepositories, onClick = onDiscover)
+            NuvioBottomSheetActionRow(title = copy.refreshAllRepositories, onClick = onRefreshAll)
+            NuvioBottomSheetActionRow(title = copy.updateAllPlugins, onClick = onUpdateAll)
+            NuvioBottomSheetActionRow(title = copy.cancel, onClick = { scope.launch { dismissNuvioBottomSheet(sheetState, onDismiss) } })
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CloudStreamRepositoryActionsSheet(
+    repository: CloudStreamRepositoryItem,
+    copy: CloudStreamSettingsCopy,
+    onCopy: () -> Unit,
+    onEdit: () -> Unit,
+    onRefresh: () -> Unit,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    NuvioModalBottomSheet(
+        onDismissRequest = { scope.launch { dismissNuvioBottomSheet(sheetState, onDismiss) } },
+        sheetState = sheetState,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = nuvioSafeBottomPadding(16.dp))) {
+            Text(repository.manifest.name, modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(repository.manifest.sourceUrl, modifier = Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            NuvioBottomSheetDivider()
+            NuvioBottomSheetActionRow(icon = Icons.Rounded.ContentCopy, title = copy.copyRepositoryLink, onClick = onCopy)
+            NuvioBottomSheetActionRow(icon = Icons.Rounded.Edit, title = copy.editRepositoryTitle, onClick = onEdit)
+            NuvioBottomSheetActionRow(icon = Icons.Rounded.Refresh, title = copy.refreshRepositoryContentDescription, onClick = onRefresh)
+            NuvioBottomSheetActionRow(icon = Icons.Rounded.Delete, title = copy.remove, onClick = onRemove)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CloudStreamRepositoryEditSheet(
+    initialUrl: String?,
+    initialPrefill: String,
+    copy: CloudStreamSettingsCopy,
+    onDismiss: () -> Unit,
+    onError: (String, String) -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    val clipboardManager = LocalClipboardManager.current
+    var url by rememberSaveable(initialUrl, initialPrefill) {
+        mutableStateOf(
+            when {
+                initialUrl != null -> initialUrl
+                initialPrefill.isNotBlank() -> initialPrefill
+                else -> clipboardManager.getText()?.text?.trim().orEmpty()
+            },
+        )
+    }
+    var isBusy by remember { mutableStateOf(false) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+    val isEdit = initialUrl != null
+
+    fun submit() {
+        val requested = url.trim()
+        if (requested.isBlank() || isBusy) return
+        isBusy = true
+        errorText = null
+        scope.launch {
+            if (isEdit && isCloudStreamDiscoveryInput(requested)) {
+                errorText = copy.discoveryOnlyWhenAdding
+                isBusy = false
+                return@launch
+            }
+            if (!isEdit && isCloudStreamDiscoveryInput(requested)) {
+                val result = CloudStreamRepository.discoverRepositories(requested)
+                val message = if (result.isSuccess) {
+                    copy.repositoriesDiscovered(result.getOrThrow())
+                } else {
+                    result.exceptionOrNull()?.message ?: copy.repositoryDiscoveryFailed
+                }
+                if (result.isSuccess) {
+                    NuvioToastController.show(message)
+                    dismissNuvioBottomSheet(sheetState, onDismiss)
+                } else {
+                    errorText = message
+                    onError(copy.addRepositoryTitle, message)
+                }
+                isBusy = false
+                return@launch
+            }
+            if (isEdit && requested == initialUrl) {
+                CloudStreamRepository.refreshRepository(initialUrl)
+                NuvioToastController.show(copy.repositoryRefreshing)
+                dismissNuvioBottomSheet(sheetState, onDismiss)
+                isBusy = false
+                return@launch
+            }
+            val result = if (isEdit) {
+                CloudStreamRepository.replaceRepository(initialUrl!!, requested)
+            } else {
+                CloudStreamRepository.addRepository(requested)
+            }
+            when (result) {
+                is AddCloudStreamRepositoryResult.Success -> {
+                    NuvioToastController.show(copy.repositoryAdded(result.repository.name))
+                    dismissNuvioBottomSheet(sheetState, onDismiss)
+                }
+                is AddCloudStreamRepositoryResult.AlreadyAdded -> {
+                    val message = copy.repositoryAlreadyAdded()
+                    errorText = message
+                    NuvioToastController.show(message)
+                }
+                is AddCloudStreamRepositoryResult.Error -> {
+                    errorText = result.message
+                    onError(if (isEdit) copy.editRepositoryTitle else copy.addRepositoryTitle, result.message)
+                }
+            }
+            isBusy = false
+        }
+    }
+
+    NuvioModalBottomSheet(
+        onDismissRequest = { scope.launch { dismissNuvioBottomSheet(sheetState, onDismiss) } },
+        sheetState = sheetState,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = nuvioSafeBottomPadding(16.dp))) {
+            Text(
+                text = if (isEdit) copy.editRepositoryTitle else copy.addRepositoryTitle,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                NuvioInputField(
+                    value = url,
+                    onValueChange = { url = it; errorText = null },
+                    placeholder = "Repository URL, MegaProvider, or MegaRepo",
+                )
+                Spacer(Modifier.height(12.dp))
+                NuvioPrimaryButton(
+                    text = when {
+                        isBusy -> copy.repositoryLoading
+                        isEdit -> copy.applyRepositoryChange
+                        else -> copy.addRepository
+                    },
+                    enabled = url.isNotBlank() && !isBusy,
+                    onClick = { submit() },
+                )
+                errorText?.let {
+                    Spacer(Modifier.height(10.dp))
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CloudStreamRepositoryErrorDialog(
+    title: String,
+    message: String,
+    retryText: String,
+    dismissText: String,
+    removeText: String?,
+    onRetry: () -> Unit,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    NuvioModalBottomSheet(
+        onDismissRequest = { scope.launch { dismissNuvioBottomSheet(sheetState, onDismiss) } },
+        sheetState = sheetState,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = nuvioSafeBottomPadding(16.dp))) {
+            Text(title, modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Text(message, modifier = Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            NuvioBottomSheetDivider()
+            NuvioBottomSheetActionRow(icon = Icons.Rounded.Refresh, title = retryText, onClick = onRetry)
+            removeText?.let {
+                NuvioBottomSheetActionRow(icon = Icons.Rounded.Delete, title = it, onClick = onRemove)
+            }
+            NuvioBottomSheetActionRow(title = dismissText, onClick = { scope.launch { dismissNuvioBottomSheet(sheetState, onDismiss) } })
+        }
     }
 }
 
@@ -1431,14 +1698,6 @@ private class CloudStreamSettingsCopy private constructor(
         }
     val clearSearchAndFilters: String =
         if (turkish) "Aramayı ve filtreleri temizle" else "Clear search and filters"
-    val groupStreamsByRepositoryTitle: String =
-        if (turkish) "Akışları repository'ye göre grupla" else "Group streams by repository"
-    val groupStreamsByRepositoryBody: String =
-        if (turkish) {
-            "CloudStream akış gruplamasını etkiler: sağlayıcıları repository'lerine göre birleştirir."
-        } else {
-            "Affects CloudStream stream grouping: merges providers by their repository."
-        }
     val providerNotAvailableTitle: String =
         if (turkish) "Eklenti kullanılamıyor" else "Extension not available"
     val providerNotAvailableBody: String =
@@ -1472,6 +1731,33 @@ private class CloudStreamSettingsCopy private constructor(
         } else {
             "Extensions from this repository will appear here."
         }
+    val managementMenuTitle: String =
+        if (turkish) "Repository yönetimi" else "Repository management"
+    val discoverRepositories: String =
+        if (turkish) "Repository bul" else "Discover repositories"
+    val refreshAllRepositories: String =
+        if (turkish) "Tüm repositoryleri yenile" else "Refresh all repositories"
+    val updateAllPlugins: String =
+        if (turkish) "Tüm eklentileri güncelle" else "Update all plugins"
+    val updateCheckStarted: String =
+        if (turkish) "Eklenti güncellemeleri denetleniyor" else "Checking for extension updates"
+    val updateCheckInProgress: String =
+        if (turkish) "Güncelleme denetimi zaten sürüyor" else "Update check already in progress"
+    val repositoryErrorTitle: String =
+        if (turkish) "Repository hatası" else "Repository error"
+    val retry: String =
+        if (turkish) "Yeniden dene" else "Retry"
+    val details: String =
+        if (turkish) "Ayrıntılar" else "Details"
+    val copyRepositoryLink: String =
+        if (turkish) "Bağlantıyı kopyala" else "Copy link"
+    val repositoryLinkCopied: String =
+        if (turkish) "Repository bağlantısı kopyalandı." else "Repository link copied."
+    val removeInstalledPlugins: String =
+        if (turkish) "Kurulu eklentileri kaldır" else "Remove installed plugins"
+    val discoveryOnlyWhenAdding: String =
+        if (turkish) "Keşif girişi yalnızca repository eklerken desteklenir." else "Discovery input is only supported when adding a repository."
+
 
     fun repositoryPluginCount(count: Int): String =
         if (turkish) "$count eklenti" else "$count extensions"
@@ -1552,6 +1838,28 @@ private class CloudStreamSettingsCopy private constructor(
 
     fun installedCount(count: Int): String =
         if (turkish) "$count kurulu" else "$count installed"
+
+    fun enabledCount(count: Int): String =
+        if (turkish) "$count etkin" else "$count enabled"
+
+    fun disabledCount(count: Int): String =
+        if (turkish) "$count devre dışı" else "$count disabled"
+
+    fun notDownloadedCount(count: Int): String =
+        if (turkish) "$count indirilmedi" else "$count not downloaded"
+
+    fun repositoryActionsContentDescription(name: String): String =
+        if (turkish) "$name için repository işlemleri" else "Repository actions for $name"
+
+    fun removeInstalledPluginsConfirmBody(name: String): String =
+        if (turkish) {
+            "$name repositorysindeki kurulu eklentiler kaldırılsın mı? Kurulu paketler silinecek; repository kaydı kalır."
+        } else {
+            "Remove installed plugins from $name? Installed packages will be deleted; the repository entry stays."
+        }
+
+    fun installedPluginsRemoved(name: String): String =
+        if (turkish) "$name için kurulu eklentiler kaldırıldı." else "Installed plugins removed for $name."
 
     fun runnableProviderCount(count: Int): String =
         if (turkish) "$count çalışabilir provider" else "$count runnable providers"

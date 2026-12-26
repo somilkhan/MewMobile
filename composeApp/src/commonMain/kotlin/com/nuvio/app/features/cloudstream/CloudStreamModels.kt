@@ -467,6 +467,54 @@ internal fun shouldKeepCloudStreamPluginEnabled(
     compatibilityIsRunnable: Boolean,
 ): Boolean = wasEnabled && statusCanInstall && compatibilityIsRunnable
 
+data class CloudStreamRepositoryCounts(
+    val enabled: Int,
+    val disabled: Int,
+    val notDownloaded: Int,
+)
+
+fun cloudStreamRepositoryCounts(
+    plugins: List<CloudStreamPluginItem>,
+    repositoryUrl: String? = null,
+): CloudStreamRepositoryCounts {
+    val scoped = if (repositoryUrl == null) {
+        plugins
+    } else {
+        plugins.filter { it.metadata.repositoryManifestUrl == repositoryUrl }
+    }
+    var enabled = 0
+    var disabled = 0
+    var notDownloaded = 0
+    scoped.forEach { plugin ->
+        when {
+            !plugin.isInstalled -> notDownloaded += 1
+            plugin.enabled && plugin.verified && plugin.compatibility.isRunnable -> enabled += 1
+            else -> disabled += 1
+        }
+    }
+    return CloudStreamRepositoryCounts(enabled = enabled, disabled = disabled, notDownloaded = notDownloaded)
+}
+
+internal fun shouldStartCloudStreamManualUpdate(isActiveJob: Boolean): Boolean = !isActiveJob
+
+internal fun shouldRunCloudStreamAutoUpdateCheck(
+    force: Boolean,
+    autoUpdatesEnabled: Boolean,
+    isThrottled: Boolean,
+): Boolean = when {
+    force -> true
+    !autoUpdatesEnabled -> false
+    isThrottled -> false
+    else -> true
+}
+
+internal fun cloudStreamInstalledPluginIdsForRepository(
+    plugins: List<CloudStreamPluginItem>,
+    repositoryUrl: String,
+): List<String> = plugins
+    .filter { it.isInstalled && it.metadata.repositoryManifestUrl == repositoryUrl }
+    .map { it.metadata.id.value }
+
 /**
  * UPSTREAM: APIRepository.isInvalidData. CloudStream never calls load()/loadLinks() with
  * these placeholder values; providers rely on the host to filter them.

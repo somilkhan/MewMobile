@@ -246,6 +246,127 @@ actual object CloudStreamRepository {
             )
     }
 
+    actual suspend fun replaceRepository(oldManifestUrl: String, rawNewUrl: String): AddCloudStreamRepositoryResult {
+        initialize()
+        val profileId = currentProfileId
+        val operationGeneration = updateCheckGeneration
+        val normalizedOldUrl = runCatching { normalizeCloudStreamRepositoryUrl(oldManifestUrl) }
+            .getOrElse { return AddCloudStreamRepositoryResult.Error(it.message ?: "Invalid repository URL") }
+        val existingRepository = _uiState.value.repositories.firstOrNull { it.manifest.sourceUrl == normalizedOldUrl }
+            ?: return AddCloudStreamRepositoryResult.Error("Repository not found")
+        val manifestUrl = runCatching { resolveCloudStreamRepositoryInput(rawNewUrl) }
+            .getOrElse { return AddCloudStreamRepositoryResult.Error(it.message ?: "Invalid repository URL") }
+
+        return runCatching { fetchRepository(manifestUrl) }.fold(
+            onSuccess = { (repository, plugins) ->
+                if (!isCloudStreamOperationCurrent(profileId, currentProfileId, operationGeneration, updateCheckGeneration)) {
+                    return@fold AddCloudStreamRepositoryResult.Error("Active profile changed while replacing the repository")
+                }
+                if (manifestUrl == normalizedOldUrl) {
+                    refreshRepository(normalizedOldUrl)
+                    return@fold AddCloudStreamRepositoryResult.Success(existingRepository.manifest)
+                }
+                if (_uiState.value.repositories.any { it.manifest.sourceUrl == manifestUrl }) {
+                    return@fold AddCloudStreamRepositoryResult.AlreadyAdded
+                }
+
+                val oldInstalled = _uiState.value.plugins.filter {
+                    it.metadata.repositoryManifestUrl == normalizedOldUrl && it.isInstalled
+                }
+                val oldByInternalName = linkedMapOf<String, CloudStreamPluginItem>()
+                oldInstalled.forEach { plugin ->
+                    val key = plugin.metadata.internalName
+                    if (key.isNotBlank() && key !in oldByInternalName) {
+                        oldByInternalName[key] = plugin
+                    }
+                }
+                val replacementPlugins = mutableListOf<CloudStreamPluginItem>()
+                val completedMigrations = mutableListOf<Pair<String, String>>()
+                var migrationError: String? = null
+                for (metadata in plugins) {
+                    val base = newPluginItem(metadata)
+                    val oldMatch = oldByInternalName.remove(metadata.internalName)
+                    if (oldMatch == null) {
+                        replacementPlugins += base
+                        continue
+                    }
+                    val oldStorageKey = oldMatch.metadata.id.storageKey
+                    val newStorageKey = metadata.id.storageKey
+                    val packageExists = CloudStreamPlatformStorage.packageExists(oldStorageKey)
+                    if (!packageExists) {
+                        replacementPlugins += base
+                        continue
+                    }
+                    if (oldStorageKey != newStorageKey &&
+                        !CloudStreamPlatformStorage.migratePackage(oldStorageKey, newStorageKey)
+                    ) {
+                        migrationError = "Could not migrate installed package for ${oldMatch.metadata.name}"
+                        break
+                    }
+                    if (oldStorageKey != newStorageKey) {
+                        completedMigrations += oldStorageKey to newStorageKey
+                    }
+                    replacementPlugins += base.copy(
+                        installedVersion = oldMatch.installedVersion,
+                        installedAtEpochMs = oldMatch.installedAtEpochMs,
+                        enabled = oldMatch.enabled && oldMatch.verified && base.compatibility.isRunnable && metadata.status.canInstall,
+                        verified = oldMatch.verified,
+                    )
+                }
+                if (migrationError != null) {
+                    completedMigrations.asReversed().forEach { (oldKey, newKey) ->
+                        runCatching { CloudStreamPlatformStorage.migratePackage(newKey, oldKey) }
+                    }
+                    return@fold AddCloudStreamRepositoryResult.Error(migrationError)
+                }
+
+                synchronized(profileMutationLock) {
+                    oldInstalled.forEach { plugin ->
+                        val pluginId = plugin.metadata.id.value
+                        pluginInstallGenerationById[pluginId] = (pluginInstallGenerationById[pluginId] ?: 0L) + 1L
+                    }
+                }
+                synchronized(refreshJobsLock) { refreshJobs.remove(normalizedOldUrl)?.cancel() }
+
+                _uiState.update { current ->
+                    val oldPluginIds = current.plugins
+                        .filter { it.metadata.repositoryManifestUrl == normalizedOldUrl }
+                        .mapTo(hashSetOf()) { it.metadata.id.value }
+                    current.copy(
+                        repositories = (current.repositories
+                            .filterNot { it.manifest.sourceUrl == normalizedOldUrl } +
+                            CloudStreamRepositoryItem(repository))
+                            .distinctBy { it.manifest.sourceUrl },
+                        plugins = (current.plugins.filterNot { it.metadata.id.value in oldPluginIds } + replacementPlugins)
+                            .distinctBy { it.metadata.id.value }
+                            .sortedBy { it.metadata.name.lowercase() },
+                        registryRevision = current.registryRevision + 1,
+                    )
+                }
+                persist()
+
+                runCatching {
+                    CloudStreamPlatformRuntime.registerNativeRepository(
+                        url = repository.sourceUrl,
+                        name = repository.name,
+                        iconUrl = repository.iconUrl,
+                    )
+                    CloudStreamPlatformRuntime.removeNativeRepository(normalizedOldUrl)
+                }.onFailure { error ->
+                    log.w(error) { "CloudStream replace side effect failed old=$normalizedOldUrl new=${repository.sourceUrl}" }
+                }
+                oldInstalled.forEach { plugin ->
+                    unloadPluginAsync(plugin.metadata.id.value, plugin.metadata.id.storageKey)
+                }
+                AddCloudStreamRepositoryResult.Success(repository)
+            },
+            onFailure = { error ->
+                log.w(error) { "CloudStream repository replace failed old=$normalizedOldUrl new=$manifestUrl" }
+                AddCloudStreamRepositoryResult.Error(error.message ?: "Could not load CloudStream repository")
+            },
+        )
+    }
+
     actual suspend fun discoverRepositories(rawInput: String): Result<Int> {
         initialize()
         val profileId = currentProfileId
@@ -383,17 +504,27 @@ actual object CloudStreamRepository {
         _uiState.value.repositories.forEach { refreshRepository(it.manifest.sourceUrl) }
     }
 
-    actual fun checkForUpdates() {
+    actual fun checkForUpdates(force: Boolean): Boolean {
         initialize()
-        if (!_uiState.value.autoUpdatesEnabled) return
-        if (updateCheckJob?.isActive == true) return
+        if (updateCheckJob?.isActive == true) return false
 
         val profileId = currentProfileId
         val checkGeneration = updateCheckGeneration
         val now = currentEpochMillis()
-        if (shouldThrottleCloudStreamAutoUpdateCheck(lastUpdateCheckProfileId, profileId, lastUpdateCheckEpochMs, now, 6 * 60 * 60 * 1_000L)) return
-        lastUpdateCheckProfileId = profileId
-        lastUpdateCheckEpochMs = now
+        if (!force) {
+            if (!_uiState.value.autoUpdatesEnabled) return false
+            if (
+                shouldThrottleCloudStreamAutoUpdateCheck(
+                    lastUpdateCheckProfileId,
+                    profileId,
+                    lastUpdateCheckEpochMs,
+                    now,
+                    6 * 60 * 60 * 1_000L,
+                )
+            ) return false
+            lastUpdateCheckProfileId = profileId
+            lastUpdateCheckEpochMs = now
+        }
         var updateCheckCompletedSuccessfully = false
         lateinit var job: Job
         job = scope.launch(start = CoroutineStart.LAZY) {
@@ -407,7 +538,7 @@ actual object CloudStreamRepository {
                 if (!shouldContinueCloudStreamAutoUpdate(
                         checkProfileId = profileId,
                         currentProfileId = currentProfileId,
-                        autoUpdatesEnabled = _uiState.value.autoUpdatesEnabled,
+                        autoUpdatesEnabled = force || _uiState.value.autoUpdatesEnabled,
                         checkGeneration = checkGeneration,
                         currentGeneration = updateCheckGeneration,
                     )
@@ -434,7 +565,7 @@ actual object CloudStreamRepository {
                     if (!shouldContinueCloudStreamAutoUpdate(
                             checkProfileId = profileId,
                             currentProfileId = currentProfileId,
-                            autoUpdatesEnabled = _uiState.value.autoUpdatesEnabled,
+                            autoUpdatesEnabled = force || _uiState.value.autoUpdatesEnabled,
                             checkGeneration = checkGeneration,
                             currentGeneration = updateCheckGeneration,
                         )
@@ -452,7 +583,7 @@ actual object CloudStreamRepository {
                     }
                 }
 
-                if (profileId == currentProfileId && _uiState.value.autoUpdatesEnabled && updatedNames.isNotEmpty()) {
+                if (profileId == currentProfileId && updatedNames.isNotEmpty()) {
                     runCatching {
                         com.nuvio.app.features.notifications.EpisodeReleaseNotificationPlatform
                             .showCloudStreamPluginUpdates(updatedNames)
@@ -463,7 +594,7 @@ actual object CloudStreamRepository {
                 updateCheckCompletedSuccessfully = repositoryRefreshesSucceeded && pluginUpdatesSucceeded
             } finally {
                 // A failed or cancelled refresh must not suppress the next eligible check for six hours.
-                if (!updateCheckCompletedSuccessfully && profileId == currentProfileId) {
+                if (!force && !updateCheckCompletedSuccessfully && profileId == currentProfileId) {
                     lastUpdateCheckEpochMs = 0L
                 }
                 if (updateCheckJob === job) updateCheckJob = null
@@ -471,6 +602,7 @@ actual object CloudStreamRepository {
         }
         updateCheckJob = job
         job.start()
+        return true
     }
 
     actual fun setAutoUpdatesEnabled(enabled: Boolean) {
@@ -720,6 +852,43 @@ actual object CloudStreamRepository {
         // State first, then the background unload, so its guard sees the plugin as
         // removed and a reinstall in between is not unloaded.
         unloadPluginAsync(pluginId, plugin.metadata.id.storageKey)
+    }
+
+    actual fun removePluginsInRepository(manifestUrl: String) {
+        initialize()
+        val normalizedUrl = runCatching { normalizeCloudStreamRepositoryUrl(manifestUrl) }.getOrNull() ?: return
+        if (_uiState.value.repositories.none { it.manifest.sourceUrl == normalizedUrl }) return
+        val installedPlugins = _uiState.value.plugins.filter {
+            it.isInstalled && it.metadata.repositoryManifestUrl == normalizedUrl
+        }
+        if (installedPlugins.isEmpty()) return
+        synchronized(profileMutationLock) {
+            installedPlugins.forEach { plugin ->
+                val pluginId = plugin.metadata.id.value
+                pluginInstallGenerationById[pluginId] = (pluginInstallGenerationById[pluginId] ?: 0L) + 1L
+            }
+        }
+        val removedIds = installedPlugins.mapTo(hashSetOf()) { it.metadata.id.value }
+        _uiState.update { current ->
+            current.copy(
+                plugins = current.plugins.map { item ->
+                    if (item.metadata.id.value in removedIds) {
+                        item.copy(
+                            installedVersion = null,
+                            installedAtEpochMs = 0L,
+                            enabled = false,
+                            verified = false,
+                            errorMessage = null,
+                        )
+                    } else item
+                },
+                registryRevision = current.registryRevision + 1,
+            )
+        }
+        persist()
+        installedPlugins.forEach { plugin ->
+            unloadPluginAsync(plugin.metadata.id.value, plugin.metadata.id.storageKey)
+        }
     }
 
     actual suspend fun getMainPage(
