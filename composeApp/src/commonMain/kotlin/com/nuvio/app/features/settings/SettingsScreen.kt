@@ -83,6 +83,7 @@ import com.nuvio.app.features.details.FavoritePerson
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
+import com.nuvio.app.features.sources.sourcesHubSettingsContent
 import com.nuvio.app.features.livetv.LiveTvRepository
 import com.nuvio.app.features.mdblist.MdbListSettings
 import com.nuvio.app.features.mdblist.MdbListSettingsRepository
@@ -928,15 +929,15 @@ private fun MobileSettingsScreen(
                     isTablet = false,
                     uiState = posterCardStyleUiState,
                 )
-                    SettingsPage.ContentDiscovery -> contentDiscoveryContent(
-                        isTablet = false,
-                        onSourcesClick = {
-                            com.nuvio.app.features.sources.SourcesHubFocus.request(null)
-                            onPageChange(SettingsPage.Sources)
-                        },
-                        onCatalogsClick = onCatalogsClick,
-                        onCollectionsClick = onCollectionsClick,
-                    ),
+                SettingsPage.ContentDiscovery -> contentDiscoveryContent(
+                    isTablet = false,
+                    onSourcesClick = {
+                        com.nuvio.app.features.sources.SourcesHubFocus.request(null)
+                        onPageChange(SettingsPage.Sources)
+                    },
+                    onCatalogsClick = onCatalogsClick,
+                    onCollectionsClick = onCollectionsClick,
+                )
                 SettingsPage.Usenet -> usenetSettingsContent(
                     isTablet = false,
                     onSortingClick = { onPageChange(SettingsPage.UsenetSorting) },
@@ -949,7 +950,7 @@ private fun MobileSettingsScreen(
                 SettingsPage.Sources,
                 SettingsPage.Addons,
                 SettingsPage.Plugins,
-                SettingsPage.CloudStream -> com.nuvio.app.features.sources.sourcesHubSettingsContent(
+                SettingsPage.CloudStream -> sourcesHubSettingsContent(
                     isTablet = false,
                     onOpenCloudStreamRepository = { url ->
                         CloudStreamSettingsSelection.repositoryUrl.value = url
@@ -1425,15 +1426,15 @@ private fun TabletSettingsScreen(
                         isTablet = true,
                         uiState = posterCardStyleUiState,
                     )
-                        SettingsPage.ContentDiscovery -> contentDiscoveryContent(
-                            isTablet = true,
-                            onSourcesClick = {
-                                com.nuvio.app.features.sources.SourcesHubFocus.request(null)
-                                onPageChange(SettingsPage.Sources)
-                            },
-                            onCatalogsClick = { openInlinePage(SettingsPage.Catalogs) },
-                            onCollectionsClick = onCollectionsClick,
-                        ),
+                    SettingsPage.ContentDiscovery -> contentDiscoveryContent(
+                        isTablet = true,
+                        onSourcesClick = {
+                            com.nuvio.app.features.sources.SourcesHubFocus.request(null)
+                            onPageChange(SettingsPage.Sources)
+                        },
+                        onCatalogsClick = { openInlinePage(SettingsPage.Catalogs) },
+                        onCollectionsClick = onCollectionsClick,
+                    )
                     SettingsPage.Usenet -> usenetSettingsContent(
                         isTablet = true,
                         onSortingClick = { openInlinePage(SettingsPage.UsenetSorting) },
@@ -1446,7 +1447,7 @@ private fun TabletSettingsScreen(
                     SettingsPage.Sources,
                     SettingsPage.Addons,
                     SettingsPage.Plugins,
-                    SettingsPage.CloudStream -> com.nuvio.app.features.sources.sourcesHubSettingsContent(
+                    SettingsPage.CloudStream -> sourcesHubSettingsContent(
                         isTablet = true,
                         onOpenCloudStreamRepository = { url ->
                             CloudStreamSettingsSelection.repositoryUrl.value = url

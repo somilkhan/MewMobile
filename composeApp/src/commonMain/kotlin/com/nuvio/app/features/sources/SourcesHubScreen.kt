@@ -361,7 +361,9 @@ private fun isCatalogEntryInstalled(entry: SourceCatalogEntry, installed: Source
     return when (entry.kind) {
         SourceCatalogKinds.STREMIO_ADDON -> installed.addons.any { it.manifestUrl.trim().trimEnd('/') == url }
         SourceCatalogKinds.NUVIO_PLUGIN_REPO -> installed.pluginRepositories.any { it.manifestUrl.trim().trimEnd('/') == url }
-        SourceCatalogKinds.CLOUDSTREAM_REPO -> installed.cloudStreamRepositories.any { it.url.trim().trimEnd('/') == url || it.shortName.equals(entry.name, true) }
+        SourceCatalogKinds.CLOUDSTREAM_REPO -> installed.cloudStreamRepositories.any {
+            it.manifest.sourceUrl.trim().trimEnd('/') == url || it.manifest.name.equals(entry.name, true)
+        }
         else -> false
     }
 }
@@ -383,7 +385,7 @@ private fun AddonsSection(
             }
             val q = searchQuery.trim().lowercase()
             val items = uiState.installed.addons.filter { addon ->
-                q.isEmpty() || addon.displayName.lowercase().contains(q) || addon.manifestUrl.lowercase().contains(q)
+                q.isEmpty() || addon.displayTitle.lowercase().contains(q) || addon.manifestUrl.lowercase().contains(q)
             }
             if (items.isEmpty()) {
                 EmptyOrNoResults(searchQuery = searchQuery)
@@ -403,12 +405,13 @@ private fun AddonRow(
     onRemove: (String) -> Unit,
     onToggle: (String, Boolean) -> Unit,
 ) {
+    val addonUrl = addon.manifest?.transportUrl ?: addon.manifestUrl
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Text(text = addon.displayName, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        Text(text = addon.transportUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = addon.displayTitle, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        Text(text = addonUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { onToggle(addon.manifestUrl, !addon.isEnabled) }) {
-                Text(if (addon.isEnabled) stringResource(Res.string.sources_hub_disable) else stringResource(Res.string.sources_hub_enable))
+            TextButton(onClick = { onToggle(addon.manifestUrl, !addon.enabled) }) {
+                Text(if (addon.enabled) stringResource(Res.string.sources_hub_disable) else stringResource(Res.string.sources_hub_enable))
             }
             TextButton(onClick = { onRefresh(addon.manifestUrl) }) { Text(stringResource(Res.string.sources_hub_refresh)) }
             TextButton(onClick = { onRemove(addon.manifestUrl) }) { Text(stringResource(Res.string.sources_hub_remove)) }
@@ -498,10 +501,10 @@ private fun CloudStreamSection(
             }
             val q = searchQuery.trim().lowercase()
             val repos = uiState.installed.cloudStreamRepositories.filter { repo ->
-                q.isEmpty() || repo.name.lowercase().contains(q) || repo.url.lowercase().contains(q)
+                q.isEmpty() || repo.manifest.name.lowercase().contains(q) || repo.manifest.sourceUrl.lowercase().contains(q)
             }
             val plugins = uiState.installed.cloudStreamPlugins.filter { plugin ->
-                q.isEmpty() || plugin.name.lowercase().contains(q) || plugin.internalName.lowercase().contains(q)
+                q.isEmpty() || plugin.metadata.name.lowercase().contains(q) || plugin.metadata.internalName.lowercase().contains(q)
             }
             if (repos.isEmpty() && plugins.isEmpty()) {
                 EmptyOrNoResults(searchQuery = searchQuery)
@@ -524,13 +527,14 @@ private fun CloudStreamRepoRow(
     onRemove: (String) -> Unit,
     onOpen: (String) -> Unit,
 ) {
+    val repoUrl = repo.manifest.sourceUrl
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Text(text = repo.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        Text(text = repo.url, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = repo.manifest.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        Text(text = repoUrl, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { onOpen(repo.url) }) { Text(stringResource(Res.string.sources_hub_open_details)) }
-            TextButton(onClick = { onRefresh(repo.url) }) { Text(stringResource(Res.string.sources_hub_refresh)) }
-            TextButton(onClick = { onRemove(repo.url) }) { Text(stringResource(Res.string.sources_hub_remove)) }
+            TextButton(onClick = { onOpen(repoUrl) }) { Text(stringResource(Res.string.sources_hub_open_details)) }
+            TextButton(onClick = { onRefresh(repoUrl) }) { Text(stringResource(Res.string.sources_hub_refresh)) }
+            TextButton(onClick = { onRemove(repoUrl) }) { Text(stringResource(Res.string.sources_hub_remove)) }
         }
     }
 }
@@ -542,15 +546,16 @@ private fun CloudStreamPluginRow(
     onRemove: (String) -> Unit,
     onOpen: (String) -> Unit,
 ) {
+    val pluginId = plugin.metadata.id.value
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
-        Text(text = plugin.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        Text(text = plugin.internalName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = plugin.metadata.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        Text(text = plugin.metadata.internalName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { onOpen(plugin.internalName) }) { Text(stringResource(Res.string.sources_hub_open_details)) }
-            TextButton(onClick = { onToggle(plugin.internalName, !plugin.isEnabled) }) {
-                Text(if (plugin.isEnabled) stringResource(Res.string.sources_hub_disable) else stringResource(Res.string.sources_hub_enable))
+            TextButton(onClick = { onOpen(pluginId) }) { Text(stringResource(Res.string.sources_hub_open_details)) }
+            TextButton(onClick = { onToggle(pluginId, !plugin.enabled) }) {
+                Text(if (plugin.enabled) stringResource(Res.string.sources_hub_disable) else stringResource(Res.string.sources_hub_enable))
             }
-            TextButton(onClick = { onRemove(plugin.internalName) }) { Text(stringResource(Res.string.sources_hub_remove)) }
+            TextButton(onClick = { onRemove(pluginId) }) { Text(stringResource(Res.string.sources_hub_remove)) }
         }
     }
 }

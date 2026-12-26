@@ -21,6 +21,7 @@ import com.nuvio.app.features.details.MetaScreenSettingsRepository
 import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.buildAddonCatalogRefreshSignature
+import com.nuvio.app.features.sources.sourcesHubSettingsContent
 import com.nuvio.app.features.watchprogress.ContinueWatchingPreferencesRepository
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_account
@@ -193,7 +194,7 @@ fun SourcesSettingsScreen(
                 onBack = onBack,
             )
         }
-        com.nuvio.app.features.sources.sourcesHubSettingsContent(isTablet = false)
+        sourcesHubSettingsContent(isTablet = false)
     }
 }
 
