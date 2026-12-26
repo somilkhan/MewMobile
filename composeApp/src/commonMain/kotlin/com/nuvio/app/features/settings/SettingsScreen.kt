@@ -319,28 +319,67 @@ fun SettingsScreen(
         }
         val scrollToTopRequests = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
         val pageTitles = if (onNavigatePage != null) settingsPageTitles() else emptyMap()
+        val requestedRawPage = remember(currentPage) {
+            runCatching { SettingsPage.valueOf(currentPage) }.getOrDefault(SettingsPage.Root)
+        }
         val page = remember(currentPage) {
-            runCatching { SettingsPage.valueOf(currentPage) }
-                .getOrDefault(SettingsPage.Root)
-                .resolvedDeepLinkTarget()
+            requestedRawPage.resolvedDeepLinkTarget()
         }
         val previousPage = page.previousPage()
 
+        LaunchedEffect(requestedRawPage) {
+            when (requestedRawPage) {
+                SettingsPage.Addons -> com.nuvio.app.features.sources.SourcesHubFocus.request(
+                    com.nuvio.app.features.sources.SourceEcosystemSection.ADDONS
+                )
+                SettingsPage.Plugins -> com.nuvio.app.features.sources.SourcesHubFocus.request(
+                    com.nuvio.app.features.sources.SourceEcosystemSection.PLUGINS
+                )
+                SettingsPage.CloudStream -> com.nuvio.app.features.sources.SourcesHubFocus.request(
+                    com.nuvio.app.features.sources.SourceEcosystemSection.CLOUDSTREAM
+                )
+                else -> Unit
+            }
+        }
+
         fun openPage(targetPage: SettingsPage) {
-            if (!targetPage.isEnabledByPolicy()) return
-            if (targetPage != SettingsPage.NuvioEnhanced) MewHubNotice.pendingPage = null
+            var resolvedTarget = targetPage
+            when (targetPage) {
+                SettingsPage.Addons -> {
+                    com.nuvio.app.features.sources.SourcesHubFocus.request(
+                        com.nuvio.app.features.sources.SourceEcosystemSection.ADDONS
+                    )
+                    resolvedTarget = SettingsPage.Sources
+                }
+                SettingsPage.Plugins -> {
+                    com.nuvio.app.features.sources.SourcesHubFocus.request(
+                        com.nuvio.app.features.sources.SourceEcosystemSection.PLUGINS
+                    )
+                    resolvedTarget = SettingsPage.Sources
+                }
+                SettingsPage.CloudStream -> {
+                    com.nuvio.app.features.sources.SourcesHubFocus.request(
+                        com.nuvio.app.features.sources.SourceEcosystemSection.CLOUDSTREAM
+                    )
+                    resolvedTarget = SettingsPage.Sources
+                }
+                SettingsPage.Sources -> Unit
+                else -> Unit
+            }
+            if (!resolvedTarget.isEnabledByPolicy()) return
+            if (resolvedTarget != SettingsPage.NuvioEnhanced) MewHubNotice.pendingPage = null
             val externalNavigator = onNavigatePage
             if (externalNavigator == null) {
-                currentPage = targetPage.name
+                currentPage = resolvedTarget.name
                 return
             }
-            if (targetPage == SettingsPage.Root && onExternalBack != null) {
+            if (resolvedTarget == SettingsPage.Root && onExternalBack != null) {
                 onExternalBack()
                 return
             }
             externalNavigator(
-                targetPage.name,
-                pageTitles.getValue(targetPage),
+                resolvedTarget.name,
+                pageTitles.getValue(resolvedTarget),
             )
         }
 
@@ -680,11 +719,31 @@ private fun MobileSettingsScreen(
                     SettingsPage.LicensesAttributions -> onLicensesAttributionsClick()
                     SettingsPage.WhatsNew -> onWhatsNewClick()
                     SettingsPage.ContinueWatching -> onContinueWatchingClick()
-                    SettingsPage.Addons -> onAddonsClick()
+                    SettingsPage.Addons -> {
+                        com.nuvio.app.features.sources.SourcesHubFocus.request(
+                            com.nuvio.app.features.sources.SourceEcosystemSection.ADDONS
+                        )
+                        onPageChange(SettingsPage.Sources)
+                    }
                     SettingsPage.Plugins -> {
                         if (AppFeaturePolicy.pluginsEnabled) {
-                            onPluginsClick()
+                            com.nuvio.app.features.sources.SourcesHubFocus.request(
+                                com.nuvio.app.features.sources.SourceEcosystemSection.PLUGINS
+                            )
+                            onPageChange(SettingsPage.Sources)
                         }
+                    }
+                    SettingsPage.CloudStream -> {
+                        if (AppFeaturePolicy.pluginsEnabled) {
+                            com.nuvio.app.features.sources.SourcesHubFocus.request(
+                                com.nuvio.app.features.sources.SourceEcosystemSection.CLOUDSTREAM
+                            )
+                            onPageChange(SettingsPage.Sources)
+                        }
+                    }
+                    SettingsPage.Sources -> {
+                        com.nuvio.app.features.sources.SourcesHubFocus.request(null)
+                        onPageChange(SettingsPage.Sources)
                     }
                     SettingsPage.Homescreen -> onHomescreenClick()
                     SettingsPage.Catalogs -> onCatalogsClick()
@@ -869,17 +928,15 @@ private fun MobileSettingsScreen(
                     isTablet = false,
                     uiState = posterCardStyleUiState,
                 )
-                SettingsPage.ContentDiscovery -> contentDiscoveryContent(
-                    isTablet = false,
-                    showPluginsEntry = AppFeaturePolicy.pluginsEnabled,
-                    onAddonsClick = onAddonsClick,
-                    onPluginsClick = onPluginsClick,
-                    onMediaServersClick = { onPageChange(SettingsPage.MediaServers) },
-                    showCloudStreamEntry = AppFeaturePolicy.pluginsEnabled,
-                    onCloudStreamClick = { onPageChange(SettingsPage.CloudStream) },
-                    onCatalogsClick = onCatalogsClick,
-                    onCollectionsClick = onCollectionsClick,
-                )
+                    SettingsPage.ContentDiscovery -> contentDiscoveryContent(
+                        isTablet = false,
+                        onSourcesClick = {
+                            com.nuvio.app.features.sources.SourcesHubFocus.request(null)
+                            onPageChange(SettingsPage.Sources)
+                        },
+                        onCatalogsClick = onCatalogsClick,
+                        onCollectionsClick = onCollectionsClick,
+                    ),
                 SettingsPage.Usenet -> usenetSettingsContent(
                     isTablet = false,
                     onSortingClick = { onPageChange(SettingsPage.UsenetSorting) },
@@ -889,7 +946,20 @@ private fun MobileSettingsScreen(
                 SettingsPage.UsenetSorting -> usenetSortingContent(isTablet = false)
                 SettingsPage.UsenetDiagnostics -> usenetDiagnosticsContent(isTablet = false)
                 SettingsPage.UsenetStats -> usenetStatsContent(isTablet = false)
-                SettingsPage.Addons -> addonsSettingsContent(addonListRows)
+                SettingsPage.Sources,
+                SettingsPage.Addons,
+                SettingsPage.Plugins,
+                SettingsPage.CloudStream -> com.nuvio.app.features.sources.sourcesHubSettingsContent(
+                    isTablet = false,
+                    onOpenCloudStreamRepository = { url ->
+                        CloudStreamSettingsSelection.repositoryUrl.value = url
+                        onPageChange(SettingsPage.CloudStreamRepositoryDetail)
+                    },
+                    onOpenCloudStreamPlugin = { pluginId ->
+                        CloudStreamSettingsSelection.pluginId.value = pluginId
+                        onPageChange(SettingsPage.CloudStreamProviderDetail)
+                    },
+                )
                 SettingsPage.MediaServers -> mediaServersSettingsContent(
                     isTablet = false,
                     onServerClick = { onPageChange(SettingsPage.MediaServer) },
@@ -898,7 +968,6 @@ private fun MobileSettingsScreen(
                     isTablet = false,
                     onBack = onNavigateBack,
                 )
-                SettingsPage.Plugins -> if (AppFeaturePolicy.pluginsEnabled) pluginsSettingsContent() else addonsSettingsContent(addonListRows)
                 SettingsPage.Homescreen -> homescreenSettingsContent(
                     isTablet = false,
                     heroEnabled = homescreenHeroEnabled,
@@ -1356,17 +1425,15 @@ private fun TabletSettingsScreen(
                         isTablet = true,
                         uiState = posterCardStyleUiState,
                     )
-                    SettingsPage.ContentDiscovery -> contentDiscoveryContent(
-                        isTablet = true,
-                        showPluginsEntry = AppFeaturePolicy.pluginsEnabled,
-                        onAddonsClick = { openInlinePage(SettingsPage.Addons) },
-                        onPluginsClick = { openInlinePage(SettingsPage.Plugins) },
-                        onMediaServersClick = { openInlinePage(SettingsPage.MediaServers) },
-                        showCloudStreamEntry = AppFeaturePolicy.pluginsEnabled,
-                        onCloudStreamClick = { onPageChange(SettingsPage.CloudStream) },
-                        onCatalogsClick = { openInlinePage(SettingsPage.Catalogs) },
-                        onCollectionsClick = onCollectionsClick,
-                    )
+                        SettingsPage.ContentDiscovery -> contentDiscoveryContent(
+                            isTablet = true,
+                            onSourcesClick = {
+                                com.nuvio.app.features.sources.SourcesHubFocus.request(null)
+                                onPageChange(SettingsPage.Sources)
+                            },
+                            onCatalogsClick = { openInlinePage(SettingsPage.Catalogs) },
+                            onCollectionsClick = onCollectionsClick,
+                        ),
                     SettingsPage.Usenet -> usenetSettingsContent(
                         isTablet = true,
                         onSortingClick = { openInlinePage(SettingsPage.UsenetSorting) },
@@ -1376,7 +1443,20 @@ private fun TabletSettingsScreen(
                     SettingsPage.UsenetSorting -> usenetSortingContent(isTablet = true)
                     SettingsPage.UsenetDiagnostics -> usenetDiagnosticsContent(isTablet = true)
                     SettingsPage.UsenetStats -> usenetStatsContent(isTablet = true)
-                    SettingsPage.Addons -> addonsSettingsContent(addonListRows)
+                    SettingsPage.Sources,
+                    SettingsPage.Addons,
+                    SettingsPage.Plugins,
+                    SettingsPage.CloudStream -> com.nuvio.app.features.sources.sourcesHubSettingsContent(
+                        isTablet = true,
+                        onOpenCloudStreamRepository = { url ->
+                            CloudStreamSettingsSelection.repositoryUrl.value = url
+                            onPageChange(SettingsPage.CloudStreamRepositoryDetail)
+                        },
+                        onOpenCloudStreamPlugin = { pluginId ->
+                            CloudStreamSettingsSelection.pluginId.value = pluginId
+                            onPageChange(SettingsPage.CloudStreamProviderDetail)
+                        },
+                    )
                     SettingsPage.MediaServers -> mediaServersSettingsContent(
                         isTablet = true,
                         onServerClick = { openInlinePage(SettingsPage.MediaServer) },
@@ -1385,7 +1465,6 @@ private fun TabletSettingsScreen(
                         isTablet = true,
                         onBack = onNavigateBack,
                     )
-                    SettingsPage.Plugins -> if (AppFeaturePolicy.pluginsEnabled) pluginsSettingsContent() else addonsSettingsContent(addonListRows)
                     SettingsPage.Homescreen -> homescreenSettingsContent(
                         isTablet = true,
                         heroEnabled = homescreenHeroEnabled,

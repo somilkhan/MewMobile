@@ -201,6 +201,11 @@ internal enum class SettingsPage(
         category = SettingsCategory.Watch,
         parentPage = Root,
     ),
+    Sources(
+        titleRes = Res.string.compose_settings_page_sources,
+        category = SettingsCategory.Watch,
+        parentPage = ContentDiscovery,
+    ),
     Addons(
         titleRes = Res.string.compose_settings_page_addons,
         category = SettingsCategory.Watch,
@@ -398,11 +403,17 @@ internal fun resolveDeepLinkTarget(
 }
 
 internal fun SettingsPage.resolvedDeepLinkTarget(): SettingsPage =
-    resolveDeepLinkTarget(
-        target = this,
-        isEnabled = SettingsPage::isEnabledByPolicy,
-        isMewPage = { it.isMewPage },
-    )
+    when (this) {
+        // Legacy source pages are aliases to the canonical Sources hub.
+        SettingsPage.Addons,
+        SettingsPage.Plugins,
+        SettingsPage.CloudStream -> SettingsPage.Sources
+        else -> resolveDeepLinkTarget(
+            target = this,
+            isEnabled = SettingsPage::isEnabledByPolicy,
+            isMewPage = { it.isMewPage },
+        )
+    }
 
 internal fun settingsCategoryForName(name: String): SettingsCategory = when (name) {
     "Account" -> SettingsCategory.You
@@ -427,6 +438,7 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.ContinueWatching -> Icons.Default.History
         SettingsPage.PosterCustomization -> Icons.Default.RoundedCorner
         SettingsPage.ContentDiscovery -> Icons.Default.Explore
+        SettingsPage.Sources -> Icons.Default.Hub
         SettingsPage.Addons -> Icons.Default.Extension
         SettingsPage.Plugins -> Icons.Default.Power
         SettingsPage.MediaServers -> Icons.Default.Dns

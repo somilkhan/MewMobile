@@ -30,6 +30,7 @@ import nuvio.composeapp.generated.resources.compose_settings_page_continue_watch
 import nuvio.composeapp.generated.resources.compose_settings_page_homescreen
 import nuvio.composeapp.generated.resources.compose_settings_page_meta_screen
 import nuvio.composeapp.generated.resources.compose_settings_page_plugins
+import nuvio.composeapp.generated.resources.compose_settings_page_sources
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -176,49 +177,44 @@ fun ContinueWatchingSettingsScreen(
 }
 
 @Composable
-fun AddonsSettingsScreen(
+fun SourcesSettingsScreen(
     onBack: () -> Unit,
+    initialSection: com.nuvio.app.features.sources.SourceEcosystemSection? = null,
 ) {
-    val addonListRows = rememberAddonListRows()
-
+    LaunchedEffect(initialSection) {
+        com.nuvio.app.features.sources.SourcesHubFocus.request(initialSection)
+    }
     NuvioScreen(
         modifier = Modifier.fillMaxSize(),
-        onReorder = ::moveSettingsListRow,
     ) {
         stickyHeader {
             NuvioScreenHeader(
-                title = stringResource(Res.string.compose_settings_page_addons),
+                title = stringResource(Res.string.compose_settings_page_sources),
                 onBack = onBack,
             )
         }
-        addonsSettingsContent(addonListRows)
+        com.nuvio.app.features.sources.sourcesHubSettingsContent(isTablet = false)
     }
+}
+
+@Composable
+fun AddonsSettingsScreen(
+    onBack: () -> Unit,
+) {
+    SourcesSettingsScreen(
+        onBack = onBack,
+        initialSection = com.nuvio.app.features.sources.SourceEcosystemSection.ADDONS,
+    )
 }
 
 @Composable
 fun PluginsSettingsScreen(
     onBack: () -> Unit,
 ) {
-    if (!AppFeaturePolicy.pluginsEnabled) {
-        AddonsSettingsScreen(onBack = onBack)
-        return
-    }
-
-    LaunchedEffect(Unit) {
-        PluginRepository.initialize()
-    }
-
-    NuvioScreen(
-        modifier = Modifier.fillMaxSize(),
-    ) {
-        stickyHeader {
-            NuvioScreenHeader(
-                title = stringResource(Res.string.compose_settings_page_plugins),
-                onBack = onBack,
-            )
-        }
-        pluginsSettingsContent()
-    }
+    SourcesSettingsScreen(
+        onBack = onBack,
+        initialSection = com.nuvio.app.features.sources.SourceEcosystemSection.PLUGINS,
+    )
 }
 
 @Composable

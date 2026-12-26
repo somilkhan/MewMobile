@@ -60,6 +60,25 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
         )
     }
 
+    addPage(
+        page = SettingsPage.Sources,
+        key = "sources-hub",
+        title = stringResource(Res.string.compose_settings_page_sources),
+        description = stringResource(Res.string.settings_content_discovery_sources_description),
+        category = stringResource(SettingsCategory.Watch.labelRes),
+        icon = SettingsPage.Sources.icon,
+    )
+    addRow(
+        page = SettingsPage.Sources,
+        key = "sources-find",
+        title = stringResource(Res.string.sources_hub_section_recommended),
+        description = stringResource(Res.string.sources_hub_discover_note),
+        pageLabel = stringResource(Res.string.compose_settings_page_sources),
+        section = stringResource(Res.string.settings_content_discovery_section_sources),
+        category = stringResource(SettingsCategory.Watch.labelRes),
+        icon = SettingsPage.Sources.icon,
+    )
+
     // Mirror the Plugins search entry (SettingsSearch.kt:587): only offer the page
     // when the flavor enables it; SettingsPage.isEnabledByPolicy() also blocks
     // direct/deep-link navigation to it on store flavors.
