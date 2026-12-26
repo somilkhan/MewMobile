@@ -42,6 +42,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -871,12 +872,9 @@ private fun LazyListScope.cloudStreamRepositoryDetailItems(
     }
 
     item(key = "cloudstream_repository_detail_filters") {
-        val query = rememberSaveable(repositoryUrl) { mutableStateOf("") }
-        val selectedLanguages = rememberSaveable(
-            repositoryUrl,
-            stateSaver = listSaver(save = { it.toList() }, restore = { it.toSet() }),
-        ) { mutableStateOf(emptySet<String>()) }
-        val selectedType = rememberSaveable<String?>(repositoryUrl) { mutableStateOf(null) }
+        val query = remember(repositoryUrl) { mutableStateOf("") }
+        val selectedLanguages = remember(repositoryUrl) { mutableStateOf(emptySet<String>()) }
+        val selectedType = remember(repositoryUrl) { mutableStateOf<String?>(null) }
         val filtered = filterCloudStreamPlugins(
             plugins = repositoryPlugins,
             query = query.value,
@@ -1393,7 +1391,7 @@ private fun CloudStreamRepositoryEditSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val clipboardManager = LocalClipboardManager.current
-    var url by rememberSaveable(initialUrl, initialPrefill) {
+    var url by remember(initialUrl, initialPrefill) {
         mutableStateOf(
             when {
                 initialUrl != null -> initialUrl
