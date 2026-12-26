@@ -30,10 +30,10 @@ interface NuvioPluginSourceAdapterContract {
 class NuvioPluginSourceAdapter(
     override val isSupported: Boolean = true,
     private val state: StateFlow<PluginsUiState> = PluginRepository.uiState,
-    private val addRepository: suspend (String) -> AddPluginRepositoryResult = { PluginRepository.addRepository(it) },
-    private val removeRepository: (String) -> Unit = { PluginRepository.removeRepository(it) },
-    private val refreshRepository: (String) -> Unit = { PluginRepository.refreshRepository(it) },
-    private val toggleScraper: (String, Boolean) -> Unit = { id, enabled ->
+    private val addRepositoryAction: suspend (String) -> AddPluginRepositoryResult = { PluginRepository.addRepository(it) },
+    private val removeRepositoryAction: (String) -> Unit = { PluginRepository.removeRepository(it) },
+    private val refreshRepositoryAction: (String) -> Unit = { PluginRepository.refreshRepository(it) },
+    private val toggleScraperAction: (String, Boolean) -> Unit = { id, enabled ->
         PluginRepository.toggleScraper(id, enabled)
     },
 ) : NuvioPluginSourceAdapterContract {
@@ -44,7 +44,7 @@ class NuvioPluginSourceAdapter(
         if (!isSupported) return unsupported()
         val normalized = url.trim()
         if (normalized.isEmpty()) return failure("invalid_url", "Plugin repository URL is required")
-        return when (val result = addRepository(normalized)) {
+        return when (val result = addRepositoryAction(normalized)) {
             is AddPluginRepositoryResult.Success -> SourceActionResult.Success(
                 message = "Plugin repository added",
                 ecosystem = ecosystem,
@@ -57,7 +57,7 @@ class NuvioPluginSourceAdapter(
         if (!isSupported) return unsupported()
         val normalized = manifestUrl.trim()
         if (normalized.isEmpty()) return failure("invalid_url", "Plugin repository URL is required")
-        removeRepository(normalized)
+        removeRepositoryAction(normalized)
         return SourceActionResult.Success("Plugin repository removed", ecosystem)
     }
 
@@ -65,7 +65,7 @@ class NuvioPluginSourceAdapter(
         if (!isSupported) return unsupported()
         val normalized = manifestUrl.trim()
         if (normalized.isEmpty()) return failure("invalid_url", "Plugin repository URL is required")
-        refreshRepository(normalized)
+        refreshRepositoryAction(normalized)
         return SourceActionResult.Success("Plugin repository refresh started", ecosystem)
     }
 
@@ -73,7 +73,7 @@ class NuvioPluginSourceAdapter(
         if (!isSupported) return unsupported()
         val normalized = scraperId.trim()
         if (normalized.isEmpty()) return failure("invalid_id", "Scraper id is required")
-        toggleScraper(normalized, enabled)
+        toggleScraperAction(normalized, enabled)
         return SourceActionResult.Success(
             message = if (enabled) "Scraper enabled" else "Scraper disabled",
             ecosystem = ecosystem,

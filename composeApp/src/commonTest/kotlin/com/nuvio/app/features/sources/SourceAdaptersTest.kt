@@ -84,15 +84,15 @@ class SourceAdaptersTest {
         val adapter = NuvioPluginSourceAdapter(
             isSupported = true,
             state = MutableStateFlow(PluginsUiState()),
-            addRepository = { url ->
+            addRepositoryAction = { url ->
                 addCalls += url
                 AddPluginRepositoryResult.Success(
                     PluginRepositoryItem(manifestUrl = url, name = "Repo"),
                 )
             },
-            removeRepository = { removeCalls += it },
-            refreshRepository = { refreshCalls += it },
-            toggleScraper = { id, enabled -> toggleCalls += id to enabled },
+            removeRepositoryAction = { removeCalls += it },
+            refreshRepositoryAction = { refreshCalls += it },
+            toggleScraperAction = { id, enabled -> toggleCalls += id to enabled },
         )
 
         val addResult = adapter.addRepositoryByUrl(" https://plugin.example/manifest.json ")
@@ -115,10 +115,10 @@ class SourceAdaptersTest {
         val adapter = NuvioPluginSourceAdapter(
             isSupported = false,
             state = MutableStateFlow(PluginsUiState()),
-            addRepository = { error("should not be called") },
-            removeRepository = { error("should not be called") },
-            refreshRepository = { error("should not be called") },
-            toggleScraper = { _, _ -> error("should not be called") },
+            addRepositoryAction = { error("should not be called") },
+            removeRepositoryAction = { error("should not be called") },
+            refreshRepositoryAction = { error("should not be called") },
+            toggleScraperAction = { _, _ -> error("should not be called") },
         )
 
         val result = adapter.refreshRepository("https://plugin.example/manifest.json")
