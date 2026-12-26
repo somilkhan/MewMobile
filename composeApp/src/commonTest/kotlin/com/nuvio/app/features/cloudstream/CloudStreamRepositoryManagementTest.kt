@@ -61,13 +61,13 @@ class CloudStreamRepositoryManagementTest {
     ): CloudStreamPluginItem {
         return CloudStreamPluginItem(
             metadata = CloudStreamPluginMetadata(
-                id = CloudStreamPluginId(repositoryUrl, "internal-$suffix"),
+                id = CloudStreamPluginId(repositoryUrl, "id-$suffix"),
                 repositoryManifestUrl = repositoryUrl,
                 packageUrl = "https://example.com/$suffix.cs3",
                 status = CloudStreamPluginStatus.Ok,
                 version = 1,
                 name = "Plugin $suffix",
-                internalName = "internal-$suffix",
+                internalName = "id-$suffix",
                 authors = emptyList(),
                 description = null,
                 fileSize = null,
@@ -76,14 +76,14 @@ class CloudStreamRepositoryManagementTest {
                 tvTypes = emptyList(),
                 rawTvTypes = emptyList(),
                 iconUrl = null,
-                apiVersion = "1.0.0",
+                apiVersion = 1,
                 fileHash = null,
                 fileHashUnparseable = false,
             ),
             compatibility = CloudStreamCompatibility(
                 runtimeKind = if (runnable) CloudStreamRuntimeKind.PrecompiledCrossPlatformAdapter else CloudStreamRuntimeKind.UnsupportedAndroidDex,
                 platformSupport = if (runnable) CloudStreamPlatformSupport.AndroidAndIos else CloudStreamPlatformSupport.Unsupported,
-                reasons = emptyList(),
+                reason = "test",
             ),
             installedVersion = if (installed) 1 else null,
             installedAtEpochMs = if (installed) 1L else 0L,
@@ -91,9 +91,6 @@ class CloudStreamRepositoryManagementTest {
             verified = verified,
             isInstalling = false,
             errorMessage = null,
-        ).let { item ->
-            // make id stable for assertion
-            item.copy(metadata = item.metadata.copy(id = CloudStreamPluginId(repositoryUrl, "id-$suffix")))
-        }
+        )
     }
 }
