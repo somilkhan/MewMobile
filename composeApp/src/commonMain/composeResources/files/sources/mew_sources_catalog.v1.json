@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "catalogId": "mew-curated",
+  "generatedAt": "2026-12-26T00:00:00Z",
+  "entries": [
+    {
+      "id": "mew-default-stremio-addon-placeholder",
+      "kind": "stremio_addon",
+      "name": "TODO: Vetted Stremio addon (Mew-maintained)",
+      "description": "Placeholder catalog entry. Replace with a vetted Stremio addon manifest URL before enabling as a real default.",
+      "manifestUrl": "https://example.invalid/mew/todo-stremio-addon/manifest.json",
+      "homepageUrl": "https://example.invalid/mew/todo-stremio-addon",
+      "provenance": {
+        "source": "mew-curated",
+        "maintainer": "Mew maintainers",
+        "note": "TODO: replace with vetted default. Metadata only; no code bundled.",
+        "credit": "TODO"
+      },
+      "targets": ["android", "ios", "desktop"],
+      "badges": ["default", "todo", "addon"],
+      "defaultSeed": true,
+      "minAppVersion": null
+    },
+    {
+      "id": "mew-default-nuvio-plugin-repo-placeholder",
+      "kind": "nuvio_plugin_repo",
+      "name": "TODO: Vetted Nuvio plugin repo (Mew-maintained)",
+      "description": "Placeholder catalog entry. Replace with a vetted Mew/Nuvio JS plugin repository manifest URL before enabling as a real default.",
+      "manifestUrl": "https://example.invalid/mew/todo-nuvio-plugin-repo/manifest.json",
+      "homepageUrl": "https://example.invalid/mew/todo-nuvio-plugin-repo",
+      "provenance": {
+        "source": "mew-curated",
+        "maintainer": "Mew maintainers",
+        "note": "TODO: replace with vetted default. Metadata only; no plugin code downloaded until explicit install.",
+        "credit": "TODO"
+      },
+      "targets": ["android", "ios", "desktop"],
+      "badges": ["default", "todo", "plugin_repo"],
+      "defaultSeed": true,
+      "minAppVersion": null
+    },
+    {
+      "id": "mew-default-cloudstream-repo-placeholder",
+      "kind": "cloudstream_repo",
+      "name": "TODO: Vetted CloudStream repo (Mew-maintained)",
+      "description": "Placeholder catalog entry. Replace with a vetted CloudStream repository URL before enabling as a real default. Android full builds only; metadata/repo entry only, no package mutation.",
+      "manifestUrl": "https://example.invalid/mew/todo-cloudstream-repo/repo.json",
+      "homepageUrl": "https://example.invalid/mew/todo-cloudstream-repo",
+      "provenance": {
+        "source": "mew-curated",
+        "maintainer": "Mew maintainers",
+        "note": "TODO: replace with vetted default. Metadata only; CloudStream repo registration/install happens only via explicit user action.",
+        "credit": "TODO"
+      },
+      "targets": ["android"],
+      "badges": ["default", "todo", "cloudstream_repo", "android_full"],
+      "defaultSeed": true,
+      "minAppVersion": null
+    }
+  ]
+}
