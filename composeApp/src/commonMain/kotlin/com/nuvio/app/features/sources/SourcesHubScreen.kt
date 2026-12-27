@@ -51,7 +51,6 @@ import com.nuvio.app.features.sources.catalog.SourceCatalogKinds
 import com.nuvio.app.features.sources.catalog.SourcesCatalogRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.sources_hub_action_failed
@@ -157,7 +156,7 @@ private fun SourcesHubScreen(
     val filter = runCatching { SourceListFilter.valueOf(filterName) }.getOrDefault(SourceListFilter.ALL)
     var urlInput by rememberSaveable { mutableStateOf("") }
     var localNotice by remember { mutableStateOf<String?>(null) }
-    val nowEpochMs = Clock.System.now().toEpochMilliseconds()
+    val nowEpochMs = kotlin.time.Clock.System.now().toEpochMilliseconds()
 
     LaunchedEffect(Unit) {
         viewModel.syncInstalledStates()
