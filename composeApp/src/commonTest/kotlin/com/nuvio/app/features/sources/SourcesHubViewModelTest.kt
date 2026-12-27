@@ -144,6 +144,39 @@ class SourcesHubViewModelTest {
     }
 
     @Test
+    fun `dismissal offers undo and restore clears it and shows entry again`() = runTest {
+        val store = RecommendedSourceStateStore(InMemoryRecommendedSourceStateStorage())
+        val vm = createViewModel(
+            catalogRepo = SourcesCatalogRepository(bundledLoader = { VALID_BUNDLED_JSON }),
+            recommendationStore = store,
+        )
+        vm.loadBundledCatalog()
+
+        vm.dismissRecommendation("addon-1")
+        assertEquals("addon-1", vm.uiState.value.lastDismissedRecommendationId)
+        assertTrue("addon-1" !in vm.uiState.value.visibleCatalogEntries.map { it.id })
+        // Expiry of the banner only drops the Undo offer, not the dismissal.
+        vm.clearDismissUndo()
+        assertNull(vm.uiState.value.lastDismissedRecommendationId)
+        assertTrue("addon-1" !in vm.uiState.value.visibleCatalogEntries.map { it.id })
+
+        vm.restoreRecommendation("addon-1")
+        assertNull(vm.uiState.value.lastDismissedRecommendationId)
+        assertTrue("addon-1" in vm.uiState.value.visibleCatalogEntries.map { it.id })
+    }
+
+    @Test
+    fun `restore of a different recommendation keeps the undo offer`() = runTest {
+        val store = RecommendedSourceStateStore(InMemoryRecommendedSourceStateStorage())
+        val vm = createViewModel(recommendationStore = store)
+
+        vm.dismissRecommendation("addon-1")
+        vm.restoreRecommendation("plugin-1")
+
+        assertEquals("addon-1", vm.uiState.value.lastDismissedRecommendationId)
+    }
+
+    @Test
     fun `installCatalogEntry routes by kind to correct adapter`() = runTest {
         val stremio = FakeStremioAdapter()
         val nuvio = FakeNuvioAdapter()

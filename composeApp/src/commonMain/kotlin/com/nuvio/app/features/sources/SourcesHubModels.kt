@@ -47,6 +47,8 @@ data class SourcesHubUiState(
     val catalog: SourcesHubCatalogState = SourcesHubCatalogState(),
     val installed: SourcesHubInstalledState = SourcesHubInstalledState(),
     val dismissedDefaultIds: Set<String> = emptySet(),
+    /** Most recently dismissed recommendation, while its Undo action is still offered. */
+    val lastDismissedRecommendationId: String? = null,
     val lastActionMessage: String? = null,
     val lastActionError: NormalizedSourceError? = null,
 ) {

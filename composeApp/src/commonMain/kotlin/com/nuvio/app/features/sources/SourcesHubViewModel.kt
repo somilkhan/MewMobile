@@ -167,12 +167,29 @@ class SourcesHubViewModel(
 
     fun dismissRecommendation(sourceId: String) {
         val updated = recommendedStateStore.dismiss(sourceId)
-        _uiState.update { it.copy(dismissedDefaultIds = updated.dismissedDefaultIds) }
+        _uiState.update {
+            it.copy(
+                dismissedDefaultIds = updated.dismissedDefaultIds,
+                // Dismissal is safely reversible via restoreRecommendation, so offer Undo.
+                lastDismissedRecommendationId = sourceId.trim().takeIf { id -> id.isNotEmpty() },
+            )
+        }
     }
 
     fun restoreRecommendation(sourceId: String) {
         val updated = recommendedStateStore.restore(sourceId)
-        _uiState.update { it.copy(dismissedDefaultIds = updated.dismissedDefaultIds) }
+        _uiState.update { state ->
+            state.copy(
+                dismissedDefaultIds = updated.dismissedDefaultIds,
+                lastDismissedRecommendationId = state.lastDismissedRecommendationId
+                    ?.takeUnless { it == sourceId.trim() },
+            )
+        }
+    }
+
+    /** Drops the transient Undo offer (e.g. after its timeout). The dismissal itself stays. */
+    fun clearDismissUndo() {
+        _uiState.update { it.copy(lastDismissedRecommendationId = null) }
     }
 
     suspend fun installCatalogEntry(entry: SourceCatalogEntry): SourceActionResult {
