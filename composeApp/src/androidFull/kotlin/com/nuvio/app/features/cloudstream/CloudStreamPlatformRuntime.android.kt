@@ -498,7 +498,6 @@ internal actual object CloudStreamPlatformRuntime {
         // Mew does not run that Application, so initialize the shared client explicitly
         // before any third-party extension can call app.get().
         app.initClient(context)
-        runCatching { insecureApp.initClient(context, ignoreSSL = true) }
         runCatching {
             val client = OkHttpClient.Builder()
                 .followRedirects(true)
@@ -506,7 +505,6 @@ internal actual object CloudStreamPlatformRuntime {
                 .retryOnConnectionFailure(true)
                 .build()
             app.baseClient = client
-            runCatching { insecureApp.baseClient = client }
             RuntimeDiagnostics.recordLog("cs-http baseClient configured redirects+retry")
         }.onFailure {
             RuntimeDiagnostics.recordLog("cs-http baseClient configure failed err=${it.javaClass.simpleName}")
@@ -515,7 +513,6 @@ internal actual object CloudStreamPlatformRuntime {
         // That removes the upstream 120s provider execution guard, so the shared NiceHttp
         // client must not inherit a shorter runtime default from the embedded CloudStream AAR.
         app.defaultTimeOut = DEFAULT_HTTP_TIMEOUT_SECONDS
-        runCatching { insecureApp.defaultTimeOut = DEFAULT_HTTP_TIMEOUT_SECONDS }
         hostInitialized = true
         RuntimeDiagnostics.recordLog(
             "CloudStream HTTP client initialized defaultTimeoutSeconds=${app.defaultTimeOut}",
@@ -553,7 +550,7 @@ internal actual object CloudStreamPlatformRuntime {
         }
         runCatching {
             val activity = activityReference?.get()
-            if (activity != null) CommonActivity.activity = activity
+            if (activity != null) CommonActivity.setActivityInstance(activity)
         }
     }
 
