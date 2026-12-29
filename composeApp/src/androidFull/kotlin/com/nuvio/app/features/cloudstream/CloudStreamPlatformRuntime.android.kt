@@ -508,7 +508,7 @@ internal actual object CloudStreamPlatformRuntime {
 
     }
 
-    private fun installMewExtractorOverrides() {
+    internal fun installMewExtractorOverrides() {
         val wanted = MewHubCloudOverride()
         val existing = extractorApis.filter { it.name.equals(wanted.name, ignoreCase = true) && it.mainUrl == wanted.mainUrl }
         if (existing.any { it is MewHubCloudOverride }) return
