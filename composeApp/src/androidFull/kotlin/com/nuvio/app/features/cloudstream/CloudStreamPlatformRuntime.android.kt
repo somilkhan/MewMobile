@@ -487,7 +487,10 @@ internal actual object CloudStreamPlatformRuntime {
         setContext(context)
         installSyncIdPrefixes()
 
-        if (hostInitialized) return
+        if (hostInitialized) {
+            installMewExtractorOverrides()
+            return
+        }
 
         // CloudStream normally initializes NiceHttp from its Application lifecycle.
         // Mew does not run that Application, so initialize the shared client explicitly
@@ -501,7 +504,25 @@ internal actual object CloudStreamPlatformRuntime {
         RuntimeDiagnostics.recordLog(
             "CloudStream HTTP client initialized defaultTimeoutSeconds=${app.defaultTimeOut}",
         )
+        installMewExtractorOverrides()
 
+    }
+
+    private fun installMewExtractorOverrides() {
+        val wanted = MewHubCloudOverride()
+        val existing = extractorApis.filter { it.name.equals(wanted.name, ignoreCase = true) && it.mainUrl == wanted.mainUrl }
+        if (existing.any { it is MewHubCloudOverride }) return
+        if (existing.isNotEmpty()) {
+            extractorApis.removeAll(existing.toSet())
+            RuntimeDiagnostics.recordLog(
+                "cs-extractor-override replaced name=${wanted.name} mainUrl=${wanted.mainUrl} removed=${existing.size}",
+            )
+        } else {
+            RuntimeDiagnostics.recordLog(
+                "cs-extractor-override installed name=${wanted.name} mainUrl=${wanted.mainUrl}",
+            )
+        }
+        extractorApis.add(0, wanted)
     }
 
     /**
