@@ -856,9 +856,20 @@ private fun CloudStreamSearchItem.matchScore(requestedTitle: String, requestedYe
         candidateYear != null -> 1
         else -> 0
     }
+    val requestedTokens = requestedCanonical.split(' ').filter { it.length >= 2 }.distinct()
+    val candidateTokens = candidateCanonical.split(' ').filter { it.isNotBlank() }.toSet()
+    val allTokensPresent = requestedTokens.isNotEmpty() && requestedTokens.all { it in candidateTokens }
+    val containment = requestedCanonical.length >= 4 && (
+        candidateCanonical == requestedCanonical ||
+        candidateCanonical.startsWith("$requestedCanonical ") ||
+        candidateCanonical.contains(" $requestedCanonical ") ||
+        candidateCanonical.endsWith(" $requestedCanonical")
+    )
     return when {
         candidateTitle == requestedTitle -> 100 + yearBonus
         candidateCanonical == requestedCanonical -> 90 + yearBonus
+        containment -> 82 + yearBonus
+        allTokensPresent && requestedTokens.size >= 2 -> 76 + yearBonus
         else -> null
     }
 }

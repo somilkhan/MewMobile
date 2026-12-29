@@ -35,6 +35,7 @@ import com.lagradost.cloudstream3.plugins.PluginData
 import com.lagradost.cloudstream3.plugins.PluginManager
 import com.lagradost.cloudstream3.network.initClient
 import com.lagradost.cloudstream3.syncproviders.SyncIdName
+import okhttp3.OkHttpClient
 import com.lagradost.cloudstream3.utils.DrmExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLink
 import com.lagradost.cloudstream3.utils.ExtractorLinkType
@@ -485,6 +486,7 @@ internal actual object CloudStreamPlatformRuntime {
         activityReference?.get()?.let(CommonActivity::setActivityInstance)
         CloudStreamApp.context = context
         setContext(context)
+        installCloudStreamCompatContexts(context)
         installSyncIdPrefixes()
 
         if (hostInitialized) {
@@ -496,16 +498,63 @@ internal actual object CloudStreamPlatformRuntime {
         // Mew does not run that Application, so initialize the shared client explicitly
         // before any third-party extension can call app.get().
         app.initClient(context)
+        runCatching { insecureApp.initClient(context, ignoreSSL = true) }
+        runCatching {
+            val client = OkHttpClient.Builder()
+                .followRedirects(true)
+                .followSslRedirects(true)
+                .retryOnConnectionFailure(true)
+                .build()
+            app.baseClient = client
+            runCatching { insecureApp.baseClient = client }
+            RuntimeDiagnostics.recordLog("cs-http baseClient configured redirects+retry")
+        }.onFailure {
+            RuntimeDiagnostics.recordLog("cs-http baseClient configure failed err=${it.javaClass.simpleName}")
+        }
         // Mew invokes MainAPI directly rather than through CloudStream's APIRepository.
         // That removes the upstream 120s provider execution guard, so the shared NiceHttp
         // client must not inherit a shorter runtime default from the embedded CloudStream AAR.
         app.defaultTimeOut = DEFAULT_HTTP_TIMEOUT_SECONDS
+        runCatching { insecureApp.defaultTimeOut = DEFAULT_HTTP_TIMEOUT_SECONDS }
         hostInitialized = true
         RuntimeDiagnostics.recordLog(
             "CloudStream HTTP client initialized defaultTimeoutSeconds=${app.defaultTimeOut}",
         )
         installMewExtractorOverrides()
 
+    }
+
+    private fun installCloudStreamCompatContexts(context: Context) {
+        // Some extensions read AcraApplication/AppContextUtils globals that CloudStream sets in Application.onCreate().
+        // Mew doesn't run CloudStream's Application, so set them reflectively when present.
+        listOf(
+            "com.lagradost.cloudstream3.AcraApplication" to "context",
+            "com.lagradost.cloudstream3.utils.AppContextUtils" to "context",
+            "com.lagradost.cloudstream3.utils.AppContextUtils" to "appContext",
+        ).forEach { (className, fieldName) ->
+            runCatching {
+                val cls = Class.forName(className)
+                val field = cls.getDeclaredField(fieldName)
+                field.isAccessible = true
+                val cur = runCatching { field.get(null) }.getOrNull()
+                if (cur == null) {
+                    field.set(null, context)
+                    RuntimeDiagnostics.recordLog("cs-compat-context set ${className.substringAfterLast('.')}.$fieldName")
+                }
+            }
+        }
+        runCatching {
+            val cls = Class.forName("com.lagradost.cloudstream3.AcraApplication")
+            val activity = activityReference?.get()
+            if (activity != null) {
+                val m = cls.methods.firstOrNull { it.name == "setActivity" && it.parameterTypes.size == 1 }
+                m?.invoke(null, activity)
+            }
+        }
+        runCatching {
+            val activity = activityReference?.get()
+            if (activity != null) CommonActivity.activity = activity
+        }
     }
 
     internal fun installMewExtractorOverrides() {
@@ -1022,7 +1071,10 @@ private class AndroidDexCloudStreamProvider(
             }.awaitAll()
         }
 
-        if (results.isEmpty()) throw lastError ?: IllegalStateException("CloudStream provider returned no results")
+        if (results.isEmpty()) {
+            lastError?.let { log.w(it) { "CloudStream search empty apiCount=${providers.size} query=$query" } }
+            return@withContext emptyList()
+        }
         synchronized(results) { results.toList().distinctBy { it.data } }
     }
     override suspend fun loadByExternalId(externalId: String): CloudStreamLoadItem? = withContext(Dispatchers.IO) {
