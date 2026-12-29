@@ -44,11 +44,24 @@ internal class MewHubCloudOverride : ExtractorApi() {
             if ("hubcloud.php" in realUrl) {
                 realUrl
             } else {
-                val rawHref = app.get(realUrl).document.select("#download").attr("href")
-                if (rawHref.startsWith("http", ignoreCase = true)) {
-                    rawHref
+                val doc = app.get(realUrl).document
+                val rawHref = doc.select("#download").attr("href")
+                val fromDownload = when {
+                    rawHref.startsWith("http", ignoreCase = true) -> rawHref
+                    rawHref.isNotBlank() -> baseUrl.trimEnd('/') + "/" + rawHref.trimStart('/')
+                    else -> ""
+                }
+                if (fromDownload.isNotBlank()) {
+                    fromDownload
                 } else {
-                    baseUrl.trimEnd('/') + "/" + rawHref.trimStart('/')
+                    // New HubCloud /drive/<id> interstitial: JS sets S.link to gamerxyt hubcloud.php.
+                    val scriptText = doc.select("script").joinToString("\n") { it.data() }
+                    val link = Regex("""(?:\"link\"|'link')\s*:\s*\"(https?://[^\"\\]+)\"""")
+                        .find(scriptText)?.groupValues?.getOrNull(1)
+                        ?.replace("\\/", "/")
+                        ?: Regex("""https?://[^\s\"'\\]+hubcloud\.php\?[^\s\"'\\]+""")
+                            .find(scriptText)?.value?.replace("\\/", "/")
+                    link.orEmpty()
                 }
             }
         } catch (e: Exception) {
