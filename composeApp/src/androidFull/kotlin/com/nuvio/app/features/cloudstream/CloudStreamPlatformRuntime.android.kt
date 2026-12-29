@@ -1000,9 +1000,15 @@ private class AndroidDexCloudStreamProvider(
                                 "CloudStream search api=${api.name} query=$query returned=${items.size} " +
                                     "sample=${items.take(3).joinToString { it.name }}"
                             }
+                            RuntimeDiagnostics.recordLog(
+                                "cs-search provider=${api.name} query=${query.take(80)} returned=${items.size}",
+                            )
                             results += items.map { it.toNuvioSearchItem(api) }
                         }.onFailure { error ->
                             synchronized(results) { lastError = error }
+                            RuntimeDiagnostics.recordLog(
+                                "cs-search-fail provider=${api.name} query=${query.take(80)} err=${error.javaClass.simpleName}:${(error.message ?: "").take(120)}",
+                            )
                             log.w(error) { "CloudStream search failed api=${api.name}" }
                         }
                     }
