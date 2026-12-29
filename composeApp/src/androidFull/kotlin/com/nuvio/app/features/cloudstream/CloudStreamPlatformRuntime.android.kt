@@ -522,6 +522,44 @@ internal actual object CloudStreamPlatformRuntime {
         android.util.Log.i("NuvioPlayerDiag", "cs-extractor-override active name=${wanted.name} mainUrl=${wanted.mainUrl} removed=${existing.size}")
     }
 
+    private fun needsMewHubCloudResolve(url: String): Boolean {
+        val lower = url.lowercase()
+        val uri = runCatching { java.net.URI(url) }.getOrNull()
+        val host = uri?.host?.lowercase().orEmpty()
+        val path = uri?.path?.lowercase().orEmpty()
+        return (host.contains("hubcloud") && (path.startsWith("/drive/") || path.contains("/d/"))) ||
+            lower.contains("hubcloud.php?") ||
+            (host.contains("gamerxyt") && path.contains("hubcloud.php"))
+    }
+
+    internal suspend fun resolveKnownPageLinks(links: List<ExtractorLink>): List<ExtractorLink> {
+        if (links.none { needsMewHubCloudResolve(it.url) }) return links
+        val out = mutableListOf<ExtractorLink>()
+        val resolver = MewHubCloudOverride()
+        for (link in links) {
+            val url = link.url
+            if (!needsMewHubCloudResolve(url)) {
+                out += link
+                continue
+            }
+            val resolved = mutableListOf<ExtractorLink>()
+            runCatching {
+                resolver.getUrl(url = url, referer = link.referer, subtitleCallback = { }, callback = { resolved += it })
+            }.onFailure { e ->
+                log.w(e) { "MewHubCloud resolve failed urlHost=${runCatching { java.net.URI(url).host }.getOrNull()}" }
+                RuntimeDiagnostics.recordLog("cs-hubcloud-resolve-fail host=${runCatching { java.net.URI(url).host }.getOrNull()} err=${e.javaClass.simpleName}")
+            }
+            if (resolved.isEmpty()) {
+                RuntimeDiagnostics.recordLog("cs-hubcloud-resolve-empty host=${runCatching { java.net.URI(url).host }.getOrNull()} path=${runCatching { java.net.URI(url).path }.getOrNull()}")
+                out += link
+            } else {
+                RuntimeDiagnostics.recordLog("cs-hubcloud-resolved count=${resolved.size} host=${runCatching { java.net.URI(url).host }.getOrNull()}")
+                out += resolved
+            }
+        }
+        return out
+    }
+
     /**
      * UPSTREAM: AccountManager.initMainAPI() assigns these before any plugin loads. The
      * library defaults are all "", so without it LoadResponse.addMalId/addAniListId and
@@ -1107,12 +1145,13 @@ private class AndroidDexCloudStreamProvider(
         val emittedLinks = synchronized(links) { links.toList() }
         // ExtractorLinkPlayList has url = "" and DrmExtractorLink needs a DRM session; Mew's
         // player supports neither, so exposing them only produces streams that cannot start.
-        val linkSnapshot = emittedLinks.filter { link -> link.url.isNotBlank() && link !is DrmExtractorLink }
-        if (linkSnapshot.size != emittedLinks.size) {
+        val filteredLinks = emittedLinks.filter { link -> link.url.isNotBlank() && link !is DrmExtractorLink }
+        if (filteredLinks.size != emittedLinks.size) {
             RuntimeDiagnostics.recordLog(
-                "cs-load-links-unsupported provider=${api.name} dropped=${emittedLinks.size - linkSnapshot.size}",
+                "cs-load-links-unsupported provider=${api.name} dropped=${emittedLinks.size - filteredLinks.size}",
             )
         }
+        val linkSnapshot = CloudStreamPlatformRuntime.resolveKnownPageLinks(filteredLinks)
 
         RuntimeDiagnostics.recordLog(
             "cs-load-links-result provider=${api.name} completed=${completed != null} " +
