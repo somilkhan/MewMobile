@@ -1054,7 +1054,7 @@ private class AndroidDexCloudStreamProvider(
     }
 
     override suspend fun loadLinks(data: String): List<CloudStreamPlaybackSource> = withContext(Dispatchers.IO) {
-        installMewExtractorOverrides()
+        CloudStreamPlatformRuntime.installMewExtractorOverrides()
         val route = decodeAndroidDexRoute(data)
         val api = findProvider(route.providerClassName)
         // UPSTREAM: APIRepository.loadLinks returns false without calling the provider.
