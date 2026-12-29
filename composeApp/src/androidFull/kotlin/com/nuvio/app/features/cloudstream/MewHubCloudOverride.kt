@@ -79,8 +79,9 @@ internal class MewHubCloudOverride : ExtractorApi() {
             return
         }
 
-        buttons.amap { element ->
-            val link = element.attr("href")
+        for (element in buttons) {
+            val link = element.attr("href").trim()
+            if (link.isBlank()) continue
             val text = element.text().ifBlank { element.attr("id") }
 
             when {
