@@ -54,14 +54,16 @@ internal class MewHubCloudOverride : ExtractorApi() {
                 if (fromDownload.isNotBlank()) {
                     fromDownload
                 } else {
-                    // New HubCloud /drive/<id> interstitial: JS sets S.link to gamerxyt hubcloud.php.
+                    // New HubCloud /drive/<id> interstitial: JS sets S.link to gamerxyt hubcloud.php
+                    // or directly to a workers.dev/r2 download URL (TBOX countdown page).
                     val scriptText = doc.select("script").joinToString("\n") { it.data() }
-                    val link = Regex("""(?:\"link\"|'link')\s*:\s*\"(https?://[^\"\\]+)\"""")
+                    val fromSLink = Regex("""(?:\"link\"|'link')\s*:\s*\"((?:[^\"\\]|\\.)*)\"""")
                         .find(scriptText)?.groupValues?.getOrNull(1)
                         ?.replace("\\/", "/")
-                        ?: Regex("""https?://[^\s\"'\\]+hubcloud\.php\?[^\s\"'\\]+""")
-                            .find(scriptText)?.value?.replace("\\/", "/")
-                    link.orEmpty()
+                        ?.takeIf { it.startsWith("http") }
+                    val fromHubCloudPhp = Regex("""https?://[^\s\"'\\]+hubcloud\.php\?[^\s\"'\\]+""")
+                        .find(scriptText)?.value?.replace("\\/", "/")
+                    (fromSLink ?: fromHubCloudPhp).orEmpty()
                 }
             }
         } catch (e: Exception) {
@@ -71,6 +73,21 @@ internal class MewHubCloudOverride : ExtractorApi() {
 
         if (href.isBlank()) {
             Log.w(tag, "No valid href found")
+            return
+        }
+
+        val hrefHost = runCatching { URI(href).host?.lowercase().orEmpty() }.getOrDefault("")
+        val hrefIsPage = href.contains("hubcloud.php", ignoreCase = true) ||
+            (hrefHost.contains("hubcloud") && runCatching { URI(href).path.orEmpty() }.getOrDefault("").startsWith("/drive/"))
+        if (!hrefIsPage) {
+            // TBOX /drive/zd pages expose the final worker/R2 URL directly in S.link.
+            callback.invoke(
+                newExtractorLink(
+                    "$referer [TBOX]",
+                    "$referer [TBOX]",
+                    href,
+                ) { this.quality = Qualities.Unknown.value }
+            )
             return
         }
 
