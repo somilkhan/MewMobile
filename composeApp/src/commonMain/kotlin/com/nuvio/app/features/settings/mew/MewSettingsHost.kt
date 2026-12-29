@@ -31,7 +31,6 @@ import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.streams.StreamSourcePreferencesRepository
 import com.nuvio.app.features.details.FavoritePerson
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
-import com.nuvio.app.features.sources.sourcesHubSettingsContent
 
 /**
  * CloudStream page selection, shared for the process lifetime.
@@ -123,7 +122,6 @@ internal fun ProvideMewSettingsHost(
 
 /** Mew pages rendered by [mewSettingsPageContent] outside the section-driven content. */
 internal val mewExplicitSettingsPages: Set<SettingsPage> = setOf(
-    SettingsPage.Sources,
     SettingsPage.FavoriteActors,
     SettingsPage.CloudStream,
     SettingsPage.CloudStreamRepositoryDetail,
@@ -165,17 +163,6 @@ internal fun LazyListScope.mewSettingsPageContent(
         SettingsPage.AiAssistant -> aiAssistantSettingsContent(
             isTablet = isTablet,
             settings = host.aiAssistantSettings,
-        )
-        SettingsPage.Sources -> sourcesHubSettingsContent(
-            isTablet = isTablet,
-            onOpenCloudStreamRepository = { url ->
-                host.cloudStreamSettings?.selectedRepositoryUrl?.value = url
-                onPageChange(SettingsPage.CloudStreamRepositoryDetail)
-            },
-            onOpenCloudStreamPlugin = { pluginId ->
-                host.cloudStreamSettings?.selectedPluginId?.value = pluginId
-                onPageChange(SettingsPage.CloudStreamProviderDetail)
-            },
         )
         else -> Unit
     }
