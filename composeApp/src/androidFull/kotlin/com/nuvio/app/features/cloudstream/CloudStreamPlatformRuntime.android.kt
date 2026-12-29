@@ -514,15 +514,12 @@ internal actual object CloudStreamPlatformRuntime {
         if (existing.any { it is MewHubCloudOverride }) return
         if (existing.isNotEmpty()) {
             extractorApis.removeAll(existing.toSet())
-            RuntimeDiagnostics.recordLog(
-                "cs-extractor-override replaced name=${wanted.name} mainUrl=${wanted.mainUrl} removed=${existing.size}",
-            )
-        } else {
-            RuntimeDiagnostics.recordLog(
-                "cs-extractor-override installed name=${wanted.name} mainUrl=${wanted.mainUrl}",
-            )
         }
         extractorApis.add(0, wanted)
+        RuntimeDiagnostics.recordLog(
+            "cs-extractor-override active name=${wanted.name} mainUrl=${wanted.mainUrl} removed=${existing.size}",
+        )
+        android.util.Log.i("NuvioPlayerDiag", "cs-extractor-override active name=${wanted.name} mainUrl=${wanted.mainUrl} removed=${existing.size}")
     }
 
     /**
@@ -1057,6 +1054,7 @@ private class AndroidDexCloudStreamProvider(
     }
 
     override suspend fun loadLinks(data: String): List<CloudStreamPlaybackSource> = withContext(Dispatchers.IO) {
+        installMewExtractorOverrides()
         val route = decodeAndroidDexRoute(data)
         val api = findProvider(route.providerClassName)
         // UPSTREAM: APIRepository.loadLinks returns false without calling the provider.
