@@ -965,9 +965,11 @@ internal fun CloudStreamLoadItem.matchesCloudStreamRequest(
     val searchYear = searchItem.year ?: searchItem.name.normalizedCloudStreamSearchTitle().trailingCloudStreamReleaseYear()
     val loadedYear = year ?: loadedTitle.trailingCloudStreamReleaseYear()
     if (requestedYear != null) {
+        // Reject only on positive year evidence mismatch. A missing provider year
+        // is not proof the title is wrong; many providers omit years and rejecting
+        // them causes false "No streams found" for valid titles.
         if (searchYear != null && searchYear != requestedYear) return false
         if (loadedYear != null && loadedYear != requestedYear) return false
-        if (requestedType == "movie" && searchYear != requestedYear && loadedYear != requestedYear) return false
     }
 
     // Provider-ranked fallback can be useful for localized movie titles only when

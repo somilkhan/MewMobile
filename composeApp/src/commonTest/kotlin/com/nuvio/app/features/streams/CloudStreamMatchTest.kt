@@ -206,7 +206,7 @@ class CloudStreamMatchTest {
     }
 
     @Test
-    fun rejectsUnverifiedMovieYearWhenRequestedYearIsKnown() {
+    fun allowsExactMovieTitleMatchWhenProviderYearIsUnknown() {
         val request = CloudStreamSearchRequest(
             title = "Fury",
             type = "movie",
@@ -225,6 +225,35 @@ class CloudStreamMatchTest {
             data = "fury",
             name = "Fury",
             type = CloudStreamTvType.Movie,
+        )
+
+        // Missing provider year is not evidence of mismatch; rejecting it causes
+        // false "No streams found" when providers omit years.
+        assertTrue(loaded.matchesCloudStreamRequest(request, searchItem))
+    }
+
+    @Test
+    fun rejectsMovieWhenProviderYearConflictsWithRequestedYear() {
+        val request = CloudStreamSearchRequest(
+            title = "Fury",
+            type = "movie",
+            year = 2014,
+            season = null,
+            episode = null,
+        )
+        val searchItem = CloudStreamSearchItem(
+            providerId = "provider",
+            data = "fury-1936",
+            name = "Fury",
+            type = CloudStreamTvType.Movie,
+            year = 1936,
+        )
+        val loaded = CloudStreamLoadItem(
+            providerId = "provider",
+            data = "fury-1936",
+            name = "Fury",
+            type = CloudStreamTvType.Movie,
+            year = 1936,
         )
 
         assertFalse(loaded.matchesCloudStreamRequest(request, searchItem))
