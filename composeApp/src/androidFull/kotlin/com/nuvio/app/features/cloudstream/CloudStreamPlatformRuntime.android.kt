@@ -527,9 +527,15 @@ internal actual object CloudStreamPlatformRuntime {
         val uri = runCatching { java.net.URI(url) }.getOrNull()
         val host = uri?.host?.lowercase().orEmpty()
         val path = uri?.path?.lowercase().orEmpty()
-        return (host.contains("hubcloud") && (path.startsWith("/drive/") || path.contains("/d/"))) ||
-            lower.contains("hubcloud.php?") ||
-            (host.contains("gamerxyt") && path.contains("hubcloud.php"))
+        if (lower.contains("hubcloud.php")) return true
+        if (!host.contains("hubcloud")) return false
+        val mediaExt = listOf(".m3u8", ".mpd", ".mp4", ".mkv", ".webm", ".avi", ".mov", ".ts", ".m4v")
+        if (mediaExt.any { path.endsWith(it) }) return false
+        // HubCloud page URLs are usually /drive/... /d/... /file/...; resolve any non-media hubcloud page.
+        return path.startsWith("/drive/") || path.startsWith("/d/") || path.startsWith("/file/") ||
+            path.startsWith("/download/") || path.startsWith("/video/") || path.startsWith("/v/") ||
+            path.startsWith("/e/") || path.startsWith("/f/") || path.startsWith("/p/") ||
+            path.startsWith("/view/") || path.startsWith("/watch/") || path.isNotBlank()
     }
 
     internal suspend fun resolveKnownPageLinks(links: List<ExtractorLink>): List<ExtractorLink> {
