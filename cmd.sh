@@ -1,5 +1,3 @@
-. /tmp/w/cmd/lib.sh
-adb logcat -c
-tap 540 1614 40
-ui p1 | head -30; shot p1
-adb logcat -d > lc90.txt; grep -E "cs-|CloudStream|GDFlix|fastdl|Extractor|Exception" lc90.txt | grep -v WatchedMarker | tail -40 | cut -c1-300
+curl -s -m 20 -A "Mozilla/5.0" -o /dev/null -D - "https://dl.fastdlserver.site/?id=dWNENkhmZXFQYXZWZWljS2R2eFN1eDVnV21Wa2h3ZUJCdms3OVFvTXhySWJtWXVXSlBWZlZlOWtmaEFNTWRyTA==&type=file" | grep -iE "^HTTP|^location"
+curl -sL -m 20 -o /tmp/g.html -w "%{http_code} %{url_effective}\n" https://gdflix.dev/file/5GlRs7fTEIXjSX5; grep -c "DIRECT SERVER" /tmp/g.html
+adb shell "curl -s -m 20 -o /dev/null -D - 'https://dl.fastdlserver.site/?id=dWNENkhmZXFQYXZWZWljS2R2eFN1eDVnV21Wa2h3ZUJCdms3OVFvTXhySWJtWXVXSlBWZlZlOWtmaEFNTWRyTA==&type=file'" 2>&1 | grep -iE "^HTTP|^location" 
