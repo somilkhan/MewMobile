@@ -13,20 +13,46 @@ data class CloudStreamPluginItem(
     val compatibility: CloudStreamCompatibility,
     val installedVersion: Int? = null,
     val installedAtEpochMs: Long = 0L,
+    /**
+     * The user's enable choice. It is kept as-is when the plugin is temporarily
+     * not runnable (repository marks it Down, failed verification, missing
+     * package), so it comes back on its own once the blocker is gone. Use
+     * [isRunnable] for "may the runtime load and call this provider now".
+     */
     val enabled: Boolean = false,
     val verified: Boolean = false,
     val isInstalling: Boolean = false,
     val errorMessage: String? = null,
+    /**
+     * True when the plugin is installed but its repository no longer lists it.
+     * Like upstream CloudStream, the installed package is kept and stays usable;
+     * it only stops receiving updates.
+     */
+    val delisted: Boolean = false,
 ) {
     val isInstalled: Boolean
         get() = installedVersion != null
 
+    /** A newer listed version exists (what the UI shows as "Update"). */
     val hasUpdate: Boolean
-        get() = installedVersion != null && metadata.version > installedVersion
+        get() = installedVersion != null && !delisted && metadata.version > installedVersion
+
+    /**
+     * Upstream PluginManager.OnlinePluginData.isOutdated: newer version, or the
+     * repository marks the plugin with PLUGIN_VERSION_ALWAYS_UPDATE (-1).
+     */
+    val needsAutomaticUpdate: Boolean
+        get() = installedVersion != null && !delisted && (
+            metadata.version > installedVersion ||
+                metadata.version == CLOUDSTREAM_PLUGIN_VERSION_ALWAYS_UPDATE
+            )
 
     val isRunnable: Boolean
-        get() = isInstalled && enabled && verified && compatibility.isRunnable
+        get() = isInstalled && enabled && verified && compatibility.isRunnable && metadata.status.canInstall
 }
+
+/** Upstream PluginManager.PLUGIN_VERSION_ALWAYS_UPDATE. */
+const val CLOUDSTREAM_PLUGIN_VERSION_ALWAYS_UPDATE: Int = -1
 
 data class CloudStreamUiState(
     val repositories: List<CloudStreamRepositoryItem> = emptyList(),
@@ -92,7 +118,10 @@ expect object CloudStreamRepository {
     fun removeRepository(manifestUrl: String)
     fun removePluginsInRepository(manifestUrl: String)
 
+    /** Installs, updates or reinstalls (same operation, like upstream downloadPlugin). */
     suspend fun installPlugin(pluginId: String): CloudStreamInstallResult
+
+    /** Alias of [installPlugin], kept for existing call sites. */
     suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult
     suspend fun installAndEnablePlugins(pluginIds: List<String>): CloudStreamBulkInstallResult
     fun setPluginEnabled(pluginId: String, enabled: Boolean)

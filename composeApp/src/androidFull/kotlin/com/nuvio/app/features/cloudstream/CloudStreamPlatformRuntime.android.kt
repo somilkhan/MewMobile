@@ -37,6 +37,8 @@ import com.lagradost.cloudstream3.plugins.BasePlugin
 import com.lagradost.cloudstream3.plugins.Plugin
 import com.lagradost.cloudstream3.plugins.PluginData
 import com.lagradost.cloudstream3.plugins.PluginManager
+import com.lagradost.cloudstream3.plugins.RepositoryManager
+import com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData
 import com.lagradost.cloudstream3.network.initClient
 import com.lagradost.cloudstream3.syncproviders.SyncIdName
 import com.lagradost.cloudstream3.utils.DrmExtractorLink
@@ -75,8 +77,6 @@ import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlin.reflect.full.callSuspend
-import kotlin.reflect.full.memberFunctions
 
 internal actual object CloudStreamPlatformRuntime {
     actual val supportsAndroidDex: Boolean = true
@@ -180,7 +180,13 @@ internal actual object CloudStreamPlatformRuntime {
                     return@synchronized null
                 }
                 val pluginId = plugin.metadata.id.value
-                val currentPlugin = synchronized(loadedLock) { loaded[pluginId] }
+                var currentPlugin = synchronized(loadedLock) { loaded[pluginId] }
+                if (currentPlugin != null && currentPlugin.generation != syncGeneration) {
+                    // Loaded for a previous profile (its background unload has not run yet).
+                    synchronized(loadedLock) { loaded.remove(pluginId) }
+                    currentPlugin.unload()
+                    currentPlugin = null
+                }
                 if (currentPlugin != null) {
                     return@synchronized if (isNativeRepositorySyncGenerationCurrent(syncGeneration)) {
                         currentPlugin
@@ -201,7 +207,7 @@ internal actual object CloudStreamPlatformRuntime {
                     return@synchronized null
                 }
                 val newlyLoaded = try {
-                    loadPlugin(plugin)
+                    loadPlugin(plugin, syncGeneration)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Throwable) {
@@ -244,36 +250,12 @@ internal actual object CloudStreamPlatformRuntime {
             prepareHostContext(context)
         }
         runCatching {
-            val managerClass = Class.forName(CLOUDSTREAM_REPOSITORY_MANAGER_CLASS).kotlin
-            val manager = managerClass.java.getField("INSTANCE").get(null) ?: return@runCatching
-            val dataClass = Class.forName(CLOUDSTREAM_REPOSITORY_DATA_CLASS)
-            val repository = dataClass.getDeclaredConstructor(
-                String::class.java,
-                String::class.java,
-                String::class.java,
-            ).newInstance(iconUrl, name, normalized)
-            val addRepository = managerClass.memberFunctions.firstOrNull {
-                it.name == "addRepository" && it.parameters.size == 2
-            } ?: return@runCatching
-            addRepository.callSuspend(manager, repository)
-            val registeredCount = managerClass.memberFunctions
-                .firstOrNull { it.name == "getRepositories" && it.parameters.size == 1 }
-                ?.call(manager)
-                ?.let { it as? Array<*> }
-                ?.count { entry ->
-                    cloudStreamRepositoryKey(
-                        entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString().orEmpty(),
-                    ) == normalized
-                }
-                ?: 0
-            RuntimeDiagnostics.updateCloudStreamNativeRepositories(
-                managerClass.memberFunctions
-                    .firstOrNull { it.name == "getRepositories" && it.parameters.size == 1 }
-                    ?.call(manager)
-                    ?.let { it as? Array<*> }
-                    ?.size
-                    ?: 0,
-            )
+            // RepositoryManager is Mew's own compatibility shim compiled into this module,
+            // so call it directly (no kotlin-reflect lookups on every registration).
+            RepositoryManager.addRepository(RepositoryData(iconUrl, name, normalized))
+            val repositories = RepositoryManager.getRepositories()
+            val registeredCount = repositories.count { entry -> cloudStreamRepositoryKey(entry.url) == normalized }
+            RuntimeDiagnostics.updateCloudStreamNativeRepositories(repositories.size)
             RuntimeDiagnostics.recordLog(
                 "CloudStream native-repository-register-success url=$normalized stored=$registeredCount",
             )
@@ -289,22 +271,10 @@ internal actual object CloudStreamPlatformRuntime {
         val normalized = cloudStreamRepositoryKey(url) ?: url.trim()
         if (normalized.isBlank()) return
         runCatching {
-            val managerClass = Class.forName(CLOUDSTREAM_REPOSITORY_MANAGER_CLASS).kotlin
-            val manager = managerClass.java.getField("INSTANCE").get(null) ?: return@runCatching
-            val repository = managerClass.memberFunctions
-                .firstOrNull { it.name == "getRepositories" && it.parameters.size == 1 }
-                ?.call(manager)
-                ?.let { it as? Array<*> }
-                ?.firstOrNull { entry ->
-                    cloudStreamRepositoryKey(
-                        entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString().orEmpty(),
-                    ) == normalized
-                }
+            val repository = RepositoryManager.getRepositories()
+                .firstOrNull { entry -> cloudStreamRepositoryKey(entry.url) == normalized }
                 ?: return@runCatching
-            val removeRepository = managerClass.memberFunctions.firstOrNull {
-                it.name == "removeRepository" && it.parameters.size == 3
-            } ?: return@runCatching
-            removeRepository.callSuspend(manager, context, repository)
+            RepositoryManager.removeRepository(context, repository)
             RuntimeDiagnostics.recordLog("CloudStream native-repository-remove-success url=$normalized")
             log.i { "[CS-DYN] native repository removed url=$normalized" }
         }.onFailure { error ->
@@ -357,27 +327,41 @@ internal actual object CloudStreamPlatformRuntime {
         }
     }
 
+    /**
+     * Forgets the previous profile's runtime without blocking the caller. The
+     * generation bump is immediate, so no plugin loaded for the old profile is
+     * handed out afterwards (see [provider]); the actual unload runs in the
+     * background because it must wait for [pluginLoadLock], which a Dex load can
+     * hold for seconds (calling this on the main thread used to risk an ANR).
+     */
     actual fun clear() {
+        val (generation, repositorySyncJob) = synchronized(nativeRepositorySyncLock) {
+            nativeRepositorySyncGeneration += 1L
+            attemptedNativeRepoImports.clear()
+            failedNativeRepoImports.clear()
+            val job = nativeRepositorySyncJob.also { nativeRepositorySyncJob = null }
+            nativeRepositorySyncGeneration to job
+        }
+        repositorySyncJob?.cancel()
+        synchronized(pluginLoadFailureLock) { pluginLoadFailures.clear() }
+        backgroundScope.launch { unloadPluginsOlderThan(generation) }
+    }
+
+    private fun unloadPluginsOlderThan(generation: Long) {
         synchronized(pluginLoadLock) {
-            val repositorySyncJob = synchronized(nativeRepositorySyncLock) {
-                nativeRepositorySyncGeneration += 1L
-                attemptedNativeRepoImports.clear()
-                failedNativeRepoImports.clear()
-                nativeRepositorySyncJob.also { nativeRepositorySyncJob = null }
+            val stale = synchronized(loadedLock) {
+                loaded.values.filter { it.generation < generation }.also { plugins ->
+                    plugins.forEach { loaded.remove(it.id) }
+                }
             }
-            repositorySyncJob?.cancel()
-            synchronized(pluginLoadFailureLock) { pluginLoadFailures.clear() }
-            val plugins = synchronized(loadedLock) {
-                loaded.values.toList().also { loaded.clear() }
-            }
-            plugins.forEach(LoadedPlugin::unload)
+            stale.forEach(LoadedPlugin::unload)
             // The shared CloudStream HTTP client belongs to the host process, not the plugin registry.
             // Clearing/unloading plugins must not force the next provider load to recreate it.
-            PluginManager.clear()
+            if (synchronized(loadedLock) { loaded.isEmpty() }) PluginManager.clear()
         }
     }
 
-    private fun loadPlugin(item: CloudStreamPluginItem): LoadedPlugin {
+    private fun loadPlugin(item: CloudStreamPluginItem, generation: Long): LoadedPlugin {
         val context = requireNotNull(appContext) { "CloudStream Android runtime is not initialized" }
         prepareHostContext(context)
         val filePath = requireNotNull(CloudStreamPlatformStorage.packagePath(item.metadata.id.storageKey)) {
@@ -464,6 +448,7 @@ internal actual object CloudStreamPlatformRuntime {
             }
             return LoadedPlugin(
                 id = item.metadata.id.value,
+                generation = generation,
                 path = file.absolutePath,
                 context = identityContext,
                 instance = instance,
@@ -597,18 +582,11 @@ internal actual object CloudStreamPlatformRuntime {
         generation: Long,
         allowFailureRetry: Boolean,
     ): NativeRepositorySyncResult {
+        // Only the active profile's registry is visible (RepositoryManager is profile scoped).
         val nativeRepositories: List<String> = runCatching {
-            val managerClass = Class.forName(CLOUDSTREAM_REPOSITORY_MANAGER_CLASS).kotlin
-            val manager = managerClass.java.getField("INSTANCE").get(null) ?: return@runCatching emptyList<String>()
-            managerClass.memberFunctions
-                .firstOrNull { it.name == "getRepositories" && it.parameters.size == 1 }
-                ?.call(manager)
-                ?.let { it as? Array<*> }
-                ?.mapNotNull { entry ->
-                    val url = entry?.javaClass?.getMethod("getUrl")?.invoke(entry)?.toString()?.trim()
-                    if (url.isNullOrBlank()) null else url
-                }
-                ?: emptyList()
+            RepositoryManager.getRepositories().mapNotNull { entry ->
+                entry.url.trim().takeIf(String::isNotBlank)
+            }
         }.getOrElse { error ->
             log.d(error) { "[CS-DYN] native repository registry unavailable" }
             return NativeRepositorySyncResult(attemptedImports = 0, nativeKeys = emptySet())
@@ -739,8 +717,6 @@ internal actual object CloudStreamPlatformRuntime {
     private const val NATIVE_REPOSITORY_SYNC_ATTEMPTS = 16
     private const val NATIVE_REPOSITORY_SYNC_DELAY_MS = 500L
 
-    private const val CLOUDSTREAM_REPOSITORY_MANAGER_CLASS = "com.lagradost.cloudstream3.plugins.RepositoryManager"
-    private const val CLOUDSTREAM_REPOSITORY_DATA_CLASS = "com.lagradost.cloudstream3.ui.settings.extensions.RepositoryData"
 
     private const val CINESTREAM_PLUGIN_CLASS = "com.megix.CineStream"
     private const val CINESTREAM_SIMKL_PROVIDER_KEY = "ProviderSimkl"
@@ -760,6 +736,8 @@ internal actual object CloudStreamPlatformRuntime {
 
     private data class LoadedPlugin(
         val id: String,
+        /** Native sync generation (one per profile session) the plugin was loaded in. */
+        val generation: Long,
         val path: String,
         @Suppress("unused") val context: Context,
         val instance: BasePlugin,
