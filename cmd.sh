@@ -1,3 +1,9 @@
 . /tmp/w/cmd/lib.sh
-adb shell input tap 317 895; sleep 1.2; shot r174a
-sleep 3; ui cur | grep -iE "reinstall|working|On'|enabled|verified" | head; shot r174b
+ui cur >/dev/null; tapx "Back" cur 2
+ui cur >/dev/null; tapx "Repositories" cur 2
+ui cur >/dev/null; tapx "Repository actions for CXXX" cur 2
+ui cur | grep -vE "^'' View" | head -12
+ui cur >/dev/null; tapt "Remove" cur 2
+ui cur | grep -vE "^'' View" | grep -iE "remove|confirm|cancel" | head
+ui cur >/dev/null; tapx "Remove" cur 3
+ui cur | grep -E "CS3 repositories|CXXX"
