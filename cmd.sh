@@ -1,4 +1,4 @@
 . /tmp/w/cmd/lib.sh
-adb shell input tap 930 2150; sleep 25; shot bb5
+sleep 40; shot bb6
 adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -aoE 'text="[^"]{3,70}"[^>]*bounds="[^"]+"' | sed -E 's/ resource-id.*bounds=/ /' | head -30
-adb logcat -d | grep -aiE "cs-|CloudStream|loadLinks" | tail -8
+adb logcat -d | grep -aE "MewMobile|NuvioPlayer" | grep -aiE "stream|link|play|source" | tail -12
