@@ -1,25 +1,21 @@
-androidApp-full-debug.apk
-Performing Streamed Install
-Success
-package:com.mew.mobile.debug
-'Watch your library, anywhere' TextView clk=false [282,401][799,446]
-'Welcome Back' TextView clk=false [83,622][606,712]
-'Sign in to access your library and progress' TextView clk=false [83,734][894,783]
-'' EditText clk=true [212,860][953,1014]
-'Email' TextView clk=false [212,912][327,963]
-'' EditText clk=true [212,1053][837,1207]
-'Password' TextView clk=false [212,1105][415,1156]
-'' View clk=true [846,1065][978,1197]
-'' View clk=true [83,1268][997,1417]
-'Sign In' TextView clk=false [470,1317][611,1368]
-"Don't have an account?" TextView clk=false [253,1467][669,1512]
-'Sign Up' TextView clk=true [686,1424][827,1556]
-'or' TextView clk=false [523,1589][557,1630]
-'' View clk=true [83,1696][997,1845]
-'Sign In with Link' TextView clk=false [384,1746][696,1795]
-'' View clk=true [83,1884][997,2033]
-'Continue Without Account' TextView clk=false [282,1934][798,1983]
-'Your data will only be stored locally' TextView clk=false [83,2072][997,2113]
-'' View clk=true [22,136][154,268]
-'Server options' View clk=false [55,169][121,235]
-EXIT=0
+tap Continue Without at 540 1958
+adb: device offline
+adb: device offline
+NOTFOUND Manage Profiles
+adb: device offline
+NOTFOUND Add Profile
+adb: device offline
+NOTFOUND Profile name
+adb: device offline
+adb: device offline
+adb: device 'emulator-5554' not found
+NOTFOUND Create Profile
+adb: device 'emulator-5554' not found
+NOTFOUND Done
+adb: device 'emulator-5554' not found
+NOTFOUND Tester
+adb: device 'emulator-5554' not found
+NOTFOUND Skip
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+EXIT=255
