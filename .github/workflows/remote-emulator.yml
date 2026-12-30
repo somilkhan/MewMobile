@@ -2,6 +2,9 @@ name: Remote Emulator (debug harness)
 on:
   push:
     branches: [ 'ci/remote-emulator' ]
+permissions:
+  statuses: write
+  contents: read
 jobs:
   emulator:
     runs-on: ubuntu-latest
@@ -14,7 +17,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Install bore + host adb key
         run: |
-          curl -sL https://github.com/ekzhang/bore/releases/download/v0.6.0/bore-v0.6.0-x86_64-unknown-linux-musl.tar.gz | sudo tar xz -C /usr/local/bin && bore --version
+          sudo curl -sL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared && sudo chmod +x /usr/local/bin/cloudflared && cloudflared --version
           mkdir -p ~/.android
           echo "QAAAAJvm06NtcFn62doFi8h2md+f6GjvixYV2L3L0T9zzqLNrFaHToRVtQk7EYztw8zk/YTxp793S1gITeslb8rI94ky8sD5Tbl3K0W9Req+8Jvp3QMbGz4Cfo6TquETT8SmPJdUOpC5Cbd2wpABKIbDDxm5zQooNEHIMAqU5UGFUoPj3qUTRGBncbltSia8ElE5PZlM2UWUH4fH7Fg7RTRXYW7bG/ndFohf553n/M1WAQxhI3DL4yzxkTLie/zpF+hTfYTNYBo66Rbr445jFSxnq5WY33pzGzN89EPP3bRV3rrmtZhFZL2+5f72pMPOgQTlYHoDGJCV3Jpb8aQVqFIv8XGdBYy9k9CkmNIfaDnA56ly5ZYGX0Mp+o3nBR3x587lqGKWeb/atX5xIRQf7yjE49ycc0svdxW1HzTxxayMv3/WtM8ciUqdStgCBP0SdxjOeUAl/lYa3G+Oqn1AWf4dNuBZzeS5cI9P8F+CkgrkhWlaG0FCefGw3Ll7VyMRGzju/Z+VFZkdHXm0cR+a67PexZ6QynS6QBq6/QsNTXJ5JI1oR8BdTTlVGK4pMm7bYXWSNInoaK1pgcubjmbTxyE+DEPD2V7MZDYmub26heWtL8aaq38ph0x3fW9bWw6QlC1aIhF18aKi+0XnRrqqYXcZNLUHxDVIrhGqg3JG8uVBwd4svxg0bQEAAQA= user@space-sandbox" > ~/.android/adbkey.pub
           echo "QAAAAJvm06NtcFn62doFi8h2md+f6GjvixYV2L3L0T9zzqLNrFaHToRVtQk7EYztw8zk/YTxp793S1gITeslb8rI94ky8sD5Tbl3K0W9Req+8Jvp3QMbGz4Cfo6TquETT8SmPJdUOpC5Cbd2wpABKIbDDxm5zQooNEHIMAqU5UGFUoPj3qUTRGBncbltSia8ElE5PZlM2UWUH4fH7Fg7RTRXYW7bG/ndFohf553n/M1WAQxhI3DL4yzxkTLie/zpF+hTfYTNYBo66Rbr445jFSxnq5WY33pzGzN89EPP3bRV3rrmtZhFZL2+5f72pMPOgQTlYHoDGJCV3Jpb8aQVqFIv8XGdBYy9k9CkmNIfaDnA56ly5ZYGX0Mp+o3nBR3x587lqGKWeb/atX5xIRQf7yjE49ycc0svdxW1HzTxxayMv3/WtM8ciUqdStgCBP0SdxjOeUAl/lYa3G+Oqn1AWf4dNuBZzeS5cI9P8F+CkgrkhWlaG0FCefGw3Ll7VyMRGzju/Z+VFZkdHXm0cR+a67PexZ6QynS6QBq6/QsNTXJ5JI1oR8BdTTlVGK4pMm7bYXWSNInoaK1pgcubjmbTxyE+DEPD2V7MZDYmub26heWtL8aaq38ph0x3fW9bWw6QlC1aIhF18aKi+0XnRrqqYXcZNLUHxDVIrhGqg3JG8uVBwd4svxg0bQEAAQA= user@space-sandbox" > /tmp/hostkey.pub
@@ -30,3 +33,5 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
           script: bash ./run.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
