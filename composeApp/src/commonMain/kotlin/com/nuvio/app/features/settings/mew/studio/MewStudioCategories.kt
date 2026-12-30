@@ -11,12 +11,11 @@ internal object MewStudioCategories {
             MewStudioMotionPage,
             MewStudioEffectsPage,
             MewStudioComfortPage,
-            MewStudioPresetsPage,
         )
     }
 
     val all: List<MewStudioCategoryPage> by lazy {
-        (MewStudioSurfacePages.pages + foundation).distinctBy { it.page }
+        (MewStudioSurfacePages.pages + foundation + MewStudioPresetsPage).distinctBy { it.page }
     }
 
     fun forPage(page: SettingsPage): MewStudioCategoryPage? = all.firstOrNull { it.page == page }
