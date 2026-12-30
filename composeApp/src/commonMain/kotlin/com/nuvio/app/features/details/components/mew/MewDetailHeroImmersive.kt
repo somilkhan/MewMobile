@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.heroStretchHeight
+import com.nuvio.app.features.details.factor
 
 /**
  * DH-03 Immersive: the artwork fills the first screen (minus a peek of the actions), copy sits low on it,

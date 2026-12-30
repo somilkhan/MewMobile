@@ -3,6 +3,7 @@ package com.nuvio.app.features.details
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import com.nuvio.app.features.settings.MewDetailsHeroStyle
 
 class MewDetailGalleryTest {
     private val ctx = MewDetailsContext(false, false, false, false, true, true, 0, true)

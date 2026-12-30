@@ -35,6 +35,7 @@ import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.heroStretchHeight
 import com.nuvio.app.core.ui.heroStretchZoom
 import com.nuvio.app.features.details.mewGalleryImages
+import com.nuvio.app.features.details.factor
 
 /**
  * DH-06 Gallery: swipe through the backdrop and episode stills (real artwork only; the resolver drops to

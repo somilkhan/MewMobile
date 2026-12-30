@@ -3,10 +3,10 @@ package com.nuvio.app.features.details.components
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MetaPerson
-import com.nuvio.app.features.details.MewCinematicLayout
+import com.nuvio.app.features.settings.MewCinematicLayout
 import com.nuvio.app.features.details.MewDetailsContext
 import com.nuvio.app.features.details.MewDetailsLook
-import com.nuvio.app.features.details.MewHeroHeight
+import com.nuvio.app.features.settings.MewBandHeight
 import com.nuvio.app.features.details.resolveMewDetailsRender
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,7 +25,7 @@ class MewCinematicKnobsTest {
     fun letterboxIsScopeRatioAndHeightKnobScales() {
         val h = mewCinematicBandHeight(230.dp, 478.dp, MewCinematicLayout.Letterbox, MewDetailsLook())
         assertEquals(200f, h.value, 0.5f)
-        val tall = mewCinematicBandHeight(230.dp, 400.dp, MewCinematicLayout.Classic, MewDetailsLook(cinematicHeight = MewHeroHeight.Tall))
+        val tall = mewCinematicBandHeight(230.dp, 400.dp, MewCinematicLayout.Classic, MewDetailsLook(cinematicHeight = MewBandHeight.Tall))
         assertTrue(tall > 230.dp)
     }
 

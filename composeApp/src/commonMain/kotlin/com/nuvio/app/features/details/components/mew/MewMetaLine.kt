@@ -38,8 +38,8 @@ import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.mewIsSeriesLike
 import com.nuvio.app.features.details.MetaExternalRating
 import com.nuvio.app.features.details.MewDetailsLook
-import com.nuvio.app.features.details.MewMetaSeparator
-import com.nuvio.app.features.details.MewMetaStyle
+import com.nuvio.app.features.settings.MewMetaSeparator
+import com.nuvio.app.features.settings.MewMetaLayout
 import com.nuvio.app.features.details.formatMetaReleaseLineForDetails
 import com.nuvio.app.features.details.formatRuntimeForDisplay
 import com.nuvio.app.features.details.mainSeriesStats
@@ -48,6 +48,11 @@ import nuvio.composeapp.generated.resources.details_total_episodes
 import nuvio.composeapp.generated.resources.details_total_seasons
 import nuvio.composeapp.generated.resources.mew_details_imdb_score
 import org.jetbrains.compose.resources.stringResource
+import com.nuvio.app.features.settings.MewOverviewLength
+import com.nuvio.app.features.details.lines
+import com.nuvio.app.core.ui.MewMetaFacts
+import com.nuvio.app.core.ui.MewMetaFormat
+import com.nuvio.app.core.ui.MewRuntime
 
 /*
  * Mew MT-01…06 — metadata layouts. One fact model ([MewMetaFacts]) feeds every layout so the facts, their
@@ -55,28 +60,7 @@ import org.jetbrains.compose.resources.stringResource
  * upstream overall-ratings / MDBList settings and is never overridden here).
  */
 
-data class MewMetaFacts(
-    val release: String?,
-    val runtime: String?,
-    val seasons: Int?,
-    val episodes: Int?,
-    val age: String?,
-    val imdb: String?,
-    val genres: List<String>,
-    val ratings: List<MetaExternalRating>,
-) {
-    val isEmpty: Boolean
-        get() = release == null && runtime == null && seasons == null && episodes == null &&
-            age == null && imdb == null && genres.isEmpty() && ratings.isEmpty()
-
-    /** Year only (first 4-digit run of the release line), used by Minimal. */
-    val year: String?
-        get() = release?.let { Regex("\\d{4}").find(it)?.value ?: it }
-
-    val hasScore: Boolean get() = imdb != null || ratings.isNotEmpty()
-}
-
-fun mewMetaFacts(
+internal fun mewMetaFacts(
     meta: MetaDetails,
     showOverallRatings: Boolean,
     isMdbListActive: Boolean,
@@ -85,7 +69,7 @@ fun mewMetaFacts(
     val isSeriesLike = meta.mewIsSeriesLike()
     return MewMetaFacts(
         release = formatMetaReleaseLineForDetails(meta),
-        runtime = formatRuntimeForDisplay(meta.runtime),
+        runtime = formatRuntimeForDisplay(meta.runtime)?.let { MewRuntime(it, null) },
         seasons = if (isSeriesLike) {
             meta.videos.mapNotNull { it.season?.takeIf { s -> s > 0 } }.distinct().size.takeIf { it > 0 }
         } else {
@@ -97,19 +81,15 @@ fun mewMetaFacts(
             ?.takeIf { showOverallRatings && !isMdbListActive }
             ?.toDoubleOrNull()
             ?.takeIf { it > 0.0 }
-            ?.let(::formatOneDecimal),
-        genres = meta.genres.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(maxGenres.coerceAtLeast(0)),
+            ?.let(MewMetaFormat::oneDecimal),
+        genres = MewMetaFormat.genres(meta.genres, maxGenres),
         ratings = if (isMdbListActive) meta.externalRatings else emptyList(),
     )
 }
 
-/** Joins non-blank parts with the chosen separator (MK-03). */
-fun mewMetaJoin(parts: List<String?>, separator: MewMetaSeparator): String =
-    parts.mapNotNull { it?.trim()?.takeIf(String::isNotEmpty) }.joinToString(separator.glyph)
-
 /** Ordered text parts of a dot/two-tier line. Order mirrors `DetailMetaInfo`: release, count, runtime, age. */
-fun mewMetaPrimaryParts(facts: MewMetaFacts, seasonsLabel: String?, episodesLabel: String?): List<String> =
-    listOfNotNull(facts.release, seasonsLabel, episodesLabel, facts.runtime)
+internal fun mewMetaPrimaryParts(facts: MewMetaFacts, seasonsLabel: String?, episodesLabel: String?): List<String> =
+    listOfNotNull(facts.release, seasonsLabel, episodesLabel, facts.runtime?.raw)
 
 /**
  * Hook target inside `DetailMetaInfo`. Returns true when Mew rendered (or deliberately suppressed) the meta
@@ -123,7 +103,7 @@ internal fun mewDetailMetaRowOverride(
 ): Boolean {
     val render = LocalMewDetailsRender.current
     if (render.heroOwnsMeta) return true
-    if (render.meta == MewMetaStyle.Classic) return false
+    if (render.meta == MewMetaLayout.Classic) return false
     val look = render.look
     val facts = remember(meta, showOverallRatings, isMdbListActive, look.metaMaxGenres) {
         mewMetaFacts(meta, showOverallRatings, isMdbListActive, look.metaMaxGenres)
@@ -139,8 +119,8 @@ internal fun mewDetailMetaRowOverride(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun MewMetaLine(
-    style: MewMetaStyle,
+internal fun MewMetaLine(
+    style: MewMetaLayout,
     facts: MewMetaFacts,
     look: MewDetailsLook,
     modifier: Modifier = Modifier,
@@ -161,8 +141,8 @@ fun MewMetaLine(
     val textAlign = if (centered) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start
 
     when (style) {
-        MewMetaStyle.Classic, MewMetaStyle.DotLine -> {
-            val line = mewMetaJoin(
+        MewMetaLayout.Classic, MewMetaLayout.DotLine -> {
+            val line = MewMetaFormat.join(
                 mewMetaPrimaryParts(facts, seasonsLabel, episodesLabel) +
                     listOfNotNull(facts.age, imdbLabel) + genres,
                 look.metaSeparator,
@@ -177,7 +157,7 @@ fun MewMetaLine(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        MewMetaStyle.Chips -> FlowRow(
+        MewMetaLayout.ChipRow -> FlowRow(
             modifier = modifier,
             horizontalArrangement = horizontal,
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -186,16 +166,16 @@ fun MewMetaLine(
                 .forEach { MewMetaChip(it, contentColor, baseStyle) }
             imdbLabel?.let { MewMetaChip(it, ImdbYellow, baseStyle) }
         }
-        MewMetaStyle.TwoTier -> Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        MewMetaLayout.TwoTier -> Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = mewMetaJoin(mewMetaPrimaryParts(facts, seasonsLabel, episodesLabel), look.metaSeparator),
+                text = MewMetaFormat.join(mewMetaPrimaryParts(facts, seasonsLabel, episodesLabel), look.metaSeparator),
                 style = MaterialTheme.typography.titleMedium.merge(baseStyle.copy(fontSize = 16.sp)),
                 fontWeight = FontWeight.Bold,
                 color = contentColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            val second = mewMetaJoin(listOfNotNull(imdbLabel) + genres, look.metaSeparator)
+            val second = MewMetaFormat.join(listOfNotNull(imdbLabel) + genres, look.metaSeparator)
             if (second.isNotEmpty() || facts.age != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     facts.age?.let { MewAgeBadge(it, look.metaOutlinedAge, muted) }
@@ -205,18 +185,18 @@ fun MewMetaLine(
                 }
             }
         }
-        MewMetaStyle.IconRail -> FlowRow(
+        MewMetaLayout.IconRail -> FlowRow(
             modifier = modifier,
             horizontalArrangement = Arrangement.spacedBy(14.dp, if (centered) Alignment.CenterHorizontally else Alignment.Start),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             facts.release?.let { MewIconFact(Icons.Rounded.CalendarMonth, it, contentColor, baseStyle) }
             (seasonsLabel ?: episodesLabel)?.let { MewIconFact(Icons.Rounded.Layers, it, contentColor, baseStyle) }
-            facts.runtime?.let { MewIconFact(Icons.Rounded.Schedule, it, contentColor, baseStyle) }
+            facts.runtime?.raw?.let { MewIconFact(Icons.Rounded.Schedule, it, contentColor, baseStyle) }
             imdbLabel?.let { MewIconFact(Icons.Rounded.Star, it, contentColor, baseStyle, ImdbYellow) }
             facts.age?.let { MewAgeBadge(it, look.metaOutlinedAge, muted) }
         }
-        MewMetaStyle.ScoreFirst -> Row(
+        MewMetaLayout.ScoreFirst -> Row(
             modifier = modifier,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -239,20 +219,20 @@ fun MewMetaLine(
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = mewMetaJoin(mewMetaPrimaryParts(facts, seasonsLabel, episodesLabel), look.metaSeparator),
+                    text = MewMetaFormat.join(mewMetaPrimaryParts(facts, seasonsLabel, episodesLabel), look.metaSeparator),
                     style = baseStyle.copy(fontWeight = FontWeight.SemiBold),
                     color = contentColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val tail = mewMetaJoin(listOfNotNull(facts.age) + genres, look.metaSeparator)
+                val tail = MewMetaFormat.join(listOfNotNull(facts.age) + genres, look.metaSeparator)
                 if (tail.isNotEmpty()) {
                     Text(tail, style = baseStyle, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
-        MewMetaStyle.Minimal -> {
-            val line = mewMetaJoin(listOf(facts.year, facts.runtime ?: seasonsLabel), look.metaSeparator)
+        MewMetaLayout.Minimal -> {
+            val line = MewMetaFormat.join(listOf(facts.year, facts.runtime?.raw ?: seasonsLabel), look.metaSeparator)
             if (line.isNotEmpty()) {
                 Text(
                     text = line,

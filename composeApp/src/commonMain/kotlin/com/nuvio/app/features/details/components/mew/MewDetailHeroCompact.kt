@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.heroStretchHeight
+import com.nuvio.app.features.details.factor
 
 /**
  * DH-04 Compact banner: a short 16:9 strip under the status bar and the text title on the page colour

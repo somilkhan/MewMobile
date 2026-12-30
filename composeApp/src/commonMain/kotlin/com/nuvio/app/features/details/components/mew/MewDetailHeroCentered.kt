@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
+import com.nuvio.app.features.details.factor
 
 /**
  * DH-05 Centred logo: the artwork as an inset 16:9 card (r20) under the header, then the logo (or title),

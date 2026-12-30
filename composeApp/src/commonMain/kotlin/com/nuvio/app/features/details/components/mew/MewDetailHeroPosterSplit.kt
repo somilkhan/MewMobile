@@ -27,6 +27,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.heroStretchHeight
+import com.nuvio.app.features.details.factor
 
 /**
  * DH-02 Poster split: a short backdrop band, the 2:3 poster lifted over its lower edge on the start side,

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.rememberArtworkBackdrop
 import com.nuvio.app.features.details.MewDetailsLook
+import com.nuvio.app.features.details.factor
 
 /*
  * DH-07 Fixed backdrop (Bingr). A Mew LAYOUT, not a background mode: the backdrop is drawn once behind the
@@ -41,22 +42,22 @@ import com.nuvio.app.features.details.MewDetailsLook
  */
 
 /** How the lower half is rendered (MewBlurPolicyTest). */
-enum class MewFrostedHalfMode { Frosted, Gradient }
+internal enum class MewFrostedHalfMode { Frosted, Gradient }
 
-fun mewFrostedHalfMode(look: MewDetailsLook): MewFrostedHalfMode =
+internal fun mewFrostedHalfMode(look: MewDetailsLook): MewFrostedHalfMode =
     if (look.liteEffects || look.reduceTransparency) MewFrostedHalfMode.Gradient else MewFrostedHalfMode.Frosted
 
 /** Dim alpha for a scroll offset; 0 at rest, 0.7 after [rampPx]. */
-fun mewFixedBackdropDim(scrollPx: Float, rampPx: Float): Float =
+internal fun mewFixedBackdropDim(scrollPx: Float, rampPx: Float): Float =
     if (rampPx <= 0f) 0.7f else (scrollPx / rampPx).coerceIn(0f, 1f) * 0.7f
 
 /** Backdrop height for the layer and the transparent hero item. */
-fun mewFixedBackdropHeight(viewportHeight: Dp, factor: Float): Dp =
+internal fun mewFixedBackdropHeight(viewportHeight: Dp, factor: Float): Dp =
     (viewportHeight * 0.72f * factor).coerceIn(360.dp, 900.dp)
 
 /** Non-scrolling layer, composed BEHIND the details list by the screen hook. */
 @Composable
-fun MewFixedBackdropLayer(args: MewDetailHeroArgs) {
+internal fun MewFixedBackdropLayer(args: MewDetailHeroArgs) {
     val height = mewFixedBackdropHeight(args.viewportHeight, args.look.heroHeight.factor)
     val background = args.backgroundColor
     val imageUrl = args.meta.background ?: args.meta.poster

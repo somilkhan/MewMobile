@@ -40,8 +40,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nuvio.app.features.details.LocalMewDetailsRender
 import com.nuvio.app.features.details.MetaDetails
-import com.nuvio.app.features.details.MewCinematicFade
-import com.nuvio.app.features.details.MewCinematicLayout
+import com.nuvio.app.features.settings.MewBottomFade
+import com.nuvio.app.features.settings.MewCinematicLayout
 import com.nuvio.app.features.details.MewDetailsLook
 import com.nuvio.app.features.details.MewDetailsRender
 import nuvio.composeapp.generated.resources.Res
@@ -50,6 +50,7 @@ import nuvio.composeapp.generated.resources.mew_details_directed_by
 import nuvio.composeapp.generated.resources.mew_details_starring
 import nuvio.composeapp.generated.resources.mew_details_written_by
 import org.jetbrains.compose.resources.stringResource
+import com.nuvio.app.features.details.factor
 
 /*
  * CH-01…05 Cinematic header layouts. Only active while the legacy Cinematic header flag is on
@@ -58,10 +59,10 @@ import org.jetbrains.compose.resources.stringResource
  */
 
 /** CH-04 needs at least one credit line, otherwise it renders like Classic. */
-fun MetaDetails.mewHasCredits(): Boolean = director.isNotEmpty() || writer.isNotEmpty() || cast.isNotEmpty()
+internal fun MetaDetails.mewHasCredits(): Boolean = director.isNotEmpty() || writer.isNotEmpty() || cast.isNotEmpty()
 
 /** Effective layout after data fallbacks (MewCinematicKnobsTest). */
-fun mewEffectiveCinematicLayout(render: MewDetailsRender, meta: MetaDetails): MewCinematicLayout =
+internal fun mewEffectiveCinematicLayout(render: MewDetailsRender, meta: MetaDetails): MewCinematicLayout =
     when (val layout = render.cinematicLayout) {
         MewCinematicLayout.Credits -> if (meta.mewHasCredits()) layout else MewCinematicLayout.Classic
         MewCinematicLayout.LogoSpotlight -> if (meta.logo.isNullOrBlank()) MewCinematicLayout.Classic else layout
@@ -70,7 +71,7 @@ fun mewEffectiveCinematicLayout(render: MewDetailsRender, meta: MetaDetails): Me
     }
 
 /** CK-02 / layout band height. [classic] is the upstream height for the current width. */
-fun mewCinematicBandHeight(classic: Dp, width: Dp, layout: MewCinematicLayout, look: MewDetailsLook): Dp {
+internal fun mewCinematicBandHeight(classic: Dp, width: Dp, layout: MewCinematicLayout, look: MewDetailsLook): Dp {
     val base = when (layout) {
         MewCinematicLayout.Letterbox -> width / 2.39f
         MewCinematicLayout.Theatre -> (width * 1.1f).coerceIn(classic, 760.dp)
@@ -84,7 +85,7 @@ fun mewCinematicBandHeight(classic: Dp, width: Dp, layout: MewCinematicLayout, l
 }
 
 /** CH-03 marquee sweep runs only when motion is allowed. */
-fun mewMarqueeAnimated(look: MewDetailsLook): Boolean = !look.reducedMotion && !look.liteEffects
+internal fun mewMarqueeAnimated(look: MewDetailsLook): Boolean = !look.reducedMotion && !look.liteEffects
 
 /** Hook: band height. Classic render returns [classic] unchanged. */
 @Composable
@@ -104,16 +105,16 @@ internal fun mewCinematicHidesTitle(meta: MetaDetails): Boolean =
 internal fun BoxScope.MewCinematicBandOverlay(meta: MetaDetails, isTablet: Boolean, containerColor: Color) {
     val render = LocalMewDetailsRender.current
     val look = render.look
-    if (render.isClassic && look.cinematicFade == MewCinematicFade.Default) return
+    if (render.isClassic && look.cinematicFade == MewBottomFade.Default) return
     val layout = mewEffectiveCinematicLayout(render, meta)
 
     when (look.cinematicFade) {
-        MewCinematicFade.Default -> Unit
-        MewCinematicFade.Soft -> Box(
+        MewBottomFade.Default -> Unit
+        MewBottomFade.Soft -> Box(
             Modifier.fillMaxWidth().fillMaxHeight(0.45f).align(Alignment.BottomCenter)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, containerColor.copy(alpha = 0.55f)))),
         )
-        MewCinematicFade.Hard -> Box(
+        MewBottomFade.Hard -> Box(
             Modifier.fillMaxWidth().fillMaxHeight(0.32f).align(Alignment.BottomCenter)
                 .background(Brush.verticalGradient(0f to Color.Transparent, 0.7f to containerColor.copy(alpha = 0.9f), 1f to containerColor)),
         )
@@ -220,7 +221,7 @@ internal fun MewCinematicCredits(meta: MetaDetails, contentColor: Color) {
 }
 
 /** Pure credit block: director, writer, top three cast. Empty groups are skipped. */
-fun mewCreditLines(meta: MetaDetails, directedBy: String, writtenBy: String, starring: String): List<Pair<String, String>> =
+internal fun mewCreditLines(meta: MetaDetails, directedBy: String, writtenBy: String, starring: String): List<Pair<String, String>> =
     buildList {
         meta.director.filter { it.isNotBlank() }.take(2).takeIf { it.isNotEmpty() }?.let { add(directedBy to it.joinToString(", ")) }
         meta.writer.filter { it.isNotBlank() }.take(2).takeIf { it.isNotEmpty() }?.let { add(writtenBy to it.joinToString(", ")) }

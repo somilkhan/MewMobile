@@ -27,6 +27,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.rememberArtworkDominantColor
+import com.nuvio.app.features.details.factor
 
 /**
  * DH-08 Color field: no backdrop image. The page top is a gradient of the artwork's dominant colour

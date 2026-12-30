@@ -4,6 +4,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import com.nuvio.app.features.settings.MewDetailsHeroStyle
+import com.nuvio.app.features.settings.MewCinematicLayout
+import com.nuvio.app.features.settings.MewDetailsBodyStyle
 
 class MewDetailsLookResolverTest {
     private val phone = MewDetailsContext(
@@ -29,14 +32,14 @@ class MewDetailsLookResolverTest {
 
     @Test
     fun immersiveWithTabsBecomesCompact() {
-        val r = resolveMewDetailsRender(MewDetailsLook(hero = MewDetailsHeroStyle.Immersive), phone.copy(tabLayout = true))
-        assertEquals(MewDetailsHeroStyle.Compact, r.hero)
+        val r = resolveMewDetailsRender(MewDetailsLook(hero = MewDetailsHeroStyle.ImmersiveSheet), phone.copy(tabLayout = true))
+        assertEquals(MewDetailsHeroStyle.CompactBanner, r.hero)
     }
 
     @Test
     fun tabletLandscapeCompactBecomesPosterSplit() {
         val r = resolveMewDetailsRender(
-            MewDetailsLook(hero = MewDetailsHeroStyle.Compact),
+            MewDetailsLook(hero = MewDetailsHeroStyle.CompactBanner),
             phone.copy(isTabletLayout = true, isLandscape = true),
         )
         assertEquals(MewDetailsHeroStyle.PosterSplit, r.hero)

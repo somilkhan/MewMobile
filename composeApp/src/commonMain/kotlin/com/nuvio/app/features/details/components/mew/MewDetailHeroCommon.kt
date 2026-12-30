@@ -39,9 +39,10 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.heroStretchZoom
 import com.nuvio.app.features.details.MetaDetails
-import com.nuvio.app.features.details.MewDetailsHeroStyle
+import com.nuvio.app.core.ui.MewMetaFacts
+import com.nuvio.app.features.settings.MewDetailsHeroStyle
 import com.nuvio.app.features.details.MewDetailsLook
-import com.nuvio.app.features.details.MewMetaStyle
+import com.nuvio.app.features.settings.MewMetaLayout
 import com.nuvio.app.features.player.MiniPlayerController
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.detail_logo_content_description
@@ -52,7 +53,7 @@ import org.jetbrains.compose.resources.stringResource
  * item; scroll/stretch are lambdas so heroes read them in graphicsLayer (draw phase), never in composition.
  */
 @Immutable
-class MewDetailHeroArgs(
+internal class MewDetailHeroArgs(
     val meta: MetaDetails,
     val look: MewDetailsLook,
     val isTablet: Boolean,
@@ -80,12 +81,12 @@ class MewDetailHeroArgs(
 
 /** Hero dispatcher used by the details screen hook. Classic never reaches here. */
 @Composable
-fun MewDetailHero(style: MewDetailsHeroStyle, args: MewDetailHeroArgs) {
+internal fun MewDetailHero(style: MewDetailsHeroStyle, args: MewDetailHeroArgs) {
     when (style) {
-        MewDetailsHeroStyle.Classic -> Unit
+        MewDetailsHeroStyle.Classic, MewDetailsHeroStyle.Cinematic -> Unit
         MewDetailsHeroStyle.PosterSplit -> MewDetailHeroPosterSplit(args)
-        MewDetailsHeroStyle.Immersive -> MewDetailHeroImmersive(args)
-        MewDetailsHeroStyle.Compact -> MewDetailHeroCompact(args)
+        MewDetailsHeroStyle.ImmersiveSheet -> MewDetailHeroImmersive(args)
+        MewDetailsHeroStyle.CompactBanner -> MewDetailHeroCompact(args)
         MewDetailsHeroStyle.CentredLogo -> MewDetailHeroCentered(args)
         MewDetailsHeroStyle.Gallery -> MewDetailHeroGallery(args)
         MewDetailsHeroStyle.FixedBackdrop -> MewDetailHeroFixedBackdrop(args)
@@ -98,8 +99,8 @@ fun MewDetailHero(style: MewDetailsHeroStyle, args: MewDetailHeroArgs) {
 internal fun mewHeroChromeTop(): Dp = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp
 
 /** Meta style used inside heroes: the picked layout, or Dot line when metadata layout is Classic. */
-internal fun MewDetailsLook.heroMetaStyle(): MewMetaStyle =
-    if (meta == MewMetaStyle.Classic) MewMetaStyle.DotLine else meta
+internal fun MewDetailsLook.heroMetaStyle(): MewMetaLayout =
+    if (meta == MewMetaLayout.Classic) MewMetaLayout.DotLine else meta
 
 /**
  * Backdrop image + optional hero trailer, shared by the image-band heroes. Tapping toggles trailer mute

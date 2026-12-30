@@ -5,6 +5,7 @@ package com.nuvio.app.features.home
 // from the OS, Lite, Comfort "follow device") always takes effect.
 
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.snap
 import androidx.compose.runtime.Composable
@@ -29,7 +30,7 @@ internal fun currentMewHomeMotion(): MewMotionScheme = mewMotion
 internal val MewMotionScheme.reduced: Boolean get() = isReduced
 
 /** Raw-duration tween honouring the effective level (Off → snap, Reduced → capped at 150 ms). */
-internal fun <T> MewMotionScheme.tweenMs(durationMs: Int, easing: Easing = MewEasing.OutStrong): AnimationSpec<T> = when {
+internal fun <T> MewMotionScheme.tweenMs(durationMs: Int, easing: Easing = MewEasing.OutStrong): FiniteAnimationSpec<T> = when {
     isOff -> snap()
     isReduced -> androidx.compose.animation.core.tween(durationMs.coerceAtMost(150), easing = easing)
     else -> androidx.compose.animation.core.tween(durationMs, easing = easing)

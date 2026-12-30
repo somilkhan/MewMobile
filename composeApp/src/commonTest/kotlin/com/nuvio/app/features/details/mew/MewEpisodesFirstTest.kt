@@ -2,6 +2,7 @@ package com.nuvio.app.features.details
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import com.nuvio.app.features.settings.MewDetailsBodyStyle
 
 class MewEpisodesFirstTest {
     private fun item(key: MetaScreenSectionKey, order: Int) = MetaScreenSectionItem(key, key.name, "", true, order)

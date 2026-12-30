@@ -43,6 +43,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
+import com.nuvio.app.features.settings.MewSectionHeaders
+import com.nuvio.app.features.settings.MewDetailsBodyStyle
+import com.nuvio.app.features.settings.MewSectionSpacing
 
 /*
  * Mew DB-01…05 — details body frames. Hooked into the screen's private `DetailSectionContainer`; with the
@@ -87,7 +90,7 @@ internal fun mewOrderDetailSections(
  * DB-03 open/closed state. Session-wide when "Remember expanded" (BK-04) is on, so a section the user
  * opened stays open on the next title; otherwise keyed per title.
  */
-object MewAccordionState {
+internal object MewAccordionState {
     private val expanded = mutableStateMapOf<String, Boolean>()
 
     fun stateKey(section: MetaScreenSectionKey, titleId: String, remember: Boolean): String =
@@ -105,6 +108,19 @@ object MewAccordionState {
 /** Default open state: cast opens, everything else starts folded. */
 internal fun mewAccordionDefaultExpanded(section: MetaScreenSectionKey): Boolean =
     section == MetaScreenSectionKey.CAST
+
+/** Hook target replacing the upstream section container: Mew frame, or the classic container. */
+@Composable
+internal fun MewDetailSectionContainer(
+    sections: List<MetaScreenSectionItem>,
+    titleId: String,
+    horizontalPadding: Dp,
+    contentMaxWidth: Dp,
+    content: @Composable () -> Unit,
+) {
+    if (sections.isNotEmpty() && mewDetailSectionFrame(sections, titleId, horizontalPadding, contentMaxWidth, content)) return
+    MewSectionContainer(horizontalPadding, contentMaxWidth, 20.dp, content)
+}
 
 /**
  * Hook target. Returns false for Classic (caller renders its own container); otherwise renders the
@@ -164,7 +180,7 @@ internal fun mewDetailSectionFrame(
                 if (showsHeader) {
                     MewSectionHeader(
                         section.title,
-                        if (look.sectionHeaders == MewSectionHeaderStyle.Default) MewSectionHeaderStyle.Large else look.sectionHeaders,
+                        if (look.sectionHeaders == MewSectionHeaders.Default) MewSectionHeaders.Large else look.sectionHeaders,
                         magazine = true,
                     )
                 }
@@ -275,18 +291,18 @@ private fun MewSectionContainer(
 }
 
 @Composable
-internal fun MewSectionHeader(title: String, style: MewSectionHeaderStyle, magazine: Boolean = false) {
+internal fun MewSectionHeader(title: String, style: MewSectionHeaders, magazine: Boolean = false) {
     val base = MaterialTheme.typography
     val textStyle = when (style) {
-        MewSectionHeaderStyle.Default -> base.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-        MewSectionHeaderStyle.Large -> base.headlineSmall.copy(fontWeight = FontWeight.Bold)
-        MewSectionHeaderStyle.SmallCaps -> base.labelLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
+        MewSectionHeaders.Default -> base.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+        MewSectionHeaders.Large -> base.headlineSmall.copy(fontWeight = FontWeight.Bold)
+        MewSectionHeaders.SmallCaps -> base.labelLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp)
     }
     Text(
-        text = if (style == MewSectionHeaderStyle.SmallCaps) title.uppercase() else title,
+        text = if (style == MewSectionHeaders.SmallCaps) title.uppercase() else title,
         modifier = Modifier.semantics { heading() },
         style = if (magazine) textStyle.copy(letterSpacing = (-0.2).sp) else textStyle,
-        color = if (style == MewSectionHeaderStyle.SmallCaps) {
+        color = if (style == MewSectionHeaders.SmallCaps) {
             MaterialTheme.colorScheme.onSurfaceVariant
         } else {
             MaterialTheme.colorScheme.onBackground

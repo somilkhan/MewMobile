@@ -9,12 +9,12 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.Dp
 import com.nuvio.app.core.ui.HeroStretchState
-import com.nuvio.app.features.details.LocalMewDetailsLook
+import com.nuvio.app.features.details.currentMewDetailsLook
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MetaScreenBackgroundMode
 import com.nuvio.app.features.details.MetaScreenSettingsUiState
 import com.nuvio.app.features.details.MewDetailsContext
-import com.nuvio.app.features.details.MewDetailsHeroStyle
+import com.nuvio.app.features.settings.MewDetailsHeroStyle
 import com.nuvio.app.features.details.MewDetailsRender
 import com.nuvio.app.features.details.mewGalleryImages
 import com.nuvio.app.features.details.mewHasScore
@@ -30,7 +30,7 @@ import com.nuvio.app.features.details.HeroTrailerSurface
  */
 
 @Immutable
-class MewDetailsScreenState(
+internal class MewDetailsScreenState(
     val render: MewDetailsRender,
     val heroArgs: MewDetailHeroArgs?,
 ) {
@@ -41,6 +41,13 @@ class MewDetailsScreenState(
         val items = mewOrderDetailSections(settings.items, render.body)
         return if (items === settings.items) settings else settings.copy(items = items)
     }
+
+    /**
+     * The upstream screen treats a Mew hero like the cinematic header (no tablet split hero, no
+     * backdrop blend, centred max width). Returns the upstream flag when no Mew hero renders.
+     */
+    fun cinematicOr(upstreamCinematic: Boolean): Boolean =
+        upstreamCinematic || (hero != null && heroArgs != null)
 
     companion object {
         val Classic = MewDetailsScreenState(MewDetailsRender.Classic, null)
@@ -72,7 +79,7 @@ internal fun rememberMewDetails(
     onTrailerFinished: () -> Unit,
     backgroundColor: Color,
 ): MewDetailsScreenState {
-    val look = LocalMewDetailsLook.current
+    val look = currentMewDetailsLook()
     if (look.isClassic) return MewDetailsScreenState.Classic
     val render = remember(look, meta, useTabletLayout, isLandscape, settings.tabLayout, settings.backgroundMode, cinematicHeaderEnabled, settings.showOverallRatings, isMdbListActive) {
         resolveMewDetailsRender(

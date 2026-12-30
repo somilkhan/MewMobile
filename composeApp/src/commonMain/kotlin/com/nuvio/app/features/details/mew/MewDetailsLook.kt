@@ -1,83 +1,99 @@
 package com.nuvio.app.features.details
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.nuvio.app.core.ui.LocalMewStudio
+import com.nuvio.app.core.ui.MewDetailsEntrance
+import com.nuvio.app.core.ui.MewSkeletonStyle
+import com.nuvio.app.features.settings.MewAgeBadge
+import com.nuvio.app.features.settings.MewLogoSize
+import com.nuvio.app.features.settings.MewMetaScope
+import com.nuvio.app.features.settings.MewStudioResolved
+import com.nuvio.app.features.settings.MewTitleDisplay
+import com.nuvio.app.features.settings.MewBandHeight
+import com.nuvio.app.features.settings.MewBottomFade
+import com.nuvio.app.features.settings.MewCinematicLayout
+import com.nuvio.app.features.settings.MewDetailsActions
+import com.nuvio.app.features.settings.MewDetailsBodyStyle
+import com.nuvio.app.features.settings.MewDetailsHeroHeight
+import com.nuvio.app.features.settings.MewDetailsHeroStyle
+import com.nuvio.app.features.settings.MewMaxGenres
+import com.nuvio.app.features.settings.MewMetaLayout
+import com.nuvio.app.features.settings.MewMetaSeparator
+import com.nuvio.app.features.settings.MewOverviewLength
+import com.nuvio.app.features.settings.MewSectionHeaders
+import com.nuvio.app.features.settings.MewSectionSpacing
 
 /*
  * Mew Studio — Details look (OPTION_MATRIX §3–§6, §10 M7/M10 details side).
  *
- * Every enum's first value is "Classic" = today's behaviour; with [MewDetailsLook.Classic] nothing new is
- * composed (G-T1). Values are persisted by name, so never rename an entry; add new ones at the end.
+ * Built from the shared foundation models (`studio.details.*`, `studio.meta.*`, motion, comfort) in
+ * [rememberMewDetailsLook]; with [MewDetailsLook.Classic] nothing new is composed (G-T1).
  */
 
-/** DH-00…08. DH-01 Cinematic stays the legacy `cinematicDetailHeaderEnabled` switch (IA §7.3). */
-enum class MewDetailsHeroStyle {
-    Classic,
-    PosterSplit,
-    Immersive,
-    Compact,
-    CentredLogo,
-    Gallery,
-    FixedBackdrop,
-    ColorField,
-}
+/** DH-02/DK-02 height factor applied to the variant's base height. */
+internal val MewDetailsHeroHeight.factor: Float
+    get() = when (this) {
+        MewDetailsHeroHeight.Default -> 1f
+        MewDetailsHeroHeight.Short -> 0.78f
+        MewDetailsHeroHeight.Tall -> 1.22f
+    }
 
-/** CH-00…05, only used while the legacy Cinematic header is on. */
-enum class MewCinematicLayout { Classic, Letterbox, Theatre, LogoSpotlight, Credits, PosterInset }
-
-/** MT-00…06. */
-enum class MewMetaStyle { Classic, DotLine, Chips, TwoTier, IconRail, ScoreFirst, Minimal }
-
-/** MK-03. */
-enum class MewMetaSeparator(val glyph: String) { Dot(" · "), Slash(" / "), Bar(" | ") }
-
-/** DB-00…05. */
-enum class MewDetailsBodyStyle { Classic, GroupedCards, Magazine, Accordion, TwoPane, EpisodesFirst }
-
-/** DK-01. */
-enum class MewHeroActionsLayout { Classic, IconRow, Stacked, FloatingPlay }
-
-/** DK-02 / CK-02. */
-enum class MewHeroHeight(val factor: Float) { Default(1f), Short(0.78f), Tall(1.22f) }
+/** CK-02 band height factor. */
+internal val MewBandHeight.factor: Float
+    get() = when (this) {
+        MewBandHeight.Default -> 1f
+        MewBandHeight.Short -> 0.78f
+        MewBandHeight.Tall -> 1.22f
+    }
 
 /** DK-03 / TY-06. `Full` = no clamp. */
-enum class MewOverviewLength(val lines: Int) { Three(3), Five(5), Full(Int.MAX_VALUE) }
+internal val MewOverviewLength.lines: Int
+    get() = when (this) {
+        MewOverviewLength.Three -> 3
+        MewOverviewLength.Five -> 5
+        MewOverviewLength.Full -> Int.MAX_VALUE
+    }
 
 /** BK-01. */
-enum class MewSectionSpacing(val bottomDp: Int) { Default(20), Tight(12), Airy(32) }
+internal val MewSectionSpacing.bottomDp: Int
+    get() = when (this) {
+        MewSectionSpacing.Default -> 20
+        MewSectionSpacing.Tight -> 12
+        MewSectionSpacing.Airy -> 32
+    }
 
-/** BK-02. */
-enum class MewSectionHeaderStyle { Default, Large, SmallCaps }
-
-/** CK-03. */
-enum class MewCinematicFade { Default, Soft, Hard }
+internal val MewMaxGenres.count: Int
+    get() = when (this) {
+        MewMaxGenres.One -> 1
+        MewMaxGenres.Two -> 2
+        MewMaxGenres.Three -> 3
+    }
 
 /** MO-10 details side: what replaces the single loading dot while details load. */
-enum class MewDetailsSkeleton { Classic, Silhouette }
-
-/** MO-07 details entrance. Only Classic and Poster morph are implemented details-side. */
-enum class MewDetailsEntrance { Classic, PosterMorph, Rise, Fade }
+internal enum class MewDetailsSkeleton { Classic, Silhouette }
 
 @Immutable
-data class MewDetailsLook(
+internal data class MewDetailsLook(
     val hero: MewDetailsHeroStyle = MewDetailsHeroStyle.Classic,
     val cinematicLayout: MewCinematicLayout = MewCinematicLayout.Classic,
-    val cinematicHeight: MewHeroHeight = MewHeroHeight.Default,
-    val cinematicFade: MewCinematicFade = MewCinematicFade.Default,
+    val cinematicHeight: MewBandHeight = MewBandHeight.Default,
+    val cinematicFade: MewBottomFade = MewBottomFade.Default,
     val cinematicLargeLogo: Boolean = false,
-    val meta: MewMetaStyle = MewMetaStyle.Classic,
+    val meta: MewMetaLayout = MewMetaLayout.Classic,
     val metaSeparator: MewMetaSeparator = MewMetaSeparator.Dot,
     val metaMaxGenres: Int = 2,
     val metaOutlinedAge: Boolean = false,
     val metaTabularNumbers: Boolean = false,
     val body: MewDetailsBodyStyle = MewDetailsBodyStyle.Classic,
-    val heroActions: MewHeroActionsLayout = MewHeroActionsLayout.Classic,
-    val heroHeight: MewHeroHeight = MewHeroHeight.Default,
+    val heroActions: MewDetailsActions = MewDetailsActions.Classic,
+    val heroHeight: MewDetailsHeroHeight = MewDetailsHeroHeight.Default,
     val overviewLength: MewOverviewLength = MewOverviewLength.Three,
     val heroShowGenres: Boolean = true,
     val heroPreferLogo: Boolean = true,
     val sectionSpacing: MewSectionSpacing = MewSectionSpacing.Default,
-    val sectionHeaders: MewSectionHeaderStyle = MewSectionHeaderStyle.Default,
+    val sectionHeaders: MewSectionHeaders = MewSectionHeaders.Default,
     val sectionDividers: Boolean = false,
     val rememberExpanded: Boolean = true,
     val skeleton: MewDetailsSkeleton = MewDetailsSkeleton.Classic,
@@ -94,13 +110,57 @@ data class MewDetailsLook(
 }
 
 /**
- * The raw (unresolved) look. Provided from the resolved Mew Studio settings in `MainAppContent`'s Studio
- * provider; absent provider → Classic, so the details screen behaves exactly like today.
+ * Optional override (previews/tests). When absent the look is built from the shared Studio settings
+ * (`LocalMewStudio`), so the details screen follows the saved `studio.details.*` / `studio.meta.*`.
  */
-val LocalMewDetailsLook = staticCompositionLocalOf { MewDetailsLook.Classic }
+internal val LocalMewDetailsLook = staticCompositionLocalOf<MewDetailsLook?> { null }
+
+/** The look the details screen renders: override, else the saved Studio settings. */
+@Composable
+internal fun currentMewDetailsLook(): MewDetailsLook =
+    LocalMewDetailsLook.current ?: mewDetailsLookFrom(LocalMewStudio.current)
+
+/** Pure mapping from the resolved Studio settings to the details look (unit-testable). */
+internal fun mewDetailsLookFrom(studio: MewStudioResolved): MewDetailsLook {
+    val details = studio.details
+    val meta = studio.meta
+    val motion = studio.motion
+    // MK-01: a Home-only metadata layout leaves details on today's line.
+    val metaApplies = meta.scope != MewMetaScope.HomeOnly
+    val look = MewDetailsLook(
+        hero = details.hero,
+        cinematicLayout = details.cinematicLayout,
+        cinematicHeight = details.cinematicKnobs.bandHeight,
+        cinematicFade = details.cinematicKnobs.bottomFade,
+        cinematicLargeLogo = details.cinematicKnobs.logoSize == MewLogoSize.Large,
+        meta = if (metaApplies) meta.layout else MewMetaLayout.Classic,
+        metaSeparator = if (metaApplies) meta.separator else MewMetaSeparator.Dot,
+        metaMaxGenres = if (metaApplies) meta.maxGenres.count else 2,
+        metaOutlinedAge = metaApplies && meta.ageBadge == MewAgeBadge.Outlined,
+        metaTabularNumbers = studio.type.tabularNumerals,
+        body = details.body,
+        heroActions = details.heroKnobs.actions,
+        heroHeight = details.heroKnobs.height,
+        overviewLength = details.heroKnobs.overviewLength,
+        heroShowGenres = details.heroKnobs.showGenres,
+        heroPreferLogo = details.heroKnobs.titleDisplay == MewTitleDisplay.LogoWhenAvailable,
+        sectionSpacing = details.bodyKnobs.spacing,
+        sectionHeaders = details.bodyKnobs.headers,
+        sectionDividers = details.bodyKnobs.dividers,
+        rememberExpanded = details.bodyKnobs.rememberExpanded,
+        skeleton = if (motion.isClassic || motion.variants.skeleton == MewSkeletonStyle.Classic) MewDetailsSkeleton.Classic else MewDetailsSkeleton.Silhouette,
+        entrance = if (motion.isClassic) MewDetailsEntrance.Classic else motion.variants.details,
+        reducedMotion = motion.isReduced || motion.isOff,
+        reduceTransparency = studio.comfort.reduceTransparency,
+        liteEffects = motion.lite,
+    )
+    // Motion/comfort flags alone never switch the screen off the upstream path.
+    val styleOnly = look.copy(reducedMotion = false, reduceTransparency = false, liteEffects = false, metaTabularNumbers = false)
+    return if (styleOnly == MewDetailsLook.Classic) MewDetailsLook.Classic else look
+}
 
 /** Why the resolver changed a picked value; the Studio page shows it next to the option (rule 0.1.4). */
-enum class MewDetailsAdjustment {
+internal enum class MewDetailsAdjustment {
     HeroNeedsBackdrop,
     GalleryNeedsImages,
     ImmersiveWithTabs,
@@ -115,7 +175,7 @@ enum class MewDetailsAdjustment {
 }
 
 /** Screen facts the resolver needs. Pure data so [resolveMewDetailsRender] is unit-testable. */
-data class MewDetailsContext(
+internal data class MewDetailsContext(
     val isTabletLayout: Boolean,
     val isLandscape: Boolean,
     val tabLayout: Boolean,
@@ -130,12 +190,12 @@ data class MewDetailsContext(
 
 /** Resolved look actually rendered by the details screen for one title. */
 @Immutable
-data class MewDetailsRender(
+internal data class MewDetailsRender(
     val look: MewDetailsLook,
     /** null = upstream hero path (Classic / Tablet / Cinematic). */
     val hero: MewDetailsHeroStyle?,
     val cinematicLayout: MewCinematicLayout,
-    val meta: MewMetaStyle,
+    val meta: MewMetaLayout,
     val body: MewDetailsBodyStyle,
     /** True when the Mew hero already prints the metadata line, so the overview drops its own. */
     val heroOwnsMeta: Boolean,
@@ -143,14 +203,14 @@ data class MewDetailsRender(
 ) {
     val isClassic: Boolean
         get() = hero == null && cinematicLayout == MewCinematicLayout.Classic &&
-            meta == MewMetaStyle.Classic && body == MewDetailsBodyStyle.Classic && !heroOwnsMeta
+            meta == MewMetaLayout.Classic && body == MewDetailsBodyStyle.Classic && !heroOwnsMeta
 
     companion object {
         val Classic = MewDetailsRender(
             look = MewDetailsLook.Classic,
             hero = null,
             cinematicLayout = MewCinematicLayout.Classic,
-            meta = MewMetaStyle.Classic,
+            meta = MewMetaLayout.Classic,
             body = MewDetailsBodyStyle.Classic,
             heroOwnsMeta = false,
             adjustments = emptySet(),
@@ -158,12 +218,12 @@ data class MewDetailsRender(
     }
 }
 
-val LocalMewDetailsRender = staticCompositionLocalOf { MewDetailsRender.Classic }
+internal val LocalMewDetailsRender = staticCompositionLocalOf { MewDetailsRender.Classic }
 
 private val heroesNeedingBackdrop = setOf(
     MewDetailsHeroStyle.PosterSplit,
-    MewDetailsHeroStyle.Immersive,
-    MewDetailsHeroStyle.Compact,
+    MewDetailsHeroStyle.ImmersiveSheet,
+    MewDetailsHeroStyle.CompactBanner,
     MewDetailsHeroStyle.CentredLogo,
     MewDetailsHeroStyle.FixedBackdrop,
 )
@@ -174,26 +234,27 @@ private val heroesWithMetaLine = setOf(
     MewDetailsHeroStyle.CentredLogo,
     MewDetailsHeroStyle.FixedBackdrop,
     MewDetailsHeroStyle.ColorField,
-    MewDetailsHeroStyle.Immersive,
+    MewDetailsHeroStyle.ImmersiveSheet,
 )
 
-fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsContext): MewDetailsRender {
+internal fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsContext): MewDetailsRender {
     if (look.isClassic) return MewDetailsRender.Classic
     val adjustments = mutableSetOf<MewDetailsAdjustment>()
 
-    var hero: MewDetailsHeroStyle = look.hero
+    // DH-01 Cinematic is the legacy `cinematicDetailHeaderEnabled` switch, rendered by upstream.
+    var hero: MewDetailsHeroStyle = look.hero.takeUnless { it == MewDetailsHeroStyle.Cinematic } ?: MewDetailsHeroStyle.Classic
     if (hero != MewDetailsHeroStyle.Classic && context.cinematicHeaderEnabled) {
         // The Cinematic header stays the legacy switch (source of truth). Picking a Mew hero on the page
         // turns it off; if both are on (e.g. restored backup) Cinematic wins and the page says why.
         hero = MewDetailsHeroStyle.Classic
         adjustments += MewDetailsAdjustment.MewHeroYieldsToCinematic
     }
-    if (hero == MewDetailsHeroStyle.Immersive && context.tabLayout) {
-        hero = MewDetailsHeroStyle.Compact
+    if (hero == MewDetailsHeroStyle.ImmersiveSheet && context.tabLayout) {
+        hero = MewDetailsHeroStyle.CompactBanner
         adjustments += MewDetailsAdjustment.ImmersiveWithTabs
     }
     if (context.isTabletLayout && context.isLandscape &&
-        (hero == MewDetailsHeroStyle.Immersive || hero == MewDetailsHeroStyle.Compact)
+        (hero == MewDetailsHeroStyle.ImmersiveSheet || hero == MewDetailsHeroStyle.CompactBanner)
     ) {
         hero = MewDetailsHeroStyle.PosterSplit
         adjustments += MewDetailsAdjustment.TabletUsesPosterSplit
@@ -214,8 +275,8 @@ fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsContext): M
     val mewHero = hero.takeUnless { it == MewDetailsHeroStyle.Classic }
 
     var meta = look.meta
-    if (meta == MewMetaStyle.ScoreFirst && !context.ratingsAvailable) {
-        meta = MewMetaStyle.TwoTier
+    if (meta == MewMetaLayout.ScoreFirst && !context.ratingsAvailable) {
+        meta = MewMetaLayout.TwoTier
         adjustments += MewDetailsAdjustment.ScoreFirstNeedsRatings
     }
 
@@ -228,7 +289,7 @@ fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsContext): M
         body = MewDetailsBodyStyle.GroupedCards
         adjustments += MewDetailsAdjustment.TwoPaneNeedsWideScreen
     }
-    if (body == MewDetailsBodyStyle.TwoPane && mewHero == MewDetailsHeroStyle.Immersive) {
+    if (body == MewDetailsBodyStyle.TwoPane && mewHero == MewDetailsHeroStyle.ImmersiveSheet) {
         body = MewDetailsBodyStyle.GroupedCards
         adjustments += MewDetailsAdjustment.TwoPaneNeedsWideScreen
     }
@@ -243,7 +304,7 @@ fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsContext): M
         MewCinematicLayout.Classic
     }
 
-    if (look.entrance == MewDetailsEntrance.PosterMorph && mewHero == MewDetailsHeroStyle.Immersive) {
+    if (look.entrance == MewDetailsEntrance.PosterMorph && mewHero == MewDetailsHeroStyle.ImmersiveSheet) {
         adjustments += MewDetailsAdjustment.MorphNeedsClassicHero
     }
 
@@ -259,7 +320,7 @@ fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsContext): M
 }
 
 /** Images a Gallery hero can page through: backdrop first, then distinct episode stills. */
-fun MetaDetails.mewGalleryImages(limit: Int = 8): List<String> = buildList {
+internal fun MetaDetails.mewGalleryImages(limit: Int = 8): List<String> = buildList {
     background?.takeIf { it.isNotBlank() }?.let(::add)
     videos.asSequence()
         .mapNotNull { it.thumbnail?.takeIf { url -> url.isNotBlank() } }
@@ -269,12 +330,12 @@ fun MetaDetails.mewGalleryImages(limit: Int = 8): List<String> = buildList {
 }.distinct().take(limit)
 
 /** True when the title has any score the Score-first layout can lead with (ratings settings respected). */
-fun MetaDetails.mewHasScore(showOverallRatings: Boolean, isMdbListActive: Boolean): Boolean =
+internal fun MetaDetails.mewHasScore(showOverallRatings: Boolean, isMdbListActive: Boolean): Boolean =
     if (isMdbListActive) {
         externalRatings.isNotEmpty()
     } else {
         showOverallRatings && (imdbRating?.toDoubleOrNull()?.let { it > 0.0 } == true)
     }
 
-fun MetaDetails.mewIsSeriesLike(): Boolean =
+internal fun MetaDetails.mewIsSeriesLike(): Boolean =
     type.lowercase() in setOf("series", "show", "tv", "tvshow") || videos.any { it.season != null || it.episode != null }
