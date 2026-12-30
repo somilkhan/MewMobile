@@ -1,21 +1,12 @@
-tap Continue Without at 540 1958
-adb: device offline
-adb: device offline
-NOTFOUND Manage Profiles
-adb: device offline
-NOTFOUND Add Profile
-adb: device offline
-NOTFOUND Profile name
-adb: device offline
-adb: device offline
+List of devices attached
+
+
+List of devices attached
+
+List of devices attached
+
 adb: device 'emulator-5554' not found
-NOTFOUND Create Profile
-adb: device 'emulator-5554' not found
-NOTFOUND Done
-adb: device 'emulator-5554' not found
-NOTFOUND Tester
-adb: device 'emulator-5554' not found
-NOTFOUND Skip
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-EXIT=255
+1
+               total        used        free      shared  buff/cache   available
+Mem:           15982        1017       11818          47        3530       14964
+EXIT=0
