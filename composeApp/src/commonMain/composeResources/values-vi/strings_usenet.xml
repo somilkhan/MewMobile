@@ -132,7 +132,7 @@
     <string name="usenet_addon_name_template">Mẫu nhãn kết quả</string>
     <string name="usenet_addon_name_insert_variable">Chèn biến</string>
     <string name="usenet_addon_name_preview">Xem trước mẫu: %1$s</string>
-    <string name="usenet_indexer_variable_custom_name">Tên bạn đã nhập trong Nuvio</string>
+    <string name="usenet_indexer_variable_custom_name">Tên bạn đã nhập trong Mew</string>
     <string name="usenet_indexer_variable_name">Tên được trình chỉ mục hoặc trình tổng hợp trả về</string>
     <string name="usenet_indexer_variable_aggregator">Trình tổng hợp đã cung cấp kết quả</string>
     <string name="usenet_indexer_variable_host">Tên máy chủ của trình chỉ mục hoặc trình tổng hợp</string>
