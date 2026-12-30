@@ -160,6 +160,8 @@ internal fun CloudStreamHubOverlays(model: CloudStreamHubModel, controller: Clou
     }
 }
 
+// Shared Nuvio sheet/clipboard APIs; same as the rest of the app.
+@Suppress("DEPRECATION")
 /** Standard hub sheet; [content] receives an animated close action. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -233,6 +235,8 @@ private fun ConfirmSheet(
     }
 }
 
+// Shared Nuvio sheet/clipboard APIs; same as the rest of the app.
+@Suppress("DEPRECATION")
 @Composable
 private fun RepositoryInputSheet(
     editingUrl: String?,
@@ -339,6 +343,8 @@ private fun RepositoryInputSheet(
     }
 }
 
+// Shared Nuvio sheet/clipboard APIs; same as the rest of the app.
+@Suppress("DEPRECATION")
 @Composable
 private fun RepositoryActionsSheet(
     model: CloudStreamHubModel,

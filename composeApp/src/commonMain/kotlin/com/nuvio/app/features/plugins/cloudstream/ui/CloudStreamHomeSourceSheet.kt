@@ -55,6 +55,8 @@ internal const val CLOUDSTREAM_HOME_SHEET_ADD_TAG = "cloudstream_home_sheet_add_
 internal const val CLOUDSTREAM_HOME_SHEET_CLOSE_TAG = "cloudstream_home_sheet_close"
 internal const val CLOUDSTREAM_HOME_SHEET_BACK_TAG = "cloudstream_home_sheet_back"
 
+// Shared Nuvio sheet/clipboard APIs; same as the rest of the app.
+@Suppress("DEPRECATION")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CloudStreamHomeSourceSheet(
@@ -63,7 +65,6 @@ internal fun CloudStreamHomeSourceSheet(
     controller: CloudStreamHubController = CloudStreamHubController.home,
 ) {
     val model = rememberCloudStreamHubModel(controller)
-    val copy = model.copy
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val currentOnDismiss by rememberUpdatedState(onDismiss)
@@ -89,73 +90,92 @@ internal fun CloudStreamHomeSourceSheet(
         fullHeight = true,
         scrollContent = false,
     ) {
-        val route = controller.route
         PlatformBackHandler(enabled = controller.routeStack.isNotEmpty()) { controller.back() }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(0.92f)
-                .testTag(CLOUDSTREAM_HOME_SHEET_TAG),
-        ) {
-            SheetHeader(
-                title = copy.sheetTitle,
-                subtitle = copy.activeSubtitle(model.activeHomeLabel),
-                showBack = route != CloudStreamHubRoute.Main,
-                copy = copy,
-                onBack = { controller.back() },
-                onTune = { controller.modal = CloudStreamHubModal.Advanced },
-                onClose = close,
-            )
-            if (route == CloudStreamHubRoute.Main) {
-                CloudStreamSegmentedTabs(
-                    labels = cloudStreamHubTabLabels(copy),
-                    selectedIndex = controller.tab.ordinal,
-                    onSelect = { controller.openTab(CloudStreamHubTab.entries[it]) },
-                )
-                Spacer(Modifier.height(12.dp))
-            }
-            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                val listState = rememberLazyListState()
-                LaunchedEffect(controller.tab, route) { listState.scrollToItem(0) }
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxWidth().testTag(CLOUDSTREAM_HUB_LIST_TAG),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    cloudStreamHubItems(model, controller, route, includeTabs = false)
-                }
-                CloudStreamHubMessageSlot(controller, copy, Modifier.align(Alignment.BottomCenter))
-            }
-            if (route == CloudStreamHubRoute.Main && controller.tab == CloudStreamHubTab.Home) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = CloudStreamHubHorizontalPadding)
-                        .padding(top = 8.dp, bottom = nuvioSafeBottomPadding(12.dp)),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    CloudStreamPillButton(
-                        text = copy.addRepository,
-                        icon = Icons.Rounded.Add,
-                        onClick = { controller.openAddRepository() },
-                        modifier = Modifier.weight(1f),
-                        testTag = CLOUDSTREAM_HOME_SHEET_ADD_TAG,
-                    )
-                    CloudStreamPillButton(
-                        text = copy.manage,
-                        icon = Icons.Rounded.Extension,
-                        primary = false,
-                        onClick = { controller.openTab(CloudStreamHubTab.Extensions) },
-                        modifier = Modifier.weight(1f),
-                        testTag = CLOUDSTREAM_HOME_SHEET_MANAGE_TAG,
-                    )
-                }
-            } else {
-                Spacer(Modifier.height(nuvioSafeBottomPadding(8.dp)))
-            }
-        }
+        CloudStreamHomeSourceSheetContent(
+            model = model,
+            controller = controller,
+            onClose = close,
+            modifier = Modifier.fillMaxHeight(0.92f),
+        )
     }
     CloudStreamHubOverlays(model, controller)
+}
+
+/**
+ * The sheet body: header, tabs, hub list and bottom pills. Stateless apart from the
+ * list scroll, so it renders the same in the sheet and in screenshot tests.
+ */
+@Composable
+internal fun CloudStreamHomeSourceSheetContent(
+    model: CloudStreamHubModel,
+    controller: CloudStreamHubController,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val copy = model.copy
+    val route = controller.route
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag(CLOUDSTREAM_HOME_SHEET_TAG),
+    ) {
+        SheetHeader(
+            title = copy.sheetTitle,
+            subtitle = copy.activeSubtitle(model.activeHomeLabel),
+            showBack = route != CloudStreamHubRoute.Main,
+            copy = copy,
+            onBack = { controller.back() },
+            onTune = { controller.modal = CloudStreamHubModal.Advanced },
+            onClose = onClose,
+        )
+        if (route == CloudStreamHubRoute.Main) {
+            CloudStreamSegmentedTabs(
+                labels = cloudStreamHubTabLabels(copy),
+                selectedIndex = controller.tab.ordinal,
+                onSelect = { controller.openTab(CloudStreamHubTab.entries[it]) },
+            )
+            Spacer(Modifier.height(12.dp))
+        }
+        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+            val listState = rememberLazyListState()
+            LaunchedEffect(controller.tab, route) { listState.scrollToItem(0) }
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxWidth().testTag(CLOUDSTREAM_HUB_LIST_TAG),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                cloudStreamHubItems(model, controller, route, includeTabs = false)
+            }
+            CloudStreamHubMessageSlot(controller, copy, Modifier.align(Alignment.BottomCenter))
+        }
+        if (route == CloudStreamHubRoute.Main && controller.tab == CloudStreamHubTab.Home) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = CloudStreamHubHorizontalPadding)
+                    .padding(top = 8.dp, bottom = nuvioSafeBottomPadding(12.dp)),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                CloudStreamPillButton(
+                    text = copy.addRepository,
+                    icon = Icons.Rounded.Add,
+                    onClick = { controller.openAddRepository() },
+                    modifier = Modifier.weight(1f),
+                    testTag = CLOUDSTREAM_HOME_SHEET_ADD_TAG,
+                )
+                CloudStreamPillButton(
+                    text = copy.manage,
+                    icon = Icons.Rounded.Extension,
+                    primary = false,
+                    onClick = { controller.openTab(CloudStreamHubTab.Extensions) },
+                    modifier = Modifier.weight(1f),
+                    testTag = CLOUDSTREAM_HOME_SHEET_MANAGE_TAG,
+                )
+            }
+        } else {
+            Spacer(Modifier.height(nuvioSafeBottomPadding(8.dp)))
+        }
+    }
 }
 
 @Composable
