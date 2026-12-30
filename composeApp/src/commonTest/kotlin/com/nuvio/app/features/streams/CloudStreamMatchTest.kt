@@ -843,4 +843,45 @@ class CloudStreamMatchTest {
                 .linkDataForCloudStreamRequest(request.copy(episode = 1)),
         )
     }
+
+    @Test
+    fun releaseSeasonMarkersAreParsed() {
+        assertEquals(setOf(2), "Download Breaking Bad (2009) S02 Complete English WEB Series 480p".cloudStreamReleaseSeasons())
+        assertEquals((1..5).toSet(), "Breaking Bad (Season 1 \u2013 5) Dual Audio {Hindi-English}".cloudStreamReleaseSeasons())
+        assertEquals(setOf(1), "Breaking Bad (Season 01) English WEB Series".cloudStreamReleaseSeasons())
+        assertEquals(setOf(2), "Show S02E03 1080p".cloudStreamReleaseSeasons())
+        assertEquals((1..3).toSet(), "Show S01-S03 Complete".cloudStreamReleaseSeasons())
+        // Words that merely contain an "s" followed by digits are not season markers.
+        assertEquals(emptySet(), "Inception (2010) BluRay x265 10Bit 5.1".cloudStreamReleaseSeasons())
+        assertEquals(emptySet(), "Breaking Bad".cloudStreamReleaseSeasons())
+    }
+
+    @Test
+    fun seasonSplitReleasePagesRankRequestedSeasonFirst() {
+        // Regression (Bollyflix, device): six same-title season pages; sorting by name length
+        // filled the 3-candidate limit with S01/S04/S03 and S2E2 was never reachable.
+        fun item(slug: String, name: String) = CloudStreamSearchItem(
+            providerId = "provider",
+            data = "https://provider.example/$slug/",
+            name = name,
+            type = CloudStreamTvType.TvSeries,
+        )
+        val results = listOf(
+            item("complete", "Download Breaking Bad (Season 1 \u2013 5) Dual Audio {Hindi-English} AMC WEB Series 480p | 720p | 1080p BluRay ESub"),
+            item("s01", "Download Breaking Bad (Season 01) English WEB Series 480p | 720p | 1080p BluRay ESub"),
+            item("s05", "Download Breaking Bad (2012) S05 Complete English WEB Series 480p | 720p | 1080p BluRay ESub"),
+            item("s04", "Download Breaking Bad (2011) S04 Complete English WEB Series 480p | 720p BluRay ESub"),
+            item("s03", "Download Breaking Bad (2010) S03 Complete English WEB Series 480p | 720p BluRay ESub"),
+            item("s02", "Download Breaking Bad (2009) S02 Complete English WEB Series 480p | 720p | 1080p BluRay ESub"),
+        )
+        val request = CloudStreamSearchRequest(title = "Breaking Bad", type = "series", year = 2008, season = 2, episode = 2)
+
+        val ranked = results.bestCloudStreamMatches(request).map { it.data.substringAfter("example/").trimEnd('/') }
+        assertEquals(listOf("s02", "complete"), ranked.take(2))
+        assertFalse("s01" in ranked.take(2))
+
+        // Without a season request the ordering is unchanged (shortest name first).
+        val noSeason = results.bestCloudStreamMatches(request.copy(season = null, episode = null))
+        assertEquals("https://provider.example/s01/", noSeason.first().data)
+    }
 }

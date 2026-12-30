@@ -815,13 +815,56 @@ internal fun List<CloudStreamSearchItem>.bestCloudStreamMatches(
                 ?.let { score -> item to score }
         }
         .sortedWith(
-            compareByDescending<Pair<CloudStreamSearchItem, Int>> { (_, score) -> score }
+            // Season-split release pages ("Show (2009) S02 Complete ...") share one title, so
+            // within the candidate limit an episode request must prefer the page that carries
+            // its season. A page whose name names only other seasons is demoted, not dropped:
+            // release names are hints, and load() still validates the actual episode list.
+            compareBy<Pair<CloudStreamSearchItem, Int>> { (item, _) ->
+                item.name.cloudStreamSeasonRank(request.season)
+            }
+                .thenByDescending { (_, score) -> score }
                 .thenBy { (item, _) -> item.name.length },
         )
         .map { (item, _) -> item }
         .distinctBy { item -> item.data }
         .take(CLOUDSTREAM_SEARCH_CANDIDATE_LIMIT)
 }
+
+/**
+ * 0 when the release name lists [requestedSeason], 1 when it names no season (or no season
+ * was requested), 2 when it names only other seasons.
+ */
+internal fun String.cloudStreamSeasonRank(requestedSeason: Int?): Int {
+    if (requestedSeason == null) return 1
+    val seasons = cloudStreamReleaseSeasons()
+    return when {
+        seasons.isEmpty() -> 1
+        requestedSeason in seasons -> 0
+        else -> 2
+    }
+}
+
+/**
+ * Seasons named in a release title: "S02", "S02E03", "Season 2", "Season 01", and ranges such
+ * as "Season 1 - 5", "Seasons 1-3" or "S01-S05". Empty when the name carries no season marker.
+ */
+internal fun String.cloudStreamReleaseSeasons(): Set<Int> {
+    val seasons = mutableSetOf<Int>()
+    cloudStreamReleaseSeasonRegex.findAll(this).forEach { match ->
+        val start = match.groupValues[1].toIntOrNull() ?: return@forEach
+        val end = match.groupValues[2].toIntOrNull()
+        if (end != null && end > start && end - start <= 50) {
+            seasons += start..end
+        } else {
+            seasons += start
+        }
+    }
+    return seasons
+}
+
+private val cloudStreamReleaseSeasonRegex = Regex(
+    """(?i)(?<![a-z0-9])(?:seasons?\s*|s)0*(\d{1,2})(?!\d)(?:\s*(?:-|–|—|to|&)\s*(?:seasons?\s*|s)?0*(\d{1,2})(?!\d))?""",
+)
 
 private fun List<CloudStreamSearchItem>.providerRankedCloudStreamFallbacks(
     request: CloudStreamSearchRequest,
