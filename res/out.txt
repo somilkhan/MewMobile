@@ -1,24 +1,18 @@
-tapx 'English' at 231 678
-text="Subtitles"
-text="Languages"
-text="None"
-text="Arabic"
-text="28"
-text="German"
-text="3"
-text="English"
-text="35"
-text="Spanish"
-text="23"
-text="Hindi"
-text="10"
-text="Subtitles"
-text="CineStream"
-text="English"
-text="sub.vtt · #1"
-text="CineStream"
-text="English"
-text="sub.vtt · #2"
-text="CineStream"
-text="English"
+tapx 'sub.vtt · #1' at 816 488
+      1 https://opensubtitles.stremio.homes/sub.vtt/
+12-30 23:34:57.118 14967 15703 D Vidfast : })();</script><script src="/_next/static/chunks/polyfills-42372ed130431b0a.js" noModule=""></script><style data-emotion="mui x5j1hq 5drya5 1rc5zck 109tqa7 tjdopk 1po0kd0 1hyfx7x 0 bi8ja1 nm4dun xiz9mg 16bba2e 6sor44 1efsf04 22qt9n kyvw8r 1d4ftu2 1tt0taf 1m3
+12-30 23:34:57.194 14967 15703 D Castle  : details: {"id":5792602518305792,"title":"Interstellar","score":7.9,"movieType":2,"movieTypeName":"Movies","coverHorizontalImage":"https:\/\/img1.fhxod.com\/image\/903d68af9940ac17cc6c989d7042c814.jpg","coverVerticalImage":"https:\/\/img1.fodcyy.com\/image\/
+12-30 23:35:04.792 14967 16207 I SubtitleRenderer: frame-timestamps: enabled (source=1)
+12-30 23:35:07.762 14967 15135 I MewMobile: cs-load-links-result provider=MoviesDrive completed=true returned=true links=8 subtitles=0
+12-30 23:35:09.026 14967 14967 I AssHandler: subtitle track disabled
+12-30 23:35:10.617 14967 14967 D NuvioPlayer: getSubtitleTracks: found 1 tracks
+12-30 23:35:10.635 14967 14967 D NuvioPlayer: getSubtitleTracks: found 1 tracks
+12-30 23:35:11.183 14967 14967 D NuvioPlayer: getSubtitleTracks: found 1 tracks
+12-30 23:35:11.504 14967 14967 D NuvioPlayer: getSubtitleTracks: found 1 tracks
+12-30 23:35:11.808 14967 14967 D NuvioPlayer: getSubtitleTracks: found 1 tracks
+12-30 23:35:23.502 14967 14977 I ew.mobile.debug: Compiler allocated 6819KB to compile void com.nuvio.app.features.player.PlayerScreenModalHostsKt.PlayerScreenModalHosts(com.nuvio.app.features.player.PendingPlayerP2pSwitch, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function3, kotlin.jvm.f
+12-30 23:36:58.160 14967 16697 I MewMobile: cs-load-links-result provider=CineTmdb completed=false returned=timeout links=65 subtitles=142
+12-30 23:37:17.495 14967 16705 I MewMobile: cs-load-links-result provider=BollyFlix completed=true returned=true links=20 subtitles=0
+12-30 23:40:02.871 14967 14967 D NuvioPlayer: getSubtitleTracks: found 1 tracks
+12-30 23:41:15.994 14967 14967 D NuvioSidecar: Sidecar subtitle ready url=https://opensubtitles.stremio.homes/sub.vtt/?lang_code=en&sub_id=13251261 cues=1975 mime=text/vtt source=media3 (buffer preserved)
 EXIT=0
