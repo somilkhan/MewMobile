@@ -1,6 +1,3 @@
 . /tmp/w/cmd/lib.sh
-adb logcat -c
-tap 207 1660 15
-ui cur | grep -vE "^'' View" | head -6
-ui cur >/dev/null; tapx "Play" cur 30
-shot pl1; ui pl1 | grep -vE "^'' View" | head -40
+sleep 40; shot pl2; ui pl2 | grep -vE "^'' View" | head -30
+adb logcat -d | grep -iE "loadLinks|link summary|cs-links|player|ExoPlayer|mpv" | tail -15
