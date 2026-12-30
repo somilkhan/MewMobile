@@ -1,3 +1,5 @@
-curl -s -m 20 -A "Mozilla/5.0" -o /dev/null -D - "https://dl.fastdlserver.site/?id=dWNENkhmZXFQYXZWZWljS2R2eFN1eDVnV21Wa2h3ZUJCdms3OVFvTXhySWJtWXVXSlBWZlZlOWtmaEFNTWRyTA==&type=file" | grep -iE "^HTTP|^location"
-curl -sL -m 20 -o /tmp/g.html -w "%{http_code} %{url_effective}\n" https://gdflix.dev/file/5GlRs7fTEIXjSX5; grep -c "DIRECT SERVER" /tmp/g.html
-adb shell "curl -s -m 20 -o /dev/null -D - 'https://dl.fastdlserver.site/?id=dWNENkhmZXFQYXZWZWljS2R2eFN1eDVnV21Wa2h3ZUJCdms3OVFvTXhySWJtWXVXSlBWZlZlOWtmaEFNTWRyTA==&type=file'" 2>&1 | grep -iE "^HTTP|^location" 
+. /tmp/w/cmd/lib.sh
+rm -rf /tmp/apk92; gh run download 52654868632 -R somilkhan/MewMobile -D /tmp/apk92 && adb install -r -g $(find /tmp/apk92 -name "*.apk" | head -1) | tail -1
+adb logcat -c
+adb shell monkey -p com.mew.mobile.debug -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 10
+ui h1 | head -30
