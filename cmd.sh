@@ -1,5 +1,4 @@
 . /tmp/w/cmd/lib.sh
-adb logcat -c
-tap 207 920 10
+sleep 15
 ui n1 | head -50; shot n1
-adb logcat -d | grep -E "MewMobile|CloudStream" | grep -E "cs-|load" | tail -15 | cut -c1-250
+adb logcat -d | grep -E "MewMobile|CloudStream" | grep -E "cs-|load|fail|Fail" | tail -15 | cut -c1-300
