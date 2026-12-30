@@ -2993,8 +2993,8 @@ private fun HeroPageIndicator(
         modifier = Modifier
             .layout { measurable, constraints ->
                 val progress = activeFraction().coerceIn(0f, 1f)
-                val width = constraints.constrainWidth((8.dp + (28.dp * progress)).roundToPx())
-                val height = constraints.constrainHeight(8.dp.roundToPx())
+                val width = (8.dp + (28.dp * progress)).roundToPx().coerceIn(constraints.minWidth, constraints.maxWidth)
+                val height = 8.dp.roundToPx().coerceIn(constraints.minHeight, constraints.maxHeight)
                 val placeable = measurable.measure(Constraints.fixed(width, height))
                 layout(width, height) { placeable.place(0, 0) }
             }
