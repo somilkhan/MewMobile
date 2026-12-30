@@ -1,10 +1,5 @@
-a.bin: Android package (APK), with gradle app-metadata.properties
--rw-r--r-- 1 runner runner 275526613 Dec 30 23:30 a.bin
-adb: failed to install app.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package com.mew.mobile.debug signatures do not match newer version; ignoring!]
-
-    versionName=1.2.0
-    lastUpdateTime=2026-12-30 21:18:38
-/sdcard/u.xml: 1 file pulled, 0 skipped. 11.5 MB/s (24560 bytes in 0.002s)
+Success
+    lastUpdateTime=2026-12-30 23:31:51
 text="Continue Watching"
 content-desc="Inception"
 text="Inception"
@@ -17,4 +12,27 @@ content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
 text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
 content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
 text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Bollywood Movies"
+content-desc="View All"
+tap 'Search' at 425 2216
+text="Discover"
+content-desc="Search"
+text="CloudStream"
+text="Bollyflix"
+text="All Genres"
+text="Bollyflix • CloudStream"
+content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+content-desc="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
+text="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
+content-desc="Cosmic Samson (2026) Dual Audio {Hindi-Malayalam} Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub"
+text="Cosmic Samson (2026) Dual Audio {Hindi-Malayalam} Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub"
+content-desc="Brother (2024) Dual Audio {Hindi-Tamil} Movie 480p | 720p | 1080p | 2160p WEB-DL ESub"
+text="Brother (2024) Dual Audio {Hindi-Tamil} Movie 480p | 720p | 1080p | 2160p WEB-DL ESub"
+content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
+text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
 EXIT=0
