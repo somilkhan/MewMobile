@@ -1,4 +1,4 @@
 . /tmp/w/cmd/lib.sh
-adb shell input tap 980 640; sleep 2; shot cl1
-adb shell input keyevent 4; sleep 1
-adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -aoE 'content-desc="Home"[^>]*bounds="[^"]+"|text="Home"[^>]*bounds="[^"]+"' | head -3
+sleep 2; shot h1
+for i in 1 2 3; do adb shell input swipe 540 1700 540 900 500; sleep 2; done; shot h2
+adb shell uiautomator dump /sdcard/u.xml >/dev/null; adb shell cat /sdcard/u.xml | grep -aoE 'text="[^"]{3,40}"' | sort -u | head -40
