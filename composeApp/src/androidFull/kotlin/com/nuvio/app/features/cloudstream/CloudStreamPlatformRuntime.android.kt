@@ -1122,7 +1122,7 @@ private class AndroidDexCloudStreamProvider(
             RuntimeDiagnostics.recordLog(
                 "cs-load-links-summary provider=${api.name} " +
                     linkSnapshot.joinToString(" | ") { link ->
-                        "${link.source}:${link.name.take(40)} host=${runCatching { java.net.URI(link.url).host }.getOrNull()} " +
+                        "${link.source}:${link.name.take(40)} host=${link.url.substringAfter("://").substringBefore('/').substringBefore('?').substringAfterLast('@')} " +
                             "type=${link.type} q=${link.quality} referer=${link.referer.isNotBlank()} headers=${link.headers.size}"
                     },
             )
