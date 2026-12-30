@@ -1,4 +1,5 @@
 . /tmp/w/cmd/lib.sh
-adb shell input tap 540 354; sleep 1; adb shell input text "Oppenheimer"; adb shell input keyevent 66; sleep 10
-adb shell input keyevent 111; sleep 1
-ui cur | head -30; shot r127
+sleep 10
+adb logcat -d | grep -iE "4khd" | grep -v "	at " | tail -15 | cut -c1-300
+for i in 1 2 3; do adb shell input swipe 540 2000 540 800 400; sleep 1; done
+ui cur | grep -E "CloudStream|4khd" | head
