@@ -4,6 +4,7 @@ package com.nuvio.app.features.streams
 // Kept out of the upstream StreamFetchSupport.kt (same package, so callers are
 // unchanged) to keep luq merges conflict-free. See MEW_INTEGRATION.md.
 
+import com.nuvio.app.features.player.DeviceLanguagePreferences
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -135,6 +136,7 @@ internal fun cloudStreamProviderGroupsForRequest(
         type = type,
         request = request,
         directRoute = directRoute,
+        preferredLanguages = DeviceLanguagePreferences.preferredLanguageCodes(),
     )
         .map { plugin ->
             CloudStreamProviderTarget(
@@ -681,8 +683,9 @@ internal fun orderCloudStreamProviders(
     type: String,
     request: CloudStreamSearchRequest?,
     directRoute: CloudStreamRouteData?,
-): List<CloudStreamPluginItem> =
-    plugins
+    preferredLanguages: List<String> = emptyList(),
+): List<CloudStreamPluginItem> {
+    return plugins
         .filter(CloudStreamPluginItem::isRunnable)
         .filterNot { plugin ->
             isPermanentCloudStreamLoadFailure(
@@ -698,11 +701,25 @@ internal fun orderCloudStreamProviders(
             }.thenBy { plugin ->
                 plugin.cloudStreamTypePriority(type)
             }.thenBy { plugin ->
-                plugin.metadata.language?.lowercase() != "tr"
+                // Providers in the user's languages run first (they hold the limited
+                // concurrency permits). This used to be a hardcoded Turkish-first bias.
+                cloudStreamLanguagePriority(plugin.metadata.language, preferredLanguages)
             }.thenBy { plugin ->
                 plugin.metadata.name.lowercase()
             },
         )
+}
+
+/**
+ * Index of the provider's language in the user's preferred language codes ("en-US" and "en"
+ * compare equal); unknown or unlisted languages sort after every preferred one.
+ */
+internal fun cloudStreamLanguagePriority(language: String?, preferredLanguages: List<String>): Int {
+    fun base(code: String) = code.trim().lowercase().substringBefore('-').substringBefore('_')
+    val providerLanguage = language?.let(::base)?.takeIf { it.isNotBlank() } ?: return preferredLanguages.size
+    val index = preferredLanguages.map(::base).indexOf(providerLanguage)
+    return if (index >= 0) index else preferredLanguages.size
+}
 
 /** Pure provider-type eligibility logic so supported CloudStream types stay regression-tested. */
 internal fun cloudStreamTypeSupportsRequest(

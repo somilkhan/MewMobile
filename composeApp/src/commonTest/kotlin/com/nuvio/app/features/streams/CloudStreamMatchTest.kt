@@ -884,4 +884,15 @@ class CloudStreamMatchTest {
         val noSeason = results.bestCloudStreamMatches(request.copy(season = null, episode = null))
         assertEquals("https://provider.example/s01/", noSeason.first().data)
     }
+
+    @Test
+    fun providerLanguagePriorityFollowsUserLanguages() {
+        val preferred = listOf("hi-IN", "en")
+        assertEquals(0, cloudStreamLanguagePriority("hi", preferred))
+        assertEquals(1, cloudStreamLanguagePriority("EN", preferred))
+        // Regression: Turkish providers were always ordered first regardless of the user.
+        assertEquals(2, cloudStreamLanguagePriority("tr", preferred))
+        assertEquals(2, cloudStreamLanguagePriority(null, preferred))
+        assertEquals(0, cloudStreamLanguagePriority("tr", listOf("tr-TR")))
+    }
 }
