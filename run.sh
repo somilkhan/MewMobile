@@ -19,7 +19,7 @@ while [ $SECONDS -lt $end ]; do
     rm -rf cmd && git clone -q --depth 1 -b ${CMD_BRANCH} "$REPO" cmd
     [ -f cmd/stop ] && break
     rm -rf /tmp/w/out/res; mkdir -p /tmp/w/out/res
-    ( cd /tmp/w/out/res && timeout 1500 bash /tmp/w/cmd/cmd.sh > out.txt 2>&1; echo "EXIT=$?" >> out.txt )
+    ( cd /tmp/w/out/res && timeout 900 bash /tmp/w/cmd/cmd.sh > out.txt 2>&1; echo "EXIT=$?" >> out.txt )
     cd /tmp/w/out && echo "$sha" > res/cmd_sha && git add -A && git commit -qm "out $sha" && git push -q origin ${OUT_BRANCH}; cd /tmp/w
   fi
   sleep 5
