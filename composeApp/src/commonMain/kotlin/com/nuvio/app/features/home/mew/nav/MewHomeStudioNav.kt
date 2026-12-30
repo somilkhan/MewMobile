@@ -1,0 +1,401 @@
+package com.nuvio.app.features.home
+
+// Mew Studio (nav): opt-in floating navigation variants. They reuse the upstream
+// [FloatingNavigationItem] list (labels, selection, click handlers and the profile switcher
+// content), stay inside the upstream reserved height (72dp), and use no live blur
+// (a translucent surface works on every API level).
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.FloatingNavigationItem
+import com.nuvio.app.core.ui.nuvio
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.mew_home_nav_close_menu
+import nuvio.composeapp.generated.resources.mew_home_nav_expand
+import nuvio.composeapp.generated.resources.mew_home_nav_open_menu
+import nuvio.composeapp.generated.resources.sidebar_search
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+private val NavBarHeight = 60.dp
+private val NavOrbSize = 56.dp
+
+/** Detached items for the split variants. Search is matched by its upstream drawable, profile by its custom content. */
+internal fun List<FloatingNavigationItem>.mewSearchIndex(): Int = indexOfFirst { it.drawable == Res.drawable.sidebar_search }
+internal fun List<FloatingNavigationItem>.mewProfileIndex(): Int = indexOfLast { it.content != null }
+
+/**
+ * Renders a Studio nav variant and returns true, or returns false for Default so the caller
+ * shows the upstream pill (HOOKS.md: default → existing code path untouched).
+ */
+@Composable
+internal fun MewHomeStudioNavBar(
+    style: MewHomeNavStyle,
+    scroll: MewHomeNavScroll,
+    items: List<FloatingNavigationItem>,
+    chrome: MewHomeChromeState,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier,
+): Boolean {
+    if (style == MewHomeNavStyle.Default || items.isEmpty()) return false
+    val behaviour = resolveMewNavScroll(style, scroll)
+    val density = LocalDensity.current
+    val travel = with(density) { (NavBarHeight + contentPadding.calculateBottomPadding() + 8.dp).toPx() }
+    Box(
+        modifier
+            .fillMaxWidth()
+            .padding(contentPadding)
+            .padding(horizontal = 16.dp)
+            .heightIn(max = 72.dp),
+        contentAlignment = Alignment.BottomCenter,
+    ) {
+        if (style == MewHomeNavStyle.RadialOrb) {
+            RadialOrbNav(items, Modifier.align(Alignment.BottomEnd).mewNavScrollBehaviour(behaviour, chrome) { travel })
+        } else if (behaviour == MewHomeNavScroll.MinimizeToOrb) {
+            MinimizeToOrb(chrome, items) { pillModifier -> NavVariantBody(style, items, pillModifier) }
+        } else {
+            NavVariantBody(style, items, Modifier.mewNavScrollBehaviour(behaviour, chrome) { travel })
+        }
+    }
+    return true
+}
+
+@Composable
+private fun NavVariantBody(style: MewHomeNavStyle, items: List<FloatingNavigationItem>, modifier: Modifier) {
+    when (style) {
+        MewHomeNavStyle.IconDock -> NavPill(items, modifier, showLabels = false, indicator = NavIndicator.Disc)
+        MewHomeNavStyle.MinimalUnderline -> NavPill(items, modifier, showLabels = true, indicator = NavIndicator.Underline, shape = RoundedCornerShape(20.dp))
+        MewHomeNavStyle.SlidingThumb -> NavPill(items, modifier, showLabels = false, indicator = NavIndicator.Thumb)
+        MewHomeNavStyle.SplitSearch -> SplitNav(items, items.mewSearchIndex(), modifier)
+        MewHomeNavStyle.ProfileEnd -> SplitNav(items, items.mewProfileIndex(), modifier)
+        MewHomeNavStyle.RadialOrb, MewHomeNavStyle.Default -> Unit
+    }
+}
+
+private enum class NavIndicator { Disc, Underline, Thumb }
+
+@Composable
+private fun navSurfaceColor(): Color = MaterialTheme.nuvio.colors.surfaceElevated.copy(alpha = 0.94f)
+
+@Composable
+private fun NavPill(
+    items: List<FloatingNavigationItem>,
+    modifier: Modifier,
+    showLabels: Boolean,
+    indicator: NavIndicator,
+    shape: androidx.compose.ui.graphics.Shape = CircleShape,
+) {
+    val tokens = MaterialTheme.nuvio
+    val accent = tokens.colors.accent
+    val hasSelection = items.any { it.selected }
+    val selectedIndex = items.indexOfFirst { it.selected }.coerceAtLeast(0)
+    val motion = currentMewHomeMotion()
+    // Thumb/underline position animates as a Float read only in drawBehind (no recomposition per frame).
+    val position = remember { Animatable(selectedIndex.toFloat()) }
+    LaunchedEffect(selectedIndex, motion) {
+        if (motion.reduced) position.snapTo(selectedIndex.toFloat())
+        else position.animateTo(selectedIndex.toFloat(), motion.spring(MewHomeSpring.Snappy))
+    }
+    val count = items.size
+    Row(
+        modifier = modifier
+            .widthIn(max = 420.dp)
+            .fillMaxWidth()
+            .height(NavBarHeight)
+            .clip(shape)
+            .background(navSurfaceColor())
+            .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+            .drawBehind {
+                if (indicator == NavIndicator.Disc || !hasSelection) return@drawBehind
+                val slot = size.width / count
+                val p = position.value
+                if (indicator == NavIndicator.Thumb) {
+                    val inset = 6.dp.toPx()
+                    drawRoundRect(
+                        color = accent.copy(alpha = 0.22f),
+                        topLeft = Offset(slot * p + inset, inset),
+                        size = Size(slot - inset * 2, size.height - inset * 2),
+                        cornerRadius = CornerRadius(size.height / 2f),
+                    )
+                } else {
+                    val w = 22.dp.toPx()
+                    val h = 2.dp.toPx()
+                    drawRoundRect(
+                        color = accent,
+                        topLeft = Offset(slot * p + (slot - w) / 2f, size.height - h - 6.dp.toPx()),
+                        size = Size(w, h),
+                        cornerRadius = CornerRadius(h),
+                    )
+                }
+            }
+            .padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        items.forEach { item ->
+            NavSlot(item, Modifier.weight(1f), showLabel = showLabels, disc = indicator == NavIndicator.Disc)
+        }
+    }
+}
+
+@Composable
+private fun NavSlot(item: FloatingNavigationItem, modifier: Modifier, showLabel: Boolean, disc: Boolean) {
+    val tokens = MaterialTheme.nuvio
+    val tint = if (item.selected) tokens.colors.accent else tokens.colors.textSecondary
+    val custom = item.content
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (custom != null) {
+            // Profile switcher keeps its own click/long-press handling and popup.
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { custom(item.onClick, tint) }
+            return@Box
+        }
+        Column(
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .widthIn(min = 48.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .clickable(role = Role.Tab, onClick = item.onClick)
+                .semantics(mergeDescendants = true) {
+                    selected = item.selected
+                    contentDescription = item.label
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Box(
+                Modifier
+                    .size(if (disc) 40.dp else 28.dp)
+                    .clip(CircleShape)
+                    .background(if (disc && item.selected) tokens.colors.accent.copy(alpha = 0.2f) else Color.Transparent),
+                contentAlignment = Alignment.Center,
+            ) {
+                NavItemIcon(item, tint)
+            }
+            if (showLabel) {
+                Text(
+                    item.label,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (item.selected) FontWeight.SemiBold else FontWeight.Normal),
+                    color = tint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NavItemIcon(item: FloatingNavigationItem, tint: Color, size: Dp = 24.dp) {
+    val icon = item.icon
+    val drawable = item.drawable
+    when {
+        icon != null -> Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size))
+        drawable != null -> Icon(painterResource(drawable), contentDescription = null, tint = tint, modifier = Modifier.size(size))
+    }
+}
+
+// ---------------------------------------------------------------- Split (search / profile)
+
+@Composable
+private fun SplitNav(items: List<FloatingNavigationItem>, detachedIndex: Int, modifier: Modifier) {
+    val detached = items.getOrNull(detachedIndex)
+    if (detached == null) {
+        NavPill(items, modifier, showLabels = false, indicator = NavIndicator.Disc)
+        return
+    }
+    val rest = items.filterIndexed { index, _ -> index != detachedIndex }
+    Row(modifier.widthIn(max = 480.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        NavPill(rest, Modifier.weight(1f), showLabels = false, indicator = NavIndicator.Thumb)
+        Box(
+            Modifier
+                .size(NavOrbSize)
+                .clip(CircleShape)
+                .background(if (detached.selected) MaterialTheme.nuvio.colors.accent.copy(alpha = 0.3f) else navSurfaceColor())
+                .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            NavSlot(detached, Modifier, showLabel = false, disc = false)
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Radial orb (accessible list)
+
+@Composable
+private fun RadialOrbNav(items: List<FloatingNavigationItem>, modifier: Modifier) {
+    var open by remember { mutableStateOf(false) }
+    val tokens = MaterialTheme.nuvio
+    val current = items.firstOrNull { it.selected } ?: items.first()
+    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (open) {
+            // Plain vertical list: reachable, labelled and TalkBack-friendly (no gesture-only radial picks).
+            Column(
+                Modifier
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(navSurfaceColor())
+                    .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
+                    .padding(vertical = 6.dp),
+            ) {
+                items.forEach { item ->
+                    val custom = item.content
+                    Row(
+                        Modifier
+                            .heightIn(min = 48.dp)
+                            .widthIn(min = 180.dp)
+                            .then(
+                                if (custom == null) {
+                                    Modifier.clickable(role = Role.Tab) {
+                                        open = false
+                                        item.onClick()
+                                    }.semantics(mergeDescendants = true) { selected = item.selected }
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        val tint = if (item.selected) tokens.colors.accent else tokens.colors.textPrimary
+                        if (custom != null) {
+                            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { custom({ open = false; item.onClick() }, tint) }
+                        } else {
+                            NavItemIcon(item, tint)
+                        }
+                        Text(item.label, style = MaterialTheme.typography.labelLarge, color = tint, maxLines = 1)
+                    }
+                }
+            }
+        }
+        val orbLabel = stringResource(if (open) Res.string.mew_home_nav_close_menu else Res.string.mew_home_nav_open_menu)
+        Box(
+            Modifier
+                .size(NavOrbSize)
+                .clip(CircleShape)
+                .background(tokens.colors.accent)
+                .clickable(role = Role.Button) { open = !open }
+                .semantics { contentDescription = "$orbLabel, ${current.label}" },
+            contentAlignment = Alignment.Center,
+        ) {
+            if (open) {
+                Icon(Icons.Rounded.Close, contentDescription = null, tint = tokens.colors.onAccent)
+            } else {
+                NavItemIcon(current, tokens.colors.onAccent)
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Minimize to orb (two-layer fold)
+
+@Composable
+private fun MinimizeToOrb(
+    chrome: MewHomeChromeState,
+    items: List<FloatingNavigationItem>,
+    pill: @Composable (Modifier) -> Unit,
+) {
+    val minimized by remember(chrome) { derivedStateOf { chrome.progress >= 0.5f } }
+    // Fully minimized → the pill leaves composition so its (invisible) targets can't be hit.
+    val pillGone by remember(chrome) { derivedStateOf { chrome.progress >= 0.999f } }
+    val tokens = MaterialTheme.nuvio
+    val current = items.firstOrNull { it.selected } ?: items.first()
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+        val pillWidthPx = with(LocalDensity.current) { maxWidth.coerceAtMost(420.dp).toPx() }
+        val orbPx = with(LocalDensity.current) { NavOrbSize.toPx() }
+        // Layer 1: the pill folds toward the orb (scaleX) and fades over progress 0.4 → 1.
+        if (!pillGone) pill(
+            Modifier
+                .graphicsLayer {
+                    val p = chrome.progress
+                    val fold = ((p - 0.4f) / 0.6f).coerceIn(0f, 1f)
+                    scaleX = 1f - (1f - orbPx / pillWidthPx) * p
+                    alpha = 1f - fold
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.5f)
+                }
+                .then(if (minimized) Modifier.clearAndSetSemantics { } else Modifier),
+        )
+        // Layer 2: the orb is always composed; alpha/scale 0.6 → 1 over progress 0.5 → 1.
+        val expandLabel = stringResource(Res.string.mew_home_nav_expand)
+        Box(
+            Modifier
+                .size(NavOrbSize)
+                .graphicsLayer {
+                    val k = ((chrome.progress - 0.5f) / 0.5f).coerceIn(0f, 1f)
+                    alpha = k
+                    val s = 0.6f + 0.4f * k
+                    scaleX = s
+                    scaleY = s
+                }
+                .clip(CircleShape)
+                .background(navSurfaceColor())
+                .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape)
+                .then(
+                    if (minimized) {
+                        Modifier
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                role = Role.Button,
+                            ) { chrome.expand() }
+                            .semantics { contentDescription = "$expandLabel, ${current.label}" }
+                    } else {
+                        Modifier.clearAndSetSemantics { }
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            NavItemIcon(current, tokens.colors.accent)
+        }
+    }
+}

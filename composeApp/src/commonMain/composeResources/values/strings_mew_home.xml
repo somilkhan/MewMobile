@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mew Studio: Home hero, rows & cards, navigation variants. -->
+    <string name="mew_home_play">Play</string>
+    <string name="mew_home_play_title">Play %1$s</string>
+    <string name="mew_home_details">Details</string>
+    <string name="mew_home_details_title">Open details for %1$s</string>
+    <string name="mew_home_save_title">Add %1$s to library</string>
+    <string name="mew_home_saved_title">Remove %1$s from library</string>
+    <string name="mew_home_page_counter">%1$d / %2$d</string>
+    <string name="mew_home_page_indicator">Featured title %1$d of %2$d</string>
+    <string name="mew_home_go_to_page">Show featured title %1$d</string>
+    <string name="mew_home_featured">Featured</string>
+    <string name="mew_home_rank">Number %1$d</string>
+    <string name="mew_home_see_all">See all</string>
+    <string name="mew_home_see_all_title">See all in %1$s</string>
+    <string name="mew_home_back_to_top">Back to top</string>
+    <string name="mew_home_shuffle">Surprise me</string>
+    <string name="mew_home_nav_open_menu">Open navigation</string>
+    <string name="mew_home_nav_close_menu">Close navigation</string>
+    <string name="mew_home_nav_expand">Expand navigation</string>
+    <string name="mew_home_loading">Loading</string>
+</resources>
