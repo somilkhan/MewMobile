@@ -145,6 +145,22 @@ internal fun selectHomeCloudStreamPlugins(
 internal const val CLOUDSTREAM_ALL_EXTENSIONS_LABEL = "All extensions"
 
 /**
+ * Whether Home shows the CloudStream FAB. Unlike the shelves picker it does not need
+ * runnable providers: with none installed it becomes the "Add extensions" entry point,
+ * so a new user is never left without a way in.
+ */
+internal fun shouldShowCloudStreamHomeFab(
+    hasAddonCatalogs: Boolean,
+    discoveryAllowed: Boolean,
+    mode: NuvioCloudStreamHomeMode,
+    pluginsEnabled: Boolean,
+): Boolean = pluginsEnabled && discoveryAllowed && when (mode) {
+    NuvioCloudStreamHomeMode.Always -> true
+    NuvioCloudStreamHomeMode.Auto -> !hasAddonCatalogs
+    NuvioCloudStreamHomeMode.Off -> false
+}
+
+/**
  * The CS3 Home picker only makes sense when CloudStream discovery is allowed and at
  * least one provider can run. Without this gate the picker stayed visible (and did
  * nothing) when discovery was off, because it only looked at the provider list.

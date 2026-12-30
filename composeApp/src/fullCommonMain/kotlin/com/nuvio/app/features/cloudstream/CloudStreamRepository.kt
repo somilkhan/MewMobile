@@ -218,7 +218,8 @@ actual object CloudStreamRepository {
                                     .distinctBy { it.manifest.sourceUrl },
                                 plugins = (current.plugins + plugins.map(::newPluginItem))
                                     .distinctBy { it.metadata.id.value }
-                                    .sortedBy { it.metadata.name.lowercase() },
+                                    .sortedBy { it.metadata.name.lowercase() }
+                                    .withCloudStreamContentFilter(current.hideNsfw),
                                 registryRevision = current.registryRevision + 1,
                             )
                         }
@@ -303,6 +304,7 @@ actual object CloudStreamRepository {
                         installedAtEpochMs = oldMatch.installedAtEpochMs,
                         enabled = oldMatch.enabled,
                         verified = oldMatch.verified,
+                        installedFileHash = oldMatch.installedFileHash,
                     )
                 }
                 if (migrationError != null) {
@@ -331,7 +333,8 @@ actual object CloudStreamRepository {
                             .distinctBy { it.manifest.sourceUrl },
                         plugins = (current.plugins.filterNot { it.metadata.id.value in oldPluginIds } + replacementPlugins)
                             .distinctBy { it.metadata.id.value }
-                            .sortedBy { it.metadata.name.lowercase() },
+                            .sortedBy { it.metadata.name.lowercase() }
+                            .withCloudStreamContentFilter(current.hideNsfw),
                         registryRevision = current.registryRevision + 1,
                     )
                 }
@@ -622,6 +625,27 @@ actual object CloudStreamRepository {
         updateCheckJob = null
     }
 
+    actual fun setHideNsfw(hide: Boolean) {
+        initialize()
+        var before: List<CloudStreamPluginItem> = emptyList()
+        var after: List<CloudStreamPluginItem> = emptyList()
+        synchronized(profileMutationLock) {
+            if (_uiState.value.hideNsfw == hide) return
+            _uiState.update { current ->
+                before = current.plugins
+                val next = current.copy(hideNsfw = hide, registryRevision = current.registryRevision + 1)
+                    .withCloudStreamContentFilter()
+                after = next.plugins
+                next
+            }
+            persist()
+        }
+        // Hidden NSFW providers stop running now, like a disabled provider.
+        cloudStreamPluginsThatStoppedRunning(before, after).forEach { plugin ->
+            unloadPluginAsync(plugin.metadata.id.value)
+        }
+    }
+
     actual fun removeRepository(manifestUrl: String) {
         initialize()
         val normalizedUrl = runCatching { normalizeCloudStreamRepositoryUrl(manifestUrl) }.getOrNull() ?: return
@@ -656,6 +680,47 @@ actual object CloudStreamRepository {
     actual suspend fun installPlugin(pluginId: String): CloudStreamInstallResult = scope.async { installOrUpdate(pluginId) }.await()
 
     actual suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult = installPlugin(pluginId)
+
+    actual suspend fun retryPlugin(pluginId: String): CloudStreamInstallResult = scope.async {
+        initialize()
+        val plugin = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
+            ?: return@async CloudStreamInstallResult.Error("CloudStream plugin was not found")
+        val packageExists = CloudStreamPlatformStorage.packageExists(plugin.metadata.id.storageKey)
+        CloudStreamPlatformRuntime.clearPluginLoadFailure(pluginId)
+        if (cloudStreamRetryStep(plugin, packageExists) == CloudStreamRetryStep.Reinstall) {
+            return@async installOrUpdate(pluginId)
+        }
+        // Retry means "make it work": turn the provider back on if the user had it off.
+        if (!plugin.enabled) setPluginEnabled(pluginId, true)
+        markInstalling(pluginId, true, null)
+        try {
+            val current = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
+            if (current == null || !current.isRunnable) {
+                val message = "This extension can't run right now"
+                markInstalling(pluginId, false, message)
+                return@async CloudStreamInstallResult.Error(message)
+            }
+            val provider = CloudStreamProviderRegistry.find(pluginId)
+                ?: CloudStreamPlatformRuntime.provider(current)
+            if (provider == null) {
+                val message = CloudStreamPlatformRuntime.pluginLoadError(pluginId) ?: "Plugin load failed"
+                markInstalling(pluginId, false, message)
+                CloudStreamInstallResult.Error(message)
+            } else {
+                markInstalling(pluginId, false, null)
+                CloudStreamInstallResult.Success(
+                    _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId } ?: current,
+                )
+            }
+        } catch (error: CancellationException) {
+            markInstalling(pluginId, false, null)
+            throw error
+        } catch (error: Throwable) {
+            val message = error.message ?: "Plugin load failed"
+            markInstalling(pluginId, false, message)
+            CloudStreamInstallResult.Error(message)
+        }
+    }.await()
 
     actual suspend fun installAndEnablePlugins(pluginIds: List<String>): CloudStreamBulkInstallResult =
         scope.async { installAndEnablePluginsInScope(pluginIds) }.await()
@@ -848,6 +913,7 @@ actual object CloudStreamRepository {
                             enabled = false,
                             verified = false,
                             errorMessage = null,
+                            installedFileHash = null,
                         )
                     } else item
                 },
@@ -885,6 +951,7 @@ actual object CloudStreamRepository {
                             enabled = false,
                             verified = false,
                             errorMessage = null,
+                            installedFileHash = null,
                         )
                     } else item
                 },
@@ -1167,6 +1234,7 @@ actual object CloudStreamRepository {
                     verified = verified,
                     isInstalling = false,
                     errorMessage = null,
+                    installedFileHash = CloudStreamFileHash(algorithm = "sha256", hex = sha256Hex(bytes)),
                 )
                 _uiState.update { current ->
                     current.copy(
@@ -1254,7 +1322,7 @@ actual object CloudStreamRepository {
                 repositoryUrl = repository.sourceUrl,
                 refreshed = plugins,
                 resolveCompatibility = ::resolveCompatibility,
-            )
+            ).withCloudStreamContentFilter(current.hideNsfw)
             current.copy(
                 repositories = current.repositories.map { item ->
                     if (item.manifest.sourceUrl == repository.sourceUrl) {
@@ -1358,6 +1426,7 @@ actual object CloudStreamRepository {
                 enabled = plugin.enabled && packageExists,
                 verified = plugin.verified && packageExists,
                 delisted = plugin.delisted && packageExists,
+                installedFileHash = CloudStreamFileHash.parse(plugin.installedFileHash).takeIf { packageExists },
             )
         }
         return CloudStreamUiState(
@@ -1367,7 +1436,8 @@ actual object CloudStreamRepository {
             registryRevision = 1,
             securityWarningAccepted = stored.securityWarningAccepted,
             autoUpdatesEnabled = stored.autoUpdatesEnabled,
-        )
+            hideNsfw = stored.hideNsfw,
+        ).withCloudStreamContentFilter()
     }
 
     /**
@@ -1395,6 +1465,7 @@ actual object CloudStreamRepository {
             plugins = current.plugins.map { item -> item.toStored() },
             securityWarningAccepted = current.securityWarningAccepted,
             autoUpdatesEnabled = current.autoUpdatesEnabled,
+            hideNsfw = current.hideNsfw,
         )
         return stored
     }
@@ -1421,6 +1492,7 @@ actual object CloudStreamRepository {
         verified = verified,
         installedAtEpochMs = installedAtEpochMs.takeIf { installedVersion != null } ?: 0L,
         delisted = delisted,
+        installedFileHash = installedFileHash?.wireValue?.takeIf { installedVersion != null },
     )
 
     private fun StoredCloudStreamPlugin.toMetadata(): CloudStreamPluginMetadata {

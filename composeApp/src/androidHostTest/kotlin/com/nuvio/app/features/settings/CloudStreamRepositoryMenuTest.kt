@@ -1,52 +1,63 @@
 package com.nuvio.app.features.settings
 
-import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+/** Guards that every repository-management action stays reachable in the hub. */
 class CloudStreamRepositoryMenuTest {
-    private val sectionSource: String by lazy { pluginsDir().resolve("CloudStreamSettingsSection.kt").readText() }
+    private val hub: String by lazy { CloudStreamHubSources.all() }
+    private val overlays: String by lazy { CloudStreamHubSources.file("CloudStreamHubOverlays.kt") }
+    private val items: String by lazy { CloudStreamHubSources.file("CloudStreamHubItems.kt") }
 
     @Test
-    fun managementMenuExposesAddRefreshUpdateDiscover() {
-        assertTrue(sectionSource.contains("copy.addRepository"))
-        assertTrue(sectionSource.contains("copy.discoverRepositories"))
-        assertTrue(sectionSource.contains("copy.refreshAllRepositories"))
-        assertTrue(sectionSource.contains("copy.updateAllPlugins"))
+    fun hubExposesAddFindRefreshAndUpdateAll() {
+        assertTrue(hub.contains("copy.addRepository"))
+        assertTrue(hub.contains("copy.findRepositories"))
+        assertTrue(overlays.contains("copy.refreshAllRepositories"))
+        assertTrue(overlays.contains("copy.checkUpdatesNow"))
+        assertTrue(items.contains("copy.updateAll"))
     }
 
     @Test
-    fun editSheetOpensFromRepositoryRowAndCloses() {
-        assertTrue(sectionSource.contains("CloudStreamRepositoryEditSheet("))
-        assertTrue(sectionSource.contains("CloudStreamModal.EditRepository("))
-        assertFalse(sectionSource.contains("editingRepositoryUrl"))
+    fun repositoryActionsSheetOffersCopyEditRefreshRemove() {
+        val block = overlays.substringAfter("private fun RepositoryActionsSheet(")
+            .substringBefore("private fun AdvancedSheet(")
+        assertTrue(block.contains("copy.copyRepositoryLink"))
+        assertTrue(block.contains("CloudStreamHubModal.EditRepository(url)"))
+        assertTrue(block.contains("controller.refreshRepository(url)"))
+        assertTrue(block.contains("controller.requestRemoveInstalled("))
+        assertTrue(block.contains("controller.requestRemoveRepository("))
     }
 
     @Test
-    fun repositoryDetailHasNoDuplicateRefreshOrRemoveActionControls() {
-        val detailBlock = sectionSource.substringAfter("private fun LazyListScope.cloudStreamRepositoryDetailItems(")
-            .substringBefore("private fun CloudStreamPluginCard(")
-        assertFalse(detailBlock.contains("copy.editRepositoryTitle"), "detail must not render edit title")
-        assertFalse(detailBlock.contains("CloudStreamRepository.refreshRepository(repositoryUrl)"), "detail must not render refresh action")
-        assertFalse(detailBlock.contains("copy.removeRepositoryContentDescription"), "detail must not render remove icon action")
-        assertTrue(detailBlock.contains("removeInstalledPlugins"), "detail must expose remove installed plugins action")
+    fun editSheetIsTheSharedRepositoryInputSheet() {
+        assertTrue(overlays.contains("is CloudStreamHubModal.EditRepository -> RepositoryInputSheet("))
+        assertTrue(overlays.contains("is CloudStreamHubModal.AddRepository -> RepositoryInputSheet("))
+        assertFalse(hub.contains("editingRepositoryUrl"))
     }
 
     @Test
-    fun providerDetailHasSinglePluginCard() {
-        val providerBlock = sectionSource.substringAfter("private fun LazyListScope.cloudStreamProviderDetailItems(")
-            .substringBefore("private fun LazyListScope.cloudStreamRepositoryDetailItems(")
-        val cardCalls = Regex("""CloudStreamPluginCard\(""").findAll(providerBlock).count()
-        assertTrue(cardCalls == 1, "expected one plugin card, found $cardCalls")
-        assertFalse(providerBlock.contains("cloudstream_provider_detail_header"))
+    fun noGlobalModalStoresRemain() {
+        assertFalse(hub.contains("CloudStreamModalStore"))
+        assertFalse(hub.contains("RepositoryDetailActionsState"))
     }
 
-    private fun pluginsDir(): File {
-        generateSequence(File("").absoluteFile) { it.parentFile }
-            .map { it.resolve("composeApp/src/fullCommonMain/kotlin/com/nuvio/app/features/plugins") }
-            .firstOrNull { it.isDirectory }
-            ?.let { return it }
-        error("Could not find plugins source directory from ${File("").absolutePath}")
+    @Test
+    fun destructiveActionsConfirmAndOfferUndo() {
+        assertTrue(overlays.contains("CloudStreamHubModal.ConfirmRemoveRepository ->"))
+        assertTrue(overlays.contains("CloudStreamHubModal.ConfirmRemoveInstalled ->"))
+        assertTrue(overlays.contains("CloudStreamHubModal.ConfirmRemovePlugin ->"))
+        val controller = CloudStreamHubSources.file("CloudStreamHubController.kt")
+        assertTrue(Regex("""copy\.undo""").findAll(controller).count() >= 3, "remove plugin/repository/installed must offer Undo")
+    }
+
+    @Test
+    fun settingsAdapterRoutesDetailPagesAndKeepsTutorialHook() {
+        val adapter = CloudStreamHubSources.pluginsDirectory().resolve("CloudStreamSettingsSection.kt").readText()
+        assertTrue(adapter.contains("SettingsPage.CloudStreamRepositoryDetail ->"))
+        assertTrue(adapter.contains("SettingsPage.CloudStreamProviderDetail ->"))
+        assertTrue(adapter.contains("MewTutorialCloudStreamHook()"))
+        assertTrue(adapter.contains("cloudStreamHubItems("), "Settings must reuse the shared hub items")
     }
 }

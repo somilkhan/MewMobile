@@ -290,8 +290,9 @@ internal actual object CloudStreamPlatformRuntime {
     }
 
     private fun cloudStreamPluginLoadFingerprint(plugin: CloudStreamPluginItem): String {
-        val metadata = plugin.metadata
-        return "${metadata.version}|${metadata.fileHash?.wireValue}|${metadata.fileSize}|${plugin.installedAtEpochMs}"
+        // Installed package identity only: a listing refresh must not reset or re-trigger
+        // the failure memo for the same local file.
+        return "${plugin.installedVersion}|${plugin.installedFileHash?.wireValue}|${plugin.installedAtEpochMs}"
     }
 
     private fun recordPluginLoadFailure(
@@ -369,16 +370,15 @@ internal actual object CloudStreamPlatformRuntime {
         }
         val file = File(filePath)
         require(file.isFile) { "Installed CloudStream package is missing" }
-        item.metadata.fileSize?.let { expectedSize ->
-            if (file.length() != expectedSize) {
-                log.w {
-                    "Installed CloudStream package metadata size mismatch id=${item.metadata.id.value} " +
-                        "expected=$expectedSize actual=${file.length()}"
-                }
-            }
-        }
-        item.metadata.fileHash?.let { expectedHash ->
-            require(expectedHash.matchesStreamingSha256(file)) {
+        // Check the file against the hash recorded when it was installed, never against
+        // the current listing: repositories rebuild packages (new hash, same version) and
+        // the old file must keep loading until the user updates/reinstalls. This is the
+        // upstream model too (PluginManager verifies fileHash only at download time).
+        val recordedHash = item.installedFileHash
+        if (recordedHash == null) {
+            log.d { "Installed CloudStream package has no recorded hash; loading id=${item.metadata.id.value}" }
+        } else {
+            require(recordedHash.matchesStreamingSha256(file)) {
                 "Installed CloudStream package SHA-256 no longer matches metadata"
             }
         }

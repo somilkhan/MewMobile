@@ -29,6 +29,21 @@ data class CloudStreamPluginItem(
      * it only stops receiving updates.
      */
     val delisted: Boolean = false,
+    /**
+     * SHA-256 of the package bytes actually saved at install time. The runtime checks
+     * the local file against this, never against the current listing: repositories
+     * rebuild packages without bumping the version, so the listing hash can change
+     * while the installed file is still the one that was verified at download
+     * (upstream CloudStream only checks the hash at download time). Null for
+     * packages installed before this field existed.
+     */
+    val installedFileHash: CloudStreamFileHash? = null,
+    /**
+     * True while the profile's NSFW filter hides this plugin. Maintained by the
+     * repository via [withCloudStreamContentFilter]; it keeps the plugin out of Home,
+     * search and stream fan-out (through [isRunnable]) without touching [enabled].
+     */
+    val hiddenByContentFilter: Boolean = false,
 ) {
     val isInstalled: Boolean
         get() = installedVersion != null
@@ -48,7 +63,8 @@ data class CloudStreamPluginItem(
             )
 
     val isRunnable: Boolean
-        get() = isInstalled && enabled && verified && compatibility.isRunnable && metadata.status.canInstall
+        get() = isInstalled && enabled && verified && compatibility.isRunnable && metadata.status.canInstall &&
+            !hiddenByContentFilter
 }
 
 /** Upstream PluginManager.PLUGIN_VERSION_ALWAYS_UPDATE. */
@@ -67,6 +83,8 @@ data class CloudStreamUiState(
      * repository/provider is gone".
      */
     val isRestored: Boolean = false,
+    /** Per-profile NSFW filter (upstream "enableAdult" off). Defaults to hiding NSFW. */
+    val hideNsfw: Boolean = true,
 )
 
 sealed interface AddCloudStreamRepositoryResult {
@@ -115,6 +133,9 @@ expect object CloudStreamRepository {
     fun refreshAll()
     fun checkForUpdates(force: Boolean = false): Boolean
     fun setAutoUpdatesEnabled(enabled: Boolean)
+
+    /** Hides NSFW extensions from the hub and keeps installed ones out of Home/search/streams. */
+    fun setHideNsfw(hide: Boolean)
     fun removeRepository(manifestUrl: String)
     fun removePluginsInRepository(manifestUrl: String)
 
@@ -123,6 +144,13 @@ expect object CloudStreamRepository {
 
     /** Alias of [installPlugin], kept for existing call sites. */
     suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult
+
+    /**
+     * Re-runs the failing step for an installed provider: reloads the package now, or
+     * re-downloads, verifies and loads it when the package itself is the problem
+     * (see [cloudStreamRetryStep]). The enable choice and pins are kept.
+     */
+    suspend fun retryPlugin(pluginId: String): CloudStreamInstallResult
     suspend fun installAndEnablePlugins(pluginIds: List<String>): CloudStreamBulkInstallResult
     fun setPluginEnabled(pluginId: String, enabled: Boolean)
     fun removePlugin(pluginId: String)

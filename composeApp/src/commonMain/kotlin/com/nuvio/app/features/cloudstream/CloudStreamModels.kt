@@ -336,6 +336,8 @@ internal data class StoredCloudStreamState(
     val securityWarningAccepted: Boolean = false,
     // Keep the pre-existing enabled behavior when loading older saved state.
     val autoUpdatesEnabled: Boolean = true,
+    // Safe default for new and older saved profiles: NSFW extensions stay hidden.
+    val hideNsfw: Boolean = true,
 )
 
 @Serializable
@@ -371,6 +373,7 @@ internal data class StoredCloudStreamPlugin(
     val verified: Boolean = false,
     val installedAtEpochMs: Long = 0L,
     val delisted: Boolean = false,
+    val installedFileHash: String? = null,
 )
 
 @Serializable
