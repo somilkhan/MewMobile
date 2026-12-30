@@ -1,10 +1,10 @@
 a.bin: Android package (APK), with gradle app-metadata.properties
--rw-r--r-- 1 runner runner 275526613 Dec 30 23:11 a.bin
+-rw-r--r-- 1 runner runner 275526613 Dec 30 23:30 a.bin
 adb: failed to install app.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package com.mew.mobile.debug signatures do not match newer version; ignoring!]
 
     versionName=1.2.0
     lastUpdateTime=2026-12-30 21:18:38
-/sdcard/u.xml: 1 file pulled, 0 skipped. 18.3 MB/s (24560 bytes in 0.001s)
+/sdcard/u.xml: 1 file pulled, 0 skipped. 11.5 MB/s (24560 bytes in 0.002s)
 text="Continue Watching"
 content-desc="Inception"
 text="Inception"
