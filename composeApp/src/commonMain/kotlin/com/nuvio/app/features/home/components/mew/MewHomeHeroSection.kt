@@ -88,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.media.HighResArtwork
+import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.build.TrailerPlaybackMode
 import com.nuvio.app.core.format.extractReleaseYearForDisplay
@@ -167,6 +168,9 @@ private const val STREAMING_SHOWCASE_HERO_MAX_HEIGHT_DP = 620f
 private const val HERO_MDBLIST_ENRICH_TIMEOUT_MS = 5_000L
 private const val HERO_TMDB_OVERVIEW_TIMEOUT_MS = 4_000L
 private const val HERO_DETAIL_META_TIMEOUT_MS = 7_000L
+// Mew: a CloudStream hero lookup runs the provider's load() (plus the plugin's first DEX load);
+// 7s cut most of them off, so the hero kept the small SearchResponse thumbnail.
+private const val HERO_CLOUDSTREAM_DETAIL_META_TIMEOUT_MS = 25_000L
 private const val HERO_REFRESH_SCALE_X_MULTIPLIER = 0.018f
 private const val HERO_REFRESH_SCALE_Y_MULTIPLIER = 0.056f
 private const val HERO_REFRESH_TRANSLATION_Y_PX = 5f
@@ -2812,7 +2816,12 @@ private suspend fun fetchHeroDetailMeta(
     onBaseMeta: (MetaDetails) -> Unit = {},
 ): MetaDetails? =
     try {
-        val meta = withTimeoutOrNull(HERO_DETAIL_META_TIMEOUT_MS) {
+        val timeoutMs = if (parseCloudStreamRouteId(item.id) != null) {
+            HERO_CLOUDSTREAM_DETAIL_META_TIMEOUT_MS
+        } else {
+            HERO_DETAIL_META_TIMEOUT_MS
+        }
+        val meta = withTimeoutOrNull(timeoutMs) {
             (MetaDetailsRepository.fetchLightweight(
                 type = item.type,
                 id = item.id,
