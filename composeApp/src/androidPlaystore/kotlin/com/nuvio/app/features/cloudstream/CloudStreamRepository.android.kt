@@ -23,6 +23,7 @@ actual object CloudStreamRepository {
     actual fun removePluginsInRepository(manifestUrl: String) = Unit
     actual suspend fun installPlugin(pluginId: String): CloudStreamInstallResult = CloudStreamInstallResult.Error("CloudStream is available only in full builds")
     actual suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult = CloudStreamInstallResult.Error("CloudStream is available only in full builds")
+    actual suspend fun retryPlugin(pluginId: String): CloudStreamInstallResult = CloudStreamInstallResult.Error("CloudStream is available only in full builds")
     actual suspend fun installAndEnablePlugins(pluginIds: List<String>): CloudStreamBulkInstallResult =
         CloudStreamBulkInstallResult(
             requestedCount = pluginIds.distinct().size,

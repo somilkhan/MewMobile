@@ -371,6 +371,7 @@ internal data class StoredCloudStreamPlugin(
     val verified: Boolean = false,
     val installedAtEpochMs: Long = 0L,
     val delisted: Boolean = false,
+    val installedFileHash: String? = null,
 )
 
 @Serializable

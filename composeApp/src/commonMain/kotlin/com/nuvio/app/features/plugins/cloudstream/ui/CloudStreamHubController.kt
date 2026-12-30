@@ -199,15 +199,19 @@ internal class CloudStreamHubController(val surface: CloudStreamHubSurface) {
     fun runPrimaryAction(plugin: CloudStreamPluginItem, action: CloudStreamPluginAction) {
         when (action) {
             CloudStreamPluginAction.Retry -> retry(plugin)
+            CloudStreamPluginAction.Reinstall -> reinstall(plugin)
             CloudStreamPluginAction.Install,
             CloudStreamPluginAction.Update,
-            CloudStreamPluginAction.Reinstall,
             -> install(plugin)
         }
     }
 
     /** Install, update or reinstall. The repository keeps the user's enable choice across updates. */
-    fun install(plugin: CloudStreamPluginItem, onInstalled: ((CloudStreamPluginItem) -> Unit)? = null) {
+    fun install(
+        plugin: CloudStreamPluginItem,
+        successText: ((String) -> String)? = null,
+        onInstalled: ((CloudStreamPluginItem) -> Unit)? = null,
+    ) {
         requireSecurityAccepted {
             val id = plugin.metadata.id.value
             val isUpdate = plugin.hasUpdate
@@ -215,9 +219,10 @@ internal class CloudStreamHubController(val surface: CloudStreamHubSurface) {
                 val result = CloudStreamRepository.installPlugin(id)
                 when (result) {
                     is CloudStreamInstallResult.Success -> {
+                        val name = result.plugin.metadata.name
                         notify(
-                            if (isUpdate) copy.pluginUpdated(result.plugin.metadata.name)
-                            else copy.pluginInstalled(result.plugin.metadata.name),
+                            successText?.invoke(name)
+                                ?: if (isUpdate) copy.pluginUpdated(name) else copy.pluginInstalled(name),
                         )
                         onInstalled?.invoke(result.plugin)
                     }
@@ -225,21 +230,41 @@ internal class CloudStreamHubController(val surface: CloudStreamHubSurface) {
                         result.message.localizedCloudStreamFailure(copy),
                         isError = true,
                         actionLabel = copy.retry,
-                        action = { install(currentPlugin(id) ?: plugin) },
+                        action = { install(currentPlugin(id) ?: plugin, successText, onInstalled) },
                     )
                 }
             }
         }
     }
 
-    /** Clears a memoized load failure by re-enabling (eager reload); reinstalls when that cannot help. */
+    /**
+     * Downloads, verifies and loads the package again over the installed one. The
+     * repository replaces the file atomically and keeps the enable choice; pins live
+     * in a separate store and are untouched.
+     */
+    fun reinstall(plugin: CloudStreamPluginItem) {
+        install(plugin, successText = copy::pluginReinstalled)
+    }
+
+    /**
+     * Re-runs the failing step (reload, or re-download + verify + load when the package
+     * is the problem). The row shows progress while it runs; the result is a success
+     * message or the real error with another Retry.
+     */
     fun retry(plugin: CloudStreamPluginItem) {
-        val id = plugin.metadata.id.value
-        if (plugin.isInstalled && plugin.verified && !plugin.hasUpdate) {
-            notify(copy.retrying(plugin.metadata.name))
-            CloudStreamRepository.setPluginEnabled(id, true)
-        } else {
-            install(plugin)
+        requireSecurityAccepted {
+            val id = plugin.metadata.id.value
+            scope.launch {
+                when (val result = CloudStreamRepository.retryPlugin(id)) {
+                    is CloudStreamInstallResult.Success -> notify(copy.retrySucceeded(result.plugin.metadata.name))
+                    is CloudStreamInstallResult.Error -> notify(
+                        result.message.localizedCloudStreamFailure(copy),
+                        isError = true,
+                        actionLabel = copy.retry,
+                        action = { retry(currentPlugin(id) ?: plugin) },
+                    )
+                }
+            }
         }
     }
 

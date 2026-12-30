@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Search
@@ -52,7 +53,8 @@ import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
 import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.cloudstream.CloudStreamRepositoryItem
-import com.nuvio.app.features.cloudstream.isCloudStreamPackageIntegrityFailure
+import com.nuvio.app.features.cloudstream.CloudStreamPackageCheck
+import com.nuvio.app.features.cloudstream.cloudStreamPackageCheck
 import com.nuvio.app.features.home.shouldShowCloudStreamPickerSearch
 import com.nuvio.app.features.plugins.cloudstream.CloudStreamHubFilter
 import com.nuvio.app.features.plugins.cloudstream.CloudStreamHubRoute
@@ -1134,7 +1136,7 @@ private fun PluginDetailHeader(
                 Spacer(Modifier.height(4.dp))
                 if (error != null) {
                     Text(
-                        if (isCloudStreamPackageIntegrityFailure(error)) copy.packageIntegrityFailure else error.localizedCloudStreamFailure(copy),
+                        error.localizedCloudStreamFailure(copy),
                         style = MaterialTheme.typography.bodySmall,
                         color = tokens.colors.danger,
                     )
@@ -1144,6 +1146,9 @@ private fun PluginDetailHeader(
                 }
             }
         }
+        val showReinstallNextToError = error != null && plugin.isInstalled && !plugin.isInstalling &&
+            presentation.primaryAction != CloudStreamPluginAction.Reinstall &&
+            (presentation.canInstall || presentation.installBlockers == listOf(com.nuvio.app.features.plugins.cloudstream.CloudStreamPluginBlocker.SecurityWarning))
         Spacer(Modifier.height(14.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val action = presentation.primaryAction
@@ -1156,6 +1161,15 @@ private fun PluginDetailHeader(
                     onClick = { controller.runPrimaryAction(plugin, action) },
                     modifier = Modifier.weight(1f),
                     testTag = "cloudstream_plugin_detail_action",
+                )
+            }
+            if (showReinstallNextToError) {
+                CloudStreamPillButton(
+                    text = copy.reinstall,
+                    primary = false,
+                    onClick = { controller.reinstall(plugin) },
+                    modifier = Modifier.weight(1f),
+                    testTag = "cloudstream_plugin_detail_reinstall",
                 )
             }
             if (plugin.isInstalled) {
@@ -1268,16 +1282,19 @@ private fun PluginDetailFacts(
             },
             valueColor = if (metadata.status.isNoteworthy()) tokens.colors.warning else null,
         )
+        val packageCheck = cloudStreamPackageCheck(plugin)
         CloudStreamDetailLine(
             copy.packageLabel,
-            when {
-                metadata.fileHash != null && plugin.verified -> copy.sha256Verified
-                metadata.fileHash != null -> copy.hashUnverified
-                plugin.verified -> copy.packageChecked
-                else -> copy.packageUnchecked
+            copy.packageCheck(packageCheck),
+            valueColor = when (packageCheck) {
+                CloudStreamPackageCheck.IntegrityFailed, CloudStreamPackageCheck.Unverified -> tokens.colors.danger
+                CloudStreamPackageCheck.RepositoryBuildChanged -> tokens.colors.warning
+                else -> null
             },
-            valueColor = if (plugin.isInstalled && !plugin.verified) tokens.colors.danger else null,
         )
+        if (packageCheck == CloudStreamPackageCheck.RepositoryBuildChanged) {
+            Text(copy.repositoryBuildChangedDescription, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
+        }
         CloudStreamDetailLine(
             copy.compatibilityLabel,
             when (plugin.compatibility.platformSupport) {
@@ -1300,5 +1317,20 @@ private fun PluginDetailFacts(
             onClick = { controller.navigate(CloudStreamHubRoute.Repository(metadata.repositoryManifestUrl)) },
             modifier = Modifier.fillMaxWidth(),
         )
+        val presentation = model.presentation(plugin)
+        if (plugin.isInstalled && !plugin.isInstalling && plugin.errorMessage == null &&
+            presentation.primaryAction != CloudStreamPluginAction.Reinstall &&
+            (presentation.canInstall || presentation.installBlockers == listOf(com.nuvio.app.features.plugins.cloudstream.CloudStreamPluginBlocker.SecurityWarning))
+        ) {
+            Spacer(Modifier.height(8.dp))
+            CloudStreamPillButton(
+                text = copy.reinstall,
+                primary = false,
+                icon = Icons.Rounded.Refresh,
+                onClick = { controller.reinstall(plugin) },
+                modifier = Modifier.fillMaxWidth(),
+                testTag = "cloudstream_plugin_detail_reinstall_advanced",
+            )
+        }
     }
 }

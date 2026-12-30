@@ -4,6 +4,7 @@ package com.nuvio.app.features.plugins.cloudstream
 // the Home source sheet and Settings > CloudStream. Everything here is a plain
 // function over CloudStreamUiState models so it can be covered by commonTest.
 
+import com.nuvio.app.features.cloudstream.isCloudStreamPackageIntegrityFailure
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
 import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
 import com.nuvio.app.features.cloudstream.CloudStreamRepositoryItem
@@ -273,10 +274,12 @@ internal fun cloudStreamPluginPresentation(
         !plugin.isInstalled -> CloudStreamPluginAction.Install
         plugin.hasUpdate -> CloudStreamPluginAction.Update
         !plugin.verified -> CloudStreamPluginAction.Reinstall
+        // A damaged/changed local file cannot be fixed by reloading it.
+        isCloudStreamPackageIntegrityFailure(plugin.errorMessage) -> CloudStreamPluginAction.Reinstall
         plugin.errorMessage != null -> CloudStreamPluginAction.Retry
         else -> null
     }?.takeIf { action ->
-        // Retry of a load error only re-enables, so it does not need install permission.
+        // Retry of a load error reloads the package first, so it does not need install permission.
         action == CloudStreamPluginAction.Retry || canInstall || installBlockers == listOf(CloudStreamPluginBlocker.SecurityWarning)
     }
     return CloudStreamPluginPresentation(

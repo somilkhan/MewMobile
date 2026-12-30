@@ -303,6 +303,7 @@ actual object CloudStreamRepository {
                         installedAtEpochMs = oldMatch.installedAtEpochMs,
                         enabled = oldMatch.enabled,
                         verified = oldMatch.verified,
+                        installedFileHash = oldMatch.installedFileHash,
                     )
                 }
                 if (migrationError != null) {
@@ -657,6 +658,47 @@ actual object CloudStreamRepository {
 
     actual suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult = installPlugin(pluginId)
 
+    actual suspend fun retryPlugin(pluginId: String): CloudStreamInstallResult = scope.async {
+        initialize()
+        val plugin = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
+            ?: return@async CloudStreamInstallResult.Error("CloudStream plugin was not found")
+        val packageExists = CloudStreamPlatformStorage.packageExists(plugin.metadata.id.storageKey)
+        CloudStreamPlatformRuntime.clearPluginLoadFailure(pluginId)
+        if (cloudStreamRetryStep(plugin, packageExists) == CloudStreamRetryStep.Reinstall) {
+            return@async installOrUpdate(pluginId)
+        }
+        // Retry means "make it work": turn the provider back on if the user had it off.
+        if (!plugin.enabled) setPluginEnabled(pluginId, true)
+        markInstalling(pluginId, true, null)
+        try {
+            val current = _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId }
+            if (current == null || !current.isRunnable) {
+                val message = "This extension can't run right now"
+                markInstalling(pluginId, false, message)
+                return@async CloudStreamInstallResult.Error(message)
+            }
+            val provider = CloudStreamProviderRegistry.find(pluginId)
+                ?: CloudStreamPlatformRuntime.provider(current)
+            if (provider == null) {
+                val message = CloudStreamPlatformRuntime.pluginLoadError(pluginId) ?: "Plugin load failed"
+                markInstalling(pluginId, false, message)
+                CloudStreamInstallResult.Error(message)
+            } else {
+                markInstalling(pluginId, false, null)
+                CloudStreamInstallResult.Success(
+                    _uiState.value.plugins.firstOrNull { it.metadata.id.value == pluginId } ?: current,
+                )
+            }
+        } catch (error: CancellationException) {
+            markInstalling(pluginId, false, null)
+            throw error
+        } catch (error: Throwable) {
+            val message = error.message ?: "Plugin load failed"
+            markInstalling(pluginId, false, message)
+            CloudStreamInstallResult.Error(message)
+        }
+    }.await()
+
     actual suspend fun installAndEnablePlugins(pluginIds: List<String>): CloudStreamBulkInstallResult =
         scope.async { installAndEnablePluginsInScope(pluginIds) }.await()
 
@@ -848,6 +890,7 @@ actual object CloudStreamRepository {
                             enabled = false,
                             verified = false,
                             errorMessage = null,
+                            installedFileHash = null,
                         )
                     } else item
                 },
@@ -885,6 +928,7 @@ actual object CloudStreamRepository {
                             enabled = false,
                             verified = false,
                             errorMessage = null,
+                            installedFileHash = null,
                         )
                     } else item
                 },
@@ -1163,6 +1207,7 @@ actual object CloudStreamRepository {
                     verified = verified,
                     isInstalling = false,
                     errorMessage = null,
+                    installedFileHash = CloudStreamFileHash(algorithm = "sha256", hex = sha256Hex(bytes)),
                 )
                 _uiState.update { current ->
                     current.copy(
@@ -1354,6 +1399,7 @@ actual object CloudStreamRepository {
                 enabled = plugin.enabled && packageExists,
                 verified = plugin.verified && packageExists,
                 delisted = plugin.delisted && packageExists,
+                installedFileHash = CloudStreamFileHash.parse(plugin.installedFileHash).takeIf { packageExists },
             )
         }
         return CloudStreamUiState(
@@ -1417,6 +1463,7 @@ actual object CloudStreamRepository {
         verified = verified,
         installedAtEpochMs = installedAtEpochMs.takeIf { installedVersion != null } ?: 0L,
         delisted = delisted,
+        installedFileHash = installedFileHash?.wireValue?.takeIf { installedVersion != null },
     )
 
     private fun StoredCloudStreamPlugin.toMetadata(): CloudStreamPluginMetadata {

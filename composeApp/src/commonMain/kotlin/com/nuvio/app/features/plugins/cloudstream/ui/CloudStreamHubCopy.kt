@@ -5,6 +5,7 @@ package com.nuvio.app.features.plugins.cloudstream.ui
 
 import com.nuvio.app.features.cloudstream.CloudStreamBulkInstallResult
 import com.nuvio.app.features.cloudstream.CloudStreamPlatformSupport
+import com.nuvio.app.features.cloudstream.CloudStreamPackageCheck
 import com.nuvio.app.features.cloudstream.isCloudStreamPackageIntegrityFailure
 import com.nuvio.app.features.plugins.cloudstream.CloudStreamCategory
 import com.nuvio.app.features.plugins.cloudstream.CloudStreamPluginBlocker
@@ -123,7 +124,33 @@ internal class CloudStreamHubCopy private constructor(
             "This extension is no longer installed or was removed."
         }
     val packageIntegrityFailure: String =
-        if (turkish) "Paket bütünlüğü doğrulanamadı - Yeniden yükleyin" else "Package integrity failed - Reinstall"
+        if (turkish) {
+            "Kurulu dosya değişmiş veya bozulmuş. Yeniden indirmek için Yeniden kur'a dokunun."
+        } else {
+            "The installed file was changed or damaged. Tap Reinstall to download it again."
+        }
+    val downloadIntegrityFailure: String =
+        if (turkish) {
+            "İndirilen dosya repository'nin bildirdiği sağlama ile eşleşmedi. Daha sonra tekrar deneyin."
+        } else {
+            "The downloaded file didn't match the checksum the repository lists. Try again later."
+        }
+    val repositoryBuildChanged: String =
+        if (turkish) "Doğrulandı · repository'de daha yeni bir derleme var" else "Verified · newer build in repository"
+    val repositoryBuildChangedDescription: String =
+        if (turkish) {
+            "Repository bu sürümü yeniden derledi. Kurulu dosya çalışmaya devam eder; yeni derlemeyi almak için Yeniden kur."
+        } else {
+            "The repository rebuilt this version. Your installed file keeps working; Reinstall to get the new build."
+        }
+    fun packageCheck(check: CloudStreamPackageCheck): String = when (check) {
+        CloudStreamPackageCheck.NotInstalled -> notInstalledValue
+        CloudStreamPackageCheck.IntegrityFailed -> if (turkish) "Kurulu dosya eşleşmiyor" else "Installed file doesn't match"
+        CloudStreamPackageCheck.Unverified -> hashUnverified
+        CloudStreamPackageCheck.RepositoryBuildChanged -> repositoryBuildChanged
+        CloudStreamPackageCheck.HashVerified -> sha256Verified
+        CloudStreamPackageCheck.Checked -> packageChecked
+    }
     val repositoryNotAvailableTitle: String =
         if (turkish) "Repository kullanılamıyor" else "Repository not available"
     val repositoryNotAvailableBody: String =
@@ -493,7 +520,8 @@ internal class CloudStreamHubCopy private constructor(
         "$count uzantı ilgilenilmeli",
     )
     val show: String get() = t("Show", "Göster")
-    fun retrying(name: String): String = t("Retrying $name…", "$name yeniden deneniyor…")
+    fun retrySucceeded(name: String): String = t("$name is working again.", "$name yeniden çalışıyor.")
+    fun pluginReinstalled(name: String): String = t("$name reinstalled.", "$name yeniden kuruldu.")
     fun pluginUpdated(name: String): String = t("$name updated.", "$name güncellendi.")
     val undo: String get() = t("Undo", "Geri al")
     fun restoring(name: String): String = t("Restoring $name…", "$name geri yükleniyor…")
@@ -597,7 +625,8 @@ internal class CloudStreamHubCopy private constructor(
 
 internal fun String.localizedCloudStreamFailure(copy: CloudStreamHubCopy): String =
     if (isCloudStreamPackageIntegrityFailure(this)) {
-        copy.packageIntegrityFailure
+        // Load-time check of the installed file vs. a download that did not match the listing.
+        if ("no longer matches" in lowercase()) copy.packageIntegrityFailure else copy.downloadIntegrityFailure
     } else when (this) {
         "Accept the third-party plugin security warning before installation",
         "Accept the third-party plugin security warning.",

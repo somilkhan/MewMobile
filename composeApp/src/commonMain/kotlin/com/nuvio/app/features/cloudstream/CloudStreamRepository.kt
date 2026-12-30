@@ -29,6 +29,15 @@ data class CloudStreamPluginItem(
      * it only stops receiving updates.
      */
     val delisted: Boolean = false,
+    /**
+     * SHA-256 of the package bytes actually saved at install time. The runtime checks
+     * the local file against this, never against the current listing: repositories
+     * rebuild packages without bumping the version, so the listing hash can change
+     * while the installed file is still the one that was verified at download
+     * (upstream CloudStream only checks the hash at download time). Null for
+     * packages installed before this field existed.
+     */
+    val installedFileHash: CloudStreamFileHash? = null,
 ) {
     val isInstalled: Boolean
         get() = installedVersion != null
@@ -123,6 +132,13 @@ expect object CloudStreamRepository {
 
     /** Alias of [installPlugin], kept for existing call sites. */
     suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult
+
+    /**
+     * Re-runs the failing step for an installed provider: reloads the package now, or
+     * re-downloads, verifies and loads it when the package itself is the problem
+     * (see [cloudStreamRetryStep]). The enable choice and pins are kept.
+     */
+    suspend fun retryPlugin(pluginId: String): CloudStreamInstallResult
     suspend fun installAndEnablePlugins(pluginIds: List<String>): CloudStreamBulkInstallResult
     fun setPluginEnabled(pluginId: String, enabled: Boolean)
     fun removePlugin(pluginId: String)
