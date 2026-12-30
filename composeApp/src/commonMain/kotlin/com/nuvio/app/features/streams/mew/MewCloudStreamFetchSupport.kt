@@ -318,7 +318,14 @@ internal suspend fun resolveCloudStreamProviderStreams(
                         allowProviderRankedFallback = allowProviderRankedFallback,
                         isUniqueTitleMatch = isUniqueTitleMatch,
                     )
-                ) return null
+                ) {
+                    cloudStreamFetchLog.d {
+                        "cs-match-rejected provider=${providerGroup.addonName} " +
+                            loaded.cloudStreamMatchDiagnostic(activeSearchRequest, match) +
+                            " fallback=$allowProviderRankedFallback unique=$isUniqueTitleMatch"
+                    }
+                    return null
+                }
 
                 val linkData = loaded.linkDataForCloudStreamRequest(activeSearchRequest)
                 if (linkData == null) {
@@ -994,6 +1001,25 @@ internal fun CloudStreamLoadItem.matchesCloudStreamRequest(
     }
 
     return true
+}
+
+/** Rejection diagnostic for [matchesCloudStreamRequest]: kinds and years only, never raw titles. */
+internal fun CloudStreamLoadItem.cloudStreamMatchDiagnostic(
+    request: CloudStreamSearchRequest,
+    searchItem: CloudStreamSearchItem,
+): String {
+    val loadedTitle = name.normalizedCloudStreamSearchTitle()
+    val titleMatches = request.titleCandidates
+        .map { title -> title.normalizedCloudStreamSearchTitle() }
+        .filter { title -> title.isNotBlank() }
+        .any { requestedTitle -> loadedTitle.matchesRequestedCloudStreamTitle(requestedTitle) }
+    val searchYear = searchItem.year ?: searchItem.name.normalizedCloudStreamSearchTitle().trailingCloudStreamReleaseYear()
+    return "loadedType=${normalizeCloudStreamNuvioType(type.nuvioType)} " +
+        "requestedType=${normalizeCloudStreamNuvioType(request.type)} titleMatch=$titleMatches " +
+        "requestedYear=${request.year} searchYear=$searchYear loadedYear=${year ?: loadedTitle.trailingCloudStreamReleaseYear()} " +
+        "imdbLoaded=${imdbId?.startsWith("tt") == true} imdbRequested=${request.externalId != null} " +
+        "imdbEqual=${imdbId != null && imdbId.equals(request.externalId, ignoreCase = true)} " +
+        "episodes=${episodes.size} season=${request.season}"
 }
 
 /**
