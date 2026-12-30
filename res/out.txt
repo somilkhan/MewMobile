@@ -1,8 +1,17 @@
-tap =Close app at 540 1233
-Starting: Intent { cmp=com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault }
-tap Continue Without at 540 1877
-"Who's watching?" TextView clk=false [220,422][860,515]
-'' View clk=true [328,753][753,879]
-'Manage Profiles' TextView clk=false [391,793][690,839]
-'Sign In with an Account' TextView clk=true [279,887][802,1013]
+tap Manage Profiles at 540 816
+tap Add Profile at 540 1007
+tap Profile name at 247 691
+tap Create Profile at 980 191
+NOTFOUND Done
+NOTFOUND Tester
+tap Skip at 941 1497
+'No content sources' TextView clk=false [89,201][530,256]
+'Add an addon or connect a media server to see catalogs on Ho' TextView clk=false [89,277][991,381]
+'' View clk=true [89,423][991,560]
+'Manage extensions' TextView clk=false [344,467][736,516]
+'CloudStream extensions. No extensions installed yet' Button clk=true [595,1959][1038,2106]
+'Home' View clk=false [85,2132][312,2300]
+'Search' View clk=true [312,2132][539,2300]
+'Library' View clk=true [539,2132][767,2300]
+'Profile' View clk=true [767,2132][995,2300]
 EXIT=0
