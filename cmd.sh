@@ -1,6 +1,6 @@
 . /tmp/w/cmd/lib.sh
-adb shell wm size; adb shell dumpsys input | grep -i "SurfaceOrientation\|orientation" | head -3
-adb shell input tap 1542 527; sleep 2
-ui cur | grep -vE "^'' View" | head -5
-adb shell input tap 527 538; sleep 2
-ui cur | grep -vE "^'' View" | head -30; shot pc2
+adb shell input tap 1558 520; sleep 0.6; adb shell input tap 1558 520; sleep 3
+shot sk1
+adb shell input tap 1199 892; sleep 6
+adb shell input tap 1200 300; sleep 1.5; shot sk2
+adb shell input tap 372 991; sleep 3; shot cc1; ui cc1 | grep -vE "^'' View" | head -30
