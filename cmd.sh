@@ -1,3 +1,4 @@
 . /tmp/w/cmd/lib.sh
-shot pl3; ui pl3 | grep -vE "^'' View" | head -30
-adb logcat -d | grep -aiE "cs-links|link summary|loadLinks|ExtractorLink|player.*(error|ready|state)|PlaybackException|mpv" | tail -15
+ui cur >/dev/null; tapx "Got it" cur 2
+adb shell input tap 1200 540; sleep 1.5
+shot pc1; ui pc1 | grep -vE "^'' View" | head -40
