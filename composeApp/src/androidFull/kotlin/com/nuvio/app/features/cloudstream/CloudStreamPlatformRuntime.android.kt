@@ -9,6 +9,7 @@ import co.touchlab.kermit.Logger
 import com.lagradost.api.setContext
 import com.lagradost.cloudstream3.APIHolder
 import com.lagradost.cloudstream3.AnimeLoadResponse
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import com.lagradost.cloudstream3.AnimeSearchResponse
 import com.lagradost.cloudstream3.CloudStreamApp
 import com.lagradost.cloudstream3.app
@@ -1096,7 +1097,7 @@ private class AndroidDexCloudStreamProvider(
                     isCasting = false,
                     subtitleCallback = { subtitle ->
                         subtitles += CloudStreamSubtitle(
-                            url = subtitle.url,
+                            url = subtitle.url.toCanonicalPlaybackUrl(),
                             // UPSTREAM: SubtitleFile.langTag is the IETF tag ("en", "pt-BR");
                             // lang is a display name. Match on the tag when the extension sets it.
                             language = subtitle.langTag?.takeIf(String::isNotBlank) ?: subtitle.lang,
@@ -1181,7 +1182,7 @@ private class AndroidDexCloudStreamProvider(
         }.map { link ->
             CloudStreamPlaybackSource(
                 name = link.name.ifBlank { link.source },
-                url = link.url,
+                url = link.url.toCanonicalPlaybackUrl(),
                 quality = link.quality.takeIf { it > 0 },
                 referer = link.referer.takeIf(String::isNotBlank),
                 headers = link.headers.withCloudStreamUserAgent(),
@@ -1398,3 +1399,18 @@ private fun TvType?.toNuvioTvType(): CloudStreamTvType = when (this) {
  */
 internal fun Map<String, String>.withCloudStreamUserAgent(): Map<String, String> =
     if (keys.any { it.equals("User-Agent", ignoreCase = true) }) this else this + ("User-Agent" to USER_AGENT)
+
+/**
+ * Extensions often return file URLs with raw spaces or other characters that are illegal in a
+ * URL ("/[[ site ]] Movie.mkv"). CloudStream only plays through ExoPlayer, whose OkHttp source
+ * canonicalizes them; Mew's other consumers (mpv/libcurl, external players, downloads) reject
+ * them ("URL using bad/illegal format"). Canonicalize the way OkHttp does; existing escapes are
+ * kept, so already valid URLs are unchanged.
+ */
+internal fun String.toCanonicalPlaybackUrl(): String {
+    val trimmed = trim()
+    if (!trimmed.startsWith("http://", ignoreCase = true) && !trimmed.startsWith("https://", ignoreCase = true)) {
+        return this
+    }
+    return trimmed.toHttpUrlOrNull()?.toString() ?: this
+}
