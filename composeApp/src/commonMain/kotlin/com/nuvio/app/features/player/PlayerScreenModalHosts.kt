@@ -148,8 +148,6 @@ internal fun PlayerScreenModalHosts(
         )
     }
 
-    val mewSelectors = rememberMewPlayerSelectorStyles() // Mew hook
-    if (mewSelectors.standardAudioRail) NuvioAudioTrackModal(visible = showAudioModal, audioTracks = audioTracks, selectedIndex = selectedAudioIndex, onTrackSelected = onAudioTrackSelected, onDismiss = onAudioModalDismissed) else // Mew hook
     AudioTrackModal(
         visible = showAudioModal,
         audioTracks = audioTracks,
@@ -172,7 +170,6 @@ internal fun PlayerScreenModalHosts(
         onNightModeChanged = onNightModeChanged,
     )
 
-    if (mewSelectors.standardSubtitleRail) NuvioSubtitleModal(visible = showSubtitleModal, subtitleTracks = subtitleTracks, selectedSubtitleIndex = selectedSubtitleIndex, addonSubtitles = addonSubtitles, selectedAddonSubtitleId = selectedAddonSubtitleId, isLoadingAddonSubtitles = isLoadingAddonSubtitles, subtitleStyle = subtitleStyle, supportsAssStyleCustomization = supportsAssStyleCustomization, subtitleDelayMs = subtitleDelayMs, selectedAddonSubtitle = selectedAddonSubtitle, subtitleAutoSyncState = subtitleAutoSyncState, onBuiltInTrackSelected = onBuiltInSubtitleTrackSelected, onAddonSubtitleSelected = onAddonSubtitleSelected, onStyleChanged = onSubtitleStyleChanged, onSubtitleDelayChanged = onSubtitleDelayChanged, onSubtitleDelayReset = onSubtitleDelayReset, onSyncByEarClick = onSyncByEarClick, onAutoSyncCapture = onAutoSyncCapture, onAutoSyncCueSelected = onAutoSyncCueSelected, onAutoSyncReload = onAutoSyncReload, onDismiss = onSubtitleModalDismissed) else // Mew hook
     SubtitleModal(
         visible = showSubtitleModal,
         subtitleTracks = subtitleTracks,
