@@ -1,21 +1,28 @@
-+ adb devices
-List of devices attached
-emulator-5554	device
-
-+ adb shell getprop ro.build.version.sdk
-34
-+ adb shell wm size
-Physical size: 1080x2400
-+ mkdir -p /tmp/apks
-+ cd /tmp/apks
-+ gh release download pre-release -R recloudstream/cloudstream -p app-prerelease-release.apk -O cs.apk --clobber
-+ adb install -r -g cs.apk
+new:
+AndroidManifest.xml
+DebugProbesKt.bin
+META-INF
+assets
+classes.dex
+classes10.dex
+classes11.dex
+classes12.dex
+classes13.dex
 Performing Streamed Install
-Success
-+ adb shell settings put global window_animation_scale 0
-+ adb shell settings put global transition_animation_scale 0
-+ adb shell settings put global animator_duration_scale 0
-+ grep -E 'mew|lagradost|cloudstream'
-+ adb shell pm list packages
-package:com.lagradost.cloudstream3.prerelease
+adb: filename doesn't end .apk or .apex: -g
+PKG=
+'' ViewGroup clk=true [103,146][1021,418]
+'Wed, Dec 30' TextView clk=true [103,215][1021,276]
+'Gmail' TextView clk=true [310,1402][519,1674]
+'Photos' TextView clk=true [561,1402][770,1674]
+'YouTube' TextView clk=true [812,1402][1021,1674]
+'Home' View clk=false [0,125][1080,2274]
+'Phone' TextView clk=true [73,1788][255,1993]
+'Messages' TextView clk=true [324,1788][506,1993]
+'Chrome' TextView clk=true [575,1788][757,1993]
+'Gmail' TextView clk=true [826,1788][1007,1993]
+'Search' FrameLayout clk=true [72,2052][1007,2225]
+'Google app' ImageView clk=true [83,2072][215,2204]
+'Voice search' ImageView clk=true [732,2052][864,2225]
+'Google Lens' ImageButton clk=true [864,2052][996,2225]
 EXIT=0
