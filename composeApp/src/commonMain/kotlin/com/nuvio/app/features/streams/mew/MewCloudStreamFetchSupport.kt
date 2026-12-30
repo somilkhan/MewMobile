@@ -854,7 +854,7 @@ private fun CloudStreamSearchItem.matchScore(requestedTitle: String, requestedYe
 
     // A series name's bracketed year is usually the season's, not the show's start year.
     val candidateYear = year ?: candidateTitle.trailingCloudStreamReleaseYear()
-        ?: name.cloudStreamReleaseYear().takeIf { isMovie }
+        ?: name.cloudStreamBracketedReleaseYear().takeIf { isMovie }
     if (requestedYear != null && candidateYear != null && requestedYear != candidateYear) return null
 
     val yearBonus = when {
@@ -1008,9 +1008,9 @@ internal fun CloudStreamLoadItem.matchesCloudStreamRequest(
     val requestedYear = request.year
     val isMovieRequest = requestedType == "movie"
     val searchYear = searchItem.year ?: searchItem.name.normalizedCloudStreamSearchTitle().trailingCloudStreamReleaseYear()
-        ?: searchItem.name.cloudStreamReleaseYear().takeIf { isMovieRequest }
+        ?: searchItem.name.cloudStreamBracketedReleaseYear().takeIf { isMovieRequest }
     val loadedYear = year ?: loadedTitle.trailingCloudStreamReleaseYear()
-        ?: name.cloudStreamReleaseYear().takeIf { isMovieRequest }
+        ?: name.cloudStreamBracketedReleaseYear().takeIf { isMovieRequest }
     if (requestedYear != null) {
         // Reject only on positive year evidence mismatch. A missing provider year
         // is not proof the title is wrong; many providers omit years and rejecting
@@ -1217,7 +1217,7 @@ internal fun String.cloudStreamReleaseBaseTitle(): String? {
 }
 
 /** First bracketed year in a release name ("Inception (2010) Dual Audio ..."). */
-internal fun String.cloudStreamReleaseYear(): Int? =
+internal fun String.cloudStreamBracketedReleaseYear(): Int? =
     cloudStreamBracketedYearRegex.find(this)?.groupValues?.get(1)?.toIntOrNull()
 
 private val cloudStreamLeadingArticles = setOf("a", "an", "the")

@@ -139,8 +139,8 @@ class CloudStreamMatchTest {
         assertNull("Agent S2".cloudStreamReleaseBaseTitle())
         assertEquals("tulsa king", "Tulsa King (Season 1 – 4) Dual Audio {Hindi-English}".cloudStreamReleaseBaseTitle())
         assertEquals("squid game", "Squid Game S02 Dual Audio".cloudStreamReleaseBaseTitle())
-        assertEquals(2010, "Inception (2010) Dual Audio [Hindi-English] 480p".cloudStreamReleaseYear())
-        assertNull("Blade Runner 2049".cloudStreamReleaseYear())
+        assertEquals(2010, "Inception (2010) Dual Audio [Hindi-English] 480p".cloudStreamBracketedReleaseYear())
+        assertNull("Blade Runner 2049".cloudStreamBracketedReleaseYear())
     }
 
     @Test
