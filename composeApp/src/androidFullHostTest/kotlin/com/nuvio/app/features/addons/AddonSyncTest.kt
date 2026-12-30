@@ -66,6 +66,8 @@ class AddonSyncTest {
         AuthStorage.initialize(context)
         AddonStorage.initialize(context)
         ServerConfigurationStorage.initialize(context)
+        // Mew: selectProfile() reloads player settings, which migrate subtitle device prefs.
+        com.nuvio.app.features.player.PlayerSettingsStorage.initialize(context)
         ProfileRepository.clearInMemory()
         AddonRepository.clearLocalState()
         server.dispatcher = object : Dispatcher() {

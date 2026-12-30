@@ -60,6 +60,7 @@ class CloudLibrarySessionTest {
         PlatformPublicMetaDbSyncStorage.initialize(context)
         AnimeTrackingAuthStorage.initialize(context)
         ProfilePinCacheStorage.initialize(context)
+        com.nuvio.app.features.player.PlayerSettingsStorage.initialize(context)
         ProfileRepository.selectProfile(1)
         DebridSettingsRepository.setTorboxApiKey("first")
         mockkObject(api)
