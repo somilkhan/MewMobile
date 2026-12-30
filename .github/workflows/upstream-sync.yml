@@ -142,7 +142,11 @@ jobs:
             echo "Record each decision in \`docs/upstream/decisions.tsv\` and move \`docs/upstream/BASELINE\` after a full merge."
             echo
             # Issue bodies are limited to 65536 characters.
-            head -c 60000 "${RUNNER_TEMP}/upstream-report.md"
+            # The report links relative to docs/upstream/reports/; make them absolute for the issue.
+            blob="${GITHUB_SERVER_URL}/${repo}/blob/${BASE_REF}"
+            sed -e "s#](\.\./\.\./\.\./#](${blob}/#g" -e "s#](\.\./#](${blob}/docs/upstream/#g" \
+              "${RUNNER_TEMP}/upstream-report.md" > "${RUNNER_TEMP}/issue-report.md"
+            head -c 60000 "${RUNNER_TEMP}/issue-report.md"
             echo
             echo "<sub>Created with Perplexity</sub>"
           } > "${RUNNER_TEMP}/issue.md"

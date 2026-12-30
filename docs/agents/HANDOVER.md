@@ -27,6 +27,13 @@ Protected/active CloudStream globs for upstream evaluation: `scripts/upstream/ar
 
 ## Known gaps
 
+- `enhanced` host tests are red at `b1434f66e`: `CloudStreamMatchTest.doesNotSelectPrefixOnlyMovieForShortTitle`
+  (run 52638883597). Fixed on `integrate/cloudstream-repair`; until that merges, every branch cut
+  from `enhanced` (including scheduled `upstream/sync-*` branches) shows this one failure.
+- Upstream tracking issue: #99 (label `upstream-sync`). The validation dispatch used
+  `base_ref=integrate/ai-engineering`, so it also produced `upstream/sync-20261230-812ba940f`
+  and a draft PR into `integrate/ai-engineering`; close both once this branch is merged.
+
 - Scheduled `upstream-sync.yml` only runs from `enhanced`; until `integrate/ai-engineering` is
   merged, the old workflow version is what the schedule runs.
 - `MEW_INTEGRATION.md` used to list `tools/upstream-merge/*.py` checks that were never committed;
