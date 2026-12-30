@@ -19,37 +19,47 @@ import kotlin.test.assertTrue
 class MewMotionResolverTest {
     private val normal = SystemMotionSignals()
     private val disabled = SystemMotionSignals(animatorScale = 0f, animationsDisabled = true)
+    private val scaleZero = SystemMotionSignals(animatorScale = 0f)
     private val reduced = SystemMotionSignals(reduceMotion = true)
-    private val slowScale = SystemMotionSignals(animatorScale = 0.5f)
 
     @Test
-    fun normalDevicePassesUserChoiceThrough() {
-        MewMotionIntensity.entries.forEach { assertEquals(it, resolveMewIntensity(it, normal, lite = false)) }
+    fun normalDeviceRunsUserChoiceAndClassicAsStandard() {
+        assertEquals(Standard, resolveMewIntensity(Classic, normal, lite = false))
+        listOf(Off, Reduced, Standard, Expressive).forEach { assertEquals(it, resolveMewIntensity(it, normal, lite = false)) }
+    }
+
+    @Test
+    fun animatorScaleOtherThanZeroChangesNothing() {
+        listOf(0.5f, 2f, 10f).forEach { scale ->
+            val signals = SystemMotionSignals(animatorScale = scale)
+            assertEquals(Expressive, resolveMewIntensity(Expressive, signals, lite = false))
+            assertEquals(Standard, resolveMewIntensity(Classic, signals, lite = false))
+        }
     }
 
     @Test
     fun animationsDisabledAlwaysWinsEvenWhenNotFollowingSystem() {
-        MewMotionIntensity.entries.forEach {
-            assertEquals(Off, resolveMewIntensity(it, disabled, lite = false))
-            assertEquals(Off, resolveMewIntensity(it, disabled, lite = false, followSystem = false))
+        listOf(disabled, scaleZero).forEach { signals ->
+            MewMotionIntensity.entries.forEach {
+                assertEquals(Off, resolveMewIntensity(it, signals, lite = false))
+                assertEquals(Off, resolveMewIntensity(it, signals, lite = false, followSystem = false))
+            }
         }
     }
 
     @Test
     fun reduceMotionClampsToReducedWhileFollowingSystem() {
-        listOf(reduced, slowScale).forEach { signals ->
-            assertEquals(Reduced, resolveMewIntensity(Classic, signals, lite = false))
-            assertEquals(Off, resolveMewIntensity(Off, signals, lite = false))
-            assertEquals(Reduced, resolveMewIntensity(Standard, signals, lite = false))
-            assertEquals(Reduced, resolveMewIntensity(Expressive, signals, lite = false))
-            assertEquals(Expressive, resolveMewIntensity(Expressive, signals, lite = false, followSystem = false))
-        }
+        assertEquals(Reduced, resolveMewIntensity(Classic, reduced, lite = false))
+        assertEquals(Off, resolveMewIntensity(Off, reduced, lite = false))
+        assertEquals(Reduced, resolveMewIntensity(Standard, reduced, lite = false))
+        assertEquals(Reduced, resolveMewIntensity(Expressive, reduced, lite = false))
+        assertEquals(Expressive, resolveMewIntensity(Expressive, reduced, lite = false, followSystem = false))
     }
 
     @Test
-    fun liteCapsAtStandardButKeepsClassic() {
+    fun liteCapsAtStandard() {
         assertEquals(Standard, resolveMewIntensity(Expressive, normal, lite = true))
-        assertEquals(Classic, resolveMewIntensity(Classic, normal, lite = true))
+        assertEquals(Standard, resolveMewIntensity(Classic, normal, lite = true))
         assertEquals(Reduced, resolveMewIntensity(Reduced, normal, lite = true))
     }
 
@@ -63,6 +73,29 @@ class MewMotionResolverTest {
     }
 
     @Test
+    fun classicUserKeepsClassicIntensityWhileLevelIsClamped() {
+        val resolved = resolveMewStudio(
+            MewStudioSettings(),
+            NuvioEnhancedSettingsUiState(),
+            MewStudioContext(signals = disabled),
+        )
+        assertEquals(Classic, resolved.motion.intensity)
+        assertTrue(resolved.motion.isClassic)
+        assertEquals(Off, resolved.motion.level)
+    }
+
+    @Test
+    fun screenReaderIsExposed() {
+        val resolved = resolveMewStudio(
+            MewStudioSettings(),
+            NuvioEnhancedSettingsUiState(),
+            MewStudioContext(signals = SystemMotionSignals(screenReader = true), screenReaderEnabled = true),
+        )
+        assertTrue(resolved.motion.screenReader)
+        assertTrue(resolved.context.screenReaderEnabled)
+    }
+
+    @Test
     fun schemeLevelsAndStaticPreview() {
         val resolved = resolveMewStudio(
             MewStudioSettings(motion = MewMotionPrefs(intensity = Expressive)),
@@ -70,10 +103,10 @@ class MewMotionResolverTest {
             MewStudioContext(),
         )
         assertTrue(resolved.motion.isExpressive)
+        assertFalse(resolved.motion.isClassic)
         val tile = resolved.forStaticPreview()
         assertTrue(tile.motion.isOff)
         assertFalse(tile.motion.variants.sharedElements)
-        // Classic intensity runs opted-in variants at Standard.
         assertEquals(Standard, MewStudioResolved.Classic.motion.level)
     }
 }

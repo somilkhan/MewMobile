@@ -57,6 +57,7 @@ internal fun <T> MewEnumKnob(
     onSelect: (T) -> Unit,
     enabled: Boolean = true,
 ) {
+    if (!MewStudioAvailability.isAvailable(optionId)) return
     val adjustment = scope.adjustmentFor(optionId)
     MewStudioChoiceRow(
         title = title,
@@ -83,6 +84,7 @@ internal fun MewSwitchKnob(
     enabled: Boolean = true,
     disabledReason: String? = null,
 ) {
+    if (!MewStudioAvailability.isAvailable(optionId)) return
     val adjustment = scope.adjustmentFor(optionId)
     MewStudioSwitchRow(
         title = title,

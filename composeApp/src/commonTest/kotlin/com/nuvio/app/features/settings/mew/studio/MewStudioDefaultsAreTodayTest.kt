@@ -1,6 +1,7 @@
 package com.nuvio.app.features.settings
 
 import com.nuvio.app.core.ui.MewMotionIntensity
+import com.nuvio.app.core.ui.MewMotionScheme
 import com.nuvio.app.core.ui.MewMotionVariants
 import com.nuvio.app.core.ui.SystemMotionSignals
 import kotlin.test.Test
@@ -24,7 +25,18 @@ class MewStudioDefaultsAreTodayTest {
             assertTrue(resolved.adjustments.isEmpty(), "context=$context adjustments=${resolved.adjustments}")
             assertTrue(resolved.isClassic)
             assertEquals(MewMotionVariants(), resolved.motion.variants)
-            assertEquals(MewMotionIntensity.Classic, resolved.motion.userIntensity)
+            assertEquals(MewMotionIntensity.Classic, resolved.motion.intensity)
+            assertTrue(resolved.motion.isClassic)
+            // Everything but the effective level / device facts equals the Classic scheme.
+            assertEquals(
+                MewMotionScheme.Classic.copy(level = resolved.motion.level),
+                resolved.motion.copy(
+                    systemAnimatorScale = 1f,
+                    sdkInt = 0,
+                    screenReader = false,
+                    lite = false,
+                ),
+            )
         }
     }
 

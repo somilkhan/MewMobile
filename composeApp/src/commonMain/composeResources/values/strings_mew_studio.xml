@@ -7,6 +7,7 @@
 
     <!-- Resolver adjustments -->
     <string name="mew_studio_adjust_api31">Needs Android 12 or newer. Using Auto.</string>
+    <string name="mew_studio_adjust_auto_lite">Lite is on automatically (low memory or battery saver).</string>
     <string name="mew_studio_adjust_lite">Paused while Lite performance is on.</string>
     <string name="mew_studio_adjust_reduced_motion">Paused while motion is reduced.</string>
     <string name="mew_studio_adjust_reduce_transparency">Reduce transparency is on, so a solid scrim is used.</string>

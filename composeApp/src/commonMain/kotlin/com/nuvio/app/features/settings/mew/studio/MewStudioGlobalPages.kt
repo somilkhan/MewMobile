@@ -288,7 +288,7 @@ internal object MewStudioTypographyPage : MewStudioCategoryPage {
                     default = MewStudioSettings().type.headerCase,
                     onSelect = { value -> scope.update { it.copy(type = it.type.copy(headerCase = value)) } },
                 )
-                MewStudioChoiceRow(
+                if (MewStudioAvailability.isAvailable("TY-06")) MewStudioChoiceRow(
                     title = stringResource(Res.string.mew_studio_type_overview),
                     choices = MewOverviewLines.entries.map {
                         MewStudioChoice(it, stringResource(Res.string.mew_studio_type_overview_lines, it.count))

@@ -260,19 +260,28 @@ internal data class MewMotionVariants(
 /**
  * Immutable motion scheme read by Mew surfaces via `LocalMewStudio.current.motion`.
  * Off / Reduced change how variants animate, never which layout variant is shown (motion REVIEW I7).
+ *
+ * [intensity] is the user's stored choice and stays [MewMotionIntensity.Classic] for default users: the
+ * Classic path must never branch on [level] (DECISIONS D2). [level] is the effective level opted-in Mew
+ * variants run at, already clamped by the OS (animations off -> Off, Reduce Motion -> Reduced), Lite and
+ * Comfort "Follow device motion settings".
  */
 @Immutable
 internal data class MewMotionScheme(
     val intensity: MewMotionIntensity,
-    val userIntensity: MewMotionIntensity,
+    val level: MewMotionIntensity,
     val lite: Boolean,
     val variants: MewMotionVariants,
     val systemAnimatorScale: Float,
     val sdkInt: Int,
+    /** TalkBack / VoiceOver running (auto-advancing carousels and timed UI should pause). */
+    val screenReader: Boolean = false,
 ) {
-    /** Level a non-Classic variant runs at. Classic intensity == Standard for opted-in variants. */
-    val level: MewMotionIntensity
-        get() = if (intensity == MewMotionIntensity.Classic) MewMotionIntensity.Standard else intensity
+    /** The user's stored choice (alias of [intensity]). */
+    val userIntensity: MewMotionIntensity get() = intensity
+
+    /** True when the user never touched Motion intensity: render today's motion. */
+    val isClassic: Boolean get() = intensity == MewMotionIntensity.Classic
 
     val isOff: Boolean get() = level == MewMotionIntensity.Off
     val isReduced: Boolean get() = level == MewMotionIntensity.Reduced || isOff
@@ -310,6 +319,7 @@ internal data class MewMotionScheme(
     /** Copy used by picker tiles / previews: motion Off, haptics no-op, no shared elements (REVIEW I2). */
     fun forStaticPreview(): MewMotionScheme = copy(
         intensity = MewMotionIntensity.Off,
+        level = MewMotionIntensity.Off,
         variants = variants.copy(haptics = MewHapticsLevel.Off, sharedElements = false),
     )
 
@@ -318,7 +328,7 @@ internal data class MewMotionScheme(
 
         val Classic = MewMotionScheme(
             intensity = MewMotionIntensity.Classic,
-            userIntensity = MewMotionIntensity.Classic,
+            level = MewMotionIntensity.Standard,
             lite = false,
             variants = MewMotionVariants(),
             systemAnimatorScale = 1f,
@@ -328,8 +338,10 @@ internal data class MewMotionScheme(
 }
 
 /**
- * Pure intensity clamp. OS "remove animations" always wins; reduce-motion / slow animator scale clamp
- * to Reduced only while [followSystem] is on (Comfort "Follow device motion settings").
+ * Pure effective-level clamp; never returns Classic (Classic runs opted-in variants at Standard).
+ * OS "remove animations" (animator scale 0 / animators disabled) always wins -> Off. Reduce Motion clamps
+ * to Reduced only while [followSystem] is on. A non-zero animator scale (0.5x, 2x) changes nothing: Compose
+ * already scales durations by it. Lite caps at Standard.
  */
 internal fun resolveMewIntensity(
     user: MewMotionIntensity,
@@ -337,13 +349,12 @@ internal fun resolveMewIntensity(
     lite: Boolean,
     followSystem: Boolean = true,
 ): MewMotionIntensity {
-    fun cap(a: MewMotionIntensity, max: MewMotionIntensity) =
-        if (a == MewMotionIntensity.Classic) a else if (a.ordinal > max.ordinal) max else a
+    fun cap(a: MewMotionIntensity, max: MewMotionIntensity) = if (a.ordinal > max.ordinal) max else a
+    val base = if (user == MewMotionIntensity.Classic) MewMotionIntensity.Standard else user
     var r = when {
-        signals.animationsDisabled -> MewMotionIntensity.Off
-        followSystem && (signals.reduceMotion || signals.animatorScale <= 0.5f) ->
-            if (user == MewMotionIntensity.Classic) MewMotionIntensity.Reduced else cap(user, MewMotionIntensity.Reduced)
-        else -> user
+        signals.animationsDisabled || signals.animatorScale == 0f -> MewMotionIntensity.Off
+        followSystem && signals.reduceMotion -> cap(base, MewMotionIntensity.Reduced)
+        else -> base
     }
     if (lite) r = cap(r, MewMotionIntensity.Standard)
     return r
@@ -364,11 +375,12 @@ internal fun buildMewMotionScheme(
 ): MewMotionScheme {
     val lite = resolveLite(performanceMode, signals)
     return MewMotionScheme(
-        intensity = resolveMewIntensity(userIntensity, signals, lite, followSystem),
-        userIntensity = userIntensity,
+        intensity = userIntensity,
+        level = resolveMewIntensity(userIntensity, signals, lite, followSystem),
         lite = lite,
         variants = variants,
         systemAnimatorScale = signals.animatorScale,
         sdkInt = signals.sdkInt,
+        screenReader = signals.screenReader,
     )
 }

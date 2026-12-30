@@ -14,8 +14,10 @@ internal data class SystemMotionSignals(
     val powerSave: Boolean = false,
     /** Android API level; 0 on other platforms. */
     val sdkInt: Int = 0,
+    /** TalkBack (touch exploration) / VoiceOver running. */
+    val screenReader: Boolean = false,
 )
 
-/** Observed live (animator scale, power-save, iOS Reduce Motion). */
+/** Observed live (animator scale, power-save / low power, Reduce Motion, TalkBack / VoiceOver). */
 @Composable
 internal expect fun rememberSystemMotionSignals(): State<SystemMotionSignals>

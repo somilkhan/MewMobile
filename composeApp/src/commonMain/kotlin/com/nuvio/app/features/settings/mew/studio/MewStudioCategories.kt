@@ -22,6 +22,10 @@ internal object MewStudioCategories {
 
     fun allOptions(): List<Pair<MewStudioCategoryPage, MewStudioOption>> =
         all.flatMap { category -> category.options.map { category to it } }
+
+    /** Options with a wired consumer (search, hub counts). */
+    fun availableOptions(): List<Pair<MewStudioCategoryPage, MewStudioOption>> =
+        allOptions().filter { MewStudioAvailability.isAvailable(it.second.id) }
 }
 
 internal val SettingsPage.isMewStudioPage: Boolean

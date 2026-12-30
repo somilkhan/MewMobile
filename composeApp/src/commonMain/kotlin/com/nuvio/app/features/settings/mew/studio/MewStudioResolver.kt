@@ -1,11 +1,16 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.features.details.MewDetailsStudioRegistry
+import com.nuvio.app.features.home.MewHomeStudioRegistry
+
 import androidx.compose.runtime.Immutable
 import com.nuvio.app.core.ui.MewMotionScheme
+import com.nuvio.app.core.ui.MewPerformanceMode
 import com.nuvio.app.core.ui.SystemMotionSignals
 import com.nuvio.app.core.ui.buildMewMotionScheme
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.mew_studio_adjust_api31
+import nuvio.composeapp.generated.resources.mew_studio_adjust_auto_lite
 import nuvio.composeapp.generated.resources.mew_studio_adjust_high_contrast
 import nuvio.composeapp.generated.resources.mew_studio_adjust_lite
 import nuvio.composeapp.generated.resources.mew_studio_adjust_reduce_transparency
@@ -175,6 +180,13 @@ internal object MewStudioRules {
         }
     }
 
+    /** N1: explain when Performance Auto resolved to Lite (only for users who opted into motion). */
+    val autoLite = mewRule {
+        if (motion.lite && settings.motion.performance == MewPerformanceMode.Auto && !motion.isClassic) {
+            adjust("MO-13", Res.string.mew_studio_adjust_auto_lite)
+        }
+    }
+
     /** Platform + reduced motion: progressive blur needs API 31 and intensity ≥ Standard. */
     val platform = mewRule {
         if (settings.effects.textScrim != MewTextScrim.ProgressiveBlur) return@mewRule
@@ -190,14 +202,15 @@ internal object MewStudioRules {
         }
     }
 
-    /** Ordered by precedence. Surface rules (hero/details/nav/...) are appended in `surface`. */
-    val all: List<MewStudioRule> by lazy {
-        listOf(comfort) + upstream + listOf(lite, platform) + surface
-    }
+    /** Ordered by precedence: Comfort > upstream > Lite > platform/RM > per-variant. */
+    val all: List<MewStudioRule>
+        get() = listOf(comfort) + upstream + listOf(lite, autoLite, platform) + surface
 
-    /** Upstream-state rules (e.g. upstream hero Card/trailers). Owned by the surface whose variant is affected. */
-    val upstream: List<MewStudioRule> get() = emptyList()
+    /** Upstream-state rules, owned by the affected area's registry. */
+    val upstream: List<MewStudioRule>
+        get() = MewHomeStudioRegistry.upstreamRules + MewDetailsStudioRegistry.upstreamRules
 
-    /** Per-variant rules from surface agents (hard rules first). */
-    val surface: List<MewStudioRule> get() = emptyList()
+    /** Per-variant rules from the area registries. */
+    val surface: List<MewStudioRule>
+        get() = MewHomeStudioRegistry.rules + MewDetailsStudioRegistry.rules
 }

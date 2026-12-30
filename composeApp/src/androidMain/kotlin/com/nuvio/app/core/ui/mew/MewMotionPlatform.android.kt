@@ -12,6 +12,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
@@ -39,6 +40,8 @@ internal fun readMewSystemMotionSignals(context: Context): SystemMotionSignals {
             Build.VERSION.SDK_INT < 26,
         powerSave = powerManager?.isPowerSaveMode == true,
         sdkInt = Build.VERSION.SDK_INT,
+        screenReader = (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)
+            ?.let { it.isEnabled && it.isTouchExplorationEnabled } == true,
     )
 }
 
@@ -73,7 +76,11 @@ internal actual fun rememberSystemMotionSignals(): State<SystemMotionSignals> {
                 context.registerReceiver(receiver, filter)
             }
         }.isSuccess
+        val accessibility = context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager
+        val touchListener = AccessibilityManager.TouchExplorationStateChangeListener { refresh() }
+        runCatching { accessibility?.addTouchExplorationStateChangeListener(touchListener) }
         onDispose {
+            runCatching { accessibility?.removeTouchExplorationStateChangeListener(touchListener) }
             runCatching { context.contentResolver.unregisterContentObserver(observer) }
             if (registered) runCatching { context.unregisterReceiver(receiver) }
         }

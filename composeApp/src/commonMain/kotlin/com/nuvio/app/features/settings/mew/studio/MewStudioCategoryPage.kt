@@ -116,3 +116,21 @@ internal object MewStudioLookOps {
 
     fun changedCount(settings: MewStudioSettings): Int = changedKeys(settings, MewStudioSettings.LookKeys).size
 }
+
+/**
+ * B1 gating: an option is shown (page row, search, hub counts) only once its consumer exists.
+ * Foundation lists the ids it consumes itself; areas list theirs in their registries.
+ */
+internal object MewStudioAvailability {
+    /** Ids consumed by foundation code (Theme hook, settings pages). */
+    val foundationConsumed: Set<String> = emptySet()
+
+    fun isAvailable(optionId: String): Boolean =
+        optionId in foundationConsumed ||
+            optionId in com.nuvio.app.features.home.MewHomeStudioRegistry.consumedOptions ||
+            optionId in com.nuvio.app.features.details.MewDetailsStudioRegistry.consumedOptions
+
+    fun visibleOptions(page: MewStudioCategoryPage): List<MewStudioOption> = page.options.filter { isAvailable(it.id) }
+
+    fun isPageAvailable(page: MewStudioCategoryPage): Boolean = page.options.any { isAvailable(it.id) }
+}
