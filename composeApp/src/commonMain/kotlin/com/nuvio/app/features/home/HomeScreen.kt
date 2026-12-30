@@ -726,6 +726,8 @@ fun HomeScreen(
         )
     }
     val hasContinueWatchingRows = continueWatchingItems.isNotEmpty() || upcomingItems.isNotEmpty()
+    // Mew hook: opt-in Smart Shelf Composer (empty unless enabled in Mew Enhanced).
+    val mewSmartShelves = rememberMewHomeSmartShelves(nuvioEnhancedSettings, continueWatchingItems, homeUiState.sections)
 
     ScreenActivityEffect(activeProfileId, continueWatchingItems.isNotEmpty(), hasUserScrolledContinueWatching) { active ->
         if (!active) return@ScreenActivityEffect
@@ -1504,6 +1506,8 @@ fun HomeScreen(
                             onItemLongPress = onContinueWatchingLongPress,
                         disintegrationRequest = continueWatchingDisintegrationRequest,
                         )
+                        // Mew hook: opt-in Smart Shelf Composer.
+                        mewHomeSmartShelves(mewSmartShelves, homeSectionPadding, onPosterClick)
 
                         if (showCloudStreamEmptyCard) {
                             item(key = "mew_cloudstream_empty_card") {
