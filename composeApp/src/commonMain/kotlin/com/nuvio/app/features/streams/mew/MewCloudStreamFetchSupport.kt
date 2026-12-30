@@ -44,6 +44,12 @@ internal data class CloudStreamProviderTarget(
     val providerName: String,
     val repositoryUrl: String,
     val directData: String? = null,
+    /**
+     * True when [directData] is the details (load) route the user opened rather than
+     * playback data (a movie's dataUrl or an episode's data). UPSTREAM never passes the
+     * load URL to loadLinks; it always resolves load() first and uses LoadResponse.dataUrl.
+     */
+    val directDataIsDetailsRoute: Boolean = false,
 )
 
 internal data class CloudStreamProviderGroup(
@@ -52,6 +58,7 @@ internal data class CloudStreamProviderGroup(
     val providerId: String,
     val directData: String? = null,
     val providers: List<CloudStreamProviderTarget> = emptyList(),
+    val directDataIsDetailsRoute: Boolean = false,
 )
 
 internal data class CloudStreamSearchRequest(
@@ -112,6 +119,7 @@ internal fun cloudStreamProviderGroupsForRequest(
     request: CloudStreamSearchRequest?,
     directRoute: CloudStreamRouteData? = null,
     groupByRepository: Boolean = false,
+    directRouteIsDetailsRoute: Boolean = false,
 ): List<CloudStreamProviderGroup> {
     TmdbSettingsRepository.ensureLoaded()
     if (!isCloudStreamDiscoveryAllowed(TmdbSettingsRepository.snapshot().enabled)) {
@@ -138,6 +146,8 @@ internal fun cloudStreamProviderGroupsForRequest(
                 directData = directRoute
                     ?.takeIf { route -> route.providerId == plugin.metadata.id.value }
                     ?.data,
+                directDataIsDetailsRoute = directRouteIsDetailsRoute &&
+                    directRoute?.providerId == plugin.metadata.id.value,
             )
         }
         .distinctBy(CloudStreamProviderTarget::providerId)
@@ -149,6 +159,7 @@ internal fun cloudStreamProviderGroupsForRequest(
                 addonName = target.providerName,
                 providerId = target.providerId,
                 directData = target.directData,
+                directDataIsDetailsRoute = target.directDataIsDetailsRoute,
             )
         }
     }
@@ -171,9 +182,27 @@ internal fun cloudStreamProviderGroupsForRequest(
                 directData = preferredTarget?.directData
                     ?: firstProvider.directData.takeIf { providers.size == 1 },
                 providers = providers.takeIf { providers.size > 1 }.orEmpty(),
+                directDataIsDetailsRoute = (preferredTarget ?: firstProvider.takeIf { providers.size == 1 })
+                    ?.directDataIsDetailsRoute == true,
             )
         }
 }
+
+/**
+ * Route data that may be passed verbatim to loadLinks before any load(). A details route
+ * (the load URL of the page the user opened) is not playback data: UPSTREAM resolves it via
+ * load() and calls loadLinks with LoadResponse.dataUrl, which resolveFromRouteData does.
+ * Without a search request that resolver cannot run, so the raw route stays the last resort.
+ */
+internal fun CloudStreamProviderGroup.rawLoadLinksDirectData(hasSearchRequest: Boolean): String? =
+    directData?.takeUnless { directDataIsDetailsRoute && hasSearchRequest }
+
+/** Details passes parentMetaId = meta.id, so a movie's videoId equal to it is the load route. */
+internal fun isCloudStreamDetailsRoute(
+    route: CloudStreamRouteData?,
+    videoId: String,
+    parentMetaId: String?,
+): Boolean = route != null && videoId == parentMetaId
 
 /** The opened route's provider inside a repository group, if it is present. */
 internal fun List<CloudStreamProviderTarget>.preferredCloudStreamDirectTarget(): CloudStreamProviderTarget? =
@@ -191,6 +220,7 @@ internal fun flattenCloudStreamProviderTasks(
                     addonName = group.addonName,
                     providerId = target.providerId,
                     directData = target.directData,
+                    directDataIsDetailsRoute = target.directDataIsDetailsRoute,
                 )
             }
         }
@@ -237,6 +267,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
                                 addonName = target.providerName,
                                 providerId = target.providerId,
                                 directData = target.directData,
+                                directDataIsDetailsRoute = target.directDataIsDetailsRoute,
                             ),
                             request = request,
                         )
@@ -286,7 +317,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
     val providerTask = cloudStreamProviderScope.async {
         runCatchingUnlessCancelled {
             var lastError: Throwable? = null
-            providerGroup.directData?.let { directData ->
+            providerGroup.rawLoadLinksDirectData(hasSearchRequest = searchRequest != null)?.let { directData ->
                 val directSources = runCatchingUnlessCancelled {
                     CloudStreamRepository.loadLinks(providerGroup.providerId, directData).getOrThrow()
                 }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }

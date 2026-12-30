@@ -1,6 +1,7 @@
 package com.nuvio.app.features.streams
 
 import com.nuvio.app.features.cloudstream.CloudStreamEpisode
+import com.nuvio.app.features.cloudstream.CloudStreamRouteData
 import com.nuvio.app.features.cloudstream.CloudStreamSearchItem
 import com.nuvio.app.features.cloudstream.CloudStreamLoadItem
 import com.nuvio.app.features.cloudstream.CloudStreamTvType
@@ -43,6 +44,56 @@ class CloudStreamMatchTest {
         )
 
         assertEquals(listOf(listOf("Example Show")), request.searchQueryRounds())
+    }
+
+    @Test
+    fun movieDetailsRouteIsNotPassedVerbatimToLoadLinks() {
+        // Regression: Play/Resume on a movie details page used videoId == meta.id (the
+        // provider page URL) and Mew called loadLinks(pageUrl). Providers such as Bollyflix
+        // parse JSON link data there and threw; upstream always loadLinks(dataUrl).
+        val route = CloudStreamRouteData("repo#Bollyflix", "https://provider.example/movie/")
+        val metaId = "cloudstream:route-id"
+        assertTrue(isCloudStreamDetailsRoute(route, videoId = metaId, parentMetaId = metaId))
+        val detailsGroup = CloudStreamProviderGroup(
+            addonId = "a",
+            addonName = "Bollyflix",
+            providerId = route.providerId,
+            directData = route.data,
+            directDataIsDetailsRoute = true,
+        )
+        assertNull(detailsGroup.rawLoadLinksDirectData(hasSearchRequest = true))
+        // Without a request load()-based resolution cannot run, so the raw route is kept.
+        assertEquals(route.data, detailsGroup.rawLoadLinksDirectData(hasSearchRequest = false))
+    }
+
+    @Test
+    fun episodeRouteStaysDirectLoadLinksData() {
+        val route = CloudStreamRouteData("repo#Provider", "{\"episode\":2}")
+        assertFalse(isCloudStreamDetailsRoute(route, videoId = "cloudstream:episode", parentMetaId = "cloudstream:series"))
+        assertFalse(isCloudStreamDetailsRoute(null, videoId = "x", parentMetaId = "x"))
+        val episodeGroup = CloudStreamProviderGroup(
+            addonId = "a",
+            addonName = "Provider",
+            providerId = route.providerId,
+            directData = route.data,
+        )
+        assertEquals(route.data, episodeGroup.rawLoadLinksDirectData(hasSearchRequest = true))
+    }
+
+    @Test
+    fun detailsRouteFlagSurvivesRepositoryGroupFlattening() {
+        val groups = listOf(
+            CloudStreamProviderGroup(
+                addonId = "cloudstream-repo:repo-a",
+                addonName = "Repository A",
+                providerId = "provider-one",
+                providers = listOf(
+                    CloudStreamProviderTarget("provider-one", "One", "https://example/repo.json", "page", directDataIsDetailsRoute = true),
+                    CloudStreamProviderTarget("provider-two", "Two", "https://example/repo.json"),
+                ),
+            ),
+        )
+        assertEquals(listOf(true, false), flattenCloudStreamProviderTasks(groups).map { it.directDataIsDetailsRoute })
     }
 
     @Test
