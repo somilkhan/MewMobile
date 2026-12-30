@@ -209,7 +209,10 @@ internal fun NuvioSubtitleModal(
                                 items(addonSubtitles, key = { it.id }, contentType = { "subtitle_row" }) { sub ->
                                     NuvioSubtitleRow(
                                         title = sub.addonName ?: sub.display,
-                                        subtitle = sub.language.uppercase(),
+                                        subtitle = listOfNotNull(
+                                            sub.language.uppercase(),
+                                            sub.label?.takeIf { it.isNotBlank() },
+                                        ).joinToString(" · "),
                                         isSelected = sub.id == selectedAddonSubtitleId,
                                         onClick = { onAddonSubtitleSelected(sub) },
                                     )

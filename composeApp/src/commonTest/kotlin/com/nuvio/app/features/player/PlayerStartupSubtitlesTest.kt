@@ -49,4 +49,44 @@ class PlayerStartupSubtitlesTest {
             merged.map { it.url },
         )
     }
+
+    /**
+     * Regression: a CloudStream provider emitted 52 subtitles with lang "English" and the
+     * picker showed every row as "English / English".
+     */
+    @Test
+    fun cloudStreamSubtitlesGetDistinctLabelsAndProviderSource() {
+        val subtitles = listOf(
+            StreamSubtitle(url = "https://subs.example/c/1/Inception.2010.1080p.BluRay.srt", language = "en", name = "English", sourceName = "CineStream"),
+            StreamSubtitle(url = "https://subs.example/c/1/Inception.2010.1080p.BluRay.srt", language = "en", name = "English", sourceName = "CineStream"),
+            StreamSubtitle(url = "https://subs.example/c/2/Inception%202010%20WEB.vtt", language = "en", name = "English", sourceName = "CineStream"),
+            StreamSubtitle(url = "https://sub.wyzie.example/c/abc/id/111?format=srt", language = "en", name = "English", sourceName = "CineStream"),
+            StreamSubtitle(url = "https://sub.wyzie.example/c/abc/id/222?format=srt", language = "en", name = "English", sourceName = "CineStream"),
+            StreamSubtitle(url = "https://other.example/x/999", language = "en", name = "English (SDH)", sourceName = "CineStream"),
+        )
+
+        val merged = mergeStreamAndAddonSubtitles(addonSubtitles = emptyList(), streamSubtitles = subtitles)
+
+        // Identical URLs collapse.
+        assertEquals(5, merged.size)
+        // The source chip names the provider, not the language.
+        assertTrue(merged.all { it.addonName == "CineStream" })
+        val labels = merged.map { it.label }
+        assertEquals(labels.size, labels.toSet().size, "labels must be distinguishable: $labels")
+        assertEquals("Inception.2010.1080p.BluRay.srt", labels[0])
+        assertEquals("Inception 2010 WEB.vtt", labels[1])
+        assertEquals("SRT · sub.wyzie.example · #1", labels[2])
+        assertEquals("SRT · sub.wyzie.example · #2", labels[3])
+        assertEquals("English (SDH) · other.example", labels[4])
+    }
+
+    @Test
+    fun subtitleWithoutSourceKeepsItsNameAsSource() {
+        val merged = mergeStreamAndAddonSubtitles(
+            addonSubtitles = emptyList(),
+            streamSubtitles = listOf(StreamSubtitle(url = "https://a.example/en.srt", language = "en", name = "Stream English")),
+        )
+        assertEquals("Stream English", merged.single().addonName)
+        assertEquals("Stream English · en.srt", merged.single().label)
+    }
 }
