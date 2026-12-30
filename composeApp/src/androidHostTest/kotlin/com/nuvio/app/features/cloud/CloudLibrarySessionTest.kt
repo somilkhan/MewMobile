@@ -2,6 +2,13 @@ package com.nuvio.app.features.cloud
 
 import android.app.Application
 import com.nuvio.app.core.storage.LocalAccountDataCleaner
+import com.nuvio.app.features.anilist.PlatformAniListAuthPersistence
+import com.nuvio.app.features.anilist.PlatformAniListSyncStorage
+import com.nuvio.app.features.wetrakr.PlatformWeTrakrAuthPersistence
+import com.nuvio.app.features.wetrakr.PlatformWeTrakrSyncStorage
+import com.nuvio.app.features.publicmetadb.PlatformPublicMetaDbAuthPersistence
+import com.nuvio.app.features.publicmetadb.PlatformPublicMetaDbSyncStorage
+import com.nuvio.app.features.anime.AnimeTrackingAuthStorage
 import com.nuvio.app.core.storage.PlatformLocalAccountDataCleaner
 import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.debrid.DebridSettingsStorage
@@ -43,6 +50,14 @@ class CloudLibrarySessionTest {
         ProfileStorage.initialize(context)
         DebridSettingsStorage.initialize(context)
         PlatformLocalAccountDataCleaner.initialize(context)
+        // Mew trackers wiped by LocalAccountDataCleaner.wipe().
+        PlatformAniListAuthPersistence.initialize(context)
+        PlatformAniListSyncStorage.initialize(context)
+        PlatformWeTrakrAuthPersistence.initialize(context)
+        PlatformWeTrakrSyncStorage.initialize(context)
+        PlatformPublicMetaDbAuthPersistence.initialize(context)
+        PlatformPublicMetaDbSyncStorage.initialize(context)
+        AnimeTrackingAuthStorage.initialize(context)
         ProfileRepository.selectProfile(1)
         DebridSettingsRepository.setTorboxApiKey("first")
         mockkObject(api)
