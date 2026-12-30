@@ -216,6 +216,8 @@ internal object NuvioEnhancedSettingsRepository {
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
+        // Mew: an unknown/renamed enum value falls back to that field's default instead of resetting every option.
+        coerceInputValues = true
     }
 
     private val _uiState = MutableStateFlow(NuvioEnhancedSettingsUiState())
