@@ -1,3 +1,9 @@
 . /tmp/w/cmd/lib.sh
-adb shell input tap 1200 500; sleep 1; adb shell input tap 2281 89; sleep 4
-shot st3; ui st3 | head -10
+adb shell input keyevent 4; sleep 3
+ui cur | tail -6
+tap 881 2216 3
+tap 540 1640 3
+tap 540 380 3
+tap 540 705 3
+ui cur >/dev/null; tapx "ExoPlayer" cur 2
+ui cur | grep -A1 "Playback Engine"
