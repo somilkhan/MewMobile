@@ -1,17 +1,16 @@
-tap Manage Profiles at 540 816
-tap Add Profile at 540 1007
-tap Profile name at 247 691
-tap Create Profile at 980 191
-NOTFOUND Done
-NOTFOUND Tester
-tap Skip at 941 1497
-'No content sources' TextView clk=false [89,201][530,256]
-'Add an addon or connect a media server to see catalogs on Ho' TextView clk=false [89,277][991,381]
-'' View clk=true [89,423][991,560]
-'Manage extensions' TextView clk=false [344,467][736,516]
-'CloudStream extensions. No extensions installed yet' Button clk=true [595,1959][1038,2106]
-'Home' View clk=false [85,2132][312,2300]
-'Search' View clk=true [312,2132][539,2300]
-'Library' View clk=true [539,2132][767,2300]
-'Profile' View clk=true [767,2132][995,2300]
+tap CloudStream extensions at 816 2032
+'Close sheet' View clk=true [0,0][1080,179]
+'Browse source' TextView clk=false [79,267][415,322]
+'Active · All extensions' TextView clk=false [79,322][447,365]
+'Filters and advanced options' View clk=false [813,285][876,348]
+'Close' View clk=false [939,285][1002,348]
+'Home source' TextView clk=false [116,464][343,507]
+'Extensions' TextView clk=false [447,464][633,507]
+'Repositories' TextView clk=false [744,464][958,507]
+'Add your first extensions' TextView clk=false [121,802][617,851]
+'A repository is a list of extensions published by a develope' TextView clk=false [121,867][959,1016]
+'Add repository' TextView clk=false [448,1100][700,1143]
+'Find repositories' TextView clk=false [431,1247][718,1290]
+'Add repository' TextView clk=false [206,2195][458,2238]
+'Manage' TextView clk=false [748,2195][886,2238]
 EXIT=0
