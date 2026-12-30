@@ -45,7 +45,7 @@ class CloudStreamPartialLinksTest {
         val result = loadWithPartialPublishing(
             graceMs = 3_000L,
             throttleMs = 2_000L,
-            publish = { snapshot -> published += snapshot },
+            publish = { snapshot -> published.add(snapshot) },
         ) { onProgress ->
             onProgress(listOf("a"))
             delay(1_000L)
