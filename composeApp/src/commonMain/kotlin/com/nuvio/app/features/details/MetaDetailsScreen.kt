@@ -123,6 +123,9 @@ import com.nuvio.app.features.downloads.DownloadsSettingsRepository
 import com.nuvio.app.features.downloads.BatchQueueResult
 import com.nuvio.app.features.downloads.BatchDownloadCoordinator
 import com.nuvio.app.features.details.components.DetailActions
+import com.nuvio.app.features.details.components.MewDetailHero
+import com.nuvio.app.features.details.components.MewDetailHeroArgs
+import com.nuvio.app.features.details.components.MewFixedBackdropLayer
 import com.nuvio.app.features.ai.AiAssistantSettingsRepository
 import com.nuvio.app.features.details.components.AiAssistantSheet
 import com.nuvio.app.features.details.components.CommentDetailSheet
@@ -1315,6 +1318,8 @@ fun MetaDetailsScreen(
                     val isTabletLandscape = maxWidth > maxHeight
                     val contentHorizontalPadding = if (isTablet) 32.dp else 18.dp
                     val contentMaxWidth = detailTabletContentMaxWidth(maxWidth, isTablet)
+                    val mewDetailsRender = rememberMewDetailsRender(meta, useTabletLayout, isTabletLandscape, metaScreenSettingsUiState.tabLayout, cinematicDetailHeaderEnabled, metaScreenSettingsUiState.showOverallRatings, mdbListSettings.isActive) // Mew hook
+                    val cinematicOrMewHero = cinematicDetailHeaderEnabled || mewDetailsRender.hero != null // Mew hook
                     val backdropUrl = meta.background ?: meta.poster
                     val backgroundMode = metaScreenSettingsUiState.backgroundMode
                     val cinematicBackground = backgroundMode == MetaScreenBackgroundMode.Cinematic &&
@@ -1367,6 +1372,21 @@ fun MetaDetailsScreen(
                     }
 
                     val cinematicGlassEnabled = backgroundMode == MetaScreenBackgroundMode.Cinematic
+                    // Mew hook: args for Mew Studio details heroes (null = upstream hero path).
+                    val mewHeroArgs = mewDetailsRender.hero?.let {
+                        MewDetailHeroArgs(
+                            meta = meta, look = mewDetailsRender.look, isTablet = isTablet, contentMaxWidth = contentMaxWidth,
+                            horizontalPadding = contentHorizontalPadding, viewportHeight = screenHeight,
+                            scrollOffsetPx = detailScrollOffsetPx, stretchPx = { heroStretchState.stretchPx },
+                            onHeightChanged = { heroHeightPx.intValue = it }, onBackdropLoaded = onBackdropLoaded,
+                            showOverallRatings = metaScreenSettingsUiState.showOverallRatings, isMdbListActive = mdbListSettings.isActive,
+                            trailerSourceUrl = heroTrailerSourceUrl, trailerSourceAudioUrl = heroTrailerSourceAudioUrl,
+                            trailerReady = heroTrailerReady, trailerPlayWhenReady = heroTrailerPlayWhenReady, trailerMuted = heroTrailerMuted,
+                            onTrailerMuteToggle = { HeroTrailerAudioState.toggleMuted(HeroTrailerSurface.Details) },
+                            onTrailerReady = onHeroTrailerReady, onTrailerFinished = onHeroTrailerFinished,
+                            backgroundColor = heroGradientColor ?: colorScheme.background,
+                        )
+                    }
                     Box(modifier = Modifier.fillMaxSize()) {
                         Box(
                             Modifier
@@ -1376,8 +1396,9 @@ fun MetaDetailsScreen(
                         ) {
                             CompositionLocalProvider(
                                 LocalLiquidGlassBackdrop provides if (cinematicGlassEnabled) cinematicArtworkBackdrop else null,
+                                LocalMewDetailsRender provides mewDetailsRender, // Mew hook
                             ) {
-                                if (useTabletLayout && !cinematicDetailHeaderEnabled) {
+                                if (useTabletLayout && !cinematicOrMewHero) { // Mew hook
                                     Box(
                                         Modifier
                                             .fillMaxSize()
@@ -1417,6 +1438,7 @@ fun MetaDetailsScreen(
                                         )
                                     }
                                 }
+                                if (mewDetailsRender.hero == MewDetailsHeroStyle.FixedBackdrop && mewHeroArgs != null) MewFixedBackdropLayer(mewHeroArgs) // Mew hook
                                 LazyColumn(
                                     state = listState,
                                     modifier = Modifier
@@ -1425,7 +1447,8 @@ fun MetaDetailsScreen(
                                         .zIndex(1f),
                                 ) {
                                     item(key = "detail-hero") {
-                                        if (useTabletLayout && !cinematicDetailHeaderEnabled) {
+                                        if (mewHeroArgs != null) MewDetailHero(mewDetailsRender.hero!!, mewHeroArgs) else // Mew hook
+                                        if (useTabletLayout && !cinematicOrMewHero) { // Mew hook
                                             TabletDetailHero(
                                                 meta = meta,
                                                 showOverview = isSectionEnabled(MetaScreenSectionKey.OVERVIEW),
@@ -1532,7 +1555,7 @@ fun MetaDetailsScreen(
                                     }
 
                                     configuredMetaSectionItems(
-                                        settings = if (useTabletLayout && !cinematicDetailHeaderEnabled) {
+                                        settings = if (useTabletLayout && !cinematicOrMewHero) { // Mew hook
                                             metaScreenSettingsUiState.copy(
                                                 items = metaScreenSettingsUiState.items.filterNot { it.key in tabletHeroSectionKeys },
                                             )
@@ -1544,7 +1567,7 @@ fun MetaDetailsScreen(
                                         meta = meta,
                                         isTablet = isTablet,
                                         contentHorizontalPadding = contentHorizontalPadding,
-                                        contentMaxWidth = if (isTablet && (!useTabletLayout || cinematicDetailHeaderEnabled)) contentMaxWidth else Dp.Unspecified,
+                                        contentMaxWidth = if (isTablet && (!useTabletLayout || cinematicOrMewHero)) contentMaxWidth else Dp.Unspecified, // Mew hook
                                         playButtonLabel = playButtonLabel,
                                         isPrimaryPlayEnabled = isPrimaryPlayEnabled,
                                         isSaved = isSaved,
@@ -1635,6 +1658,7 @@ fun MetaDetailsScreen(
                                         listState = listState,
                                         leadingItemCount = 1,
                                         stickyBackground = heroGradientColor ?: colorScheme.background,
+                                        mewBody = mewDetailsRender.body, // Mew hook
                                     )
 
                                     if (
@@ -1657,7 +1681,7 @@ fun MetaDetailsScreen(
                                             }
                                             DetailSectionContainer(
                                                 horizontalPadding = contentHorizontalPadding,
-                                                contentMaxWidth = if (isTablet && (!useTabletLayout || cinematicDetailHeaderEnabled)) contentMaxWidth else Dp.Unspecified,
+                                                contentMaxWidth = if (isTablet && (!useTabletLayout || cinematicOrMewHero)) contentMaxWidth else Dp.Unspecified, // Mew hook
                                             ) {
                                                 DetailEpisodeRatingMap(
                                                     meta = meta,
@@ -1678,7 +1702,7 @@ fun MetaDetailsScreen(
                                     }
                                 }
 
-                                if (!useTabletLayout && !cinematicDetailHeaderEnabled && backgroundMode.usesBackdropBackground && heroHeightPx.intValue > 0) {
+                                if (!useTabletLayout && !cinematicOrMewHero && backgroundMode.usesBackdropBackground && heroHeightPx.intValue > 0) { // Mew hook
                                     val blendColor = dominantBackdropColor.takeIf { dominantColorEnabled }
                                         ?: colorScheme.background
                                     val blendFadeInPx = heroHeightPx.intValue * DETAIL_HERO_BLEND_FADE_IN_FRACTION
@@ -2562,8 +2586,9 @@ private fun LazyListScope.configuredMetaSectionItems(
     stickyBackground: Color = Color.Unspecified,
     selectedSeason: Int?,
     onSeasonSelected: (Int) -> Unit,
+    mewBody: MewDetailsBodyStyle = MewDetailsBodyStyle.Classic, // Mew hook
 ) {
-    val enabledItems = settings.items.filter { it.enabled }
+    val enabledItems = mewOrderDetailSections(settings.items.filter { it.enabled }, mewBody) // Mew hook
     var emittedItemCount = 0
     fun sectionHasContent(key: MetaScreenSectionKey): Boolean =
         metaSectionHasContent(
@@ -2591,6 +2616,7 @@ private fun LazyListScope.configuredMetaSectionItems(
             DetailSectionContainer(
                 horizontalPadding = contentHorizontalPadding,
                 contentMaxWidth = contentMaxWidth,
+                mewSections = sectionItems, mewTitleId = meta.id, // Mew hook
             ) {
                 ConfiguredMetaSections(
                     settings = settings.copy(
@@ -2734,8 +2760,11 @@ private fun LazyListScope.configuredMetaSectionItems(
 private fun DetailSectionContainer(
     horizontalPadding: Dp,
     contentMaxWidth: Dp,
+    mewSections: List<MetaScreenSectionItem> = emptyList(), // Mew hook
+    mewTitleId: String = "", // Mew hook
     content: @Composable () -> Unit,
 ) {
+    if (mewSections.isNotEmpty() && mewDetailSectionFrame(mewSections, mewTitleId, horizontalPadding, contentMaxWidth, content)) return // Mew hook
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -3016,7 +3045,7 @@ private fun ConfiguredMetaSections(
     }
 
     if (!settings.tabLayout) {
-        enabledItems.forEach { section -> RenderSection(section.key) }
+        enabledItems.forEach { section -> RenderSection(section.key, showHeader = !LocalMewSuppressSectionHeader.current) } // Mew hook
     } else {
         val processedGroups = mutableSetOf<Int>()
 

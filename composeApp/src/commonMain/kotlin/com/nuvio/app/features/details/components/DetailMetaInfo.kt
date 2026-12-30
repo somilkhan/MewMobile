@@ -152,7 +152,8 @@ fun DetailMetaInfo(
             }
             return@Column
         }
-        if (hasMetaRow) {
+        val mewMetaHandled = mewDetailMetaRowOverride(meta, showOverallRatings, isMdbListActive) // Mew hook
+        if (hasMetaRow && !mewMetaHandled) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -225,7 +226,7 @@ fun DetailMetaInfo(
         if (!meta.description.isNullOrBlank()) {
             ExpandableDescription(
                 text = meta.description,
-                collapsedMaxLines = 3,
+                collapsedMaxLines = mewOverviewLines(3), // Mew hook
                 style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
             )
         }
