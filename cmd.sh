@@ -1,7 +1,6 @@
 source /tmp/w/cmd/lib.sh
-curl -sI -m 15 "https://transfer.it/" | head -3
-tapx "Sources"; sleep 3; tapx "Bollyflix · CS3"; sleep 2
-for i in 1 2 3 4 5 6; do dump; grep -q 'FAST CLOUD' u.xml && break; adb shell input swipe 1200 900 1200 350 400; sleep 1; done
-adb logcat -c; tap "GDFlix[FAST CLOUD]"
-for i in 1 2 3 4 5; do sleep 8; adb exec-out screencap -p > fc$i.png; done
-adb logcat -d -v time | grep -aE "NuvioPlayerDiag" | grep -v "^\s*at" | cut -c1-260 | head -8
+tapx "Go back"; sleep 3; adb shell input keyevent 4; sleep 3
+tap "Interstellar (2014) iMAX-BluRay"; sleep 15; texts 4
+adb logcat -c; tapx "Play"
+for i in $(seq 1 8); do sleep 9; adb exec-out screencap -p > md$i.png; done
+adb logcat -d -v time | grep -aE "NuvioPlayerDiag|cs-load-links-result" | grep -v "	at" | cut -c1-260 | head -12
