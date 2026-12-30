@@ -1,3 +1,5 @@
 . /tmp/w/cmd/lib.sh
-shot m2; ui m2 | head -20
-adb logcat -d | grep -iE "mpv|NuvioPlayer" | tail -25 | cut -c1-300
+sleep 45
+shot m3; ui m3 | head -12
+adb logcat -d | grep -iE "mpv" | tail -30 | cut -c1-300
+adb logcat -d | grep MediaPlayerList | tail -1 | grep -o "state=[A-Z]*([0-9]), position=[0-9]*"
