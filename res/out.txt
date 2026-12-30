@@ -1,9 +1,8 @@
-Traceback (most recent call last):
-  File "<stdin>", line 2, in <module>
-FileNotFoundError: [Errno 2] No such file or directory: 'cur.xml'
-NOTFOUND =Wait
-NOTFOUND Continue Without
-"Pixel Launcher isn't responding" TextView clk=false [133,1068][947,1131]
-'Close app' Button clk=true [70,1170][1010,1296]
-'Wait' Button clk=true [70,1296][1010,1422]
+tap =Close app at 540 1233
+Starting: Intent { cmp=com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault }
+tap Continue Without at 540 1877
+"Who's watching?" TextView clk=false [220,422][860,515]
+'' View clk=true [328,753][753,879]
+'Manage Profiles' TextView clk=false [391,793][690,839]
+'Sign In with an Account' TextView clk=true [279,887][802,1013]
 EXIT=0
