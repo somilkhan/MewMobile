@@ -1,9 +1,115 @@
-List of devices attached
-emulator-5554	device
-
-1
-package:com.mew.mobile.debug
++ gh run download 52857083505 -R somilkhan/MewMobile -D apk
+++ find apk -name '*.apk'
+++ head -1
++ f=apk/androidApp-full-debug.apk
++ ls -la apk/androidApp-full-debug.apk
+total 164696
+drwxr-xr-x 10 runner runner     4096 Dec 30 23:07 .
+drwxr-xr-x  3 runner runner     4096 Dec 30 23:07 ..
+-rw-r--r--  1 runner runner    30524 Dec 30 23:07 AndroidManifest.xml
+-rw-r--r--  1 runner runner     1728 Dec 30 23:07 DebugProbesKt.bin
+drwxr-xr-x  9 runner runner    12288 Dec 30 23:07 META-INF
+drwxr-xr-x  6 runner runner     4096 Dec 30 23:07 assets
+-rw-r--r--  1 runner runner 35349816 Dec 30 23:07 classes.dex
+-rw-r--r--  1 runner runner  1792156 Dec 30 23:07 classes10.dex
+-rw-r--r--  1 runner runner  3272080 Dec 30 23:07 classes11.dex
+-rw-r--r--  1 runner runner  2330856 Dec 30 23:07 classes12.dex
+-rw-r--r--  1 runner runner  1810828 Dec 30 23:07 classes13.dex
+-rw-r--r--  1 runner runner 15051064 Dec 30 23:07 classes14.dex
+-rw-r--r--  1 runner runner  2506128 Dec 30 23:07 classes15.dex
+-rw-r--r--  1 runner runner  2034428 Dec 30 23:07 classes16.dex
+-rw-r--r--  1 runner runner   347592 Dec 30 23:07 classes17.dex
+-rw-r--r--  1 runner runner     6680 Dec 30 23:07 classes18.dex
+-rw-r--r--  1 runner runner     2968 Dec 30 23:07 classes19.dex
+-rw-r--r--  1 runner runner  1182164 Dec 30 23:07 classes2.dex
+-rw-r--r--  1 runner runner   129360 Dec 30 23:07 classes20.dex
+-rw-r--r--  1 runner runner 25408584 Dec 30 23:07 classes21.dex
+-rw-r--r--  1 runner runner 11858064 Dec 30 23:07 classes22.dex
+-rw-r--r--  1 runner runner  8794056 Dec 30 23:07 classes23.dex
+-rw-r--r--  1 runner runner 13487760 Dec 30 23:07 classes24.dex
+-rw-r--r--  1 runner runner 12221884 Dec 30 23:07 classes25.dex
+-rw-r--r--  1 runner runner  1720396 Dec 30 23:07 classes26.dex
+-rw-r--r--  1 runner runner  1769308 Dec 30 23:07 classes3.dex
+-rw-r--r--  1 runner runner  3656568 Dec 30 23:07 classes4.dex
+-rw-r--r--  1 runner runner  8443020 Dec 30 23:07 classes5.dex
+-rw-r--r--  1 runner runner  3531712 Dec 30 23:07 classes6.dex
+-rw-r--r--  1 runner runner  1406048 Dec 30 23:07 classes7.dex
+-rw-r--r--  1 runner runner  6186784 Dec 30 23:07 classes8.dex
+-rw-r--r--  1 runner runner  2240572 Dec 30 23:07 classes9.dex
+drwxr-xr-x  2 runner runner     4096 Dec 30 23:07 core
+-rw-r--r--  1 runner runner       82 Dec 30 23:07 firebase-encoders-json.properties
+-rw-r--r--  1 runner runner       84 Dec 30 23:07 firebase-encoders-proto.properties
+-rw-r--r--  1 runner runner       72 Dec 30 23:07 firebase-encoders.properties
+drwxr-xr-x  3 runner runner     4096 Dec 30 23:07 google
+drwxr-xr-x  9 runner runner     4096 Dec 30 23:07 kotlin
+drwxr-xr-x  6 runner runner     4096 Dec 30 23:07 lib
+drwxr-xr-x  4 runner runner     4096 Dec 30 23:07 org
+-rw-r--r--  1 runner runner       74 Dec 30 23:07 play-services-base.properties
+-rw-r--r--  1 runner runner       82 Dec 30 23:07 play-services-basement.properties
+-rw-r--r--  1 runner runner       94 Dec 30 23:07 play-services-cast-framework.properties
+-rw-r--r--  1 runner runner       74 Dec 30 23:07 play-services-cast.properties
+-rw-r--r--  1 runner runner       76 Dec 30 23:07 play-services-flags.properties
+-rw-r--r--  1 runner runner       76 Dec 30 23:07 play-services-tasks.properties
+drwxr-xr-x 47 runner runner     4096 Dec 30 23:07 res
+-rw-r--r--  1 runner runner  1918772 Dec 30 23:07 resources.arsc
+-rw-r--r--  1 runner runner       62 Dec 30 23:07 transport-api.properties
+-rw-r--r--  1 runner runner       78 Dec 30 23:07 transport-backend-cct.properties
+-rw-r--r--  1 runner runner       70 Dec 30 23:07 transport-runtime.properties
++ adb install -r -d apk/androidApp-full-debug.apk
+Performing Incremental Install
+Performing Streamed Install
+adb: failed to install: copy_to_file: apk/androidApp-full-debug.apk: Is a directory
++ adb shell dumpsys package com.mew.mobile.debug
++ grep -m2 -E 'versionName|lastUpdateTime'
     versionName=1.2.0
     lastUpdateTime=2026-12-30 21:18:38
--rw-r--r-- 1 runner runner 516493 Dec 30 22:52 ping.png
++ rm -rf apk
++ adb shell am force-stop com.mew.mobile.debug
++ adb logcat -c
++ adb shell monkey -p com.mew.mobile.debug -c android.intent.category.LAUNCHER 1
+args: [-p, com.mew.mobile.debug, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "com.mew.mobile.debug"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="com.mew.mobile.debug"
+data="android.intent.category.LAUNCHER"
++ sleep 25
++ adb exec-out screencap -p
++ adb shell uiautomator dump /sdcard/u.xml
++ adb pull /sdcard/u.xml u.xml
+/sdcard/u.xml: 1 file pulled, 0 skipped. 9.9 MB/s (24560 bytes in 0.002s)
++ grep -o 'text="[^"]*"\|content-desc="[^"]*"' u.xml
++ grep -v '""'
++ head -60
+text="Continue Watching"
+content-desc="Inception"
+text="Inception"
+text="2h 13m left"
+text="Home"
+content-desc="View All"
+content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Bollywood Movies"
+content-desc="View All"
+content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
+text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
+content-desc="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+text="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+text="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+text="Hollywood Movies"
+content-desc="Your Mother Your Mother Your Mother (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="The Night Mother Returns Home (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="Kill Me Again (2025) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="CloudStream extensions. Home source: All extensions"
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+content-desc="Profile"
 EXIT=0
