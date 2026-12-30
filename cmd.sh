@@ -1,3 +1,4 @@
 . /tmp/w/cmd/lib.sh
-adb shell input keyevent 4; sleep 3
-ui cur | head -30
+tap 980 640 2
+tap 425 2216 3
+ui cur | head -12
