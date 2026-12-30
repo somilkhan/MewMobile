@@ -1,7 +1,10 @@
 . /tmp/w/cmd/lib.sh
+ui cur >/dev/null; tapx "Clear" cur 2
 tap 540 1733 2
-for c in "https://raw.githubusercontent.com/" "SaurabhKaperwan/CSX/" "builds/CS.json"; do adb shell input text "$c"; sleep 1.5; done
-ui cur | grep -E "EditText" ; 
+U="https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json"
+i=0; while [ $i -lt ${#U} ]; do adb shell input text "${U:$i:8}"; sleep 2; i=$((i+8)); done
+sleep 2
+ui cur | grep -E "EditText"
 adb shell input keyevent 111; sleep 1
-ui cur >/dev/null; tapx "Add repository" cur 12
-ui cur | grep -vE "^'' View" | head -40; shot e1
+ui cur >/dev/null; tapx "Add repository" cur 15
+ui cur | grep -vE "^'' View" | head -40; shot e2
