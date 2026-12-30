@@ -1,9 +1,5 @@
 . /tmp/w/cmd/lib.sh
-ui cur >/dev/null; tapx "Back" cur 2
-ui cur >/dev/null; tapx "Repositories" cur 2
-ui cur >/dev/null; tapx "Repository actions for CXXX" cur 2
-ui cur | grep -vE "^'' View" | head -12
-ui cur >/dev/null; tapt "Remove" cur 2
-ui cur | grep -vE "^'' View" | grep -iE "remove|confirm|cancel" | head
-ui cur >/dev/null; tapx "Remove" cur 3
-ui cur | grep -E "CS3 repositories|CXXX"
+ui cur >/dev/null; tapx "Close" cur 2
+for i in 1 2 3 4; do adb shell input swipe 540 700 540 2000 200; done; sleep 3
+shot r176
+adb logcat -d | grep -iE "coil|AsyncImage|image.*(fail|error)" | grep -v "	at " | tail -5 | cut -c1-250
