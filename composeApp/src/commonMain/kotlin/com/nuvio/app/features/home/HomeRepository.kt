@@ -35,8 +35,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -75,26 +73,8 @@ object HomeRepository {
         refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = false)
     }
 
-    // Runnable CloudStream providers as of the last refresh(). Home shelves for
-    // "All extensions" are computed from this set, so installing/enabling/updating an
-    // extension after Home loaded must reload them (previously nothing did, and Home
-    // kept the empty result: "No Home content available").
-    private var lastCloudStreamHomeSignature: String? = null
-    private var cloudStreamRegistryWatcher: Job? = null
-
-    private fun ensureCloudStreamRegistryWatcher() {
-        if (cloudStreamRegistryWatcher != null) return
-        cloudStreamRegistryWatcher = scope.launch {
-            CloudStreamRepository.uiState
-                .map { state -> cloudStreamHomeRegistrySignature(state.registryRevision, state.plugins) }
-                .distinctUntilChanged()
-                .collect { signature ->
-                    if (shouldRefreshHomeForCloudStreamRegistry(lastCloudStreamHomeSignature, signature)) {
-                        refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = false)
-                    }
-                }
-        }
-    }
+    private var lastCloudStreamHomeSignature: String? = null // Mew hook
+    private var cloudStreamRegistryWatcher: Job? = null // Mew hook
 
     /**
      * Refreshes Home only when the "CloudStream on Home" setting changed since the
@@ -142,8 +122,8 @@ object HomeRepository {
         cachedSections = cachedSections.filterKeys(requestCacheKeys::contains)
         CloudStreamRepository.initialize()
         val cloudState = CloudStreamRepository.uiState.value
-        lastCloudStreamHomeSignature = cloudStreamHomeRegistrySignature(cloudState.registryRevision, cloudState.plugins)
-        ensureCloudStreamRegistryWatcher()
+        lastCloudStreamHomeSignature = cloudStreamHomeRegistrySignature(cloudState.registryRevision, cloudState.plugins) // Mew hook
+        cloudStreamRegistryWatcher = cloudStreamRegistryWatcher ?: launchCloudStreamHomeRegistryWatcher(scope, { lastCloudStreamHomeSignature }) { refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = false) } // Mew hook
         val hasAddonCatalogs = requests.isNotEmpty()
         _hasAddonCatalogSources.value = hasAddonCatalogs
         val cloudStreamHomeMode = NuvioEnhancedSettingsRepository.cloudStreamHomeMode()

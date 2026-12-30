@@ -18,6 +18,8 @@ import com.nuvio.app.features.settings.NuvioCloudStreamHomeMode
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -481,4 +483,22 @@ internal suspend fun loadCloudStreamHomeSections(
     }
     resultChannel.close()
     return CloudHomeSectionsResult(sections = sections, errorMessage = firstError)
+}
+
+/**
+ * Home shelves for "All extensions" are computed from the runnable CloudStream set at
+ * refresh() time, so installing/enabling/updating an extension after Home loaded must
+ * reload them (previously nothing did, and Home kept "No Home content available").
+ */
+internal fun launchCloudStreamHomeRegistryWatcher(
+    scope: kotlinx.coroutines.CoroutineScope,
+    lastSignature: () -> String?,
+    onRegistryChanged: () -> Unit,
+): kotlinx.coroutines.Job = scope.launch {
+    CloudStreamRepository.uiState
+        .map { state -> cloudStreamHomeRegistrySignature(state.registryRevision, state.plugins) }
+        .distinctUntilChanged()
+        .collect { signature ->
+            if (shouldRefreshHomeForCloudStreamRegistry(lastSignature(), signature)) onRegistryChanged()
+        }
 }
