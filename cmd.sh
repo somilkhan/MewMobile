@@ -1,5 +1,4 @@
 . /tmp/w/cmd/lib.sh
-sleep 10
-adb logcat -d | grep -iE "4khd" | grep -v "	at " | tail -15 | cut -c1-300
-for i in 1 2 3; do adb shell input swipe 540 2000 540 800 400; sleep 1; done
-ui cur | grep -E "CloudStream|4khd" | head
+adb logcat -d | grep -iE "khd|CloudStreamRuntime|CloudStreamPlugin|plugin load|registered" | grep -v "	at " | tail -20 | cut -c1-300
+adb shell run-as com.mew.mobile.debug ls -R files 2>/dev/null | grep -iE "khd|cs3" | head
+adb logcat -d -b crash | tail -5
