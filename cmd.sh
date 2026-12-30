@@ -1,3 +1,4 @@
 . /tmp/w/cmd/lib.sh
-shot e6
-adb logcat -d | grep -E "NuvioPlayer|Exo|MediaPlayerList" | grep -iE "error|position=|prepare|source" | tail -6 | cut -c1-250
+adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3
+ui cur >/dev/null; tapx "Close mini player" cur 2
+shot f1; ui f1 | grep -E "S2 E|Season|episodes|Play" | head
