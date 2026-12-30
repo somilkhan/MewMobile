@@ -1,15 +1,7 @@
-tapx 'Sources' at 751 991
-text="Sources"
-text="Close"
-text="Interstellar"
-content-desc="Refresh streams"
-text="All"
-text="Bollyflix · CS3"
-text="CineStream · CS3"
-text="MoviesDrive · CS3"
-content-desc="More sources"
-text="GDFlix[CF] Interstellar (2014) IMAX {Hindi-English} 1080p HQ BluRay ESub [BollyFlix].mkv[14.65GB | Views : 2339] · 1080p"
-text="Playing"
-text="GDFlix[CF] Interstellar (2014) IMAX {Hindi-English} 1080p HQ BluRay ESub [BollyFlix].mkv[14.65GB | Views : 2339] · 1080p"
-text="GDFlix[CF] Interstellar (2014) IMAX {Hindi-English} 1080p HQ BluRay ESub [BollyFlix].mkv[14.65GB | Views : 2339] · 1080p"
+tapx 'Bollyflix · CS3' at 1623 346
+text="GDFlix[Direct] Interstellar (2014) IMAX {Hindi-English} 480p BluRay ESub [BollyFlix]
+text="GDFlix[Direct] Interstellar (2014) IMAX {Hindi-English} 720p (10bit) BluRay ESub [Bo
+text="GDFlix[Direct] Interstellar (2014) IMAX {Hindi-English} 720p BluRay ESub [BollyFlix]
+text="GDFlix[FAST CLOUD] Interstellar (2014) IMAX {Hindi-English} 1080p (10bit) BluRay ESu
+NOTFOUND 'GDFlix[Pixeldrain]'
 EXIT=0
