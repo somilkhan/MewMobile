@@ -144,6 +144,29 @@ internal fun selectHomeCloudStreamPlugins(
 
 internal const val CLOUDSTREAM_ALL_EXTENSIONS_LABEL = "All extensions"
 
+/** Identity of the CloudStream providers Home may load shelves from. */
+internal fun cloudStreamHomeRegistrySignature(
+    registryRevision: Long,
+    plugins: List<CloudStreamPluginItem>,
+): String = buildString {
+    append(registryRevision)
+    append(':')
+    plugins.filter(CloudStreamPluginItem::isRunnable)
+        .map { it.metadata.id.value }
+        .sorted()
+        .joinTo(this, separator = ",")
+}
+
+/**
+ * Home must reload once the runnable CloudStream set changes after it last loaded.
+ * Before Home's first refresh ([lastSignature] null) the app's own initial refresh
+ * owns loading, so the watcher stays quiet.
+ */
+internal fun shouldRefreshHomeForCloudStreamRegistry(
+    lastSignature: String?,
+    currentSignature: String,
+): Boolean = lastSignature != null && lastSignature != currentSignature
+
 /**
  * Whether Home shows the CloudStream FAB. Unlike the shelves picker it does not need
  * runnable providers: with none installed it becomes the "Add extensions" entry point,
