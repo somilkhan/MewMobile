@@ -36,5 +36,5 @@ jobs:
           script: bash ./run.sh
         env:
           GH_TOKEN: ${{ github.token }}
-          CMD_BRANCH: ci/emu-cmd2
-          OUT_BRANCH: ci/emu-out2
+          CMD_BRANCH: ci/emu-cmd3
+          OUT_BRANCH: ci/emu-out3
