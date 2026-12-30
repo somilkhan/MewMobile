@@ -25,6 +25,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
+          profile: pixel_6
           target: google_apis
           arch: x86_64
           ram-size: 4096M
@@ -35,3 +36,5 @@ jobs:
           script: bash ./run.sh
         env:
           GH_TOKEN: ${{ github.token }}
+          CMD_BRANCH: ci/emu-cmd2
+          OUT_BRANCH: ci/emu-out2
