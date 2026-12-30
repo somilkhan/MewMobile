@@ -1158,8 +1158,12 @@ actual object CloudStreamRepository {
                     metadata = item.metadata,
                     installedVersion = item.metadata.version,
                     installedAtEpochMs = currentEpochMillis(),
-                    // Preserve the user's latest enable/disable choice made during download.
-                    enabled = latestPlugin.enabled,
+                    // First install activates the plugin (upstream parity); updates and
+                    // reinstalls preserve the user's latest enable/disable choice.
+                    enabled = cloudStreamEnabledAfterInstall(
+                        wasInstalled = latestPlugin.isInstalled,
+                        currentEnabled = latestPlugin.enabled,
+                    ),
                     verified = verified,
                     isInstalling = false,
                     errorMessage = null,

@@ -7,6 +7,21 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CloudStreamStateSupportTest {
+    // ---- enabled state after install ---------------------------------------
+
+    @Test
+    fun firstInstallActivatesPluginLikeUpstream() {
+        // Regression: tapping Install left the plugin disabled, so it showed
+        // "Installed" but never ran in search or stream fan-out.
+        assertTrue(cloudStreamEnabledAfterInstall(wasInstalled = false, currentEnabled = false))
+    }
+
+    @Test
+    fun updateOrReinstallKeepsUserChoice() {
+        assertFalse(cloudStreamEnabledAfterInstall(wasInstalled = true, currentEnabled = false))
+        assertTrue(cloudStreamEnabledAfterInstall(wasInstalled = true, currentEnabled = true))
+    }
+
     // ---- TTL + LRU cache ----------------------------------------------------
 
     @Test

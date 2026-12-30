@@ -213,3 +213,12 @@ internal fun cloudStreamPluginsThatStoppedRunning(
         previous.isRunnable && afterById[previous.metadata.id.value]?.isRunnable != true
     }
 }
+
+/**
+ * Enabled state after a successful package install. Upstream CloudStream makes a
+ * freshly installed plugin active immediately; a first install here must do the
+ * same or the plugin is "Installed" yet never runs. Updates and reinstalls keep the
+ * user's existing choice.
+ */
+internal fun cloudStreamEnabledAfterInstall(wasInstalled: Boolean, currentEnabled: Boolean): Boolean =
+    if (wasInstalled) currentEnabled else true
