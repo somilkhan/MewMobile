@@ -816,7 +816,7 @@ private fun LazyListScope.repositoryItems(model: CloudStreamHubModel, controller
                     Switch(
                         colors = cloudStreamSwitchColors(),
                         checked = state.hideNsfw,
-                        onCheckedChange = CloudStreamRepository::setHideNsfw,
+                        onCheckedChange = controller::setHideNsfw,
                         modifier = Modifier
                             .testTag(CLOUDSTREAM_HUB_HIDE_NSFW_TAG)
                             .semantics { contentDescription = copy.hideNsfwTitle },

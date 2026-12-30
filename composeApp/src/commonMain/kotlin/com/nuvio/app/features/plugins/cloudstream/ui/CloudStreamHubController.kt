@@ -268,6 +268,16 @@ internal class CloudStreamHubController(val surface: CloudStreamHubSurface) {
         }
     }
 
+    /** Toggles the profile's NSFW filter and drops an 18+ category selection it would empty. */
+    fun setHideNsfw(hide: Boolean) {
+        if (hide) {
+            if (filter.category == CloudStreamCategory.Nsfw) filter = filter.copy(category = null)
+            if (repositoryFilter.category == CloudStreamCategory.Nsfw) repositoryFilter = repositoryFilter.copy(category = null)
+            if (homeCategory == CloudStreamCategory.Nsfw) homeCategory = null
+        }
+        CloudStreamRepository.setHideNsfw(hide)
+    }
+
     fun setEnabled(plugin: CloudStreamPluginItem, enabled: Boolean) {
         val presentation = cloudStreamPluginPresentation(plugin, CloudStreamRepository.uiState.value.securityWarningAccepted)
         if (enabled && !presentation.canToggle) {
@@ -294,7 +304,8 @@ internal class CloudStreamHubController(val surface: CloudStreamHubSurface) {
             scope.launch {
                 when (val result = CloudStreamRepository.installPlugin(pluginId)) {
                     is CloudStreamInstallResult.Success -> {
-                        if (wasEnabled && !result.plugin.enabled) CloudStreamRepository.setPluginEnabled(pluginId, true)
+                        // Undo restores the user's previous on/off choice, not the install default.
+                        if (result.plugin.enabled != wasEnabled) CloudStreamRepository.setPluginEnabled(pluginId, wasEnabled)
                         notify(copy.restored(name))
                     }
                     is CloudStreamInstallResult.Error ->
