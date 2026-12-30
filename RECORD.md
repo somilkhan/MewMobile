@@ -18,3 +18,10 @@ Dev branch: `integrate/cloudstream-repair`. Agent branches: `integrate/cloudstre
 
 ## Verified on emulator (API 34)
 See the final report; summary: repo add/install, multi-provider search, MoviesDrive Inception ExoPlayer playback + seek + OpenSubtitles, mpv playback, CineStream Breaking Bad S2E2/S2E3, cancel/reopen, back navigation, continue watching.
+
+## 2026-12-30 08:30 IST — device verification of run 52659625290 / 52663796546
+- 52659625290 (ef3b7140e): MoviesDrive Inception now goes load() -> loadLinks (6 links); chosen workers.dev host 403 (provider-side). MoviesDrive Breaking Bad S2E2 matched (62 eps, 3 links) -> release-title fix VERIFIED. S2E2 played via CineStream HLS, resumed at 39:20.
+- New bug: Bollyflix season-split pages ranked by name length within 3-candidate limit -> S01/S03/S04 tried, S2 never reached ("episode not found"). Fix ee6ddaf25 (cloudStreamReleaseSeasons + season rank) + tests.
+- Merged integrate/cloudstream-arch (081d2bcae, clean). CI 52663796546 green, installed.
+- S2E3: Bollyflix now loads S02 page (13 eps) first, finds episode, loadLinks=0 (gdflix 403, provider/network). MoviesDrive 3 links. Playback READY via CineStream HLS after CineTmdb 120s timeout — by design (opened provider preferred).
+- User phone report forwarded to hub agent: full-screen dim behind snackbars, integrity "failed" vs "SHA-256 verified" contradiction, Retry no-op, Reinstall missing, NSFW filter request.
