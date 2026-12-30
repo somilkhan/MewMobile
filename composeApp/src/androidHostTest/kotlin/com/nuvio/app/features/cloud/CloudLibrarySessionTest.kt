@@ -15,6 +15,7 @@ import com.nuvio.app.features.debrid.DebridSettingsStorage
 import com.nuvio.app.features.mdblist.PlatformMdbListAuthPersistence
 import com.nuvio.app.features.mdblist.PlatformMdbListSyncStorage
 import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.profiles.ProfilePinCacheStorage
 import com.nuvio.app.features.profiles.ProfileStorage
 import io.mockk.coEvery
 import io.mockk.mockkObject
@@ -58,6 +59,7 @@ class CloudLibrarySessionTest {
         PlatformPublicMetaDbAuthPersistence.initialize(context)
         PlatformPublicMetaDbSyncStorage.initialize(context)
         AnimeTrackingAuthStorage.initialize(context)
+        ProfilePinCacheStorage.initialize(context)
         ProfileRepository.selectProfile(1)
         DebridSettingsRepository.setTorboxApiKey("first")
         mockkObject(api)

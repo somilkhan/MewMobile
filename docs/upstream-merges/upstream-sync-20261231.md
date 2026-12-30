@@ -59,7 +59,7 @@ Post-merge fixes on the branch:
   `postmerge_check.py` pass (Mew hooks 91 → 91).
 - `CloudLibrarySessionTest` (upstream `fd31661ee`) did not compile upstream either (ambiguous
   `listItems` overload, suspend `wipe()` in `@AfterTest`); fixed, and Mew tracker storages it wipes
-  (AniList, WeTrakr, PublicMetaDb, anime tracking) are initialised in its setup.
+  (AniList, WeTrakr, PublicMetaDb, anime tracking) and the profile PIN cache are initialised in its setup.
 
 ## Follow-ups (code merged, upstream tests ignored on Mew)
 
