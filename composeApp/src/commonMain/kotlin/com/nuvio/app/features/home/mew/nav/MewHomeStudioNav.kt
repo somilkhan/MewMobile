@@ -1,11 +1,17 @@
 package com.nuvio.app.features.home
 
-// Mew Studio (nav): opt-in floating navigation variants. They reuse the upstream
+// Mew Studio (nav): opt-in floating navigation variants (NV-01..05). They reuse the upstream
 // [FloatingNavigationItem] list (labels, selection, click handlers and the profile switcher
-// content), stay inside the upstream reserved height (72dp), and use no live blur
-// (a translucent surface works on every API level).
+// content), the bar variants stay inside the upstream reserved height (72dp; the orb's menu opens
+// upward over content), and use no live blur (a translucent surface works on every API level).
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +52,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -57,6 +65,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.FloatingNavigationItem
+import com.nuvio.app.core.ui.LocalMewStudio
+import com.nuvio.app.core.ui.MewNavPillBehavior
+import com.nuvio.app.core.ui.MewSpringToken
+import com.nuvio.app.features.settings.MewNavSearchSide
+import com.nuvio.app.features.settings.MewNavStyle
+import com.nuvio.app.features.settings.NavBarPosition
+import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.core.ui.nuvio
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.mew_home_nav_close_menu
@@ -74,50 +89,62 @@ internal fun List<FloatingNavigationItem>.mewSearchIndex(): Int = indexOfFirst {
 internal fun List<FloatingNavigationItem>.mewProfileIndex(): Int = indexOfLast { it.content != null }
 
 /**
- * Renders a Studio nav variant and returns true, or returns false for Default so the caller
- * shows the upstream pill (HOOKS.md: default → existing code path untouched).
+ * Hook target for upstream MainFloatingNavigationBar. Renders the Studio nav variant (NV-01..05) and
+ * returns true; returns false for Classic so the upstream pill renders untouched (HOOKS.md). Inert while
+ * the floating bar sits at the top (the variants are bottom-anchored designs).
  */
 @Composable
-internal fun MewHomeStudioNavBar(
-    style: MewHomeNavStyle,
-    scroll: MewHomeNavScroll,
+internal fun MewHomeStudioNavHook(
     items: List<FloatingNavigationItem>,
-    chrome: MewHomeChromeState,
+    modifier: Modifier,
     contentPadding: PaddingValues,
-    modifier: Modifier = Modifier,
 ): Boolean {
-    if (style == MewHomeNavStyle.Default || items.isEmpty()) return false
-    val behaviour = resolveMewNavScroll(style, scroll)
+    val studio = LocalMewStudio.current
+    val style = studio.nav.style
+    val position by ThemeSettingsRepository.navBarPosition.collectAsState()
+    if (position == NavBarPosition.TOP || items.isEmpty()) return false
+    val behaviour = resolveMewNavScroll(style, studio.motion.variants.navPill)
+    // Classic look + Minimize-to-orb is the only behaviour the upstream pill can't do in place.
+    if (style == MewNavStyle.Classic && behaviour != MewNavPillBehavior.MinimizeToOrb) return false
+    if (style !in MEW_STUDIO_NAV_STYLES && style != MewNavStyle.Classic) return false
+    val chrome = MewNavChrome.state ?: return false
     val density = LocalDensity.current
     val travel = with(density) { (NavBarHeight + contentPadding.calculateBottomPadding() + 8.dp).toPx() }
+    val searchStart = studio.nav.searchSide == MewNavSearchSide.Start
     Box(
         modifier
             .fillMaxWidth()
             .padding(contentPadding)
             .padding(horizontal = 16.dp)
-            .heightIn(max = 72.dp),
+            // The orb's menu opens upward, so only the bar variants keep the reserved 72dp cap.
+            .then(if (style == MewNavStyle.Orb) Modifier else Modifier.heightIn(max = 72.dp)),
         contentAlignment = Alignment.BottomCenter,
     ) {
-        if (style == MewHomeNavStyle.RadialOrb) {
-            RadialOrbNav(items, Modifier.align(Alignment.BottomEnd).mewNavScrollBehaviour(behaviour, chrome) { travel })
-        } else if (behaviour == MewHomeNavScroll.MinimizeToOrb) {
-            MinimizeToOrb(chrome, items) { pillModifier -> NavVariantBody(style, items, pillModifier) }
+        if (style == MewNavStyle.Orb) {
+            OrbNav(
+                items,
+                Modifier.align(if (searchStart) Alignment.BottomStart else Alignment.BottomEnd)
+                    .mewNavScrollBehaviour(behaviour, chrome) { travel },
+                alignEnd = !searchStart,
+            )
+        } else if (behaviour == MewNavPillBehavior.MinimizeToOrb) {
+            MinimizeToOrb(chrome, items) { pillModifier -> NavVariantBody(style, items, pillModifier, searchStart) }
         } else {
-            NavVariantBody(style, items, Modifier.mewNavScrollBehaviour(behaviour, chrome) { travel })
+            NavVariantBody(style, items, Modifier.mewNavScrollBehaviour(behaviour, chrome) { travel }, searchStart)
         }
     }
     return true
 }
 
 @Composable
-private fun NavVariantBody(style: MewHomeNavStyle, items: List<FloatingNavigationItem>, modifier: Modifier) {
+private fun NavVariantBody(style: MewNavStyle, items: List<FloatingNavigationItem>, modifier: Modifier, searchStart: Boolean) {
     when (style) {
-        MewHomeNavStyle.IconDock -> NavPill(items, modifier, showLabels = false, indicator = NavIndicator.Disc)
-        MewHomeNavStyle.MinimalUnderline -> NavPill(items, modifier, showLabels = true, indicator = NavIndicator.Underline, shape = RoundedCornerShape(20.dp))
-        MewHomeNavStyle.SlidingThumb -> NavPill(items, modifier, showLabels = false, indicator = NavIndicator.Thumb)
-        MewHomeNavStyle.SplitSearch -> SplitNav(items, items.mewSearchIndex(), modifier)
-        MewHomeNavStyle.ProfileEnd -> SplitNav(items, items.mewProfileIndex(), modifier)
-        MewHomeNavStyle.RadialOrb, MewHomeNavStyle.Default -> Unit
+        MewNavStyle.IconDock -> NavPill(items, modifier, showLabels = false, indicator = NavIndicator.Disc)
+        MewNavStyle.MinimalUnderline -> NavPill(items, modifier, showLabels = true, indicator = NavIndicator.Underline, shape = RoundedCornerShape(20.dp))
+        MewNavStyle.SplitSearch -> SplitNav(items, items.mewSearchIndex(), modifier, detachedFirst = searchStart)
+        MewNavStyle.ProfileEnd -> SplitNav(items, items.mewProfileIndex(), modifier, detachedFirst = false)
+        // Classic look (only reached for Minimize to orb): labelled pill with a thumb, like upstream.
+        else -> NavPill(items, modifier, showLabels = true, indicator = NavIndicator.Thumb)
     }
 }
 
@@ -143,7 +170,7 @@ private fun NavPill(
     val position = remember { Animatable(selectedIndex.toFloat()) }
     LaunchedEffect(selectedIndex, motion) {
         if (motion.reduced) position.snapTo(selectedIndex.toFloat())
-        else position.animateTo(selectedIndex.toFloat(), motion.spring(MewHomeSpring.Snappy))
+        else position.animateTo(selectedIndex.toFloat(), motion.spring(MewSpringToken.Snappy))
     }
     val count = items.size
     Row(
@@ -248,7 +275,7 @@ private fun NavItemIcon(item: FloatingNavigationItem, tint: Color, size: Dp = 24
 // ---------------------------------------------------------------- Split (search / profile)
 
 @Composable
-private fun SplitNav(items: List<FloatingNavigationItem>, detachedIndex: Int, modifier: Modifier) {
+private fun SplitNav(items: List<FloatingNavigationItem>, detachedIndex: Int, modifier: Modifier, detachedFirst: Boolean) {
     val detached = items.getOrNull(detachedIndex)
     if (detached == null) {
         NavPill(items, modifier, showLabels = false, indicator = NavIndicator.Disc)
@@ -256,29 +283,42 @@ private fun SplitNav(items: List<FloatingNavigationItem>, detachedIndex: Int, mo
     }
     val rest = items.filterIndexed { index, _ -> index != detachedIndex }
     Row(modifier.widthIn(max = 480.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (detachedFirst) DetachedOrb(detached)
         NavPill(rest, Modifier.weight(1f), showLabels = false, indicator = NavIndicator.Thumb)
-        Box(
-            Modifier
-                .size(NavOrbSize)
-                .clip(CircleShape)
-                .background(if (detached.selected) MaterialTheme.nuvio.colors.accent.copy(alpha = 0.3f) else navSurfaceColor())
-                .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            NavSlot(detached, Modifier, showLabel = false, disc = false)
-        }
+        if (!detachedFirst) DetachedOrb(detached)
     }
 }
 
-// ---------------------------------------------------------------- Radial orb (accessible list)
+@Composable
+private fun DetachedOrb(detached: FloatingNavigationItem) {
+    Box(
+        Modifier
+            .size(NavOrbSize)
+            .clip(CircleShape)
+            .background(if (detached.selected) MaterialTheme.nuvio.colors.accent.copy(alpha = 0.3f) else navSurfaceColor())
+            .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        NavSlot(detached, Modifier, showLabel = false, disc = false)
+    }
+}
+
+// ---------------------------------------------------------------- Orb (accessible list menu)
 
 @Composable
-private fun RadialOrbNav(items: List<FloatingNavigationItem>, modifier: Modifier) {
+private fun OrbNav(items: List<FloatingNavigationItem>, modifier: Modifier, alignEnd: Boolean) {
     var open by remember { mutableStateOf(false) }
+    val motion = currentMewHomeMotion()
     val tokens = MaterialTheme.nuvio
     val current = items.firstOrNull { it.selected } ?: items.first()
-    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (open) {
+    Column(modifier, horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Menu grows up from the orb (scale + fade from its corner); Reduced/Off = fade / instant.
+        val origin = TransformOrigin(if (alignEnd) 1f else 0f, 1f)
+        AnimatedVisibility(
+            visible = open,
+            enter = if (motion.reduced) fadeIn(motion.tweenMs(120)) else fadeIn(motion.tweenMs(160)) + scaleIn(motion.spring(MewSpringToken.Snappy), initialScale = 0.6f, transformOrigin = origin),
+            exit = if (motion.reduced) fadeOut(motion.tweenMs(100)) else fadeOut(motion.tweenMs(120)) + scaleOut(motion.tweenMs(140), targetScale = 0.6f, transformOrigin = origin),
+        ) {
             // Plain vertical list: reachable, labelled and TalkBack-friendly (no gesture-only radial picks).
             Column(
                 Modifier
@@ -328,10 +368,12 @@ private fun RadialOrbNav(items: List<FloatingNavigationItem>, modifier: Modifier
                 .semantics { contentDescription = "$orbLabel, ${current.label}" },
             contentAlignment = Alignment.Center,
         ) {
-            if (open) {
-                Icon(Icons.Rounded.Close, contentDescription = null, tint = tokens.colors.onAccent)
-            } else {
-                NavItemIcon(current, tokens.colors.onAccent)
+            Crossfade(targetState = open, animationSpec = motion.tweenMs(160), label = "mewOrbIcon") { isOpen ->
+                if (isOpen) {
+                    Icon(Icons.Rounded.Close, contentDescription = null, tint = tokens.colors.onAccent)
+                } else {
+                    NavItemIcon(current, tokens.colors.onAccent)
+                }
             }
         }
     }

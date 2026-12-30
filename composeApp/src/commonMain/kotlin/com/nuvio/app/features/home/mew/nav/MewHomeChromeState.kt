@@ -7,6 +7,9 @@ package com.nuvio.app.features.home
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.animate
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -14,6 +17,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.LocalMewStudio
+import com.nuvio.app.core.ui.MewNavPillBehavior
+import com.nuvio.app.core.ui.MewSpringToken
+import com.nuvio.app.features.settings.MewNavStyle
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -102,32 +112,74 @@ internal fun rememberMewHomeChromeState(): MewHomeChromeState {
             MewHomeChromeState(
                 collapseDistancePx = MewHomeMotionValues.ChromeCollapseDistance.toPx(),
                 hysteresisPx = MewHomeMotionValues.ChromeHysteresis.toPx(),
-                settleSpec = { motion.value.spring(MewHomeSpring.Smooth) },
+                settleSpec = { motion.value.spring(MewSpringToken.Smooth) },
                 snapOnly = { motion.value.reduced },
             )
         }
     }
 }
 
+/**
+ * App-wide chrome state shared between the tab host (scroll source) and the floating nav (consumer).
+ * Null until the tab host composes [mewNavChromeSource].
+ */
+internal object MewNavChrome {
+    var state by mutableStateOf<MewHomeChromeState?>(null)
+}
+
+/**
+ * One-line hook on the tab host modifier: feeds nested scroll into [MewNavChrome] while a Studio nav
+ * style or a scroll-linked pill behaviour (MO-02) is active; otherwise returns the receiver unchanged.
+ */
+internal fun Modifier.mewNavChromeSource(): Modifier = composed {
+    val chrome = rememberMewHomeChromeState()
+    DisposableEffect(chrome) {
+        MewNavChrome.state = chrome
+        onDispose { if (MewNavChrome.state === chrome) MewNavChrome.state = null }
+    }
+    val studio = LocalMewStudio.current
+    val behaviour = resolveMewNavScroll(studio.nav.style, studio.motion.variants.navPill)
+    val active = studio.nav.style != MewNavStyle.Classic || behaviour != MewNavPillBehavior.Pinned
+    if (!active) {
+        LaunchedEffect(Unit) { chrome.expand() }
+        this
+    } else {
+        nestedScroll(chrome.connection)
+    }
+}
+
+/**
+ * One-line hook on the upstream floating pill modifier: applies the MO-02 scroll behaviour to the
+ * Classic pill (Shrink / Hide / Recede). Studio nav styles apply it themselves.
+ */
+internal fun Modifier.mewNavPillBehavior(): Modifier = composed {
+    val studio = LocalMewStudio.current
+    val chrome = MewNavChrome.state
+    if (studio.nav.style != MewNavStyle.Classic || chrome == null) return@composed this
+    val behaviour = resolveMewNavScroll(MewNavStyle.Classic, studio.motion.variants.navPill)
+    val travel = with(LocalDensity.current) { 96.dp.toPx() }
+    mewNavScrollBehaviour(behaviour, chrome) { travel }
+}
+
 /** Applies a scroll behaviour to a whole nav container (draw phase only). */
 internal fun Modifier.mewNavScrollBehaviour(
-    behaviour: MewHomeNavScroll,
+    behaviour: MewNavPillBehavior,
     chrome: MewHomeChromeState,
     hideTravelPx: () -> Float,
 ): Modifier = when (behaviour) {
-    MewHomeNavScroll.Pinned, MewHomeNavScroll.MinimizeToOrb -> this
-    MewHomeNavScroll.Shrink -> graphicsLayer {
+    MewNavPillBehavior.Classic, MewNavPillBehavior.Pinned, MewNavPillBehavior.MinimizeToOrb -> this
+    MewNavPillBehavior.ScrollLinkedShrink -> graphicsLayer {
         val s = 1f - 0.12f * chrome.progress
         scaleX = s
         scaleY = s
         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
     }
-    MewHomeNavScroll.Hide -> graphicsLayer {
+    MewNavPillBehavior.HideOnScroll -> graphicsLayer {
         val p = chrome.progress
         translationY = p * hideTravelPx()
         alpha = if (p < 0.7f) 1f else 1f - (p - 0.7f) / 0.3f
     }
-    MewHomeNavScroll.Recede -> graphicsLayer {
+    MewNavPillBehavior.Recede -> graphicsLayer {
         val p = chrome.progress
         val s = 1f - 0.08f * p
         scaleX = s

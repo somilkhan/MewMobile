@@ -38,8 +38,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -67,13 +74,20 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
+import com.nuvio.app.core.ui.MewEasing
+import com.nuvio.app.core.ui.MewHeroTransition
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.settings.MewHeroPageIndicator
+import com.nuvio.app.features.settings.MewHeroStyle
+import com.nuvio.app.features.settings.MewMetaLayout
+import com.nuvio.app.features.settings.MewTitleDisplay
 import com.nuvio.app.core.ui.rememberArtworkDominantColor
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.mew_home_details_title
 import nuvio.composeapp.generated.resources.mew_home_featured
 import nuvio.composeapp.generated.resources.mew_home_go_to_page
+import nuvio.composeapp.generated.resources.mew_home_reveal_details
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 
@@ -83,7 +97,7 @@ import kotlin.math.abs
  */
 @Composable
 internal fun MewHomeStudioHero(
-    variant: MewHomeHeroVariant,
+    variant: MewHeroStyle,
     knobs: MewHomeHeroKnobs,
     items: List<MetaPreview>,
     viewportHeight: Dp,
@@ -92,26 +106,27 @@ internal fun MewHomeStudioHero(
     listState: LazyListState? = null,
     autoScrollEnabled: Boolean = true,
 ) {
-    if (variant == MewHomeHeroVariant.Default) return
+    if (!variant.isStudioHero) return
     val heroItems = remember(items, knobs.itemCount) { items.mewHeroLimited(knobs.itemCount) }
     if (heroItems.isEmpty()) return
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val heightDp = mewHomeHeroHeightDp(variant, knobs.height, viewportHeight.value, maxWidth.value).dp
         val scrollPx = rememberMewHeroScrollPx(listState)
-        val meta = knobs.resolvedMetaStyle(variant)
+        val motion = currentMewHomeMotion()
+        val meta = knobs.resolvedMetaLayout(variant)
         val indicator = knobs.resolvedIndicator(variant)
-        val autoInterval = if (autoScrollEnabled && variant.pages) knobs.autoAdvance.intervalMs else null
+        val autoInterval = if (autoScrollEnabled && variant.pages && !motion.screenReader) knobs.autoAdvance.intervalMs else null
+        val knobs = knobs.copy(cta = knobs.resolvedCta(variant))
         when (variant) {
-            MewHomeHeroVariant.Marquee -> MarqueeHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions, scrollPx, collapseLogo = false)
-            MewHomeHeroVariant.LogoCollapse -> MarqueeHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions, scrollPx, collapseLogo = true)
-            MewHomeHeroVariant.Editorial -> EditorialHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
-            MewHomeHeroVariant.PeekCarousel -> PeekCarouselHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
-            MewHomeHeroVariant.Filmstrip -> FilmstripHero(heroItems, knobs, meta, autoInterval, heightDp, actions)
-            MewHomeHeroVariant.Mosaic -> MosaicHero(heroItems, knobs, meta, heightDp, actions)
-            MewHomeHeroVariant.SplitSpotlight -> SplitSpotlightHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
-            MewHomeHeroVariant.PosterStage -> PosterStageHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
-            MewHomeHeroVariant.AmbientStage -> AmbientStageHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
-            MewHomeHeroVariant.Default -> Unit
+            MewHeroStyle.Marquee -> MarqueeHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions, scrollPx, collapseLogo = false)
+            MewHeroStyle.LogoCollapse -> MarqueeHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions, scrollPx, collapseLogo = true)
+            MewHeroStyle.Editorial -> EditorialHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
+            MewHeroStyle.PeekCarousel -> PeekCarouselHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
+            MewHeroStyle.Filmstrip -> FilmstripHero(heroItems, knobs, meta, autoInterval, heightDp, actions)
+            MewHeroStyle.Mosaic -> MosaicHero(heroItems, knobs, meta, heightDp, actions)
+            MewHeroStyle.SplitSpotlight -> SplitSpotlightHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
+            MewHeroStyle.LogoStage -> LogoStageHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
+            else -> Unit
         }
     }
 }
@@ -146,8 +161,8 @@ private val HeroSideScrim = Brush.horizontalGradient(
 private fun MarqueeHero(
     items: List<MetaPreview>,
     knobs: MewHomeHeroKnobs,
-    meta: MewHomeMetaStyle,
-    indicator: MewHomeHeroIndicator,
+    meta: MewMetaLayout,
+    indicator: MewHeroPageIndicator,
     autoInterval: Long?,
     height: Dp,
     actions: MewHomeHeroActions,
@@ -157,7 +172,9 @@ private fun MarqueeHero(
     val pagerState = rememberPagerState(pageCount = { items.size })
     val motion = currentMewHomeMotion()
     MewHeroAutoAdvance(pagerState, autoInterval, enabled = true)
-    val ambient = rememberMewHeroAmbient(active = motion.allowsAmbient && !collapseLogo)
+    val ambient = rememberMewHeroAmbient(
+        active = motion.allowsAmbient && (!collapseLogo || motion.variants.hero == MewHeroTransition.KenBurns),
+    )
     val density = LocalDensity.current
     val heightPx = with(density) { height.toPx() }
     Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))) {
@@ -171,18 +188,14 @@ private fun MarqueeHero(
             Box(Modifier.fillMaxSize().clickable(role = Role.Button) { actions.onItemClick?.invoke(item) }) {
                 MewHeroArtwork(
                     url = item.mewBackdropUrl(),
-                    modifier = Modifier.fillMaxSize().graphicsLayer {
-                        val o = pagerState.mewPageOffset(page)
-                        // Backdrop moves at ~40 % of page travel (parallax) …
-                        if (!motion.reduced) translationX = o * size.width * 0.6f
-                        val sy = scrollPx().coerceAtMost(heightPx)
-                        var s = 1.04f
-                        val a = ambient?.value
-                        if (a != null) s *= 1f + (MewHomeMotionValues.KenBurnsMaxScale - 1f) * a
-                        scaleX = s; scaleY = s
-                        if (!motion.reduced) translationY = sy * 0.3f
-                        if (collapseLogo) alpha = 1f - 0.75f * (sy / heightPx).coerceIn(0f, 1f)
-                    },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            val sy = scrollPx().coerceAtMost(heightPx)
+                            if (!motion.reduced) translationY = sy * 0.3f
+                            if (collapseLogo) alpha = 1f - 0.75f * (sy / heightPx).coerceIn(0f, 1f)
+                        }
+                        .mewHeroBackdropLayer(pagerState, page, motion, ambient),
                 )
                 Box(Modifier.fillMaxSize().background(HeroScrim))
                 Box(Modifier.fillMaxSize().background(HeroSideScrim))
@@ -238,8 +251,8 @@ private fun Modifier.mewCollapsingLogo(scrollPx: () -> Float, heroHeightPx: Floa
 private fun EditorialHero(
     items: List<MetaPreview>,
     knobs: MewHomeHeroKnobs,
-    meta: MewHomeMetaStyle,
-    indicator: MewHomeHeroIndicator,
+    meta: MewMetaLayout,
+    indicator: MewHeroPageIndicator,
     autoInterval: Long?,
     height: Dp,
     actions: MewHomeHeroActions,
@@ -317,8 +330,8 @@ private fun EditorialHero(
 private fun PeekCarouselHero(
     items: List<MetaPreview>,
     knobs: MewHomeHeroKnobs,
-    meta: MewHomeMetaStyle,
-    indicator: MewHomeHeroIndicator,
+    meta: MewMetaLayout,
+    indicator: MewHeroPageIndicator,
     autoInterval: Long?,
     height: Dp,
     actions: MewHomeHeroActions,
@@ -380,7 +393,7 @@ private fun PeekCarouselHero(
 private fun FilmstripHero(
     items: List<MetaPreview>,
     knobs: MewHomeHeroKnobs,
-    meta: MewHomeMetaStyle,
+    meta: MewMetaLayout,
     autoInterval: Long?,
     height: Dp,
     actions: MewHomeHeroActions,
@@ -466,7 +479,7 @@ private fun FilmstripHero(
 private fun MosaicHero(
     items: List<MetaPreview>,
     knobs: MewHomeHeroKnobs,
-    meta: MewHomeMetaStyle,
+    meta: MewMetaLayout,
     height: Dp,
     actions: MewHomeHeroActions,
 ) {
@@ -492,7 +505,7 @@ private fun MosaicHero(
 private fun MosaicTile(
     item: MetaPreview,
     knobs: MewHomeHeroKnobs,
-    meta: MewHomeMetaStyle,
+    meta: MewMetaLayout,
     actions: MewHomeHeroActions,
     modifier: Modifier,
     showMeta: Boolean,
@@ -523,8 +536,8 @@ private fun MosaicTile(
 private fun SplitSpotlightHero(
     items: List<MetaPreview>,
     knobs: MewHomeHeroKnobs,
-    meta: MewHomeMetaStyle,
-    indicator: MewHomeHeroIndicator,
+    meta: MewMetaLayout,
+    indicator: MewHeroPageIndicator,
     autoInterval: Long?,
     height: Dp,
     actions: MewHomeHeroActions,
@@ -581,22 +594,29 @@ private fun SplitSpotlightHero(
     }
 }
 
-// ---------------------------------------------------------------- Poster stage
+// ---------------------------------------------------------------- Logo stage
 
+/**
+ * HH-07 Logo stage: a dimmed full-bleed backdrop with the title logo centre stage. Tapping the logo
+ * reveals metadata, overview and actions (tap again to hide); TalkBack users get the reveal as a button.
+ */
 @Composable
-private fun PosterStageHero(
+private fun LogoStageHero(
     items: List<MetaPreview>,
     knobs: MewHomeHeroKnobs,
-    meta: MewHomeMetaStyle,
-    indicator: MewHomeHeroIndicator,
+    meta: MewMetaLayout,
+    indicator: MewHeroPageIndicator,
     autoInterval: Long?,
     height: Dp,
     actions: MewHomeHeroActions,
 ) {
     val pagerState = rememberPagerState(pageCount = { items.size })
     val motion = currentMewHomeMotion()
-    MewHeroAutoAdvance(pagerState, autoInterval, enabled = true)
-    val tokens = MaterialTheme.nuvio
+    var revealed by remember { mutableStateOf(false) }
+    // Auto-advance pauses while the details are revealed so they don't vanish under the reader.
+    MewHeroAutoAdvance(pagerState, autoInterval, enabled = !revealed)
+    val ambient = rememberMewHeroAmbient(active = motion.allowsAmbient && motion.variants.hero == MewHeroTransition.KenBurns)
+    val revealLabel = stringResource(Res.string.mew_home_reveal_details)
     Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))) {
         HorizontalPager(
             state = pagerState,
@@ -606,140 +626,54 @@ private fun PosterStageHero(
         ) { page ->
             val item = items[page]
             Box(Modifier.fillMaxSize()) {
-                // Stage backdrop: the poster upscaled + dimmed (B4: no live full-screen blur).
                 MewHeroArtwork(
-                    item.mewPosterUrl(),
-                    Modifier.fillMaxSize().graphicsLayer {
-                        scaleX = 1.3f; scaleY = 1.3f
-                        alpha = 0.45f
-                        if (!motion.reduced) translationX = pagerState.mewPageOffset(page) * size.width * 0.7f
-                    },
+                    item.mewBackdropUrl(),
+                    Modifier.fillMaxSize().mewHeroBackdropLayer(pagerState, page, motion, ambient),
                 )
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.9f)))))
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.88f)))))
                 Column(
-                    Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
+                    Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .padding(horizontal = 24.dp, vertical = 20.dp)
+                        .mewHeroContentLayer(pagerState, page, factor = 0.1f, reduced = motion.reduced),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
                 ) {
                     Box(
                         Modifier
-                            .weight(1f, fill = false)
-                            .fillMaxHeight(0.6f)
-                            .aspectRatio(2f / 3f)
-                            .graphicsLayer {
-                                val d = abs(pagerState.mewPageOffset(page)).coerceIn(0f, 1f)
-                                val s = if (motion.reduced) 1f else lerp(1f, 0.92f, d)
-                                scaleX = s; scaleY = s
-                                shadowElevation = 24.dp.toPx()
-                                shape = RoundedCornerShape(18.dp)
-                                clip = true
-                            }
-                            .clickable(role = Role.Button) { actions.onItemClick?.invoke(item) }
-                            .semantics { contentDescription = item.name },
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Button, onClickLabel = revealLabel) { revealed = !revealed }
+                            .padding(8.dp),
                     ) {
-                        MewHeroArtwork(item.mewPosterUrl(), Modifier.fillMaxSize())
-                    }
-                    Column(
-                        Modifier.mewHeroContentLayer(pagerState, page, factor = 0.1f, reduced = motion.reduced),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        MewHeroTitle(item, knobs.title, maxLogoHeight = 52.dp, textStyle = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, logoAlignment = Alignment.Center)
-                        MewHeroMetadata(item, meta, centered = true)
-                        MewHeroCtaRow(item, knobs.cta, actions, centered = true)
-                    }
-                }
-            }
-        }
-        MewHeroPageIndicator(indicator, pagerState, Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp), color = tokens.colors.textPrimary)
-    }
-}
-
-// ---------------------------------------------------------------- Ambient stage
-
-@Composable
-private fun AmbientStageHero(
-    items: List<MetaPreview>,
-    knobs: MewHomeHeroKnobs,
-    meta: MewHomeMetaStyle,
-    indicator: MewHomeHeroIndicator,
-    autoInterval: Long?,
-    height: Dp,
-    actions: MewHomeHeroActions,
-) {
-    val pagerState = rememberPagerState(pageCount = { items.size })
-    val motion = currentMewHomeMotion()
-    MewHeroAutoAdvance(pagerState, autoInterval, enabled = true)
-    val tokens = MaterialTheme.nuvio
-    val current = items[pagerState.currentPage.coerceIn(0, items.lastIndex)]
-    val dominant = rememberArtworkDominantColor(current.mewLandscapeUrl(), enabled = true) ?: tokens.colors.accent
-    val ambient = rememberMewHeroAmbient(active = motion.allowsAmbient)
-    val background = tokens.colors.background
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(height)
-            .drawBehind {
-                drawRect(
-                    Brush.radialGradient(
-                        colors = listOf(dominant.copy(alpha = 0.55f), background),
-                        center = Offset(size.width / 2f, size.height * 0.38f),
-                        radius = size.maxDimension * 0.75f,
-                    ),
-                )
-            },
-    ) {
-        Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            HorizontalPager(
-                state = pagerState,
-                contentPadding = PaddingValues(horizontal = 20.dp),
-                pageSpacing = 16.dp,
-                beyondViewportPageCount = 1,
-                key = { items[it].stableKey() },
-                modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 12.dp),
-            ) { page ->
-                val item = items[page]
-                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .aspectRatio(16f / 10f)
-                            .graphicsLayer {
-                                shadowElevation = 28.dp.toPx()
-                                ambientShadowColor = dominant
-                                spotShadowColor = dominant
-                                shape = RoundedCornerShape(22.dp)
-                                clip = true
-                            }
-                            .clickable(role = Role.Button) { actions.onItemClick?.invoke(item) }
-                            .semantics { contentDescription = item.name },
-                    ) {
-                        MewHeroArtwork(
-                            item.mewLandscapeUrl(),
-                            Modifier.fillMaxSize().graphicsLayer {
-                                val a = ambient?.value ?: 0f
-                                val s = 1f + (MewHomeMotionValues.KenBurnsMaxScale - 1f) * a
-                                scaleX = s; scaleY = s
-                            },
+                        MewHeroTitle(
+                            item,
+                            knobs.title,
+                            maxLogoHeight = 120.dp,
+                            maxLogoWidth = 320.dp,
+                            textStyle = MaterialTheme.typography.displaySmall,
+                            textAlign = TextAlign.Center,
+                            logoAlignment = Alignment.Center,
                         )
                     }
-                    Column(
-                        Modifier.mewHeroContentLayer(pagerState, page, factor = 0.12f, reduced = motion.reduced),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    AnimatedVisibility(
+                        visible = revealed,
+                        enter = fadeIn(motion.tweenMs(220)) + expandVertically(motion.tweenMs(220)),
+                        exit = fadeOut(motion.tweenMs(160)) + shrinkVertically(motion.tweenMs(160)),
                     ) {
-                        MewHeroTitle(item, knobs.title, maxLogoHeight = 56.dp, textStyle = MaterialTheme.typography.titleLarge, color = tokens.colors.textPrimary)
-                        MewHeroMetadata(item, meta, color = tokens.colors.textSecondary)
-                        item.description?.takeIf { knobs.showOverview && it.isNotBlank() }?.let {
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            MewHeroMetadata(item, meta, centered = true)
+                            MewHeroOverview(item, knobs.showOverview, maxLines = 3, centered = true)
+                            MewHeroCtaRow(item, knobs.cta, actions, centered = true)
                         }
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                MewHeroCtaRow(current, knobs.cta, actions, modifier = Modifier.weight(1f))
-                MewHeroPageIndicator(indicator, pagerState, color = tokens.colors.textPrimary)
-            }
         }
+        MewHeroPageIndicator(indicator, pagerState, Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp))
     }
 }
 
@@ -753,7 +687,7 @@ private fun rememberMewHeroAmbient(active: Boolean): State<Float>? {
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            tween(MewHomeDurations.AmbientHalfCycle, easing = MewHomeEasing.InOutSine),
+            tween(MewHomeMotionValues.AmbientHalfCycleMs, easing = MewEasing.InOutSine),
             RepeatMode.Reverse,
         ),
         label = "mewStudioHeroAmbientT",
@@ -763,7 +697,7 @@ private fun rememberMewHeroAmbient(active: Boolean): State<Float>? {
 /** Reserved-height placeholder while hero items load, matching the variant height (no jump). */
 @Composable
 internal fun MewHomeStudioHeroReservedSpace(
-    variant: MewHomeHeroVariant,
+    variant: MewHeroStyle,
     knobs: MewHomeHeroKnobs,
     viewportHeight: Dp,
     modifier: Modifier = Modifier,

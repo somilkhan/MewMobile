@@ -1,8 +1,8 @@
 package com.nuvio.app.features.home
 
-// Mew Studio (home): opt-in poster/landscape card styles for Home rows. The upstream
-// HomePosterCard early-returns into [MewHomeStudioPosterCard] only when Home provides a
-// non-Default style through [LocalMewHomeCardStyle] (other screens never see it).
+// Mew Studio (home): opt-in poster/landscape card styles for Home rows (HC-01..06). Rendered by
+// [MewHomeStudioCatalogRow] only when `studio.cards.style` is not Classic (other screens never see it).
+// Corner radius is the existing poster card setting (no duplicate Studio knob).
 // Compat (IA §5.6): upstream landscape mode and "hide labels" are honoured by every style.
 
 import androidx.compose.foundation.background
@@ -21,17 +21,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +37,13 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import com.nuvio.app.core.format.extractReleaseYearForDisplay
+import com.nuvio.app.core.ui.MewMetaFormat
+import com.nuvio.app.core.ui.MewMetaToken
 import com.nuvio.app.core.ui.NuvioPosterShape
+import com.nuvio.app.core.ui.displayLabel
+import com.nuvio.app.core.ui.mewCardPress
+import com.nuvio.app.features.settings.MewCardStyle
+import com.nuvio.app.features.settings.MewMetaSeparator
 import com.nuvio.app.core.ui.NuvioPosterWatchedOverlay
 import com.nuvio.app.core.ui.aspectRatio as nuvioAspectRatio
 import com.nuvio.app.core.ui.cardWidth
@@ -51,19 +53,15 @@ import com.nuvio.app.core.ui.posterImageModel
 import com.nuvio.app.core.ui.rememberArtworkDominantColor
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 
-/** Home-scoped card style; Default (upstream card) everywhere unless Home provides a Studio style. */
-internal val LocalMewHomeCardStyle = compositionLocalOf { MewHomeCardStyle.Default }
-internal val LocalMewHomeCardKnobs = compositionLocalOf { MewHomeCardKnobs() }
-
 @Composable
 internal fun MewHomeStudioPosterCard(
-    style: MewHomeCardStyle,
+    style: MewCardStyle,
     item: MetaPreview,
     imageUrl: String?,
     fallbackImageUrl: String?,
     shape: NuvioPosterShape,
     modifier: Modifier = Modifier,
-    knobs: MewHomeCardKnobs = LocalMewHomeCardKnobs.current,
+    knobs: MewHomeCardKnobs = MewHomeCardKnobs(),
     isWatched: Boolean = false,
     isInLibrary: Boolean = false,
     onClick: (() -> Unit)? = null,
@@ -71,20 +69,21 @@ internal fun MewHomeStudioPosterCard(
 ) {
     val upstreamStyle = rememberPosterCardStyleUiState()
     val hideLabels = upstreamStyle.hideLabelsEnabled
-    val width = if (style == MewHomeCardStyle.InfoCard) 280.dp else shape.cardWidth(upstreamStyle.widthDp)
-    val radius = knobs.cornerRadiusDp.dp
+    val width = if (style == MewCardStyle.InfoCard) 280.dp else shape.cardWidth(upstreamStyle.widthDp)
+    val radius = upstreamStyle.cornerRadiusDp.dp
     val cardShape = RoundedCornerShape(radius)
     val tokens = MaterialTheme.nuvio
     val subline = item.mewCardSubline(knobs)
 
     when (style) {
-        MewHomeCardStyle.Default -> Unit
-        MewHomeCardStyle.InfoCard -> Row(
+        MewCardStyle.Classic -> Unit
+        MewCardStyle.InfoCard -> Row(
             modifier = modifier
                 .width(width)
                 .height(132.dp)
                 .clip(cardShape)
                 .background(tokens.colors.surfaceCard)
+                .mewCardPress(radius)
                 .posterCardClickable(onClick, onLongClick, zoomImageUrl = imageUrl, zoomCornerRadius = radius),
         ) {
             Box(Modifier.fillMaxHeight().aspectRatio(NuvioPosterShape.Poster.nuvioAspectRatio)) {
@@ -99,18 +98,18 @@ internal fun MewHomeStudioPosterCard(
                 }
             }
         }
-        MewHomeCardStyle.CaptionStrip -> Column(modifier.width(width).clip(cardShape).background(tokens.colors.surfaceCard)) {
+        MewCardStyle.CaptionStrip -> Column(modifier.width(width).clip(cardShape).background(tokens.colors.surfaceCard)) {
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, RoundedCornerShape(topStart = radius, topEnd = radius), onClick, onLongClick, radius) {
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
             }
             if (!hideLabels) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(item.name, style = MaterialTheme.typography.labelLarge, color = tokens.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(item.name, style = MaterialTheme.typography.labelLarge, color = tokens.colors.textPrimary, maxLines = knobs.titleLines, overflow = TextOverflow.Ellipsis)
                     if (subline != null) Text(subline, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
                 }
             }
         }
-        MewHomeCardStyle.CaptionOverlay -> Box(modifier.width(width)) {
+        MewCardStyle.CaptionOverlay -> Box(modifier.width(width)) {
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
                 if (!hideLabels) {
                     Box(Modifier.matchParentSize().background(CaptionScrim))
@@ -123,21 +122,12 @@ internal fun MewHomeStudioPosterCard(
             }
         }
         // Art only: no visible labels; the title stays available to TalkBack via the image description.
-        MewHomeCardStyle.ArtOnly -> Box(modifier.width(width)) {
+        MewCardStyle.ArtOnly -> Box(modifier.width(width)) {
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
             }
         }
-        MewHomeCardStyle.Ringed -> Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            MewCardArt(
-                item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius,
-                artModifier = Modifier.mewRing(cardShape),
-            ) {
-                NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
-            }
-            MewCardBelowLabels(item, subline, hideLabels)
-        }
-        MewHomeCardStyle.AmbientGlow -> Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        MewCardStyle.Ambient -> Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val glow = rememberArtworkDominantColor(imageUrl, enabled = true) ?: tokens.colors.accent
             MewCardArt(
                 item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius,
@@ -150,7 +140,28 @@ internal fun MewHomeStudioPosterCard(
             ) {
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
             }
-            MewCardBelowLabels(item, subline, hideLabels)
+            MewCardBelowLabels(item, subline, hideLabels, knobs.titleLines)
+        }
+        // HC-06 Meta line: title plus a single shared-formatter metadata line under the art.
+        MewCardStyle.MetaLine -> Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
+                NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
+            }
+            if (!hideLabels) {
+                Text(item.name, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = tokens.colors.textPrimary, maxLines = knobs.titleLines, overflow = TextOverflow.Ellipsis)
+                val tokensLine = item.mewMetaTokens(maxGenres = 1).filter {
+                    when (it.kind) {
+                        MewMetaToken.Kind.Year -> knobs.showYear
+                        MewMetaToken.Kind.Rating -> knobs.showRating
+                        MewMetaToken.Kind.Runtime, MewMetaToken.Kind.Seasons -> true
+                        else -> false
+                    }
+                }
+                    .map { it.displayLabel() }
+                if (tokensLine.isNotEmpty()) {
+                    Text(MewMetaFormat.join(tokensLine.take(3), MewMetaSeparator.Dot), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
         }
     }
 }
@@ -162,10 +173,10 @@ private val CaptionScrim = Brush.verticalGradient(
 )
 
 @Composable
-private fun MewCardBelowLabels(item: MetaPreview, subline: String?, hideLabels: Boolean) {
+private fun MewCardBelowLabels(item: MetaPreview, subline: String?, hideLabels: Boolean, titleLines: Int = 1) {
     if (hideLabels) return
     val tokens = MaterialTheme.nuvio
-    Text(item.name, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(item.name, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
     if (subline != null) Text(subline, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
 }
 
@@ -187,6 +198,7 @@ private fun MewCardArt(
             .fillMaxWidth()
             .aspectRatio(shape.nuvioAspectRatio)
             .then(artModifier)
+            .mewCardPress(radius)
             .clip(clipShape)
             .background(MaterialTheme.nuvio.colors.surface)
             .posterCardClickable(onClick, onLongClick, zoomImageUrl = imageUrl, zoomCornerRadius = radius),
@@ -218,13 +230,6 @@ private fun BoxScope.MewCardImage(item: MetaPreview, imageUrl: String?, fallback
         )
     }
     AsyncImage(model = model, contentDescription = item.name, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-}
-
-/** Bingr ring: 1dp white/5 % hairline drawn over the art (no animation, no extra layer). */
-private fun Modifier.mewRing(shape: Shape): Modifier = drawWithContent {
-    drawContent()
-    val outline = shape.createOutline(size, layoutDirection, this)
-    drawOutline(outline, color = Color.White.copy(alpha = 0.10f), style = Stroke(width = 1.dp.toPx()))
 }
 
 internal fun MetaPreview.mewCardSubline(knobs: MewHomeCardKnobs): String? {

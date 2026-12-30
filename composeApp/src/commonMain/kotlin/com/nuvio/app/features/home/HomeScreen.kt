@@ -1313,6 +1313,8 @@ fun HomeScreen(
                                     heroStyle = homeSettingsUiState.heroStyle,
                                 )
 
+                                !useUpstreamHero && mewHomeStudioHeroActive() && homeUiState.heroItems.isNotEmpty() -> MewHomeStudioHeroSlot(homeUiState.heroItems, maxHeight, homeListState, homeSettingsUiState.heroAutoScrollEnabled, onPosterClick) // Mew hook
+
                                 // Mew hook: Mew hero (hero refresh haptics/pull progress from 9033
                                 // are not ported; refreshPullProgress stays 0f)
                                 homeUiState.heroItems.isNotEmpty() -> MewHomeHeroSection(
@@ -1531,6 +1533,7 @@ fun HomeScreen(
                             }
                         }
 
+                        MewHomeRowOrder.firstCatalogKey = keyedEnabledHomeItems.firstOrNull { !it.value.isCollection && sectionsMap[it.value.key]?.items?.isNotEmpty() == true }?.value?.key // Mew hook
                         keyedEnabledHomeItems.forEach { keyedSettingsItem ->
                             val settingsItem = keyedSettingsItem.value
                             if (settingsItem.isCollection) {
@@ -1605,6 +1608,7 @@ fun HomeScreen(
             }
         }
 
+        MewHomeStudioQuickButtonSlot(homeListState, homeUiState.sections, onPosterClick) // Mew hook
         if (showCloudStreamProviderPicker) {
             // Floating CS3 chip, bottom-end above the native bottom navigation.
             // It folds away while Home scrolls down; keeping it up while its menu

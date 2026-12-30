@@ -20,4 +20,9 @@
     <string name="mew_home_nav_close_menu">Close navigation</string>
     <string name="mew_home_nav_expand">Expand navigation</string>
     <string name="mew_home_loading">Loading</string>
+    <string name="mew_home_reveal_details">Show details</string>
+    <plurals name="mew_home_row_count">
+        <item quantity="one">%1$d title</item>
+        <item quantity="other">%1$d titles</item>
+    </plurals>
 </resources>

@@ -30,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -320,9 +319,8 @@ private fun HomeConciergePrimaryCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Mew: "Show Ready Badge" controls the smart-resume signal pill (e.g. "Next episode ready").
-                val signal = card.smartSignal?.takeIf { mewReadyBadgeEnabled() }
-                if (signal != null) {
+                if (card.smartSignal != null) {
+                    val signal = card.smartSignal
                     HomeConciergeSmartSignalPill(signal = signal)
                 } else {
                     HomeConciergeReasonPill(reason = card.reason)
@@ -415,8 +413,7 @@ private fun HomeConciergeMiniCard(
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             Text(
-                text = card.smartSignal?.takeIf { mewReadyBadgeEnabled() }?.localizedSmartSignal()
-                    ?: card.reason.localizedReason(),
+                text = card.smartSignal?.localizedSmartSignal() ?: card.reason.localizedReason(),
                 style = MaterialTheme.typography.labelSmall,
                 color = tokens.colors.accent,
                 maxLines = 1,
@@ -1234,9 +1231,3 @@ private data class HomeReleaseRadarDigest(
             )
     }
 }
-
-@Composable
-private fun mewReadyBadgeEnabled(): Boolean =
-    com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository.uiState
-        .collectAsStateWithLifecycle().value.showContinueWatchingReadyBadge
-

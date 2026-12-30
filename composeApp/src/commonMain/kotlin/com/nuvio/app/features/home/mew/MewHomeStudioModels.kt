@@ -1,228 +1,219 @@
 package com.nuvio.app.features.home
 
-// Mew Studio (home): style + knob models for the Home hero, metadata, cards, rows, nav, skeleton
-// and FAB variants. Pure Kotlin (no Compose) so resolvers are host-testable. `Default` always
-// means "existing code path, untouched" — the Studio hooks early-return when they see it.
+// Mew Studio (home): render models for the Home hero, metadata, cards, rows, nav, skeleton and quick
+// button. Every stored value comes from the foundation models (`studio.hero/cards/rows/home/nav/meta`
+// and `motion`); nothing here is persisted. Pure Kotlin (no Compose) so it stays host-testable.
+// `Classic` always means "existing code path, untouched": the Studio hooks early-return on it.
 
-import com.nuvio.app.core.format.extractReleaseYearForDisplay
-import com.nuvio.app.features.details.formatRuntimeForDisplay
+import com.nuvio.app.core.ui.MewMetaFacts
+import com.nuvio.app.core.ui.MewMetaFormat
+import com.nuvio.app.core.ui.MewMetaToken
+import com.nuvio.app.core.ui.MewNavPillBehavior
+import com.nuvio.app.core.ui.MewRuntime
+import com.nuvio.app.features.settings.MewCardStyle
+import com.nuvio.app.features.settings.MewHeroAutoAdvance
+import com.nuvio.app.features.settings.MewHeroCta
+import com.nuvio.app.features.settings.MewHeroHeight
+import com.nuvio.app.features.settings.MewHeroItemsCount
+import com.nuvio.app.features.settings.MewHeroPageIndicator
+import com.nuvio.app.features.settings.MewHeroStyle
+import com.nuvio.app.features.settings.MewMetaLayout
+import com.nuvio.app.features.settings.MewNavStyle
+import com.nuvio.app.features.settings.MewRowItemCap
+import com.nuvio.app.features.settings.MewRowStyle
+import com.nuvio.app.features.settings.MewRowsStudio
+import com.nuvio.app.features.settings.MewTitleDisplay
+import com.nuvio.app.features.settings.MewTopTen
 
 // ---------------------------------------------------------------- Hero
 
-internal enum class MewHomeHeroVariant(val storageKey: String) {
-    Default("default"),
-    Marquee("marquee"),
-    Editorial("editorial"),
-    LogoCollapse("logo_collapse"),
-    PeekCarousel("peek_carousel"),
-    Filmstrip("filmstrip"),
-    Mosaic("mosaic"),
-    SplitSpotlight("split_spotlight"),
-    PosterStage("poster_stage"),
-    AmbientStage("ambient_stage"),
-    ;
+/** Hero styles rendered by the Studio hero (HH-05..12). Classic and the legacy tiles stay upstream. */
+internal val MewHeroStyle.isStudioHero: Boolean
+    get() = this in MEW_STUDIO_HERO_STYLES
 
-    /** Variants that page through items (and therefore use auto-advance + an indicator). */
-    val pages: Boolean get() = this != Mosaic && this != Default
+internal val MEW_STUDIO_HERO_STYLES: List<MewHeroStyle> = listOf(
+    MewHeroStyle.PeekCarousel,
+    MewHeroStyle.SplitSpotlight,
+    MewHeroStyle.LogoStage,
+    MewHeroStyle.Filmstrip,
+    MewHeroStyle.Mosaic,
+    MewHeroStyle.Marquee,
+    MewHeroStyle.Editorial,
+    MewHeroStyle.LogoCollapse,
+)
 
-    companion object {
-        fun fromStorage(key: String?): MewHomeHeroVariant =
-            entries.firstOrNull { it.storageKey == key } ?: Default
-    }
-}
+/** Legacy-mapped tiles (HH-01..04): selecting one writes the legacy switch. */
+internal val MewHeroStyle.isLegacyHero: Boolean
+    get() = this == MewHeroStyle.OriginalBanner || this == MewHeroStyle.MewBanner ||
+        this == MewHeroStyle.PosterArt || this == MewHeroStyle.Showcase
 
-internal enum class MewHomeHeroHeight(val storageKey: String) { Variant("variant"), Short("short"), Tall("tall") }
-
-internal enum class MewHomeHeroIndicator(val storageKey: String) {
-    Variant("variant"), Dots("dots"), Bars("bars"), Counter("counter"), None("none"),
-}
-
-internal enum class MewHomeHeroCta(val storageKey: String) {
-    /** Play circle + Details pill + watchlist "+" (Bingr row). */
-    Full("full"),
-    /** Single wide Play pill + watchlist. */
-    PlayOnly("play_only"),
-    /** No buttons; the whole hero is the tap target (details). */
-    None("none"),
-}
-
-internal enum class MewHomeHeroTitle(val storageKey: String) { Logo("logo"), Text("text") }
-
-internal enum class MewHomeHeroItemCount(val storageKey: String, val limit: Int?) {
-    All("all", null), Five("five", 5), Three("three", 3),
-}
-
-internal enum class MewHomeHeroAutoAdvance(val storageKey: String, val intervalMs: Long?) {
-    Default("default", MEW_HOME_HERO_DEFAULT_INTERVAL_MS),
-    Slow("slow", 8_000L),
-    Slower("slower", 12_000L),
-    Off("off", null),
-}
+/** Variants that page through items (and therefore use auto-advance + an indicator). */
+internal val MewHeroStyle.pages: Boolean get() = isStudioHero && this != MewHeroStyle.Mosaic
 
 internal const val MEW_HOME_HERO_DEFAULT_INTERVAL_MS = 5_500L
 
-internal enum class MewHomeMetaStyle(val storageKey: String) {
-    Variant("variant"),
-    DotLine("dot_line"),
-    ChipRow("chip_row"),
-    TwoTier("two_tier"),
-    IconRail("icon_rail"),
-    ScoreFirst("score_first"),
-    Minimal("minimal"),
-}
+internal val MewHeroAutoAdvance.intervalMs: Long
+    get() = when (this) {
+        MewHeroAutoAdvance.Classic -> MEW_HOME_HERO_DEFAULT_INTERVAL_MS
+        MewHeroAutoAdvance.Seconds8 -> 8_000L
+        MewHeroAutoAdvance.Seconds12 -> 12_000L
+    }
 
+internal val MewHeroItemsCount.limit: Int?
+    get() = when (this) {
+        MewHeroItemsCount.All -> null
+        MewHeroItemsCount.Five -> 5
+        MewHeroItemsCount.Three -> 3
+    }
+
+/** Render knobs for the Studio hero, derived from `studio.hero` + `studio.meta` + legacy overview switch. */
 internal data class MewHomeHeroKnobs(
-    val height: MewHomeHeroHeight = MewHomeHeroHeight.Variant,
-    val indicator: MewHomeHeroIndicator = MewHomeHeroIndicator.Variant,
-    val cta: MewHomeHeroCta = MewHomeHeroCta.Full,
-    val title: MewHomeHeroTitle = MewHomeHeroTitle.Logo,
-    val autoAdvance: MewHomeHeroAutoAdvance = MewHomeHeroAutoAdvance.Default,
-    val itemCount: MewHomeHeroItemCount = MewHomeHeroItemCount.All,
-    val meta: MewHomeMetaStyle = MewHomeMetaStyle.Variant,
+    val height: MewHeroHeight = MewHeroHeight.VariantDefault,
+    val indicator: MewHeroPageIndicator = MewHeroPageIndicator.VariantDefault,
+    val cta: MewHeroCta = MewHeroCta.VariantDefault,
+    val title: MewTitleDisplay = MewTitleDisplay.LogoWhenAvailable,
+    val autoAdvance: MewHeroAutoAdvance = MewHeroAutoAdvance.Classic,
+    val itemCount: MewHeroItemsCount = MewHeroItemsCount.All,
+    val meta: MewMetaLayout = MewMetaLayout.Classic,
     val showOverview: Boolean = true,
 )
 
-/** Indicator each variant uses when the knob is left on "Variant". */
-internal fun MewHomeHeroVariant.defaultIndicator(): MewHomeHeroIndicator = when (this) {
-    MewHomeHeroVariant.Marquee, MewHomeHeroVariant.AmbientStage -> MewHomeHeroIndicator.Bars
-    MewHomeHeroVariant.Editorial, MewHomeHeroVariant.SplitSpotlight -> MewHomeHeroIndicator.Counter
-    MewHomeHeroVariant.Filmstrip, MewHomeHeroVariant.Mosaic -> MewHomeHeroIndicator.None
-    else -> MewHomeHeroIndicator.Dots
+/** Indicator each variant uses when the knob is left on "Variant default". */
+internal fun MewHeroStyle.defaultIndicator(): MewHeroPageIndicator = when (this) {
+    MewHeroStyle.Marquee -> MewHeroPageIndicator.Bars
+    MewHeroStyle.Editorial, MewHeroStyle.SplitSpotlight -> MewHeroPageIndicator.Counter
+    MewHeroStyle.Filmstrip, MewHeroStyle.Mosaic -> MewHeroPageIndicator.None
+    else -> MewHeroPageIndicator.Dots
 }
 
-/** Metadata layout each variant uses when the knob is left on "Variant" (IA §5.4 compat). */
-internal fun MewHomeHeroVariant.defaultMetaStyle(): MewHomeMetaStyle = when (this) {
-    MewHomeHeroVariant.Marquee -> MewHomeMetaStyle.DotLine
-    MewHomeHeroVariant.Editorial -> MewHomeMetaStyle.TwoTier
-    MewHomeHeroVariant.PeekCarousel, MewHomeHeroVariant.Mosaic, MewHomeHeroVariant.Filmstrip -> MewHomeMetaStyle.Minimal
-    MewHomeHeroVariant.SplitSpotlight -> MewHomeMetaStyle.IconRail
-    MewHomeHeroVariant.PosterStage -> MewHomeMetaStyle.ChipRow
-    else -> MewHomeMetaStyle.DotLine
+/** Metadata layout each variant uses when the meta layout is Classic (IA §5.4 compat). */
+internal fun MewHeroStyle.defaultMetaLayout(): MewMetaLayout = when (this) {
+    MewHeroStyle.Marquee -> MewMetaLayout.DotLine
+    MewHeroStyle.Editorial -> MewMetaLayout.TwoTier
+    MewHeroStyle.PeekCarousel, MewHeroStyle.Mosaic, MewHeroStyle.Filmstrip -> MewMetaLayout.Minimal
+    MewHeroStyle.SplitSpotlight -> MewMetaLayout.IconRail
+    MewHeroStyle.LogoStage -> MewMetaLayout.ChipRow
+    else -> MewMetaLayout.DotLine
 }
 
-internal fun MewHomeHeroKnobs.resolvedIndicator(variant: MewHomeHeroVariant): MewHomeHeroIndicator =
-    if (indicator == MewHomeHeroIndicator.Variant) variant.defaultIndicator() else indicator
+/** CTA each variant uses when the CTA knob is on "Variant default". */
+internal fun MewHeroStyle.defaultCta(): MewHeroCta = when (this) {
+    MewHeroStyle.Mosaic, MewHeroStyle.Filmstrip -> MewHeroCta.PlayOnly
+    else -> MewHeroCta.PlayAndInfo
+}
 
-/** Space-constrained variants cap the meta style to keep one line (Peek/Mosaic/Filmstrip → Minimal). */
-internal fun MewHomeHeroKnobs.resolvedMetaStyle(variant: MewHomeHeroVariant): MewHomeMetaStyle {
-    val requested = if (meta == MewHomeMetaStyle.Variant) variant.defaultMetaStyle() else meta
-    val compact = variant == MewHomeHeroVariant.PeekCarousel || variant == MewHomeHeroVariant.Mosaic
-    return if (compact && requested != MewHomeMetaStyle.Minimal && requested != MewHomeMetaStyle.DotLine) {
-        MewHomeMetaStyle.Minimal
+internal fun MewHomeHeroKnobs.resolvedIndicator(variant: MewHeroStyle): MewHeroPageIndicator =
+    if (indicator == MewHeroPageIndicator.VariantDefault) variant.defaultIndicator() else indicator
+
+internal fun MewHomeHeroKnobs.resolvedCta(variant: MewHeroStyle): MewHeroCta =
+    if (cta == MewHeroCta.VariantDefault) variant.defaultCta() else cta
+
+/** Space-constrained variants cap the meta layout to one line (Peek/Mosaic → Minimal). */
+internal fun MewHomeHeroKnobs.resolvedMetaLayout(variant: MewHeroStyle): MewMetaLayout {
+    val requested = if (meta == MewMetaLayout.Classic) variant.defaultMetaLayout() else meta
+    val compact = variant == MewHeroStyle.PeekCarousel || variant == MewHeroStyle.Mosaic
+    return if (compact && requested != MewMetaLayout.Minimal && requested != MewMetaLayout.DotLine) {
+        MewMetaLayout.Minimal
     } else {
         requested
     }
 }
 
 /** Fraction of the viewport the hero takes, before min/max clamps. */
-internal fun MewHomeHeroVariant.viewportFraction(height: MewHomeHeroHeight): Float {
+internal fun MewHeroStyle.viewportFraction(height: MewHeroHeight): Float {
     val base = when (this) {
-        MewHomeHeroVariant.Marquee, MewHomeHeroVariant.AmbientStage, MewHomeHeroVariant.LogoCollapse -> 0.74f
-        MewHomeHeroVariant.Editorial, MewHomeHeroVariant.PosterStage -> 0.70f
-        MewHomeHeroVariant.PeekCarousel -> 0.58f
-        MewHomeHeroVariant.Filmstrip -> 0.66f
-        MewHomeHeroVariant.Mosaic -> 0.52f
-        MewHomeHeroVariant.SplitSpotlight -> 0.56f
-        MewHomeHeroVariant.Default -> 0.82f
+        MewHeroStyle.Marquee, MewHeroStyle.LogoCollapse -> 0.74f
+        MewHeroStyle.Editorial, MewHeroStyle.LogoStage -> 0.70f
+        MewHeroStyle.PeekCarousel -> 0.58f
+        MewHeroStyle.Filmstrip -> 0.66f
+        MewHeroStyle.Mosaic -> 0.52f
+        MewHeroStyle.SplitSpotlight -> 0.56f
+        else -> 0.82f
     }
     return when (height) {
-        MewHomeHeroHeight.Variant -> base
-        MewHomeHeroHeight.Short -> base - 0.14f
-        MewHomeHeroHeight.Tall -> (base + 0.10f).coerceAtMost(0.88f)
+        MewHeroHeight.VariantDefault -> base
+        MewHeroHeight.Short -> base - 0.14f
+        MewHeroHeight.Tall -> (base + 0.10f).coerceAtMost(0.88f)
     }
 }
 
 internal fun mewHomeHeroHeightDp(
-    variant: MewHomeHeroVariant,
-    height: MewHomeHeroHeight,
+    variant: MewHeroStyle,
+    height: MewHeroHeight,
     viewportHeightDp: Float,
     maxWidthDp: Float,
 ): Float {
     val raw = viewportHeightDp * variant.viewportFraction(height)
-    val min = if (variant == MewHomeHeroVariant.Mosaic) 300f else 340f
+    val min = if (variant == MewHeroStyle.Mosaic) 300f else 340f
     val max = (maxWidthDp * 1.9f).coerceAtLeast(min + 1f).coerceAtMost(820f)
     return raw.coerceIn(min, max)
 }
 
-internal fun <T> List<T>.mewHeroLimited(count: MewHomeHeroItemCount): List<T> =
+internal fun <T> List<T>.mewHeroLimited(count: MewHeroItemsCount): List<T> =
     count.limit?.let { take(it) } ?: this
 
 /** Mosaic shows a static grid; 1 + 4 tiles. */
 internal const val MEW_HOME_MOSAIC_TILES = 5
 
-// ---------------------------------------------------------------- Metadata
+// ---------------------------------------------------------------- Metadata (shared formatter)
 
-/** One metadata token for a hero line; label is display-ready (already formatted). */
-internal data class MewHomeMetaToken(val kind: Kind, val label: String) {
-    enum class Kind { Year, Runtime, Age, Genre, Rating, Status, Type }
-}
+/** Facts for a Home preview, through the shared foundation formatter. */
+internal fun MetaPreview.mewMetaFacts(maxGenres: Int = 2): MewMetaFacts = MewMetaFacts(
+    release = (releaseInfo ?: rawReleaseDate)?.trim()?.takeIf(String::isNotEmpty),
+    runtime = MewRuntime.of(runtime),
+    seasons = null,
+    episodes = null,
+    age = ageRating?.trim()?.takeIf(String::isNotEmpty),
+    imdb = mewRatingLabel(),
+    genres = MewMetaFormat.genres(genres, maxGenres),
+    ratings = externalRatings.filter { it.value > 0.0 },
+)
 
-internal fun MetaPreview.mewMetaTokens(maxGenres: Int = 2): List<MewHomeMetaToken> {
-    val tokens = mutableListOf<MewHomeMetaToken>()
-    mewRatingLabel()?.let { tokens += MewHomeMetaToken(MewHomeMetaToken.Kind.Rating, it) }
-    (releaseInfo ?: rawReleaseDate)?.let { raw -> extractReleaseYearForDisplay(raw) }?.let {
-        tokens += MewHomeMetaToken(MewHomeMetaToken.Kind.Year, it.toString())
-    }
-    formatRuntimeForDisplay(runtime)?.let { tokens += MewHomeMetaToken(MewHomeMetaToken.Kind.Runtime, it) }
-    ageRating?.trim()?.takeIf(String::isNotEmpty)?.let { tokens += MewHomeMetaToken(MewHomeMetaToken.Kind.Age, it) }
-    genres.asSequence().map(String::trim).filter(String::isNotEmpty).distinct().take(maxGenres).forEach {
-        tokens += MewHomeMetaToken(MewHomeMetaToken.Kind.Genre, it)
-    }
-    return tokens
-}
+internal fun MetaPreview.mewMetaTokens(maxGenres: Int = 2): List<MewMetaToken> =
+    MewMetaFormat.tokens(mewMetaFacts(maxGenres))
 
 /** IMDb-style score "7.8" from the preview, falling back to the first external rating out of 10. */
-internal fun MetaPreview.mewRatingLabel(): String? {
-    val imdb = imdbRating?.trim()?.toDoubleOrNull()?.takeIf { it > 0.0 }
-    val value = imdb ?: externalRatings.firstOrNull { it.value > 0.0 && it.value <= 10.0 }?.value
-    return value?.let { formatMewOneDecimal(it) }
-}
+internal fun MetaPreview.mewRatingLabel(): String? =
+    MewMetaFormat.score(imdbRating)
+        ?: externalRatings.firstOrNull { it.value > 0.0 && it.value <= 10.0 }?.value?.let(MewMetaFormat::oneDecimal)
 
 /** Score-first needs at least two distinct scores; otherwise it falls back to Two-tier. */
 internal fun MetaPreview.mewScoreCount(): Int {
     val sources = mutableSetOf<String>()
-    if (imdbRating?.trim()?.toDoubleOrNull()?.let { it > 0.0 } == true) sources += "imdb"
+    if (MewMetaFormat.score(imdbRating) != null) sources += "imdb"
     externalRatings.filter { it.value > 0.0 }.forEach { sources += it.source.lowercase() }
     return sources.size
 }
 
-internal fun MewHomeMetaStyle.effectiveFor(item: MetaPreview): MewHomeMetaStyle =
-    if (this == MewHomeMetaStyle.ScoreFirst && item.mewScoreCount() < 2) MewHomeMetaStyle.TwoTier else this
-
-internal fun formatMewOneDecimal(value: Double): String {
-    val tenths = kotlin.math.round(value * 10.0).toLong()
-    return "${tenths / 10}.${kotlin.math.abs(tenths % 10)}"
-}
+internal fun MewMetaLayout.effectiveFor(item: MetaPreview): MewMetaLayout =
+    if (this == MewMetaLayout.ScoreFirst && item.mewScoreCount() < 2) MewMetaLayout.TwoTier else this
 
 // ---------------------------------------------------------------- Cards
 
-internal enum class MewHomeCardStyle(val storageKey: String) {
-    Default("default"),
-    CaptionOverlay("caption_overlay"),
-    CaptionStrip("caption_strip"),
-    ArtOnly("art_only"),
-    Ringed("ringed"),
-    AmbientGlow("ambient_glow"),
-    InfoCard("info_card"),
-}
+/** Card styles the Studio card renders (HC-01..06). */
+internal val MEW_STUDIO_CARD_STYLES: List<MewCardStyle> = listOf(
+    MewCardStyle.CaptionOverlay,
+    MewCardStyle.CaptionStrip,
+    MewCardStyle.ArtOnly,
+    MewCardStyle.InfoCard,
+    MewCardStyle.Ambient,
+    MewCardStyle.MetaLine,
+)
 
+/** Card subline knobs (RK-04 year + rating on the caption styles). */
 internal data class MewHomeCardKnobs(
-    val cornerRadiusDp: Int = 14,
     val showRating: Boolean = true,
     val showYear: Boolean = true,
+    val titleLines: Int = 1,
+)
+
+internal fun MewRowsStudio.cardKnobs(): MewHomeCardKnobs = MewHomeCardKnobs(
+    showRating = true,
+    showYear = showYear ?: true,
+    titleLines = if (titleLines == com.nuvio.app.features.settings.MewCardTitleLines.Two) 2 else 1,
 )
 
 // ---------------------------------------------------------------- Rows
-
-internal enum class MewHomeRowStyle(val storageKey: String) {
-    Default("default"),
-    RankedTop10("ranked_top10"),
-    SpotlightFirst("spotlight_first"),
-    CentrePeek("centre_peek"),
-    TwoRowGrid("two_row_grid"),
-    Wall("wall"),
-    BleedRail("bleed_rail"),
-}
 
 /** Section keys/titles that look like a chart → suggested for the Top-10 treatment. */
 internal fun HomeCatalogSection.mewLooksRanked(): Boolean {
@@ -232,59 +223,68 @@ internal fun HomeCatalogSection.mewLooksRanked(): Boolean {
 
 private val RANKED_HINTS = listOf("top", "trending", "popular", "chart", "most watched", "hot")
 
-/** Per-row overrides live in a Studio map keyed by [HomeCatalogSection.key] (never on upstream placement). */
-internal fun resolveMewRowStyle(
-    sectionKey: String,
-    globalStyle: MewHomeRowStyle,
-    perRow: Map<String, MewHomeRowStyle>,
-): MewHomeRowStyle = perRow[sectionKey] ?: globalStyle
+/** Per-row overrides live in `studio.rows.perRow` keyed by [HomeCatalogSection.key]. */
+internal fun MewRowsStudio.styleFor(sectionKey: String): MewRowStyle = perRow[sectionKey]?.style ?: style
+
+/** RK-01: numerals on the first catalog row, or on rows chosen in the per-row map. */
+internal fun MewRowsStudio.topTenFor(sectionKey: String, isFirstRow: Boolean): Boolean = when (topTen) {
+    MewTopTen.Off -> false
+    MewTopTen.FirstRow -> perRow[sectionKey]?.topTen ?: isFirstRow
+    MewTopTen.ChosenRows -> perRow[sectionKey]?.topTen == true
+}
+
+internal val MewRowItemCap.limit: Int?
+    get() = when (this) {
+        MewRowItemCap.All -> null
+        MewRowItemCap.Ten -> 10
+        MewRowItemCap.Twenty -> 20
+    }
 
 internal const val MEW_HOME_TOP10_COUNT = 10
 internal const val MEW_HOME_WALL_ITEMS = 6
 
 // ---------------------------------------------------------------- Navigation
 
-internal enum class MewHomeNavStyle(val storageKey: String) {
-    Default("default"),
-    SplitSearch("split_search"),
-    ProfileEnd("profile_end"),
-    IconDock("icon_dock"),
-    MinimalUnderline("minimal_underline"),
-    SlidingThumb("sliding_thumb"),
-    RadialOrb("radial_orb"),
+internal val MEW_STUDIO_NAV_STYLES: List<MewNavStyle> = listOf(
+    MewNavStyle.SplitSearch,
+    MewNavStyle.IconDock,
+    MewNavStyle.MinimalUnderline,
+    MewNavStyle.Orb,
+    MewNavStyle.ProfileEnd,
+)
+
+/** Scroll behaviour of a Studio nav variant (MO-02); Classic keeps the pill where it is. */
+internal fun resolveMewNavScroll(style: MewNavStyle, behavior: MewNavPillBehavior): MewNavPillBehavior = when {
+    behavior == MewNavPillBehavior.Classic -> MewNavPillBehavior.Pinned
+    // The orb is already an orb; minimize-to-orb on it is meaningless (IA §5.7 compat).
+    style == MewNavStyle.Orb && behavior == MewNavPillBehavior.MinimizeToOrb -> MewNavPillBehavior.Pinned
+    else -> behavior
 }
 
-internal enum class MewHomeNavScroll(val storageKey: String) {
-    Pinned("pinned"),
-    Shrink("shrink"),
-    Hide("hide"),
-    MinimizeToOrb("minimize_to_orb"),
-    Recede("recede"),
-}
+// ---------------------------------------------------------------- Skeleton / quick button
 
-/** Orb nav is already an orb; minimize-to-orb on it is meaningless → Pinned (IA §5.7 compat). */
-internal fun resolveMewNavScroll(style: MewHomeNavStyle, scroll: MewHomeNavScroll): MewHomeNavScroll =
-    if (style == MewHomeNavStyle.RadialOrb && scroll == MewHomeNavScroll.MinimizeToOrb) MewHomeNavScroll.Pinned else scroll
+internal const val MEW_SKELETON_PULSE_CYCLE_MS = 1_800
+internal const val MEW_SKELETON_STAGGER_MS = 65
+internal const val MEW_SKELETON_ELEMENT_STAGGER_MS = 40
 
-// ---------------------------------------------------------------- Skeleton / FAB
-
-internal enum class MewHomeSkeletonStyle(val storageKey: String) { Default("default"), Pulse("pulse"), Static("static") }
-
-internal enum class MewHomeFabStyle(val storageKey: String) { None("none"), BackToTop("back_to_top"), Shuffle("shuffle") }
-
-/** Phase offset in ms for the skeleton pulse of card [index], element [element] (Bingr 65 ms stagger). */
+/** Phase offset in ms for the skeleton pulse of card [index], element [element] (65 ms stagger). */
 internal fun mewSkeletonPhaseOffsetMs(index: Int, element: Int = 0): Int =
-    index.coerceAtLeast(0) * MewHomeDurations.SkeletonStaggerMs +
-        element.coerceAtLeast(0) * MewHomeDurations.SkeletonElementStaggerMs
+    index.coerceAtLeast(0) * MEW_SKELETON_STAGGER_MS + element.coerceAtLeast(0) * MEW_SKELETON_ELEMENT_STAGGER_MS
 
 /** Pulse opacity 1 → 0.42 → 1 over one cycle (ease-in-out via cosine). */
-internal fun mewSkeletonPulseAlpha(timeMs: Long, phaseOffsetMs: Int, cycleMs: Int = MewHomeDurations.SkeletonPulseCycle): Float {
+internal fun mewSkeletonPulseAlpha(timeMs: Long, phaseOffsetMs: Int, cycleMs: Int = MEW_SKELETON_PULSE_CYCLE_MS): Float {
     val t = (((timeMs - phaseOffsetMs) % cycleMs + cycleMs) % cycleMs).toFloat() / cycleMs
     val k = 0.5f - 0.5f * kotlin.math.cos(2f * kotlin.math.PI.toFloat() * t)
     return 1f - 0.58f * k
 }
 
-/** Back-to-top orb shows after the list moved ~1.5 viewports. */
+/** Wave / glint sweep position in 0..1 (−1 = not visible this cycle) for [timeMs]. */
+internal fun mewSkeletonSweep(timeMs: Long, cycleMs: Int, activeFraction: Float = 1f): Float {
+    val t = ((timeMs % cycleMs + cycleMs) % cycleMs).toFloat() / cycleMs
+    return if (t > activeFraction) -1f else t / activeFraction
+}
+
+/** Back-to-top button shows after the list moved ~1.5 viewports. */
 internal fun mewBackToTopVisible(firstVisibleIndex: Int, firstVisibleOffsetPx: Int, viewportPx: Int, approxItemPx: Int): Boolean {
     if (viewportPx <= 0) return false
     val travelled = firstVisibleIndex.toLong() * approxItemPx.coerceAtLeast(1) + firstVisibleOffsetPx
