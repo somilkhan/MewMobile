@@ -1,4 +1,3 @@
 . /tmp/w/cmd/lib.sh
-adb logcat -c
-tap 207 920 8
-ui d1 | head -30
+sleep 4; ui d1 | head -30; shot d1
+adb logcat -d | grep -E "CloudStream|cs-" | tail -15 | cut -c1-250
