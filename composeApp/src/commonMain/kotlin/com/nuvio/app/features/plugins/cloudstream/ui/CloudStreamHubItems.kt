@@ -682,7 +682,12 @@ internal fun CloudStreamPluginRow(
                     )
                 }
                 Spacer(Modifier.height(4.dp))
-                CloudStreamStatusPill(stateLabel, cloudStreamStateColor(presentation.state))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CloudStreamStatusPill(stateLabel, cloudStreamStateColor(presentation.state))
+                    if (plugin.delisted) {
+                        CloudStreamStatusPill(copy.delisted, tokens.colors.textMuted)
+                    }
+                }
             }
             Spacer(Modifier.width(8.dp))
             when {
@@ -1106,6 +1111,12 @@ private fun PluginDetailHeader(
         }
         Spacer(Modifier.height(12.dp))
         Text(plugin.metadata.description ?: copy.noDescription, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textSecondary)
+        if (plugin.delisted) {
+            Spacer(Modifier.height(10.dp))
+            CloudStreamStatusPill(copy.delisted, tokens.colors.textMuted)
+            Spacer(Modifier.height(4.dp))
+            Text(copy.delistedDescription, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
+        }
         val error = plugin.errorMessage
         val blockers = (presentation.toggleBlockers + presentation.installBlockers)
             .distinct()

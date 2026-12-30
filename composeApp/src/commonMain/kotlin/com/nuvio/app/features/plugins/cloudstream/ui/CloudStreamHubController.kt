@@ -206,25 +206,15 @@ internal class CloudStreamHubController(val surface: CloudStreamHubSurface) {
         }
     }
 
-    /** Install, update or reinstall; keeps a user-enabled plugin enabled afterwards. */
+    /** Install, update or reinstall. The repository keeps the user's enable choice across updates. */
     fun install(plugin: CloudStreamPluginItem, onInstalled: ((CloudStreamPluginItem) -> Unit)? = null) {
         requireSecurityAccepted {
             val id = plugin.metadata.id.value
-            val wasEnabled = plugin.enabled
             val isUpdate = plugin.hasUpdate
             scope.launch {
-                val result = if (isUpdate) {
-                    CloudStreamRepository.updatePlugin(id)
-                } else {
-                    CloudStreamRepository.installPlugin(id)
-                }
+                val result = CloudStreamRepository.installPlugin(id)
                 when (result) {
                     is CloudStreamInstallResult.Success -> {
-                        // The install commit re-derives `enabled`, so a reinstall/update can
-                        // silently drop a user-enabled plugin; the bulk path re-enables too.
-                        if (wasEnabled && !result.plugin.enabled) {
-                            CloudStreamRepository.setPluginEnabled(id, true)
-                        }
                         notify(
                             if (isUpdate) copy.pluginUpdated(result.plugin.metadata.name)
                             else copy.pluginInstalled(result.plugin.metadata.name),

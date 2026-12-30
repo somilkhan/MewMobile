@@ -139,6 +139,18 @@ class CloudStreamHubLogicTest {
     }
 
     @Test
+    fun enabledButNotRunnableIsAProblemAndDelistedHasNoUpdate() {
+        val downButEnabled = plugin("DownOn", status = CloudStreamPluginStatus.Down)
+        assertTrue(downButEnabled.enabled && !downButEnabled.isRunnable)
+        assertTrue(downButEnabled.hasProblem)
+        assertEquals(CloudStreamPluginState.Unavailable, cloudStreamPluginPresentation(downButEnabled, true).state)
+        val delisted = plugin("Gone", version = 5, installedVersion = 1).copy(delisted = true)
+        assertFalse(delisted.hasUpdate)
+        assertFalse(delisted.hasProblem)
+        assertTrue(cloudStreamUpdateTargets(listOf(delisted)).isEmpty())
+    }
+
+    @Test
     fun notInstalledPluginsCannotBeToggled() {
         val p = cloudStreamPluginPresentation(available, true)
         assertFalse(p.canToggle)

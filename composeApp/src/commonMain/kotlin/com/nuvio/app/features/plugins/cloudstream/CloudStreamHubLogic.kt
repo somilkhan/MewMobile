@@ -64,9 +64,13 @@ internal fun CloudStreamPluginItem.cloudStreamCategories(): Set<CloudStreamCateg
         .ifEmpty { setOf(CloudStreamCategory.Other) }
 }
 
-/** True when a plugin has something the user should look at: a load/install error or a failed package check. */
+/**
+ * True when a plugin has something the user should look at: a load/install error, a
+ * failed package check, or the user switched it on but it cannot run right now
+ * (repository marks it down, or it is incompatible).
+ */
 internal val CloudStreamPluginItem.hasProblem: Boolean
-    get() = errorMessage != null || (isInstalled && !verified)
+    get() = errorMessage != null || (isInstalled && !verified) || (isInstalled && enabled && !isRunnable)
 
 internal fun CloudStreamPluginItem.matchesStatus(filter: CloudStreamStatusFilter): Boolean = when (filter) {
     CloudStreamStatusFilter.All -> true

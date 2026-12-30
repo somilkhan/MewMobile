@@ -579,6 +579,11 @@ internal class CloudStreamHubCopy private constructor(
         "CloudStream uzantıları. Henüz kurulu uzantı yok",
     )
     val fabClickLabel: String get() = t("Choose Home source", "Ana sayfa kaynağını seç")
+    val delisted: String get() = t("No longer listed", "Artık listelenmiyor")
+    val delistedDescription: String get() = t(
+        "Its repository no longer lists this extension. It keeps working but will not get updates.",
+        "Deposu bu uzantıyı artık listelemiyor. Çalışmaya devam eder ancak güncelleme almaz.",
+    )
     val unknownError: String get() = t("Unknown error", "Bilinmeyen hata")
     fun installing(count: Int): String = t("Installing $count…", "$count kuruluyor…")
 
