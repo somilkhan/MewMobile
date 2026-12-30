@@ -1,3 +1,5 @@
 . /tmp/w/cmd/lib.sh
-adb shell input swipe 540 1900 540 900 400; sleep 1
-ui cur | sed -n '20,60p'
+adb logcat -c
+ui cur >/dev/null; tapx "Install" cur 15
+ui cur | grep -iE "4khd|install|enable|fail|error|verif" | head
+adb logcat -d | grep -iE "CloudStream|4khd|Plugin" | grep -viE "AppsFilter" | tail -25
