@@ -1,3 +1,6 @@
 . /tmp/w/cmd/lib.sh
-for i in 1 2 3; do adb shell input swipe 540 2000 540 700 400; sleep 1; done
-shot d2; ui d2 | head -60
+tap 460 851 3
+ui s2 | grep -E "episodes|S2 E" | head
+adb logcat -c
+tap 968 1400 5
+shot e1; ui e1 | head -40
