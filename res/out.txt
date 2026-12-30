@@ -1,7 +1,28 @@
-'Movie' TextView clk=false [354,1101][443,1143]|'Action' TextView clk=false [504,1101][600,1143]|'1984' TextView clk=false [658,1101][730,1143]|'6.2' TextView clk=false [556,1196][617,1245]|'View Details' TextView clk=false [416,1332][665,1381]|'CineStream · Top Movies' TextView clk=false [42,1667][933,1722]|
-'Series' TextView clk=false [250,1101][342,1143]|'Drama' TextView clk=false [403,1101][497,1143]|'2024' TextView clk=false [555,1101][632,1143]|'2 seasons' TextView clk=false [690,1101][833,1143]|'7.6' TextView clk=false [559,1196][613,1245]|'View Details' TextView clk=false [416,1332][665,1381]|
-'Series' TextView clk=false [250,1101][342,1143]|'Drama' TextView clk=false [403,1101][497,1143]|'2026' TextView clk=false [555,1101][632,1143]|'2 seasons' TextView clk=false [690,1101][833,1143]|'7.8' TextView clk=false [559,1196][613,1245]|'View Details' TextView clk=false [416,1332][665,1381]|
-'Series' TextView clk=false [233,1101][325,1143]|'Animation' TextView clk=false [386,1101][534,1143]|'2023' TextView clk=false [592,1101][669,1143]|'1 season' TextView clk=false [727,1101][850,1143]|'7.2' TextView clk=false [559,1196][613,1245]|'View Details' TextView clk=false [416,1332][665,1381]|
-'Series' TextView clk=false [233,1101][325,1143]|'Animation' TextView clk=false [386,1101][534,1143]|'2026' TextView clk=false [592,1101][669,1143]|'1 season' TextView clk=false [727,1101][850,1143]|'7.5' TextView clk=false [559,1196][613,1245]|'View Details' TextView clk=false [416,1332][665,1381]|
-'Series' TextView clk=false [252,1101][344,1143]|'Drama' TextView clk=false [405,1101][499,1143]|'2015' TextView clk=false [557,1101][629,1143]|'6 seasons' TextView clk=false [687,1101][831,1143]|'8.5' TextView clk=false [556,1196][617,1245]|'View Details' TextView clk=false [416,1332][665,1381]|
+tap =Profile at 881 2216
+'Bram' View clk=false [95,361][262,528]
+'Tester' TextView clk=false [315,367][459,422]
+'Your viewing pulse, library signals, and profile actions.' TextView clk=false [315,427][912,523]
+'Account' TextView clk=false [216,651][373,697]
+'Account and sync status' TextView clk=false [216,702][632,745]
+'Watch party' TextView clk=false [216,821][440,867]
+'Join friends with a party code' TextView clk=false [216,872][712,915]
+'Appearance' TextView clk=false [216,1022][440,1068]
+'Themes, app icon, and language' TextView clk=false [216,1073][761,1116]
+'Layout' TextView clk=false [216,1191][341,1237]
+'Home, cards, details, streams, and navigation' TextView clk=false [216,1242][964,1338]
+'Content &amp; Discovery' TextView clk=false [216,1445][599,1491]
+'Manage addons and discovery sources.' TextView clk=false [216,1496][884,1539]
+'Playback' TextView clk=false [216,1615][381,1661]
+'Player, subtitles, and auto-play' TextView clk=false [216,1666][733,1709]
+'Downloads' TextView clk=false [216,1784][424,1830]
+'Manage your downloaded movies and episodes.' TextView clk=false [216,1835][964,1931]
+'Integrations' TextView clk=false [216,2038][440,2084]
+'Manage available integrations' TextView clk=false [216,2089][720,2132]
+'Tracking' TextView clk=false [216,2207][373,2253]
+'Connect tracking providers and choose which one powers your ' TextView clk=false [216,2258][964,2400]
+'Settings' TextView clk=false [42,128][1038,244]
+'Home' View clk=true [85,2132][312,2300]
+'Search' View clk=true [312,2132][539,2300]
+'Library' View clk=true [539,2132][767,2300]
+'Profile' View clk=false [767,2132][995,2300]
 EXIT=0
