@@ -1,3 +1,4 @@
 . /tmp/w/cmd/lib.sh
-ui cur >/dev/null; tapx "Add repository" cur 15
-ui j1 | head -70; shot j1
+ui cur >/dev/null; tapx "Cancel" cur 2; ui cur >/dev/null
+grep -o 'text="https[^"]*"' cur.xml
+adb logcat -d | grep -iE "cloudstream|repo|404" | tail -20
