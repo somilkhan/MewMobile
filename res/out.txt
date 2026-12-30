@@ -1,31 +1,12 @@
-text="Crime • Drama • Thriller" "[339,126][741,169]"
-text="via CineStream · CloudStream" "[148,227][422,263]"
-text="2008 -" "[47,664][184,713]"
-text="IMDB" "[242,670][334,706]"
-text="9.5" "[484,703][545,713]"
-text="Show More" "[79,946][273,989]"
-text="Cast" "[47,1062][163,1123]"
-text="Bryan Cranston" "[47,1391][289,1434]"
-text="Walter White" "[47,1455][289,1497]"
-text="Anna Gunn" "[331,1391][573,1434]"
-text="Skyler White" "[331,1455][573,1497]"
-text="Aaron Paul" "[615,1391][857,1434]"
-text="Jesse Pinkman" "[615,1455][857,1497]"
-text="Dean Norris" "[899,1391][1080,1434]"
-text="Hank Schrader" "[899,1455][1080,1497]"
-text="Seasons" "[47,1550][233,1605]"
-text="Season 2" "[89,1669][258,1715]"
-text="Season 3" "[384,1669][551,1715]"
-text="Season 4" "[677,1669][845,1715]"
-text="Season 5" "[971,1669][1033,1715]"
-text="Go to" "[738,1826][832,1869]"
-text="Sort" "[927,1826][996,1869]"
-text="13 of 13 episodes" "[47,1926][693,1962]"
-text="Episode: first to last" "[693,1926][1033,1962]"
-text="S2 E1" "[91,2264][149,2292]"
-text="Seven Thirty-Seven" "[73,2316][402,2359]"
-text="S2 E2" "[900,2264][962,2292]"
-text="Grilled" "[882,2316][998,2359]"
+text="Finding stream source" "[126,1513][954,1549]"
 text="Inception" "[454,582][609,640]"
 text="Castle Auto (USE VLC)" "[454,640][757,698]"
+12-30 21:58:02.510  5138 11107 W CloudStreamRepo: 	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+12-30 21:58:02.510  5138 11107 W CloudStreamRepo: 	at kotlinx.coroutines.DefaultExecutor.run(DefaultExecutor.kt:105)
+12-30 21:58:02.510  5138 11107 W CloudStreamRepo: 	at java.lang.Thread.run(Thread.java:1012)
+12-30 21:58:02.511  5138 11107 W MewMobile: cs-search-provider-failure id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmod error=Timed out waiting for 30000 ms
+12-30 21:58:02.526  5138 11107 I MewMobile: cs-search-complete providers=1 successful=0 results=0 durationMs=30105
+12-30 21:58:02.666  5138 11980 W System.err: 	at com.lagradost.cloudstream3.network.CloudflareKiller$intercept$1.invokeSuspend(CloudflareKiller.kt:94)
+12-30 21:58:02.672  5138 11980 W System.err: 	at com.lagradost.cloudstream3.network.CloudflareKiller.intercept(CloudflareKiller.kt:72)
+12-30 21:58:02.675  5138 11980 W System.err: 	at com.lagradost.cloudstream3.network.RequestsHelperKt$buildDefaultClient$$inlined$-addInterceptor$1.intercept(OkHttpClient.kt:1390)
 EXIT=0
