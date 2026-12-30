@@ -1,2 +1,3 @@
 . /tmp/w/cmd/lib.sh
-shot k1; ui k1 | head -30
+adb shell input keyevent 4; sleep 3
+ui cur | head -30
