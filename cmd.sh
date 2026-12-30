@@ -1,5 +1,10 @@
 source /tmp/w/cmd/lib.sh
-tapx "Go back"; sleep 3; adb shell input keyevent 4; sleep 3
+texts 6
+tapx "Search" 1; sleep 3; dump; grep -q "MoviesDrive" u.xml || { tapx "Search"; sleep 2; dump; e=$(python3 -c "
+import re;s=open('u.xml').read()
+for n in re.findall(r'<node [^>]*>',s):
+  if 'EditText' in n:
+    a=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print((a[0]+a[2])//2,(a[1]+a[3])//2);break"); adb shell input tap $e; adb shell input text "Interstellar"; adb shell input keyevent 66; sleep 40; }
 tap "Interstellar (2014) iMAX-BluRay"; sleep 15; texts 4
 adb logcat -c; tapx "Play"
 for i in $(seq 1 8); do sleep 9; adb exec-out screencap -p > md$i.png; done
