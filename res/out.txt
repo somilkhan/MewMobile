@@ -1,9 +1,52 @@
-tap =Close at 970 316
-'No Home content available' TextView clk=false [89,201][692,256]
-'Your enabled addons do not provide catalogs that can be show' TextView clk=false [89,277][991,381]
-'CloudStream extensions. Home source: All extensions' Button clk=true [620,1959][1038,2106]
+tap CloudStream extensions. Home source at 829 2032
+tap =Home source at 229 485
+tap =CineStream at 387 1336
+NOTFOUND =Close
+'Attack on Titan' ImageView clk=false [0,0][1080,1620]
+'Attack on Titan' ImageView clk=true [245,825][836,1052]
+'Series' TextView clk=false [226,1101][318,1143]
+'Animation' TextView clk=false [379,1101][527,1143]
+'2013' TextView clk=false [585,1101][657,1143]
+'4 seasons' TextView clk=false [715,1101][858,1143]
+'IMDb' ImageView clk=false [468,1200][547,1242]
+'9.1' TextView clk=false [560,1196][613,1245]
+'View Details' TextView clk=false [416,1332][665,1381]
+'CineStream · Top Movies' TextView clk=false [42,1667][933,1722]
+'View All' View clk=false [975,1673][1017,1715]
+'The Further Mis-Adventures of Cliff Booth' View clk=false [42,1762][373,2252]
+'The Further Mis-Adventures of Cliff Booth' TextView clk=false [42,2268][373,2311]
+'Ray Gunn' View clk=false [399,1762][730,2132]
+'Ray Gunn' TextView clk=false [399,2300][561,2311]
+'Dune' View clk=false [756,1762][1080,2252]
+'Dune' TextView clk=false [756,2300][846,2311]
+'CloudStream extensions. Home source: CineStream' Button clk=true [658,1959][1038,2106]
 'Home' View clk=false [85,2132][312,2300]
 'Search' View clk=true [312,2132][539,2300]
 'Library' View clk=true [539,2132][767,2300]
 'Profile' View clk=true [767,2132][995,2300]
+12-30 21:30:49.199  5138  8034 W System.err: 	at com.lagradost.cloudstream3.network.RequestsHelperKt$buildDefaultClient$$inlined$-addInterceptor$1.intercept(OkHttpClient.kt:1390)
+12-30 21:30:49.207  5138  7953 W System.err: 	at com.lagradost.cloudstream3.network.RequestsHelperKt$buildDefaultClient$$inlined$-addInterceptor$1.intercept(OkHttpClient.kt:1390)
+12-30 21:30:49.213  5138  8045 W System.err: 	at com.lagradost.cloudstream3.network.RequestsHelperKt$buildDefaultClient$$inlined$-addInterceptor$1.intercept(OkHttpClient.kt:1390)
+12-30 21:30:49.217  5138  7951 D CloudStreamProvider: CloudStream load timing provider=CineStream hintMs=null effectiveMs=120000 providerMs=-1 mapMs=-1 elapsedMs=1004 episodes=-1 dataKind=other dataLength=33
+12-30 21:30:49.275  5138  7955 D CloudStreamProvider: CloudStream load timing provider=CineStream hintMs=null effectiveMs=120000 providerMs=-1 mapMs=-1 elapsedMs=1062 episodes=-1 dataKind=other dataLength=34
+12-30 21:30:49.339  5138  5138 I MewMobile: cs-load-start id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream dataKind=other dataLength=78
+12-30 21:30:49.348  5138  7952 I MewMobile: cs-load-timeout-config provider=CineStream hintMs=null effectiveMs=120000
+12-30 21:30:49.374  5138  7950 D CloudStreamProvider: CloudStream load timing provider=CineStream hintMs=null effectiveMs=120000 providerMs=-1 mapMs=-1 elapsedMs=1159 episodes=-1 dataKind=other dataLength=34
+12-30 21:30:50.062  5138  7951 D CloudStreamProvider: CloudStream load timing provider=CineStream hintMs=null effectiveMs=120000 providerMs=693 mapMs=20 elapsedMs=713 episodes=89 dataKind=other dataLength=34
+12-30 21:30:50.167  5138  5138 I MewMobile: cs-load-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream episodes=89
+12-30 21:30:50.228  5138  5138 D CloudStreamDetails: CS details load: requestedType=series requestedIdLength=172 requestedDataKind=other requestedDataLength=78 producedType=series producedIdLength=172 idsMatch=true playbackDataKind=other playbackDataLength=78
+12-30 21:30:50.259  5138  5138 I MewMobile: cs-load-start id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream dataKind=other dataLength=93
+12-30 21:30:50.276  5138  5138 I MewMobile: cs-load-start id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream dataKind=other dataLength=93
+12-30 21:30:50.277  5138  5138 I MewMobile: cs-load-start id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream dataKind=other dataLength=78
+12-30 21:30:50.286  5138  5138 I MewMobile: cs-load-start id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream dataKind=other dataLength=77
+12-30 21:30:50.289  5138  7605 I MewMobile: cs-load-timeout-config provider=CineTmdb hintMs=null effectiveMs=120000
+12-30 21:30:50.304  5138  7952 I MewMobile: cs-load-timeout-config provider=CineStream hintMs=null effectiveMs=120000
+12-30 21:30:50.307  5138  7955 I MewMobile: cs-load-timeout-config provider=CineStream hintMs=null effectiveMs=120000
+12-30 21:30:50.318  5138  7951 I MewMobile: cs-load-timeout-config provider=CineTmdb hintMs=null effectiveMs=120000
+12-30 21:30:50.803  5138  7955 D CloudStreamProvider: CloudStream load timing provider=CineStream hintMs=null effectiveMs=120000 providerMs=481 mapMs=15 elapsedMs=496 episodes=0 dataKind=other dataLength=33
+12-30 21:30:50.805  5138  5138 I MewMobile: cs-load-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream episodes=0
+12-30 21:30:50.806  5138  5138 D CloudStreamDetails: CS details load: requestedType=movie requestedIdLength=171 requestedDataKind=other requestedDataLength=77 producedType=movie producedIdLength=171 idsMatch=true playbackDataKind=other playbackDataLength=352
+12-30 21:30:51.139  5138  7955 D CloudStreamProvider: CloudStream load timing provider=CineStream hintMs=null effectiveMs=120000 providerMs=825 mapMs=9 elapsedMs=834 episodes=62 dataKind=other dataLength=34
+12-30 21:30:51.258  5138  5138 I MewMobile: cs-load-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream episodes=62
+12-30 21:30:51.268  5138  5138 D CloudStreamDetails: CS details load: requestedType=series requestedIdLength=172 requestedDataKind=other requestedDataLength=78 producedType=series producedIdLength=172 idsMatch=true playbackDataKind=other playbackDataLength=78
 EXIT=0
