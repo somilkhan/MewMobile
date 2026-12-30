@@ -1,16 +1,11 @@
-text="Finding stream source" "[126,1513][954,1549]"
-text="Inception" "[454,582][609,640]"
-text="Castle Auto (USE VLC)" "[454,640][757,698]"
-12-30 21:56:08.436  5138 11767 I MewMobile: cs-load-timeout-config provider=CineStream hintMs=null effectiveMs=120000
-12-30 21:56:09.963  5138  5138 I MewMobile: cs-load-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream episodes=62
-12-30 21:57:32.410  5138 11569 I MewMobile: cs-load-links-timeout-config provider=CineStream hintMs=null effectiveMs=120000
-12-30 21:57:42.524  5138 12005 I MewMobile: cs-load-links-timeout-config provider=BollyFlix hintMs=null effectiveMs=120000
-12-30 21:57:49.225  5138 12011 I MewMobile: cs-load-links-result provider=BollyFlix completed=true returned=true links=0 subtitles=0
-12-30 21:57:49.299  5138 12011 W MewMobile: cs-load-links-empty provider=BollyFlix dataKind=other dataLength=400 extractors=7 extractorNames=GDFlix,GDFlix,GDFlix,GDFlix,GDFlix,GDFlix,fastdlserver extractorMainUrls=https://gdlink.*,https://new.gdflix.*,https://new1.gdflix.*,https://*.gdflix.*,https://new15.gdflix.*,https://gdflix.*,https://fastdlserver.* extractorSourcePlugins=1 callbacks=0 subtitles=0
-12-30 21:58:02.433  5138 12006 I MewMobile: cs-load-links-timeout-config provider=BollyFlix hintMs=null effectiveMs=120000
-12-30 21:58:04.561  5138 12007 I MewMobile: cs-load-links-timeout-config provider=MoviesDrive hintMs=null effectiveMs=120000
-12-30 21:58:06.497  5138 12007 I MewMobile: cs-load-links-result provider=BollyFlix completed=true returned=true links=8 subtitles=0
-12-30 21:58:06.501  5138 12007 I MewMobile: cs-load-links-summary provider=BollyFlix GDFlix[Pixeldrain]:GDFlix[Pixeldrain] Breaking Bad S02E02 { host=pixeldrain.dev type=VIDEO q=720 referer=false headers=0 | GDFlix[Direct]:GDFlix[Direct] Breaking Bad S02E02 {Hind host=transfer.it type=VIDEO q=720 referer=false headers=0 | GDFlix[Direct]:GDFlix[Direct] Breaking Bad S02E02 {Hind host=transfer.it type=VIDEO q=1080 referer=false headers=0 | GDFlix[FAST CLOUD]:GDFlix[FAST CLOUD] Breaking Bad S02E02 { host=cloud-dl.qn3j5tnxrxo.workers.dev type=VIDEO q=720 referer=false headers=0 | GDFlix[FAST CLOUD]:GDFlix[FAST CLOUD] Breaking Bad S02E02 { host=gdflix.tarih74323.workers.dev type=VIDEO q=1080 referer=false headers=0 | GDFlix[FAST CLOUD]:GDFlix[FAST CLOUD] Breaking Bad S02E02 { host=cloud-dl.pgamc3why1.workers.dev type=VIDEO q=1080 referer=false headers=0 | GDFlix[FAST CLOUD]:GDFlix[FAST CLOUD] Breaking Bad S02E02 { host=cloud-dl.5vws1puq5vu.workers.dev type=VIDEO q=480 referer=false headers=0 | GDFlix[FAST CLOUD]:GDFlix[FAST CLOUD] Breaking Bad S02E02 { host=cloud-dl.mzds9txy43.workers.dev type=VIDEO q=720 referer=false headers=0
-12-30 21:58:08.156  5138 11694 I MewMobile: cs-load-links-result provider=MoviesDrive completed=true returned=true links=3 subtitles=0
-12-30 21:58:08.156  5138 11694 I MewMobile: cs-load-links-summary provider=MoviesDrive Hub-Cloud:Hub-Cloud Breaking.Bad.S02.E02.720p.BluR host=frosty-star-a866.xatem334794489.workers.dev type=VIDEO q=720 referer=false headers=0 | Hub-Cloud:Hub-Cloud Breaking.Bad.S02.E02.1080p.Blu host=fragrant-hall-2ec0.wadija10455305.workers.dev type=VIDEO q=1080 referer=false headers=0 | Hub-Cloud[Pixeldrain]:Hub-Cloud[Pixeldrain] Breaking.Bad.S02.E host=pixeldrain.dev type=VIDEO q=480 referer=false headers=0
+12-30 21:59:38.451  5138  5138 D NuvioPlayer:   track idx=0 id=1/8219 label='Unknown' lang=null selected=false
+12-30 21:59:38.601  5138  5138 I NuvioPlayerDiag: isPlaying=true attempt=1 elapsedMs=3622 positionMs=140
+12-30 21:59:38.603  5138  5138 D NuvioPlayer: getSubtitleTracks: found 1 tracks
+12-30 21:59:38.603  5138  5138 D NuvioPlayer:   track idx=0 id=1/8219 label='Unknown' lang=null selected=false
+12-30 21:59:38.916  5138  5138 D NuvioPlayer: getSubtitleTracks: found 1 tracks
+12-30 21:59:38.919  5138  5138 D NuvioPlayer:   track idx=0 id=1/8219 label='Unknown' lang=null selected=false
+12-30 21:59:38.939  5138  5138 D NuvioPlayer: getSubtitleTracks: found 1 tracks
+12-30 21:59:38.939  5138  5138 D NuvioPlayer:   track idx=0 id=1/8219 label='Unknown' lang=null selected=false
+12-30 21:59:38.962  5138  5138 D NuvioPlayer: getSubtitleTracks: found 1 tracks
+12-30 21:59:39.036  5138  5138 D NuvioPlayer:   track idx=0 id=1/8219 label='Unknown' lang=null selected=false
 EXIT=0
