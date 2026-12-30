@@ -1,11 +1,11 @@
-tap =Add repository at 574 1121
+'https://raw.githubusercontent.cSaurabhKaperwan/CSX/builds/CS' EditText clk=true [79,882][1001,1029]
+tap =Add repository at 540 2017
 'Close sheet' View clk=true [0,0][1080,1276]
 'Add CloudStream repository' TextView clk=false [79,1387][721,1442]
 'A repository is a list of extensions published by a develope' TextView clk=false [79,1479][1001,1628]
-'' EditText clk=true [79,1660][1001,1807]
-'Repository link or short code' TextView clk=false [121,1711][652,1757]
-'Paste' View clk=false [907,1703][970,1766]
-'Paste a repository link (…/repo.json) or a short code. Type ' TextView clk=false [79,1828][1001,1912]
+'https://raw.githubusercontent.cSaurabhKaperwan/CSX/builds/CS' EditText clk=true [79,1660][1001,1807]
+'Clear' View clk=false [907,1703][970,1766]
+"Couldn't reach the repository. Check your connection and the" TextView clk=false [79,1828][1001,1912]
 'Add repository' TextView clk=false [414,1996][666,2039]
 'Find repositories' TextView clk=false [431,2143][718,2186]
 EXIT=0
