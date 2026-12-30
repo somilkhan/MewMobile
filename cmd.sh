@@ -1,3 +1,3 @@
 . /tmp/w/cmd/lib.sh
-shot e5; ui e5 | head -20
-adb logcat -d | grep -E "MewMobile|CloudStreamFetch|Streams" | grep -vE "	at " | grep -iE "links-result|produced|fail|complete|timed|stream" | tail -25 | cut -c1-300
+shot e6
+adb logcat -d | grep -E "NuvioPlayer|Exo|MediaPlayerList" | grep -iE "error|position=|prepare|source" | tail -6 | cut -c1-250
