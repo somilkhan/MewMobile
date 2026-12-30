@@ -1,3 +1,3 @@
 . /tmp/w/cmd/lib.sh
-tap 540 1640 3
-ui cur | grep -iE "engine|auto|fallback|player" | head -20
+tap 540 380 3
+ui cur | head -40
