@@ -34,6 +34,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -235,6 +237,36 @@ internal fun CloudStreamHubMessageSlot(
         onAction = { controller.runMessageAction(message) },
         onDismiss = { controller.dismissMessage() },
         dismissLabel = copy.close,
-        modifier = modifier.padding(horizontal = CloudStreamHubHorizontalPadding, vertical = 8.dp),
+        modifier = modifier,
     )
+}
+
+/**
+ * Lays [content] out full size and floats the hub message bar over its bottom edge.
+ *
+ * The content keeps `propagateMinConstraints` (Settings pages expect the full-size
+ * minimum), but the message bar is a sibling in an outer Box so it is measured at its
+ * own height. Putting it in the propagating Box stretched the translucent bar over the
+ * whole screen, which looked like a scrim dimming everything behind the message.
+ */
+@Composable
+internal fun CloudStreamHubMessageHost(
+    controller: CloudStreamHubController,
+    copy: CloudStreamHubCopy,
+    bottomPadding: Dp,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize(), propagateMinConstraints = true) {
+            content()
+        }
+        CloudStreamHubMessageSlot(
+            controller = controller,
+            copy = copy,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = bottomPadding),
+        )
+    }
 }

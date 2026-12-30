@@ -9,17 +9,12 @@ package com.nuvio.app.features.settings
 //   * `mewSettingsHeaderTitleStyle(page)` – Mew header styling overrides.
 // Keep new Mew pages here so upstream merges only ever touch the single hook lines.
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubController
-import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubMessageSlot
+import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubMessageHost
 import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubOverlays
 import com.nuvio.app.features.plugins.cloudstream.ui.rememberCloudStreamHubModel
 import androidx.compose.material3.MaterialTheme
@@ -109,15 +104,12 @@ internal fun ProvideMewSettingsHost(
                 cloudStreamController.onHostVisible()
                 onDispose { cloudStreamController.onHostHidden() }
             }
-            Box(modifier = Modifier.fillMaxSize(), propagateMinConstraints = true) {
+            CloudStreamHubMessageHost(
+                controller = cloudStreamController,
+                copy = cloudStreamModel.copy,
+                bottomPadding = nuvioSafeBottomPadding(8.dp),
+            ) {
                 content()
-                CloudStreamHubMessageSlot(
-                    controller = cloudStreamController,
-                    copy = cloudStreamModel.copy,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = nuvioSafeBottomPadding(8.dp)),
-                )
             }
             CloudStreamHubOverlays(cloudStreamModel, cloudStreamController)
         }
