@@ -1,2 +1,3 @@
 . /tmp/w/cmd/lib.sh
-for i in 1 2 3 4 5 6; do shot s$i; ui s$i | grep -E "TextView" | head -6 | tr '\n' '|'; echo; sleep 4; done
+ui cur >/dev/null; tapx "Profile" cur 3
+ui cur | grep -vE "^'' View" | head -30; shot p1
