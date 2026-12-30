@@ -1,13 +1,1 @@
-text="Blue Box Season 2"
-text="Case Closed"
-text="CineStream · Airing Anime"
-text="CineStream · Top Movies"
-text="CineStream · Top Series"
-text="Dexter: Resurrection"
-text="Dune"
-text="Harry Potter"
-text="Inception"
-text="Nocturne"
-text="One Piece"
-text="Ray Gunn"
 EXIT=0
