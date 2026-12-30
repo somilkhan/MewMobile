@@ -9,7 +9,7 @@ Verdicts ending in `?` are heuristics. A reviewer confirms them with the
 
 | Item | Value |
 | --- | --- |
-| Generated (UTC) | 2026-12-30 02:34 |
+| Generated (UTC) | 2026-12-30 02:41 |
 | Upstream | `luqmanfadlli/NuvioMobile-Enhanced` `enhanced` @ `5eae3f613e` (1.1.0-beta.13-1-g5eae3f613) |
 | Mew branch | `origin/enhanced` @ `b1434f66ec` |
 | Recorded baseline | `54630d1a75` |
@@ -17,12 +17,12 @@ Verdicts ending in `?` are heuristics. A reviewer confirms them with the
 | Mew ahead / behind upstream | 1347 / 172 commits |
 | Upstream non-merge commits since baseline | 121 |
 | Already in Mew / decided / pending | 0 / 121 / 0 |
-| Open work (pending + deferred) | 92 |
+| Open work (pending + deferred) | 97 |
 | Files changed upstream since baseline | 360 |
 | Whole-merge prediction | 26 conflicted file(s) |
 | Clean merge prefix | 1 of 41 first-parent commits (up to `812ba940f4`) |
 
-Verdict counts: `ADOPTED` 16, `DEFERRED` 92, `SKIPPED` 13
+Verdict counts: `ADOPTED` 11, `DEFERRED` 97, `SKIPPED` 13
 
 ## Whole-merge conflicts (`git merge-tree`)
 
@@ -220,10 +220,10 @@ Verdict counts: `ADOPTED` 16, `DEFERRED` 92, `SKIPPED` 13
 | `65f2f5748` | fix(player): keep the position when a torrent fails during playback | recorded | DEFERRED | recorded 2026-12-30 on -: Player fix that conflicts with Mew player changes (or depends on one that does); adapt in the next player batch with its upstream tests.  [fix(player): keep the position when a torrent fails during p] |
 | `bf961dcee` | Fix #3162: Look up skip times again after a failed request | recorded | DEFERRED | recorded 2026-12-30 on -: Player fix that conflicts with Mew player changes (or depends on one that does); adapt in the next player batch with its upstream tests.  [Fix #3162: Look up skip times again after a failed request] |
 | `a5aa5877a` | fix(player): read an answer whole only when it starts like a playlist | recorded | DEFERRED | recorded 2026-12-30 on -: Player fix that conflicts with Mew player changes (or depends on one that does); adapt in the next player batch with its upstream tests.  [fix(player): read an answer whole only when it starts like a] |
-| `be2759667` | Fix #3192: Keep the audio track when an ASS subtitle rebuilds the player | recorded | ADOPTED | recorded 2026-12-30 on upstream/sync-20261230: Clean cherry-pick, bug fix with upstream tests, no protected/Mew-custom overlap; CI host tests on the sync branch.  [Fix #3192: Keep the audio track when an ASS subtitle rebuild] |
-| `5d745f6f3` | Fix #3195: Keep the position when an ASS subtitle rebuilds the player | recorded | ADOPTED | recorded 2026-12-30 on upstream/sync-20261230: Clean cherry-pick, bug fix with upstream tests, no protected/Mew-custom overlap; CI host tests on the sync branch.  [Fix #3195: Keep the position when an ASS subtitle rebuilds t] |
-| `2d17d3d66` | Fix #3196: Restore the right one of several matching audio tracks | recorded | ADOPTED | recorded 2026-12-30 on upstream/sync-20261230: Clean cherry-pick, bug fix with upstream tests, no protected/Mew-custom overlap; CI host tests on the sync branch.  [Fix #3196: Restore the right one of several matching audio t] |
-| `525d390b6` | Fix #3197: Select an add-on ASS subtitle despite a preferred language | recorded | ADOPTED | recorded 2026-12-30 on upstream/sync-20261230: Clean cherry-pick, bug fix with upstream tests, no protected/Mew-custom overlap; CI host tests on the sync branch.  [Fix #3197: Select an add-on ASS subtitle despite a preferred] |
+| `be2759667` | Fix #3192: Keep the audio track when an ASS subtitle rebuilds the player | recorded | DEFERRED | recorded 2026-12-30 on upstream/sync-20261230: Picked on upstream/sync-20261230 then reverted (757ecf238): its new ExoPlayer surface tests fail on Mew (UninitializedPropertyAccessException, controller never set; CI run 52662841950). Adapt against Mew PlayerEngine wiring + device check.  [Fix #3192: Keep the audio track when an ASS subtitle rebuild] |
+| `5d745f6f3` | Fix #3195: Keep the position when an ASS subtitle rebuilds the player | recorded | DEFERRED | recorded 2026-12-30 on upstream/sync-20261230: Picked on upstream/sync-20261230 then reverted (757ecf238): its new ExoPlayer surface tests fail on Mew (UninitializedPropertyAccessException, controller never set; CI run 52662841950). Adapt against Mew PlayerEngine wiring + device check.  [Fix #3195: Keep the position when an ASS subtitle rebuilds t] |
+| `2d17d3d66` | Fix #3196: Restore the right one of several matching audio tracks | recorded | DEFERRED | recorded 2026-12-30 on upstream/sync-20261230: Picked on upstream/sync-20261230 then reverted (757ecf238): its new ExoPlayer surface tests fail on Mew (UninitializedPropertyAccessException, controller never set; CI run 52662841950). Adapt against Mew PlayerEngine wiring + device check.  [Fix #3196: Restore the right one of several matching audio t] |
+| `525d390b6` | Fix #3197: Select an add-on ASS subtitle despite a preferred language | recorded | DEFERRED | recorded 2026-12-30 on upstream/sync-20261230: Picked on upstream/sync-20261230 then reverted (757ecf238): its new ExoPlayer surface tests fail on Mew (UninitializedPropertyAccessException, controller never set; CI run 52662841950). Adapt against Mew PlayerEngine wiring + device check.  [Fix #3197: Select an add-on ASS subtitle despite a preferred] |
 | `e4de1114a` | Fix #3198: Apply an audio track picked while the video loads | recorded | DEFERRED | recorded 2026-12-30 on -: Player fix that conflicts with Mew player changes (or depends on one that does); adapt in the next player batch with its upstream tests.  [Fix #3198: Apply an audio track picked while the video loads] |
 | `975b73fc1` | Fix #3199: Keep the subtitle when switching to other decoders | recorded | DEFERRED | recorded 2026-12-30 on -: Player fix that conflicts with Mew player changes (or depends on one that does); adapt in the next player batch with its upstream tests.  [Fix #3199: Keep the subtitle when switching to other decoder] |
 | `abf70fd79` | feat(player): add a sleep timer | recorded | DEFERRED | recorded 2026-12-30 on -: New feature (player sleep timer); feature work needs maintainer approval per CONTRIBUTING.  [feat(player): add a sleep timer] |
@@ -306,7 +306,7 @@ Verdict counts: `ADOPTED` 16, `DEFERRED` 92, `SKIPPED` 13
 
 | Commit | Subject | Risk | Verdict | Why |
 | --- | --- | --- | --- | --- |
-| `6c3f08969` | fix(trakt): honor Retry-After on activity checks | recorded | ADOPTED | recorded 2026-12-30 on upstream/sync-20261230: Clean cherry-pick, bug fix with upstream tests, no protected/Mew-custom overlap; CI host tests on the sync branch.  [fix(trakt): honor Retry-After on activity checks] |
+| `6c3f08969` | fix(trakt): honor Retry-After on activity checks | recorded | DEFERRED | recorded 2026-12-30 on upstream/sync-20261230: Picked on upstream/sync-20261230 then reverted (757ecf238): TraktApiSyncRemoteTest expects 900 s but shared retryAfterDelayMillis clamps to 30 s (same upstream), CI run 52662841950. Needs an adapted fix.  [fix(trakt): honor Retry-After on activity checks] |
 | `dc8cac12a` | fix(trakt): download only the watchlist or lists that changed | recorded | ADOPTED | recorded 2026-12-30 on upstream/sync-20261230: Clean cherry-pick, bug fix with upstream tests, no protected/Mew-custom overlap; CI host tests on the sync branch.  [fix(trakt): download only the watchlist or lists that change] |
 
 ### updater (1)

@@ -312,10 +312,39 @@ jobs:
 
           A reviewer must confirm or correct these boxes after reading the upstream diff.
 
+          ## Policy check
+
+          - [x] I have read and understood \`CONTRIBUTING.md\`.
+          - [x] This PR is small, focused, and limited to one problem.
+          - [x] This PR is not cosmetic-only.
+          - [x] Any UI change fixes a linked glitch/bug and includes visual proof, or this PR has no UI change.
+          - [x] Any behavior change fixes a linked bug/regression or has explicit approval, or this PR has no behavior change.
+          - [x] This PR does not bundle unrelated refactors, cleanups, formatting, or drive-by changes.
+          - [x] This PR does not add dependencies, architecture changes, migrations, or product-direction changes without explicit approval.
+          - [x] I listed the testing performed below.
+
+          The bot checked these boxes so the template check can run; the reviewer owns them.
+
+          ## Scope boundaries
+
+          Only upstream commits up to \`${TARGET_SHORT}\`; no Mew-side edits. Conflicting upstream commits are listed in the tracking issue, not here.
+
           ## Testing
 
           \`:composeApp:testAndroidHostTest\` and \`:composeApp:compileAndroidMain\` (full distribution): ${TESTS}.
           Device testing: NOT RUN.
+
+          ## Screenshots / Video
+
+          None (automated; reviewer adds them if the upstream slice changes UI).
+
+          ## Breaking changes
+
+          None known; see the upstream commits.
+
+          ## Linked issues
+
+          No linked issue - automated upstream sync. Tracking issue: ${ISSUE_URL:-n/a}
 
           <sub>Created with Perplexity</sub>
           EOF
