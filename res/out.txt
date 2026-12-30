@@ -1,10 +1,19 @@
-'Inception' ImageView clk=false [0,0][1080,1436]
-'Inception logo' ImageView clk=false [244,1141][836,1351]
-'Action • Science Fiction • Crime' TextView clk=false [266,1372][814,1415]
-'via CineStream · CloudStream' TextView clk=false [73,1473][568,1509]
-'Play' TextView clk=false [539,1588][610,1641]
-'Download' View clk=false [244,1756][299,1811]
-tap =Play at 574 1614
 'Close player' View clk=false [938,240][1001,303]
 'Finding stream source' TextView clk=false [126,1513][954,1549]
+grep: (standard input): binary file matches
+12-30 21:41:33.783  5138  8964 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/upload-data/logo_114.jpg
+12-30 21:41:33.793  5138  8964 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/dl?op=get_slides&length=8888&url=https://huntrexus.com/530x3l4i9i6a0000.jpg
+12-30 21:41:33.995  5138  8964 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/HG1/css/style.css
+12-30 21:41:34.102  5138  8964 I WebViewResolver: Loading WebView URL: https://mc.yandex.com/watch/102872415?wmode=7&page-url=https%3A%2F%2Fiplayerhls.com%2F530x3l4i9i6a&charset=utf-8&uah=che%0A0&browser-info=pv%3A1%3Avf%3Alu6tp7mopbjyaq1bt3q9xh8h9js1n%3Ant%3A3%3Afu%3A0%3Aen%3Autf-8%3Ala%3Aen-US%3Av%3A2760%3Acn%3A1%3Adp%3A0%3Als%3A830023605193%3Ahid%3A849352578%3Az%3A0%3Ai%3A20261230214134%3Aet%3A1798666894%3Aetms%3A1798666894096%3Ac%3A1%3Arn%3A839322562%3Arqn%3A4%3Au%3A1798666878599924665%3Aw%3A0x0%3As%3A412x915x24%3Ask%3A2.625%3Awv%3A2%3Ads%3A0%2C0%2C558%2C%2C6%2C0%2C%2C%2C%2C%2C%2C%2C%3Aco%3A0%3Ans%3A1798666893019%3Agi%3AR0ExLjEuNDU4OTA1MDI2LjE3OTg2NjY4Nzg%3D%3Aadb%3A1%3Arqnl%3A1%3Ast%3A1798666894%3At%3AInception%202010%20720p%20BluRay%20HIN-ENG%20AAC%205%201%20ESubs%20SkymoviesHD%20moe&t=clt(82)gdpr(14)gqp(%2C%2C%2C%2C%2C%2C%2C)clc(0-0-0)rqnt(1)aw(1)nvt(0)rcm(0)cdl(na)eco(84017668)ti(1)
+12-30 21:41:34.231  5138  8964 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/upload-data/logo_114.jpg
+12-30 21:41:34.241  5138  8964 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/dl?op=get_slides&length=8888&url=https://huntrexus.com/530x3l4i9i6a0000.jpg
+12-30 21:41:35.836  5138  9376 I WebViewResolver: Initial web-view request: https://iplayerhls.com/530x3l4i9i6a
+12-30 21:41:35.847  5138  8964 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/530x3l4i9i6a
+12-30 21:41:36.466  5138  8965 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/HG1/css/style.css
+12-30 21:41:37.006  5138  8964 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/player/jw8/vast.js?v=32
+12-30 21:41:37.007  5138  8966 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/player/jw8/jwplayer.core.controls.js?v=42
+12-30 21:41:37.010  5138  8964 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/player/jw8/provider.hlsjs.js?v=42
+12-30 21:41:37.327  5138  8964 I WebViewResolver: Loading WebView URL: https://mc.yandex.com/watch/102872415?wmode=7&page-url=https%3A%2F%2Fiplayerhls.com%2F530x3l4i9i6a&charset=utf-8&uah=che%0A0&browser-info=pv%3A1%3Avf%3Alu6tp7mopbjyaq1bt3q9xh8h9js1n%3Ant%3A3%3Afu%3A0%3Aen%3Autf-8%3Ala%3Aen-US%3Av%3A2760%3Acn%3A1%3Adp%3A0%3Als%3A830023605193%3Ahid%3A559065411%3Az%3A0%3Ai%3A20261230214137%3Aet%3A1798666897%3Aetms%3A1798666897289%3Ac%3A1%3Arn%3A308873638%3Arqn%3A5%3Au%3A1798666878599924665%3Aw%3A0x0%3As%3A412x915x24%3Ask%3A2.625%3Awv%3A2%3Ads%3A0%2C0%2C532%2C149%2C2%2C0%2C%2C536%2C3%2C%2C%2C%2C1314%3Aco%3A0%3Ans%3A1798666895844%3Agi%3AR0ExLjEuNDU4OTA1MDI2LjE3OTg2NjY4Nzg%3D%3Aadb%3A1%3Arqnl%3A1%3Ast%3A1798666897%3At%3AInception%202010%20720p%20BluRay%20HIN-ENG%20AAC%205%201%20ESubs%20SkymoviesHD%20moe&t=clt(405)gdpr(14)gqp(%2C%2C%2C%2C%2C%2C%2C)clc(0-0-0)rqnt(1)aw(1)nvt(0)rcm(0)cdl(na)eco(84017668)ti(1)
+12-30 21:41:37.377  5138  8964 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/upload-data/logo_114.jpg
+12-30 21:41:37.390  5138  8964 I WebViewResolver: Loading WebView URL: https://iplayerhls.com/dl?op=get_slides&length=8888&url=https://huntrexus.com/530x3l4i9i6a0000.jpg
 EXIT=0
