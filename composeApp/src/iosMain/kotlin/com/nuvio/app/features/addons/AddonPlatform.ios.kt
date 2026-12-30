@@ -1,6 +1,6 @@
 package com.nuvio.app.features.addons
 
-import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.core.build.appUserAgent
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.HttpTimeout
@@ -34,6 +34,7 @@ actual object AddonStorage {
     private const val addonKnownVersionsKey = "installed_manifest_known_versions"
     private const val addonPendingVersionsKey = "installed_manifest_pending_version_changes"
     private const val addonPendingRemoteSyncKey = "pending_remote_sync"
+    private const val pendingEditsKey = "pending_addon_edits"
 
     actual fun loadInstalledAddonUrls(profileId: Int): List<String> =
         NSUserDefaults.standardUserDefaults
@@ -96,6 +97,13 @@ actual object AddonStorage {
     actual fun setPendingRemoteSync(profileId: Int, pending: Boolean) {
         NSUserDefaults.standardUserDefaults.setBool(pending, forKey = "${addonPendingRemoteSyncKey}_$profileId")
     }
+
+    actual fun loadPendingEdits(profileId: Int): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey("${pendingEditsKey}_$profileId")
+
+    actual fun savePendingEdits(profileId: Int, payload: String?) {
+        NSUserDefaults.standardUserDefaults.setObject(payload, forKey = "${pendingEditsKey}_$profileId")
+    }
 }
 
 private fun parseEnabledStateLine(line: String): Pair<String, Boolean>? {
@@ -118,7 +126,7 @@ private val addonHttpClient = HttpClient(Darwin) {
     defaultRequest {
         // Ktor otherwise sends its own `ktor-client` User-Agent; add-ons use
         // the Nuvio identity to decide which stream variants a client can play.
-        header(HttpHeaders.UserAgent, "Nuvio/${AppVersionConfig.VERSION_NAME.ifBlank { "dev" }}")
+        if (headers[HttpHeaders.UserAgent] == null) header(HttpHeaders.UserAgent, appUserAgent)
     }
 }
 

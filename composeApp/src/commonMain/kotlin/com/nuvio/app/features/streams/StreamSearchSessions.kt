@@ -22,6 +22,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.update
@@ -87,6 +88,7 @@ internal class StreamSearchTargets(
 internal object StreamSearchSessions {
     private const val COMPLETED_TTL_MS = 15 * 60 * 1_000L
     private const val MAX_SESSIONS = 12
+    private const val SESSIONS_KEPT_ON_RELEASE = 2
 
     private val log = Logger.withTag("StreamSearchSessions")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -103,10 +105,15 @@ internal object StreamSearchSessions {
         var job: Job? = null
         var completedAtMs: Long? = null
         var invalidated = false
-        var pluginsSkipped = false
+
+        @Volatile
+        var parkedAtMs: Long? = null
 
         @Volatile
         var abandoned = false
+
+        val idleSinceMs: Long?
+            get() = completedAtMs ?: parkedAtMs
     }
 
     @Volatile
@@ -115,6 +122,13 @@ internal object StreamSearchSessions {
     private fun Session.isAbandoned(): Boolean {
         if (!abandoned && latestSession !== this && progress.subscriptionCount.value == 0) abandoned = true
         return abandoned
+    }
+
+    private suspend fun Session.awaitViewerDuringPlayback() {
+        if (!PlaybackActivity.isActive || progress.subscriptionCount.value > 0) return
+        if (parkedAtMs == null) parkedAtMs = epochMs()
+        progress.subscriptionCount.first { it > 0 }
+        parkedAtMs = null
     }
 
     /**
@@ -151,11 +165,11 @@ internal object StreamSearchSessions {
     fun releaseIdleSessions() {
         scope.launch {
             mutex.withLock {
-                val latest = sessions.keys.lastOrNull()
+                val recent = sessions.keys.toList().takeLast(SESSIONS_KEPT_ON_RELEASE)
                 val iterator = sessions.entries.iterator()
                 while (iterator.hasNext()) {
                     val (key, session) = iterator.next()
-                    if (key != latest && session.completedAtMs != null) {
+                    if (key !in recent && session.idleSinceMs != null) {
                         iterator.remove()
                         session.cancel()
                     }
@@ -198,9 +212,8 @@ internal object StreamSearchSessions {
                                 targets = targets,
                                 forceRefresh = forceRefresh,
                                 skipPlugins = {
-                                    val skip = !startedDuringPlayback && PlaybackActivity.isActive
-                                    if (skip) session.pluginsSkipped = true
-                                    skip || session.isAbandoned()
+                                    if (!startedDuringPlayback) session.awaitViewerDuringPlayback()
+                                    session.isAbandoned()
                                 },
                             ) { completion ->
                                 session.progress.update { it.copy(completions = it.completions + completion) }
@@ -231,7 +244,7 @@ internal object StreamSearchSessions {
                     is StreamLoadCompletion.PluginScraper -> completion.streams.isNotEmpty()
                 }
             }
-            val reusable = hasResults && !session.pluginsSkipped && !session.abandoned
+            val reusable = hasResults && !session.abandoned
             if (reusable) session.completedAtMs = epochMs() else sessions.remove(key)
         }
     }
@@ -241,8 +254,8 @@ internal object StreamSearchSessions {
         val iterator = sessions.entries.iterator()
         while (iterator.hasNext()) {
             val session = iterator.next().value
-            val completedAt = session.completedAtMs ?: continue
-            if (now - completedAt >= COMPLETED_TTL_MS) {
+            val idleSince = session.idleSinceMs ?: continue
+            if (now - idleSince >= COMPLETED_TTL_MS) {
                 iterator.remove()
                 session.cancel()
             }
@@ -287,7 +300,7 @@ internal object StreamSearchSessions {
 private fun CoroutineScope.launchStreamSearchTasks(
     targets: StreamSearchTargets,
     forceRefresh: Boolean,
-    skipPlugins: () -> Boolean,
+    skipPlugins: suspend () -> Boolean,
     onCompletion: (StreamLoadCompletion) -> Unit,
 ) {
     val log = Logger.withTag("StreamSearch")

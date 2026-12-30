@@ -9,7 +9,9 @@ import com.nuvio.app.core.i18n.localizedByteUnit
 import com.nuvio.app.core.ui.NuvioToastController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -117,6 +119,7 @@ class AppUpdaterController internal constructor(
                 val remoteNewer = VersionUtils.isRemoteNewer(update.tag, AppVersionConfig.VERSION_NAME)
                 val ignored = ignoredTag != null && ignoredTag == update.tag
                 val shouldShowDialog = remoteNewer && (force || !ignored)
+                val retainedPath = AppUpdaterPlatform.retainDownloadedUpdate(update.takeIf { remoteNewer })
 
                 _uiState.update { state ->
                     state.copy(
@@ -125,7 +128,7 @@ class AppUpdaterController internal constructor(
                         isUpdateAvailable = remoteNewer,
                         isDownloading = false,
                         downloadProgress = null,
-                        downloadedApkPath = state.downloadedApkPath.takeIf {
+                        downloadedApkPath = retainedPath ?: state.downloadedApkPath.takeIf {
                             remoteNewer && state.update?.tag == update.tag
                         },
                         showDialog = shouldShowDialog,
@@ -238,7 +241,7 @@ class AppUpdaterController internal constructor(
                         errorMessage = null,
                     )
                 }
-                installDownloadedUpdate()
+                if (!AppUpdaterPlatform.installsFromShareSheet) installDownloadedUpdate()
             }.onFailure { error ->
                 _uiState.update { state ->
                     state.copy(
@@ -267,6 +270,9 @@ class AppUpdaterController internal constructor(
                 val fallbackMessage = error.message ?: getString(Res.string.updates_install_failed)
                 _uiState.update { state ->
                     state.copy(
+                        downloadedApkPath = state.downloadedApkPath.takeUnless {
+                            AppUpdaterPlatform.installsFromShareSheet
+                        },
                         errorMessage = fallbackMessage,
                         showDialog = true,
                     )
@@ -337,8 +343,13 @@ class AppUpdaterController internal constructor(
     }
 }
 
+private val sharedAppUpdaterController by lazy {
+    AppUpdaterController(CoroutineScope(SupervisorJob() + Dispatchers.Main))
+}
+
 @Composable
 fun rememberAppUpdaterController(): AppUpdaterController {
+    if (AppUpdaterPlatform.installsFromShareSheet) return sharedAppUpdaterController
     val scope = rememberCoroutineScope()
     return remember(scope) { AppUpdaterController(scope) }
 }

@@ -4,7 +4,7 @@ import com.nuvio.app.core.network.API_RESPONSE_MAX_BYTES
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.core.build.appUserAgent
 import com.nuvio.app.core.diagnostics.SentryNetworkBreadcrumbInterceptor
 import com.nuvio.app.core.network.DnsOverHttpsSettingsRepository
 import com.nuvio.app.core.network.ConfiguredDnsOverHttps
@@ -49,6 +49,7 @@ actual object AddonStorage {
     private const val addonKnownVersionsKey = "installed_manifest_known_versions"
     private const val addonPendingVersionsKey = "installed_manifest_pending_version_changes"
     private const val addonPendingRemoteSyncKey = "pending_remote_sync"
+    private const val pendingEditsKey = "pending_addon_edits"
 
     private var preferences: SharedPreferences? = null
 
@@ -119,6 +120,13 @@ actual object AddonStorage {
     actual fun setPendingRemoteSync(profileId: Int, pending: Boolean) {
         preferences?.edit()?.putBoolean("${addonPendingRemoteSyncKey}_$profileId", pending)?.apply()
     }
+
+    actual fun loadPendingEdits(profileId: Int): String? =
+        preferences?.getString("${pendingEditsKey}_$profileId", null)
+
+    actual fun savePendingEdits(profileId: Int, payload: String?) {
+        preferences?.edit()?.putString("${pendingEditsKey}_$profileId", payload)?.apply()
+    }
 }
 
 private fun parseEnabledStateLine(line: String): Pair<String, Boolean>? {
@@ -174,10 +182,7 @@ private fun buildAddonHttpClient(cache: Cache? = null): OkHttpClient =
             if (request.header("User-Agent") == null) {
                 chain.proceed(
                     request.newBuilder()
-                        .header(
-                            "User-Agent",
-                            "Nuvio/${AppVersionConfig.VERSION_NAME.ifBlank { "dev" }}",
-                        )
+                        .header("User-Agent", appUserAgent)
                         .build(),
                 )
             } else {

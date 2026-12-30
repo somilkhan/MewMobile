@@ -11,6 +11,8 @@ internal expect object AddonStorage {
     fun savePendingAddonVersionChanges(profileId: Int, changes: Map<String, String>)
     fun hasPendingRemoteSync(profileId: Int): Boolean
     fun setPendingRemoteSync(profileId: Int, pending: Boolean)
+    fun loadPendingEdits(profileId: Int): String?
+    fun savePendingEdits(profileId: Int, payload: String?)
 }
 
 data class RawHttpResponse(
