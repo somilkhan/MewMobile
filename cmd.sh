@@ -1,2 +1,4 @@
 . /tmp/w/cmd/lib.sh
-adb logcat -d | grep -E "MewMobile|CloudStreamProvider|CloudStreamExtract|StreamsRepo" | grep -v "	at " | grep -iE "khd|hubcloud|extractor|link" | head -60 | cut -c1-400
+ui cur >/dev/null; tapx "Go back" cur 4
+adb shell input keyevent 4; sleep 3
+ui cur | head -60; shot r139
