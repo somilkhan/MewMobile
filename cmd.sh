@@ -1,4 +1,3 @@
 . /tmp/w/cmd/lib.sh
-sleep 40
-shot e2; ui e2 | head -30
-adb logcat -d | grep -E "CloudStream" | grep -iE "match|loadLinks|links=|episode|resolve|reject" | tail -30 | cut -c1-300
+shot e3; ui e3 | head -30
+adb logcat -d | grep -E "CloudStream|Streams" | grep -vE "^\S+ \S+ +[0-9]+ +[0-9]+ W \S+: +at |load timing|search api" | tail -60 | cut -c1-330
