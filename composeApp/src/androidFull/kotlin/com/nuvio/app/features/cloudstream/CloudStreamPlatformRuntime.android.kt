@@ -1117,6 +1117,16 @@ private class AndroidDexCloudStreamProvider(
             "cs-load-links-result provider=${api.name} completed=${completed != null} " +
                 "returned=${completed ?: "timeout"} links=${linkSnapshot.size} subtitles=${subtitleSnapshot.size}",
         )
+        if (linkSnapshot.isNotEmpty()) {
+            // Host/type/quality only: never log full URLs (they carry tokens).
+            RuntimeDiagnostics.recordLog(
+                "cs-load-links-summary provider=${api.name} " +
+                    linkSnapshot.joinToString(" | ") { link ->
+                        "${link.source}:${link.name.take(40)} host=${runCatching { java.net.URI(link.url).host }.getOrNull()} " +
+                            "type=${link.type} q=${link.quality} referer=${link.referer.isNotBlank()} headers=${link.headers.size}"
+                    },
+            )
+        }
 
         if (completed == true && linkSnapshot.isEmpty()) {
             // A provider that finished "successfully" with no links either had an
