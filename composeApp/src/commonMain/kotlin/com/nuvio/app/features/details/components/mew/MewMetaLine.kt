@@ -313,5 +313,5 @@ internal fun MewGenreLine(
 @Composable
 internal fun mewOverviewLines(classic: Int): Int {
     val length = LocalMewDetailsRender.current.look.overviewLength
-    return if (length == com.nuvio.app.features.details.MewOverviewLength.Three) classic else length.lines
+    return if (length == com.nuvio.app.features.settings.MewOverviewLength.Three) classic else length.lines
 }
