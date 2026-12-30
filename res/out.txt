@@ -1,5 +1,1 @@
-Physical size: 1080x2400
-        OrientationAware: false
-      Orientation: 0
-        OrientationAware: true
 EXIT=0
