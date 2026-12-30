@@ -66,7 +66,9 @@ object HomeRepository {
         val normalized = providerId?.trim()?.takeIf { it.isNotEmpty() }
         if (_selectedCloudStreamProviderId.value == normalized) return
         _selectedCloudStreamProviderId.value = normalized
-        refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = true)
+        // The request key includes the selected provider, so this still reloads the
+        // CloudStream shelves; it must not force-refetch every add-on catalog too.
+        refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = false)
     }
 
     /**
