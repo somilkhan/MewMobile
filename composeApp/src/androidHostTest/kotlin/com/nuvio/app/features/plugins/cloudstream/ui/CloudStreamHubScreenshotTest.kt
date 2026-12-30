@@ -70,6 +70,14 @@ class CloudStreamHubScreenshotTest {
         plugin("DocuHub", repoB, types = listOf(CloudStreamTvType.Documentary), installedVersion = null, enabled = false),
         plugin("KDramaHood", repoB, types = listOf(CloudStreamTvType.AsianDrama), installedVersion = null, enabled = false),
         plugin("OldFlix", repoB, types = listOf(CloudStreamTvType.Movie), status = CloudStreamPluginStatus.Down),
+        // Hidden by the default NSFW filter: renders the "1 hidden by NSFW filter" note.
+        plugin("AdultHub", repoB, types = listOf(CloudStreamTvType.Nsfw), installedVersion = null, enabled = false),
+        plugin(
+            "PackFlix",
+            repoA,
+            types = listOf(CloudStreamTvType.Movie),
+            errorMessage = "Installed CloudStream package SHA-256 no longer matches metadata",
+        ),
     )
 
     private val sampleState = CloudStreamUiState(
@@ -99,6 +107,11 @@ class CloudStreamHubScreenshotTest {
     @Test
     fun repositoryDetail() = shootSheet("05_repository_detail", sampleState) {
         it.routeStack.add(CloudStreamHubRoute.Repository(repoA))
+    }
+
+    @Test
+    fun integrityFailureDetail() = shootSheet("12_integrity_failure_detail", sampleState) {
+        it.routeStack.add(CloudStreamHubRoute.Plugin(samplePlugins.last().metadata.id.value))
     }
 
     @Test
