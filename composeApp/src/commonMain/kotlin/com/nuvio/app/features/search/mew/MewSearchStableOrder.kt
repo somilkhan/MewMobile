@@ -1,6 +1,7 @@
 package com.nuvio.app.features.search
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.nuvio.app.features.home.HomeCatalogSection
@@ -36,15 +37,22 @@ internal fun <T> mewStableOrder(
     return shown + fresh
 }
 
-/** Holds the displayed key order for one query. Idempotent for identical input, so recomposition-safe. */
+/**
+ * Holds the displayed key order for one query. [preview] is pure (safe in composition); [commit] records
+ * what was actually shown and is called from `SideEffect`, so a discarded composition never moves rows.
+ */
 internal class MewStableOrderTracker {
     private var shownKeys: List<String> = emptyList()
 
-    fun <T> order(incoming: List<T>, key: (T) -> String): List<T> {
-        val ordered = mewStableOrder(shownKeys, incoming, key)
-        shownKeys = ordered.map(key)
-        return ordered
+    fun <T> preview(incoming: List<T>, key: (T) -> String): List<T> = mewStableOrder(shownKeys, incoming, key)
+
+    fun <T> commit(shown: List<T>, key: (T) -> String) {
+        shownKeys = shown.map(key)
     }
+
+    /** preview + commit in one step (tests / non-Compose callers). */
+    fun <T> order(incoming: List<T>, key: (T) -> String): List<T> =
+        preview(incoming, key).also { commit(it, key) }
 }
 
 @Composable
@@ -55,5 +63,7 @@ internal fun mewStableSearchSections(
     val enabled = LocalMewSearchStableOrder.current
     val tracker = remember(query, enabled) { MewStableOrderTracker() }
     if (!enabled) return sections
-    return remember(tracker, sections) { tracker.order(sections) { it.key } }
+    val ordered = remember(tracker, sections) { tracker.preview(sections) { it.key } }
+    SideEffect { tracker.commit(ordered) { it.key } }
+    return ordered
 }
