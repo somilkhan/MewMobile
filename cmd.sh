@@ -1,5 +1,5 @@
-. /tmp/w/cmd/lib.sh
-sleep 100
-shot l1; ui l1 | head -6
-adb logcat -d | grep -E "MewMobile|CloudStreamFetch" | grep -vE "	at " | grep -iE "resolved|links-result|produced" | tail -8 | cut -c1-250
-adb logcat -d | grep MediaPlayerList | tail -1 | grep -o "state=[A-Z]*([0-9]), position=[0-9]*"
+cd /tmp; rm -rf n3; gh run download 52651679172 -R somilkhan/MewMobile -D n3 2>&1 | tail -2
+A=$(find n3 -name '*.apk' | head -1); echo $A; sha256sum $A
+adb shell am force-stop com.mew.mobile.debug
+adb install -r -g "$A" 2>&1 | tail -1
+adb shell dumpsys package com.mew.mobile.debug | grep -E "lastUpdateTime|versionName" | head -2
