@@ -1,8 +1,30 @@
-'Back' View clk=false [58,175][111,228]
-12-30 21:37:32.040  5138  5138 I MewMobile: cs-load-cache-hit id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream dataLength=78
-12-30 21:37:32.053  5138  5138 D CloudStreamDetails: CS details load: requestedType=series requestedIdLength=172 requestedDataKind=other requestedDataLength=78 producedType=series producedIdLength=172 idsMatch=true playbackDataKind=other playbackDataLength=78
-12-30 21:37:32.063  5138  5138 I MewMobile: cs-load-cache-hit id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream dataLength=79
-12-30 21:37:32.068  5138  5138 D CloudStreamDetails: CS details load: requestedType=series requestedIdLength=173 requestedDataKind=other requestedDataLength=79 producedType=series producedIdLength=173 idsMatch=true playbackDataKind=other playbackDataLength=79
-12-30 21:38:34.990  5138  5138 I MewMobile: cs-load-start id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Bollyflix dataKind=other dataLength=114
+'Inception' ImageView clk=false [0,0][1080,1436]
+'Inception' TextView clk=false [47,1299][1033,1415]
+'via Bollyflix · CloudStream' TextView clk=false [73,1473][509,1509]
+'Play' TextView clk=false [539,1588][610,1641]
+'Download' View clk=false [244,1756][299,1811]
+'Open in external player' View clk=false [423,1756][478,1811]
+'Mark as watched' View clk=false [602,1756][657,1811]
+'Add to library' View clk=false [781,1756][836,1811]
+'2010' TextView clk=false [47,1905][146,1954]
+'IMDb' ImageView clk=false [183,1909][262,1951]
+'8.8' TextView clk=false [275,1905][336,1954]
+"A troubled thief who extracts secrets from people's dreams t" TextView clk=false [47,1986][1033,2145]
+12-30 21:38:01.454  5138  8813 I MewMobile: cs-search-provider-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Bollyflix count=4
 12-30 21:38:35.061  5138  8709 I MewMobile: cs-load-timeout-config provider=BollyFlix hintMs=null effectiveMs=120000
+12-30 21:39:16.192  5138  5138 I MewMobile: cs-load-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Bollyflix episodes=0
+'Search' TextView clk=false [42,138][912,254]
+'Search' View clk=false [944,160][1007,223]
+'Inception' EditText clk=true [42,281][1038,428]
+'Clear search' View clk=false [944,324][1007,387]
+'Searching all providers' TextView clk=false [42,476][422,512]
+'Bollyflix · CloudStream' TextView clk=false [42,580][933,635]
+'Inception (2010) Dual Audio [Hindi-English] Movie 480p | 720' View clk=false [42,675][373,1165]
+'Inception (2010) Dual Audio [Hindi-English] Movie 480p | 720' TextView clk=false [42,1181][373,1224]
+'Man of War (2026) English Movie 480p | 720p | 1080p WEB-DL E' View clk=false [399,675][730,1165]
+'Man of War (2026) English Movie 480p | 720p | 1080p WEB-DL E' TextView clk=false [399,1181][730,1224]
+'Implanted (2021) Dual Audio {Hindi-English} Movie 480p | 720' View clk=false [756,675][1080,1165]
+'Implanted (2021) Dual Audio {Hindi-English} Movie 480p | 720' TextView clk=false [756,1181][1080,1224]
+'CineStream · CloudStream' TextView clk=false [42,1319][933,1374]
+'Inception' View clk=false [42,1414][373,1904]
 EXIT=0
