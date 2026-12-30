@@ -1,3 +1,1 @@
-. /tmp/w/cmd/lib.sh
-adb logcat -d | grep -aE "MewMobile" | grep -aiE "autoplay|auto-play|selected|choose|pick|play" | tail -8
-adb logcat -d | grep -aE "cs-load-links-(result|timeout)" | grep -ai cinestream | tail -3
+adb devices; adb shell getprop sys.boot_completed; adb shell pm list packages | grep -i mew; adb shell dumpsys package com.mew.mobile.debug | grep -m2 -E "versionName|lastUpdateTime"; adb exec-out screencap -p > ping.png; ls -la ping.png
