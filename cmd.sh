@@ -1,5 +1,6 @@
-. /tmp/w/cmd/lib.sh
-ui cur >/dev/null; tapx "Close" cur 2
-for i in 1 2 3 4; do adb shell input swipe 540 700 540 2000 200; done; sleep 3
-shot r176
-adb logcat -d | grep -iE "coil|AsyncImage|image.*(fail|error)" | grep -v "	at " | tail -5 | cut -c1-250
+set -x
+adb devices; adb shell getprop ro.build.version.sdk; adb shell wm size
+mkdir -p /tmp/apks && cd /tmp/apks
+gh release download pre-release -R recloudstream/cloudstream -p 'app-prerelease-release.apk' -O cs.apk --clobber && adb install -r -g cs.apk
+adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
+adb shell pm list packages | grep -E "mew|lagradost|cloudstream"
