@@ -357,6 +357,19 @@ jobs:
           if [[ -n "${existing}" ]]; then
             gh pr edit "${existing}" --repo "${repo}" --body-file body.md
           else
-            gh pr create --repo "${repo}" --draft --base "${BASE_REF}" --head "${BRANCH}" \
-              --title "chore(upstream): merge ${UPSTREAM_REF} ${TARGET_SHORT} (${KIND})" --body-file body.md
+            title="chore(upstream): merge ${UPSTREAM_REF} ${TARGET_SHORT} (${KIND})"
+            if ! gh pr create --repo "${repo}" --draft --base "${BASE_REF}" --head "${BRANCH}" \
+                --title "${title}" --body-file body.md 2> pr.err; then
+              cat pr.err >&2
+              # Repos can forbid Actions from creating PRs (Settings > Actions > Workflow permissions).
+              # The branch is pushed and tested; hand the PR to a human via the tracking issue.
+              compare="${GITHUB_SERVER_URL}/${repo}/compare/${BASE_REF}...${BRANCH}?expand=1"
+              echo "::warning::Could not open the draft PR ($(head -c 200 pr.err)). Open it from ${compare}"
+              echo "Draft PR not created by the bot; open it manually: ${compare}" >> "${GITHUB_STEP_SUMMARY}"
+              issue="${ISSUE_URL##*/}"
+              if [[ -n "${issue}" && "${issue}" =~ ^[0-9]+$ ]]; then
+                printf 'Sync branch `%s` is pushed; host tests + compile: **%s** ([run](%s)).\nThe workflow may not open PRs in this repository, so open the draft PR manually: %s\n\n<sub>Created with Perplexity</sub>\n' \
+                  "${BRANCH}" "${TESTS}" "${run_url}" "${compare}" | gh issue comment "${issue}" --repo "${repo}" --body-file -
+              fi
+            fi
           fi

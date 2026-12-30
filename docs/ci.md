@@ -22,7 +22,7 @@ do not trigger other workflows; that is why `upstream-sync.yml` runs host tests 
 
 | Workflow | Triggers | What it does |
 | --- | --- | --- |
-| `upstream-sync.yml` (Upstream Sync) | Mondays 03:00 UTC; dispatch (`upstream_ref`, `base_ref`, `create_branch`, `update_issue`) | `scripts/upstream/upstream_report.py` report (artifact + job summary) → opens/updates the `upstream-sync` tracking issue → merges the cleanly mergeable upstream slice onto `upstream/sync-<date>-<sha>` → host tests + compile on it → draft PR into `enhanced`. Never pushes to protected branches. See [upstream/README.md](upstream/README.md). |
+| `upstream-sync.yml` (Upstream Sync) | Mondays 03:00 UTC; dispatch (`upstream_ref`, `base_ref`, `create_branch`, `update_issue`) | `scripts/upstream/upstream_report.py` report (artifact + job summary) → opens/updates the `upstream-sync` tracking issue → merges the cleanly mergeable upstream slice onto `upstream/sync-<date>-<sha>` → host tests + compile on it → draft PR into `enhanced` (or, while Actions may not create PRs here, a compare link on the issue). Never pushes to protected branches. See [upstream/README.md](upstream/README.md). |
 
 ## Release
 

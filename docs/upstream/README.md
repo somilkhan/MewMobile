@@ -55,7 +55,10 @@ have no decision.
 3. sync: merges the whole upstream tip if clean, otherwise the clean prefix, onto
    `upstream/sync-<yyyymmdd>-<sha>` (`git merge --no-ff`, never rebase);
 4. host-tests: `testAndroidHostTest` + `compileAndroidMain` on that branch;
-5. draft-pr: opens or updates a draft PR into `enhanced` with the test result.
+5. draft-pr: opens or updates a draft PR into `enhanced` with the test result. This repository
+   currently does not allow Actions to create PRs (Settings → Actions → General → "Allow GitHub
+   Actions to create and approve pull requests" is off), so the job instead comments on the tracking
+   issue with a compare link for a human to open the PR.
 
 It never pushes to `enhanced` or any release branch and never merges a PR. Only the version on
 `enhanced` runs on schedule.
