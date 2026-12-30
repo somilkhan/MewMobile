@@ -46,13 +46,13 @@ class CloudLibrarySessionTest {
         ProfileRepository.selectProfile(1)
         DebridSettingsRepository.setTorboxApiKey("first")
         mockkObject(api)
-        coEvery { api.listItems(any()) } returns Result.success(listOf(item))
+        coEvery { api.listItems(any<String>()) } returns Result.success(listOf(item))
     }
 
     @AfterTest
     fun tearDown() {
         unmockkObject(api)
-        LocalAccountDataCleaner.wipe()
+        runBlocking { LocalAccountDataCleaner.wipe() }
     }
 
     private suspend fun lookup() = CloudLibraryRepository.findPlaybackTargetForProgress(item.stableKey, item.playbackVideoId(file))
