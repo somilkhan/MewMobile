@@ -1,10 +1,4 @@
-tap 'GDFlix[Direct] Interstellar (2014) IMAX {Hindi-English} 720p BluRay' at 1717 486
-12-30 23:48:28.146 I/NuvioPlayerDiag(14967): prepare begin attempt=1 source=scheme=https,host=quiet-credit-2669.xodinow623.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
-12-30 23:48:28.155 I/NuvioPlayerDiag(14967): state=BUFFERING attempt=1 elapsedMs=9 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-30 23:48:28.429 I/NuvioPlayerDiag(14967): prepare begin attempt=1 source=scheme=https,host=transfer.it,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-30 23:48:28.446 I/NuvioPlayerDiag(14967): state=BUFFERING attempt=1 elapsedMs=17 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-30 23:48:29.824 E/NuvioPlayerDiag(14967): error attempt=1 elapsedMs=1394 code=ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED cause=UnrecognizedInputFormatException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> UnrecognizedInputFormatExceptio
-12-30 23:48:29.824 E/NuvioPlayerDiag(14967): androidx.media3.exoplayer.ExoPlaybackException: Source error
-12-30 23:48:29.824 E/NuvioPlayerDiag(14967): 	at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:927)
-12-30 23:48:29.824 E/NuvioPlayerDiag(14967): 	at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:897)
+NOTFOUND 'Sources'
+NOTFOUND 'Bollyflix · CS3'
+NOTFOUND 'GDFlix[FAST CLOUD]'
 EXIT=0
