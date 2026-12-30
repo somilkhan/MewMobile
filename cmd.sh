@@ -1,3 +1,4 @@
 . /tmp/w/cmd/lib.sh
-ui cur >/dev/null; tapt "Manage Profiles" cur 3
-ui c1; shot c1
+tap 540 800 3
+ui d1
+adb shell input tap 540 700; sleep 1
