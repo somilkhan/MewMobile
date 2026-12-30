@@ -20,6 +20,7 @@ import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.features.plugins.PluginRuntimeResult
 import com.nuvio.app.features.plugins.isExcludedByPluginQualityFilter
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -164,6 +165,7 @@ internal fun mewStreamSearchExtras(
 /** Launches the Mew-only search tasks next to the upstream addon/server/plugin tasks. */
 internal fun CoroutineScope.launchMewStreamSearchTasks(
     extras: MewStreamSearchExtras,
+    onTaskCancelled: () -> Unit = {},
     onCompletion: (StreamLoadCompletion) -> Unit,
 ) {
     if (extras.cloudStreamGroups.isEmpty()) return
@@ -212,7 +214,12 @@ internal fun CoroutineScope.launchMewStreamSearchTasks(
             onCompletion(StreamLoadCompletion.Addon(group.withDebridAvailability()))
         }
         registerMewCloudStreamSearchJob(job)
-        job.invokeOnCompletion { unregisterMewCloudStreamSearchJob(job) }
+        job.invokeOnCompletion { cause ->
+            unregisterMewCloudStreamSearchJob(job)
+            // A provider stopped before it reported (e.g. the user left for the player) leaves
+            // the search partial. It must not be reused as a finished search for 15 minutes.
+            if (cause is CancellationException) onTaskCancelled()
+        }
     }
 }
 

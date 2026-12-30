@@ -419,6 +419,11 @@ data class CloudStreamEpisode(
     val description: String? = null,
     /** UPSTREAM: Episode.runTime, in minutes. */
     val runtimeMinutes: Int? = null,
+    /**
+     * UPSTREAM: AnimeLoadResponse.episodes key (DubStatus name: "Subbed", "Dubbed", "None").
+     * Null for non-anime responses. Dub and sub lists repeat the same episode numbers.
+     */
+    val dubStatus: String? = null,
 )
 
 data class CloudStreamLoadItem(

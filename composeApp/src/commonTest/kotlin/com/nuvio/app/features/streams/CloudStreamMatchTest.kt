@@ -206,7 +206,7 @@ class CloudStreamMatchTest {
     }
 
     @Test
-    fun allowsExactMovieTitleMatchWhenProviderYearIsUnknown() {
+    fun rejectsYearlessExactMovieTitleUnlessItIsTheOnlyTitleMatch() {
         val request = CloudStreamSearchRequest(
             title = "Fury",
             type = "movie",
@@ -227,9 +227,71 @@ class CloudStreamMatchTest {
             type = CloudStreamTvType.Movie,
         )
 
-        // Missing provider year is not evidence of mismatch; rejecting it causes
-        // false "No streams found" when providers omit years.
-        assertTrue(loaded.matchesCloudStreamRequest(request, searchItem))
+        // Regression (6a6a3472a): a yearless "Fury" may be the 1936 film. Without any year
+        // evidence the exact title alone must not verify a dated movie request...
+        assertFalse(loaded.matchesCloudStreamRequest(request, searchItem))
+        // ...unless it is the provider's single exact-title result, which is the only case the
+        // missing year is not ambiguous.
+        assertTrue(loaded.matchesCloudStreamRequest(request, searchItem, isUniqueTitleMatch = true))
+    }
+
+    @Test
+    fun imdbIdFromProviderIsAuthoritativeForMovieMatching() {
+        val request = CloudStreamSearchRequest(
+            title = "Fury",
+            type = "movie",
+            year = 2014,
+            season = null,
+            episode = null,
+            externalId = "tt2713180",
+        )
+        val searchItem = CloudStreamSearchItem(
+            providerId = "provider",
+            data = "fury",
+            name = "Fury",
+            type = CloudStreamTvType.Movie,
+        )
+        val sameFilm = CloudStreamLoadItem(
+            providerId = "provider",
+            data = "fury",
+            name = "Fury",
+            type = CloudStreamTvType.Movie,
+            imdbId = "tt2713180",
+        )
+        val remake = sameFilm.copy(imdbId = "tt0027652")
+
+        assertTrue(sameFilm.matchesCloudStreamRequest(request, searchItem))
+        assertFalse(remake.matchesCloudStreamRequest(request, searchItem, isUniqueTitleMatch = true))
+    }
+
+    @Test
+    fun containedTitlesAreNotStrictMatches() {
+        val results = listOf(
+            CloudStreamSearchItem(
+                providerId = "provider",
+                data = "dune-2",
+                name = "Dune: Part Two",
+                type = CloudStreamTvType.Movie,
+            ),
+            CloudStreamSearchItem(
+                providerId = "provider",
+                data = "friends-benefits",
+                name = "Friends with Benefits",
+                type = CloudStreamTvType.Movie,
+            ),
+        )
+
+        // Regression (304e4b13b): substring/token containment scored as a strict match.
+        assertTrue(
+            results.bestCloudStreamMatches(
+                CloudStreamSearchRequest(title = "Dune", type = "movie", year = 2021, season = null, episode = null),
+            ).isEmpty(),
+        )
+        assertTrue(
+            results.bestCloudStreamMatches(
+                CloudStreamSearchRequest(title = "Friends", type = "movie", year = null, season = null, episode = null),
+            ).isEmpty(),
+        )
     }
 
     @Test
@@ -639,5 +701,33 @@ class CloudStreamMatchTest {
 
         assertNotEquals(base.cacheKey, providerA.cacheKey)
         assertNotEquals(providerA.cacheKey, providerB.cacheKey)
+    }
+
+    @Test
+    fun animeDubAndSubListsResolveWithinOneVariant() {
+        fun ep(data: String, number: Int, status: String) = CloudStreamEpisode(
+            data = data,
+            name = "Episode $number · $status",
+            episode = number,
+            dubStatus = status,
+        )
+        val loaded = CloudStreamLoadItem(
+            providerId = "provider",
+            data = "show",
+            name = "Show",
+            type = CloudStreamTvType.Anime,
+            // Provider map order puts the dub first and the dub has fewer episodes.
+            episodes = listOf(ep("dub-1", 1, "Dubbed"), ep("dub-2", 2, "Dubbed")) +
+                (1..3).map { ep("sub-$it", it, "Subbed") },
+        )
+        val request = CloudStreamSearchRequest(title = "Show", type = "series", year = null, season = 1, episode = 2)
+
+        // Regression: mixed lists made S1E2 ambiguous for the unknown-season fallback.
+        assertEquals("sub-2", loaded.linkDataForCloudStreamRequest(request))
+        assertEquals(
+            "dub-1",
+            loaded.copy(episodes = loaded.episodes.filter { it.dubStatus == "Dubbed" })
+                .linkDataForCloudStreamRequest(request.copy(episode = 1)),
+        )
     }
 }
