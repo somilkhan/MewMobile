@@ -146,6 +146,7 @@ fun SearchScreen(
     val networkStatusUiState by NetworkStatusRepository.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var lastRequestedQuery by rememberSaveable { mutableStateOf<String?>(null) }
+    val mewSearchSections = mewStableSearchSections(uiState.sections, lastRequestedQuery) // Mew hook
     var observedOfflineState by remember { mutableStateOf(false) }
     val discoverInFocus by remember(query, listState) {
         derivedStateOf {
@@ -440,7 +441,7 @@ fun SearchScreen(
                                 )
                             }
                             items(
-                                items = mewStableSearchSections(uiState.sections, lastRequestedQuery).withDuplicateSafeLazyKeys { section -> section.key }, // Mew hook
+                                items = mewSearchSections.withDuplicateSafeLazyKeys { section -> section.key }, // Mew hook
                                 key = { section -> section.lazyKey },
                             ) { keyedSection ->
                                 val section = keyedSection.value
