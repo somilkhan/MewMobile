@@ -1,3 +1,5 @@
 . /tmp/w/cmd/lib.sh
-sleep 8; shot dt2; ui dt2 | grep -vE "^'' View" | head -40
-adb logcat -d | grep -iE "CS details|cs-load" | tail -6
+sleep 25; shot dt3; ui dt3 | grep -vE "^'' View" | head -12
+adb logcat -d | grep -iE "Bollyflix|BollyFlix" | grep -iE "success|fail|error|timeout" | tail -4
+adb shell input keyevent 4; sleep 3
+ui cur | grep -vE "^'' View" | head -14
