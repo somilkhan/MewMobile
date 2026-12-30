@@ -2170,8 +2170,8 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="player_external_loading_subtitles">Eklentilerden altyazılar yükleniyor...</string>
     <string name="player_external_downloading_subtitles">Altyazılar indiriliyor...</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d başlık</item>
-        <item quantity="other">%d başlık</item>
+        <item quantity="one">%1$d başlık</item>
+        <item quantity="other">%1$d başlık</item>
     </plurals>
     <string name="layout_overall_ratings">Genel Puanlar</string>
     <string name="layout_overall_ratings_sub_on">Standart ve TMDB puanları gösterilir.</string>
@@ -3203,8 +3203,8 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="mew_settings_new_badge">Yeni</string>
     <string name="mew_settings_new_badge_description">Yeni ayar</string>
     <plurals name="mew_settings_new_feature_count">
-        <item quantity="one">%d yeni</item>
-        <item quantity="other">%d yeni</item>
+        <item quantity="one">%1$d yeni</item>
+        <item quantity="other">%1$d yeni</item>
     </plurals>
     <string name="mew_hub_summary_toggles_on">%1$d / %2$d açık</string>
     <string name="mew_hub_summary_home_standard">Gelişmiş ana ekran kapalı</string>
