@@ -9,17 +9,26 @@ package com.nuvio.app.features.settings
 //   * `mewSettingsHeaderTitleStyle(page)` – Mew header styling overrides.
 // Keep new Mew pages here so upstream merges only ever touch the single hook lines.
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.nuvioSafeBottomPadding
+import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubController
+import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubMessageSlot
+import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubOverlays
+import com.nuvio.app.features.plugins.cloudstream.ui.rememberCloudStreamHubModel
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
@@ -27,8 +36,6 @@ import androidx.compose.ui.text.font.FontWeight
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.features.ai.AiAssistantSettings
 import com.nuvio.app.features.ai.AiAssistantSettingsRepository
-import com.nuvio.app.features.cloudstream.CloudStreamRepository
-import com.nuvio.app.features.streams.StreamSourcePreferencesRepository
 import com.nuvio.app.features.details.FavoritePerson
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 
@@ -71,45 +78,22 @@ internal fun ProvideMewSettingsHost(
         AiAssistantSettingsRepository.ensureLoaded()
         AiAssistantSettingsRepository.uiState
     }.collectAsStateWithLifecycle() // Mew hook
-    val cloudStreamUiState by CloudStreamRepository.uiState.collectAsState()
-    val cloudStreamAppLanguage by remember {
-        ThemeSettingsRepository.ensureLoaded()
-        ThemeSettingsRepository.selectedAppLanguage
-    }.collectAsState()
-    val cloudStreamSourcePreferences by remember {
-        StreamSourcePreferencesRepository.ensureLoaded()
-        StreamSourcePreferencesRepository.uiState
-    }.collectAsState()
-    val cloudStreamQuery = rememberSaveable { mutableStateOf("") }
-    val cloudStreamSelectedLanguage = rememberSaveable(
-        stateSaver = listSaver(save = { it.toList() }, restore = { it.toSet() }),
-    ) { mutableStateOf(emptySet<String>()) }
-    val cloudStreamSelectedType = rememberSaveable { mutableStateOf<String?>(null) }
-    val cloudStreamBulkInstallMessage = rememberSaveable { mutableStateOf<String?>(null) }
-    val cloudStreamIsBulkInstalling = remember { mutableStateOf(false) }
-    val cloudStreamSelectedRepositoryUrl = CloudStreamSettingsSelection.repositoryUrl
-    val cloudStreamSelectedPluginId = CloudStreamSettingsSelection.pluginId
-    // Subscribe this composition to the form/filter holders so changing them
-    // (e.g. typing in the plugin search field) rebuilds the settings item list.
-    cloudStreamQuery.value
-    cloudStreamSelectedLanguage.value
-    cloudStreamSelectedType.value
-    cloudStreamBulkInstallMessage.value
-    cloudStreamIsBulkInstalling.value
-    cloudStreamSelectedRepositoryUrl.value
-    cloudStreamSelectedPluginId.value
-    val cloudStreamSettings = CloudStreamSettingsContentParams(
-        uiState = cloudStreamUiState,
-        selectedAppLanguage = cloudStreamAppLanguage,
-        sourcePreferences = cloudStreamSourcePreferences,
-        query = cloudStreamQuery,
-        selectedLanguage = cloudStreamSelectedLanguage,
-        selectedType = cloudStreamSelectedType,
-        bulkInstallMessage = cloudStreamBulkInstallMessage,
-        isBulkInstalling = cloudStreamIsBulkInstalling,
-        selectedRepositoryUrl = cloudStreamSelectedRepositoryUrl,
-        selectedPluginId = cloudStreamSelectedPluginId,
-    )
+    // Mew: the shared CloudStream hub (also behind the Home FAB). Store flavors ship
+    // without CloudStream, so they never build its model.
+    val cloudStreamController = CloudStreamHubController.settings
+    val cloudStreamModel = if (AppFeaturePolicy.pluginsEnabled) {
+        rememberCloudStreamHubModel(cloudStreamController)
+    } else {
+        null
+    }
+    val cloudStreamSettings = cloudStreamModel?.let { model ->
+        CloudStreamSettingsContentParams(
+            model = model,
+            controller = cloudStreamController,
+            selectedRepositoryUrl = CloudStreamSettingsSelection.repositoryUrl.value,
+            selectedPluginId = CloudStreamSettingsSelection.pluginId.value,
+        )
+    }
     val host = MewSettingsHost(
         onDownloadsClick = onDownloadsClick,
         onContinueWatchingItemClick = onContinueWatchingItemClick,
@@ -117,7 +101,27 @@ internal fun ProvideMewSettingsHost(
         aiAssistantSettings = aiAssistantSettings,
         cloudStreamSettings = cloudStreamSettings,
     )
-    CompositionLocalProvider(LocalMewSettingsHost provides host, content = content)
+    CompositionLocalProvider(LocalMewSettingsHost provides host) {
+        if (cloudStreamModel == null) {
+            content()
+        } else {
+            DisposableEffect(cloudStreamController) {
+                cloudStreamController.onHostVisible()
+                onDispose { cloudStreamController.onHostHidden() }
+            }
+            Box(modifier = Modifier.fillMaxSize(), propagateMinConstraints = true) {
+                content()
+                CloudStreamHubMessageSlot(
+                    controller = cloudStreamController,
+                    copy = cloudStreamModel.copy,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = nuvioSafeBottomPadding(8.dp)),
+                )
+            }
+            CloudStreamHubOverlays(cloudStreamModel, cloudStreamController)
+        }
+    }
 }
 
 /** Mew pages rendered by [mewSettingsPageContent] outside the section-driven content. */
