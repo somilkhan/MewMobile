@@ -1,5 +1,5 @@
-tap =Got it at 1542 527
-'Viewing full screen' TextView clk=false [765,137][1763,327]
-'To exit, swipe down from the top.' TextView clk=false [765,327][1763,417]
-'Got it' Button clk=true [1427,464][1658,590]
+Physical size: 1080x2400
+        OrientationAware: false
+      Orientation: 0
+        OrientationAware: true
 EXIT=0
