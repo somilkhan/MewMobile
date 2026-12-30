@@ -337,7 +337,7 @@ private fun LazyListScope.homeSourceItems(model: CloudStreamHubModel, controller
             CloudStreamHubSectionTitle(copy.groupHeader(group.displayName, group.plugins.size))
         }
         items(group.plugins, key = { "cs_hub_home_${it.metadata.id.value}" }) { plugin ->
-            HomeSourceCard(plugin, model, controller, group.displayName)
+            HomeSourceCard(plugin, model, controller)
         }
     }
 }
@@ -347,16 +347,15 @@ private fun HomeSourceCard(
     plugin: CloudStreamPluginItem,
     model: CloudStreamHubModel,
     controller: CloudStreamHubController,
-    repositoryName: String,
 ) {
     val copy = model.copy
     val presentation = model.presentation(plugin)
     val active = model.snapshot.homeSelection.checkedProviderId == plugin.metadata.id.value
     val subtitle = when {
-        active -> copy.homeSourceActive(repositoryName)
-        plugin.isRunnable -> copy.homeSourceTap(repositoryName)
-        presentation.canToggle && !plugin.enabled -> copy.homeSourceDisabled(repositoryName)
-        else -> copy.homeSourceBlocked(repositoryName)
+        active -> copy.homeSourceActive
+        plugin.isRunnable -> copy.homeSourceTap
+        presentation.canToggle && !plugin.enabled -> copy.homeSourceDisabled
+        else -> copy.homeSourceBlocked
     }
     CloudStreamHubCard(
         modifier = Modifier
@@ -377,6 +376,7 @@ private fun HomeSourceCard(
                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                 } else {
                     Switch(
+                        colors = cloudStreamSwitchColors(),
                         checked = plugin.enabled,
                         enabled = presentation.canToggle || plugin.enabled,
                         onCheckedChange = { controller.setEnabled(plugin, it) },
@@ -705,6 +705,7 @@ internal fun CloudStreamPluginRow(
             if (plugin.isInstalled && !plugin.isInstalling) {
                 Spacer(Modifier.width(4.dp))
                 Switch(
+                    colors = cloudStreamSwitchColors(),
                     checked = plugin.enabled,
                     enabled = presentation.canToggle || plugin.enabled,
                     onCheckedChange = { controller.setEnabled(plugin, it) },
@@ -770,6 +771,7 @@ private fun LazyListScope.repositoryItems(model: CloudStreamHubModel, controller
                         Text(copy.autoUpdateDescription, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.textSecondary)
                     }
                     Switch(
+                        colors = cloudStreamSwitchColors(),
                         checked = state.autoUpdatesEnabled,
                         onCheckedChange = CloudStreamRepository::setAutoUpdatesEnabled,
                         modifier = Modifier.semantics { contentDescription = copy.autoUpdateTitle },
@@ -1185,6 +1187,7 @@ private fun PluginDetailControls(
         if (plugin.isInstalled) {
             ControlRow(title = copy.enabledLabel, description = copy.enabledDescription) {
                 Switch(
+                    colors = cloudStreamSwitchColors(),
                     checked = plugin.enabled,
                     enabled = !plugin.isInstalling && (presentation.canToggle || plugin.enabled),
                     onCheckedChange = { controller.setEnabled(plugin, it) },
@@ -1196,6 +1199,7 @@ private fun PluginDetailControls(
         }
         ControlRow(title = copy.pinLabel, description = copy.pinDescription) {
             Switch(
+                colors = cloudStreamSwitchColors(),
                 checked = model.isPinned(plugin),
                 onCheckedChange = { controller.togglePinned(plugin, it) },
                 modifier = Modifier.semantics { contentDescription = copy.pinLabel },

@@ -111,6 +111,14 @@ class CloudStreamHubScreenshotTest {
     ) { it.tab = CloudStreamHubTab.Extensions }
 
     @Test
+    @Config(fontScale = 1.3f)
+    fun homeTabLargeFont() = shootSheet("10_home_tab_font130", sampleState, selected = samplePlugins.first().metadata.id.value)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun extensionsTabLargeFont() = shootSheet("11_extensions_tab_font130", sampleState) { it.tab = CloudStreamHubTab.Extensions }
+
+    @Test
     fun settingsSurface() {
         val controller = CloudStreamHubController(CloudStreamHubSurface.Settings)
         val model = model(sampleState, controller, selected = null)

@@ -540,6 +540,6 @@ private fun AdvancedSwitchRow(title: String, description: String, checked: Boole
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.textSecondary)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = onChange, colors = cloudStreamSwitchColors())
     }
 }

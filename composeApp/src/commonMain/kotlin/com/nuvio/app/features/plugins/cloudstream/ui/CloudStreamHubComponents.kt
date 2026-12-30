@@ -30,6 +30,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -497,3 +499,15 @@ internal fun CloudStreamDetailLine(label: String, value: String, valueColor: Col
 /** Marks a node as selected for accessibility (used on Home source cards). */
 internal fun Modifier.cloudStreamSelectedSemantics(isSelected: Boolean): Modifier =
     semantics { selected = isSelected }
+
+/** Same switch colors as the Settings rows (SettingsComponents), so hub toggles match the app. */
+@Composable
+internal fun cloudStreamSwitchColors(): SwitchColors {
+    val colors = MaterialTheme.nuvio.colors
+    return SwitchDefaults.colors(
+        checkedThumbColor = colors.onAccent,
+        checkedTrackColor = colors.accent,
+        uncheckedThumbColor = colors.textMuted,
+        uncheckedTrackColor = colors.borderDefault,
+    )
+}

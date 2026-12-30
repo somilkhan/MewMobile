@@ -452,10 +452,11 @@ internal class CloudStreamHubCopy private constructor(
         CloudStreamPluginBlocker.Incompatible -> t("This extension can't run on this device.", "Bu uzantı bu cihazda çalışamaz.")
     }
 
-    fun homeSourceActive(repository: String): String = t("$repository · Active on Home", "$repository · Ana sayfada aktif")
-    fun homeSourceTap(repository: String): String = t("$repository · Tap to show on Home", "$repository · Ana sayfada göstermek için dokunun")
-    fun homeSourceDisabled(repository: String): String = t("$repository · Off · Tap to turn on", "$repository · Kapalı · Açmak için dokunun")
-    fun homeSourceBlocked(repository: String): String = t("$repository · Can't run · Tap for details", "$repository · Çalışamıyor · Ayrıntılar için dokunun")
+    // Rows sit under their repository header, so the subtitle carries only the state.
+    val homeSourceActive: String get() = t("Active on Home", "Ana sayfada aktif")
+    val homeSourceTap: String get() = t("Tap to show on Home", "Ana sayfada göstermek için dokunun")
+    val homeSourceDisabled: String get() = t("Off · Tap to turn on", "Kapalı · Açmak için dokunun")
+    val homeSourceBlocked: String get() = t("Can't run · Tap for details", "Çalışamıyor · Ayrıntılar için dokunun")
     val showingAll: String get() = t("Home now shows all extensions", "Ana sayfa artık tüm uzantıları gösteriyor")
     fun showingProvider(name: String): String = t("Home now shows $name", "Ana sayfa artık $name gösteriyor")
     fun groupHeader(name: String, count: Int): String = "$name ($count)"
