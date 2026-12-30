@@ -7,6 +7,7 @@ import com.nuvio.app.core.storage.ProfileScopedKey
 internal actual object NuvioEnhancedSettingsStorage {
     private const val preferencesName = "nuvio_enhanced_settings"
     private const val payloadKey = "enhanced_settings_payload"
+    private const val studioPayloadKey = "mew_studio_payload"
 
     private var preferences: SharedPreferences? = null
 
@@ -22,5 +23,15 @@ internal actual object NuvioEnhancedSettingsStorage {
             ?.edit()
             ?.putString(ProfileScopedKey.of(payloadKey), payload)
             ?.commit()
+    }
+
+    actual fun loadStudioPayload(profileId: Int): String? =
+        preferences?.getString(ProfileScopedKey.of(studioPayloadKey, profileId), null)
+
+    actual fun saveStudioPayload(profileId: Int, payload: String) {
+        preferences
+            ?.edit()
+            ?.putString(ProfileScopedKey.of(studioPayloadKey, profileId), payload)
+            ?.apply()
     }
 }

@@ -723,6 +723,7 @@ private fun MobileSettingsScreen(
             onReorder = ::moveSettingsListRow,
         ) {
             if (profileDrawsOwnChrome) {
+            } else if (showInternalHeader && page.isMewStudioPage) { stickyHeader { MewStudioStickyHeader(page, onBack = { onNavigateBack() }) } // Mew hook
             } else if (showInternalHeader) {
                 stickyHeader {
                     val previousPage = page.previousPage()
