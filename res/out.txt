@@ -1,2 +1,8 @@
 'Back' View clk=false [58,175][111,228]
+12-30 21:37:32.040  5138  5138 I MewMobile: cs-load-cache-hit id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream dataLength=78
+12-30 21:37:32.053  5138  5138 D CloudStreamDetails: CS details load: requestedType=series requestedIdLength=172 requestedDataKind=other requestedDataLength=78 producedType=series producedIdLength=172 idsMatch=true playbackDataKind=other playbackDataLength=78
+12-30 21:37:32.063  5138  5138 I MewMobile: cs-load-cache-hit id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream dataLength=79
+12-30 21:37:32.068  5138  5138 D CloudStreamDetails: CS details load: requestedType=series requestedIdLength=173 requestedDataKind=other requestedDataLength=79 producedType=series producedIdLength=173 idsMatch=true playbackDataKind=other playbackDataLength=79
+12-30 21:38:34.990  5138  5138 I MewMobile: cs-load-start id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Bollyflix dataKind=other dataLength=114
+12-30 21:38:35.061  5138  8709 I MewMobile: cs-load-timeout-config provider=BollyFlix hintMs=null effectiveMs=120000
 EXIT=0
