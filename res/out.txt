@@ -1,4 +1,8 @@
-NOTFOUND 'Sources'
-NOTFOUND 'Bollyflix · CS3'
-NOTFOUND 'GDFlix[FAST CLOUD]'
+tapx 'Go back' at 1200 757
+tap 'Interstellar (2014) iMAX-BluRay' at 207 2276
+text="Continue Watching"
+content-desc="Interstellar"
+text="Interstellar"
+text="2h 41m left"
+NOTFOUND 'Play'
 EXIT=0
