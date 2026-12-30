@@ -7,6 +7,9 @@
   CloudStreamMatchTest (fixed on cs3); home additionally fails MewHomeStudioModelsTest x2. Home variants not yet wired; review rulings pending.
 - Upstream: merge-base 54630d1a7 (2026-12-22); upstream tip 0df8c3320 (1.1.0) is 182 commits ahead. sync-20261230 branches unmerged.
 
+## Harness quick reference
+See AGENTS.md on cs3 (authoritative). Emulator: push to ci/remote-emulator boots API34; commit cmd.sh to ci/emu-cmd3; results land on ci/emu-out3. No tunnels.
+
 ## Active assignments
 | Agent | Branch | Deliverable |
 |---|---|---|
