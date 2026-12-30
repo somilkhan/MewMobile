@@ -25,3 +25,5 @@ See the final report; summary: repo add/install, multi-provider search, MoviesDr
 - Merged integrate/cloudstream-arch (081d2bcae, clean). CI 52663796546 green, installed.
 - S2E3: Bollyflix now loads S02 page (13 eps) first, finds episode, loadLinks=0 (gdflix 403, provider/network). MoviesDrive 3 links. Playback READY via CineStream HLS after CineTmdb 120s timeout — by design (opened provider preferred).
 - User phone report forwarded to hub agent: full-screen dim behind snackbars, integrity "failed" vs "SHA-256 verified" contradiction, Retry no-op, Reinstall missing, NSFW filter request.
+- 17a76ce69: provider order by DeviceLanguagePreferences (was hardcoded "tr" first) + test. KickTR adapter is real (KickTrCloudStreamProvider) -> left as is.
+- Profile isolation VERIFIED on device: new profile "Kid" -> 0 repos/0 extensions, "No content sources"; switching back to Tester keeps CS home + Continue Watching.
