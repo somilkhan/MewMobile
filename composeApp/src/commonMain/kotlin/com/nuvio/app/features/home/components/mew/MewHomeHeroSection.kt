@@ -87,6 +87,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.nuvio.app.core.media.HighResArtwork
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.build.TrailerPlaybackMode
 import com.nuvio.app.core.format.extractReleaseYearForDisplay
@@ -524,6 +525,7 @@ internal fun MewHomeHeroSection(
                             val layerDetailMeta = detailMetas[layerItemKey]
                                 ?: MetaDetailsRepository.peek(type = layerItem.type, id = layerItem.id)
                             AsyncImage(
+                                onError = HighResArtwork::onLoadError,
                                 model = layerItem.heroArtworkUrl(
                                     source = currentArtworkSource,
                                     detailMeta = layerDetailMeta,
@@ -750,7 +752,8 @@ private fun MetaPreview.heroArtworkUrl(
     val previewBackdrop = banner?.takeIf(String::isNotBlank)
     val previewPoster = poster?.takeIf(String::isNotBlank)
 
-    return when (source) {
+    // Mew: full-screen surface -> largest artwork variant (falls back if it fails to load).
+    return HighResArtwork.forLargeSurface(when (source) {
         NuvioHeroArtworkSource.Backdrop ->
             if (allowPreviewFallback) {
                 detailBackdrop ?: previewBackdrop ?: detailPoster ?: previewPoster
@@ -763,7 +766,7 @@ private fun MetaPreview.heroArtworkUrl(
             } else {
                 detailPoster ?: detailBackdrop
             }
-    }
+    })
 }
 
 private fun homeHeroRefreshEase(progress: Float): Float {
@@ -1024,6 +1027,7 @@ private fun StreamingShowcaseHeroPage(
             },
     ) {
         AsyncImage(
+            onError = HighResArtwork::onLoadError,
             model = artworkUrl,
             contentDescription = title,
             modifier = Modifier
@@ -2041,6 +2045,7 @@ private fun PosterArtHeroPage(
             },
     ) {
         AsyncImage(
+            onError = HighResArtwork::onLoadError,
             model = artworkUrl,
             contentDescription = title,
             modifier = Modifier
@@ -2238,6 +2243,7 @@ private fun PosterHeroMotionPreviewLayer(
             .graphicsLayer { this.alpha = alpha.coerceIn(0f, 1f) },
     ) {
         AsyncImage(
+            onError = HighResArtwork::onLoadError,
             model = previewImageUrl,
             contentDescription = null,
             modifier = Modifier
