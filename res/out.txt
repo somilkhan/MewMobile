@@ -1,8 +1,15 @@
-tapx 'Go back' at 1200 757
-tap 'Interstellar (2014) iMAX-BluRay' at 207 2276
 text="Continue Watching"
 content-desc="Interstellar"
 text="Interstellar"
 text="2h 41m left"
+content-desc="Inception"
+text="Inception"
+NOTFOUND 'Search'
+tapx 'Search' at 425 2216
+NOTFOUND 'Interstellar (2014) iMAX-BluRay'
+text="Search"
+content-desc="Search"
+text="InterstellarInterstellar"
+content-desc="Clear search"
 NOTFOUND 'Play'
 EXIT=0
