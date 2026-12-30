@@ -45,8 +45,6 @@ internal object TraktSyncRepository : TrackingProfileStore {
         TraktAuthRepository.ensureLoaded()
         TraktAuthRepository.isAuthenticated.value
     }
-    internal var accountKey: () -> String? = { TraktAuthRepository.currentAccountKey() }
-    internal var activityLimits = TraktActivityLimits()
     internal var storage: TraktSyncPayloadStore = PlatformTraktSyncPayloadStore
     internal var activeProfileId: () -> Int = { ProfileRepository.activeProfileId }
     internal var now: () -> Long = TraktPlatformClock::nowEpochMs
@@ -136,23 +134,21 @@ internal object TraktSyncRepository : TrackingProfileStore {
         awaitLoaded()
         val generation = profileGeneration
         val profileId = activeProfileId()
-        var account: String? = null
         refreshGate.runIfNeeded(
             profileGeneration = generation,
             shouldRun = {
-                if (!isCurrent(profileId, generation) || !isAuthenticated()) return@runIfNeeded false
-                account = accountKey()
-                if (activityLimits.isLimited(profileId, account)) return@runIfNeeded false
                 val current = _state.value
-                shouldRunTraktRefresh(
-                    intent = intent,
-                    lastCheckedAtEpochMs = current.snapshot.lastCheckedAtEpochMs,
-                    nowEpochMs = now(),
-                    failedAtEpochMs = current.failedAtEpochMs,
-                )
+                isAuthenticated() &&
+                    isCurrent(profileId, generation) &&
+                    shouldRunTraktRefresh(
+                        intent = intent,
+                        lastCheckedAtEpochMs = current.snapshot.lastCheckedAtEpochMs,
+                        nowEpochMs = now(),
+                        failedAtEpochMs = current.failedAtEpochMs,
+                    )
             },
         ) {
-            refreshSnapshot(profileId, generation, account)
+            refreshSnapshot(profileId, generation)
         }
     }
 
@@ -184,7 +180,7 @@ internal object TraktSyncRepository : TrackingProfileStore {
         }
     }
 
-    private suspend fun refreshSnapshot(profileId: Int, generation: Long, account: String?) = snapshotMutex.withLock {
+    private suspend fun refreshSnapshot(profileId: Int, generation: Long) = snapshotMutex.withLock {
         if (!isCurrent(profileId, generation)) return@withLock
         val previous = _state.value
         _state.value = previous.copy(isLoading = true)
@@ -195,9 +191,6 @@ internal object TraktSyncRepository : TrackingProfileStore {
             throw error
         } catch (error: Throwable) {
             log.w { "Trakt sync failed: ${error.message}" }
-            if (error is TraktActivityRateLimit) {
-                activityLimits.record(profileId, account, error.retryAfterMs)
-            }
             if (isCurrent(profileId, generation)) {
                 _state.value = previous.copy(
                     isLoading = false,

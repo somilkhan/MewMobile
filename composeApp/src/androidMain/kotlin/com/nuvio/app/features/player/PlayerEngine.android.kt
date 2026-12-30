@@ -1005,9 +1005,8 @@ private fun ExoPlayerSurface(
     }
 
     fun preserveAudioSelectionForReload(reason: String) {
-        // Without tracks yet, a selection still waiting from the previous reload is the one to keep.
-        val selection = exoPlayer.captureSelectedTrack(C.TRACK_TYPE_AUDIO) ?: return
         pendingAudioTrackSelection.clear()
+        val selection = exoPlayer.captureSelectedTrack(C.TRACK_TYPE_AUDIO) ?: return
         pendingAudioTrackSelection.add(selection)
         Log.d(TAG, "$reason: preserving audio track index=${selection.index} id=${selection.id}")
     }
@@ -1232,8 +1231,6 @@ private fun ExoPlayerSurface(
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                // The start position is for the next player.
-                if (isBeingReplaced) return
                 val stateName = when (playbackState) {
                     Player.STATE_IDLE -> "IDLE"
                     Player.STATE_BUFFERING -> "BUFFERING"
@@ -1353,11 +1350,7 @@ private fun ExoPlayerSurface(
                 }
             }
 
-            private var isBeingReplaced = false
-
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
-                // The pending selections are for the next player.
-                if (isBeingReplaced) return
                 Log.d(TAG, "onTracksChanged: ${tracks.groups.size} groups total")
                 InAppLogger.info("ExoPlayer/Android", "tracksChanged groups=${tracks.groups.size}")
                 val selectedTextTrackKey = selectedTextTrackKey(tracks)
@@ -1420,9 +1413,7 @@ private fun ExoPlayerSurface(
                             pendingSubtitleTrackIndex.clear()
                             pendingSubtitleTrackIndex.add(selectedSubIdx)
                         }
-                        preserveAudioSelectionForReload("ASS video effect")
                         fallbackStartPositionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
-                        isBeingReplaced = true
                         videoEffectsNeeded = true
                     }
                 }
@@ -1745,8 +1736,6 @@ private fun ExoPlayerSurface(
                 }
 
                 override fun applyAudioLanguagePreferences(languages: List<String>) {
-                    // Only called without a chosen track, so an automatic one must not outlive its languages.
-                    pendingAudioTrackSelection.clear()
                     exoPlayer.trackSelectionParameters = exoPlayer.trackSelectionParameters
                         .buildUpon()
                         .clearOverridesOfType(C.TRACK_TYPE_AUDIO)
@@ -1867,8 +1856,6 @@ private fun ExoPlayerSurface(
                             .buildUpon()
                             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                             .clearOverridesOfType(C.TRACK_TYPE_TEXT)
-                            // The role only counts without a preferred language, which this track can't match.
-                            .setPreferredTextLanguage(null)
                             .setPreferredTextRoleFlags(C.ROLE_FLAG_SUBTITLE)
                             .build()
                         Log.d(TAG, "setSubtitleUri: track params set before prepare, textDisabled=${exoPlayer.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)}")
@@ -4454,14 +4441,10 @@ private data class TrackSelectionSnapshot(
 )
 
 private fun ExoPlayer.captureSelectedTrack(trackType: Int): TrackSelectionSnapshot? {
-    // A track that was just requested isn't selected in currentTracks yet.
-    val requested = currentTracks.groups.firstOrNull {
-        it.type == trackType && it.mediaTrackGroup in trackSelectionParameters.overrides
-    }
     var idx = 0
     for (group in currentTracks.groups) {
         if (group.type != trackType) continue
-        if (group == requested || requested == null && group.isSelected) {
+        if (group.isSelected) {
             val format = group.mediaTrackGroup.getFormat(0)
             return TrackSelectionSnapshot(
                 trackType = trackType,
@@ -4481,21 +4464,17 @@ private fun ExoPlayer.captureSelectedTrack(trackType: Int): TrackSelectionSnapsh
 }
 
 private fun ExoPlayer.restoreTrackSelection(selection: TrackSelectionSnapshot): Boolean {
-    // Several tracks can match, so the one at the same position goes first.
-    fun selectMatch(description: String, matches: (Format) -> Boolean): Boolean =
-        selectTrackByPredicate(selection.trackType, "index=${selection.index} $description") { idx, format ->
-            idx == selection.index && matches(format)
-        } || selectTrackByPredicate(selection.trackType, description) { _, format -> matches(format) }
-
     selection.id?.takeIf { it.isNotBlank() }?.let { id ->
-        val restored = selectMatch("id=$id") { format -> format.id == id }
+        val restored = selectTrackByPredicate(selection.trackType, "id=$id") { _, format ->
+            format.id == id
+        }
         if (restored) {
             return true
         }
     }
 
     selection.label?.takeIf { it.isNotBlank() }?.let { label ->
-        val restored = selectMatch("label=$label") { format ->
+        val restored = selectTrackByPredicate(selection.trackType, "label=$label") { _, format ->
             format.label.equals(label, ignoreCase = true) &&
                 (selection.language.isNullOrBlank() ||
                     format.language.equals(selection.language, ignoreCase = true))

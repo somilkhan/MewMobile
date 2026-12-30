@@ -2,7 +2,6 @@ package com.nuvio.app.features.trakt
 
 import kotlinx.coroutines.runBlocking
 import kotlin.time.Instant
-import kotlin.time.TestTimeSource
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -83,8 +82,6 @@ internal val traktTestJson = Json { ignoreUnknownKeys = true; encodeDefaults = f
 
 internal class MemoryTraktSyncStore : TraktSyncPayloadStore {
     var profile = 1
-    var account: String? = null
-    val timeSource = TestTimeSource()
     val payloads = mutableMapOf<Int, String>()
     val playback = mutableMapOf<Int, String>()
     var saves = 0
@@ -116,7 +113,7 @@ internal class MemoryTraktSyncStore : TraktSyncPayloadStore {
 internal open class FakeTraktSyncRemote(
     var activities: TraktSyncActivities = TraktSyncActivities(all = "2026-12-09T09:00:00.000Z"),
 ) : TraktSyncRemote {
-    var failure: Exception? = null
+    var fail = false
     var activitiesCalls = 0
     var movies = listOf(shawshank)
     var shows = listOf(sugar)
@@ -125,7 +122,7 @@ internal open class FakeTraktSyncRemote(
 
     override suspend fun fetchActivities(): TraktSyncActivities {
         activitiesCalls += 1
-        failure?.let { throw it }
+        if (fail) throw IllegalStateException("offline")
         return activities
     }
     override suspend fun fetchWatchedMovies() = movies
@@ -146,8 +143,6 @@ internal fun resetTraktSyncRepository(
     TraktSyncRepository.clearLocalState()
     TraktSyncRepository.engine = TraktSyncEngine(remote, now)
     TraktSyncRepository.isAuthenticated = { authenticated }
-    TraktSyncRepository.accountKey = { store.account }
-    TraktSyncRepository.activityLimits = TraktActivityLimits(store.timeSource)
     TraktSyncRepository.now = now
     return store
 }
