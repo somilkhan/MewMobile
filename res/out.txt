@@ -1,9 +1,10 @@
-apk=
-Performing Streamed Install
-adb: filename doesn't end .apk or .apex: 
+a.bin: Android package (APK), with gradle app-metadata.properties
+-rw-r--r-- 1 runner runner 275526613 Dec 30 23:11 a.bin
+adb: failed to install app.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package com.mew.mobile.debug signatures do not match newer version; ignoring!]
+
     versionName=1.2.0
     lastUpdateTime=2026-12-30 21:18:38
-/sdcard/u.xml: 1 file pulled, 0 skipped. 11.9 MB/s (24560 bytes in 0.002s)
+/sdcard/u.xml: 1 file pulled, 0 skipped. 18.3 MB/s (24560 bytes in 0.001s)
 text="Continue Watching"
 content-desc="Inception"
 text="Inception"
@@ -16,21 +17,4 @@ content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
 text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
 content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
 text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Bollywood Movies"
-content-desc="View All"
-content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-content-desc="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-content-desc="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Hollywood Movies"
-content-desc="Your Mother Your Mother Your Mother (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
-content-desc="The Night Mother Returns Home (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
-content-desc="Kill Me Again (2025) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
-content-desc="CloudStream extensions. Home source: All extensions"
-content-desc="Home"
-content-desc="Search"
-content-desc="Library"
-content-desc="Profile"
 EXIT=0
