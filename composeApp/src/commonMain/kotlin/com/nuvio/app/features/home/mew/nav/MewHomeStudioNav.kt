@@ -32,6 +32,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -78,6 +80,11 @@ import nuvio.composeapp.generated.resources.mew_home_nav_close_menu
 import nuvio.composeapp.generated.resources.mew_home_nav_expand
 import nuvio.composeapp.generated.resources.mew_home_nav_open_menu
 import nuvio.composeapp.generated.resources.sidebar_search
+import nuvio.composeapp.generated.resources.sidebar_library
+import nuvio.composeapp.generated.resources.compose_nav_home
+import nuvio.composeapp.generated.resources.compose_nav_search
+import nuvio.composeapp.generated.resources.compose_nav_library
+import nuvio.composeapp.generated.resources.compose_nav_profile
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -438,6 +445,48 @@ private fun MinimizeToOrb(
             contentAlignment = Alignment.Center,
         ) {
             NavItemIcon(current, tokens.colors.accent)
+        }
+    }
+}
+
+/**
+ * Static Studio preview of a nav look (no scroll chrome): the real variant bodies with the app's own
+ * Home / Search / Library / Profile destinations. Classic renders nothing (the page shows the upstream note).
+ */
+@Composable
+internal fun MewHomeStudioNavPreview(style: MewNavStyle, searchSide: MewNavSearchSide, modifier: Modifier = Modifier) {
+    if (style == MewNavStyle.Classic || style !in MEW_STUDIO_NAV_STYLES) return
+    val tint = MaterialTheme.nuvio.colors.textPrimary
+    val items = listOf(
+        FloatingNavigationItem(
+            label = stringResource(Res.string.compose_nav_home), selected = true, onClick = {},
+            icon = Icons.Filled.Home,
+        ),
+        FloatingNavigationItem(
+            label = stringResource(Res.string.compose_nav_search), selected = false, onClick = {},
+            drawable = Res.drawable.sidebar_search,
+        ),
+        FloatingNavigationItem(
+            label = stringResource(Res.string.compose_nav_library), selected = false, onClick = {},
+            drawable = Res.drawable.sidebar_library,
+        ),
+        FloatingNavigationItem(
+            label = stringResource(Res.string.compose_nav_profile), selected = false, onClick = {},
+            content = { _, color ->
+                androidx.compose.material3.Icon(
+                    Icons.Filled.AccountCircle,
+                    contentDescription = null,
+                    tint = color ?: tint,
+                )
+            },
+        ),
+    )
+    val searchStart = searchSide == MewNavSearchSide.Start
+    Box(modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.BottomCenter) {
+        if (style == MewNavStyle.Orb) {
+            OrbNav(items, Modifier.align(if (searchStart) Alignment.BottomStart else Alignment.BottomEnd), alignEnd = !searchStart)
+        } else {
+            NavVariantBody(style, items, Modifier, searchStart)
         }
     }
 }

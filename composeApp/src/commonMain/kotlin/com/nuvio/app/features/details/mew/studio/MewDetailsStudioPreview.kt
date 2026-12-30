@@ -1,0 +1,205 @@
+package com.nuvio.app.features.details
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.nuvio.app.core.ui.MewStudioPreviewViewport
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.details.components.MewDetailHero
+import com.nuvio.app.features.details.components.MewDetailHeroArgs
+import com.nuvio.app.features.home.HomeRepository
+import com.nuvio.app.features.home.MetaPreview
+import com.nuvio.app.features.settings.MewDetailsLivePreview
+import com.nuvio.app.features.settings.MewStudioResolved
+import com.nuvio.app.features.settings.rememberMewLivePreviewState
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.mew_studio_details_preview_empty
+import org.jetbrains.compose.resources.stringResource
+
+// Live previews for the details Studio pages: real Home titles rendered through the real details composables.
+
+/** A real loaded Home title as [MetaDetails] (no network; only the fields Home already has). */
+internal fun MetaPreview.mewStudioPreviewMeta(): MetaDetails = MetaDetails(
+    id = id,
+    type = type,
+    name = name,
+    poster = poster,
+    background = banner ?: landscapePoster ?: poster,
+    logo = logo,
+    description = description,
+    releaseInfo = releaseInfo,
+    status = status,
+    imdbRating = imdbRating,
+    ageRating = ageRating,
+    runtime = runtime,
+    genres = genres,
+    language = language,
+)
+
+@Composable
+internal fun rememberMewStudioPreviewMeta(): MetaDetails? {
+    val state by HomeRepository.uiState.collectAsState()
+    return remember(state.heroItems, state.sections) {
+        (state.heroItems.firstOrNull { !it.banner.isNullOrBlank() }
+            ?: state.sections.firstNotNullOfOrNull { section -> section.items.firstOrNull { !it.banner.isNullOrBlank() } }
+            ?: state.heroItems.firstOrNull())
+            ?.mewStudioPreviewMeta()
+    }
+}
+
+@Composable
+internal fun MewStudioDetailsEmptyPreview(modifier: Modifier) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(
+            text = stringResource(Res.string.mew_studio_details_preview_empty),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.nuvio.colors.textMuted,
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+/** Resolves the render the details screen would use for [meta] under [resolved]. */
+@Composable
+internal fun rememberMewStudioDetailsRender(resolved: MewStudioResolved, meta: MetaDetails): MewDetailsRender {
+    val screen by remember {
+        MetaScreenSettingsRepository.ensureLoaded()
+        MetaScreenSettingsRepository.uiState
+    }.collectAsState()
+    val look = remember(resolved) { mewDetailsLookFrom(resolved) }
+    return remember(look, meta, screen.tabLayout, resolved.legacy.cinematicDetailHeaderEnabled) {
+        resolveMewDetailsRender(
+            look,
+            MewDetailsContext(
+                isTabletLayout = false,
+                isLandscape = false,
+                tabLayout = screen.tabLayout,
+                cinematicHeaderEnabled = resolved.legacy.cinematicDetailHeaderEnabled,
+                isSeries = meta.mewIsSeriesLike(),
+                hasBackdrop = !(meta.background ?: meta.poster).isNullOrBlank(),
+                galleryImageCount = meta.mewGalleryImages().size,
+                ratingsAvailable = !meta.imdbRating.isNullOrBlank(),
+            ),
+        )
+    }
+}
+
+/**
+ * Pinned preview for the details pages. Mew heroes render through [MewDetailHero] in a 360×640 screen;
+ * Classic / Cinematic fall back to the existing details live preview (it already draws both upstream heroes).
+ */
+@Composable
+internal fun MewStudioDetailsPreview(resolved: MewStudioResolved, modifier: Modifier, showBody: Boolean) {
+    val meta = rememberMewStudioPreviewMeta()
+    if (meta == null) {
+        MewStudioDetailsEmptyPreview(modifier)
+        return
+    }
+    val render = rememberMewStudioDetailsRender(resolved, meta)
+    val hero = render.hero
+    if (hero == null && !showBody) {
+        MewDetailsLivePreview(state = rememberMewLivePreviewState(), modifier = modifier)
+        return
+    }
+    val background = MaterialTheme.colorScheme.background
+    MewStudioPreviewViewport(modifier) {
+        CompositionLocalProvider(LocalMewDetailsRender provides render) {
+            Column(Modifier.fillMaxSize().background(background)) {
+                if (hero != null && !showBody) {
+                    MewDetailHero(
+                        hero,
+                        MewDetailHeroArgs(
+                            meta = meta, look = render.look, isTablet = false, contentMaxWidth = 360.dp,
+                            horizontalPadding = 16.dp, viewportHeight = 640.dp,
+                            scrollOffsetPx = { 0f }, stretchPx = { 0f }, onHeightChanged = {},
+                            onBackdropLoaded = { _, _ -> }, showOverallRatings = true, isMdbListActive = false,
+                            trailerSourceUrl = null, trailerSourceAudioUrl = null, trailerReady = false,
+                            trailerPlayWhenReady = { false }, trailerMuted = true, onTrailerMuteToggle = {},
+                            onTrailerReady = {}, onTrailerFinished = {}, backgroundColor = background,
+                        ),
+                    )
+                } else {
+                    MewStudioDetailsBodySample(meta, render)
+                }
+            }
+        }
+    }
+}
+
+/** Two real sections (Overview + Details) framed by the chosen body layout. */
+@Composable
+private fun MewStudioDetailsBodySample(meta: MetaDetails, render: MewDetailsRender) {
+    val screen by MetaScreenSettingsRepository.uiState.collectAsState()
+    val sections = remember(screen.items) {
+        listOf(MetaScreenSectionKey.OVERVIEW, MetaScreenSectionKey.DETAILS).mapNotNull { key -> screen.items.firstOrNull { it.key == key } }
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 24.dp)) {
+        Text(
+            text = meta.name,
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+        sections.forEach { section ->
+            MewDetailSectionContainer(
+                sections = listOf(section),
+                titleId = meta.id,
+                horizontalPadding = 16.dp,
+                contentMaxWidth = 360.dp,
+            ) {
+                if (section.key == MetaScreenSectionKey.OVERVIEW) {
+                    CompositionLocalProvider(LocalMewDetailsRender provides render.copy(heroOwnsMeta = false)) {
+                        com.nuvio.app.features.details.components.DetailMetaInfo(meta = meta)
+                    }
+                } else {
+                    Text(
+                        text = (meta.genres + listOfNotNull(meta.language, meta.status)).joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Metadata-line preview: the real overview block (upstream meta row + `// Mew hook`) for a real title. */
+@Composable
+internal fun MewStudioMetaPreview(resolved: MewStudioResolved, modifier: Modifier) {
+    val meta = rememberMewStudioPreviewMeta()
+    if (meta == null) {
+        MewStudioDetailsEmptyPreview(modifier)
+        return
+    }
+    val render = rememberMewStudioDetailsRender(resolved, meta)
+    Column(
+        modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp),
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+    ) {
+        Text(
+            text = meta.name,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+        CompositionLocalProvider(LocalMewDetailsRender provides render.copy(heroOwnsMeta = false)) {
+            com.nuvio.app.features.details.components.DetailMetaInfo(meta = meta)
+        }
+    }
+}

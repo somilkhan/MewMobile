@@ -377,6 +377,35 @@ internal fun LazyListScope.mewSettingsHubItems(
             )
         }
     }
+    item(key = "mew_hub_studio") {
+        MewHubStudioGroup(isTablet = isTablet, onPageChange = onPageChange)
+    }
+}
+
+/** Mew Studio pages with at least one wired option (Hero and Details are already listed under Experience). */
+@Composable
+private fun MewHubStudioGroup(isTablet: Boolean, onPageChange: (SettingsPage) -> Unit) {
+    val pages = remember {
+        MewStudioCategories.all.filter {
+            it.page != SettingsPage.MewHero && it.page != SettingsPage.MewDetails && MewStudioAvailability.isPageAvailable(it)
+        }
+    }
+    if (pages.isEmpty()) return
+    val resolved = com.nuvio.app.core.ui.LocalMewStudio.current
+    SettingsSection(title = stringResource(Res.string.mew_studio_hub_group), isTablet = isTablet) {
+        SettingsGroup(isTablet = isTablet) {
+            pages.forEachIndexed { index, category ->
+                if (index > 0) SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(category.titleRes),
+                    description = category.summary(resolved) ?: stringResource(category.descriptionRes),
+                    icon = category.icon,
+                    isTablet = isTablet,
+                    onClick = { onPageChange(category.page) },
+                )
+            }
+        }
+    }
 }
 
 @Composable

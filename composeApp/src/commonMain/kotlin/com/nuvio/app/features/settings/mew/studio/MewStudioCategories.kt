@@ -11,6 +11,7 @@ internal object MewStudioCategories {
             MewStudioMotionPage,
             MewStudioEffectsPage,
             MewStudioComfortPage,
+            MewStudioPresetsPage,
         )
     }
 

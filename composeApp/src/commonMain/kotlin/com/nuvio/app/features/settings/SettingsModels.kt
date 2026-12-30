@@ -385,6 +385,11 @@ internal enum class SettingsPage(
         category = SettingsCategory.System,
         parentPage = NuvioEnhanced,
     ),
+    MewStudioMeta(
+        titleRes = Res.string.mew_studio_page_meta,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
     MewStudioPresets(
         titleRes = Res.string.mew_studio_page_presets,
         category = SettingsCategory.System,
@@ -535,5 +540,6 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.MewStudioMotion,
         SettingsPage.MewStudioEffects,
         SettingsPage.MewStudioComfort,
+        SettingsPage.MewStudioMeta,
         SettingsPage.MewStudioPresets -> Icons.Default.Tune
     }

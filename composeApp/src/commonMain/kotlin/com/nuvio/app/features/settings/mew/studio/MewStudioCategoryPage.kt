@@ -123,7 +123,10 @@ internal object MewStudioLookOps {
  */
 internal object MewStudioAvailability {
     /** Ids consumed by foundation code (Theme hook, settings pages). */
-    val foundationConsumed: Set<String> = emptySet()
+    val foundationConsumed: Set<String> = setOf(
+        "CF-06", // resolver: comfort.followDeviceMotion feeds the effective motion level
+        "G-11", // MewStudioPresets
+    )
 
     fun isAvailable(optionId: String): Boolean =
         optionId in foundationConsumed ||
