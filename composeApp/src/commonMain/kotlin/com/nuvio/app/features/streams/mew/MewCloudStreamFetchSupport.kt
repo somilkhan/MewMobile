@@ -807,7 +807,7 @@ internal fun List<CloudStreamSearchItem>.bestCloudStreamMatches(
         .mapNotNull { item ->
             requestedTitles
                 .mapIndexedNotNull { index, requestedTitle ->
-                    item.matchScore(requestedTitle, request.year)?.let { score ->
+                    item.matchScore(requestedTitle, request.year, isMovie = requestedType == "movie")?.let { score ->
                         score + if (index == 0) 5 else 0
                     }
                 }
@@ -845,13 +845,16 @@ private fun List<CloudStreamSearchItem>.providerRankedCloudStreamFallbacks(
         .take(CLOUDSTREAM_SEARCH_CANDIDATE_LIMIT)
 }
 
-private fun CloudStreamSearchItem.matchScore(requestedTitle: String, requestedYear: Int?): Int? {
+private fun CloudStreamSearchItem.matchScore(requestedTitle: String, requestedYear: Int?, isMovie: Boolean): Int? {
     val candidateTitle = name.normalizedCloudStreamSearchTitle()
     val requestedCanonical = requestedTitle.cloudStreamCanonicalTitle()
     val candidateCanonical = candidateTitle.cloudStreamCanonicalTitle()
     if (requestedCanonical.isBlank() || candidateCanonical.isBlank()) return null
+    val releaseBase = name.cloudStreamReleaseBaseTitle()
 
+    // A series name's bracketed year is usually the season's, not the show's start year.
     val candidateYear = year ?: candidateTitle.trailingCloudStreamReleaseYear()
+        ?: name.cloudStreamReleaseYear().takeIf { isMovie }
     if (requestedYear != null && candidateYear != null && requestedYear != candidateYear) return null
 
     val yearBonus = when {
@@ -865,6 +868,7 @@ private fun CloudStreamSearchItem.matchScore(requestedTitle: String, requestedYe
     return when {
         candidateTitle == requestedTitle -> 100 + yearBonus
         candidateCanonical == requestedCanonical -> 90 + yearBonus
+        releaseBase?.matchesRequestedCloudStreamTitle(requestedTitle) == true -> 85 + yearBonus
         else -> null
     }
 }
@@ -992,16 +996,21 @@ internal fun CloudStreamLoadItem.matchesCloudStreamRequest(
         .filter { title -> title.isNotBlank() }
         .distinct()
     val loadedTitle = name.normalizedCloudStreamSearchTitle()
+    val loadedReleaseBase = name.cloudStreamReleaseBaseTitle()
     val titleMatches = requestedTitles.any { requestedTitle ->
-        loadedTitle.matchesRequestedCloudStreamTitle(requestedTitle)
+        loadedTitle.matchesRequestedCloudStreamTitle(requestedTitle) ||
+            loadedReleaseBase?.matchesRequestedCloudStreamTitle(requestedTitle) == true
     }
     if (!titleMatches && !allowProviderRankedFallback) {
         return false
     }
 
     val requestedYear = request.year
+    val isMovieRequest = requestedType == "movie"
     val searchYear = searchItem.year ?: searchItem.name.normalizedCloudStreamSearchTitle().trailingCloudStreamReleaseYear()
+        ?: searchItem.name.cloudStreamReleaseYear().takeIf { isMovieRequest }
     val loadedYear = year ?: loadedTitle.trailingCloudStreamReleaseYear()
+        ?: name.cloudStreamReleaseYear().takeIf { isMovieRequest }
     if (requestedYear != null) {
         // Reject only on positive year evidence mismatch. A missing provider year
         // is not proof the title is wrong; many providers omit years and rejecting
@@ -1183,6 +1192,33 @@ private fun String.trailingCloudStreamReleaseYear(): Int? {
     if (tokens.size <= 1) return null
     return tokens.last().toIntOrNull()?.takeIf { it in 1900..2099 }
 }
+
+/**
+ * Many CloudStream providers (notably the Hindi/dual-audio sites) name cards and load
+ * responses after the release instead of the title: "Download Breaking Bad (Season 1 - 5)
+ * Complete Dual Audio [Hindi - English] 480p | 720p". The title is everything before the
+ * first release decoration: a bracket or pipe, a season marker, or a resolution/source tag.
+ * Bare years and words are deliberately not boundaries ("Blade Runner 2049", "English
+ * Vinglish"), so this only adds a match signal and never shortens a plain title.
+ */
+private val cloudStreamReleaseDecorationRegex = Regex(
+    """(?i)[(\[{|]|\b(?:seasons?\s*\d|s\d{2}(?:\s*e\d{1,3})?\b|s\d\s*e\d{1,3}\b|\d{3,4}p\b|web[- ]?dl\b|web[- ]?rip\b|blu[- ]?ray\b|hdrip\b|hdtc\b|hdcam\b|dual[- ]audio\b|multi[- ]audio\b)""",
+)
+private val cloudStreamReleasePrefixRegex = Regex("""(?i)^\s*download\s+""")
+private val cloudStreamBracketedYearRegex = Regex("""[(\[{]\s*((?:19|20)\d{2})\b""")
+
+/** Normalized title before the first release decoration, or null for a plain title. */
+internal fun String.cloudStreamReleaseBaseTitle(): String? {
+    val raw = replace(cloudStreamReleasePrefixRegex, "")
+    val boundary = cloudStreamReleaseDecorationRegex.find(raw)?.range?.first
+    val base = (if (boundary != null && boundary > 0) raw.substring(0, boundary) else raw)
+        .normalizedCloudStreamSearchTitle()
+    return base.takeIf { it.isNotBlank() && it != normalizedCloudStreamSearchTitle() }
+}
+
+/** First bracketed year in a release name ("Inception (2010) Dual Audio ..."). */
+internal fun String.cloudStreamReleaseYear(): Int? =
+    cloudStreamBracketedYearRegex.find(this)?.groupValues?.get(1)?.toIntOrNull()
 
 private val cloudStreamLeadingArticles = setOf("a", "an", "the")
 private val cloudStreamReleaseYearRegex = Regex("""\b(?:19|20)\d{2}\b""")
