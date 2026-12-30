@@ -5,6 +5,16 @@ Snapshot of the MewMobile ↔ upstream history. Numbers are from `git` on 2026-1
 `5eae3f613` (1.1.0-beta.13, 2026-12-29) and `nuvio/cmp-rewrite` (NuvioMedia/NuvioMobile).
 Recompute live numbers with the [report](reports/latest.md); this file keeps the conclusions.
 
+
+## Update 2026-12-31: full merge of 1.1.0
+
+`upstream/sync-20261231` merges all of upstream `enhanced` up to `0df8c3320` (1.1.0) and moves
+`BASELINE` there, so the 121 rows below are resolved and were removed from `decisions.tsv`.
+The pending delta, evaluation table and Discord row below describe the state before that merge.
+Discord was consolidated (Mew's dead copy deleted); SportsHub/Live TV, Usenet, autosync, the
+i18n batch and the player fixes came in with the merge. Open follow-ups (upstream tests ignored on
+Mew, device E2E list): [record](../upstream-merges/upstream-sync-20261231.md).
+
 ## Chain and merge-base
 
 - luq `enhanced` contains all of NuvioMedia `cmp-rewrite` (0 behind; last merge
