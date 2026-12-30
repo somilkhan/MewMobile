@@ -11,7 +11,7 @@ import org.jetbrains.compose.resources.StringResource
 
 /**
  * Contract for one Mew Studio category page (OPTION_MATRIX G-10). Surface agents implement this as an
- * `internal object` in their own `features/<area>/mew/studio/*Page.kt` and add one line to
+ * `internal object` in their own `features/<area>/mew/studio/ (one file per page)` and add one line to
  * [MewStudioSurfacePages.pages]. Foundation renders the page chrome (pinned preview, hold-to-compare, split,
  * reset + Undo, advanced toggle, search highlight) around [Content].
  */
