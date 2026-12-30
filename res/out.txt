@@ -1,19 +1,5 @@
+tap =Got it at 1542 527
 'Viewing full screen' TextView clk=false [765,137][1763,327]
 'To exit, swipe down from the top.' TextView clk=false [765,327][1763,417]
 'Got it' Button clk=true [1427,464][1658,590]
-12-30 21:44:38.249  1118  1118 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=114201, buffered position=166374, speed=1.0, updated=1651617, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:38.253  1118  1118 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=114210, buffered position=166374, speed=1.0, updated=1651626, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:38.254  1118  1118 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=114201, buffered position=166374, speed=1.0, updated=1651617, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:38.254  1118  1118 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=114211, buffered position=166374, speed=1.0, updated=1651627, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:38.254  1118  1118 D MediaControlGattService: updatePlayerState: playbackState= PLAYING
-12-30 21:44:39.327  1118  1118 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=115300, buffered position=166374, speed=1.0, updated=1652658, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:39.328  1118  1118 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=115342, buffered position=166374, speed=1.0, updated=1652700, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:39.328  1118  1118 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=115300, buffered position=166374, speed=1.0, updated=1652658, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:39.348  1118  1118 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=115347, buffered position=166374, speed=1.0, updated=1652705, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:39.348  1118  1118 D MediaControlGattService: updatePlayerState: playbackState= PLAYING
-12-30 21:44:40.351  1118  1118 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=116347, buffered position=166374, speed=1.0, updated=1653716, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:40.352  1118  1118 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=116355, buffered position=166374, speed=1.0, updated=1653724, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:40.352  1118  1118 V AudioMediaPlayerWrapper: onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=116347, buffered position=166374, speed=1.0, updated=1653716, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:40.353  1118  1118 D MediaPlayerList: sendMediaUpdate state=PlaybackState {state=PLAYING(3), position=116357, buffered position=166374, speed=1.0, updated=1653726, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 21:44:40.355  1118  1118 D MediaControlGattService: updatePlayerState: playbackState= PLAYING
 EXIT=0
