@@ -1,3 +1,3 @@
 . /tmp/w/cmd/lib.sh
-shot e3; ui e3 | head -30
-adb logcat -d | grep -E "CloudStream|Streams" | grep -vE "^\S+ \S+ +[0-9]+ +[0-9]+ W \S+: +at |load timing|search api" | tail -60 | cut -c1-330
+ui e4 | head -8
+adb logcat -d | grep -vE "	at |MediaPlayerList|AudioMediaPlayer" | grep -iE "CloudStream|Stream|Mew" | cut -c1-400 | tail -120
