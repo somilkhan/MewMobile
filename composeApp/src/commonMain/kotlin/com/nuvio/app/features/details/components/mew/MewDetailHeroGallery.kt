@@ -1,5 +1,11 @@
 package com.nuvio.app.features.details.components
 
+import org.jetbrains.compose.resources.stringResource
+import nuvio.composeapp.generated.resources.mew_details_gallery_counter_a11y
+import nuvio.composeapp.generated.resources.mew_details_gallery_counter
+import nuvio.composeapp.generated.resources.Res
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,7 +38,7 @@ import com.nuvio.app.features.details.mewGalleryImages
 
 /**
  * DH-06 Gallery: swipe through the backdrop and episode stills (real artwork only; the resolver drops to
- * Classic with a note when fewer than two images exist), with an "n / N" counter.
+ * Classic with a note when fewer than two images exist), with an page counter.
  */
 @Composable
 internal fun MewDetailHeroGallery(args: MewDetailHeroArgs) {
@@ -40,9 +46,9 @@ internal fun MewDetailHeroGallery(args: MewDetailHeroArgs) {
     val pagerState = rememberPagerState(pageCount = { images.size })
     val background = args.backgroundColor
     val onBackground = MaterialTheme.colorScheme.onBackground
-    val counter by remember(images.size) {
-        derivedStateOf { "${pagerState.currentPage + 1} / ${images.size}" }
-    }
+    val page = pagerState.currentPage + 1
+    val counter = stringResource(Res.string.mew_details_gallery_counter, page, images.size)
+    val counterA11y = stringResource(Res.string.mew_details_gallery_counter_a11y, page, images.size)
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
@@ -88,6 +94,7 @@ internal fun MewDetailHeroGallery(args: MewDetailHeroArgs) {
             Text(
                 text = counter,
                 modifier = Modifier
+                    .semantics { contentDescription = counterA11y }
                     .align(Alignment.TopEnd)
                     .padding(top = mewHeroChromeTop() + 4.dp, end = args.horizontalPadding)
                     .background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(50))

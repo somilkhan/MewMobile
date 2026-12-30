@@ -74,4 +74,14 @@ class MewDetailsLookResolverTest {
             resolveMewDetailsRender(look, phone.copy(cinematicHeaderEnabled = true)).cinematicLayout,
         )
     }
+
+    @Test
+    fun fixedBackdropYieldsToUpstreamCinematicBackground() {
+        val r = resolveMewDetailsRender(
+            MewDetailsLook(hero = MewDetailsHeroStyle.FixedBackdrop),
+            phone.copy(cinematicBackground = true),
+        )
+        assertEquals(MewDetailsHeroStyle.CentredLogo, r.hero)
+        assertTrue(MewDetailsAdjustment.FixedBackdropYieldsToBackground in r.adjustments)
+    }
 }

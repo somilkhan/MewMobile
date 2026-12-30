@@ -123,9 +123,9 @@ import com.nuvio.app.features.downloads.DownloadsSettingsRepository
 import com.nuvio.app.features.downloads.BatchQueueResult
 import com.nuvio.app.features.downloads.BatchDownloadCoordinator
 import com.nuvio.app.features.details.components.DetailActions
-import com.nuvio.app.features.details.components.MewDetailHero
-import com.nuvio.app.features.details.components.MewDetailHeroArgs
-import com.nuvio.app.features.details.components.MewFixedBackdropLayer
+import com.nuvio.app.features.details.components.MewDetailHeroSlot
+import com.nuvio.app.features.details.components.MewFixedBackdropSlot
+import com.nuvio.app.features.details.components.rememberMewDetails
 import com.nuvio.app.features.ai.AiAssistantSettingsRepository
 import com.nuvio.app.features.details.components.AiAssistantSheet
 import com.nuvio.app.features.details.components.CommentDetailSheet
@@ -1318,8 +1318,6 @@ fun MetaDetailsScreen(
                     val isTabletLandscape = maxWidth > maxHeight
                     val contentHorizontalPadding = if (isTablet) 32.dp else 18.dp
                     val contentMaxWidth = detailTabletContentMaxWidth(maxWidth, isTablet)
-                    val mewDetailsRender = rememberMewDetailsRender(meta, useTabletLayout, isTabletLandscape, metaScreenSettingsUiState.tabLayout, cinematicDetailHeaderEnabled, metaScreenSettingsUiState.showOverallRatings, mdbListSettings.isActive) // Mew hook
-                    val cinematicOrMewHero = cinematicDetailHeaderEnabled || mewDetailsRender.hero != null // Mew hook
                     val backdropUrl = meta.background ?: meta.poster
                     val backgroundMode = metaScreenSettingsUiState.backgroundMode
                     val cinematicBackground = backgroundMode == MetaScreenBackgroundMode.Cinematic &&
@@ -1372,21 +1370,8 @@ fun MetaDetailsScreen(
                     }
 
                     val cinematicGlassEnabled = backgroundMode == MetaScreenBackgroundMode.Cinematic
-                    // Mew hook: args for Mew Studio details heroes (null = upstream hero path).
-                    val mewHeroArgs = mewDetailsRender.hero?.let {
-                        MewDetailHeroArgs(
-                            meta = meta, look = mewDetailsRender.look, isTablet = isTablet, contentMaxWidth = contentMaxWidth,
-                            horizontalPadding = contentHorizontalPadding, viewportHeight = screenHeight,
-                            scrollOffsetPx = detailScrollOffsetPx, stretchPx = { heroStretchState.stretchPx },
-                            onHeightChanged = { heroHeightPx.intValue = it }, onBackdropLoaded = onBackdropLoaded,
-                            showOverallRatings = metaScreenSettingsUiState.showOverallRatings, isMdbListActive = mdbListSettings.isActive,
-                            trailerSourceUrl = heroTrailerSourceUrl, trailerSourceAudioUrl = heroTrailerSourceAudioUrl,
-                            trailerReady = heroTrailerReady, trailerPlayWhenReady = heroTrailerPlayWhenReady, trailerMuted = heroTrailerMuted,
-                            onTrailerMuteToggle = { HeroTrailerAudioState.toggleMuted(HeroTrailerSurface.Details) },
-                            onTrailerReady = onHeroTrailerReady, onTrailerFinished = onHeroTrailerFinished,
-                            backgroundColor = heroGradientColor ?: colorScheme.background,
-                        )
-                    }
+                    val mewDetails = rememberMewDetails(meta, metaScreenSettingsUiState, cinematicDetailHeaderEnabled, mdbListSettings.isActive, useTabletLayout, isTabletLandscape, isTablet, contentMaxWidth, contentHorizontalPadding, screenHeight, detailScrollOffsetPx, heroStretchState, heroHeightPx, onBackdropLoaded, heroTrailerSourceUrl, heroTrailerSourceAudioUrl, heroTrailerReady, heroTrailerPlayWhenReady, heroTrailerMuted, onHeroTrailerReady, onHeroTrailerFinished, heroGradientColor ?: colorScheme.background) // Mew hook
+                    val cinematicOrMewHero = cinematicDetailHeaderEnabled || mewDetails.hero != null // Mew hook
                     Box(modifier = Modifier.fillMaxSize()) {
                         Box(
                             Modifier
@@ -1396,7 +1381,7 @@ fun MetaDetailsScreen(
                         ) {
                             CompositionLocalProvider(
                                 LocalLiquidGlassBackdrop provides if (cinematicGlassEnabled) cinematicArtworkBackdrop else null,
-                                LocalMewDetailsRender provides mewDetailsRender, // Mew hook
+                                LocalMewDetailsRender provides mewDetails.render, // Mew hook
                             ) {
                                 if (useTabletLayout && !cinematicOrMewHero) { // Mew hook
                                     Box(
@@ -1438,7 +1423,7 @@ fun MetaDetailsScreen(
                                         )
                                     }
                                 }
-                                if (mewDetailsRender.hero == MewDetailsHeroStyle.FixedBackdrop && mewHeroArgs != null) MewFixedBackdropLayer(mewHeroArgs) // Mew hook
+                                MewFixedBackdropSlot(mewDetails) // Mew hook
                                 LazyColumn(
                                     state = listState,
                                     modifier = Modifier
@@ -1447,8 +1432,8 @@ fun MetaDetailsScreen(
                                         .zIndex(1f),
                                 ) {
                                     item(key = "detail-hero") {
-                                        if (mewHeroArgs != null) MewDetailHero(mewDetailsRender.hero!!, mewHeroArgs) else // Mew hook
-                                        if (useTabletLayout && !cinematicOrMewHero) { // Mew hook
+                                        if (MewDetailHeroSlot(mewDetails)) return@item // Mew hook
+                                        if (useTabletLayout && !cinematicDetailHeaderEnabled) {
                                             TabletDetailHero(
                                                 meta = meta,
                                                 showOverview = isSectionEnabled(MetaScreenSectionKey.OVERVIEW),
@@ -1555,13 +1540,13 @@ fun MetaDetailsScreen(
                                     }
 
                                     configuredMetaSectionItems(
-                                        settings = if (useTabletLayout && !cinematicOrMewHero) { // Mew hook
+                                        settings = mewDetails.ordered(if (useTabletLayout && !cinematicOrMewHero) { // Mew hook
                                             metaScreenSettingsUiState.copy(
                                                 items = metaScreenSettingsUiState.items.filterNot { it.key in tabletHeroSectionKeys },
                                             )
                                         } else {
                                             metaScreenSettingsUiState
-                                        },
+                                        }), // Mew hook
                                         isMdbListActive = mdbListSettings.isActive,
                                         ratingOrder = mdbListSettings.ratingOrder,
                                         meta = meta,
@@ -1658,7 +1643,6 @@ fun MetaDetailsScreen(
                                         listState = listState,
                                         leadingItemCount = 1,
                                         stickyBackground = heroGradientColor ?: colorScheme.background,
-                                        mewBody = mewDetailsRender.body, // Mew hook
                                     )
 
                                     if (
@@ -2586,9 +2570,8 @@ private fun LazyListScope.configuredMetaSectionItems(
     stickyBackground: Color = Color.Unspecified,
     selectedSeason: Int?,
     onSeasonSelected: (Int) -> Unit,
-    mewBody: MewDetailsBodyStyle = MewDetailsBodyStyle.Classic, // Mew hook
 ) {
-    val enabledItems = mewOrderDetailSections(settings.items.filter { it.enabled }, mewBody) // Mew hook
+    val enabledItems = settings.items.filter { it.enabled }
     var emittedItemCount = 0
     fun sectionHasContent(key: MetaScreenSectionKey): Boolean =
         metaSectionHasContent(
@@ -2760,8 +2743,7 @@ private fun LazyListScope.configuredMetaSectionItems(
 private fun DetailSectionContainer(
     horizontalPadding: Dp,
     contentMaxWidth: Dp,
-    mewSections: List<MetaScreenSectionItem> = emptyList(), // Mew hook
-    mewTitleId: String = "", // Mew hook
+    mewSections: List<MetaScreenSectionItem> = emptyList(), mewTitleId: String = "", // Mew hook
     content: @Composable () -> Unit,
 ) {
     if (mewSections.isNotEmpty() && mewDetailSectionFrame(mewSections, mewTitleId, horizontalPadding, contentMaxWidth, content)) return // Mew hook

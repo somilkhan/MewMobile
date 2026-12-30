@@ -111,6 +111,7 @@ enum class MewDetailsAdjustment {
     ScoreFirstNeedsRatings,
     MewHeroYieldsToCinematic,
     MorphNeedsClassicHero,
+    FixedBackdropYieldsToBackground,
 }
 
 /** Screen facts the resolver needs. Pure data so [resolveMewDetailsRender] is unit-testable. */
@@ -123,6 +124,8 @@ data class MewDetailsContext(
     val hasBackdrop: Boolean,
     val galleryImageCount: Int,
     val ratingsAvailable: Boolean,
+    /** Upstream details background "Cinematic" already draws a fixed artwork backdrop. */
+    val cinematicBackground: Boolean = false,
 )
 
 /** Resolved look actually rendered by the details screen for one title. */
@@ -199,6 +202,11 @@ fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsContext): M
         hero = MewDetailsHeroStyle.Classic
         adjustments += MewDetailsAdjustment.GalleryNeedsImages
     }
+    if (hero == MewDetailsHeroStyle.FixedBackdrop && context.cinematicBackground) {
+        // Never two fixed backdrops: the upstream Cinematic background owns it, the hero keeps the centred copy.
+        hero = MewDetailsHeroStyle.CentredLogo
+        adjustments += MewDetailsAdjustment.FixedBackdropYieldsToBackground
+    }
     if (hero in heroesNeedingBackdrop && !context.hasBackdrop) {
         hero = MewDetailsHeroStyle.ColorField
         adjustments += MewDetailsAdjustment.HeroNeedsBackdrop
@@ -270,35 +278,3 @@ fun MetaDetails.mewHasScore(showOverallRatings: Boolean, isMdbListActive: Boolea
 
 fun MetaDetails.mewIsSeriesLike(): Boolean =
     type.lowercase() in setOf("series", "show", "tv", "tvshow") || videos.any { it.season != null || it.episode != null }
-
-/** Screen hook: resolves the look for this title. Classic look → [MewDetailsRender.Classic] without work. */
-@androidx.compose.runtime.Composable
-internal fun rememberMewDetailsRender(
-    meta: MetaDetails,
-    isTabletLayout: Boolean,
-    isLandscape: Boolean,
-    tabLayout: Boolean,
-    cinematicHeaderEnabled: Boolean,
-    showOverallRatings: Boolean,
-    isMdbListActive: Boolean,
-): MewDetailsRender {
-    val look = LocalMewDetailsLook.current
-    if (look.isClassic) return MewDetailsRender.Classic
-    return androidx.compose.runtime.remember(
-        look, meta, isTabletLayout, isLandscape, tabLayout, cinematicHeaderEnabled, showOverallRatings, isMdbListActive,
-    ) {
-        resolveMewDetailsRender(
-            look,
-            MewDetailsContext(
-                isTabletLayout = isTabletLayout,
-                isLandscape = isLandscape,
-                tabLayout = tabLayout,
-                cinematicHeaderEnabled = cinematicHeaderEnabled,
-                isSeries = meta.mewIsSeriesLike(),
-                hasBackdrop = !(meta.background ?: meta.poster).isNullOrBlank(),
-                galleryImageCount = meta.mewGalleryImages().size,
-                ratingsAvailable = meta.mewHasScore(showOverallRatings, isMdbListActive),
-            ),
-        )
-    }
-}
