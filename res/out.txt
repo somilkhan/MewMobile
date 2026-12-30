@@ -1,17 +1,1 @@
-'Subtitles' TextView clk=false [699,222][851,265]
-'English' TextView clk=false [752,339][860,381]
-'English' TextView clk=false [731,405][867,451]
-'English' TextView clk=false [752,518][860,560]
-'English' TextView clk=false [731,584][867,630]
-'English' TextView clk=false [752,697][860,739]
-'English' TextView clk=false [731,763][867,809]
-'English' TextView clk=false [752,876][860,880]
-Subtitles bounds="[699,222][851,265]"
-English bounds="[752,339][860,381]"
-English bounds="[731,405][867,451]"
-English bounds="[752,518][860,560]"
-English bounds="[731,584][867,630]"
-English bounds="[752,697][860,739]"
-English bounds="[731,763][867,809]"
-English bounds="[752,876][860,880]"
 EXIT=0
