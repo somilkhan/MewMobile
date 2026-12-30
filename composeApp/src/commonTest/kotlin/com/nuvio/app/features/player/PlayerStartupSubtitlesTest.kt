@@ -75,8 +75,8 @@ class PlayerStartupSubtitlesTest {
         assertEquals(labels.size, labels.toSet().size, "labels must be distinguishable: $labels")
         assertEquals("Inception.2010.1080p.BluRay.srt", labels[0])
         assertEquals("Inception 2010 WEB.vtt", labels[1])
-        assertEquals("SRT · sub.wyzie.example · #1", labels[2])
-        assertEquals("SRT · sub.wyzie.example · #2", labels[3])
+        assertEquals("Wyzie · SRT · 1", labels[2])
+        assertEquals("Wyzie · SRT · 2", labels[3])
         assertEquals("English (SDH) · other.example", labels[4])
     }
 
@@ -87,6 +87,35 @@ class PlayerStartupSubtitlesTest {
             streamSubtitles = listOf(StreamSubtitle(url = "https://a.example/en.srt", language = "en", name = "Stream English")),
         )
         assertEquals("Stream English", merged.single().addonName)
-        assertEquals("Stream English · en.srt", merged.single().label)
+        assertEquals("Stream English · a.example · SRT", merged.single().label)
+    }
+
+    /** Device report: 35 CineStream rows labelled "sub.vtt · #1..#35". */
+    @Test
+    fun genericFileNamesUseFriendlySourceFormatAndNumber() {
+        val subtitles = (1..3).map { index ->
+            StreamSubtitle(
+                url = "https://opensubtitles.stremio.homes/sub.vtt/?lang_code=en&sub_id=1325126$index",
+                language = "en",
+                name = "English",
+                sourceName = "CineStream",
+            )
+        } + StreamSubtitle(url = "https://dl.subdl.com/subtitle/index.srt", language = "en", name = "English", sourceName = "CineStream")
+
+        val labels = mergeStreamAndAddonSubtitles(emptyList(), subtitles).map { it.label }
+
+        assertEquals(
+            listOf("OpenSubtitles · VTT · 1", "OpenSubtitles · VTT · 2", "OpenSubtitles · VTT · 3", "SubDL · SRT"),
+            labels,
+        )
+    }
+
+    @Test
+    fun subtitleSourceFallsBackToRegistrableDomain() {
+        assertEquals("OpenSubtitles", subtitleSourceFromHost("opensubtitles.stremio.homes"))
+        assertEquals("example.co.uk", subtitleSourceFromHost("cdn.subs.example.co.uk"))
+        assertEquals("example.com", subtitleSourceFromHost("a.b.example.com"))
+        assertTrue(isGenericSubtitleFileName("subtitle", "en"))
+        assertFalse(isGenericSubtitleFileName("Inception.2010.1080p", "en"))
     }
 }
