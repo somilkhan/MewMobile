@@ -1,5 +1,3 @@
 . /tmp/w/cmd/lib.sh
-tap 540 705 3
-ui cur | grep -E "ExoPlayer|libmpv|Auto" | head
-tapx "ExoPlayer" cur 2
-ui cur | grep -A1 "Playback Engine"
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+ui cur | head -40; shot s84
