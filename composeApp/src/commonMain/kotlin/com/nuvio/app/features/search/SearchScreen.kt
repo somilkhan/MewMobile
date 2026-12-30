@@ -440,7 +440,7 @@ fun SearchScreen(
                                 )
                             }
                             items(
-                                items = uiState.sections.withDuplicateSafeLazyKeys { section -> section.key },
+                                items = mewStableSearchSections(uiState.sections, lastRequestedQuery).withDuplicateSafeLazyKeys { section -> section.key }, // Mew hook
                                 key = { section -> section.lazyKey },
                             ) { keyedSection ->
                                 val section = keyedSection.value
