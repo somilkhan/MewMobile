@@ -1,12 +1,5 @@
 List of devices attached
+emulator-5554	device
 
-
-List of devices attached
-
-List of devices attached
-
-adb: device 'emulator-5554' not found
-1
-               total        used        free      shared  buff/cache   available
-Mem:           15982        1017       11818          47        3530       14964
-EXIT=0
+34
+EXIT=1
