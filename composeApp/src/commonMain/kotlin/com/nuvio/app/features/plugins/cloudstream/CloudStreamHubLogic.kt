@@ -4,6 +4,7 @@ package com.nuvio.app.features.plugins.cloudstream
 // the Home source sheet and Settings > CloudStream. Everything here is a plain
 // function over CloudStreamUiState models so it can be covered by commonTest.
 
+import com.nuvio.app.features.cloudstream.isCloudStreamNsfw
 import com.nuvio.app.features.cloudstream.isCloudStreamPackageIntegrityFailure
 import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
 import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
@@ -423,7 +424,23 @@ internal data class CloudStreamHubSnapshot(
     val bulkTargets: List<CloudStreamPluginItem>,
     val homeSelection: CloudStreamPickerSelection,
     val repositoryNames: Map<String, String>,
+    /** Extensions the NSFW filter keeps out of every list and count above. */
+    val hiddenNsfwCount: Int = 0,
 )
+
+/** Plugins the hub may show: everything except NSFW ones while the profile hides them. */
+internal fun cloudStreamHubVisiblePlugins(state: CloudStreamUiState): List<CloudStreamPluginItem> =
+    if (!state.hideNsfw) state.plugins else state.plugins.filterNot { isCloudStreamNsfw(it.metadata) }
+
+/** How many plugins (optionally of one repository) the NSFW filter hides. */
+internal fun cloudStreamHiddenNsfwCount(state: CloudStreamUiState, repositoryUrl: String? = null): Int =
+    if (!state.hideNsfw) {
+        0
+    } else {
+        state.plugins.count {
+            (repositoryUrl == null || it.metadata.repositoryManifestUrl == repositoryUrl) && isCloudStreamNsfw(it.metadata)
+        }
+    }
 
 internal fun buildCloudStreamHubSnapshot(
     state: CloudStreamUiState,
@@ -433,7 +450,7 @@ internal fun buildCloudStreamHubSnapshot(
     homeQuery: String,
     selectedHomeProviderId: String?,
 ): CloudStreamHubSnapshot {
-    val plugins = state.plugins
+    val plugins = cloudStreamHubVisiblePlugins(state)
     val withoutStatus = filterCloudStreamHubPlugins(plugins, filter.copy(status = CloudStreamStatusFilter.All))
     val withoutCategory = filterCloudStreamHubPlugins(plugins, filter.copy(category = null))
     val visible = sortCloudStreamHubPlugins(filterCloudStreamHubPlugins(plugins, filter), sort)
@@ -456,6 +473,7 @@ internal fun buildCloudStreamHubSnapshot(
         bulkTargets = cloudStreamBulkInstallTargets(visible),
         homeSelection = resolveCloudStreamPickerSelection(runnable, selectedHomeProviderId),
         repositoryNames = repositoryNames,
+        hiddenNsfwCount = state.plugins.size - plugins.size,
     )
 }
 
@@ -466,7 +484,7 @@ internal fun cloudStreamRepositoryPlugins(
     filter: CloudStreamHubFilter,
     sort: CloudStreamSort,
 ): List<CloudStreamPluginItem> = sortCloudStreamHubPlugins(
-    filterCloudStreamHubPlugins(state.plugins.filter { it.metadata.repositoryManifestUrl == repositoryUrl }, filter),
+    filterCloudStreamHubPlugins(cloudStreamHubVisiblePlugins(state).filter { it.metadata.repositoryManifestUrl == repositoryUrl }, filter),
     sort,
 )
 

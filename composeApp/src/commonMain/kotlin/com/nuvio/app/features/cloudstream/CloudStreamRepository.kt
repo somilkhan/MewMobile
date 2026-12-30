@@ -38,6 +38,12 @@ data class CloudStreamPluginItem(
      * packages installed before this field existed.
      */
     val installedFileHash: CloudStreamFileHash? = null,
+    /**
+     * True while the profile's NSFW filter hides this plugin. Maintained by the
+     * repository via [withCloudStreamContentFilter]; it keeps the plugin out of Home,
+     * search and stream fan-out (through [isRunnable]) without touching [enabled].
+     */
+    val hiddenByContentFilter: Boolean = false,
 ) {
     val isInstalled: Boolean
         get() = installedVersion != null
@@ -57,7 +63,8 @@ data class CloudStreamPluginItem(
             )
 
     val isRunnable: Boolean
-        get() = isInstalled && enabled && verified && compatibility.isRunnable && metadata.status.canInstall
+        get() = isInstalled && enabled && verified && compatibility.isRunnable && metadata.status.canInstall &&
+            !hiddenByContentFilter
 }
 
 /** Upstream PluginManager.PLUGIN_VERSION_ALWAYS_UPDATE. */
@@ -76,6 +83,8 @@ data class CloudStreamUiState(
      * repository/provider is gone".
      */
     val isRestored: Boolean = false,
+    /** Per-profile NSFW filter (upstream "enableAdult" off). Defaults to hiding NSFW. */
+    val hideNsfw: Boolean = true,
 )
 
 sealed interface AddCloudStreamRepositoryResult {
@@ -124,6 +133,9 @@ expect object CloudStreamRepository {
     fun refreshAll()
     fun checkForUpdates(force: Boolean = false): Boolean
     fun setAutoUpdatesEnabled(enabled: Boolean)
+
+    /** Hides NSFW extensions from the hub and keeps installed ones out of Home/search/streams. */
+    fun setHideNsfw(hide: Boolean)
     fun removeRepository(manifestUrl: String)
     fun removePluginsInRepository(manifestUrl: String)
 

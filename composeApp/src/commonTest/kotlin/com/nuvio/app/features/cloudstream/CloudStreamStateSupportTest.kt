@@ -7,6 +7,91 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class CloudStreamStateSupportTest {
+    // ---- NSFW content filter ------------------------------------------------
+
+    @Test
+    fun nsfwDetectionUsesTypedAndRawTvTypes() {
+        val base = metadata("https://r", "A")
+        assertFalse(isCloudStreamNsfw(base))
+        assertTrue(isCloudStreamNsfw(base.copy(tvTypes = listOf(CloudStreamTvType.Nsfw))))
+        assertTrue(isCloudStreamNsfw(base.copy(rawTvTypes = listOf(" nsfw "))))
+    }
+
+    @Test
+    fun contentFilterKeepsHiddenNsfwPluginsFromRunningWithoutChangingEnabled() {
+        val nsfw = plugin("https://r", "Adult", installed = true, enabled = true).let {
+            it.copy(metadata = it.metadata.copy(tvTypes = listOf(CloudStreamTvType.Nsfw)))
+        }
+        val safe = plugin("https://r", "Safe", installed = true, enabled = true)
+        assertTrue(nsfw.isRunnable)
+
+        val hidden = listOf(nsfw, safe).withCloudStreamContentFilter(hideNsfw = true)
+        assertTrue(hidden[0].hiddenByContentFilter)
+        assertTrue(hidden[0].enabled, "the user's enabled choice is preserved")
+        assertFalse(hidden[0].isRunnable)
+        assertTrue(hidden[1].isRunnable)
+        assertEquals(listOf(nsfw.metadata.id), cloudStreamPluginsThatStoppedRunning(listOf(nsfw, safe), hidden).map { it.metadata.id })
+
+        val shown = hidden.withCloudStreamContentFilter(hideNsfw = false)
+        assertFalse(shown[0].hiddenByContentFilter)
+        assertTrue(shown[0].isRunnable)
+        // Unchanged lists are returned as-is so StateFlow updates stay cheap.
+        assertTrue(shown.withCloudStreamContentFilter(hideNsfw = false) === shown)
+    }
+
+    @Test
+    fun uiStateNormalizationFollowsTheProfileSetting() {
+        val nsfw = plugin("https://r", "Adult", installed = true, enabled = true).let {
+            it.copy(metadata = it.metadata.copy(rawTvTypes = listOf("NSFW")))
+        }
+        val state = CloudStreamUiState(plugins = listOf(nsfw)).withCloudStreamContentFilter()
+        assertTrue(state.hideNsfw)
+        assertFalse(state.plugins.single().isRunnable)
+        assertTrue(state.copy(hideNsfw = false).withCloudStreamContentFilter().plugins.single().isRunnable)
+    }
+
+    @Test
+    fun storedStateDefaultsToHidingNsfwForOlderProfiles() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val legacy = json.decodeFromString(StoredCloudStreamState.serializer(), "{\"securityWarningAccepted\":true}")
+        assertTrue(legacy.hideNsfw)
+        val off = json.decodeFromString(StoredCloudStreamState.serializer(), "{\"hideNsfw\":false}")
+        assertFalse(off.hideNsfw)
+    }
+
+    // ---- Package check + retry step ----------------------------------------
+
+    @Test
+    fun packageCheckUsesTheRecordedInstallHashAsSourceOfTruth() {
+        val installed = plugin("https://r", "A", installed = true, enabled = true)
+        val listing = CloudStreamFileHash("sha256", "aa")
+        val withHashes = installed.copy(
+            metadata = installed.metadata.copy(fileHash = listing),
+            installedFileHash = CloudStreamFileHash("sha256", "AA"),
+        )
+        assertEquals(CloudStreamPackageCheck.HashVerified, cloudStreamPackageCheck(withHashes))
+        // Repository rebuilt the same version: not a failure, just informational.
+        val rebuilt = withHashes.copy(metadata = withHashes.metadata.copy(fileHash = CloudStreamFileHash("sha256", "bb")))
+        assertEquals(CloudStreamPackageCheck.RepositoryBuildChanged, cloudStreamPackageCheck(rebuilt))
+        // Only a real load failure reports integrity failure, so the row and the error agree.
+        val failed = rebuilt.copy(errorMessage = "Installed CloudStream package SHA-256 no longer matches metadata")
+        assertEquals(CloudStreamPackageCheck.IntegrityFailed, cloudStreamPackageCheck(failed))
+        assertEquals(CloudStreamPackageCheck.NotInstalled, cloudStreamPackageCheck(plugin("https://r", "B", installed = false, enabled = false)))
+        assertEquals(CloudStreamPackageCheck.Checked, cloudStreamPackageCheck(installed))
+    }
+
+    @Test
+    fun retryReinstallsMissingOrDamagedPackagesAndReloadsTheRest() {
+        val installed = plugin("https://r", "A", installed = true, enabled = true)
+        assertEquals(CloudStreamRetryStep.Reload, cloudStreamRetryStep(installed.copy(errorMessage = "timeout"), packageExists = true))
+        assertEquals(CloudStreamRetryStep.Reinstall, cloudStreamRetryStep(installed, packageExists = false))
+        assertEquals(
+            CloudStreamRetryStep.Reinstall,
+            cloudStreamRetryStep(installed.copy(errorMessage = ".cs3 SHA-256 hash mismatch"), packageExists = true),
+        )
+        assertEquals(CloudStreamRetryStep.Reinstall, cloudStreamRetryStep(installed.copy(verified = false), packageExists = true))
+    }
+
     // ---- TTL + LRU cache ----------------------------------------------------
 
     @Test

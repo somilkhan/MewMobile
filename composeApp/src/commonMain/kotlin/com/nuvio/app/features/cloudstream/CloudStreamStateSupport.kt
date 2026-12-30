@@ -213,3 +213,33 @@ internal fun cloudStreamPluginsThatStoppedRunning(
         previous.isRunnable && afterById[previous.metadata.id.value]?.isRunnable != true
     }
 }
+
+/**
+ * UPSTREAM: a plugin is NSFW when its tvTypes contain "NSFW" (PluginAdapter's
+ * nsfwMarker, PluginsViewModel and PluginManager's auto-download filter all use it).
+ * Repositories carry no separate adult flag.
+ */
+internal fun isCloudStreamNsfw(metadata: CloudStreamPluginMetadata): Boolean =
+    CloudStreamTvType.Nsfw in metadata.tvTypes ||
+        metadata.rawTvTypes.any { it.trim().equals("NSFW", ignoreCase = true) }
+
+/** Sets [CloudStreamPluginItem.hiddenByContentFilter]; returns the same list when nothing changed. */
+internal fun List<CloudStreamPluginItem>.withCloudStreamContentFilter(hideNsfw: Boolean): List<CloudStreamPluginItem> {
+    var changed = false
+    val result = map { item ->
+        val hidden = hideNsfw && isCloudStreamNsfw(item.metadata)
+        if (item.hiddenByContentFilter == hidden) {
+            item
+        } else {
+            changed = true
+            item.copy(hiddenByContentFilter = hidden)
+        }
+    }
+    return if (changed) result else this
+}
+
+internal fun CloudStreamUiState.withCloudStreamContentFilter(): CloudStreamUiState {
+    val filtered = plugins.withCloudStreamContentFilter(hideNsfw)
+    return if (filtered === plugins) this else copy(plugins = filtered)
+}
+

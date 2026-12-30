@@ -37,6 +37,18 @@ internal class CloudStreamHubCopy private constructor(
     } else {
         "When enabled, Mew checks for newer compatible versions on Home startup, at most once every six hours per active profile."
     }
+    val hideNsfwTitle: String = if (turkish) "NSFW eklentileri gizle" else "Hide NSFW extensions"
+    val hideNsfwDescription: String = if (turkish) {
+        "Yetişkin (NSFW) içerik sunan eklentileri listelerden gizler ve kurulu olanları Ana Sayfa, arama ve kaynaklardan uzak tutar. Bu profil için kaydedilir."
+    } else {
+        "Hides extensions that offer adult (NSFW) content from lists, and keeps installed ones out of Home, search and streams. Saved for this profile."
+    }
+    fun hiddenByNsfwFilter(count: Int): String = if (turkish) {
+        "$count eklenti NSFW filtresiyle gizlendi"
+    } else {
+        "$count hidden by NSFW filter"
+    }
+    val change: String = if (turkish) "Değiştir" else "Change"
     val securityWarningTitle: String =
         if (turkish) "Üçüncü taraf kod güvenlik uyarısı" else "Third-party code security warning"
     val securityWarningBody: String =

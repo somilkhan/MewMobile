@@ -472,6 +472,9 @@ private fun AdvancedSheet(
         AdvancedSwitchRow(copy.autoUpdateTitle, copy.autoUpdateDescription, model.state.autoUpdatesEnabled) {
             CloudStreamRepository.setAutoUpdatesEnabled(it)
         }
+        AdvancedSwitchRow(copy.hideNsfwTitle, copy.hideNsfwDescription, model.state.hideNsfw) {
+            CloudStreamRepository.setHideNsfw(it)
+        }
         AdvancedSection(copy.maintenanceTitle)
         NuvioBottomSheetActionRow(
             title = copy.checkUpdatesNow,

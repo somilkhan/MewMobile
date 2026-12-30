@@ -214,6 +214,7 @@ class CloudStreamHubLogicTest {
         val state = CloudStreamUiState(
             repositories = listOf(repository(repoA, "Repo A"), repository(repoB, "Repo B")),
             plugins = all,
+            hideNsfw = false,
         )
         val filter = CloudStreamHubFilter(status = CloudStreamStatusFilter.Updates, category = CloudStreamCategory.Live)
         val snapshot = buildCloudStreamHubSnapshot(state, filter, CloudStreamSort.Recommended, null, "", selectedHomeProviderId = null)
@@ -229,8 +230,31 @@ class CloudStreamHubLogicTest {
     }
 
     @Test
+    fun nsfwFilterHidesNsfwPluginsFromListsCountsAndCategories() {
+        val state = CloudStreamUiState(
+            repositories = listOf(repository(repoA, "Repo A"), repository(repoB, "Repo B")),
+            plugins = all,
+        )
+        assertTrue(state.hideNsfw, "NSFW extensions are hidden by default")
+        val snapshot = buildCloudStreamHubSnapshot(state, CloudStreamHubFilter(), CloudStreamSort.Recommended, null, "", null)
+        assertEquals(1, snapshot.hiddenNsfwCount)
+        assertTrue(snapshot.visibleExtensions.none { it.metadata.name == "Zeta" })
+        assertEquals(all.size - 1, snapshot.statusCounts.all)
+        assertEquals(4, snapshot.installedCount)
+        assertTrue(snapshot.categoryCounts.none { it.category == CloudStreamCategory.Nsfw })
+        assertTrue(snapshot.bulkTargets.none { it.metadata.name == "Zeta" })
+        assertEquals(1, cloudStreamHiddenNsfwCount(state, repoB))
+        assertEquals(0, cloudStreamHiddenNsfwCount(state, repoA))
+        assertTrue(cloudStreamRepositoryPlugins(state, repoB, CloudStreamHubFilter(), CloudStreamSort.Recommended).none { it.metadata.name == "Zeta" })
+
+        val shown = buildCloudStreamHubSnapshot(state.copy(hideNsfw = false), CloudStreamHubFilter(), CloudStreamSort.Recommended, null, "", null)
+        assertEquals(0, shown.hiddenNsfwCount)
+        assertTrue(shown.visibleExtensions.any { it.metadata.name == "Zeta" })
+    }
+
+    @Test
     fun snapshotHomeSelectionFallsBackWhenSelectedSourceIsNotRunnable() {
-        val state = CloudStreamUiState(plugins = all)
+        val state = CloudStreamUiState(plugins = all, hideNsfw = false)
         val selected = buildCloudStreamHubSnapshot(state, CloudStreamHubFilter(), CloudStreamSort.Recommended, null, "", enabled.metadata.id.value)
         assertEquals(enabled.metadata.id.value, selected.homeSelection.checkedProviderId)
         val stale = buildCloudStreamHubSnapshot(state, CloudStreamHubFilter(), CloudStreamSort.Recommended, null, "", disabled.metadata.id.value)

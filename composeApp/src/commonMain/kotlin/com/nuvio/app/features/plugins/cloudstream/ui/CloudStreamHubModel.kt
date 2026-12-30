@@ -10,6 +10,7 @@ import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
 import com.nuvio.app.features.cloudstream.CloudStreamUiState
 import com.nuvio.app.features.home.HomeRepository
+import com.nuvio.app.features.plugins.cloudstream.cloudStreamHubVisiblePlugins
 import com.nuvio.app.features.plugins.cloudstream.CloudStreamHubSnapshot
 import com.nuvio.app.features.plugins.cloudstream.buildCloudStreamHubSnapshot
 import com.nuvio.app.features.plugins.cloudstream.cloudStreamPluginPresentation
@@ -40,6 +41,9 @@ internal class CloudStreamHubModel(
 
     fun isPinned(plugin: CloudStreamPluginItem): Boolean =
         cloudStreamAddonId(plugin.metadata.id.value) in pinnedSourceIds
+
+    /** [state] plugins minus those the NSFW filter hides. */
+    val visiblePlugins: List<CloudStreamPluginItem> by lazy { cloudStreamHubVisiblePlugins(state) }
 
     fun plugin(id: String): CloudStreamPluginItem? = state.plugins.firstOrNull { it.metadata.id.value == id }
 }

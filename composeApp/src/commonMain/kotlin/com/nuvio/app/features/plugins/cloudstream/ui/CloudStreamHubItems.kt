@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -247,7 +248,7 @@ private fun LazyListScope.homeSourceItems(model: CloudStreamHubModel, controller
             item(key = "cs_hub_home_none_installed") {
                 CloudStreamHubStateCard(
                     title = copy.noInstalledTitle,
-                    body = copy.noInstalledBody(model.state.plugins.size),
+                    body = copy.noInstalledBody(model.visiblePlugins.size),
                     icon = Icons.Rounded.CloudDownload,
                     modifier = Modifier.padding(horizontal = CloudStreamHubHorizontalPadding),
                 ) {
@@ -452,7 +453,7 @@ private fun LazyListScope.extensionItems(model: CloudStreamHubModel, controller:
     val copy = model.copy
     val snapshot = model.snapshot
     val filter = controller.filter
-    if (model.state.plugins.isEmpty()) {
+    if (model.visiblePlugins.isEmpty()) {
         if (model.state.repositories.isEmpty()) {
             onboardingItem(model, controller)
         } else {
@@ -470,6 +471,7 @@ private fun LazyListScope.extensionItems(model: CloudStreamHubModel, controller:
                     )
                 }
             }
+            nsfwHiddenItem(model, controller, snapshot.hiddenNsfwCount, "cs_hub_ext_nsfw_hidden")
         }
         return
     }
@@ -594,7 +596,30 @@ private fun LazyListScope.extensionItems(model: CloudStreamHubModel, controller:
     items(snapshot.visibleExtensions, key = { "cs_hub_ext_${it.metadata.id.value}" }) { plugin ->
         CloudStreamPluginRow(plugin, model, controller, showRepository = true)
     }
+    nsfwHiddenItem(model, controller, snapshot.hiddenNsfwCount, "cs_hub_ext_nsfw_hidden")
 }
+
+/** "N hidden by NSFW filter" note; Change opens the advanced sheet that owns the toggle. */
+private fun LazyListScope.nsfwHiddenItem(
+    model: CloudStreamHubModel,
+    controller: CloudStreamHubController,
+    count: Int,
+    key: String,
+) {
+    if (count <= 0) return
+    item(key = key) {
+        CloudStreamBanner(
+            icon = Icons.Rounded.VisibilityOff,
+            text = model.copy.hiddenByNsfwFilter(count),
+            actionText = model.copy.change,
+            onAction = { controller.modal = CloudStreamHubModal.Advanced },
+            actionTag = CLOUDSTREAM_HUB_NSFW_NOTE_TAG,
+        )
+    }
+}
+
+internal const val CLOUDSTREAM_HUB_NSFW_NOTE_TAG = "cloudstream_hub_nsfw_hidden"
+internal const val CLOUDSTREAM_HUB_HIDE_NSFW_TAG = "cloudstream_hub_hide_nsfw"
 
 internal const val BULK_VISIBLE_SCOPE = "visible"
 
@@ -781,6 +806,24 @@ private fun LazyListScope.repositoryItems(model: CloudStreamHubModel, controller
                 }
             }
         }
+        item(key = "cs_hub_repo_hide_nsfw") {
+            CloudStreamHubCard(modifier = Modifier.padding(horizontal = CloudStreamHubHorizontalPadding)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(copy.hideNsfwTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                        Text(copy.hideNsfwDescription, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.textSecondary)
+                    }
+                    Switch(
+                        colors = cloudStreamSwitchColors(),
+                        checked = state.hideNsfw,
+                        onCheckedChange = CloudStreamRepository::setHideNsfw,
+                        modifier = Modifier
+                            .testTag(CLOUDSTREAM_HUB_HIDE_NSFW_TAG)
+                            .semantics { contentDescription = copy.hideNsfwTitle },
+                    )
+                }
+            }
+        }
     }
     if (controller.isDiscovering) {
         item(key = "cs_hub_repo_discovering") { CloudStreamHubLoadingRow(copy.findingRepositories) }
@@ -847,7 +890,7 @@ private fun RepositoryCard(
     val tokens = MaterialTheme.nuvio
     val url = repository.manifest.sourceUrl
     val name = repository.manifest.name
-    val plugins = model.state.plugins.filter { it.metadata.repositoryManifestUrl == url }
+    val plugins = model.visiblePlugins.filter { it.metadata.repositoryManifestUrl == url }
     val enabled = plugins.count { it.isInstalled && it.enabled }
     CloudStreamHubCard(
         modifier = Modifier.padding(horizontal = CloudStreamHubHorizontalPadding).testTag("cloudstream_repository_card_$url"),
@@ -928,7 +971,7 @@ private fun LazyListScope.repositoryDetailItems(
     }
     val name = repository.manifest.name
     val filter = controller.repositoryFilter
-    val all = model.state.plugins.filter { it.metadata.repositoryManifestUrl == repositoryUrl }
+    val all = model.visiblePlugins.filter { it.metadata.repositoryManifestUrl == repositoryUrl }
     val visible = cloudStreamRepositoryPlugins(model.state, repositoryUrl, filter, controller.sort)
     val counts = cloudStreamStatusCounts(filterCloudStreamHubPlugins(all, filter.copy(status = CloudStreamStatusFilter.All)))
     val bulkTargets = com.nuvio.app.features.plugins.cloudstream.cloudStreamBulkInstallTargets(visible)
@@ -1053,6 +1096,12 @@ private fun LazyListScope.repositoryDetailItems(
     items(visible, key = { "cs_hub_repo_plugin_${it.metadata.id.value}" }) { plugin ->
         CloudStreamPluginRow(plugin, model, controller, showRepository = false)
     }
+    nsfwHiddenItem(
+        model,
+        controller,
+        com.nuvio.app.features.plugins.cloudstream.cloudStreamHiddenNsfwCount(model.state, repositoryUrl),
+        "cs_hub_repo_nsfw_hidden",
+    )
 }
 
 // ---- Plugin detail -------------------------------------------------------------

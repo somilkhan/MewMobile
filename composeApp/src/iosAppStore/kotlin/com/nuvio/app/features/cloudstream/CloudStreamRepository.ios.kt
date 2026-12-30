@@ -18,6 +18,7 @@ actual object CloudStreamRepository {
     actual fun refreshAll() = Unit
     actual fun checkForUpdates(force: Boolean): Boolean = false
     actual fun setAutoUpdatesEnabled(enabled: Boolean) = Unit
+    actual fun setHideNsfw(hide: Boolean) = Unit
     actual fun removeRepository(manifestUrl: String) = Unit
     actual fun removePluginsInRepository(manifestUrl: String) = Unit
     actual suspend fun installPlugin(pluginId: String): CloudStreamInstallResult = CloudStreamInstallResult.Error("CloudStream is available only in full builds")

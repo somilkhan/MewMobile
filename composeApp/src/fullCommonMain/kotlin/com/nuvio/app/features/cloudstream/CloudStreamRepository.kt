@@ -218,7 +218,8 @@ actual object CloudStreamRepository {
                                     .distinctBy { it.manifest.sourceUrl },
                                 plugins = (current.plugins + plugins.map(::newPluginItem))
                                     .distinctBy { it.metadata.id.value }
-                                    .sortedBy { it.metadata.name.lowercase() },
+                                    .sortedBy { it.metadata.name.lowercase() }
+                                    .withCloudStreamContentFilter(current.hideNsfw),
                                 registryRevision = current.registryRevision + 1,
                             )
                         }
@@ -332,7 +333,8 @@ actual object CloudStreamRepository {
                             .distinctBy { it.manifest.sourceUrl },
                         plugins = (current.plugins.filterNot { it.metadata.id.value in oldPluginIds } + replacementPlugins)
                             .distinctBy { it.metadata.id.value }
-                            .sortedBy { it.metadata.name.lowercase() },
+                            .sortedBy { it.metadata.name.lowercase() }
+                            .withCloudStreamContentFilter(current.hideNsfw),
                         registryRevision = current.registryRevision + 1,
                     )
                 }
@@ -621,6 +623,27 @@ actual object CloudStreamRepository {
         }
         updateCheckJob?.cancel()
         updateCheckJob = null
+    }
+
+    actual fun setHideNsfw(hide: Boolean) {
+        initialize()
+        var before: List<CloudStreamPluginItem> = emptyList()
+        var after: List<CloudStreamPluginItem> = emptyList()
+        synchronized(profileMutationLock) {
+            if (_uiState.value.hideNsfw == hide) return
+            _uiState.update { current ->
+                before = current.plugins
+                val next = current.copy(hideNsfw = hide, registryRevision = current.registryRevision + 1)
+                    .withCloudStreamContentFilter()
+                after = next.plugins
+                next
+            }
+            persist()
+        }
+        // Hidden NSFW providers stop running now, like a disabled provider.
+        cloudStreamPluginsThatStoppedRunning(before, after).forEach { plugin ->
+            unloadPluginAsync(plugin.metadata.id.value)
+        }
     }
 
     actual fun removeRepository(manifestUrl: String) {
@@ -1295,7 +1318,7 @@ actual object CloudStreamRepository {
                 repositoryUrl = repository.sourceUrl,
                 refreshed = plugins,
                 resolveCompatibility = ::resolveCompatibility,
-            )
+            ).withCloudStreamContentFilter(current.hideNsfw)
             current.copy(
                 repositories = current.repositories.map { item ->
                     if (item.manifest.sourceUrl == repository.sourceUrl) {
@@ -1409,7 +1432,8 @@ actual object CloudStreamRepository {
             registryRevision = 1,
             securityWarningAccepted = stored.securityWarningAccepted,
             autoUpdatesEnabled = stored.autoUpdatesEnabled,
-        )
+            hideNsfw = stored.hideNsfw,
+        ).withCloudStreamContentFilter()
     }
 
     /**
@@ -1437,6 +1461,7 @@ actual object CloudStreamRepository {
             plugins = current.plugins.map { item -> item.toStored() },
             securityWarningAccepted = current.securityWarningAccepted,
             autoUpdatesEnabled = current.autoUpdatesEnabled,
+            hideNsfw = current.hideNsfw,
         )
         return stored
     }
