@@ -11,3 +11,14 @@ P
 ); [ -n "$b" ] && { echo "tap '$1' at $b"; adb shell input tap $b; } || echo "NOTFOUND '$1'"; }
 texts(){ dump; grep -o 'text="[^"]*"\|content-desc="[^"]*"' u.xml | grep -v '""' | head -${1:-40}; }
 shot(){ adb exec-out screencap -p > "$1.png"; }
+tapx(){ dump; b=$(python3 - "$1" "${2:-0}" <<'P'
+import re,sys
+s=open('u.xml').read(); k=sys.argv[1]; idx=int(sys.argv[2]); c=0
+for n in re.findall(r'<node [^>]*>',s):
+  t=re.search(r' text="([^"]*)"',n).group(1); d=re.search(r'content-desc="([^"]*)"',n).group(1)
+  if k==t or k==d:
+    if c==idx:
+      a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+    c+=1
+P
+); [ -n "$b" ] && { echo "tapx '$1' at $b"; adb shell input tap $b; } || echo "NOTFOUND '$1'"; }
