@@ -456,7 +456,7 @@ internal class CloudStreamHubController(val surface: CloudStreamHubSurface) {
                     onResult(null)
                 }
                 is AddCloudStreamRepositoryResult.AlreadyAdded -> onResult(copy.repositoryAlreadyAdded())
-                is AddCloudStreamRepositoryResult.Error -> onResult(result.message)
+                is AddCloudStreamRepositoryResult.Error -> onResult(result.message.localizedCloudStreamRepositoryFailure(copy))
             }
         }
     }
@@ -471,7 +471,11 @@ internal class CloudStreamHubController(val surface: CloudStreamHubSurface) {
                 is AddCloudStreamRepositoryResult.Success -> notify(copy.repositoryAdded(result.repository.name))
                 is AddCloudStreamRepositoryResult.AlreadyAdded -> notify(copy.repositoryAlreadyAdded())
                 is AddCloudStreamRepositoryResult.Error ->
-                    notify(result.message, isError = true, actionLabel = copy.retry) { addDiscoveredRepository(url) }
+                    notify(
+                        result.message.localizedCloudStreamRepositoryFailure(copy),
+                        isError = true,
+                        actionLabel = copy.retry,
+                    ) { addDiscoveredRepository(url) }
             }
         }
     }

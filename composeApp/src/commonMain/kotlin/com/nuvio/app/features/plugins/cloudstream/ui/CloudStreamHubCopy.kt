@@ -49,6 +49,17 @@ internal class CloudStreamHubCopy private constructor(
         "$count hidden by NSFW filter"
     }
     val change: String = if (turkish) "Değiştir" else "Change"
+    val repositoryOfflineFailure: String = if (turkish) {
+        "Depoya ulaşılamadı. İnternet bağlantınızı ve adresi kontrol edip tekrar deneyin."
+    } else {
+        "Couldn't reach the repository. Check your connection and the URL, then try again."
+    }
+    val repositoryNotRepositoryFailure: String = if (turkish) {
+        "Bu adres bir CloudStream deposu döndürmedi. repo.json bağlantısını veya kısa kodu kontrol edin."
+    } else {
+        "This address didn't return a CloudStream repository. Check the repo.json link or shortcode."
+    }
+    val working: String = if (turkish) "İşleniyor…" else "Working…"
     val securityWarningTitle: String =
         if (turkish) "Üçüncü taraf kod güvenlik uyarısı" else "Third-party code security warning"
     val securityWarningBody: String =
@@ -634,6 +645,13 @@ internal class CloudStreamHubCopy private constructor(
             CloudStreamHubCopy(turkish = language == AppLanguage.TURKISH)
     }
 }
+
+internal fun String.localizedCloudStreamRepositoryFailure(copy: CloudStreamHubCopy): String =
+    when (com.nuvio.app.features.plugins.cloudstream.cloudStreamRepositoryFailureKind(this)) {
+        com.nuvio.app.features.plugins.cloudstream.CloudStreamRepositoryFailureKind.Offline -> copy.repositoryOfflineFailure
+        com.nuvio.app.features.plugins.cloudstream.CloudStreamRepositoryFailureKind.NotARepository -> copy.repositoryNotRepositoryFailure
+        com.nuvio.app.features.plugins.cloudstream.CloudStreamRepositoryFailureKind.Other -> localizedCloudStreamFailure(copy)
+    }
 
 internal fun String.localizedCloudStreamFailure(copy: CloudStreamHubCopy): String =
     if (isCloudStreamPackageIntegrityFailure(this)) {

@@ -253,6 +253,21 @@ class CloudStreamHubLogicTest {
     }
 
     @Test
+    fun classifiesRepositoryFailures() {
+        assertEquals(
+            CloudStreamRepositoryFailureKind.Offline,
+            cloudStreamRepositoryFailureKind("Unable to resolve host \"raw.githubusercontent.com\": No address associated with hostname"),
+        )
+        assertEquals(CloudStreamRepositoryFailureKind.Offline, cloudStreamRepositoryFailureKind("timeout"))
+        assertEquals(
+            CloudStreamRepositoryFailureKind.NotARepository,
+            cloudStreamRepositoryFailureKind("Unexpected JSON token at offset 0: Expected start of the object '{'"),
+        )
+        assertEquals(CloudStreamRepositoryFailureKind.Other, cloudStreamRepositoryFailureKind("HTTP 404"))
+        assertEquals(CloudStreamRepositoryFailureKind.Other, cloudStreamRepositoryFailureKind(null))
+    }
+
+    @Test
     fun snapshotHomeSelectionFallsBackWhenSelectedSourceIsNotRunnable() {
         val state = CloudStreamUiState(plugins = all, hideNsfw = false)
         val selected = buildCloudStreamHubSnapshot(state, CloudStreamHubFilter(), CloudStreamSort.Recommended, null, "", enabled.metadata.id.value)

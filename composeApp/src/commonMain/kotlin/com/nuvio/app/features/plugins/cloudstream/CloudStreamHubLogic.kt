@@ -493,3 +493,31 @@ internal fun cloudStreamPendingDiscoveredRepositories(state: CloudStreamUiState)
     state.repositories.map { it.manifest.sourceUrl }.toSet().let { added ->
         state.discoveredRepositories.filterNot { it.sourceUrl in added }
     }
+
+// ---- Repository failures ---------------------------------------------------------
+
+internal enum class CloudStreamRepositoryFailureKind { Offline, NotARepository, Other }
+
+/**
+ * Classifies the raw exception text of a failed repository fetch so the hub can
+ * show "check your connection" or "this isn't a repository" instead of
+ * "Unable to resolve host…" or "Unexpected JSON token at offset 0".
+ */
+internal fun cloudStreamRepositoryFailureKind(message: String?): CloudStreamRepositoryFailureKind {
+    val text = message?.lowercase() ?: return CloudStreamRepositoryFailureKind.Other
+    val offline = listOf(
+        "unable to resolve host", "unknownhost", "no address associated", "failed to connect",
+        "connection refused", "connection reset", "network is unreachable", "timeout", "timed out",
+        "software caused connection abort", "unexpected end of stream", "the internet connection appears to be offline",
+    )
+    val notRepository = listOf(
+        "unexpected json token", "json input", "expected start of the object", "is not a valid json",
+        "missing required field", "field 'pluginlists' is required", "fields [", "illegal input",
+    )
+    return when {
+        offline.any { it in text } -> CloudStreamRepositoryFailureKind.Offline
+        notRepository.any { it in text } -> CloudStreamRepositoryFailureKind.NotARepository
+        else -> CloudStreamRepositoryFailureKind.Other
+    }
+}
+

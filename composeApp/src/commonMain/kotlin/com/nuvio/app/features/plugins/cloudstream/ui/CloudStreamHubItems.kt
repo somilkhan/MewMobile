@@ -925,7 +925,7 @@ private fun RepositoryCard(
                 Icon(Icons.Rounded.ErrorOutline, null, tint = tokens.colors.danger, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    error,
+                    error.localizedCloudStreamRepositoryFailure(copy),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall,
                     color = tokens.colors.danger,
@@ -1009,7 +1009,7 @@ private fun LazyListScope.repositoryDetailItems(
             }
             repository.errorMessage?.let { error ->
                 Spacer(Modifier.height(10.dp))
-                Text(error, style = MaterialTheme.typography.bodySmall, color = tokens.colors.danger)
+                Text(error.localizedCloudStreamRepositoryFailure(copy), style = MaterialTheme.typography.bodySmall, color = tokens.colors.danger)
                 Spacer(Modifier.height(8.dp))
                 CloudStreamPillButton(text = copy.retry, primary = false, onClick = { controller.refreshRepository(repositoryUrl) })
             }
@@ -1203,7 +1203,13 @@ private fun PluginDetailHeader(
             val action = presentation.primaryAction
                 ?: if (plugin.isInstalled && presentation.canInstall) CloudStreamPluginAction.Reinstall else null
             if (plugin.isInstalling) {
-                CloudStreamPillButton(text = copy.downloading, busy = true, onClick = {}, modifier = Modifier.weight(1f))
+                // Retry may only reload an installed package, so don't claim a download.
+                CloudStreamPillButton(
+                    text = if (plugin.isInstalled) copy.working else copy.downloading,
+                    busy = true,
+                    onClick = {},
+                    modifier = Modifier.weight(1f),
+                )
             } else if (action != null) {
                 CloudStreamPillButton(
                     text = copy.actionLabel(action),
