@@ -1,6 +1,8 @@
 . /tmp/w/cmd/lib.sh
-cd /tmp/apks && rm -rf new && gh run download 52837193240 -R somilkhan/MewMobile -n mew-cloudstream-full-debug -D new && ls new && adb install -r -g new/*.apk; cd /tmp/w/out/res
-adb shell pm list packages | grep -iE "mew|nuvio"
-adb logcat -c
-adb shell monkey -p com.mew.mobile.debug -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 15
-ui cur | head -30; shot a1
+ui cur >/dev/null; tapt "Continue Without" cur 6
+ui cur | head -25
+ui cur >/dev/null; tapt "Manage Profiles" cur 3; ui cur >/dev/null; tapt "Add Profile" cur 3; ui cur >/dev/null
+tapt "Profile name" cur 1; text "Tester"; adb shell input keyevent 111; sleep 1; ui cur >/dev/null
+tapt "Create Profile" cur 3; ui cur >/dev/null; tapt "Done" cur 2; ui cur >/dev/null; tapt "Tester" cur 10
+ui cur >/dev/null; tapt "Skip" cur 3
+ui cur | head -40; shot b1
