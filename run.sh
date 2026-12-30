@@ -20,7 +20,7 @@ while [ $SECONDS -lt $end ]; do
     [ -f cmd/stop ] && break
     rm -rf /tmp/w/out/res; mkdir -p /tmp/w/out/res
     ( cd /tmp/w/out/res && timeout 1500 bash /tmp/w/cmd/cmd.sh > out.txt 2>&1; echo "EXIT=$?" >> out.txt )
-    cd /tmp/w/out && echo "$sha" > res/cmd_sha && git add -A && git commit -qm "out $sha" && git push -qf origin ci/emu-out; cd /tmp/w
+    cd /tmp/w/out && echo "$sha" > res/cmd_sha && git add -A && git commit -qm "out $sha" && git push -q origin ci/emu-out; cd /tmp/w
   fi
   sleep 5
 done
