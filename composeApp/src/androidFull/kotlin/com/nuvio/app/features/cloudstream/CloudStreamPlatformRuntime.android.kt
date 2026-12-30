@@ -1231,7 +1231,8 @@ private class AndroidDexCloudStreamProvider(
             data = encodeAndroidDexRoute(api.javaClass.name, url),
             name = name,
             type = type.toNuvioTvType(),
-            posterUrl = posterUrl,
+            // UPSTREAM: SearchResponse.posterHeaders (referer-protected posters).
+            posterUrl = CloudStreamImageLink.withHeaders(posterUrl, runCatching { posterHeaders }.getOrNull()),
             year = when (this) {
                 is AnimeSearchResponse -> year
                 is MovieSearchResponse -> year
@@ -1263,20 +1264,22 @@ private class AndroidDexCloudStreamProvider(
             }
             else -> emptyList()
         }
+        // UPSTREAM: LoadResponse.posterHeaders apply to the poster, backdrop and logo.
+        val imageHeaders = runCatching { posterHeaders }.getOrNull()
         return CloudStreamLoadItem(
             providerId = id,
             data = encodeAndroidDexRoute(api.javaClass.name, playbackData),
             name = name,
             type = type.toNuvioTvType(),
-            posterUrl = posterUrl?.takeIf(String::isNotBlank),
-            backgroundUrl = backgroundPosterUrl?.takeIf(String::isNotBlank),
+            posterUrl = CloudStreamImageLink.withHeaders(posterUrl?.takeIf(String::isNotBlank), imageHeaders),
+            backgroundUrl = CloudStreamImageLink.withHeaders(backgroundPosterUrl?.takeIf(String::isNotBlank), imageHeaders),
             description = plot,
             year = year,
             ratingPercent = score?.toInt(100),
             // UPSTREAM: APIRepository.load drops blank tags.
             tags = tags.orEmpty().filter(String::isNotBlank),
             episodes = episodes,
-            logoUrl = logoUrl?.takeIf(String::isNotBlank),
+            logoUrl = CloudStreamImageLink.withHeaders(logoUrl?.takeIf(String::isNotBlank), imageHeaders),
             durationMinutes = duration?.takeIf { it > 0 },
             contentRating = contentRating?.takeIf(String::isNotBlank),
             cast = nuvioCast(),
