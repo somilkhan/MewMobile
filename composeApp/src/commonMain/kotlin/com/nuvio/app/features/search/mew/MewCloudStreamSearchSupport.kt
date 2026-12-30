@@ -1,7 +1,5 @@
 package com.nuvio.app.features.search
 
-import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
-
 // Mew: CloudStream search sections, Discover providers and Discover main pages.
 // Kept out of the upstream SearchRepository.kt (same package, so callers are
 // unchanged) to keep luq merges conflict-free. See MEW_INTEGRATION.md.
@@ -15,7 +13,6 @@ import com.nuvio.app.features.cloudstream.CloudStreamSearchRouteIndex
 import com.nuvio.app.features.cloudstream.isPermanentCloudStreamLoadFailure
 import com.nuvio.app.features.cloudstream.toMetaPreview
 import com.nuvio.app.features.home.HomeCatalogSection
-import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -25,21 +22,18 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 
-internal fun shouldUseCloudStreamExtensions(tmdbEnabled: Boolean): Boolean = isCloudStreamDiscoveryAllowed(tmdbEnabled)
-
 private const val CLOUDSTREAM_SEARCH_MIN_QUERY_LENGTH = 3
 private const val CLOUDSTREAM_SEARCH_CONCURRENCY = 8
 private const val CLOUDSTREAM_SEARCH_PROVIDER_TIMEOUT_MS = 35_000L
 private const val CLOUDSTREAM_DISCOVER_PAGE_TIMEOUT_MS = 125_000L
 
+// CloudStream discovery no longer depends on TMDB; `tmdbEnabled` stays only so the
+// upstream SearchRepository call sites are unchanged.
 internal fun cloudStreamSearchPlugins(
-    tmdbEnabled: Boolean,
+    @Suppress("UNUSED_PARAMETER") tmdbEnabled: Boolean,
     normalizedQuery: String,
 ): List<CloudStreamPluginItem> =
-    if (
-        shouldUseCloudStreamExtensions(tmdbEnabled) &&
-        normalizedQuery.length >= CLOUDSTREAM_SEARCH_MIN_QUERY_LENGTH
-    ) {
+    if (normalizedQuery.length >= CLOUDSTREAM_SEARCH_MIN_QUERY_LENGTH) {
         CloudStreamRepository.uiState.value.plugins
             .filter(CloudStreamPluginItem::isRunnable)
             .filterNot { plugin ->
@@ -51,12 +45,10 @@ internal fun cloudStreamSearchPlugins(
         emptyList()
     }
 
-internal fun cloudStreamDiscoverPlugins(tmdbEnabled: Boolean): List<CloudStreamPluginItem> =
-    if (shouldUseCloudStreamExtensions(tmdbEnabled)) {
-        CloudStreamRepository.uiState.value.plugins.filter(CloudStreamPluginItem::isRunnable)
-    } else {
-        emptyList()
-    }
+internal fun cloudStreamDiscoverPlugins(
+    @Suppress("UNUSED_PARAMETER") tmdbEnabled: Boolean,
+): List<CloudStreamPluginItem> =
+    CloudStreamRepository.uiState.value.plugins.filter(CloudStreamPluginItem::isRunnable)
 
 internal fun cloudStreamDiscoverSources(
     cloudProviders: List<CloudStreamPluginItem>,
@@ -75,8 +67,7 @@ internal fun cloudStreamDiscoverSources(
     }
 
 internal fun hasRunnableCloudStreamDiscoverProviders(): Boolean =
-    shouldUseCloudStreamExtensions(TmdbSettingsRepository.snapshot().enabled) &&
-        CloudStreamRepository.uiState.value.plugins.any(CloudStreamPluginItem::isRunnable)
+    CloudStreamRepository.uiState.value.plugins.any(CloudStreamPluginItem::isRunnable)
 
 internal suspend fun loadCloudStreamDiscoverPage(
     cloudStreamProviderId: String,

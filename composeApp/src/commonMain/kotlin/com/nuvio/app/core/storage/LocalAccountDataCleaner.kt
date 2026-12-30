@@ -107,6 +107,8 @@ internal object LocalAccountDataCleaner {
         if (AppFeaturePolicy.pluginsEnabled) {
             PluginRepository.clearLocalState()
         }
+        // CloudStream state, downloaded .cs3 packages and the native repo registry of every profile.
+        com.nuvio.app.features.cloudstream.CloudStreamRepository.clearLocalState()
         HomeRepository.clear()
         HomeCatalogSettingsRepository.clearLocalState()
         MetaScreenSettingsRepository.clearLocalState()
