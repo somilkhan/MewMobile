@@ -97,7 +97,11 @@ object CloudStreamRepositoryParser {
         val displayName = name?.trim()?.takeIf(String::isNotBlank) ?: internalName
         val packageUrl = url?.trim()?.takeIf(String::isNotBlank)?.let { resolveCloudStreamUrl(pluginListUrl, it) }
             ?: return null
-        val resolvedVersion = version?.takeIf { it >= 0 } ?: 0
+        // UPSTREAM: -1 is PLUGIN_VERSION_ALWAYS_UPDATE and must survive parsing so the
+        // update check reinstalls the plugin every time; other negatives are invalid.
+        val resolvedVersion = version
+            ?.takeIf { it >= 0 || it == CLOUDSTREAM_PLUGIN_VERSION_ALWAYS_UPDATE }
+            ?: 0
         val parsedFileHash = CloudStreamFileHash.parse(fileHash)
         val fileHashUnparseable = !fileHash.isNullOrBlank() && parsedFileHash == null
         val normalizedTvTypes = tvTypes.orEmpty()
