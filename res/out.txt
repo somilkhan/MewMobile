@@ -1,3 +1,4 @@
+tapx 'English' at 231 678
 text="Subtitles"
 text="Languages"
 text="None"
@@ -12,5 +13,12 @@ text="23"
 text="Hindi"
 text="10"
 text="Subtitles"
-text="None"
+text="CineStream"
+text="English"
+text="sub.vtt · #1"
+text="CineStream"
+text="English"
+text="sub.vtt · #2"
+text="CineStream"
+text="English"
 EXIT=0
