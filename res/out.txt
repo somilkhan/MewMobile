@@ -1,4 +1,4 @@
-tapx 'Interstellar (2014) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p | 2160p BluRay ESub' at 207 920
+tapx 'Go back' at 1200 756
 content-desc="Interstellar"
 text="Interstellar"
 text="via Bollyflix · CloudStream"
@@ -11,35 +11,8 @@ text="2014"
 content-desc="IMDb"
 text="8.7"
 text="With humanity teetering on the brink of extinction, a group of astronauts travels through a wormhole in search of another inhabitable planet."
-tapx 'Play' at 574 1614
-12-30 23:43:06.726 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=381717, buffered position=436227, speed=1.0, updated=8760094, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 23:43:06.733 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=381717, buffered position=436227, speed=1.0, updated=8760094, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 23:43:07.585 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=382729, buffered position=436227, speed=1.0, updated=8760888, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 23:43:07.592 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=382729, buffered position=436227, speed=1.0, updated=8760888, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 23:43:08.403 W/WindowMagnificationMgr(  546): requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
-12-30 23:43:08.403 D/AccessibilityManagerService(  546): restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
-12-30 23:43:08.403 I/AiAiEcho( 1839): Settings changed for uri: content://settings/secure/accessibility_enabled
-12-30 23:43:08.739 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=383776, buffered position=436227, speed=1.0, updated=8761966, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 23:43:08.765 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=383776, buffered position=436227, speed=1.0, updated=8761966, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 23:43:09.827 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=384887, buffered position=436227, speed=1.0, updated=8763194, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 23:43:09.838 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=384887, buffered position=436227, speed=1.0, updated=8763194, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 23:43:11.074 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=386156, buffered position=436227, speed=1.0, updated=8764443, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 23:43:11.078 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=PLAYING(3), position=386156, buffered position=436227, speed=1.0, updated=8764443, actions=847, custom actions=[], active item id=-1, error=null}
-12-30 23:43:11.234 I/OpenGLRenderer(14967): Davey! duration=1351ms; Flags=0, FrameTimelineVsyncId=1263140, IntendedVsync=8763241219050, Vsync=8763924552356, InputEventId=0, HandleInputStart=8763950596504, AnimationStart=8763950600955, PerformTraversalsStart=8764297410021, DrawStart=8764298105619, FrameDeadline=8763924552356, FrameInterval=8763940386779, FrameStartTime=16666666, SyncQueued=87644411
-12-30 23:43:11.864 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=8765236, actions=0, custom actions=[], active item id=-1, error=null}
-12-30 23:43:11.865 V/AudioMediaPlayerWrapper( 1118): onPlaybackStateChanged(): com.mew.mobile.debug : PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=8765236, actions=0, custom actions=[], active item id=-1, error=null}
-12-30 23:43:12.013 I/KeyboardGroupDefParser( 1685): KeyboardGroupDefParser.parseKeyboardGroupDef():88 parseKeyboardGroupDef() 2132214033 -> 0_resource_name_obfuscated : WaitTime = 17 ms : RunTime = 0 ms
-12-30 23:43:12.013 I/KeyboardGroupDefParser( 1685): KeyboardGroupDefParser.parseKeyboardGroupDef():88 parseKeyboardGroupDef() 2132214034 -> 0_resource_name_obfuscated : WaitTime = 17 ms : RunTime = 1 ms
-12-30 23:43:12.113 I/KeyboardGroupDefParser( 1685): KeyboardGroupDefParser.parseKeyboardGroupDef():88 parseKeyboardGroupDef() 2132214033 -> 0_resource_name_obfuscated : WaitTime = 1 ms : RunTime = 0 ms
-12-30 23:43:12.114 I/KeyboardGroupDefParser( 1685): KeyboardGroupDefParser.parseKeyboardGroupDef():88 parseKeyboardGroupDef() 2132214034 -> 0_resource_name_obfuscated : WaitTime = 1 ms : RunTime = 0 ms
-12-30 23:43:12.764 I/NuvioPlayerDiag(14967): prepare begin attempt=1 source=scheme=https,host=quiet-credit-2669.xodinow623.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
-12-30 23:43:12.767 D/NuvioPlayer(14967): onPlaybackStateChanged: BUFFERING
-12-30 23:43:12.769 I/NuvioPlayerDiag(14967): state=BUFFERING attempt=1 elapsedMs=6 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-30 23:43:12.772 I/OpenGLRenderer(14967): Davey! duration=1450ms; Flags=0, FrameTimelineVsyncId=1263220, IntendedVsync=8764674552326, Vsync=8765857885612, InputEventId=0, HandleInputStart=8765874429697, AnimationStart=8765874540394, PerformTraversalsStart=8766029660391, DrawStart=8766030220610, FrameDeadline=8765907885610, FrameInterval=8765874119066, FrameStartTime=16666666, SyncQueued=87660420
-12-30 23:43:13.057 I/MediaSessionStack(  546): onPlaybackStateChanged - Pushing session to top | record: com.mew.mobile.debug/NuvioNowPlaying (userId=0)
-12-30 23:43:16.700 E/ExoPlayerImplInternal(14967):   androidx.media3.exoplayer.ExoPlaybackException: Source error
-12-30 23:43:16.707 E/NuvioPlayerDiag(14967): error attempt=1 elapsedMs=3942 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> InvalidResponseCodeException:Response code: 500
-12-30 23:43:16.707 E/NuvioPlayerDiag(14967): androidx.media3.exoplayer.ExoPlaybackException: Source error
-12-30 23:43:16.707 E/NuvioPlayerDiag(14967): 	at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:927)
-12-30 23:43:16.707 E/NuvioPlayerDiag(14967): 	at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:899)
+text="Movie Details"
+text="Release Info"
+text="2014"
+content-desc="Back"
 EXIT=0
