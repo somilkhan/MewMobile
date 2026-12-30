@@ -66,6 +66,10 @@ actual object CloudStreamRepository {
     private val loadLinksRequestMutex = Mutex()
     private val loadLinksRequests =
         mutableMapOf<String, Deferred<Result<List<CloudStreamPlaybackSource>>>>()
+    // Sources collected so far by each in-flight loadLinks request, shared by every
+    // coalesced caller so a second caller still sees links streaming in.
+    private val loadLinksProgress =
+        mutableMapOf<String, MutableStateFlow<List<CloudStreamPlaybackSource>>>()
     // Matches upstream's saturated loadLinks cache behavior (20 minutes).
     private val loadLinksCache = CloudStreamTtlLruCache<String, List<CloudStreamPlaybackSource>>(
         maxEntries = 16,
@@ -1106,7 +1110,11 @@ actual object CloudStreamRepository {
         loadByExternalId(externalId)
     }
 
-    actual suspend fun loadLinks(providerId: String, data: String): Result<List<CloudStreamPlaybackSource>> {
+    actual suspend fun loadLinks(
+        providerId: String,
+        data: String,
+        onProgress: ((List<CloudStreamPlaybackSource>) -> Unit)?,
+    ): Result<List<CloudStreamPlaybackSource>> {
         initialize()
         val operationProfileId = currentProfileId
         // Same revision guard as load(): a disabled/removed/updated plugin must
@@ -1119,10 +1127,15 @@ actual object CloudStreamRepository {
         }
 
         var created = false
+        lateinit var progress: MutableStateFlow<List<CloudStreamPlaybackSource>>
         val request = loadLinksRequestMutex.withLock {
+            progress = loadLinksProgress.getOrPut(requestKey) { MutableStateFlow(emptyList()) }
+            val requestProgress = progress
             loadLinksRequests[requestKey]
                 ?: scope.async(start = CoroutineStart.LAZY) {
-                    providerResult(providerId) { loadLinks(data) }
+                    providerResult(providerId) {
+                        loadLinks(data) { partial -> requestProgress.value = partial }
+                    }
                 }.also { deferred ->
                     loadLinksRequests[requestKey] = deferred
                     created = true
@@ -1136,11 +1149,26 @@ actual object CloudStreamRepository {
                 loadLinksRequestMutex.withLock {
                     if (loadLinksRequests[requestKey] === request) {
                         loadLinksRequests.remove(requestKey)
+                        loadLinksProgress.remove(requestKey)
                     }
                 }
             }
         }
-        return request.await().onSuccess { sources ->
+        val result = if (onProgress == null) {
+            request.await()
+        } else {
+            coroutineScope {
+                val relay = launch {
+                    progress.collect { partial -> if (partial.isNotEmpty()) onProgress(partial) }
+                }
+                try {
+                    request.await()
+                } finally {
+                    relay.cancel()
+                }
+            }
+        }
+        return result.onSuccess { sources ->
             loadLinksCache.put(requestKey, sources)
         }
     }
@@ -1148,7 +1176,10 @@ actual object CloudStreamRepository {
     private fun cancelInFlightLoadLinksRequests() {
         scope.launch {
             val requests = loadLinksRequestMutex.withLock {
-                loadLinksRequests.values.toList().also { loadLinksRequests.clear() }
+                loadLinksRequests.values.toList().also {
+                    loadLinksRequests.clear()
+                    loadLinksProgress.clear()
+                }
             }
             requests.forEach { it.cancel() }
         }

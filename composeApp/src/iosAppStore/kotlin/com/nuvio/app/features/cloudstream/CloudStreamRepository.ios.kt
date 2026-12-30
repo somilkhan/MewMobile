@@ -43,6 +43,10 @@ actual object CloudStreamRepository {
     actual suspend fun search(query: String, providerId: String?) = emptyList<Result<List<CloudStreamSearchItem>>>()
     actual suspend fun loadByExternalId(providerId: String, externalId: String) = Result.failure<CloudStreamLoadItem?>(UnsupportedOperationException())
     actual suspend fun load(providerId: String, data: String) = Result.failure<CloudStreamLoadItem>(UnsupportedOperationException())
-    actual suspend fun loadLinks(providerId: String, data: String) = Result.failure<List<CloudStreamPlaybackSource>>(UnsupportedOperationException())
+    actual suspend fun loadLinks(
+        providerId: String,
+        data: String,
+        onProgress: ((List<CloudStreamPlaybackSource>) -> Unit)?,
+    ) = Result.failure<List<CloudStreamPlaybackSource>>(UnsupportedOperationException())
     actual suspend fun discoverRepositories(rawInput: String): Result<Int> = Result.failure(UnsupportedOperationException("CloudStream is available only in full builds"))
 }

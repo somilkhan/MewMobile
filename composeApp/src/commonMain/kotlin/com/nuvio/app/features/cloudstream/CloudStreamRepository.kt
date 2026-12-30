@@ -159,7 +159,15 @@ expect object CloudStreamRepository {
     suspend fun search(query: String, providerId: String? = null): List<Result<List<CloudStreamSearchItem>>>
     suspend fun loadByExternalId(providerId: String, externalId: String): Result<CloudStreamLoadItem?>
     suspend fun load(providerId: String, data: String): Result<CloudStreamLoadItem>
-    suspend fun loadLinks(providerId: String, data: String): Result<List<CloudStreamPlaybackSource>>
+    /**
+     * [onProgress] receives the sources collected so far while the provider is still
+     * running (see CloudStreamProvider.loadLinks). It is not called for cache hits.
+     */
+    suspend fun loadLinks(
+        providerId: String,
+        data: String,
+        onProgress: ((List<CloudStreamPlaybackSource>) -> Unit)? = null,
+    ): Result<List<CloudStreamPlaybackSource>>
 }
 
 internal expect object CloudStreamPlatformStorage {

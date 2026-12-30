@@ -259,6 +259,18 @@ internal suspend fun resolveCloudStreamProviderStreams(
         // The opened provider (directData) must take the first permit; behind three slow
         // siblings it waited for a slot and its partial result was published last.
         val orderedProviders = providerGroup.providers.sortedByDescending { it.directData != null }
+        val preferredPartialRelay: (suspend (AddonStreamGroup) -> Unit)? = onPartial?.let { sink ->
+            val relay: suspend (AddonStreamGroup) -> Unit = { childPartial ->
+                sink(
+                    mergeGroupedCloudStreamResults(
+                        providerGroup = providerGroup,
+                        providerResults = listOf(childPartial),
+                        isLoading = true,
+                    ),
+                )
+            }
+            relay
+        }
         return coroutineScope {
             val deferreds = orderedProviders.map { target ->
                 async {
@@ -272,6 +284,9 @@ internal suspend fun resolveCloudStreamProviderStreams(
                                 directDataIsDetailsRoute = target.directDataIsDetailsRoute,
                             ),
                             request = request,
+                            // The opened provider streams its links into this group as they
+                            // arrive, so auto-play need not wait for its slowest extractor.
+                            onPartial = preferredPartialRelay.takeIf { target.directData != null },
                         )
                     }
                 }
@@ -316,12 +331,33 @@ internal suspend fun resolveCloudStreamProviderStreams(
     // Run them in a detached supervisor and bound the wait with the chain timeout; on
     // timeout the task is cancelled and awaited for a bounded grace period (see below)
     // so the caller's semaphore permit is normally held until the task truly finishes.
+    // Links reach the Streams screen as the provider's extractors emit them (UPSTREAM
+    // RepoLinkGenerator callback), not only when loadLinks completes or times out.
+    suspend fun loadLinksStreaming(linkData: String): List<CloudStreamPlaybackSource> {
+        val partialSink = onPartial
+            ?: return CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
+        return loadWithPartialPublishing(
+            publish = { sources ->
+                val streams = cloudStreamSourcesToStreamItems(
+                    providerId = providerGroup.providerId,
+                    providerName = providerGroup.addonName,
+                    sources = sources,
+                )
+                if (streams.isNotEmpty()) {
+                    partialSink(providerGroup.toCloudStreamGroup(streams = streams).copy(isLoading = true))
+                }
+            },
+        ) { onProgress ->
+            CloudStreamRepository.loadLinks(providerGroup.providerId, linkData, onProgress).getOrThrow()
+        }
+    }
+
     val providerTask = cloudStreamProviderScope.async {
         runCatchingUnlessCancelled {
             var lastError: Throwable? = null
             providerGroup.rawLoadLinksDirectData(hasSearchRequest = searchRequest != null)?.let { directData ->
                 val directSources = runCatchingUnlessCancelled {
-                    CloudStreamRepository.loadLinks(providerGroup.providerId, directData).getOrThrow()
+                    loadLinksStreaming(directData)
                 }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                 val directStreams = directSources?.let { sources ->
@@ -367,7 +403,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
                 }
 
                 val sources = runCatchingUnlessCancelled {
-                    CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
+                    loadLinksStreaming(linkData)
                 }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                     ?: return null
@@ -404,7 +440,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
                     return null
                 }
                 val sources = runCatchingUnlessCancelled {
-                    CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
+                    loadLinksStreaming(linkData)
                 }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                     ?: return null
@@ -450,7 +486,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
                     val linkData = loaded.linkDataForCloudStreamRequest(activeSearchRequest)
                     if (linkData != null) {
                         val directSources = runCatchingUnlessCancelled {
-                            CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
+                            loadLinksStreaming(linkData)
                         }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                             .getOrNull()
                         if (directSources != null) {

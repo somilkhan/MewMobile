@@ -1052,7 +1052,12 @@ private class AndroidDexCloudStreamProvider(
         }
     }
 
-    override suspend fun loadLinks(data: String): List<CloudStreamPlaybackSource> = withContext(Dispatchers.IO) {
+    override suspend fun loadLinks(data: String): List<CloudStreamPlaybackSource> = loadLinks(data, null)
+
+    override suspend fun loadLinks(
+        data: String,
+        onProgress: ((List<CloudStreamPlaybackSource>) -> Unit)?,
+    ): List<CloudStreamPlaybackSource> = withContext(Dispatchers.IO) {
         val route = decodeAndroidDexRoute(data)
         val api = findProvider(route.providerClassName)
         // UPSTREAM: APIRepository.loadLinks returns false without calling the provider.
@@ -1083,7 +1088,22 @@ private class AndroidDexCloudStreamProvider(
                             headers = subtitle.headers.orEmpty(),
                         )
                     },
-                    callback = links::add,
+                    callback = { link ->
+                        links += link
+                        // UPSTREAM: RepoLinkGenerator hands each ExtractorLink to the UI as it
+                        // arrives. Report the playable snapshot so auto-play does not wait for
+                        // the provider's slowest extractor (or the stage timeout).
+                        if (onProgress != null) {
+                            val subtitleSnapshot = synchronized(subtitles) { subtitles.toList() }
+                            val partial = synchronized(links) { links.toList() }
+                                .toPlayableCloudStreamSources(subtitleSnapshot)
+                            if (partial.isNotEmpty()) {
+                                runCatching { onProgress(partial) }.onFailure { error ->
+                                    log.w(error) { "CloudStream loadLinks progress listener failed provider=${api.name}" }
+                                }
+                            }
+                        }
+                    },
                 )
             } catch (error: CancellationException) {
                 // Let the timeout (handled by withTimeoutOrNull) and caller cancellation
@@ -1159,26 +1179,7 @@ private class AndroidDexCloudStreamProvider(
             }
         }
 
-        linkSnapshot.distinctBy { link ->
-            listOf(
-                link.url,
-                link.referer,
-                link.quality.toString(),
-                link.type.name,
-                link.headers.toString(),
-            )
-        }.map { link ->
-            CloudStreamPlaybackSource(
-                name = link.name.ifBlank { link.source },
-                url = link.url.toCanonicalPlaybackUrl(),
-                quality = link.quality.takeIf { it > 0 },
-                referer = link.referer.takeIf(String::isNotBlank),
-                headers = link.headers.withCloudStreamUserAgent(),
-                subtitles = subtitleSnapshot,
-                isHls = link.type == ExtractorLinkType.M3U8,
-                isDash = link.type == ExtractorLinkType.DASH,
-            )
-        }.also {
+        linkSnapshot.toPlayableCloudStreamSources(subtitleSnapshot).also {
             if (it.isEmpty()) {
                 error(
                     "CloudStream provider returned no playable links " +
@@ -1186,6 +1187,38 @@ private class AndroidDexCloudStreamProvider(
                 )
             }
         }
+    }
+
+    /**
+     * Maps collected ExtractorLinks to playback sources (final result and progress
+     * snapshots alike): blank URLs and DRM links dropped, duplicates removed, URLs
+     * canonicalized for mpv. Subtitles are canonicalized and de-duplicated by URL.
+     */
+    private fun List<ExtractorLink>.toPlayableCloudStreamSources(
+        subtitles: List<CloudStreamSubtitle>,
+    ): List<CloudStreamPlaybackSource> {
+        val subtitleSnapshot = subtitles.filter { it.url.isNotBlank() }.distinctBy { it.url }
+        return filter { link -> link.url.isNotBlank() && link !is DrmExtractorLink }
+            .distinctBy { link ->
+                listOf(
+                    link.url,
+                    link.referer,
+                    link.quality.toString(),
+                    link.type.name,
+                    link.headers.toString(),
+                )
+            }.map { link ->
+                CloudStreamPlaybackSource(
+                    name = link.name.ifBlank { link.source },
+                    url = link.url.toCanonicalPlaybackUrl(),
+                    quality = link.quality.takeIf { it > 0 },
+                    referer = link.referer.takeIf(String::isNotBlank),
+                    headers = link.headers.withCloudStreamUserAgent(),
+                    subtitles = subtitleSnapshot,
+                    isHls = link.type == ExtractorLinkType.M3U8,
+                    isDash = link.type == ExtractorLinkType.DASH,
+                )
+            }
     }
 
     private fun findProvider(className: String): MainAPI =
