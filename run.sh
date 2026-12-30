@@ -1,12 +1,13 @@
 #!/bin/bash
 set -x
-adb root || true; sleep 3; adb wait-for-device
-adb push /tmp/hostkey.pub /data/misc/adb/adb_keys || true
-adb shell 'setprop service.adb.tcp.port 5557; setprop ctl.restart adbd' || true
-sleep 6; adb wait-for-device; adb root || true; sleep 3; adb wait-for-device
-adb forward tcp:7001 tcp:5557
-adb forward --list
-nohup bash -c 'while true; do bore local 7001 --to bore.pub --port 41237; sleep 2; done' > /tmp/bore.log 2>&1 &
-sleep 15; cat /tmp/bore.log; adb devices
+adb wait-for-device
+curl -sL https://dl.google.com/android/repository/platform-tools-latest-linux.zip -o /tmp/pt.zip && unzip -qo /tmp/pt.zip -d /tmp
+/tmp/platform-tools/adb version
+adb kill-server || true; sleep 2
+/tmp/platform-tools/adb start-server; sleep 5
+/tmp/platform-tools/adb wait-for-device; /tmp/platform-tools/adb devices
+/tmp/platform-tools/adb root || true; sleep 3; /tmp/platform-tools/adb wait-for-device
+nohup bash -c 'while true; do bore local 5037 --to bore.pub --port 52917; sleep 2; done' > /tmp/bore.log 2>&1 &
+sleep 10; cat /tmp/bore.log
 end=$((SECONDS+19500))
-while [ $SECONDS -lt $end ]; do sleep 60; adb devices | tail -n +2 | head -3; adb forward --list | grep -q 7001 || adb forward tcp:7001 tcp:5557; [ -f /tmp/stop ] && break; done
+while [ $SECONDS -lt $end ]; do sleep 60; /tmp/platform-tools/adb devices | tail -n +2 | head -3; [ -f /tmp/stop ] && break; done
