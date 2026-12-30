@@ -188,4 +188,7 @@
     <string name="mew_studio_mo_nav_fade_through">Fade through</string>
     <string name="mew_studio_mo_nav_axis">Depth</string>
     <string name="mew_studio_mo_nav_lift">Float up</string>
+    <!-- Mew Enhanced copy fixes (rows on Mew pages; upstream strings untouched) -->
+    <string name="mew_ready_signals_title">Show resume signals</string>
+    <string name="mew_ready_signals_desc">Show the Concierge smart-resume pill and the "Next episode ready" eyebrow on Continue Watching.</string>
 </resources>
