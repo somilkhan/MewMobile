@@ -82,6 +82,7 @@ fun AudioTrackModal(
     nightMode: NightMode = NightMode.OFF,
     onNightModeChanged: (NightMode) -> Unit = {},
 ) {
+    if (mewStandardAudioModal(visible, audioTracks, selectedIndex, onTrackSelected, onDismiss)) return // Mew hook
     PlayerOverlayScaffold(
         visible = visible,
         onDismiss = onDismiss,
