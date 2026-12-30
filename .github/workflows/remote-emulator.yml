@@ -3,8 +3,8 @@ on:
   push:
     branches: [ 'ci/remote-emulator' ]
 permissions:
-  statuses: write
-  contents: read
+  contents: write
+  actions: read
 jobs:
   emulator:
     runs-on: ubuntu-latest
