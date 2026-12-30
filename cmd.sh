@@ -1,4 +1,3 @@
 . /tmp/w/cmd/lib.sh
-ui cur >/dev/null; tapt "I have read and accept" cur 2
-ui cur >/dev/null; tapx "Extensions" cur 3
-ui cur | grep -vE "^'' View" | head -50; shot f1
+ui cur >/dev/null; tapt "Install and enable all" cur 45
+ui cur | grep -vE "^'' View" | grep -iE "install|enabled|on|error|fail" | head -30; shot f2
