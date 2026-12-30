@@ -133,7 +133,7 @@ internal enum class NuvioEnhancedFeature(
     SubtitleSyncMenu("subtitle_sync_menu_v3"),
     SubtitleSelectorStyle("subtitle_selector_style_v1"),
     AudioSelectorStyle("audio_selector_style_v1"),
-    NextEpisodeButton("next_episode_button_v1"),
+    NextEpisodeButton("next_episode_button_v1", showInEnhancedSettings = false),
     PlayerTimeOverlay("player_time_overlay_v3", showInEnhancedSettings = false),
     PersistentEpisodeShuffle("persistent_episode_shuffle_v3"),
     StatusBarVisibility("status_bar_visibility"),
@@ -216,6 +216,8 @@ internal object NuvioEnhancedSettingsRepository {
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
+        // Mew: an unknown/renamed enum value falls back to that field's default instead of resetting every option.
+        coerceInputValues = true
     }
 
     private val _uiState = MutableStateFlow(NuvioEnhancedSettingsUiState())

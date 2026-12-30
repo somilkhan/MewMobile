@@ -102,7 +102,6 @@ internal enum class MewSettingsSection(
             NuvioEnhancedFeature.SubtitleSyncMenu,
             NuvioEnhancedFeature.SubtitleSelectorStyle,
             NuvioEnhancedFeature.AudioSelectorStyle,
-            NuvioEnhancedFeature.NextEpisodeButton,
             NuvioEnhancedFeature.PersistentEpisodeShuffle,
             NuvioEnhancedFeature.PlayerStatusOverlay,
             NuvioEnhancedFeature.BackgroundStreamPrefetch,

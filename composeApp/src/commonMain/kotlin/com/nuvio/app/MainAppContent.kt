@@ -1709,6 +1709,7 @@ internal fun MainAppContent(
                     LocalNativeNavigationBarHidden provides (currentRoute?.hidesNavigationBar == true),
                     LocalVerticalBarPadding provides if (drawsUnderVerticalBar) verticalBarPadding else PaddingValues(),
                     LocalLibraryMembershipLookup provides libraryMembershipLookup,
+                    com.nuvio.app.core.ui.LocalMewStudio provides com.nuvio.app.core.ui.rememberMewStudioResolved(), // Mew hook
                 ) {
                 NavDisplay(
                     backStack = navBackStack,

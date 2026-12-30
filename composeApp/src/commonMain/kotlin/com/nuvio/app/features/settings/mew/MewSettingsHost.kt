@@ -131,7 +131,8 @@ internal val mewExplicitSettingsPages: Set<SettingsPage> = setOf(
 
 internal val SettingsPage.isMewPage: Boolean
     get() = this in mewExplicitSettingsPages ||
-        MewSettingsSection.forPage(this) != null
+        MewSettingsSection.forPage(this) != null ||
+        isMewStudioPage
 
 /** Renders the Mew-only settings pages. Called from one `when` branch per layout. */
 internal fun LazyListScope.mewSettingsPageContent(
@@ -140,6 +141,10 @@ internal fun LazyListScope.mewSettingsPageContent(
     host: MewSettingsHost,
     onPageChange: (SettingsPage) -> Unit,
 ) {
+    MewStudioCategories.forPage(page)?.let { category ->
+        mewStudioPageContent(category = category, isTablet = isTablet, onPageChange = onPageChange)
+        return
+    }
     MewSettingsSection.forPage(page)?.let { section ->
         nuvioEnhancedSettingsContent(isTablet = isTablet, section = section, onPageChange = onPageChange)
         return

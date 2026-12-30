@@ -3774,7 +3774,7 @@
     <string name="nuvio_enhanced_smart_shelf_title">Smart Shelf Composer</string>
     <string name="nuvio_enhanced_smart_shelf_desc">Adds opt-in intelligent home shelves built from your progress, library and catalog signals.</string>
     <string name="nuvio_enhanced_release_digest_title">Release Radar Digest</string>
-    <string name="nuvio_enhanced_release_digest_desc">Adds the compact today/week/profile-signal summary above Release Radar cards.</string>
+    <string name="nuvio_enhanced_release_digest_desc">Adds a compact today, this week and for-you summary above Release Radar in Library.</string>
     <string name="nuvio_enhanced_quiet_home_title">Quiet Home Mode</string>
     <string name="nuvio_enhanced_quiet_home_desc">Keeps Home focused on hero, Continue Watching and normal catalog rows by hiding extra intelligence surfaces.</string>
     <string name="nuvio_enhanced_library_health_title">Library Health</string>
@@ -3786,7 +3786,7 @@
     <string name="nuvio_enhanced_background_stream_prefetch_title">Background stream prefetch</string>
     <string name="nuvio_enhanced_background_stream_prefetch_desc">Start fetching streams when a details page opens so Play can use already prepared results.</string>
     <string name="nuvio_enhanced_player_status_overlay_title">Player status overlay</string>
-    <string name="nuvio_enhanced_player_status_overlay_desc">Show Wi-Fi/LTE, time, and battery in a compact top overlay while player controls are visible.</string>
+    <string name="nuvio_enhanced_player_status_overlay_desc">Show Wi-Fi/LTE, time, and battery in a compact top overlay while player controls are hidden.</string>
     <string name="nuvio_enhanced_status_bar_title">Status bar</string>
     <string name="nuvio_enhanced_status_bar_desc">Show the Android status bar across the app. Turn this off for a cleaner fullscreen look.</string>
     <string name="nuvio_enhanced_app_icon_title">App icon</string>
@@ -3951,11 +3951,11 @@
     <string name="nuvio_enhanced_category_new">New</string>
     <string name="nuvio_enhanced_section_player_tools">Playback tools</string>
     <string name="nuvio_enhanced_subtitle_selector_title">Subtitle selector</string>
-    <string name="nuvio_enhanced_subtitle_selector_desc">Choose the Mew language-grouped selector or the Standard layout.</string>
+    <string name="nuvio_enhanced_subtitle_selector_desc">Choose the Mew language-grouped selector or the Standard rails. Standard rails have no audio delay, amplification or night mode, and no long-press on add-on subtitles.</string>
     <string name="nuvio_enhanced_subtitle_selector_enhanced">Mew</string>
     <string name="nuvio_enhanced_subtitle_selector_nuvio">Standard</string>
     <string name="nuvio_enhanced_audio_selector_title">Audio selector</string>
-    <string name="nuvio_enhanced_audio_selector_desc">Choose the Mew audio selector or the Standard layout.</string>
+    <string name="nuvio_enhanced_audio_selector_desc">Choose the Mew audio selector or the Standard rails. Standard rails have no audio delay, amplification or night mode.</string>
     <string name="nuvio_enhanced_next_episode_button_title">Next Ep button</string>
     <string name="nuvio_enhanced_next_episode_button_desc">Show a Next Ep button when an aired episode is available. This only controls button visibility; provider choice remains linked to Playback &gt; Stream Auto-play, including source scope, allowed addons/plugins, timeout and binge-group rules.</string>
     <string name="community_donation_progress_fee_notice">The displayed amount is before payment and bank fees, so the amount received may be lower.</string>

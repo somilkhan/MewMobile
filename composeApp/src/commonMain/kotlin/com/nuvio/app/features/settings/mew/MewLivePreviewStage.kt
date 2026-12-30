@@ -313,7 +313,7 @@ internal fun sectionPreviewSummary(section: MewSettingsSection, state: MewLivePr
             state.enhanced.originalNuvioHeroBannerEnabled -> "Original Banner"
             state.enhanced.streamingShowcaseHeroEnabled -> "Streaming Showcase"
             state.enhanced.posterArtHeroEnabled -> "Poster Art"
-            else -> "${state.enhanced.heroDisplayMode.name} \u00B7 ${state.enhanced.heroArtworkSource.name}"
+            else -> "${state.enhanced.heroDisplayMode.name.mewHumanize()} \u00B7 ${state.enhanced.heroArtworkSource.name.mewHumanize()}"
         }
         MewSettingsSection.Home -> when {
             !state.enhanced.enhancedHomeFeaturesEnabled -> "Standard Feed"
@@ -326,17 +326,38 @@ internal fun sectionPreviewSummary(section: MewSettingsSection, state: MewLivePr
         }
         MewSettingsSection.Details -> {
             val header = if (state.enhanced.cinematicDetailHeaderEnabled) {
-                "Cinematic (${state.enhanced.cinematicHeaderContentMode.name})"
+                "Cinematic (${state.enhanced.cinematicHeaderContentMode.name.mewHumanize()})"
             } else {
                 "Classic Hero"
             }
-            "$header \u00B7 ${state.details.episodeCardStyle.name} Episodes"
+            "$header \u00B7 ${state.details.episodeCardStyle.name.mewHumanize()} Episodes"
         }
         MewSettingsSection.Player ->
-            "Subs: ${state.enhanced.subtitleSelectorStyle.name} \u00B7 Audio: ${state.enhanced.audioSelectorStyle.name}"
+            "Subs: ${state.enhanced.subtitleSelectorStyle.mewSummaryLabel()} \u00B7 " +
+                "Audio: ${state.enhanced.audioSelectorStyle.mewSummaryLabel()}"
         MewSettingsSection.App -> buildList {
             add(if (state.enhanced.statusBarVisible) "Status Bar On" else "Immersive")
             if (state.liveTvNavigationEnabled) add("Live TV")
         }.joinToString(" \u00B7 ")
         else -> ""
     }
+
+// Summary strings here are plain text (non-composable); keep them in sync with the selector row labels.
+private fun NuvioSubtitleSelectorStyle.mewSummaryLabel(): String = when (this) {
+    NuvioSubtitleSelectorStyle.Enhanced -> "Mew"
+    NuvioSubtitleSelectorStyle.Nuvio -> "Standard"
+}
+
+private fun NuvioAudioSelectorStyle.mewSummaryLabel(): String = when (this) {
+    NuvioAudioSelectorStyle.Enhanced -> "Mew"
+    NuvioAudioSelectorStyle.Nuvio -> "Standard"
+}
+
+/** "PosterArt" / "POSTER_ART" -> "Poster art" so summaries never show raw enum names. */
+internal fun String.mewHumanize(): String {
+    val words = replace('_', ' ')
+        .replace(Regex("(?<=[a-z0-9])(?=[A-Z])"), " ")
+        .trim()
+        .lowercase()
+    return words.replaceFirstChar { it.uppercase() }
+}
