@@ -20,3 +20,14 @@ for m in re.finditer(r'<node [^>]*>',x):
 PY
 [ -s /tmp/xy ] && { echo "tap $1 at $(cat /tmp/xy)"; adb shell input tap $(cat /tmp/xy); sleep ${3:-2}; } || echo "NOTFOUND $1"; }
 text(){ adb shell input text "$(echo "$1" | sed 's/ /%s/g')"; }
+tapx(){ # exact text/desc match; optional 4th arg index
+python3 - "$1" "${2:-cur}.xml" "${4:-0}" <<'PY2' > /tmp/xy
+import re,sys
+x=open(sys.argv[2]).read(); k=0
+for m in re.finditer(r'<node [^>]*>',x):
+    n=m.group(0)
+    if re.search(r'(text|content-desc)="'+re.escape(sys.argv[1])+'"',n):
+        if k<int(sys.argv[3]): k+=1; continue
+        b=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((b[0]+b[2])//2,(b[1]+b[3])//2); break
+PY2
+[ -s /tmp/xy ] && { echo "tap =$1 at $(cat /tmp/xy)"; adb shell input tap $(cat /tmp/xy); sleep ${3:-2}; } || echo "NOTFOUND =$1"; }
