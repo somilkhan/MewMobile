@@ -1,4 +1,6 @@
 . /tmp/w/cmd/lib.sh
-ui cur >/dev/null; tapx "Got it" cur 2
-adb shell input tap 1200 540; sleep 1.5
-shot pc1; ui pc1 | grep -vE "^'' View" | head -40
+adb shell wm size; adb shell dumpsys input | grep -i "SurfaceOrientation\|orientation" | head -3
+adb shell input tap 1542 527; sleep 2
+ui cur | grep -vE "^'' View" | head -5
+adb shell input tap 527 538; sleep 2
+ui cur | grep -vE "^'' View" | head -30; shot pc2
