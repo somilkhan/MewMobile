@@ -145,6 +145,7 @@ internal fun mewStreamSearchExtras(
             request = request,
             directRoute = route,
             groupByRepository = groupByRepository,
+            directRouteIsDetailsRoute = isCloudStreamDetailsRoute(route, videoId, parentMetaId),
         )
     }.onFailure { mewStreamLog.w(it) { "CloudStream provider lookup failed" } }
         .getOrDefault(emptyList())
