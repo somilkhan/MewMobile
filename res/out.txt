@@ -1,5 +1,10 @@
-List of devices attached
-emulator-5554	device
-
-34
-EXIT=1
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+NOTFOUND Continue Without
+device
+"Pixel Launcher isn't responding" TextView clk=false [133,1068][947,1131]
+'Close app' Button clk=true [70,1170][1010,1296]
+'Wait' Button clk=true [70,1296][1010,1422]
+EXIT=0
