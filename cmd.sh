@@ -1,6 +1,8 @@
-set -x
-adb devices; adb shell getprop ro.build.version.sdk; adb shell wm size
-mkdir -p /tmp/apks && cd /tmp/apks
-gh release download pre-release -R recloudstream/cloudstream -p 'app-prerelease-release.apk' -O cs.apk --clobber && adb install -r -g cs.apk
-adb shell settings put global window_animation_scale 0; adb shell settings put global transition_animation_scale 0; adb shell settings put global animator_duration_scale 0
-adb shell pm list packages | grep -E "mew|lagradost|cloudstream"
+. /tmp/w/cmd/lib.sh
+cd /tmp/apks && gh run download 52837202989 -R somilkhan/MewMobile -n androidApp-full-debug.apk -D new && ls -R new | head && adb install -r -g $(find new -name '*.apk' | head -1); cd /tmp/w/out/res
+adb shell pm list packages | grep -iE "mew|nuvio"
+adb shell wm size 1080x2340; adb shell wm density 440; sleep 2
+adb logcat -c
+P=$(adb shell pm list packages | grep -iE "mew" | head -1 | cut -d: -f2 | tr -d '\r'); echo "PKG=$P"
+adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 15
+ui cur | head -30; shot a1
