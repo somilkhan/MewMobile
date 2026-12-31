@@ -1,17 +1,34 @@
-tapx 'Search' at 358 2216
-tq 'Search' at 477 196
-tapx 'Clear search' at 975 355
-rowcard 207 893 Dune:_Part_Two
-tq 'Resume' at 574 1614
-12-31 23:35:20.932 16571 16571 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (4/5)
-12-31 23:35:30.829 16571 16571 I MewSourceFailover: Source failed before the first frame, trying CineStream (5/5)
-shot 03_error
-shot 04_after_back
-content-desc="Dune: Part Two"
-content-desc="Dune: Part Two logo"
-text="Science Fiction • Adventure"
-text="via CineStream · CloudStream"
-content-desc="Back"
-shot 05_after_back_5s
+  overrideConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.1665 fontWeightAdjustment=0}
+      overrideConfig={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotation=undefined mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=undefined} ?fontWeightAdjustment}
+shot 06_details_later
+W=720 H=1280 dens=Override density: 320
+shot 360_10_cinematic
+shot 360_10_cinematic_b
+'Pride and Prejudice' '' [40,627][557,699]
+'' 'Play Pride and Prejudice' [40,743][136,839]
+'' 'Open details for Pride and Prejudice' [160,743][379,839]
+'Details' '' [252,775][343,808]
+'' 'Add Pride and Prejudice to library' [403,743][499,839]
+'' 'Show featured title 1' [380,839][408,935]
+'' 'Show featured title 2' [416,839][444,935]
+'' 'Show featured title 3' [452,839][508,935]
+'' 'Show featured title 4' [516,839][544,935]
+'' 'Show featured title 5' [552,839][580,935]
+'' 'Show featured title 6' [588,839][616,935]
+'' 'Show featured title 7' [624,839][652,935]
+'' 'Show featured title 8' [660,839][688,935]
+'Continue Watching' '' [32,990][364,1032]
+'' 'CloudStream extensions. Home source: All' [364,944][688,1056]
+PLUS=content-desc="Add Pride and Prejudice to library" checkable="false" checked="false" clickable="true" enabled="true" focusable="true" focused="false" scrollable="false" long-clickable="false" password="false" selected="false" bounds="[403,743][499,839]"
+shot 360_11_plus_tap
+text="Demon Slayer: Kimetsu no Yaiba"
+text="Details"
+text="Continue Watching"
+shot 360_11_plus_after
+shot 360_12_spot
+W=1600 H=2560 dens=Override density: 320
+shot tab_13_spot
+shot tab_13_spot_b
+W=1080 H=2400 dens=Physical density: 420
 FATAL=0
 EXIT=0
