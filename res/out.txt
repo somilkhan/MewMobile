@@ -1,26 +1,27 @@
-a.zip
-androidApp-full-debug.apk
-Success
--rw-r--r-- 1 runner runner 1002324 Dec 31 02:49 /tmp/dl/d.tgz
-/tmp/dl/d.tgz: 1 file pushed, 0 skipped. 49.7 MB/s (1002324 bytes in 0.019s)
-uid=10192
-app_textures
-cache
-code_cache
-databases
-files
-no_backup
-shared_prefs
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-app_textures
-cache
-code_cache
-databases
-files
-no_backup
-shared_prefs
-grep: u.xml: No such file or directory
+tapx 'Search' at 425 2216
+text="Discover"
+content-desc="Search"
+text="CloudStream"
+text="Bollyflix"
+text="All Genres"
+text="Bollyflix • CloudStream"
+content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+content-desc="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
+text="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
+content-desc="Cosmic Samson (2026) Dual Audio {Hindi-Malayalam} Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub"
+text="Cosmic Samson (2026) Dual Audio {Hindi-Malayalam} Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub"
+content-desc="Brother (2024) Dual Audio {Hindi-Tamil} Movie 480p | 720p | 1080p | 2160p WEB-DL ESub"
+text="Brother (2024) Dual Audio {Hindi-Tamil} Movie 480p | 720p | 1080p | 2160p WEB-DL ESub"
+content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
+text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
+content-desc="The Remarried Empress (Season 1) Dual Audio {English-Korean} WEB Series 720p | 1080p WEB-DL ESub"
+text="The Remarried Empress (Season 1) Dual Audio {English-Korean} WEB Series 720p | 1080p WEB-DL ESub"
+content-desc="The Simpsons (Season 1 – 38) English WEB Series 1080p WEB-DL ESub [S38E12 Added]"
+text="The Simpsons (Season 1 – 38) English WEB Series 1080p WEB-DL ESub [S38E12 Added]"
+content-desc="Home"
 EXIT=0
