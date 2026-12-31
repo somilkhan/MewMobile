@@ -1,3 +1,5 @@
 source /tmp/w/cmd/lib.sh
-tapx "Season 2"; sleep 5; dump; grep -o 'text="[0-9]* of [0-9]* episodes"' u.xml; shot s2
-adb shell input swipe 540 1900 540 1300 500; sleep 2; texts 70 | grep -iE "episode|content-desc" | cut -c1-90 | tail -15
+adb logcat -c; t0=$(date +%s); tapx "Grilled"; sleep 6; texts 15 | cut -c1-100
+dump; grep -q 'text="Play' u.xml && tapx "Play S2 E2"
+for i in $(seq 1 13); do sleep 9; s=$(( $(date +%s)-t0 )); echo "t=${s}s $(adb shell dumpsys media_session | grep -m1 'state=PlaybackState' | grep -o 'state=[A-Z]*\|position=[0-9]*' | head -2 | tr '\n' ' ')"; shot g$i; done
+diag "NuvioPlayerDiag.*(prepare begin|error attempt|firstFrame|READY|mpv_error)|MewSourceFailover|cs-load-links-result" 25
