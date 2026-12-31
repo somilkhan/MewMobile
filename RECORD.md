@@ -84,3 +84,29 @@ Screenshots: ci/emu-out3 `cs3v/` (075eb7ca6) and earlier `res`-era commits for 0
 ### Architecture review (docs/architecture/cloudstream.md, d148ce7d0)
 - Fixed: #1 profile hooks, #3 lock nesting, #4 delisted plugins and version -1, #6 detail-page routing (96ac8486b).
 - Partly fixed: #2 registry still process-global on profile switch, #5 remaining low items.
+
+### QA E2E: Studio v2 integration (integrate/mew-studio-v2), 2026-12-31
+APKs tested: 52923845512 (54e83683c), 52940491473 (60edc31), 52946945382 (f7bc45c). Evidence is on branch ci/emu-out3 under studio_v2_e2e/.
+
+| Check | Result | Evidence |
+|---|---|---|
+| a) A single Mew Studio entry in Settings | PASS | 03_profile_bottom, 10_hub, 11_hub_scrolled, 12_hub_bottom |
+| b) Live previews stable (bursts, scroll, landscape) | PASS | 24_Navigation_b1..6, 31_Hero_banner_b1..8, 32_Details_page_q_*, 31_*_land, 22_*_land |
+| b) Orb nav showed a blank circle on Profile | FIXED 60edc31 | 31_Hero_banner_top |
+| b) Literal `\'` in two Studio strings | FIXED 60edc31 | 22_Details_page_scroll1 |
+| c) Hero picker offers Off / Default / Mew styles; a Mew style works with the upstream hero off | PASS | 40_home_upstreamHeroOff_classic, 42_heropage_picked_cinematic, 43_home_cinematic_via_ui_upstreamOff |
+| d) Hero, cards, nav and details look distinct on real screens | PASS (Mosaic not captured: the swiftshader emulator crashes) | 43, 44_home_hero_*, 60_home_cards_*, 61_home_nav_*, 50_details_* |
+| e) Presets apply and persist across a restart; reset restores the look | PASS | 70_*Glass, 76_home_Premiere, 77_home_Premiere_after_restart, 76_home_Midnight, 78_reset_dialog, 78_after_reset, 79_home_after_reset_restart |
+| e) Default look unchanged from enhanced | FAIL, then FIXED f7bc45c | before: 87_ENH_run1/2 (logo, chips, CTA) vs 87_STU_run1 (bare artwork). After: 88_FIX_run1/2 |
+| f) Search → details → play (CineStream) | PASS for the app; provider-side failure | 90_search, 91_details_CineStream, 97_details_opp, 97_play_a, 98_bb_seek |
+
+- Default-look bug: the perf refactor added `heroPageLayerZIndex` (zIndex ≈ 1) to the artwork layers. The layers were siblings of the gradient overlays and the title/CTA column, so the artwork covered them. The fix wraps the layers in their own Box (MewHomeHeroSection.kt:527-573, +3 lines).
+- f) Provider-side failures:
+  - All Interstellar links returned HTTP 500 (workers.dev/gdflix).
+  - MewSourceFailover went through 5/5 sources and then showed the error with Sources (93_player_c, 94_sources).
+  - CineStream Oppenheimer and Breaking Bad resolved to a 22 s "Installation Failed" promo video. That video played 0→22 s and the seek worked, so the player is fine, but the provider gave no real movie stream.
+- UX notes (open, low):
+  - Gallery and FixedBackdrop details look close to Default when static.
+  - The Magazine backdrop band ends behind the Play button.
+  - The Hub "Details page" summary stays "Classic detail header" after a preset.
+  - The "Home source" chip overlays content (pre-existing).
