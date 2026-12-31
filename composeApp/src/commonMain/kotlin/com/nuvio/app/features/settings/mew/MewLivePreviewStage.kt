@@ -1,13 +1,5 @@
 package com.nuvio.app.features.settings
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,16 +27,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -60,7 +49,6 @@ import com.nuvio.app.features.home.HomeHeroStyle
 import com.nuvio.app.features.livetv.LiveTvRepository
 import com.nuvio.app.features.player.PlayerSettingsRepository
 import com.nuvio.app.features.player.PlayerSettingsUiState
-import kotlinx.coroutines.delay
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.mew_live_preview_badge
 import nuvio.composeapp.generated.resources.mew_live_preview_collapse
@@ -126,30 +114,18 @@ internal fun MewLivePreviewStage(
 
     val tokens = MaterialTheme.nuvio
     val typeScale = MaterialTheme.nuvioTypeScale
-    var collapsed by rememberSaveable(section) { mutableStateOf(false) }
-
-    // Subtle hairline pulse when a setting mutates (skips initial composition)
-    var initialized by remember(section) { mutableStateOf(false) }
-    var pulseActive by remember(section) { mutableStateOf(false) }
-    val stateKey = remember(section, state) { sectionPreviewKey(section, state) }
-    LaunchedEffect(stateKey) {
-        if (!initialized) {
-            initialized = true
-        } else {
-            pulseActive = true
-            delay(480L)
-            pulseActive = false
+    // Collapse is persisted in the Studio ui prefs so every preview (legacy pages and Studio pages) agrees.
+    val studio by remember {
+        MewStudioSettingsRepository.ensureLoaded()
+        MewStudioSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val collapsed = studio.ui.previewSize == MewPreviewSize.Collapsed
+    val toggleCollapsed = {
+        MewStudioSettingsRepository.update { current ->
+            val next = if (current.ui.previewSize == MewPreviewSize.Collapsed) MewPreviewSize.Compact else MewPreviewSize.Collapsed
+            current.copy(ui = current.ui.copy(previewSize = next))
         }
     }
-
-    val wellBorderColor by animateColorAsState(
-        targetValue = if (pulseActive) tokens.colors.borderSelected else tokens.colors.borderSubtle,
-        animationSpec = tween(
-            durationMillis = if (pulseActive) tokens.motion.fastMillis else tokens.motion.normalMillis,
-            easing = tokens.motion.standard,
-        ),
-        label = "mew_preview_well_border",
-    )
 
     val cardModifier = if (isTablet) {
         modifier.fillMaxWidth().widthIn(max = 560.dp)
@@ -168,7 +144,7 @@ internal fun MewLivePreviewStage(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(role = Role.Button) { collapsed = !collapsed }
+                    .clickable(role = Role.Button) { toggleCollapsed() }
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -201,7 +177,7 @@ internal fun MewLivePreviewStage(
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     IconButton(
-                        onClick = { collapsed = !collapsed },
+                        onClick = { toggleCollapsed() },
                         modifier = Modifier.size(40.dp),
                     ) {
                         Icon(
@@ -216,11 +192,9 @@ internal fun MewLivePreviewStage(
                 }
             }
 
-            AnimatedVisibility(
-                visible = !collapsed,
-                enter = expandVertically(tween(tokens.motion.normalMillis)) + fadeIn(tween(tokens.motion.fastMillis)),
-                exit = shrinkVertically(tween(tokens.motion.normalMillis)) + fadeOut(tween(tokens.motion.fastMillis)),
-            ) {
+            // No expand / cross-fade / pulse: the stage keeps one stable size per section and content
+            // swaps in place, which removed the flicker and layout jumps reported on device.
+            if (!collapsed) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     HorizontalDivider(
                         thickness = tokens.borders.hairline,
@@ -232,20 +206,16 @@ internal fun MewLivePreviewStage(
                             .padding(12.dp)
                             .clip(tokens.shapes.compactCard)
                             .background(tokens.colors.background)
-                            .border(tokens.borders.hairline, wellBorderColor, tokens.shapes.compactCard),
+                            .border(tokens.borders.hairline, tokens.colors.borderSubtle, tokens.shapes.compactCard)
+                            .clearAndSetSemantics { },
                     ) {
-                        AnimatedContent(
-                            targetState = section,
-                            label = "mew_preview_section_canvas",
-                        ) { targetSection ->
-                            when (targetSection) {
-                                MewSettingsSection.Hero -> MewHeroLivePreview(state = state)
-                                MewSettingsSection.Home -> MewHomeLivePreview(state = state)
-                                MewSettingsSection.Details -> MewDetailsLivePreview(state = state)
-                                MewSettingsSection.Player -> MewPlayerLivePreview(state = state)
-                                MewSettingsSection.App -> MewAppLivePreview(state = state)
-                                else -> Spacer(Modifier.height(0.dp))
-                            }
+                        when (section) {
+                            MewSettingsSection.Hero -> MewHeroLivePreview(state = state)
+                            MewSettingsSection.Home -> MewHomeLivePreview(state = state)
+                            MewSettingsSection.Details -> MewDetailsLivePreview(state = state)
+                            MewSettingsSection.Player -> MewPlayerLivePreview(state = state)
+                            MewSettingsSection.App -> MewAppLivePreview(state = state)
+                            else -> Spacer(Modifier.height(0.dp))
                         }
                     }
                 }
@@ -253,58 +223,6 @@ internal fun MewLivePreviewStage(
         }
     }
 }
-
-private fun sectionPreviewKey(section: MewSettingsSection, state: MewLivePreviewState): Any =
-    when (section) {
-        MewSettingsSection.Hero -> listOf(
-            state.upstreamHeroActive,
-            state.enhanced.originalNuvioHeroBannerEnabled,
-            state.enhanced.streamingShowcaseHeroEnabled,
-            state.enhanced.streamingShowcaseVideoPreviewEnabled,
-            state.enhanced.streamingShowcaseVideoPreviewSoundEnabled,
-            state.enhanced.posterArtHeroEnabled,
-            state.enhanced.heroDisplayMode,
-            state.enhanced.heroArtworkSource,
-            state.enhanced.compactHeroMetadata,
-            state.enhanced.showHeroRatings,
-            state.enhanced.ratingsAboveMetadata,
-            state.enhanced.showHeroOverview,
-            state.enhanced.showHeroDetailsButton,
-            state.enhanced.quietHomeModeEnabled,
-        )
-        MewSettingsSection.Home -> listOf(
-            state.enhanced.enhancedHomeFeaturesEnabled,
-            state.enhanced.nuvioConciergeEnabled,
-            state.enhanced.smartResumeEnabled,
-            state.enhanced.quietHomeModeEnabled,
-            state.enhanced.smartShelvesEnabled,
-            state.enhanced.releaseRadarHomeSignalsEnabled,
-            state.enhanced.releaseRadarDigestEnabled,
-            state.enhanced.profileStatsEnabled,
-            state.enhanced.showContinueWatchingReadyBadge,
-            state.enhanced.libraryHealthEnabled,
-        )
-        MewSettingsSection.Details -> listOf(
-            state.enhanced.cinematicDetailHeaderEnabled,
-            state.enhanced.cinematicHeaderContentMode,
-            state.enhanced.nuvioReadEnabled,
-            state.details.episodeCardStyle,
-                        state.details.episodeRatingsVisibility,
-        )
-        MewSettingsSection.Player -> listOf(
-            state.enhanced.playerStatusOverlayEnabled,
-            state.player.showEndTime,
-            state.enhanced.nextEpisodeButtonEnabled,
-            state.enhanced.subtitleSelectorStyle,
-            state.enhanced.audioSelectorStyle,
-                    )
-        MewSettingsSection.App -> listOf(
-            state.enhanced.statusBarVisible,
-            state.liveTvNavigationEnabled,
-            state.enhanced.featureHighlightsEnabled,
-        )
-        else -> section
-    }
 
 internal fun sectionPreviewSummary(section: MewSettingsSection, state: MewLivePreviewState): String =
     when (section) {

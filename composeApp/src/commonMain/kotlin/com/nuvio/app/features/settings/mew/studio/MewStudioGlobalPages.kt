@@ -176,6 +176,7 @@ internal fun MewNavTransition.studioLabel(): StringResource = when (this) {
 }
 
 internal object MewStudioTypographyPage : MewStudioCategoryPage {
+    override val knobTileShape: com.nuvio.app.core.ui.MewPickerTileShape get() = com.nuvio.app.core.ui.MewPickerTileShape.LandscapeMini
     override val page: SettingsPage = SettingsPage.MewStudioTypography
     override val titleRes: StringResource = Res.string.mew_studio_page_typography
     override val descriptionRes: StringResource = Res.string.mew_studio_page_typography_desc
@@ -265,6 +266,7 @@ internal object MewStudioTypographyPage : MewStudioCategoryPage {
                     selected = scope.stored.type.density,
                     default = MewStudioSettings().type.density,
                     onSelect = { value -> scope.update { it.copy(type = it.type.copy(density = value)) } },
+                    preview = { s, value -> s.copy(type = s.type.copy(density = value)) },
                 )
                 MewEnumKnob(
                     scope = scope,
@@ -276,6 +278,7 @@ internal object MewStudioTypographyPage : MewStudioCategoryPage {
                     selected = scope.stored.type.displayFace,
                     default = MewStudioSettings().type.displayFace,
                     onSelect = { value -> scope.update { it.copy(type = it.type.copy(displayFace = value)) } },
+                    preview = { s, value -> s.copy(type = s.type.copy(displayFace = value)) },
                 )
                 MewEnumKnob(
                     scope = scope,
@@ -287,6 +290,7 @@ internal object MewStudioTypographyPage : MewStudioCategoryPage {
                     selected = scope.stored.type.headerCase,
                     default = MewStudioSettings().type.headerCase,
                     onSelect = { value -> scope.update { it.copy(type = it.type.copy(headerCase = value)) } },
+                    preview = { s, value -> s.copy(type = s.type.copy(headerCase = value)) },
                 )
                 if (MewStudioAvailability.isAvailable("TY-06")) MewStudioChoiceRow(
                     title = stringResource(Res.string.mew_studio_type_overview),
@@ -326,6 +330,7 @@ internal object MewStudioTypographyPage : MewStudioCategoryPage {
 }
 
 internal object MewStudioEffectsPage : MewStudioCategoryPage {
+    override val knobTileShape: com.nuvio.app.core.ui.MewPickerTileShape get() = com.nuvio.app.core.ui.MewPickerTileShape.LandscapeMini
     override val page: SettingsPage = SettingsPage.MewStudioEffects
     override val titleRes: StringResource = Res.string.mew_studio_page_effects
     override val descriptionRes: StringResource = Res.string.mew_studio_page_effects_desc
@@ -420,6 +425,7 @@ internal object MewStudioEffectsPage : MewStudioCategoryPage {
                     selected = scope.stored.effects.vignette,
                     default = MewStudioSettings().effects.vignette,
                     onSelect = { value -> scope.update { it.copy(effects = it.effects.copy(vignette = value)) } },
+                    preview = { s, value -> s.copy(effects = s.effects.copy(vignette = value)) },
                 )
                 MewEnumKnob(
                     scope = scope,
@@ -431,6 +437,7 @@ internal object MewStudioEffectsPage : MewStudioCategoryPage {
                     selected = scope.stored.effects.textScrim,
                     default = MewStudioSettings().effects.textScrim,
                     onSelect = { value -> scope.update { it.copy(effects = it.effects.copy(textScrim = value)) } },
+                    preview = { s, value -> s.copy(effects = s.effects.copy(textScrim = value)) },
                 )
                 MewSwitchKnob(
                     scope = scope,

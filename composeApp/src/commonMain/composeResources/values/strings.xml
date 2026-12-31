@@ -3729,8 +3729,8 @@
     <string name="search_tmdb_fallback_subtitle">Results from TMDB when addons cannot answer</string>
     <string name="settings_nuvio_enhanced_category">Mew</string>
     <string name="settings_nuvio_enhanced_section">Mew</string>
-    <string name="settings_nuvio_enhanced_title">Mew Enhanced</string>
-    <string name="settings_nuvio_enhanced_description">Smart home, hero banner, player, downloads and backup</string>
+    <string name="settings_nuvio_enhanced_title">Mew Studio</string>
+    <string name="settings_nuvio_enhanced_description">Look, sources, presets and every Mew feature</string>
     <string name="settings_new_feature_badge">New</string>
     <string name="home_smart_resume_signal_continue_now">Continue now</string>
     <string name="home_smart_resume_signal_next_episode">Next episode ready</string>

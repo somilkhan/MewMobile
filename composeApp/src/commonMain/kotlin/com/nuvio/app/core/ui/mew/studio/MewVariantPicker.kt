@@ -1,5 +1,7 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +38,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -49,6 +53,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import nuvio.composeapp.generated.resources.Res
@@ -64,6 +69,13 @@ import org.jetbrains.compose.resources.stringResource
 internal enum class MewPickerTileShape(val tileWidth: Dp, val tileHeight: Dp, val viewportWidth: Dp, val viewportHeight: Dp) {
     Portrait(112.dp, 200.dp, 360.dp, 640.dp),
     Landscape(168.dp, 96.dp, 640.dp, 360.dp),
+
+    /** Knob value tiles (smaller, no stepper chevrons, no description line). */
+    PortraitMini(84.dp, 150.dp, 360.dp, 640.dp),
+    LandscapeMini(128.dp, 72.dp, 640.dp, 360.dp),
+    ;
+
+    val isMini: Boolean get() = this == PortraitMini || this == LandscapeMini
 }
 
 /** One picker value. [isClassic] marks the no-op tile (badge "Classic", always first). */
@@ -114,28 +126,40 @@ private fun <T> MewStyleCarousel(
 ) {
     val selectedIndex = items.indexOfFirst { it.value == selected }.coerceAtLeast(0)
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
+    val current = LocalMewStudio.current
+    val instant = current.motion.isOff
     LaunchedEffect(selectedIndex) {
-        val visible = listState.layoutInfo.visibleItemsInfo.map { it.index }
-        if (selectedIndex !in visible) listState.scrollToItem(selectedIndex)
+        // Keep the selected tile fully visible without jumping when it already is.
+        val info = listState.layoutInfo
+        val tileInfo = info.visibleItemsInfo.firstOrNull { it.index == selectedIndex }
+        val fullyVisible = tileInfo != null &&
+            tileInfo.offset >= info.viewportStartOffset &&
+            tileInfo.offset + tileInfo.size <= info.viewportEndOffset
+        if (!fullyVisible) {
+            if (instant) listState.scrollToItem(selectedIndex) else listState.animateScrollToItem(selectedIndex)
+        }
     }
-    val staticStudio = LocalMewStudio.current.forStaticPreview()
+    val staticStudio = remember(current) { current.forStaticPreview() }
+    val mini = shape.isMini
     Column(modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
-                onClick = { onSelect(items[(selectedIndex - 1).coerceAtLeast(0)].value) },
-                enabled = selectedIndex > 0,
-            ) {
-                Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(Res.string.mew_studio_picker_previous))
+            if (!mini) {
+                IconButton(
+                    onClick = { onSelect(items[(selectedIndex - 1).coerceAtLeast(0)].value) },
+                    enabled = selectedIndex > 0,
+                ) {
+                    Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(Res.string.mew_studio_picker_previous))
+                }
             }
             LazyRow(
                 state = listState,
                 modifier = Modifier
                     .weight(1f)
                     .selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(if (mini) 10.dp else 12.dp),
+                contentPadding = PaddingValues(horizontal = if (mini) 16.dp else 4.dp),
             ) {
-                itemsIndexed(items) { index, item ->
+                itemsIndexed(items, key = { _, item -> item.value.toString() }) { index, item ->
                     MewStyleTile(
                         item = item,
                         index = index,
@@ -145,24 +169,33 @@ private fun <T> MewStyleCarousel(
                         onClick = { onSelect(item.value) },
                     ) {
                         val boxScope = this
-                        CompositionLocalProvider(LocalMewStudio provides staticStudio) {
+                        CompositionLocalProvider(
+                            LocalMewStudio provides staticStudio,
+                            LocalMewStudioPreview provides true,
+                        ) {
                             boxScope.tile(item.value)
                         }
                     }
                 }
             }
-            IconButton(
-                onClick = { onSelect(items[(selectedIndex + 1).coerceAtMost(items.lastIndex)].value) },
-                enabled = selectedIndex < items.lastIndex,
-            ) {
-                Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(Res.string.mew_studio_picker_next))
+            if (!mini) {
+                IconButton(
+                    onClick = { onSelect(items[(selectedIndex + 1).coerceAtMost(items.lastIndex)].value) },
+                    enabled = selectedIndex < items.lastIndex,
+                ) {
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = stringResource(Res.string.mew_studio_picker_next))
+                }
             }
         }
-        items.getOrNull(selectedIndex)?.description?.let { description ->
+        if (!mini && items.any { !it.description.isNullOrBlank() }) {
+            // Fixed two-line slot: changing the selection never changes the page height.
             Text(
-                text = description,
+                text = items.getOrNull(selectedIndex)?.description.orEmpty(),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.nuvio.colors.textMuted,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
@@ -180,7 +213,12 @@ private fun <T> MewStyleTile(
     preview: @Composable BoxScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    val corner = RoundedCornerShape(14.dp)
+    val corner = RoundedCornerShape(if (shape.isMini) 10.dp else 14.dp)
+    val ringColor by animateColorAsState(
+        targetValue = if (selected) tokens.colors.accent else tokens.colors.borderSubtle,
+        animationSpec = tween(160),
+        label = "mewTileRing",
+    )
     val position = stringResource(Res.string.mew_studio_picker_position, index + 1, count)
     val classicLabel = stringResource(Res.string.mew_studio_classic)
     val selectedLabel = stringResource(Res.string.mew_studio_picker_selected)
@@ -206,7 +244,6 @@ private fun <T> MewStyleTile(
                 .size(shape.tileWidth, shape.tileHeight)
                 .clip(corner)
                 .background(tokens.colors.surface)
-                .border(if (selected) 2.dp else 1.dp, if (selected) tokens.colors.accent else tokens.colors.borderSubtle, corner)
                 .alpha(if (item.needs != null) 0.55f else 1f),
         ) {
             val scale = shape.tileWidth / shape.viewportWidth
@@ -223,7 +260,9 @@ private fun <T> MewStyleTile(
                 content = preview,
             )
             // Swallows touches so preview content never reacts; the Column handles selection.
-            Box(Modifier.matchParentSize().clearAndSetSemantics { })
+            Box(Modifier.matchParentSize().mewSwallowTouches().clearAndSetSemantics { })
+            // Ring drawn above the content (a border under scaled content can be painted over).
+            Box(Modifier.matchParentSize().border(if (selected) 2.dp else 1.dp, ringColor, corner))
             if (selected) {
                 Box(
                     modifier = Modifier
@@ -257,7 +296,9 @@ private fun <T> MewStyleTile(
             color = if (selected) tokens.colors.textPrimary else tokens.colors.textMuted,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
             textAlign = TextAlign.Center,
+            minLines = 2,
             maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 6.dp),
         )
         item.needs?.let {

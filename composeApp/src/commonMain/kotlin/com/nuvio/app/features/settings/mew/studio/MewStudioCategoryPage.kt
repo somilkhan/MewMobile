@@ -33,6 +33,15 @@ internal interface MewStudioCategoryPage {
     /** Whether the page shows the pinned live preview. */
     val hasPreview: Boolean get() = true
 
+    /**
+     * Width / height of this page's preview frame (e.g. 9f / 16f for a full phone screen, 360f / 420f for a
+     * row strip). The pinned preview, compare frames and hub thumbnails keep this ratio. Null = fill the stage.
+     */
+    val previewAspect: Float? get() = null
+
+    /** Tile geometry for value thumbnails of this page's knobs ([MewEnumKnob] with a `preview`). */
+    val knobTileShape: com.nuvio.app.core.ui.MewPickerTileShape get() = com.nuvio.app.core.ui.MewPickerTileShape.PortraitMini
+
     /** Outcome summary, e.g. "Poster art · Tall". Return null when everything is Classic. */
     @Composable
     fun summary(resolved: MewStudioResolved): String?

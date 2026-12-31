@@ -2,8 +2,8 @@
 <resources>
     <!-- Mew Studio shared strings (foundation). Say "Mew", never "Nuvio"/"Netflix"/"Apple". -->
     <string name="mew_studio_title">Mew Studio</string>
-    <string name="mew_studio_classic">Classic</string>
-    <string name="mew_studio_classic_badge">Classic look</string>
+    <string name="mew_studio_classic">Default</string>
+    <string name="mew_studio_classic_badge">Default look</string>
 
     <!-- Resolver adjustments -->
     <string name="mew_studio_adjust_api31">Needs Android 12 or newer. Using Auto.</string>
@@ -19,13 +19,13 @@
     <string name="mew_studio_preview_expand">Expand preview</string>
     <string name="mew_studio_preview_compare_hint">Hold to compare with Classic</string>
     <string name="mew_studio_preview_comparing">Showing Classic</string>
-    <string name="mew_studio_preview_split">Split compare</string>
-    <string name="mew_studio_preview_split_off">Close split compare</string>
+    <string name="mew_studio_preview_split">Compare with default</string>
+    <string name="mew_studio_preview_split_off">Stop comparing</string>
     <string name="mew_studio_preview_yours">Yours</string>
     <string name="mew_studio_reset_page">Reset this page</string>
-    <string name="mew_studio_reset_done">%1$s reset to Classic</string>
+    <string name="mew_studio_reset_done">%1$s reset to default</string>
     <string name="mew_studio_undo">Undo</string>
-    <string name="mew_studio_changed">Changed from Classic</string>
+    <string name="mew_studio_changed">Changed from default</string>
     <string name="mew_studio_advanced_show">Show advanced options</string>
     <string name="mew_studio_advanced_hide">Hide advanced options</string>
     <string name="mew_studio_saved_on_device">Saved on this device. Included in Mew backups.</string>
@@ -123,7 +123,7 @@
 
     <!-- Motion -->
     <string name="mew_studio_mo_intensity">Motion</string>
-    <string name="mew_studio_mo_intensity_desc">Classic keeps today's animations. Other levels apply to the Mew styles you pick.</string>
+    <string name="mew_studio_mo_intensity_desc">Default keeps today's animations. Other levels apply to the Mew styles you pick.</string>
     <string name="mew_studio_mo_off">Off</string>
     <string name="mew_studio_mo_reduced">Reduced</string>
     <string name="mew_studio_mo_standard">Standard</string>

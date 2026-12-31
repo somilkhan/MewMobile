@@ -32,6 +32,8 @@ internal data class MewStudioUiPrefs(
     val pickerAsList: Boolean = false,
     /** Hub "Your look" card dismissed the first-run hint. */
     val hubHintSeen: Boolean = false,
+    /** One-shot settings migrations already applied (see MewStudioMigrations). 0 = none. */
+    val migrationLevel: Int = 0,
 )
 
 /**

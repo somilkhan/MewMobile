@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.People
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +39,6 @@ internal fun MewSettingsRootExtras(
     onPageClick: (SettingsPage) -> Unit,
     onDownloadsClick: (() -> Unit)?,
 ) {
-    val uriHandler = LocalUriHandler.current
     when (group) {
         SettingsCategory.Watch -> if (onDownloadsClick != null) {
             SettingsGroupDivider(isTablet = isTablet)
@@ -66,14 +64,7 @@ internal fun MewSettingsRootExtras(
                 highlighted = enhancedSettings.hasNewFeatures,
                 onClick = { onPageClick(SettingsPage.NuvioEnhanced) },
             )
-            SettingsGroupDivider(isTablet = isTablet)
-            SettingsNavigationRow(
-                title = stringResource(Res.string.nuvio_enhanced_footer_telegram),
-                description = stringResource(Res.string.settings_nuvio_enhanced_telegram_description),
-                icon = Icons.Rounded.People,
-                isTablet = isTablet,
-                onClick = { runCatching { uriHandler.openUri(MewTelegramUrl) } }, // Mew hook
-            )
+            // Telegram lives in the Mew Studio hub (Help & community); one Mew entry here.
         }
         else -> Unit
     }

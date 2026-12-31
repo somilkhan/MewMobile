@@ -960,7 +960,7 @@ private fun NuvioEnhancedSettingsPageContent(
                         description = stringResource(Res.string.mew_live_preview_desc),
                         checked = settings.livePreviewEnabled,
                         isTablet = isTablet,
-                        onCheckedChange = NuvioEnhancedSettingsRepository::setLivePreviewEnabled,
+                        onCheckedChange = ::mewSetLivePreviewEnabled,
                     )
                 }
             }

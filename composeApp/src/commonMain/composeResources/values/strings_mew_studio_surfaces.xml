@@ -8,7 +8,7 @@
     <string name="mew_studio_page_meta_desc">How year, runtime, rating and genres are laid out.</string>
     <string name="mew_studio_page_details">Details look</string>
     <string name="mew_studio_page_details_desc">Pick the details hero, cinematic header and section layout.</string>
-    <string name="mew_studio_page_presets_desc">Apply a complete look in one tap, or go back to Classic.</string>
+    <string name="mew_studio_page_presets_desc">Apply a complete look in one tap, or go back to the default look.</string>
     <string name="mew_studio_hub_group">Mew Studio</string>
     <string name="mew_studio_classic_desc">The look you have today.</string>
     <string name="mew_studio_legacy_section">More hero settings</string>
@@ -137,7 +137,7 @@
     <string name="mew_studio_nv_profile_desc">Your avatar sits apart at the end of the pill.</string>
     <string name="mew_studio_nk_search_side">Search button side</string>
     <string name="mew_studio_nv_needs">Needs the floating navigation bar at the bottom of the screen.</string>
-    <string name="mew_studio_nv_classic_preview">Classic follows your Navigation Bar settings.</string>
+    <string name="mew_studio_nv_classic_preview">Default follows your Navigation Bar settings.</string>
     <string name="mew_studio_mt_style">Metadata layout</string>
     <string name="mew_studio_mt_dot">Dot line</string>
     <string name="mew_studio_mt_dot_desc">Year · runtime · genres on one line.</string>
@@ -224,8 +224,8 @@
     <string name="mew_studio_preset_apply">Apply</string>
     <string name="mew_studio_preset_applied">Applied</string>
     <string name="mew_studio_preset_current">Current look</string>
-    <string name="mew_studio_preset_classic">Classic</string>
-    <string name="mew_studio_preset_classic_desc">Everything back to today\'s look.</string>
+    <string name="mew_studio_preset_classic">Default</string>
+    <string name="mew_studio_preset_classic_desc">The default MewMobile look.</string>
     <string name="mew_studio_preset_premiere">Premiere</string>
     <string name="mew_studio_preset_premiere_desc">Cinema feel: logo hero, magazine details, expressive motion.</string>
     <string name="mew_studio_preset_glass">Glass</string>
@@ -241,7 +241,7 @@
     <string name="mew_studio_preset_easy">Easy view</string>
     <string name="mew_studio_preset_easy_desc">Bigger text areas, airy rows, stacked actions, reduced motion.</string>
     <string name="mew_studio_preset_lite">Lite</string>
-    <string name="mew_studio_preset_lite_desc">Classic look with the lightest motion for low-end devices.</string>
-    <string name="mew_studio_preset_reset_all">Reset all of Mew Studio</string>
-    <string name="mew_studio_preset_reset_all_desc">Every Studio page goes back to Classic.</string>
+    <string name="mew_studio_preset_lite_desc">Default look with the lightest motion for low-end devices.</string>
+    <string name="mew_studio_preset_reset_all">Reset look to default</string>
+    <string name="mew_studio_preset_reset_all_desc">Every Studio page goes back to the default MewMobile look. Features and sources are kept.</string>
 </resources>
