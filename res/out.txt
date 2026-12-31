@@ -1,13 +1,2 @@
-shot dbg2
-shot dbg3
-content-desc="Avengers: Doomsday"
-content-desc="Dune: Part Three"
-content-desc="The Hunger Games: Sunrise on the Reaping"
-text="CineTmdb · Popular Movies"
-content-desc="See all in CineTmdb · Popular Movies"
-shot dbg4
-NOPICK Classic
-content-desc="Download"
-content-desc="Open in external player"
-content-desc="Mark as watched"
+/data/data/com.mew.mobile.debug/shared_prefs/nuvio_enhanced_settings.xml
 EXIT=0
