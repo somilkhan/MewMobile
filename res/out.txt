@@ -1,16 +1,50 @@
-tapx 'Search' at 477 196
-rowcard 207 1659 Inception_(2010)_BluRay_[Hindi_(ORG_5.1)_&amp;_English]_4K_1
-shot d_inception_md
-text="via MoviesDrive · CloudStream"
-tapx 'Play' at 574 1614
-== Inception / MoviesDrive · CloudStream:
-PLAYING 23 s
-12-31 22:06:02.311 I/MewSourceFailover( 5045): Source failed before the first frame, trying CineStream (4/5)
-12-31 22:06:02.481 I/NuvioPlayerDiag( 5045): prepare begin attempt=1 source=scheme=https,host=move26.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+PLAYING 47 s
+shot 20_inc_play_a
+PLAYING 90 s
+shot 21_inc_play_b
+bar
+  File "<string>", line 1
+    print(int(+(-)*142/8888))
+                 ^
+SyntaxError: invalid syntax
+P0=142 thumb=
+
+Exception occurred while executing 'swipe':
+java.lang.IllegalArgumentException: Argument expected after "1500"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.sendSwipe(InputShellCommand.java:402)
+	at com.android.server.input.InputShellCommand.runSwipe(InputShellCommand.java:395)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:238)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3297)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1339)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+after-drag
+PLAYING 145 s
+shot 22_after_drag
+PLAYING 183 s
+shot 23_after_drag_12s
+NOTFOUND 'Seek forward 10 seconds'
+NOTFOUND 'Seek forward 10 seconds'
+fwd x2: PLAYING 223 s -> PLAYING 233 s
+NOTFOUND 'Seek backward 10 seconds'
+back x1:  -> PLAYING 258 s
+shot 24_after_skip
+PAUSED 283 s
+paused-8s
+PAUSED 283 s
+shot 25_paused
+resumed-8s
+PLAYING 290 s
+shot 26_resumed
+12-31 22:05:46.274 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=8437 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
+12-31 22:05:57.610 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=9272 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
+12-31 22:06:01.802 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=3481 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
 12-31 22:06:05.756 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=3275 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
-12-31 22:06:06.265 I/MewSourceFailover( 5045): Source failed before the first frame, trying MoviesDrive (5/5)
-12-31 22:06:06.501 I/NuvioPlayerDiag( 5045): prepare begin attempt=1 source=scheme=https,host=square-brook-3179.fedem30672fgh.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska
 12-31 22:06:10.375 I/NuvioPlayerDiag( 5045): state=READY attempt=1 elapsedMs=3874 positionMs=0 bufferedMs=6757 durationMs=8888107 playWhenReady=true terminalError=none
-shot p_inception_md
-0
-EXIT=1
+1
+EXIT=0
