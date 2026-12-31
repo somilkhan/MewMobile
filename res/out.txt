@@ -1,65 +1,31 @@
-tapx 'Reset this page' at 228 2395
-content-desc="Previous style"
-content-desc="Poster art, 4 of 13, Changed from default"
-text="Poster art"
-content-desc="Showcase, 5 of 13"
-text="Showcase"
-content-desc="Cinematic, 6 of 13"
-NOTFOUND 'Typography'
-shot 07_typography
-text="Classic detail header"
-content-desc="New setting"
-text="Rows &amp; cards"
-text="Choose poster cards, row layouts and the Home quick bu
-text="Navigation"
-text="Restyle the floating navigation pill."
-text="Metadata line"
-text="How year, runtime, rating and genres are laid out."
-text="Motion"
-text="How Mew moves: speed, transitions and haptics."
-shot 07_typography_2
-NOTFOUND 'Effects'
-shot 07_effects
-text="Playback"
-text="Player, subtitles, and auto-play"
+tapx 'Profile' at 822 2237
+tapx 'Mew Studio' at 327 1535
+text="Home &amp; Concierge"
+text="5 of 8 on"
+text="Interface"
+text="3 of 3 on"
 text="Downloads"
-text="Manage your downloaded movies and episodes."
-text="Integrations"
-text="Manage available integrations"
-text="Tracking"
-text="Connect tracking providers and choose which one powers
-text="Notifications"
-text="Manage episode release alerts and send a test notifica
-shot 07_effects_2
-text="Continue Watching"
-content-desc="Breaking Bad"
-text="S2 E2"
-text="Breaking Bad"
-text="Grilled"
-text="39m left"
-content-desc="Interstellar"
-text="Interstellar"
-text="Home"
-content-desc="View All"
-content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-En
-text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} M
-content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HD
-text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-content-desc="Dune: Part Three (2026) Dual Audio [Hindi-Engl
-text="Dune: Part Three (2026) Dual Audio [Hindi-English] Mov
-text="Bollywood Movies"
-content-desc="View All"
-content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p 
-text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p |
-content-desc="Sahan (2026) Hindi Movie 480p | 720p | 1080p W
-text="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ES
-content-desc="Prahaar: The Untold Story of Ujjwal Nikam (202
-text="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi
-text="Hollywood Movies"
-content-desc="Your Mother Your Mother Your Mother (2026) Dua
-content-desc="The Night Mother Returns Home (2026) Dual Audi
-content-desc="Kill Me Again (2025) Dual Audio {Hindi-English
-content-desc="CloudStream extensions. Home source: All exten
+text="Season batches off"
+text="Sources"
+text="CloudStream / CS3"
+text="Repositories, providers and the CloudStream hub"
+text="Presets &amp; reset"
+text="Presets &amp; backup"
+text="Apply a complete look in one tap, or go back to the de
+text="Reset look to default"
+text="Every Studio page goes back to the default MewMobile l
+text="Your data"
+text="Backup &amp; restore"
+text="Export, import or copy a backup"
+text="Diagnostics"
+text="Copy reports for support"
+text="Help &amp; community"
+text="GitHub"
+text="Releases, changelog and source code"
+text="Telegram"
+text="Announcements, support and feature requests"
+content-desc="Back"
+text="Mew Studio"
 content-desc="Home"
 content-desc="Search"
 content-desc="Library"
