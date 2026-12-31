@@ -1,13 +1,9 @@
 source /tmp/w/cmd/qlib.sh
-dumpprefs | head -c 600; echo
-adb shell cat $CF | grep -o 'heroEnabled[^,]*'
-setp nav.style=classic >/dev/null 2>&1; sethero false; launch 4; waitfor "Home source" 45 >/dev/null; sleep 8; up3; s 40_home_upstreamHeroOff_classic; texts 8
-spage "Hero banner"; s 41_heropage_upstreamOff; texts 14
-for j in $(seq 1 8); do tapx "Previous style" >/dev/null; sleep 0.4; done; s 41b_heropage_first_tile; dump; grep -o 'content-desc="[^"]*, [0-9]* of [0-9]*"' u.xml | head -20
-pick "Cinematic"; s 42_heropage_picked_cinematic; texts 10
-adb shell cat $CF | grep -o 'heroEnabled[^,]*'; dumpprefs | grep -o '"hero":{[^}]*}'
-home; s 43_home_cinematic_via_ui_upstreamOff; texts 10
-for st in split_spotlight:PosterCard peek_carousel:Carousel3D editorial:Spotlight logo_stage:Billboard banner_strip:BannerStrip filmstrip:Filmstrip mosaic:Mosaic marquee:Cinematic; do
-  hs hero.style=${st%%:*} >/dev/null; s 44_home_hero_${st#*:}; done
-sethero true; hs hero.style=classic >/dev/null; s 45_home_default_upstreamHeroOn
+adb get-state; cat /tmp/emu-restarts.log 2>/dev/null | tail -2
+adb logcat -c
+hs hero.style=mosaic >/dev/null; s 46_home_hero_Mosaic; adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|Graphics:" | head -2
+adb logcat -d | grep -E "FATAL EXCEPTION|lowmemory|OutOfMemory" | tail -3
+setp hero.style=classic nav.style=classic >/dev/null 2>&1
+dd(){ hs details.hero=$1 details.body=${3:-classic} >/dev/null; dump; if grep -q 'text="View Details"' u.xml; then tapx "View Details"; else tapx "Interstellar" >/dev/null || tapx "Open details for" 0; fi; waitfor 'Cast\|Overview\|More like\|Play' 45 >/dev/null; sleep 6; s 50_details_$2; adb shell input swipe 540 1700 540 900 400; sleep 2; s 50_details_$2_scrolled; }
+for d in classic:Default poster_split:PosterSplit immersive_sheet:ImmersiveSheet compact_banner:CompactBanner centred_logo:CentredLogo gallery:Gallery fixed_backdrop:FixedBackdrop color_field:ColorField magazine:Magazine; do dd ${d%%:*} ${d#*:}; done
 adb logcat -d | grep -E "FATAL EXCEPTION" -A5 | tail -8
