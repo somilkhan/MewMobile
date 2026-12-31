@@ -2,7 +2,7 @@ source /tmp/w/cmd/lib.sh
 P=com.mew.mobile.debug
 open(){ prov=$1
 adb shell am force-stop $P; adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 22
-tapx "Search" 0; sleep 4; tapx "Bollyflix"; sleep 3; tapx "$prov"; sleep 12
+tapx "Search" 0; sleep 4; adb shell input tap 513 346; sleep 3; tapx "$prov"; sleep 12
 adb shell input tap 197 731; sleep 3; waitfor 'Play\|Resume' 60; texts 4
 adb logcat -c; t0=$(date +%s); tap "Resume"; tap "Play"
 for i in $(seq 1 14); do sleep 8; s=$(( $(date +%s)-t0 )); m=$(mp); echo "t=${s}s $m"; case "$m" in PLAYING*) break;; esac; done
