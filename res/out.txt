@@ -3,35 +3,34 @@ tapx 'Search' at 975 191
 text="via CineStream · CloudStream"
 text="Play"
 content-desc="Open in external player"
-BUFFERING 0 s
-shot 15_fix2_play_100s
-content-desc="Picture in Picture"
-content-desc="Watch in portrait"
-content-desc="Watch party"
-content-desc="Player buttons"
-content-desc="Lock player controls"
-content-desc="Close player"
-text="Avengers: Doomsday"
-content-desc="Playback position"
-content-desc="Playback speed 1x"
-content-desc="Fit"
-content-desc="Subtitles"
-content-desc="More controls"
-text="00:00 / 00:00"
-text="Playback error"
-text="Source error: The stream source returned invalid or unplayable content. The link may have expired or the server returned an error page instead of video.&#10;&#10;Try a different source.&#10;&#10;unrecognized file format&#10;Failed to recognize file format.&#10;vo gpu-next, hwdec auto"
-text="Go back"
-text="Sources"
-12-31 12:50:14.431 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=mbfiles.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
-12-31 12:50:18.513 I/MewSourceFailover(14046): Source failed before the first frame, trying CineStream (2/5)
-12-31 12:50:19.187 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=mbfiles.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
-12-31 12:50:22.973 I/MewSourceFailover(14046): Source failed before the first frame, trying MoviesDrive (3/5)
-12-31 12:50:23.211 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 12:50:27.321 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 12:50:32.080 I/MewSourceFailover(14046): Source failed before the first frame, trying CineStream (4/5)
-12-31 12:50:32.351 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=mbfiles.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
-12-31 12:50:36.071 I/MewSourceFailover(14046): Source failed before the first frame, trying CineStream (5/5)
-12-31 12:50:36.275 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=transfer.it,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-trying=4
+NOTFOUND 'Start from beginning'
+PLAYING 8 s
+shot 16_play_ok
+PLAYING 11 s
+bar=
+PLAYING 20 s
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "tap"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:377)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:236)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3297)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1339)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+STOPPED 22 s
+shot 17_seek_ok
+STOPPED 22 s
+12-31 12:54:00.517 I/NuvioPlayerDiag(15769): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 12:54:05.169 I/MewSourceFailover(15769): Source failed before the first frame, trying CineStream (2/5)
+12-31 12:54:06.620 I/NuvioPlayerDiag(15769): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 12:54:10.454 I/MewSourceFailover(15769): Source failed before the first frame, trying CineStream (3/5)
+12-31 12:54:11.277 I/NuvioPlayerDiag(15769): prepare begin attempt=1 source=scheme=https,host=macdn.aoneroom.com,port=-1,loopback=false audioSource=false mime=video/mp4 startPositionMs=0
+12-31 12:54:15.574 I/NuvioPlayerDiag(15769): state=READY attempt=1 elapsedMs=4298 positionMs=0 bufferedMs=22666 durationMs=22708 playWhenReady=true terminalError=none
 0
 EXIT=1
