@@ -1,9 +1,61 @@
+package:com.mew.mobile.debug
 Success
 package:com.mew.mobile.debug
-shot 88_FIX_run1
-1
-shot 88_FIX_run2
-1
-shot 89_FIX_orb_home
-content-desc="Open navigation, Home"
+    versionName=1.2.0
+    lastUpdateTime=2026-12-31 10:40:45
+shot 01_home
+content-desc="The Lord of the Rings: The Rings of Power"
+content-desc="The Lord of the Rings: The Rings of Power"
+text="Series"
+text="Action"
+text="2022"
+text="3 seasons"
+content-desc="IMDb"
+text="6.8"
+text="View Details"
+text="Continue Watching"
+9026
+0
+tapx 'Search' at 358 2216
+tapx 'Search' at 975 191
+shot 02_search
+text="Search"
+content-desc="Search"
+text="Oppenheimer"
+content-desc="Clear search"
+text="Searching all providers"
+text="CineStream · CloudStream"
+content-desc="Oppenheimer"
+text="Oppenheimer"
+content-desc="Oppenheimer"
+text="Oppenheimer"
+content-desc="The Oppenheimer Case"
+text="The Oppenheimer Case"
+tapx 'Oppenheimer' at 207 920
+shot 03_details
+content-desc="Oppenheimer"
+content-desc="Oppenheimer logo"
+text="Drama • History • War"
+text="via CineStream · CloudStream"
+text="Play"
+content-desc="Download"
+content-desc="Open in external player"
+content-desc="Mark as watched"
+tapx 'Play' at 574 1614
+PLAYING 17 s
+shot 04_play_a
+STOPPED 22 s
+NOTFOUND 'Seek backward 10 seconds'
+PLAYING 10 s
+shot 05_seek
+12-31 10:42:33.692 I/NuvioPlayerDiag( 9026): state=IDLE attempt=1 elapsedMs=3724 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:42:34.201 I/MewSourceFailover( 9026): Source failed before the first frame, trying CineStream (2/5)
+12-31 10:42:34.559 I/NuvioPlayerDiag( 9026): state=BUFFERING attempt=1 elapsedMs=2 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:42:37.783 I/NuvioPlayerDiag( 9026): state=IDLE attempt=1 elapsedMs=3226 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:42:38.324 I/MewSourceFailover( 9026): Source failed before the first frame, trying CineStream (3/5)
+12-31 10:42:39.202 I/NuvioPlayerDiag( 9026): state=BUFFERING attempt=1 elapsedMs=13 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:42:42.917 I/NuvioPlayerDiag( 9026): state=READY attempt=1 elapsedMs=3741 positionMs=34 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+12-31 10:43:08.403 I/NuvioPlayerDiag( 9026): state=ENDED attempt=1 elapsedMs=29227 positionMs=22711 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+12-31 10:43:09.431 I/NuvioPlayerDiag( 9026): state=BUFFERING attempt=1 elapsedMs=30254 positionMs=0 bufferedMs=0 durationMs=22708 playWhenReady=false terminalError=none
+12-31 10:43:10.148 I/NuvioPlayerDiag( 9026): state=READY attempt=1 elapsedMs=30971 positionMs=0 bufferedMs=22666 durationMs=22708 playWhenReady=true terminalError=none
 EXIT=0
