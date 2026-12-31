@@ -1,26 +1,43 @@
-23238
-12-31 11:45:55.684 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
-12-31 11:45:55.685 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
-12-31 11:45:55.686 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
-12-31 11:45:56.357 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 11:45:56.778 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
-12-31 11:46:00.858 I/MewSourceFailover(23238): Source failed before the first frame, trying MoviesDrive (2/5)
-12-31 11:46:01.011 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 11:46:01.428 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
-12-31 11:46:04.227 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
-12-31 11:46:04.227 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
-12-31 11:46:04.228 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
-12-31 11:46:04.847 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 11:46:05.207 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
-12-31 11:46:09.377 I/MewSourceFailover(23238): Source failed before the first frame, trying MoviesDrive (2/5)
-12-31 11:46:09.502 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 11:46:09.909 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
-12-31 11:46:12.701 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
-12-31 11:46:12.703 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
-12-31 11:46:12.704 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
-12-31 11:46:13.336 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 11:46:13.702 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
-12-31 11:46:17.810 I/MewSourceFailover(23238): Source failed before the first frame, trying MoviesDrive (2/5)
-12-31 11:46:17.961 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 11:46:18.361 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
-EXIT=0
+Success
+package:com.mew.mobile.debug
+    versionName=1.2.0
+tapx 'Search' at 358 2216
+tapx 'Search' at 975 191
+content-desc="Avengers: Doomsday"
+text="Avengers: Doomsday"
+text="via Bollyflix · CloudStream"
+text="Resume"
+content-desc="Download"
+content-desc="Start from beginning"
+BUFFERING 0 s
+shot 14_fix_play_100s
+content-desc="Picture in Picture"
+content-desc="Watch in portrait"
+content-desc="Watch party"
+content-desc="Player buttons"
+content-desc="Lock player controls"
+content-desc="Close player"
+content-desc="Seek backward 10 seconds"
+content-desc="Seek forward 10 seconds"
+text="Avengers: Doomsday"
+content-desc="Playback position"
+content-desc="Playback speed 1x"
+content-desc="Fit"
+content-desc="Subtitles"
+content-desc="More controls"
+text="00:00 / 00:00"
+12-31 12:12:05.128 I/MewSourceFailover(30090): Source failed before the first frame, trying Bollyflix (2/5)
+12-31 12:12:11.713 I/MewSourceFailover(30090): Source failed before the first frame, trying CineStream (3/5)
+12-31 12:12:15.827 I/MewSourceFailover(30090): Source failed before the first frame, trying MoviesDrive (4/5)
+12-31 12:12:24.744 I/MewSourceFailover(30090): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 12:12:33.310 I/MewSourceFailover(30090): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 12:12:41.889 I/MewSourceFailover(30090): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 12:12:50.690 I/MewSourceFailover(30090): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 12:12:59.233 I/MewSourceFailover(30090): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 12:13:07.730 I/MewSourceFailover(30090): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 12:13:16.456 I/MewSourceFailover(30090): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 12:13:24.881 I/MewSourceFailover(30090): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 12:13:33.305 I/MewSourceFailover(30090): Source failed before the first frame, trying MoviesDrive (2/5)
+trying=12
+0
+EXIT=1
