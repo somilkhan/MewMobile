@@ -1,97 +1,13 @@
 tap 'Wait' at 1263 667
-total 2324
--rw------- 1 system system 1178019 2026-12-31 01:23 anr_2026-12-31-01-23-24-185
--rw------- 1 system system 1187212 2026-12-30 21:18 anr_2026-12-30-21-17-57-420
-1:Subject: Input dispatching timed out (8639f8c com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault (server) is not responding. Waited 5003ms for MotionEvent(deviceId=-1, eventTime=14772287000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (830.0, 1200.0)]), policyFlags=0x6b000000)
-"main" prio=5 tid=1 Native
-  | group="main" sCount=1 ucsCount=0 flags=1 obj=0x7349f400 self=0x782266651f50
-  | sysTid=22438 nice=-10 cgrp=top-app sched=0/0 handle=0x7823491a24f8
-  | state=S schedstat=( 39138051072 10617974776 59944 ) utm=3467 stm=446 core=2 HZ=100
-  | stack=0x7ffcdc73d000-0x7ffcdc73f000 stackSize=8188KB
-  | held mutexes=
-  native: #00 pc 0005db96  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+22) (BuildId: fa337969c798946280caa45e2d71a2e7)
-  native: #01 pc 000624a0  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex+144) (BuildId: fa337969c798946280caa45e2d71a2e7)
-  native: #02 pc 000cc3a2  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+50) (BuildId: fa337969c798946280caa45e2d71a2e7)
-  native: #03 pc 007cf8cd  /system/lib64/libhwui.so (android::android_view_ThreadedRenderer_syncAndDrawFrame +733) (BuildId: 428825c8c10bbbc19334086c16db5553)
-  native: #04 pc 00391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #05 pc 00378826  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #06 pc 003c538f  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke+255) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #07 pc 0056ddd0  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+2080) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #08 pc 0039b0a1  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+17169) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #09 pc 003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #10 pc 003fcd3c  /system/framework/framework.jar (android.graphics.HardwareRenderer.syncAndDrawFrame)
-  native: #11 pc 00566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute +647) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #12 pc 0056d13e  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge+110) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #13 pc 0056ddb6  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+2054) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #14 pc 0039ae32  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+16546) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #15 pc 003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #16 pc 001d8ef8  /system/framework/framework.jar (android.view.ThreadedRenderer.draw)
-  native: #17 pc 00566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute +647) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #18 pc 0056d13e  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge+110) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #19 pc 0056ddb6  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+2054) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #20 pc 0039ae32  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+16546) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #21 pc 003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #22 pc 001f42ec  /system/framework/framework.jar (android.view.ViewRootImpl.draw)
-  native: #23 pc 00566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute +647) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #24 pc 0056d13e  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge+110) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #25 pc 0056ddb6  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+2054) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #26 pc 0039ae32  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+16546) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #27 pc 003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #28 pc 001f50c0  /system/framework/framework.jar (android.view.ViewRootImpl.performDraw)
-  native: #29 pc 00566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute +647) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #30 pc 0056d13e  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge+110) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #31 pc 0056ea2d  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<true>+1805) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #32 pc 0039ad6f  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+16351) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #33 pc 003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #34 pc 001fb47c  /system/framework/framework.jar (android.view.ViewRootImpl.performTraversals)
-  native: #35 pc 00566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute +647) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #36 pc 0056d13e  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge+110) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #37 pc 0056ddb6  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+2054) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #38 pc 0039ae32  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+16546) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #39 pc 003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #40 pc 001f8a28  /system/framework/framework.jar (android.view.ViewRootImpl.doTraversal)
-  native: #41 pc 00566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute +647) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #42 pc 0056d13e  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge+110) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #43 pc 0056ddb6  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+2054) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #44 pc 0039ae32  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+16546) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #45 pc 003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #46 pc 001f1980  /system/framework/framework.jar (android.view.ViewRootImpl$TraversalRunnable.run)
-  native: #47 pc 00566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute +647) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #48 pc 0056d13e  /apex/com.android.art/lib64/libart.so (art::interpreter::ArtInterpreterToInterpreterBridge+110) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #49 pc 0056ddb6  /apex/com.android.art/lib64/libart.so (bool art::interpreter::DoCall<false>+2054) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #50 pc 0039ae32  /apex/com.android.art/lib64/libart.so (void art::interpreter::ExecuteSwitchImplCpp<false>+16546) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #51 pc 003937a5  /apex/com.android.art/lib64/libart.so (ExecuteSwitchImplAsm+5) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-  native: #52 pc 0018e054  /system/framework/framework.jar (android.view.Choreographer$CallbackRecord.run)
-  native: #53 pc 00566017  /apex/com.android.art/lib64/libart.so (art::interpreter::Execute +647) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
-12-31 01:23:24.180   546 25798 I am_anr  : [0,22438,com.mew.mobile.debug,955792966,Input dispatching timed out (8639f8c com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault (server) is not responding. Waited 5003ms for MotionEvent(deviceId=-1, eventTime=14772287000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (830.0, 1200.0)]), policyFlags=0x6b000000)]
-12-31 01:23:12.781   546  1010 I ActivityManager: Background started FGS: Allowed [callingPackage: com.mew.mobile.debug; callingUid: 10193; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.nuvio.app.nowplaying.START_FOREGROUND cmp=com.mew.mobile.debug/com.nuvio.app.features.player.PlayerNowPlayingService (has extras) }; code:PROC_STATE_TOP; tempAllowListReason:<MediaSessionRecord:android.support.v4.media.session.command.GET_EXTRA_BINDER,reasonCode:MEDIA_SESSION_CALLBACK,duration:10000,callingUid:1000>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
-12-31 01:23:12.837 22438 25730 I SubtitleRenderer: frame-timestamps: enabled (source=1)
-12-31 01:23:12.866   546   546 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
-12-31 01:23:12.871  1839  2309 W AiAiEcho: LyftNotificationParser Ridesharing ETA not enabled
-12-31 01:23:12.883  1839  2309 W AiAiEcho: SmartspaceNotificationPredictor no parser can handle this notification or notification is invalid
-12-31 01:23:12.948   916   986 D EGL_emulation: app_time_stats: avg=1916.53ms min=1916.53ms max=1916.53ms count=1
-12-31 01:23:12.953   916   916 D MediaResumeListener: Checking for service component for com.mew.mobile.debug
---
-12-31 01:23:24.053   546   655 I WindowManager: ANR in Window{8639f8c u0 com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault}. Reason:Input dispatching timed out (8639f8c com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault (server) is not responding. Waited 5003ms for MotionEvent(deviceId=-1, eventTime=14772287000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (830.0, 1200.0)]), policyFlags=0x6b000000)
-12-31 01:23:24.070   546 25797 D ActivityManager: created ANR temporary file:/data/anr/temp_anr_7480996073114993874.txt
-12-31 01:23:24.070   546 25797 I ActivityManager: Collecting stacks for pid 22438 into temporary file temp_anr_7480996073114993874.txt
-12-31 01:23:24.111   546 25797 I system_server: libdebuggerd_client: started dumping process 22438
-12-31 01:23:24.153   546   564 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10193; state: DISABLED
-12-31 01:23:24.160   546   564 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10193; state: DISABLED
-12-31 01:23:24.181   546   564 W Looper  : Slow dispatch took 128ms android.fg h=android.os.Handler c=com.android.server.wm.AnrController$$ExternalSyntheticLambda2@e2edb6f m=0
---
-12-31 01:23:40.122   546 25798 E ActivityManager: ANR in com.mew.mobile.debug (com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault)
-12-31 01:23:40.122   546 25798 E ActivityManager: PID: 22438
-12-31 01:23:40.122   546 25798 E ActivityManager: Reason: Input dispatching timed out (8639f8c com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault (server) is not responding. Waited 5003ms for MotionEvent(deviceId=-1, eventTime=14772287000000, source=TOUCHSCREEN, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPrecision=1.0, xCursorPosition=nan, yCursorPosition=nan, pointers=[0: (830.0, 1200.0)]), policyFlags=0x6b000000)
-12-31 01:23:40.122   546 25798 E ActivityManager: Parent: com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault
-12-31 01:23:40.122   546 25798 E ActivityManager: ErrorId: d627929c-9998-48d0-824c-684723e96333
-12-31 01:23:40.122   546 25798 E ActivityManager: Frozen: false
-12-31 01:23:40.122   546 25798 E ActivityManager: Load: 2.18 / 2.53 / 1.57
-12-31 01:23:40.122   546 25798 E ActivityManager: ----- Output from /proc/pressure/memory -----
-12-31 01:23:40.122   546 25798 E ActivityManager: some avg10=0.24 avg60=0.18 avg300=0.04 total=8334781
---
-12-31 01:23:40.122   546 25798 E ActivityManager: CPU usage from 96ms to 15926ms later (2026-12-31 01:23:24.275 to 2026-12-31 01:23:40.105):
-12-31 01:23:40.122   546 25798 E ActivityManager:   87% 22438/com.mew.mobile.debug: 28% user + 59% kernel / faults: 1251368 minor 219 major
-12-31 01:23:40.122   546 25798 E ActivityManager:   29% 408/android.hardware.graphics.composer3-service.ranchu: 29% user + 0% kernel / faults: 127 major
-12-31 01:23:40.122   546 25798 E ActivityManager:   25% 375/android.hardware.media.c2@1.0-service-goldfish: 3.2% user + 22% kernel / faults: 23 minor
+NOTFOUND 'Seek forward 10 seconds'
+NOTFOUND 'Seek forward 10 seconds'
+NOTFOUND 'Seek forward 10 seconds'
+12-31 01:23:11.325 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=20 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:23:12.430 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=img1.hscow.com,port=-1,loopback=false audioSource=false mime=application/x-mpegURL startPositionMs=0
+12-31 01:23:12.433 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=4 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:23:16.213 I/NuvioPlayerDiag(22438): firstFrame attempt=1 elapsedMs=3784 positionMs=0
+12-31 01:23:16.216 I/NuvioPlayerDiag(22438): state=READY attempt=1 elapsedMs=3786 positionMs=21 bufferedMs=8591 durationMs=10082076 playWhenReady=true terminalError=none
+12-31 01:23:16.425 I/NuvioPlayerDiag(22438): isPlaying=true attempt=1 elapsedMs=3995 positionMs=84
+      state=PlaybackState {state=PLAYING(3), position=225391, buffered position=277193, speed=1.0, updated=15012068, actions=847, custom actions=[], active item id=-1, error=null}
+      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=38167, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
 EXIT=0
