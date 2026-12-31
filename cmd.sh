@@ -1,4 +1,5 @@
 source /tmp/w/cmd/lib.sh
+mkdir -p /tmp/w/out/cs3v
 mkdir -p /tmp/dl; cd /tmp/dl; gh api repos/somilkhan/MewMobile/actions/artifacts/18297250463/zip > a.zip && unzip -o -q a.zip && ls
 adb install -r -g /tmp/dl/$(ls /tmp/dl | grep apk | head -1) 2>&1 | tail -1; cd /tmp/w/out/res
 P=com.mew.mobile.debug
