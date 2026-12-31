@@ -1,24 +1,30 @@
-tapx 'Grilled' at 968 2070
-content-desc="Close player"
-text="Starting stream…"
-t=31s state=P state=PLAYING 
-t=49s state=P state=PLAYING 
-t=67s state=P state=PLAYING 
-t=85s state=P state=PLAYING 
-t=102s state=P state=PLAYING 
-t=118s state=P state=PLAYING 
-t=133s state=P state=PLAYING 
-t=144s state=P state=PLAYING 
-t=161s state=P state=PLAYING 
-t=182s state=P state=PLAYING 
-t=198s state=P state=PLAYING 
-t=221s state=P state=PLAYING 
-t=239s state=P state=PLAYING 
-12-31 01:53:23.842 I/MewMobile(26562): cs-load-links-result provider=BollyFlix completed=true returned=true links=0 subtitles=0
-12-31 01:53:28.556 I/MewMobile(26562): cs-load-links-result provider=BollyFlix completed=true returned=true links=4 subtitles=0
-12-31 01:53:28.774 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=img1.hscow.com,port=-1,loopback=false audioSource=false mime=application/x-mpegURL startPositionMs=0
-12-31 01:53:32.702 I/NuvioPlayerDiag(26562): firstFrame attempt=1 elapsedMs=3927 positionMs=0
-12-31 01:53:32.720 I/NuvioPlayerDiag(26562): state=READY attempt=1 elapsedMs=3940 positionMs=0 bufferedMs=4170 durationMs=2886592 playWhenReady=true terminalError=none
-12-31 01:53:35.941 I/MewMobile(26562): cs-load-links-result provider=MoviesDrive completed=true returned=true links=3 subtitles=0
-12-31 01:55:19.616 I/MewMobile(26562): cs-load-links-result provider=CineTmdb completed=false returned=timeout links=21 subtitles=66
+PLAYING 236 s
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+ff=
+PLAYING 239 s
+PLAYING 244 s
 EXIT=0
