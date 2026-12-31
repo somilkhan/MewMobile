@@ -81,3 +81,17 @@ validate_pr_body waived by lead (template not applicable). Lead reviewed failove
 Open CloudStream items: process-global registry on profile switch; low items in docs/architecture/cloudstream.md;
 only 2 providers verified for playback (Bollyflix/Moviesmod/VegaMovies links failing provider-side from CI network).
 Next: upstream merges enhanced into PR #102; Studio v2 branches (settings, designs) in progress.
+
+## 2026-12-31 13:05 IST — lead takeover #3 (recovery verified from git/CI)
+- No lost work. enhanced c7b5200a8 = PR #101 merged. Studio v2 work pushed on both branches:
+  settings 77d829bbf (unified hub, stable previews, presets, saved looks, reset; already merged enhanced),
+  designs 25217f5dc (one hero selector Off/Default/Mew styles, distinct hero/card/nav/details variants). Screenshots: ci/emu-out3 studio_designs/, studio_settings*/.
+- NEW integrate/mew-studio-v2 = settings + designs (clean merge). APK run 52923845512. Test-only; the PR to enhanced comes after QA + UX review.
+- PR #102: merging enhanced hits conflicts in player runtime files + docs/upstream. Assigned.
+### Assignments
+| Agent | Branch | Deliverable |
+|---|---|---|
+| qa_engineer (owns emulator) | integrate/mew-studio-v2, ci/emu-* | Studio v2 E2E (owner complaints a–f), then PR #102 APK smoke; RECORD.md |
+| upstream_engineer | upstream/sync-20261231 | merge enhanced, keep Mew failover, CI green + APK |
+Merge order: Studio v2 → PR to enhanced (after QA); PR #102 → enhanced (after smoke). Delete obsolete branches only after both merge
+(candidates: integrate/mew-studio, integrate/mew-studio-e2e, integrate/mew-studio-v2-settings, integrate/cloudstream-repair, upstream/sync-20261230*).
