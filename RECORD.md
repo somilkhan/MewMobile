@@ -128,3 +128,20 @@ The APK was installed over existing enhanced data (52883417501 plus the restored
 
 - Provider-side: CineStream Oppenheimer resolves to a 22 s MovieBox promo clip (04_play_a). This is not an app bug.
 - Observation (low): the mini player overlaps the page header on Tracking and Playback (11_trakt, 12_settings_playback).
+
+## Job 3 — Studio v2 + 1.1.0 (integrate/mew-studio-v2 f4f6f13c2, APK 52951807844; fix APK 52963210651) — QA
+Evidence: ci/emu-out3 `job3_1.1.0/`. Installed over existing data (versionName 1.2.0).
+| Check | Result | Evidence |
+|---|---|---|
+| Home Default hero (logo, chips, CTA, dots) | PASS | 01_home_default.png |
+| Studio hub + presets | PASS | 02_hub.png |
+| Heroes PosterCard / Carousel3D / Cinematic | PASS | 03_home_hero_*.png |
+| Details PosterSplit | PASS | 04_details_PosterSplit.png |
+| Premiere preset, persists after restart | PASS | 05_*, 06_home_Premiere_after_restart.png |
+| Reset dialog → Default after restart | PASS | 07_reset_dialog.png, 08_home_after_reset_restart.png |
+| Mosaic crash triage | emulator GPU/qemu death, not app (no crash/ANR, stable 90 s) | studio_v2_e2e/mosaic/ |
+| Failover on dead links (Avengers Doomsday) | FAIL→fixed: infinite loop (refresh-expired-link swapped r2→pixeldrain, Mew chain reset each time). Fix 92d2663bb (PlayerScreenRuntimeSourceFallback.kt:33-35). After fix: 2/5→5/5 then "Playback error" + Sources | 13_play_b.png (loop), 15_fix2_play_100s.png |
+| Play (Oppenheimer CineStream, failover 3/5 → aoneroom mp4) | PASS 8→20 s | 16_play_ok.png |
+| Seek | NOT RE-VERIFIED in Job 3 (22 s promo clip ends before controls dump; harness flake). Job 2 seek PASS | 17_seek_*.png |
+| FATAL EXCEPTION | 0 | logs |
+Provider-side: MovieBlast mbfiles 500, MoviesDrive r2 401/500, pixeldrain 403/500, CineStream promo clip only.
