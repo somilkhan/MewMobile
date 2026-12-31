@@ -1,14 +1,33 @@
-tapx 'Reset look to default' at 408 1689
-shot 09_reset_dialog
-text="Reset your look?"
-text="All Studio styles return to the default MewMobile look. Your fea
-text="Reset"
-text="Cancel"
-confirm=Reset
-NOTFOUND 'Reset'
+tapx 'Reset' at 815 1460
 shot 09_after_reset
-text="Reset your look?"
-text="All Studio styles return to the default MewMobile look
-text="Reset"
-text="Cancel"
+content-desc="Previous style"
+content-desc="Default, 1 of 9"
+text="Default"
+text="Default"
+content-desc="Premiere, 2 of 9"
+text="Premiere"
+content-desc="Glass, 3 of 9"
+content-desc="Next style"
+text="The default MewMobile look."
+text="Your saved looks"
+text="Save current"
+text="My look 1"
+text="Apply"
+content-desc="New setting"
+content-desc="Applied"
+content-desc="Delete My look 1"
+text="Recent snapshots"
+text="Before reset 1"
+text="Apply"
+content-desc="Delete Before reset 1"
+text="Reset look to default"
+text="Every Studio page goes back to the default MewMobile l
+content-desc="Back"
+text="Presets &amp; backup"
+text="Look reset to default"
+text="Undo"
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+content-desc="Profile"
 EXIT=0
