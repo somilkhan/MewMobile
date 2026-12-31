@@ -1,14 +1,38 @@
-shot 60_home_cards_TitleUnder
-shot 60_home_cards_Overlay
-shot 60_home_cards_Glass
-shot 60_home_cards_Backdrop
-shot 60_home_cards_Progress
-shot 60_home_cards_InfoCard
-shot 60_home_cards_ArtOnly
-shot 61_home_nav_Split
-shot 61_home_nav_Expanding
-shot 61_home_nav_IconDock
-shot 61_home_nav_Docked
-shot 61_home_nav_SideRail
-shot 61_home_nav_Orb
+NOTFOUND 'Premiere'
+shot 70_hub_Premiere
+"hero":{"style":"classic"} "nav":{"style":"classic"} "details":{"hero":"magazine","body":"classic"} "cards":{"style":"classic"} 
+shot 70_home_Premiere
+FIXED-back
+shot 71_home_Premiere_after_restart
+"hero":{"style":"classic"} "nav":{"style":"classic"} "details":{"hero":"magazine","body":"classic"} "cards":{"style":"classic"} 
+tapx 'Glass' at 662 970
+shot 70_hub_Glass
+"hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
+shot 70_home_Glass
+NOTFOUND 'Midnight'
+shot 70_hub_Midnight
+"hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
+shot 70_home_Midnight
+NOTFOUND 'Reset look to default'
+shot 72_reset_dialog
+content-desc="Signal (Season 1-2) 2016-26 [Hindi – Korean] NETFLIX Korean Drama 720p 1080p – WEB-DL"
+text="Signal (Season 1-2) 2016-26 [Hindi – Korean] NETFLIX Korean Drama 720p 1080p – WEB-DL"
+content-desc="The Åre Murders (Season 1 – 2) 2025 – 26 [Hindi – English] NETFLIX Series 720p 1080p – WEB-DL"
+text="The Åre Murders (Season 1 – 2) 2025 – 26 [Hindi – English] NETFLIX Series 720p 1080p – WEB-DL"
+content-desc="The Great Indian Kapil Show (Season 5) 2026 [Hindi] NETFLIX Drama (S05 Ep14 Added) 480p 720p 1080p – WEB-DL"
+text="The Great Indian Kapil Show (Season 5) 2026 [Hindi] NETFLIX Drama (S05 Ep14 Added) 480p 720p 1080p – WEB-DL"
+text="Hotstar"
+content-desc="See all in Hotstar"
+NOTFOUND 'Reset'
+shot 73_after_reset
+content-desc="Signal (Season 1-2) 2016-26 [Hindi – Korean] NETFLIX Korean Drama 720p 1080p – WEB-DL"
+text="Signal (Season 1-2) 2016-26 [Hindi – Korean] NETFLIX Korean Drama 720p 1080p – WEB-DL"
+content-desc="The Åre Murders (Season 1 – 2) 2025 – 26 [Hindi – English] NETFLIX Series 720p 1080p – WEB-DL"
+text="The Åre Murders (Season 1 – 2) 2025 – 26 [Hindi – English] NETFLIX Series 720p 1080p – WEB-DL"
+content-desc="The Great Indian Kapil Show (Season 5) 2026 [Hindi] NETFLIX Drama (S05 Ep14 Added) 480p 720p 1080p – WEB-DL"
+text="The Great Indian Kapil Show (Season 5) 2026 [Hindi] NETFLIX Drama (S05 Ep14 Added) 480p 720p 1080p – WEB-DL"
+AFTER-RESET
+mew_studio_payload_1">{"hero":{"style":"filmstrip"},"cards":{"style":"caption_strip"},"nav":{"style":"icon_dock"},"details":{"hero":"immersive_sheet","body":"grouped_cards"},"meta":{"layout":"chip_row"},"motion":{"intensity":"standard"},"ui":{"migrationLevel":1},"presets":[{"id":"look-1798683213685","name":"My look 1","createdAtMillis":1798683213685,"legacy":{"originalBanner":false,"posterArtHero"
+shot 74_home_after_reset
+shot 75_home_after_reset_restart
 EXIT=0
