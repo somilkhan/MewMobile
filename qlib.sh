@@ -13,3 +13,7 @@ import re;s=open('u.xml').read()
 for n in re.findall(r'<node [^>]*>',s):
   if 'content-desc=\"Next style\"' in n:
     a=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print((a[0]+a[2])//2,(a[1]+a[3])//2);break"); echo NX=$NX; }
+hub(){ for k in 1 2 3 4; do dump; grep -q 'text="Mew Studio"' u.xml && break; adb shell input keyevent 4; sleep 1.5; done; dump; grep -q 'text="Mew Studio"' u.xml || studio; }
+spage(){ hub; for i in 1 2 3 4; do adb shell input swipe 540 900 540 1900 200; sleep 0.4; done; sleep 1; for i in 1 2 3 4 5 6; do dump; grep -q "text=\"$1\"" u.xml && break; adb shell input swipe 540 1800 540 1100 400; sleep 1.5; done; tapx "$1" >/dev/null || tap "$1"; sleep 3; dump; grep -q 'text="Mew Studio"' u.xml && echo "PAGE-NOT-OPEN $1" || echo "PAGE-OPEN $1"; }
+# tap first radio/tile option whose text == $1
+opt(){ tapx "$1" ${2:-0}; }
