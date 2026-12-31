@@ -1,9 +1,16 @@
-tapx 'Collapse preview' at 944 376
-shot 11_preview_collapsed
-content-desc="Expand preview"
-tapx 'Expand preview' at 944 376
-shot 11_preview_expanded
-content-desc="Collapse preview"
-shot 12_hub_fontscale13
-shot 12_hub_fontscale13_top
+8.0K	/data/data/com.mew.mobile.debug/app_textures
+8.0K	/data/data/com.mew.mobile.debug/code_cache
+8.0K	/data/data/com.mew.mobile.debug/databases
+232K	/data/data/com.mew.mobile.debug/no_backup
+364K	/data/data/com.mew.mobile.debug/shared_prefs
+1.1M	/data/data/com.mew.mobile.debug/files
+5.2M	/data/data/com.mew.mobile.debug/app_webview
+94M	/data/data/com.mew.mobile.debug/cache
+-rw-rw---- 1 u0_a177 media_rw 1002324 2026-12-31 02:18 /sdcard/mewdata.tgz
+/sdcard/mewdata.tgz: 1 file pulled, 0 skipped. 128.4 MB/s (1002324 bytes in 0.007s)
+total 988
+drwxr-xr-x 2 runner runner    4096 Dec 31 02:18 .
+drwxr-xr-x 7 runner runner    4096 Dec 31 02:18 ..
+-rw-r--r-- 1 runner runner 1002324 Dec 31 02:18 mewdata.tgz
+package:com.mew.mobile.debug uid:10193
 EXIT=0
