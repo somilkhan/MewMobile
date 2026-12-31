@@ -86,9 +86,8 @@ private const val SmartStreamsLoadingDebounceMs = 150L
 @Composable
 internal fun rememberSmartStreams(
     listState: StreamsUiState,
-    allState: StreamsUiState,
     debridEnabled: Boolean,
-    isEpisode: Boolean,
+    runtimeSeconds: Int,
 ): SmartStreamsState {
     val settings by SmartStreamSettingsRepository.state.collectAsStateWithLifecycle()
     val onWifi by DownloadNetworkGuard.transportState.collectAsStateWithLifecycle()
@@ -98,16 +97,16 @@ internal fun rememberSmartStreams(
     }
     val computed by produceState<Pair<String?, SmartStreamsResult>?>(
         initialValue = null,
-        listState, allState, settings, device, debridEnabled, isEpisode,
+        listState, settings, device, debridEnabled, runtimeSeconds,
     ) {
-        if (allState.isAnyLoading) delay(SmartStreamsLoadingDebounceMs)
+        if (listState.isAnyLoading) delay(SmartStreamsLoadingDebounceMs)
         value = withContext(SmartStreamRanking.dispatcher) {
             listState.selectedFilter to SmartStreamRanking.compute(
                 listState = listState,
                 settings = settings,
                 device = device,
                 debridEnabled = debridEnabled,
-                isEpisode = isEpisode,
+                runtimeSeconds = runtimeSeconds,
             )
         }
     }
@@ -828,6 +827,8 @@ internal fun SmartStreamPreferencesSheet(onDismiss: () -> Unit) {
             }
         }
         GroupCard {
+            QualityProfileRow(settings.qualityProfile)
+            GroupDivider()
             SettingSegmentRow(title = stringResource(Res.string.smart_streams_highest_resolution)) {
                 Segmented(
                     options = SmartResolutionLimit.entries,
@@ -918,6 +919,8 @@ private fun SmartBestSheet(
         }
 
         GroupCard {
+            QualityProfileRow(state.settings.qualityProfile)
+            GroupDivider()
             SettingSegmentRow(title = stringResource(Res.string.smart_streams_highest_resolution)) {
                 Segmented(
                     options = SmartResolutionLimit.entries,
@@ -967,6 +970,44 @@ private fun InfoRow(label: String, value: String) {
             text = value,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
             color = colors.textPrimary,
+        )
+    }
+}
+
+@Composable
+private fun QualityProfileRow(selected: SmartQualityProfile) {
+    val colors = MaterialTheme.nuvio.colors
+    val names = mapOf(
+        SmartQualityProfile.EFFICIENCY to stringResource(Res.string.smart_streams_quality_efficiency),
+        SmartQualityProfile.BALANCED to stringResource(Res.string.smart_streams_quality_balanced),
+        SmartQualityProfile.MAXIMUM to stringResource(Res.string.smart_streams_quality_maximum),
+    )
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.smart_streams_quality_title),
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+            color = colors.textPrimary,
+        )
+        Segmented(
+            options = SmartQualityProfile.entries,
+            selected = selected,
+            label = { names.getValue(it) },
+            onSelect = { value -> SmartStreamSettingsRepository.update { it.copy(qualityProfile = value) } },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResource(
+                when (selected) {
+                    SmartQualityProfile.EFFICIENCY -> Res.string.smart_streams_quality_efficiency_description
+                    SmartQualityProfile.BALANCED -> Res.string.smart_streams_quality_balanced_description
+                    SmartQualityProfile.MAXIMUM -> Res.string.smart_streams_quality_maximum_description
+                },
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.textMuted,
         )
     }
 }

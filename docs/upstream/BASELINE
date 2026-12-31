@@ -8,7 +8,7 @@
 upstream_repo=luqmanfadlli/NuvioMobile-Enhanced
 upstream_url=https://github.com/luqmanfadlli/NuvioMobile-Enhanced.git
 upstream_ref=enhanced
-baseline=0df8c3320de82607307674aa5ae0aa9395280f0d
-integrated_on=2026-12-31
-integration_record=docs/upstream-merges/upstream-sync-20261231.md
+baseline=cb565881e59ea8b144bb4e5a9be34c2659dc8167
+integrated_on=2027-01-01
+integration_record=docs/upstream-merges/upstream-sync-20270101.md
 # Tooling imported from origin/cs3 @ b8bbb0535 on upstream/sync-20261231.
