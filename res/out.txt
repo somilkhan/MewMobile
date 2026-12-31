@@ -1,18 +1,20 @@
-1
+cwY=825
+shot hero_08_Banner_strip
+FIXED-back
 cwY=1545
-shot cards_Classic
-cwY=1545
-shot cards_Title_under
-cwY=9999
 shot cards_Caption_overlay
+FIXED-back
 cwY=1545
-shot cards_Glass
-cwY=1545
-shot cards_Backdrop
-cwY=9999
 shot cards_Progress
 cwY=1545
-shot cards_Info_card
-cwY=9999
 shot cards_Art_only
+cwY=1545
+cwY=1545
+shot nav_Classic
+cwY=1545
+shot nav_Split_search
+cwY=1545
+shot nav_Expanding_label
+cwY=1545
+shot nav_Icon_dock
 EXIT=0
