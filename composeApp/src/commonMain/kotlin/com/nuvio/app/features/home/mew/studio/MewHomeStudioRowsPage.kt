@@ -54,7 +54,7 @@ import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-// Mew Studio › Rows & cards (OPTION_MATRIX §7 HC-00..06, HR-00..05, RK-01..09 except RK-05/RK-10; §11 FB, SL-01).
+// Mew Studio › Rows & cards (OPTION_MATRIX §7 HC-00..06, HR-00..05, RK-01..09 except RK-10; §11 FB, SL-01).
 
 internal val MewCardStyle.studioLabel: StringResource
     get() = when (this) {
@@ -129,14 +129,16 @@ private val MewRowSpacing.label: StringResource
         MewRowSpacing.Airy -> Res.string.mew_studio_v_airy
     }
 
-/** Quick-button looks with a Home consumer (Search shortcut / Edge tab are not wired and stay hidden). */
-internal val MEW_QUICK_BUTTON_STYLES = listOf(MewQuickButtonStyle.Off, MewQuickButtonStyle.BackToTop, MewQuickButtonStyle.ShufflePick)
+/** Quick-button looks (FB-00..04), all with a Home consumer. */
+internal val MEW_QUICK_BUTTON_STYLES = listOf(MewQuickButtonStyle.Off) + MEW_STUDIO_QUICK_BUTTONS
 
 private val MewQuickButtonStyle.label: StringResource
     get() = when (this) {
         MewQuickButtonStyle.BackToTop -> Res.string.mew_studio_fb_back_top
         MewQuickButtonStyle.ShufflePick -> Res.string.mew_studio_fb_shuffle
-        else -> Res.string.mew_studio_v_off
+        MewQuickButtonStyle.SearchShortcut -> Res.string.mew_studio_fb_search
+        MewQuickButtonStyle.EdgeTab -> Res.string.mew_studio_fb_edge
+        MewQuickButtonStyle.Off -> Res.string.mew_studio_v_off
     }
 
 private val MewSkeletonTint.label: StringResource
@@ -217,6 +219,7 @@ internal object MewHomeStudioRowsPage : MewStudioCategoryPage {
         MewStudioOption("RK-02", Res.string.mew_studio_rk_per_row, Res.string.mew_studio_rk_per_row_desc, advanced = true, isChanged = { it.rows.perRow.isNotEmpty() }),
         MewStudioOption("RK-03", Res.string.mew_studio_rk_title_lines, isChanged = { it.rows.titleLines != d.rows.titleLines }),
         MewStudioOption("RK-04", Res.string.mew_studio_rk_year, isChanged = { it.rows.showYear != d.rows.showYear }),
+        MewStudioOption("RK-05", Res.string.mew_studio_rk_progress, Res.string.mew_studio_rk_progress_desc, isChanged = { it.rows.showProgress != d.rows.showProgress }),
         MewStudioOption("RK-06", Res.string.mew_studio_rk_see_all, isChanged = { it.rows.seeAllEndCard != d.rows.seeAllEndCard }),
         MewStudioOption("RK-07", Res.string.mew_studio_rk_header, isChanged = { it.rows.headerStyle != d.rows.headerStyle }),
         MewStudioOption("RK-08", Res.string.mew_studio_rk_cap, advanced = true, isChanged = { it.rows.itemCap != d.rows.itemCap }),
@@ -298,6 +301,13 @@ internal object MewHomeStudioRowsPage : MewStudioCategoryPage {
                     checked = s.rows.showYear ?: true, default = true,
                     onCheckedChange = { on -> scope.update { it.copy(rows = it.rows.copy(showYear = if (on) null else false)) } },
                 )
+                if (s.cards.style != MewCardStyle.Classic) {
+                    MewSwitchKnob(
+                        scope, "RK-05", stringResource(Res.string.mew_studio_rk_progress), stringResource(Res.string.mew_studio_rk_progress_desc),
+                        checked = s.rows.showProgress, default = d.rows.showProgress,
+                        onCheckedChange = { on -> scope.update { it.copy(rows = it.rows.copy(showProgress = on)) } },
+                    )
+                }
                 MewSwitchKnob(
                     scope, "RK-06", stringResource(Res.string.mew_studio_rk_see_all), null,
                     checked = s.rows.seeAllEndCard, default = d.rows.seeAllEndCard,

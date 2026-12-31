@@ -115,9 +115,13 @@
     <string name="mew_studio_rk_header_compact">Compact with count</string>
     <string name="mew_studio_rk_cap">Row item cap</string>
     <string name="mew_studio_rk_spacing">Row spacing</string>
+    <string name="mew_studio_rk_progress">Watch progress on cards</string>
+    <string name="mew_studio_rk_progress_desc">Thin progress bar on titles you started (Studio card styles)</string>
     <string name="mew_studio_fb_quick">Home quick button</string>
     <string name="mew_studio_fb_back_top">Back to top</string>
     <string name="mew_studio_fb_shuffle">Shuffle pick</string>
+    <string name="mew_studio_fb_search">Search shortcut</string>
+    <string name="mew_studio_fb_edge">Edge tab</string>
     <string name="mew_studio_hx_skeleton_tint">Loading placeholders</string>
     <string name="mew_studio_hx_tinted">Tinted</string>
     <string name="mew_studio_nv_style">Navigation style</string>

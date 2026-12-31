@@ -5,6 +5,8 @@ package com.nuvio.app.features.home
 // Corner radius is the existing poster card setting (no duplicate Studio knob).
 // Compat (IA §5.6): upstream landscape mode and "hide labels" are honoured by every style.
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,6 +91,7 @@ internal fun MewHomeStudioPosterCard(
             Box(Modifier.fillMaxHeight().aspectRatio(NuvioPosterShape.Poster.nuvioAspectRatio)) {
                 MewCardImage(item, item.mewPosterUrl() ?: imageUrl, fallbackImageUrl)
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
+                MewCardProgress(item)
             }
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(item.name, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = tokens.colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -101,6 +104,7 @@ internal fun MewHomeStudioPosterCard(
         MewCardStyle.CaptionStrip -> Column(modifier.width(width).clip(cardShape).background(tokens.colors.surfaceCard)) {
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, RoundedCornerShape(topStart = radius, topEnd = radius), onClick, onLongClick, radius) {
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
+                MewCardProgress(item)
             }
             if (!hideLabels) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -119,12 +123,14 @@ internal fun MewHomeStudioPosterCard(
                     }
                 }
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
+                MewCardProgress(item)
             }
         }
         // Art only: no visible labels; the title stays available to TalkBack via the image description.
         MewCardStyle.ArtOnly -> Box(modifier.width(width)) {
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
+                MewCardProgress(item)
             }
         }
         MewCardStyle.Ambient -> Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -139,6 +145,7 @@ internal fun MewHomeStudioPosterCard(
                 },
             ) {
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
+                MewCardProgress(item)
             }
             MewCardBelowLabels(item, subline, hideLabels, knobs.titleLines)
         }
@@ -146,6 +153,7 @@ internal fun MewHomeStudioPosterCard(
         MewCardStyle.MetaLine -> Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
+                MewCardProgress(item)
             }
             if (!hideLabels) {
                 Text(item.name, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = tokens.colors.textPrimary, maxLines = knobs.titleLines, overflow = TextOverflow.Ellipsis)
@@ -238,4 +246,31 @@ internal fun MetaPreview.mewCardSubline(knobs: MewHomeCardKnobs): String? {
         if (knobs.showRating) mewRatingLabel()?.let { add("★ $it") }
     }
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" • ")
+}
+
+/** RK-05: thin watch-progress bar on Mew card art for titles started but not finished (existing watch progress). */
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.MewCardProgress(item: MetaPreview) {
+    if (!com.nuvio.app.core.ui.LocalMewStudio.current.rows.showProgress) return
+    val state by androidx.compose.runtime.remember {
+        com.nuvio.app.features.watchprogress.WatchProgressRepository.uiState
+    }.collectAsState()
+    val fraction = androidx.compose.runtime.remember(state.entries, item.id) {
+        state.entries
+            .filter { it.parentMetaId == item.id && !it.isCompleted && it.durationMs > 0L }
+            .maxByOrNull { it.lastUpdatedEpochMs }
+            ?.let { (it.lastPositionMs.toFloat() / it.durationMs.toFloat()).coerceIn(0f, 1f) }
+    } ?: return
+    if (fraction < 0.02f) return
+    Box(
+        Modifier
+            .align(Alignment.BottomStart)
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 6.dp)
+            .height(3.dp)
+            .clip(RoundedCornerShape(2.dp))
+            .background(Color.White.copy(alpha = 0.28f)),
+    ) {
+        Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(MaterialTheme.nuvio.colors.accent))
+    }
 }

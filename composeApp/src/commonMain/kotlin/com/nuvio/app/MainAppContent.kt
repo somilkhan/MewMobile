@@ -500,6 +500,7 @@ internal fun MainAppContent(
         }
     }
 
+    com.nuvio.app.core.ui.MewTabRequests.Effect(enabled = !useNativeNavigation || initialTab == AppScreenTab.Home, onTab = ::activateTab) // Mew hook
     val isSettingsPageRequestOwner = !useNativeNavigation || initialTab == AppScreenTab.Settings
     LaunchedEffect(appGateController, isSettingsPageRequestOwner) {
         if (!isSettingsPageRequestOwner) return@LaunchedEffect
