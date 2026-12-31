@@ -2,7 +2,8 @@ source /tmp/w/cmd/lib.sh
 P=com.mew.mobile.debug
 D=/tmp/w/out/studio_designs; mkdir -p $D
 s(){ adb exec-out screencap -p > $D/$1.png; echo "shot $1"; }
-enh(){ tapx "Profile"; sleep 2; for i in 1 2 3 4; do adb shell input swipe 540 1900 540 800 300; sleep 0.7; done; tapx "Mew Enhanced" >/dev/null; sleep 3; }
+prof(){ dump; if grep -q 'content-desc="Profile"' u.xml; then tapx "Profile" >/dev/null; else tap "Open navigation" >/dev/null; sleep 1.5; tapx "Profile" >/dev/null || tap "Profile"; fi; sleep 2; }
+enh(){ prof; for i in 1 2 3 4; do adb shell input swipe 540 1900 540 800 300; sleep 0.7; done; tapx "Mew Enhanced" >/dev/null; sleep 3; }
 page(){ enh; for i in 1 2 3; do adb shell input swipe 540 900 540 1900 300; sleep 0.5; done; for i in 1 2 3 4 5; do dump; grep -q "text=\"$1\"" u.xml && break; adb shell input swipe 540 1800 540 900 400; sleep 1.5; done; tap "$1" >/dev/null; sleep 3; }
 # pick option by content-desc prefix "$1, " cycling Next style (first rewind)
 pick(){ for j in $(seq 1 16); do dump; grep -q "content-desc=\"$1, [0-9]* of" u.xml && break; grep -q 'content-desc="Previous style"[^>]*enabled="true"' u.xml || true; tapx "Previous style" >/dev/null; sleep 0.5; done
@@ -16,4 +17,4 @@ for n in re.findall(r'<node [^>]*>',s):
     a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 Q
 ); [ -n "$b" ] && { adb shell input tap $b; echo "picked $1"; } || echo "NOPICK $1"; sleep 1.5; }
-home(){ tapx "Home" >/dev/null; sleep 5; }
+home(){ dump; if grep -q 'content-desc="Home"' u.xml; then tapx "Home" >/dev/null; else tap "Open navigation" >/dev/null; sleep 1.5; tapx "Home" >/dev/null; fi; sleep 3; for i in 1 2 3 4 5; do adb shell input swipe 540 700 540 2000 200; sleep 0.4; done; sleep 3; }
