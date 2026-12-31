@@ -1,13 +1,19 @@
-ODIR=upstream_102; source /tmp/w/cmd/qlib.sh
+source /tmp/w/cmd/qlib.sh; M=$O/mosaic; mkdir -p $M
 revive
-prof; sleep 1; dump; grep -q 'Hub-Cloud' u.xml && tap "Hub-Cloud[Pixeldrain]"; sleep 4
-for k in 1 2 3 4; do dump; grep -q 'Playback position' u.xml && break; adb shell input tap 1200 400; sleep 0.8; done
-b=$(python3 -c "
-import re;s=open('u.xml').read()
-for n in re.findall(r'<node [^>]*>',s):
-  if 'Playback position' in n:
-    a=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print(a[0]+int((a[2]-a[0])*0.2),(a[1]+a[3])//2);break")
-echo bar=$b; mp; adb shell input tap $b; sleep 4; mp; adb shell input tap 1200 400; sleep 1; s 08_seek_back; pos; sleep 6; mp
-adb shell input keyevent 4; sleep 2; dump; grep -q 'Close player' u.xml && tapx "Close player"; sleep 2
-prof; adb shell input swipe 540 1800 540 900 400; sleep 2; tapx "Tracking"; sleep 3; s 10_tracking; texts 20
-tap "Trakt"; sleep 4; s 11_trakt; texts 20
+adb shell am force-stop $P; inst 52946945382 | tail -1
+setp hero.style=mosaic >/dev/null 2>&1
+adb logcat -c; adb logcat -b all -v time > /tmp/mos_logcat.txt 2>&1 &
+LP=$!; : > /tmp/emu_mark; wc -l < /tmp/emulator.log > /tmp/emu_lines 2>/dev/null
+launch 4
+for i in $(seq 1 30); do sleep 3; adb get-state >/dev/null 2>&1 || { echo "ADB GONE at $((i*3))s"; break; }; done
+pgrep -f qemu-system >/dev/null && echo qemu-alive || echo qemu-DEAD
+adb get-state 2>&1; adb shell pidof $P; adb exec-out screencap -p > $M/mosaic_screen.png 2>/dev/null
+kill $LP 2>/dev/null
+grep -aE "AndroidRuntime|FATAL|ANR in|am_anr|am_crash|Fatal signal|SIGSEGV|SIGABRT|libc  |DEBUG   |lowmemorykiller|OutOfMemory|RenderThread|gralloc|EGL|goldfish|vulkan|skia" /tmp/mos_logcat.txt | cut -c1-260 | tail -60 > $M/mosaic_filtered.txt
+tail -300 /tmp/mos_logcat.txt | cut -c1-300 > $M/mosaic_logcat_tail.txt
+tail -n +$(( $(cat /tmp/emu_lines 2>/dev/null || echo 0) + 1 )) /tmp/emulator.log 2>/dev/null | tail -80 | cut -c1-300 > $M/emulator_log_tail.txt
+ls -la /tmp/emulator.log; cat /tmp/emu-restarts.log 2>/dev/null | tail -3; dmesg 2>/dev/null | grep -iE "oom|killed process|qemu" | tail -5
+echo ---filtered; cat $M/mosaic_filtered.txt | tail -40; echo ---emu; tail -30 $M/emulator_log_tail.txt
+revive
+adb logcat -b crash -d | tail -40 | cut -c1-250 > $M/crash_buffer_after.txt; echo ---crashbuf; cat $M/crash_buffer_after.txt | tail -20
+setp hero.style=classic >/dev/null 2>&1; echo reset-classic
