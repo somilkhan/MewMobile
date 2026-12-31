@@ -1,2 +1,1 @@
-adb shell "grep -l -i 'orb' /data/data/com.mew.mobile.debug/shared_prefs/*.xml"
-adb shell "grep -h -i 'studio\|hero\|nav_\|card' /data/data/com.mew.mobile.debug/shared_prefs/*.xml" | cut -c1-200 | head -60
+adb shell "cat /data/data/com.mew.mobile.debug/shared_prefs/nuvio_enhanced_settings.xml" | cut -c1-220 | head -80
