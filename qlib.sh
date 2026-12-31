@@ -20,3 +20,4 @@ opt(){ tapx "$1" ${2:-0}; }
 fg(){ adb shell dumpsys window | grep -q "mCurrentFocus.*$P" || { adb shell cmd statusbar collapse; launch 4; waitfor "Home source" 45 >/dev/null; sleep 5; echo FG-relaunch; }; }
 hub(){ fg; for k in 1 2 3; do dump; grep -q 'text="Mew Studio"' u.xml && break; adb shell input keyevent 4; sleep 1.5; fg; done; dump; grep -q 'text="Mew Studio"' u.xml || studio; }
 totop(){ for i in 1 2 3 4; do adb shell input swipe 540 1200 540 2000 200; sleep 0.4; done; sleep 1; }
+prof(){ fg; for k in 1 2 3 4; do dump; grep -q 'content-desc="Profile"\|content-desc="Tester"\|content-desc="Open navigation' u.xml && break; adb shell input keyevent 4; sleep 1.5; fg; done; dump; if grep -q 'content-desc="Profile"' u.xml; then tapx "Profile" >/dev/null; elif grep -q 'content-desc="Tester"' u.xml; then tapx "Tester" >/dev/null; else tap "Open navigation" >/dev/null; sleep 1.5; tapx "Profile" >/dev/null || tapx "Tester"; fi; sleep 2; }
