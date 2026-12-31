@@ -1,13 +1,17 @@
-tapx 'Search' at 388 2237
-rowcard 
-shot 10_details_inc
-NOTFOUND 'Resume'
-ERROR 0 s
+tapx 'Inception' at 366 314
+shot 10_after_cw_tap
+BUFFERING 4307 s
+shot 10b_player
 shot 11_after_back
+MINI/HDR '' 'Pause' [818,1986][881,2049]
+MINI/HDR '' 'Close mini player' [949,1986][1012,2049]
   mCurrentFocus=Window{ab4cfc6 u0 com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault}
 shot 12_after_back_b
 shot 13_back2
-tapx 'Home' at 487 604
+NOTFOUND 'Home'
 shot 14_home_with_mini
+MINI/HDR 'View Details' '' [416,1332][665,1381]
+MINI/HDR '' 'Pause' [818,1986][881,2049]
+MINI/HDR '' 'Close mini player' [949,1986][1012,2049]
 0
 EXIT=1
