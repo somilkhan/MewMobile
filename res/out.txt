@@ -1,12 +1,32 @@
+"hero":{"style":"mosaic"}
 device
 emulator gone, relaunching Thu Dec 31 09:05:10 UTC 2026
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot 46_home_hero_Mosaic
-adb: device 'emulator-5554' not found
-- waiting for device -
-EXIT=124
+emulator gone, relaunching Thu Dec 31 09:21:10 UTC 2026
+tapx 'View Details' at 278 1204
+shot 50_details_Default
+shot 50_details_Default_scrolled
+tapx 'View Details' at 278 1204
+shot 50_details_PosterSplit
+shot 50_details_PosterSplit_scrolled
+tapx 'View Details' at 278 1204
+shot 50_details_ImmersiveSheet
+shot 50_details_ImmersiveSheet_scrolled
+tapx 'View Details' at 278 1204
+shot 50_details_CompactBanner
+shot 50_details_CompactBanner_scrolled
+tapx 'View Details' at 278 1204
+shot 50_details_CentredLogo
+shot 50_details_CentredLogo_scrolled
+tapx 'View Details' at 278 1204
+shot 50_details_Gallery
+shot 50_details_Gallery_scrolled
+tapx 'View Details' at 278 1204
+shot 50_details_FixedBackdrop
+shot 50_details_FixedBackdrop_scrolled
+tapx 'View Details' at 278 1204
+shot 50_details_ColorField
+shot 50_details_ColorField_scrolled
+tapx 'View Details' at 278 1204
+shot 50_details_Magazine
+shot 50_details_Magazine_scrolled
+EXIT=0
