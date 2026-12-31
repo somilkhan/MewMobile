@@ -1,5 +1,11 @@
 source /tmp/w/cmd/lib.sh
-adb logcat -c; t0=$(date +%s); tapx "Grilled"; sleep 6; texts 15 | cut -c1-100
-dump; grep -q 'text="Play' u.xml && tapx "Play S2 E2"
-for i in $(seq 1 13); do sleep 9; s=$(( $(date +%s)-t0 )); echo "t=${s}s $(adb shell dumpsys media_session | grep -m1 'state=PlaybackState' | grep -o 'state=[A-Z]*\|position=[0-9]*' | head -2 | tr '\n' ' ')"; shot g$i; done
-diag "NuvioPlayerDiag.*(prepare begin|error attempt|firstFrame|READY|mpv_error)|MewSourceFailover|cs-load-links-result" 25
+mp; adb shell input tap 1200 540; sleep 2; dump; shot ctl
+grep -o 'content-desc="[^"]*"\|text="[0-9:]* / [0-9:]*"' u.xml | head -30
+b=$(python3 - <<'P'
+import re
+s=open('u.xml').read()
+for n in re.findall(r'<node [^>]*>',s):
+  if 'Seek forward' in n:
+    a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2)
+P
+); echo ff=$b; mp; [ -n "$b" ] && for k in 1 2 3 4 5 6; do adb shell input tap $b; sleep 0.4; done; sleep 3; mp; shot afterseek
