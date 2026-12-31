@@ -1,32 +1,9 @@
-/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 788.4 MB/s (1002324 bytes in 0.001s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-restored uid=10192
-shot 85_ENH_restored_home
-art=18319578948
-total 270144
-drwxr-xr-x  2 runner runner      4096 Dec 31 10:13 .
-drwxrwxrwt 15 root   root        4096 Dec 31 10:13 ..
--rw-r--r--  1 runner runner 276617835 Dec 31 09:53 androidApp-full-debug.apk
-Performing Streamed Install
-Success
-package:com.mew.mobile.debug
-shot 86_STUDIO_upgraded_home
-text="Continue Watching"
-content-desc="Breaking Bad"
-text="S2 E2"
-text="Breaking Bad"
-text="Grilled"
-text="39m left"
-content-desc="Interstellar"
-text="Interstellar"
-text="Home"
-content-desc="View All"
-content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-150320 /tmp/w/out/studio_v2_e2e/prefs/enh_restored.txt
-150320 /tmp/w/out/studio_v2_e2e/prefs/studio_upgraded.txt
-300640 total
-EXIT=0
+shot 87_ENH_run1
+1
+shot 87_ENH_run2
+1
+shot 87_STU_run1
+0
+shot 87_STU_run2
+0
+EXIT=1
