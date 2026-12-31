@@ -1,13 +1,13 @@
 source /tmp/w/cmd/qlib.sh
-rot(){ adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation $1; sleep 3; }
-quick(){ for o in "$@"; do tapx "$o" >/dev/null; adb exec-out screencap -p > $O/${n}_${t}_q_${o// /_}.png; done; }
-n=30
-pg(){ t=$(echo "$1" | sed 's/&amp;/and/; s/ /_/g'); n=$((n+1)); spage "$1"; s ${n}_${t}_top; echo "== $1"; texts 60; }
-pg "Hero banner"; nextxy; [ -n "$NX" ] && burst ${n}_${t} 8; sleep 2; s ${n}_${t}_settled; texts 20
-  for i in 1 2; do adb shell input swipe 540 1700 540 700 300; sleep 0.3; adb exec-out screencap -p > $O/${n}_${t}_scroll$i.png; done; texts 40
-  rot 1; s ${n}_${t}_land; rot 0; sleep 1; s ${n}_${t}_portrait_again
-pg "Details page"; quick "Poster split" "Immersive sheet" "Compact banner" "Centred logo" "Gallery" "Default"; sleep 2; s ${n}_${t}_settled
-pg "Rows &amp; cards"; texts 60
-pg "Metadata line"; nextxy; [ -n "$NX" ] && burst ${n}_${t} 5; sleep 2; s ${n}_${t}_settled; texts 20
-pg "Motion"; s ${n}_${t}_settled; texts 20
+dumpprefs | head -c 600; echo
+adb shell cat $CF | grep -o 'heroEnabled[^,]*'
+setp nav.style=classic >/dev/null 2>&1; sethero false; launch 4; waitfor "Home source" 45 >/dev/null; sleep 8; up3; s 40_home_upstreamHeroOff_classic; texts 8
+spage "Hero banner"; s 41_heropage_upstreamOff; texts 14
+for j in $(seq 1 8); do tapx "Previous style" >/dev/null; sleep 0.4; done; s 41b_heropage_first_tile; dump; grep -o 'content-desc="[^"]*, [0-9]* of [0-9]*"' u.xml | head -20
+pick "Cinematic"; s 42_heropage_picked_cinematic; texts 10
+adb shell cat $CF | grep -o 'heroEnabled[^,]*'; dumpprefs | grep -o '"hero":{[^}]*}'
+home; s 43_home_cinematic_via_ui_upstreamOff; texts 10
+for st in split_spotlight:PosterCard peek_carousel:Carousel3D editorial:Spotlight logo_stage:Billboard banner_strip:BannerStrip filmstrip:Filmstrip mosaic:Mosaic marquee:Cinematic; do
+  hs hero.style=${st%%:*} >/dev/null; s 44_home_hero_${st#*:}; done
+sethero true; hs hero.style=classic >/dev/null; s 45_home_default_upstreamHeroOn
 adb logcat -d | grep -E "FATAL EXCEPTION" -A5 | tail -8
