@@ -1,1 +1,1 @@
-adb logcat -d -v time | awk '$2>="02:53:00" && $2<="02:53:13"' | grep -a "( *6100)" | grep -avE "\tat |WebView|ConstraintSet|Compiler|chromium|cr_" | cut -c1-260 | head -60
+adb logcat -d -v time | awk '$2>="02:52:58" && $2<="02:53:13"' | grep -a "( *6100)" | grep -aE "NuvioPlayer|MewSource|Exo|Hls|Playback|stall|watchdog|firstFrame|timeout" | grep -av WebView | cut -c1-300 | head -40
