@@ -70,6 +70,26 @@ internal suspend fun loadCloudStreamMetaDetails(
     return Result.success(meta)
 }
 
+/**
+ * Lightweight meta lookup for a CloudStream route (Home hero, player/stream logo).
+ *
+ * Before this, [MetaDetailsRepository.fetchLightweight] only knew Stremio manifests and
+ * TMDB, so a CloudStream id always came back Unavailable and the Home hero drew the
+ * provider's SearchResponse thumbnail full screen (blurry). UPSTREAM: HomeViewModel loads
+ * a LoadResponse for every hero preview item and HomeScrollAdapter draws
+ * `backgroundPosterUrl ?: posterUrl`; this gives Mew the same LoadResponse artwork.
+ * [CloudStreamRepository.load] caches the result, so opening the title afterwards does
+ * not hit the provider again. Returns null for ids that are not CloudStream routes.
+ */
+internal suspend fun fetchLightweightCloudStreamMeta(type: String, id: String): MetaLookupOutcome? {
+    val route = parseCloudStreamRouteId(id) ?: return null
+    if (!isCloudStreamRouteAllowed(id)) return MetaLookupOutcome.Unavailable
+    return loadCloudStreamMetaDetails(route, type, id).fold(
+        onSuccess = { meta -> MetaLookupOutcome.Loaded(meta) },
+        onFailure = { MetaLookupOutcome.Failed },
+    )
+}
+
 private fun cloudStreamProviderDisplayName(providerId: String): String {
     val pluginName = CloudStreamRepository.uiState.value.plugins
         .firstOrNull { it.metadata.id.value == providerId }

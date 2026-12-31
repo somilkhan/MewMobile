@@ -28,6 +28,7 @@ import com.nuvio.app.core.ui.MewStudioPreviewViewport
 import com.nuvio.app.core.ui.MewStylePicker
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.settings.MewCardStyle
+import com.nuvio.app.features.settings.canonical
 import com.nuvio.app.features.settings.MewCardTitleLines
 import com.nuvio.app.features.settings.MewEnumKnob
 import com.nuvio.app.features.settings.MewKnobColumn
@@ -60,22 +61,24 @@ internal val MewCardStyle.studioLabel: StringResource
     get() = when (this) {
         MewCardStyle.Classic -> Res.string.mew_studio_classic
         MewCardStyle.CaptionOverlay -> Res.string.mew_studio_hc_overlay
-        MewCardStyle.CaptionStrip -> Res.string.mew_studio_hc_strip
+        MewCardStyle.CaptionStrip, MewCardStyle.MetaLine -> Res.string.mew_v2_hc_title_under
         MewCardStyle.ArtOnly -> Res.string.mew_studio_hc_art_only
         MewCardStyle.InfoCard -> Res.string.mew_studio_hc_info
-        MewCardStyle.Ambient -> Res.string.mew_studio_hc_ambient
-        MewCardStyle.MetaLine -> Res.string.mew_studio_hc_meta_line
+        MewCardStyle.Ambient -> Res.string.mew_v2_hc_glass
+        MewCardStyle.BackdropTitle -> Res.string.mew_v2_hc_backdrop
+        MewCardStyle.Progress -> Res.string.mew_v2_hc_progress
     }
 
 private val MewCardStyle.studioDescription: StringResource
     get() = when (this) {
         MewCardStyle.Classic -> Res.string.mew_studio_classic_desc
         MewCardStyle.CaptionOverlay -> Res.string.mew_studio_hc_overlay_desc
-        MewCardStyle.CaptionStrip -> Res.string.mew_studio_hc_strip_desc
+        MewCardStyle.CaptionStrip, MewCardStyle.MetaLine -> Res.string.mew_v2_hc_title_under_desc
         MewCardStyle.ArtOnly -> Res.string.mew_studio_hc_art_only_desc
         MewCardStyle.InfoCard -> Res.string.mew_studio_hc_info_desc
-        MewCardStyle.Ambient -> Res.string.mew_studio_hc_ambient_desc
-        MewCardStyle.MetaLine -> Res.string.mew_studio_hc_meta_line_desc
+        MewCardStyle.Ambient -> Res.string.mew_v2_hc_glass_desc
+        MewCardStyle.BackdropTitle -> Res.string.mew_v2_hc_backdrop_desc
+        MewCardStyle.Progress -> Res.string.mew_v2_hc_progress_desc
     }
 
 internal val MewRowStyle.studioLabel: StringResource
@@ -258,10 +261,10 @@ internal object MewHomeStudioRowsPage : MewStudioCategoryPage {
         val s = scope.stored
         SettingsGroup(isTablet = scope.isTablet) {
             MewStylePicker(
-                items = MewCardStyle.entries.map {
+                items = (listOf(MewCardStyle.Classic) + MEW_STUDIO_CARD_STYLES).map {
                     MewPickerItem(it, stringResource(it.studioLabel), stringResource(it.studioDescription), isClassic = it == MewCardStyle.Classic)
                 },
-                selected = s.cards.style,
+                selected = s.cards.style.canonical(),
                 onSelect = { v -> scope.update { it.copy(cards = it.cards.copy(style = v)) } },
                 shape = MewPickerTileShape.Landscape,
                 asList = scope.pickerAsList || section == null,

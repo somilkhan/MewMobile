@@ -1,6 +1,7 @@
 package com.nuvio.app.features.streams
 
 import com.nuvio.app.features.cloudstream.CloudStreamEpisode
+import com.nuvio.app.features.cloudstream.CloudStreamRouteData
 import com.nuvio.app.features.cloudstream.CloudStreamSearchItem
 import com.nuvio.app.features.cloudstream.CloudStreamLoadItem
 import com.nuvio.app.features.cloudstream.CloudStreamTvType
@@ -43,6 +44,118 @@ class CloudStreamMatchTest {
         )
 
         assertEquals(listOf(listOf("Example Show")), request.searchQueryRounds())
+    }
+
+    @Test
+    fun movieDetailsRouteIsNotPassedVerbatimToLoadLinks() {
+        // Regression: Play/Resume on a movie details page used videoId == meta.id (the
+        // provider page URL) and Mew called loadLinks(pageUrl). Providers such as Bollyflix
+        // parse JSON link data there and threw; upstream always loadLinks(dataUrl).
+        val route = CloudStreamRouteData("repo#Bollyflix", "https://provider.example/movie/")
+        val metaId = "cloudstream:route-id"
+        assertTrue(isCloudStreamDetailsRoute(route, videoId = metaId, parentMetaId = metaId))
+        val detailsGroup = CloudStreamProviderGroup(
+            addonId = "a",
+            addonName = "Bollyflix",
+            providerId = route.providerId,
+            directData = route.data,
+            directDataIsDetailsRoute = true,
+        )
+        assertNull(detailsGroup.rawLoadLinksDirectData(hasSearchRequest = true))
+        // Without a request load()-based resolution cannot run, so the raw route is kept.
+        assertEquals(route.data, detailsGroup.rawLoadLinksDirectData(hasSearchRequest = false))
+    }
+
+    @Test
+    fun episodeRouteStaysDirectLoadLinksData() {
+        val route = CloudStreamRouteData("repo#Provider", "{\"episode\":2}")
+        assertFalse(isCloudStreamDetailsRoute(route, videoId = "cloudstream:episode", parentMetaId = "cloudstream:series"))
+        assertFalse(isCloudStreamDetailsRoute(null, videoId = "x", parentMetaId = "x"))
+        val episodeGroup = CloudStreamProviderGroup(
+            addonId = "a",
+            addonName = "Provider",
+            providerId = route.providerId,
+            directData = route.data,
+        )
+        assertEquals(route.data, episodeGroup.rawLoadLinksDirectData(hasSearchRequest = true))
+    }
+
+    @Test
+    fun detailsRouteFlagSurvivesRepositoryGroupFlattening() {
+        val groups = listOf(
+            CloudStreamProviderGroup(
+                addonId = "cloudstream-repo:repo-a",
+                addonName = "Repository A",
+                providerId = "provider-one",
+                providers = listOf(
+                    CloudStreamProviderTarget("provider-one", "One", "https://example/repo.json", "page", directDataIsDetailsRoute = true),
+                    CloudStreamProviderTarget("provider-two", "Two", "https://example/repo.json"),
+                ),
+            ),
+        )
+        assertEquals(listOf(true, false), flattenCloudStreamProviderTasks(groups).map { it.directDataIsDetailsRoute })
+    }
+
+    @Test
+    fun releaseStyleSeriesNameMatchesTheShowWithoutYearOrImdb() {
+        // Regression (device, MoviesDrive): the series route request had no year/IMDb id and the
+        // provider named both card and LoadResponse after the release, so the correct show was
+        // rejected as "No verified CloudStream search result found".
+        val request = CloudStreamSearchRequest(
+            title = "Breaking Bad",
+            type = "series",
+            year = null,
+            season = 2,
+            episode = 2,
+        )
+        val release = "Download Breaking Bad (Season 1 - 5) Complete Dual Audio [Hindi Dubbed (ORG) – English] 480p | 720p | 1080p WEB-DL"
+        val searchItem = CloudStreamSearchItem(
+            providerId = "provider",
+            data = "https://provider.example/breaking-bad-season-1-5/",
+            name = release,
+            type = CloudStreamTvType.Movie,
+        )
+        val decoy = CloudStreamSearchItem(
+            providerId = "provider",
+            data = "https://provider.example/the-bad-guys-breaking-in/",
+            name = "The Bad Guys: Breaking In (Season 1) 2025 Dual Audio [Hindi (DD5.1) - English]",
+            type = CloudStreamTvType.Movie,
+        )
+        assertEquals(listOf(searchItem), listOf(decoy, searchItem).bestCloudStreamMatches(request))
+        val loaded = CloudStreamLoadItem(
+            providerId = "provider",
+            data = searchItem.data,
+            name = release.removePrefix("Download "),
+            type = CloudStreamTvType.TvSeries,
+            episodes = listOf(CloudStreamEpisode(data = "s2e2", name = "Grilled", season = 2, episode = 2)),
+        )
+        assertTrue(loaded.matchesCloudStreamRequest(request, searchItem))
+    }
+
+    @Test
+    fun releaseBaseTitleNeverShortensPlainTitles() {
+        assertNull("Blade Runner 2049".cloudStreamReleaseBaseTitle())
+        assertNull("English Vinglish".cloudStreamReleaseBaseTitle())
+        assertNull("Agent S2".cloudStreamReleaseBaseTitle())
+        assertEquals("tulsa king", "Tulsa King (Season 1 – 4) Dual Audio {Hindi-English}".cloudStreamReleaseBaseTitle())
+        assertEquals("squid game", "Squid Game S02 Dual Audio".cloudStreamReleaseBaseTitle())
+        assertEquals(2010, "Inception (2010) Dual Audio [Hindi-English] 480p".cloudStreamBracketedReleaseYear())
+        assertNull("Blade Runner 2049".cloudStreamBracketedReleaseYear())
+    }
+
+    @Test
+    fun releaseYearRejectsWrongFilmWithSameReleaseBaseTitle() {
+        val request = CloudStreamSearchRequest(title = "Dune", type = "movie", year = 2021, season = null, episode = null)
+        val old = CloudStreamSearchItem(
+            providerId = "provider",
+            data = "dune-1984",
+            name = "Dune (1984) Dual Audio [Hindi-English] 480p | 720p",
+            type = CloudStreamTvType.Movie,
+        )
+        val right = old.copy(data = "dune-2021", name = "Dune (2021) Dual Audio [Hindi-English] 480p | 720p")
+        assertEquals(listOf(right), listOf(old, right).bestCloudStreamMatches(request))
+        val loadedOld = CloudStreamLoadItem(providerId = "provider", data = old.data, name = old.name, type = CloudStreamTvType.Movie)
+        assertFalse(loadedOld.matchesCloudStreamRequest(request, old, isUniqueTitleMatch = true))
     }
 
     @Test
@@ -206,7 +319,7 @@ class CloudStreamMatchTest {
     }
 
     @Test
-    fun allowsExactMovieTitleMatchWhenProviderYearIsUnknown() {
+    fun rejectsYearlessExactMovieTitleUnlessItIsTheOnlyTitleMatch() {
         val request = CloudStreamSearchRequest(
             title = "Fury",
             type = "movie",
@@ -227,9 +340,71 @@ class CloudStreamMatchTest {
             type = CloudStreamTvType.Movie,
         )
 
-        // Missing provider year is not evidence of mismatch; rejecting it causes
-        // false "No streams found" when providers omit years.
-        assertTrue(loaded.matchesCloudStreamRequest(request, searchItem))
+        // Regression (6a6a3472a): a yearless "Fury" may be the 1936 film. Without any year
+        // evidence the exact title alone must not verify a dated movie request...
+        assertFalse(loaded.matchesCloudStreamRequest(request, searchItem))
+        // ...unless it is the provider's single exact-title result, which is the only case the
+        // missing year is not ambiguous.
+        assertTrue(loaded.matchesCloudStreamRequest(request, searchItem, isUniqueTitleMatch = true))
+    }
+
+    @Test
+    fun imdbIdFromProviderIsAuthoritativeForMovieMatching() {
+        val request = CloudStreamSearchRequest(
+            title = "Fury",
+            type = "movie",
+            year = 2014,
+            season = null,
+            episode = null,
+            externalId = "tt2713180",
+        )
+        val searchItem = CloudStreamSearchItem(
+            providerId = "provider",
+            data = "fury",
+            name = "Fury",
+            type = CloudStreamTvType.Movie,
+        )
+        val sameFilm = CloudStreamLoadItem(
+            providerId = "provider",
+            data = "fury",
+            name = "Fury",
+            type = CloudStreamTvType.Movie,
+            imdbId = "tt2713180",
+        )
+        val remake = sameFilm.copy(imdbId = "tt0027652")
+
+        assertTrue(sameFilm.matchesCloudStreamRequest(request, searchItem))
+        assertFalse(remake.matchesCloudStreamRequest(request, searchItem, isUniqueTitleMatch = true))
+    }
+
+    @Test
+    fun containedTitlesAreNotStrictMatches() {
+        val results = listOf(
+            CloudStreamSearchItem(
+                providerId = "provider",
+                data = "dune-2",
+                name = "Dune: Part Two",
+                type = CloudStreamTvType.Movie,
+            ),
+            CloudStreamSearchItem(
+                providerId = "provider",
+                data = "friends-benefits",
+                name = "Friends with Benefits",
+                type = CloudStreamTvType.Movie,
+            ),
+        )
+
+        // Regression (304e4b13b): substring/token containment scored as a strict match.
+        assertTrue(
+            results.bestCloudStreamMatches(
+                CloudStreamSearchRequest(title = "Dune", type = "movie", year = 2021, season = null, episode = null),
+            ).isEmpty(),
+        )
+        assertTrue(
+            results.bestCloudStreamMatches(
+                CloudStreamSearchRequest(title = "Friends", type = "movie", year = null, season = null, episode = null),
+            ).isEmpty(),
+        )
     }
 
     @Test
@@ -639,5 +814,85 @@ class CloudStreamMatchTest {
 
         assertNotEquals(base.cacheKey, providerA.cacheKey)
         assertNotEquals(providerA.cacheKey, providerB.cacheKey)
+    }
+
+    @Test
+    fun animeDubAndSubListsResolveWithinOneVariant() {
+        fun ep(data: String, number: Int, status: String) = CloudStreamEpisode(
+            data = data,
+            name = "Episode $number · $status",
+            episode = number,
+            dubStatus = status,
+        )
+        val loaded = CloudStreamLoadItem(
+            providerId = "provider",
+            data = "show",
+            name = "Show",
+            type = CloudStreamTvType.Anime,
+            // Provider map order puts the dub first and the dub has fewer episodes.
+            episodes = listOf(ep("dub-1", 1, "Dubbed"), ep("dub-2", 2, "Dubbed")) +
+                (1..3).map { ep("sub-$it", it, "Subbed") },
+        )
+        val request = CloudStreamSearchRequest(title = "Show", type = "series", year = null, season = 1, episode = 2)
+
+        // Regression: mixed lists made S1E2 ambiguous for the unknown-season fallback.
+        assertEquals("sub-2", loaded.linkDataForCloudStreamRequest(request))
+        assertEquals(
+            "dub-1",
+            loaded.copy(episodes = loaded.episodes.filter { it.dubStatus == "Dubbed" })
+                .linkDataForCloudStreamRequest(request.copy(episode = 1)),
+        )
+    }
+
+    @Test
+    fun releaseSeasonMarkersAreParsed() {
+        assertEquals(setOf(2), "Download Breaking Bad (2009) S02 Complete English WEB Series 480p".cloudStreamReleaseSeasons())
+        assertEquals((1..5).toSet(), "Breaking Bad (Season 1 \u2013 5) Dual Audio {Hindi-English}".cloudStreamReleaseSeasons())
+        assertEquals(setOf(1), "Breaking Bad (Season 01) English WEB Series".cloudStreamReleaseSeasons())
+        assertEquals(setOf(2), "Show S02E03 1080p".cloudStreamReleaseSeasons())
+        assertEquals((1..3).toSet(), "Show S01-S03 Complete".cloudStreamReleaseSeasons())
+        // Words that merely contain an "s" followed by digits are not season markers.
+        assertEquals(emptySet(), "Inception (2010) BluRay x265 10Bit 5.1".cloudStreamReleaseSeasons())
+        assertEquals(emptySet(), "Breaking Bad".cloudStreamReleaseSeasons())
+    }
+
+    @Test
+    fun seasonSplitReleasePagesRankRequestedSeasonFirst() {
+        // Regression (Bollyflix, device): six same-title season pages; sorting by name length
+        // filled the 3-candidate limit with S01/S04/S03 and S2E2 was never reachable.
+        fun item(slug: String, name: String) = CloudStreamSearchItem(
+            providerId = "provider",
+            data = "https://provider.example/$slug/",
+            name = name,
+            type = CloudStreamTvType.TvSeries,
+        )
+        val results = listOf(
+            item("complete", "Download Breaking Bad (Season 1 \u2013 5) Dual Audio {Hindi-English} AMC WEB Series 480p | 720p | 1080p BluRay ESub"),
+            item("s01", "Download Breaking Bad (Season 01) English WEB Series 480p | 720p | 1080p BluRay ESub"),
+            item("s05", "Download Breaking Bad (2012) S05 Complete English WEB Series 480p | 720p | 1080p BluRay ESub"),
+            item("s04", "Download Breaking Bad (2011) S04 Complete English WEB Series 480p | 720p BluRay ESub"),
+            item("s03", "Download Breaking Bad (2010) S03 Complete English WEB Series 480p | 720p BluRay ESub"),
+            item("s02", "Download Breaking Bad (2009) S02 Complete English WEB Series 480p | 720p | 1080p BluRay ESub"),
+        )
+        val request = CloudStreamSearchRequest(title = "Breaking Bad", type = "series", year = 2008, season = 2, episode = 2)
+
+        val ranked = results.bestCloudStreamMatches(request).map { it.data.substringAfter("example/").trimEnd('/') }
+        assertEquals(listOf("s02", "complete"), ranked.take(2))
+        assertFalse("s01" in ranked.take(2))
+
+        // Without a season request the ordering is unchanged (shortest name first).
+        val noSeason = results.bestCloudStreamMatches(request.copy(season = null, episode = null))
+        assertEquals("https://provider.example/s01/", noSeason.first().data)
+    }
+
+    @Test
+    fun providerLanguagePriorityFollowsUserLanguages() {
+        val preferred = listOf("hi-IN", "en")
+        assertEquals(0, cloudStreamLanguagePriority("hi", preferred))
+        assertEquals(1, cloudStreamLanguagePriority("EN", preferred))
+        // Regression: Turkish providers were always ordered first regardless of the user.
+        assertEquals(2, cloudStreamLanguagePriority("tr", preferred))
+        assertEquals(2, cloudStreamLanguagePriority(null, preferred))
+        assertEquals(0, cloudStreamLanguagePriority("tr", listOf("tr-TR")))
     }
 }

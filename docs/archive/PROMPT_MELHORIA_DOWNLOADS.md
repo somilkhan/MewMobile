@@ -1,4 +1,6 @@
-﻿# Prompt para Melhoria do Sistema de Downloads — Nuvio Enhanced
+> ARCHIVED 2026-12-30. One-off prompt (Portuguese) for a downloads review written against Nuvio Enhanced rounds 4-7. Kept for history; not a current task.
+
+# Prompt para Melhoria do Sistema de Downloads — Nuvio Enhanced
 
 ## Contexto
 

@@ -235,6 +235,7 @@ private val heroesWithMetaLine = setOf(
     MewDetailsHeroStyle.FixedBackdrop,
     MewDetailsHeroStyle.ColorField,
     MewDetailsHeroStyle.ImmersiveSheet,
+    MewDetailsHeroStyle.Magazine,
 )
 
 internal fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsContext): MewDetailsRender {
@@ -254,7 +255,7 @@ internal fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsCo
         adjustments += MewDetailsAdjustment.ImmersiveWithTabs
     }
     if (context.isTabletLayout && context.isLandscape &&
-        (hero == MewDetailsHeroStyle.ImmersiveSheet || hero == MewDetailsHeroStyle.CompactBanner)
+        (hero == MewDetailsHeroStyle.ImmersiveSheet || hero == MewDetailsHeroStyle.CompactBanner || hero == MewDetailsHeroStyle.Magazine)
     ) {
         hero = MewDetailsHeroStyle.PosterSplit
         adjustments += MewDetailsAdjustment.TabletUsesPosterSplit

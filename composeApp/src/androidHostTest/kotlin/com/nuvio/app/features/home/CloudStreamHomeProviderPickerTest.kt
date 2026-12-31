@@ -2,158 +2,134 @@ package com.nuvio.app.features.home
 
 import android.app.Application
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.NuvioTheme
-import com.nuvio.app.features.cloudstream.CloudStreamCompatibility
-import com.nuvio.app.features.cloudstream.CloudStreamPlatformSupport
-import com.nuvio.app.features.cloudstream.CloudStreamPluginId
-import com.nuvio.app.features.cloudstream.CloudStreamPluginItem
-import com.nuvio.app.features.cloudstream.CloudStreamPluginMetadata
-import com.nuvio.app.features.cloudstream.CloudStreamPluginStatus
-import com.nuvio.app.features.cloudstream.CloudStreamRuntimeKind
-import com.nuvio.app.features.cloudstream.CloudStreamTvType
+import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubCopy
+import com.nuvio.app.features.settings.AppLanguage
 import org.junit.Rule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
+/** The Home CloudStream FAB: accessible, 56dp+, opens the sheet, collapses on scroll. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class, qualifiers = "w390dp-h844dp")
 class CloudStreamHomeProviderPickerTest {
     @get:Rule
     val compose = createComposeRule()
 
+    private val copy = CloudStreamHubCopy.forLanguage(AppLanguage.ENGLISH)
+
     @Test
-    fun pickerExposesButtonRoleStateAndContentDescription() {
+    fun fabShowsActiveSourceWithButtonSemantics() {
         compose.setContent {
             NuvioTheme {
-                CloudStreamHomeProviderPicker(
-                    runnableCloudStreamProviders = emptyList(),
-                    selectedCloudStreamProviderId = null,
-                    cloudStreamProviderMenuExpanded = false,
-                    onCloudStreamProviderMenuExpandedChange = {},
+                CloudStreamHomeFab(
+                    selectionLabel = "CineStream",
+                    isAllExtensions = false,
+                    hasSources = true,
+                    expanded = true,
+                    isLoading = false,
+                    updateCount = 0,
+                    onClick = {},
+                    copy = copy,
                 )
             }
         }
 
-        compose.onNodeWithText("CS3 · All extensions").assertIsDisplayed()
         compose.onNodeWithTag(CLOUDSTREAM_PROVIDER_PICKER_TAG)
+            .assertIsDisplayed()
             .assertHasClickAction()
-            .assertContentDescriptionEquals("CS3 extensions: All extensions")
+            .assertContentDescriptionEquals("CloudStream extensions. Home source: CineStream")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
             .assert(
-                SemanticsMatcher.expectValue(
-                    SemanticsProperties.StateDescription,
-                    CLOUDSTREAM_ALL_EXTENSIONS_LABEL,
-                ),
+                SemanticsMatcher("click label") {
+                    it.config[SemanticsActions.OnClick].label == copy.fabClickLabel
+                },
             )
-            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Role))
+            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(56.dp)
     }
 
     @Test
-    fun clickingPickerOpensMenuWithProviderRows() {
+    fun allExtensionsSelectionUsesLocalizedAllLabel() {
         compose.setContent {
             NuvioTheme {
-                var expanded by remember { mutableStateOf(false) }
-                CloudStreamHomeProviderPicker(
-                    runnableCloudStreamProviders = (1..3).map { testProvider(it) },
-                    selectedCloudStreamProviderId = null,
-                    cloudStreamProviderMenuExpanded = expanded,
-                    onCloudStreamProviderMenuExpandedChange = { expanded = it },
+                CloudStreamHomeFab(
+                    selectionLabel = CLOUDSTREAM_ALL_EXTENSIONS_LABEL,
+                    isAllExtensions = true,
+                    hasSources = true,
+                    expanded = true,
+                    isLoading = false,
+                    updateCount = 2,
+                    onClick = {},
+                    copy = copy,
                 )
             }
         }
-
-        compose.onNodeWithTag(CLOUDSTREAM_PROVIDER_PICKER_TAG).performClick()
-
-        // Regression: the menu was a LazyColumn inside DropdownMenu, which
-        // Material3 measures with IntrinsicSize.Max and crashes when opened.
-        compose.onNodeWithText("Provider 1").assertExists()
-        compose.onNodeWithText("All extensions").assertExists()
+        compose.onNodeWithTag(CLOUDSTREAM_PROVIDER_PICKER_TAG)
+            .assertContentDescriptionEquals(copy.fabContentDescription(copy.allExtensions))
     }
 
     @Test
-    fun providerMenuHidesSearchForShortLists() {
+    fun withoutExtensionsFabBecomesSetupEntry() {
         compose.setContent {
             NuvioTheme {
-                CloudStreamHomeProviderPicker(
-                    runnableCloudStreamProviders = (1..3).map { testProvider(it) },
-                    selectedCloudStreamProviderId = null,
-                    cloudStreamProviderMenuExpanded = true,
-                    onCloudStreamProviderMenuExpandedChange = {},
+                CloudStreamHomeFab(
+                    selectionLabel = CLOUDSTREAM_ALL_EXTENSIONS_LABEL,
+                    isAllExtensions = true,
+                    hasSources = false,
+                    expanded = true,
+                    isLoading = false,
+                    updateCount = 0,
+                    onClick = {},
+                    copy = copy,
                 )
             }
         }
-
-        compose.onNodeWithTag(CLOUDSTREAM_PROVIDER_SEARCH_TAG).assertDoesNotExist()
-        compose.onNodeWithText("Provider 1").assertExists()
+        compose.onNodeWithTag(CLOUDSTREAM_PROVIDER_PICKER_TAG)
+            .assertContentDescriptionEquals(copy.fabSetupContentDescription)
     }
 
     @Test
-    fun providerMenuSearchFiltersRowsLive() {
+    fun collapsedFabStaysTappableAndClickInvokesCallback() {
+        var clicks by mutableIntStateOf(0)
         compose.setContent {
             NuvioTheme {
-                CloudStreamHomeProviderPicker(
-                    runnableCloudStreamProviders = (1..12).map { testProvider(it) },
-                    selectedCloudStreamProviderId = null,
-                    cloudStreamProviderMenuExpanded = true,
-                    onCloudStreamProviderMenuExpandedChange = {},
+                CloudStreamHomeFab(
+                    selectionLabel = "CineStream",
+                    isAllExtensions = false,
+                    hasSources = true,
+                    expanded = false,
+                    isLoading = false,
+                    updateCount = 0,
+                    onClick = { clicks += 1 },
+                    copy = copy,
                 )
             }
         }
-
-        compose.onNodeWithTag(CLOUDSTREAM_PROVIDER_SEARCH_TAG)
-            .assertExists()
-            .performTextInput("provider 12")
-
-        compose.onNodeWithText("Provider 12").assertExists()
-        compose.onNodeWithText("Provider 1").assertDoesNotExist()
-    }
-
-    private fun testProvider(index: Int): CloudStreamPluginItem {
-        val name = "Provider $index"
-        val repositoryUrl = "https://example.com/repo.json"
-        return CloudStreamPluginItem(
-            metadata = CloudStreamPluginMetadata(
-                id = CloudStreamPluginId(repositoryUrl, internalName = name),
-                repositoryManifestUrl = repositoryUrl,
-                packageUrl = "$repositoryUrl/$name.cs3",
-                status = CloudStreamPluginStatus.Ok,
-                version = 1,
-                name = name,
-                internalName = name,
-                authors = emptyList(),
-                description = null,
-                fileSize = null,
-                projectUrl = null,
-                language = null,
-                tvTypes = listOf(CloudStreamTvType.Movie),
-                rawTvTypes = listOf(CloudStreamTvType.Movie.name),
-                iconUrl = null,
-                apiVersion = 1,
-                fileHash = null,
-            ),
-            compatibility = CloudStreamCompatibility(
-                runtimeKind = CloudStreamRuntimeKind.PrecompiledCrossPlatformAdapter,
-                platformSupport = CloudStreamPlatformSupport.AndroidAndIos,
-                reason = "",
-            ),
-            installedVersion = 1,
-            enabled = true,
-            verified = true,
-        )
+        compose.onNodeWithTag(CLOUDSTREAM_PROVIDER_PICKER_TAG)
+            .assertIsDisplayed()
+            .assertHeightIsAtLeast(56.dp)
+            .assertWidthIsAtLeast(56.dp)
+            .performClick()
+        compose.runOnIdle { assertEquals(1, clicks) }
     }
 }

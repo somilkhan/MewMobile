@@ -64,10 +64,17 @@ object HomeRepository {
 
     fun setSelectedCloudStreamProvider(providerId: String?) {
         val normalized = providerId?.trim()?.takeIf { it.isNotEmpty() }
-        if (_selectedCloudStreamProviderId.value == normalized) return
         _selectedCloudStreamProviderId.value = normalized
-        refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = true)
+        // Always re-run (not only on change): re-picking "All extensions" while it is
+        // already the selection must reload shelves that were computed before the
+        // extensions became runnable. The request key includes the selected provider,
+        // and refresh() skips a load already in flight for the same key; it must not
+        // force-refetch every add-on catalog either.
+        refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = false)
     }
+
+    private var lastCloudStreamHomeSignature: String? = null // Mew hook
+    private var cloudStreamRegistryWatcher: Job? = null // Mew hook
 
     /**
      * Refreshes Home only when the "CloudStream on Home" setting changed since the
@@ -115,6 +122,8 @@ object HomeRepository {
         cachedSections = cachedSections.filterKeys(requestCacheKeys::contains)
         CloudStreamRepository.initialize()
         val cloudState = CloudStreamRepository.uiState.value
+        lastCloudStreamHomeSignature = cloudStreamHomeRegistrySignature(cloudState.registryRevision, cloudState.plugins) // Mew hook
+        cloudStreamRegistryWatcher = cloudStreamRegistryWatcher ?: launchCloudStreamHomeRegistryWatcher(scope, { lastCloudStreamHomeSignature }) { refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = false) } // Mew hook
         val hasAddonCatalogs = requests.isNotEmpty()
         _hasAddonCatalogSources.value = hasAddonCatalogs
         val cloudStreamHomeMode = NuvioEnhancedSettingsRepository.cloudStreamHomeMode()
@@ -183,7 +192,7 @@ object HomeRepository {
             }
             val heroSourceKeys = prioritizedRequests
                 .filter { definition ->
-                    settingsSnapshot.heroEnabled &&
+                    settingsSnapshot.heroItemsEnabled &&
                         settingsSnapshot.preferences[definition.key]?.heroSourceEnabled != false
                 }
                 .mapTo(mutableSetOf(), HomeCatalogDefinition::cacheKey)
@@ -394,7 +403,7 @@ object HomeRepository {
         // returning here left the hero slot blank on first load even though
         // CloudStream shelves had already arrived (their publish is the
         // isLoading=true progress callback), because heroItems was never computed.
-        if (snapshot.heroEnabled && !heroSourcesResolved && _uiState.value.heroItems.isNotEmpty()) {
+        if (snapshot.heroItemsEnabled && !heroSourcesResolved && _uiState.value.heroItems.isNotEmpty()) {
             _uiState.value = HomeUiState(
                 isLoading = isLoading,
                 heroItems = _uiState.value.heroItems,
@@ -404,7 +413,7 @@ object HomeRepository {
             return
         }
 
-        val heroSourceItems = if (snapshot.heroEnabled) {
+        val heroSourceItems = if (snapshot.heroItemsEnabled) {
             currentDefinitions
                 .filter { definition -> preferences[definition.key]?.heroSourceEnabled != false }
                 .mapNotNull { definition -> cachedSections[definition.cacheKey] }
@@ -425,9 +434,9 @@ object HomeRepository {
         val catalogHeroItems = heroSourceItems
             .shuffled(Random((requestKey?.hashCode() ?: 0).absoluteValue + 1))
             .take(HOME_HERO_ITEM_LIMIT)
-        lastPublishedCatalogHeroEmpty = snapshot.heroEnabled && catalogHeroItems.isEmpty()
+        lastPublishedCatalogHeroEmpty = snapshot.heroItemsEnabled && catalogHeroItems.isEmpty()
         val visibleHeroItems = _uiState.value.heroItems
-        val heroItems = if (snapshot.heroEnabled) {
+        val heroItems = if (snapshot.heroItemsEnabled) {
             if (
                 keepVisibleHeroWhilePending &&
                 visibleHeroItems.isNotEmpty() &&
@@ -535,7 +544,7 @@ object HomeRepository {
     ) {
         if (!lastPublishedCatalogHeroEmpty) return
         val snapshot = HomeCatalogSettingsRepository.snapshot()
-        if (!snapshot.heroEnabled) return
+        if (!snapshot.heroItemsEnabled) return
         val collections = enabledCollectionsForHero(snapshot)
         if (collections.isEmpty()) {
             cachedCollectionHeroItems = emptyList()
@@ -724,7 +733,7 @@ private fun prioritizeDefinitions(
         if (preference == null) {
             true
         } else {
-            preference.enabled || (snapshot.heroEnabled && preference.heroSourceEnabled)
+            preference.enabled || (snapshot.heroItemsEnabled && preference.heroSourceEnabled)
         }
     }
     return priority + remainder

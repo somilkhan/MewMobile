@@ -1,12 +1,7 @@
 package com.nuvio.app.features.home
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -22,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +49,9 @@ import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.cloudstream.CloudStreamRepository
+import com.nuvio.app.core.build.AppFeaturePolicy
+import com.nuvio.app.features.plugins.cloudstream.cloudStreamUpdateTargets
+import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHomeSourceSheet
 import com.nuvio.app.features.cloudstream.isCloudStreamDiscoveryAllowed
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import com.nuvio.app.features.servers.ServerRepository
@@ -1122,8 +1121,9 @@ fun HomeScreen(
         }
     }
     val hasRenderableHomeRows = homeUiState.sections.isNotEmpty() || hasRenderableCollectionRows
+    val mewHeroSelection = mewHomeHeroSelection(homeSettingsUiState.heroEnabled) // Mew hook
     val showHeroSlot = shouldShowHomeHeroSlot(
-        heroEnabled = homeSettingsUiState.heroEnabled,
+        heroEnabled = mewHeroSelection != com.nuvio.app.features.settings.MewHeroSelection.Off,
         hasHeroItems = homeUiState.heroItems.isNotEmpty(),
         isResolvingHeroSources = isResolvingHeroSources,
     )
@@ -1163,12 +1163,6 @@ fun HomeScreen(
             CloudStreamRepository.initializeInBackground()
             CloudStreamRepository.uiState
         }.collectMappedAsState { state -> state.plugins.filter { it.isRunnable } }
-        val cloudStreamRepositoryNames by remember {
-            CloudStreamRepository.initializeInBackground()
-            CloudStreamRepository.uiState
-        }.collectMappedAsState { state ->
-            state.repositories.associate { it.manifest.sourceUrl to it.manifest.name }
-        }
         val selectedCloudStreamProviderId by HomeRepository.selectedCloudStreamProviderId.collectAsStateWithLifecycle()
         val tmdbSettings by remember {
             TmdbSettingsRepository.ensureLoaded()
@@ -1181,7 +1175,16 @@ fun HomeScreen(
             discoveryAllowed = cloudStreamDiscoveryAllowed,
             mode = nuvioEnhancedSettings.cloudStreamOnHome,
         )
-        var cloudStreamProviderMenuExpanded by remember { mutableStateOf(false) }
+        val showCloudStreamFab = shouldShowCloudStreamHomeFab(
+            hasAddonCatalogs = hasAddonCatalogSources,
+            discoveryAllowed = cloudStreamDiscoveryAllowed,
+            mode = nuvioEnhancedSettings.cloudStreamOnHome,
+            pluginsEnabled = AppFeaturePolicy.pluginsEnabled,
+        )
+        val cloudStreamUpdateCount by remember {
+            CloudStreamRepository.uiState
+        }.collectMappedAsState { state -> cloudStreamUpdateTargets(state.plugins).size }
+        var cloudStreamSheetOpen by rememberSaveable { mutableStateOf(false) }
         val cloudStreamPickerSelection = remember(
             runnableCloudStreamProviders,
             selectedCloudStreamProviderId,
@@ -1239,8 +1242,11 @@ fun HomeScreen(
 
         // Mew hook: effective Mew hero style. Card style / hero trailers switch Home to the upstream
         // hero, and the classic banner ignores poster-art / showcase, so placeholders must match.
-        val useUpstreamHero = homeSettingsUiState.heroStyle == HomeHeroStyle.CARD ||
-            homeSettingsUiState.heroTrailerPlaybackEnabled
+        val mewStudioHeroPicked = mewHeroSelection is com.nuvio.app.features.settings.MewHeroSelection.Mew
+        val useUpstreamHero = !mewStudioHeroPicked && (
+            homeSettingsUiState.heroStyle == HomeHeroStyle.CARD ||
+                homeSettingsUiState.heroTrailerPlaybackEnabled
+            )
         val mewStyledHeroActive = !useUpstreamHero && !nuvioEnhancedSettings.originalNuvioHeroBannerEnabled
         val effectivePosterArtHero = mewStyledHeroActive && nuvioEnhancedSettings.posterArtHeroEnabled
         val effectiveStreamingShowcaseHero = mewStyledHeroActive &&
@@ -1313,7 +1319,7 @@ fun HomeScreen(
                                     heroStyle = homeSettingsUiState.heroStyle,
                                 )
 
-                                !useUpstreamHero && mewHomeStudioHeroActive() && homeUiState.heroItems.isNotEmpty() -> MewHomeStudioHeroSlot(homeUiState.heroItems, maxHeight, homeListState, homeSettingsUiState.heroAutoScrollEnabled, onPosterClick) // Mew hook
+                                mewStudioHeroPicked && homeUiState.heroItems.isNotEmpty() -> MewHomeStudioHeroSlot(homeUiState.heroItems, maxHeight, homeListState, homeSettingsUiState.heroAutoScrollEnabled, onPosterClick) // Mew hook
 
                                 // Mew hook: Mew hero (hero refresh haptics/pull progress from 9033
                                 // are not ported; refreshPullProgress stays 0f)
@@ -1596,7 +1602,7 @@ fun HomeScreen(
                     }
                 }
 
-                if (showCloudStreamProviderPicker) {
+                if (showCloudStreamFab) {
                     // Reserve the floating pill's footprint at the end of the list:
                     // NuvioScreen hardcodes its contentPadding (Components.kt), so a
                     // trailing item is the only hook that keeps the last row
@@ -1609,30 +1615,32 @@ fun HomeScreen(
         }
 
         MewHomeStudioQuickButtonSlot(homeListState, homeUiState.sections, onPosterClick) // Mew hook
-        if (showCloudStreamProviderPicker) {
-            // Floating CS3 chip, bottom-end above the native bottom navigation.
-            // It folds away while Home scrolls down; keeping it up while its menu
-            // is open avoids yanking the anchor out from under the popup.
-            AnimatedVisibility(
-                visible = cloudStreamFabScroll.visible || cloudStreamProviderMenuExpanded,
-                modifier = Modifier.align(Alignment.BottomEnd),
-                enter = fadeIn(tween(180)) + slideInVertically(tween(180)) { it / 2 },
-                exit = fadeOut(tween(140)) + slideOutVertically(tween(140)) { it / 2 },
-            ) {
-                CloudStreamHomeProviderPicker(
-                    runnableCloudStreamProviders = runnableCloudStreamProviders,
-                    selectedCloudStreamProviderId = selectedCloudStreamProviderId,
-                    cloudStreamProviderMenuExpanded = cloudStreamProviderMenuExpanded,
-                    onCloudStreamProviderMenuExpandedChange = { cloudStreamProviderMenuExpanded = it },
-                    onManageCloudStreamExtensionsClick = onCloudStreamSettingsClick,
-                    repositoryNames = cloudStreamRepositoryNames,
-                    isLoading = homeUiState.isLoading,
-                    modifier = Modifier.padding(
+        if (showCloudStreamFab) {
+            // Floating CloudStream FAB, bottom-end above the native bottom navigation.
+            // It collapses to its icon while Home scrolls down and expands again on
+            // the way up (nextCloudStreamFabScrollState), staying tappable throughout.
+            CloudStreamHomeFab(
+                selectionLabel = cloudStreamPickerSelection.label,
+                isAllExtensions = cloudStreamPickerSelection.checkedProviderId == null,
+                hasSources = runnableCloudStreamProviders.isNotEmpty(),
+                expanded = cloudStreamFabScroll.visible,
+                isLoading = homeUiState.isLoading && runnableCloudStreamProviders.isNotEmpty(),
+                updateCount = cloudStreamUpdateCount,
+                onClick = { cloudStreamSheetOpen = true },
+                copy = rememberCloudStreamHomeCopy(),
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(
                         end = 16.dp,
                         bottom = nativeBottomNavigationOverlayHeight + 16.dp,
                     ),
-                )
-            }
+            )
+        }
+        if (cloudStreamSheetOpen) {
+            CloudStreamHomeSourceSheet(
+                onDismiss = { cloudStreamSheetOpen = false },
+                onOpenSettings = onCloudStreamSettingsClick,
+            )
         }
     }
 }

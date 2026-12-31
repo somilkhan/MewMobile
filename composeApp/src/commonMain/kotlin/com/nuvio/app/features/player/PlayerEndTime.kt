@@ -12,12 +12,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.nuvioTypeScale
-import com.nuvio.app.features.livetv.formatLiveTvEpgTime
 import kotlinx.coroutines.delay
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_player_ends_at
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
 
 @Composable
 internal fun PlayerEndTimeLabel(
@@ -27,9 +25,12 @@ internal fun PlayerEndTimeLabel(
     isPlaying: Boolean,
     metrics: PlayerLayoutMetrics,
     modifier: Modifier = Modifier,
+    /** The clock card already shows "Ends at"; the player must show the end time once. */
+    shownByClockCard: Boolean = false,
 ) {
     val playerSettings by PlayerSettingsRepository.uiState.collectAsState()
-    if (!playerSettings.showEndTime || durationMs <= 0L) return
+    if (!playerSettings.showEndTime || durationMs <= 0L || shownByClockCard) return
+    val use24Hour = rememberPlayerUses24HourClock()
     val pausedTick by produceState(0, isPlaying) {
         if (!isPlaying) {
             while (true) {
@@ -40,10 +41,12 @@ internal fun PlayerEndTimeLabel(
     }
     val remainingMs = (durationMs - positionMs.coerceAtLeast(0L)).coerceAtLeast(0L)
     val speed = playbackSpeed.takeIf { it > 0f } ?: 1f
-    val nowMs = pausedTick.let { Clock.System.now().toEpochMilliseconds() }
-    val endAtMs = nowMs + (remainingMs / speed).toLong()
+    // Read the clock on every recomposition (position ticks) and on the paused tick.
+    val endTime = pausedTick.let {
+        PlayerWallClock.snapshotForRemaining((remainingMs / speed).toLong(), use24Hour).endTime
+    }
     Text(
-        text = stringResource(Res.string.compose_player_ends_at, formatLiveTvEpgTime(endAtMs)),
+        text = stringResource(Res.string.compose_player_ends_at, endTime),
         style = MaterialTheme.nuvioTypeScale.labelSm.copy(
             fontSize = metrics.metadataSize,
             fontWeight = FontWeight.Medium,

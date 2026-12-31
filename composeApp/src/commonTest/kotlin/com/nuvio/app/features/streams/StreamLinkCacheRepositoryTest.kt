@@ -1,5 +1,6 @@
 package com.nuvio.app.features.streams
 
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -35,5 +36,36 @@ class StreamLinkCacheRepositoryTest {
 
         assertNotEquals(firstEpisode, secondEpisode)
         assertEquals("series|tt999|s1|e1|video-id", firstEpisode)
+    }
+
+    @Test
+    fun `cached link keeps stream subtitles and decodes legacy entries`() {
+        // Regression: reusing a cached link launched the player with externalSubtitles =
+        // emptyList(), dropping the provider's own subtitle tracks on Resume.
+        val json = Json { ignoreUnknownKeys = true }
+        val subtitle = StreamSubtitle(
+            url = "https://subs.example/en.srt",
+            language = "English",
+            headers = mapOf("Referer" to "https://provider.example/"),
+        )
+        val entry = CachedStreamLink(
+            url = "https://cdn.example/video.mkv",
+            streamName = "Provider 1080p",
+            addonName = "Provider",
+            addonId = "cloudstream:provider",
+            cachedAtMs = 1L,
+            externalSubtitles = listOf(subtitle),
+        )
+        val decoded = json.decodeFromString(
+            CachedStreamLink.serializer(),
+            json.encodeToString(CachedStreamLink.serializer(), entry),
+        )
+        assertEquals(listOf(subtitle), decoded.externalSubtitles)
+
+        val legacy = json.decodeFromString(
+            CachedStreamLink.serializer(),
+            """{"url":"https://cdn.example/v.mkv","streamName":"s","addonName":"a","addonId":"id","cachedAtMs":1}""",
+        )
+        assertEquals(emptyList<StreamSubtitle>(), legacy.externalSubtitles)
     }
 }

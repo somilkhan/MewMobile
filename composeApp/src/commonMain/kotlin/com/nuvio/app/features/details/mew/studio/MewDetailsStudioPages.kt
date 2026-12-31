@@ -109,6 +109,7 @@ internal val MewDetailsHeroStyle.studioLabel: StringResource
         MewDetailsHeroStyle.Gallery -> Res.string.mew_studio_dh_gallery
         MewDetailsHeroStyle.FixedBackdrop -> Res.string.mew_studio_dh_fixed
         MewDetailsHeroStyle.ColorField -> Res.string.mew_studio_dh_color
+        MewDetailsHeroStyle.Magazine -> Res.string.mew_v2_dh_magazine
     }
 
 private val MewDetailsHeroStyle.studioDescription: StringResource
@@ -122,6 +123,7 @@ private val MewDetailsHeroStyle.studioDescription: StringResource
         MewDetailsHeroStyle.Gallery -> Res.string.mew_studio_dh_gallery_desc
         MewDetailsHeroStyle.FixedBackdrop -> Res.string.mew_studio_dh_fixed_desc
         MewDetailsHeroStyle.ColorField -> Res.string.mew_studio_dh_color_desc
+        MewDetailsHeroStyle.Magazine -> Res.string.mew_v2_dh_magazine_desc
     }
 
 private val MewDetailsActions.label: StringResource

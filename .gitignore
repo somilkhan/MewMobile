@@ -29,11 +29,16 @@ scripts/build-distribution.sh
 asset
 scripts/scrape_android_compose_animation_docs.py
 tools
-AGENTS.md
 PERFORMANCE_FINDINGS.md
 scripts/*
 !scripts/sign-ios-device-app.py
+# Agent docs and repo tooling must be tracked (see AGENTS.md).
+!scripts/upstream/
+!scripts/check_repo_hygiene.py
 iosApp/Configuration/DeviceSigning.local.json
 
 # Local MPVKit iOS build environment (sparse APFS image, see MPVKit docs)
 .mpvkit-build.sparseimage
+
+# Python bytecode
+__pycache__/

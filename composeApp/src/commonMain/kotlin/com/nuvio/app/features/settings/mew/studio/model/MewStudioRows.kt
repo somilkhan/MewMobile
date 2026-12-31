@@ -16,17 +16,27 @@ internal enum class MewCardStyle(override val id: String) : MewStableEnum {
     Classic("classic"),
     /** HC-01 */
     CaptionOverlay("caption_overlay"),
-    /** HC-02 */
+    /** HC-02 (v2: merged into [MetaLine] "Title under"; kept for stored values) */
     CaptionStrip("caption_strip"),
     /** HC-03 Art only + focus label */
     ArtOnly("art_only"),
     /** HC-04 */
     InfoCard("info_card"),
-    /** HC-05 (off in Lite) */
+    /** HC-05 v2 "Glass": rounded art, frosted caption panel inset over the bottom, colour glow (glow off in Lite) */
     Ambient("ambient"),
-    /** HC-06 Meta line */
+    /** HC-06 Meta line (v2 "Title under") */
     MetaLine("meta_line"),
+    /** HC-07 Backdrop: 16:9 landscape backdrop with the logo/title on a side scrim */
+    BackdropTitle("backdrop_title"),
+    /** HC-08 Progress: landscape card led by a thick progress bar and time left */
+    Progress("progress"),
     ;
+}
+
+/** v2: trivially-different styles render as their canonical sibling. */
+internal fun MewCardStyle.canonical(): MewCardStyle = when (this) {
+    MewCardStyle.CaptionStrip -> MewCardStyle.MetaLine
+    else -> this
 }
 
 internal object MewCardStyleSerializer : MewLenientEnumSerializer<MewCardStyle>(

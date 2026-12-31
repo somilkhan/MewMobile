@@ -139,7 +139,7 @@ CloudStreamPlatformRuntime / CloudStreamPlatformStorage (unchanged)
 ### Alternative A: Port upstream `ExtensionsScreen.kt` and `AndroidRepositoryManager.kt` into Mew
 
 * **Pros:** Closest visual and behavioral parity with CloudStream; upstream maintains it.
-* **Cons:** Pulls in upstream ViewModel, `Uuid`, persistent-set and AAR dependencies; bypasses Mew's profile-scoped `CloudStreamRepository`, package verification, compatibility gates and security warning; conflicts with `CLOUDSTREAM_UPSTREAM_COMPATIBILITY.md` ("Mew owns repository UI/download state"; "smallest Mew-specific delta").
+* **Cons:** Pulls in upstream ViewModel, `Uuid`, persistent-set and AAR dependencies; bypasses Mew's profile-scoped `CloudStreamRepository`, package verification, compatibility gates and security warning; conflicts with [`docs/cloudstream/UPSTREAM_COMPATIBILITY.md`](../cloudstream/UPSTREAM_COMPATIBILITY.md) ("Mew owns repository UI/download state"; "smallest Mew-specific delta").
 * **Reason for Rejection:** Rejected because it violates the documented Mew/CloudStream boundary (Mew-owned repository UI/download state, smallest Mew-specific delta) and would create a second state owner without Mew's security/verification gates.
 
 ### Alternative B: Delete duplicate rows only, keep three-page layout unchanged
@@ -173,7 +173,7 @@ CloudStreamPlatformRuntime / CloudStreamPlatformStorage (unchanged)
 ### Additional Resources
 
 * `docs/cloudstream/STATUS.md` (mission status, prior verifier fixes, branding invariant)
-* `CLOUDSTREAM_UPSTREAM_COMPATIBILITY.md` (upstream boundary and change gate)
+* [`docs/cloudstream/UPSTREAM_COMPATIBILITY.md`](../cloudstream/UPSTREAM_COMPATIBILITY.md) (upstream boundary and change gate)
 * `docs/UPSTREAM_PARITY_AUDIT.md` (section on CloudStream as separate ecosystem, ":1323-1328")
 * Upstream reference: `https://github.com/recloudstream/cloudstream/blob/master/app/src/main/java/com/lagradost/cloudstream3/ui/settings/extensions/ExtensionsScreen.kt`
 
