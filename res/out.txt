@@ -1,3 +1,10 @@
-1
-state=ERROR(7) position=0 
+tapx 'Search' at 425 2224
+tapx 'Bollyflix' at 513 346
+content-desc="Close sheet"
+text="Select Catalog"
+text="Bollyflix"
+text="CineStream"
+text="MoviesDrive"
+text="Moviesmod"
+text="VegaMovies"
 EXIT=0
