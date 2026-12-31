@@ -10,7 +10,7 @@ for n in re.findall(r'<node [^>]*>',s):
   if 'Playback position' in n:
     a=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print(a[0],a[2],(a[1]+a[3])//2);break"; }
 # open first card of provider row $1 on Search results
-rowcard(){ scrollto "$1" 8; dump; b=$(python3 - "$1" <<'P'
+rowcard(){ scrollto "$1" 8; dump; hy=$(grep -o "text=\"$1\"[^>]*bounds=\"\[[0-9]*,[0-9]*" u.xml | grep -o "[0-9]*$"); [ -n "$hy" ] && [ "$hy" -gt 1300 ] && { adb shell input swipe 540 $hy 540 500 800; sleep 2; dump; }; b=$(python3 - "$1" <<'P'
 import re,sys
 s=open('u.xml').read(); seen=False
 for n in re.findall(r'<node [^>]*>',s):
