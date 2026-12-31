@@ -1,7 +1,32 @@
-    <string name="catalog_settings_payload_1">{"heroEnabled":true,"heroStyle":"full_bleed","heroTrailerPlaybackE
-nabled":false,"heroTrailerStartDelaySeconds":0,"heroTrailerStartUnmuted":false,"heroAutoScrollEnabled":true,"her
-eleasedContent":false,"followAddonsOrder":false,"items":[],"heroSourcesChosen":false}</string>
-light
-mew_studio_payload
-['{"hero":{"style":"mosaic"},"cards":{"style":"classic"},"nav":{"style":"classic"},"presets":[{"id":"look-1798683213685","name":"My look 1","createdAtMillis":1798683213685,"legacy":{"originalBanner":false,"posterArtHero":true,"showcaseHero":false,"heroDisplayMode":"Balanced","cinematicDetailHeader":false}}],"snapshots":[{"id":"snap-1798683271503","name":"Before reset 1","createdAtMillis":1798683271503,"legacy":{"originalBanner":false,"posterArtHero":true,"showcaseHero":false,"heroDisplayMode":"Balanced","cinematicDetailHeader":false}}]}']
+shot dbg_top
+text="Frieren: Beyond Journey's End"
+content-desc="Play Frieren: Beyond Journey's End"
+content-desc="Open details for Frieren: Beyond Journey's End"
+text="Details"
+content-desc="Add Frieren: Beyond Journey's End to library"
+content-desc="Show featured title 1"
+content-desc="Show featured title 2"
+content-desc="Show featured title 3"
+content-desc="Show featured title 4"
+content-desc="Show featured title 5"
+content-desc="Show featured title 6"
+content-desc="Show featured title 7"
+content-desc="Show featured title 8"
+text="Continue Watching"
+content-desc="Avengers: Doomsday"
+text="Avengers: Doomsday"
+text="2h 16m left"
+content-desc="Hello Kadhal"
+text="Hello Kadhal"
+text="Home"
+content-desc="View All"
+content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Bollywood Movies"
+content-desc="View All"
+content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
 EXIT=0
