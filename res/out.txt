@@ -1,6 +1,6 @@
-idle
-launch
-alive-check-done
-WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system accelerometer_rotation 1 ' failed: 'adb: device 'emulator-5554' not found'
-29631 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4
+device
+package:com.mew.mobile.debug
+    versionName=1.2.0
+    lastUpdateTime=2026-12-31 03:37:00
+Thu Dec 31 07:31:45 UTC 2026
 EXIT=0
