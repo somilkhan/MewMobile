@@ -22,3 +22,20 @@ See AGENTS.md on cs3 (authoritative). Emulator: push to ci/remote-emulator boots
 1. cs3 fixes → CI → device E2E (multi-provider playback) → merge cs3 into enhanced (PR #101).
 2. Merge enhanced into feature/mew-enhance; studio E2E + independent UX review → PR.
 3. Upstream sync PR → E2E → merge.
+
+## 2026-12-31 05:30 IST — lead device E2E, APK 52859817988 (cs3 96ac8486b, stable key, installed over existing data)
+Note: "PR Full Debug Build" APKs use a different debug key and cannot update the installed app (INSTALL_FAILED_UPDATE_INCOMPATIBLE).
+Use `gh workflow run mew-cloudstream-build.yml --ref <b> -f build_apk=true` (artifact mew-cloudstream-full-debug).
+Download inside cmd.sh with `gh api .../actions/artifacts/<id>/zip > a.bin` (the artifact zip IS the apk; `gh run download` unpacks it).
+Helpers: ci/emu-cmd3:lib.sh (tap/tapx/texts/shot via uiautomator).
+- VERIFIED defect 1: CineStream Interstellar, Play → ExoPlayer init +10 s, READY +17 s via CineTmdb partial links (CineTmdb still hit 120 s timeout with 65 links in background). Frames advance 0:00→2:56 (screenshots).
+- VERIFIED defect 4: only clock card "Ends at 2:24 AM".
+- VERIFIED: multi-provider search (Bollyflix, CineStream, MoviesDrive), All-extensions Home has content, subtitle select loads OpenSubtitles VTT (1975 cues), back nav.
+- PARTIAL defect 3: labels "CineStream / English / sub.vtt · #n" → follow-up 969cd91a8 ("OpenSubtitles · VTT · n"), APK run 52866056633, pending device check.
+- Provider-side: Bollyflix GDFlix[CF] workers.dev HTTP 500; GDFlix[Direct] transfer.it returns non-media (UnrecognizedInputFormat); MoviesDrive workers.dev 403. CineStream stream has burned-in 1xBET ads (provider content).
+- NEW integration gap (assigned): no automatic failover to the next link after pre-first-frame HTTP/format errors; engine fallback retries the same 403 URL; error screen offers only "Go back".
+- Not verified yet: posterHeaders (no referer-protected art identified).
+
+## Other tracks
+- Upstream: PR #102 (upstream/sync-20261231, merge of upstream 0df8c3320). Returned for fixes: 7 tests @Ignored, decisions.tsv empty, UA check.
+- Studio: feature/mew-enhance 9bc394624 (foundation+home+details merged, variants wired, presets). No APK yet (known test blocks); test-only branch integrate/mew-studio-e2e = studio + cs3 requested.
