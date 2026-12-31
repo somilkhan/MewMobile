@@ -1,11 +1,5 @@
-tapx 'Search' at 477 196
-rowcard 207 1010 Animal_(2023)_Hindi_Full_Movie_NF_WEB-DL_480p_[450MB]_|_720p
-tapx 'Play' at 574 1614
-PLAYING 0 s
-shot 34_vod_paused
-PAUSED 0 s
-shot 35_thumb_middrag
-shot 36_thumb_after
-PAUSED 14 s
-PAUSED 14 s
+grep: no REGEX
+grep: no REGEX
+shot 38_home_top
+shot 39_home_scroll
 EXIT=0
