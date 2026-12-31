@@ -1,3 +1,4 @@
 ODIR=job3_1.1.0; source /tmp/w/cmd/qlib.sh
 revive
-mp; sleep 20; mp; s 13_play_b; diag "MewSourceFailover|NuvioPlayerDiag.*(prepare begin|READY|terminal|state=)" 8
+adb logcat -d -v time | grep -aE "MewSourceFailover|prepare begin|Playback error|cs-load-links" | cut -c1-200 | tail -40
+mp; dump; grep -o 'text="[^"]*"' u.xml | head -12
