@@ -1,60 +1,36 @@
-PLAYBEST[all]: 1080p · HEVC · Instant · EN/HI · 8.1 GB
-COUNT[all]: 71 OF 71+ STREAMS · BEST MATCH FIRST
+tq 'H.264' at 349 925
+NOTFOUND '< 5 GB'
+NOTFOUND 'Show'
+text="Show 13 streams"
+tapx 'Show 13 streams' at 706 2179
+PLAYBEST[filtered_h264_lt5]: 1080p · H.264 · Instant · EN/HI · 19.3 GB
+COUNT[filtered_h264_lt5]: 13 OF 81 STREAMS · BEST MATCH FIRST
+  item: 13 OF 81 STREAMS · BEST MATCH FIRST
+  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | H.264 📦 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 19.33 GB 💾 · 1080p
+  item: 𝗛𝗱𝗵𝘂𝗯𝟰𝘂 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | WEB-DL ☁️ | H.264 📦 | Hindi 🇮🇳 | English 🇺🇸 | 8.72 GB 💾 · 1080p
+shot 23_filtered
+tq 'Filters' at 797 794
+tq 'Reset' at 221 2179
+tapx 'Show 81 streams' at 706 2179
+PLAYBEST[reset]: 1080p · HEVC · Instant · EN/HI · 8.1 GB
+COUNT[reset]: 81 OF 81 STREAMS · BEST MATCH FIRST
   item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | HEVC ⚡ | 10bit 🎨 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 8.12 GB 💾 · 1080p
   item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | H.264 📦 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 19.33 GB 💾 · 1080p
   item: 𝗛𝗱𝗵𝘂𝗯𝟰𝘂 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | WEB-DL ☁️ | H.264 📦 | Hindi 🇮🇳 | English 🇺🇸 | 8.72 GB 💾 · 1080p
-tq 'CineStream · CS3' at 510 452
-PLAYBEST[cinestream]: 1080p · HEVC · Instant · EN/HI · 8.1 GB
-COUNT[cinestream]: 52 OF 52+ STREAMS · BEST MATCH FIRST
-  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | HEVC ⚡ | 10bit 🎨 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 8.12 GB 💾 · 1080p
-  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | H.264 📦 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 19.33 GB 💾 · 1080p
-  item: 𝗛𝗱𝗵𝘂𝗯𝟰𝘂 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | WEB-DL ☁️ | H.264 📦 | Hindi 🇮🇳 | English 🇺🇸 | 8.72 GB 💾 · 1080p
-shot 20_grp_cinestream
-tq 'Bollyflix · CS3' at 872 452
-PLAYBEST[bollyflix]: 1080p · Instant · 9.3 GB
-COUNT[bollyflix]: 13 OF 13 STREAMS · BEST MATCH FIRST
-  item: GDFlix[Direct] Dune Part Two (2024) {Hindi-English} 1080p HQ WEB-DL MSubs [BollyFlix].mkv[9.36GB | Views : 4326] · 1080p
-  item: GDFlix[FAST CLOUD] Dune Part Two (2024) {Hindi-English} 1080p HQ WEB-DL MSubs [BollyFlix].mkv[9.36GB | Views : 4326] · 1080p
-  item: GDFlix[Direct] Dune Part Two (2024) Dual Audio {Hindi-English} 1080p WEB-DL Msubs [BollyFlix].mkv[3.51GB | Views : 11890] · 1080p
-shot 21_grp_bollyflix
-tq 'All' at 239 452
-tq 'Filters' at 833 794
-shot 22_filters_sheet
-'' 'Close sheet' [0,0][1080,244]
-'Filters' '' [79,318][223,373]
-'RESOLUTION' '' [79,415][276,457]
-'4K' '' [105,504][150,547]
-'1080p' '' [240,504][350,547]
-'720p' '' [440,504][526,547]
-'SD' '' [616,504][665,547]
-'HDR' '' [79,615][145,657]
-'Dolby Vision' '' [105,704][316,747]
-'HDR10 / HDR10+' '' [406,704][691,747]
-'SDR' '' [781,704][854,747]
-'VIDEO' '' [79,815][176,857]
-'HEVC' '' [105,904][208,947]
-'H.264' '' [298,904][401,947]
-'AV1' '' [491,904][553,947]
-'AUDIO' '' [79,1015][178,1057]
-'Atmos' '' [105,1104][216,1147]
-'DD+ / DD 5.1' '' [306,1104][518,1147]
-'DTS / TrueHD' '' [608,1104][840,1147]
-'Stereo' '' [105,1215][218,1258]
-'SOURCE' '' [79,1326][207,1368]
-'Remux' '' [105,1415][222,1458]
-'Blu-ray' '' [312,1415][435,1458]
-'WEB-DL' '' [525,1415][678,1458]
-'WEBRip' '' [768,1415][911,1458]
-'FILE SIZE' '' [79,1526][221,1568]
-'Any' '' [133,1621][195,1657]
-'&lt; 5 GB' '' [296,1621][407,1657]
-'&lt; 10 GB' '' [476,1621][604,1657]
-'&lt; 20 GB' '' [661,1621][794,1657]
-'&lt; 30 GB' '' [849,1621][982,1657]
-'Instant only' '' [110,1768][325,1814]
-'Streams that start with no waiting' '' [110,1819][641,1861]
-'Hide low quality' '' [110,1939][406,1985]
-'CAM, telesync and screener copies' '' [110,1990][664,2032]
-'Reset' '' [171,2153][272,2206]
-'Show 81 streams' '' [559,2153][853,2206]
+tq 'Best match' at 281 794
+shot 24_sort_sheet
+'' 'Close sheet' [0,0][1080,1031]
+'Sort streams' '' [79,1105][365,1160]
+'Best match' '' [110,1236][320,1282]
+'Best for this device first · recommended' '' [110,1290][742,1332]
+'Highest quality' '' [110,1402][387,1448]
+'4K first, then HDR, then 1080p' '' [110,1456][589,1498]
+'Smallest file' '' [110,1568][335,1614]
+'Starts faster and uses less data' '' [110,1622][602,1664]
+'Largest file' '' [110,1734][316,1780]
+'Usually the highest bitrate' '' [110,1788][524,1830]
+'Addon order' '' [110,1900][342,1946]
+'Grouped by addon, like before' '' [110,1954][589,1996]
+'Use for every title' '' [110,2092][435,2138]
+'Remember this sort and your filters next time' '' [110,2143][801,2227]
 EXIT=0
