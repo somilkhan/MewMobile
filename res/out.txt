@@ -1,6 +1,5 @@
-tapx 'Resume' at 574 1614
-shot 92_player_a
 BUFFERING 0 s
+shot 93_player_c
 content-desc="Picture in Picture"
 content-desc="Watch in portrait"
 content-desc="Watch party"
@@ -16,23 +15,18 @@ content-desc="Fit"
 content-desc="Subtitles"
 content-desc="More controls"
 text="00:00 / 00:00"
-shot 92_player_b
-BUFFERING 0 s
-text="00:00 / 00:00"
-BUFFERING 0 s
-12-31 10:26:36.271 E/NuvioPlayerDiag(31646): androidx.media3.exoplayer.ExoPlaybackException: Source error
-12-31 10:26:36.271 E/NuvioPlayerDiag(31646): Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 500
+text="Playback error"
+text="The stream server is currently unavailable. Try a different source.&#10;&#10;HTTP 500 [loading failed]&#10;transfer failed: Failed writing received data to disk/application"
+text="Go back"
+text="Sources"
+12-31 10:26:13.081 I/NuvioPlayerDiag(31646): state=IDLE attempt=1 elapsedMs=3742 positionMs=386156 bufferedMs=386156 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:26:13.589 I/MewSourceFailover(31646): Source failed before the first frame, trying MoviesDrive (3/5)
+12-31 10:26:13.791 I/NuvioPlayerDiag(31646): state=BUFFERING attempt=1 elapsedMs=2 positionMs=386156 bufferedMs=386156 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:26:22.403 I/NuvioPlayerDiag(31646): state=IDLE attempt=1 elapsedMs=8614 positionMs=386156 bufferedMs=386156 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:26:22.935 I/MewSourceFailover(31646): Source failed before the first frame, trying MoviesDrive (4/5)
+12-31 10:26:23.628 I/NuvioPlayerDiag(31646): state=BUFFERING attempt=1 elapsedMs=25 positionMs=386156 bufferedMs=386156 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:26:31.940 I/NuvioPlayerDiag(31646): state=IDLE attempt=1 elapsedMs=8336 positionMs=386156 bufferedMs=386156 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:26:32.449 I/MewSourceFailover(31646): Source failed before the first frame, trying CineStream (5/5)
+12-31 10:26:32.699 I/NuvioPlayerDiag(31646): state=BUFFERING attempt=1 elapsedMs=1 positionMs=386156 bufferedMs=386156 durationMs=0 playWhenReady=true terminalError=none
 12-31 10:26:36.277 I/NuvioPlayerDiag(31646): state=IDLE attempt=1 elapsedMs=3580 positionMs=386156 bufferedMs=386156 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
-12-31 10:26:36.363 I/NuvioPlayerDiag(31646): mpv_prepare_begin attempt=1 source=scheme=https,host=calm-violet-387b.jofociv385.workers.dev,port=-1,loopback=false audioSource=false
-12-31 10:26:36.380 W/NuvioPlayerDiag(31646): mpv_log level=30 prefix=cplayer message=Option af-remove: item label @nuvio_night not found. 
-12-31 10:26:36.573 I/NuvioPlayerDiag(31646): mpv_prepare_begin attempt=2 source=scheme=https,host=calm-violet-387b.jofociv385.workers.dev,port=-1,loopback=false audioSource=false
-12-31 10:26:36.636 W/NuvioPlayerDiag(31646): mpv_log level=20 prefix=vo/gpu-next/libplacebo message=libplacebo compiled without LittleCMS 2 support! 
-12-31 10:26:37.105 I/NuvioPlayerDiag(31646): mpv_event=START_FILE attempt=2 elapsedMs=534
-12-31 10:26:37.131 W/NuvioPlayerDiag(31646): mpv_log level=30 prefix=cplayer message=Option af-remove: item label @nuvio_night not found. 
-12-31 10:26:37.287 W/NuvioPlayerDiag(31646): mpv_log level=20 prefix=curl message=HTTP error 500 
-12-31 10:26:37.288 W/NuvioPlayerDiag(31646): mpv_log level=20 prefix=curl message=transfer failed: Failed writing received data to disk/application 
-12-31 10:26:37.289 W/NuvioPlayerDiag(31646): mpv_log level=20 prefix=stream message=Failed to open https://calm-violet-387b.jofociv385.workers.dev/27669e725b09d8af6802ec65323de7bd/new12.gdflix.io/Interstellar%20(2014)%20IMAX%20%7BHindi-English%
-12-31 10:26:37.443 W/NuvioPlayerDiag(31646): mpv_event=END_FILE attempt=2 elapsedMs=872 positionMs=0 bufferedMs=0 durationMs=0 eof=false data={"reason":"error","playlist_entry_id":1,"event":"end-file","file_error":"loading failed"}
-12-31 10:26:37.466 E/NuvioPlayerDiag(31646): mpv_error attempt=2 fileError=loading failed
-12-31 10:26:40.749 I/MewMobile(31646): cs-load-links-result provider=BollyFlix completed=true returned=true links=22 subtitles=0
 EXIT=0
