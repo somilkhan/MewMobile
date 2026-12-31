@@ -3,7 +3,7 @@ P=com.mew.mobile.debug
 D=/tmp/w/out/studio_designs; mkdir -p $D
 s(){ adb exec-out screencap -p > $D/$1.png; echo "shot $1"; }
 enh(){ tapx "Profile"; sleep 2; for i in 1 2 3 4; do adb shell input swipe 540 1900 540 800 300; sleep 0.7; done; tapx "Mew Enhanced" >/dev/null; sleep 3; }
-page(){ enh; for i in 1 2 3 4 5; do dump; grep -q "text=\"$1\"" u.xml && break; adb shell input swipe 540 1800 540 900 400; sleep 1.5; done; tap "$1" >/dev/null; sleep 3; }
+page(){ enh; for i in 1 2 3; do adb shell input swipe 540 900 540 1900 300; sleep 0.5; done; for i in 1 2 3 4 5; do dump; grep -q "text=\"$1\"" u.xml && break; adb shell input swipe 540 1800 540 900 400; sleep 1.5; done; tap "$1" >/dev/null; sleep 3; }
 # pick option by content-desc prefix "$1, " cycling Next style (first rewind)
 pick(){ for j in $(seq 1 16); do dump; grep -q "content-desc=\"$1, [0-9]* of" u.xml && break; grep -q 'content-desc="Previous style"[^>]*enabled="true"' u.xml || true; tapx "Previous style" >/dev/null; sleep 0.5; done
   for j in $(seq 1 16); do dump; grep -q "content-desc=\"$1, [0-9]* of" u.xml && break; tapx "Next style" >/dev/null; sleep 0.6; done
