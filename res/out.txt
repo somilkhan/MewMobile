@@ -1,12 +1,17 @@
-tapx 'CineStream · CS3' at 1657 346
-shot 95_sources_cs
-[1098,69][2122,153] Sources
-[2196,89][2295,132] Close
-[1098,200][1298,246] Interstellar
-[1508,325][1806,368] CineStream · CS3
-[1932,325][2163,368] Bollyflix · CS3
-[2289,325][2337,368] MoviesDrive · CS3
-[1156,562][1686,605] MovieBlast(Multi Audio) · 720p
-[1156,731][2279,886] 𝗕𝗼𝗹𝗹𝘆𝗳𝗹𝗶𝘅 [𝗚𝗗𝗙𝗹𝗶𝘅[𝗖𝗙]]  BluRay 💿 | IMAX 🏟️ | Hindi 🇮🇳 | English 🇺🇸 | English Subs 🇺🇸 | 14.
-[1156,981][2121,1017] 𝗕𝗼𝗹𝗹𝘆𝗳𝗹𝗶𝘅 [𝗚𝗗𝗙𝗹𝗶𝘅[𝗖𝗙]]  BluRay 💿 | IMAX 🏟️ | Hindi 🇮🇳 | English 🇺🇸 | English Subs 🇺🇸 | 14.
+BUFFERING 0 s
+shot 96_play_a
+BUFFERING 0 s
+shot 96_play_b
+text="00:00 / 00:00"
+tapx 'Seek forward 10 seconds' at 1560 571
+BUFFERING 0 s
+shot 96_play_c
+12-31 10:30:00.492 I/NuvioPlayerDiag(31646): state=BUFFERING attempt=1 elapsedMs=2 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:30:03.849 I/NuvioPlayerDiag(31646): state=IDLE attempt=1 elapsedMs=3359 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:30:04.359 I/MewSourceFailover(31646): Source failed before the first frame, trying MoviesDrive (4/5)
+12-31 10:30:04.500 I/NuvioPlayerDiag(31646): state=BUFFERING attempt=1 elapsedMs=2 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:30:13.368 I/NuvioPlayerDiag(31646): state=IDLE attempt=1 elapsedMs=8870 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:30:13.873 I/MewSourceFailover(31646): Source failed before the first frame, trying Bollyflix (5/5)
+12-31 10:30:14.041 I/NuvioPlayerDiag(31646): state=BUFFERING attempt=1 elapsedMs=6 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:30:17.387 I/NuvioPlayerDiag(31646): state=IDLE attempt=1 elapsedMs=3353 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
 EXIT=0
