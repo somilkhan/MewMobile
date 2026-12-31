@@ -35,3 +35,6 @@ scrollto(){ for i in $(seq 1 ${2:-6}); do dump; grep -q -- "$1" u.xml && return 
 # playback position text from player (tap to show controls first)
 pos(){ dump; grep -o 'text="[0-9:]* / [0-9:]*"' u.xml | head -1; }
 diag(){ adb logcat -d -v time | grep -aE "${1:-NuvioPlayerDiag|MewSourceFailover|cs-load-links-result}" | grep -v "	at" | cut -c1-260 | tail -${2:-20}; }
+mp(){ adb shell dumpsys media_session | python3 -c "
+import sys,re
+s=sys.stdin.read(); m=re.search(r'state=PlaybackState \{state=(\w+)\(\d\), position=(\d+)',s); print(m.group(1), int(m.group(2))//1000,'s') if m else print('none')"; }
