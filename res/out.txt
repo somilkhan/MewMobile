@@ -1,19 +1,10 @@
 tapx 'Search' at 358 2216
 tapx 'Search' at 975 191
-text="via CineStream · CloudStream"
-text="Play"
-content-desc="Open in external player"
-BUFFERING 0 s
-PLAYING 15 s
-NOTFOUND 'Seek backward 10 seconds'
-PLAYING 18 s
-shot 17_seek_back10
-STOPPED 22 s
-12-31 13:02:15.639 I/NuvioPlayerDiag(21222): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 13:02:19.784 I/MewSourceFailover(21222): Source failed before the first frame, trying CineStream (2/5)
-12-31 13:02:20.180 I/NuvioPlayerDiag(21222): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 13:02:24.213 I/MewSourceFailover(21222): Source failed before the first frame, trying CineStream (3/5)
-12-31 13:02:24.780 I/NuvioPlayerDiag(21222): prepare begin attempt=1 source=scheme=https,host=macdn.aoneroom.com,port=-1,loopback=false audioSource=false mime=video/mp4 startPositionMs=0
-12-31 13:02:28.409 I/NuvioPlayerDiag(21222): state=READY attempt=1 elapsedMs=3630 positionMs=219 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+ERROR 0 s
+ERROR 0 s
+bar=
+ERROR 0 s
+shot 17_seek_paused
+ERROR 0 s
 0
 EXIT=1
