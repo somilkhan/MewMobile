@@ -1,10 +1,19 @@
-NOPICK Classic
-content-desc="Ray Gunn"
-content-desc="En nombre de otro"
-content-desc="Verity"
-NOPICK Classic
-NOPICK Off
-shot hero_01_Off
-NOPICK Mew banner
-shot hero_02_Mew_banner
-EXIT=124
+shot dbg0
+text="2027 -"
+text="IMDB"
+text="Ex-con Russell Lee Washington Jr. befriends Dwight in prison. Sent by the mob to kill him in Tulsa, he's instead inspired to build his own criminal empire in Frisco, Texas."
+text="Cast"
+content-desc="Samuel L. Jackson"
+text="Samuel L. Jackson"
+text="Russell Lee Washington Jr."
+content-desc="Asa Germann"
+shot dbg1
+text="2027 -"
+text="IMDB"
+text="Ex-con Russell Lee Washington Jr. befriends Dwight in prison. Sent by the mob to kill him in Tulsa, he's instead inspired to build his own criminal empire in Frisco, Texas."
+text="Cast"
+content-desc="Samuel L. Jackson"
+text="Samuel L. Jackson"
+text="Russell Lee Washington Jr."
+content-desc="Asa Germann"
+EXIT=0
