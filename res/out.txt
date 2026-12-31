@@ -1,13 +1,20 @@
-tapx 'Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub' at 207 917
-shot 06_details_avengers
-content-desc="Back"
-NOTFOUND 'Play'
-ERROR 0 s
+tapx 'Play' at 574 1614
+PLAYING 28 s
 shot 07_play_avg_a
-ERROR 0 s
+PLAYING 40 s
 NOTFOUND 'Seek forward 10 seconds'
 NOTFOUND 'Seek forward 10 seconds'
 NOTFOUND 'Seek forward 10 seconds'
-ERROR 0 s
+PLAYING 62 s
 shot 08_seek_avg
+12-31 10:46:53.043 I/NuvioPlayerDiag(11569): prepare begin attempt=1 source=scheme=https,host=mbfiles.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 10:46:53.048 I/NuvioPlayerDiag(11569): state=BUFFERING attempt=1 elapsedMs=5 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:46:56.351 I/NuvioPlayerDiag(11569): state=IDLE attempt=1 elapsedMs=3309 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:46:56.859 I/MewSourceFailover(11569): Source failed before the first frame, trying MoviesDrive (4/5)
+12-31 10:46:57.039 I/NuvioPlayerDiag(11569): prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 10:46:57.041 I/NuvioPlayerDiag(11569): state=BUFFERING attempt=1 elapsedMs=2 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:47:00.718 I/NuvioPlayerDiag(11569): state=IDLE attempt=1 elapsedMs=3679 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:47:01.359 I/NuvioPlayerDiag(11569): prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 10:47:01.361 I/NuvioPlayerDiag(11569): state=BUFFERING attempt=1 elapsedMs=2 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:47:06.463 I/NuvioPlayerDiag(11569): state=READY attempt=1 elapsedMs=5102 positionMs=1196 bufferedMs=1502 durationMs=333344 playWhenReady=true terminalError=none
 EXIT=0
