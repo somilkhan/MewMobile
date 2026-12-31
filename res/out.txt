@@ -1,21 +1,24 @@
-tapx 'No' at 350 1324
-pre Close mini player [949,1241][1012,1304]
-shot 19_expanded
-  mCurrentFocus=Window{ab4cfc6 u0 com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault}
-content-desc="Close player"
-text="Playback error"
-shot 20_reminimised
-reminimised Close mini player [949,1986][1012,2049]
-tapx 'View Details' at 540 1356
-shot 21_details_with_mini
-details Close mini player [949,1986][1012,2049]
-bounds="[58,175][111,228]"
-shot 22_profile_with_mini
-profile Close mini player [949,1986][1012,2049]
+tapx 'Close mini player' at 980 754
+W=720 H=1280 dens=Override density: 320
+shot 360_01_home_default
+shot 360_02_home_Spotlight
+shot 360_02_home_Spotlight_b
+shot 360_02_home_Cinematic
+shot 360_02_home_Cinematic_b
+shot 360_02_home_Filmstrip
+shot 360_02_home_Filmstrip_b
+shot 360_03_spot_short
+shot 360_03_spot_short_b
+shot 360_03_spot_short_c
+tq 'View Details' at 360 879
+shot 360_04_details
+shot 360_04_details_scrolled
+tq 'Profile' at 597 1140
+tq 'Mew Studio' at 248 1017
+shot 360_05_studio_hub
+shot 360_05_studio_hub_b
+tq 'Profile' at 549 1156
 NOTFOUND 'Playback'
-shot 23_playback_with_mini
-playback Close mini player [949,1986][1012,2049]
-shot 24_playback_drag_top
-playback_top Close mini player [949,723][1012,786]
+shot 360_06_settings_playback
 0
 EXIT=1
