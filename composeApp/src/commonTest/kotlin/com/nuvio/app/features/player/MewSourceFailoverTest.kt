@@ -47,6 +47,34 @@ class MewSourceFailoverTest {
     }
 
     @Test
+    fun providerThatKeepsFailingIsRotatedOut() {
+        // Device E2E: every Bollyflix link was a workers.dev mirror answering HTTP 500.
+        val b = (1..6).map { link("Bollyflix", "https://w$it.workers.dev/f") }
+        val md = link("MoviesDrive", "https://md.example/1")
+        val cs = link("CineStream", "https://cs.example/1")
+        val streams = b + md + cs
+        val tried = b.take(2).mapNotNull { it.mewFailoverKey() }.toSet()
+
+        // One Bollyflix failure: still the same provider first.
+        assertEquals(
+            b[2],
+            mewNextFailoverCandidate(streams, "Bollyflix", b[1].url!!, tried, { false }, providerFailures = mapOf("Bollyflix" to 1)),
+        )
+        // Two failures: rotate to the providers with the fewest failures, in list order.
+        assertEquals(
+            md,
+            mewNextFailoverCandidate(streams, "Bollyflix", b[1].url!!, tried, { false }, providerFailures = mapOf("Bollyflix" to 2)),
+        )
+        assertEquals(
+            cs,
+            mewNextFailoverCandidate(
+                streams, "MoviesDrive", md.url!!, tried + setOfNotNull(md.mewFailoverKey()), { false },
+                providerFailures = mapOf("Bollyflix" to 2, "MoviesDrive" to 1),
+            ),
+        )
+    }
+
+    @Test
     fun nothingLeftReturnsNull() {
         val only = link("Bollyflix", "https://a.workers.dev/1")
         assertNull(mewNextFailoverCandidate(listOf(only), "Bollyflix", only.url!!, emptySet(), { false }))

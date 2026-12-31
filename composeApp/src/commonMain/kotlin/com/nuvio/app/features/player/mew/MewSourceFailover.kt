@@ -25,6 +25,13 @@ import org.jetbrains.compose.resources.getString
 
 /** Sources tried in one failover chain, the first (failed) one included. */
 internal const val MEW_SOURCE_FAILOVER_MAX_ATTEMPTS = 5
+/**
+ * Failed links of one provider after which the chain stops preferring that provider and
+ * rotates through the providers with the fewest tries. Device E2E (Bollyflix Interstellar):
+ * all 19 Bollyflix links were GDFlix workers.dev mirrors answering HTTP 500, so "same provider
+ * first" spent all five attempts on them while MoviesDrive and CineStream links were ready.
+ */
+internal const val MEW_SOURCE_FAILOVER_SAME_PROVIDER_LIMIT = 2
 private const val MEW_FAILOVER_POLL_COUNT = 30
 private const val MEW_FAILOVER_POLL_INTERVAL_MS = 500L
 
@@ -50,6 +57,8 @@ internal class MewSourceFailoverState {
     /** The URL failover started last; a failure of any other URL starts a new chain. */
     var lastStartedUrl: String? = null
     val triedKeys = mutableSetOf<String>()
+    /** Failed sources per provider (addon id) in this chain. */
+    val providerFailures = mutableMapOf<String, Int>()
 }
 
 internal fun StreamItem.mewFailoverKey(): String? =
@@ -58,7 +67,9 @@ internal fun StreamItem.mewFailoverKey(): String? =
 /**
  * The next source to try after [failedAddonId]'s link failed: untried sources of the same
  * provider first, then the other providers, each in the order the source list ranks them.
- * Links that already failed this session go last.
+ * Once a provider has failed [MEW_SOURCE_FAILOVER_SAME_PROVIDER_LIMIT] times in the chain
+ * ([providerFailures]), providers are rotated instead: fewest failures first, list order as
+ * tie-break. Links that already failed this session go last.
  */
 internal fun mewNextFailoverCandidate(
     streams: List<StreamItem>,
@@ -67,6 +78,7 @@ internal fun mewNextFailoverCandidate(
     triedKeys: Set<String>,
     isFailed: (StreamItem) -> Boolean,
     canResolve: (StreamItem) -> Boolean = { false },
+    providerFailures: Map<String, Int> = emptyMap(),
 ): StreamItem? {
     val pool = streams.filter { stream ->
         val key = stream.mewFailoverKey()
@@ -74,6 +86,10 @@ internal fun mewNextFailoverCandidate(
             !stream.needsUsenetPreparation &&
             stream.playableDirectUrl != failedUrl &&
             (stream.playableDirectUrl != null || canResolve(stream))
+    }
+    if (providerFailures.values.any { it >= MEW_SOURCE_FAILOVER_SAME_PROVIDER_LIMIT }) {
+        val rotated = pool.sortedBy { providerFailures[it.addonId] ?: 0 } // stable: keeps list order
+        return (rotated.filterNot(isFailed) + rotated.filter(isFailed)).firstOrNull()
     }
     val (sameProvider, others) = pool.partition { failedAddonId != null && it.addonId == failedAddonId }
     val ordered = sameProvider.filterNot(isFailed) + others.filterNot(isFailed) +
@@ -105,14 +121,16 @@ internal fun PlayerScreenRuntime.tryMewSourceFailover(
     if (failedUrl != state.lastStartedUrl) {
         state.attempts = 1
         state.triedKeys.clear()
+        state.providerFailures.clear()
     }
     val failedStream = activeStream
     MewSessionFailedSources.markFailed(failedStream, failedUrl)
     failedStream?.mewFailoverKey()?.let(state.triedKeys::add)
     state.triedKeys += "url:$failedUrl"
+    val failedAddonId = activeProviderAddonId
+    failedAddonId?.let { state.providerFailures[it] = (state.providerFailures[it] ?: 0) + 1 }
     if (state.attempts >= MEW_SOURCE_FAILOVER_MAX_ATTEMPTS) return false
 
-    val failedAddonId = activeProviderAddonId
     val season = activeSeasonNumber
     val episode = activeEpisodeNumber
     if (showErrorWhenExhausted) errorMessage = null
@@ -138,6 +156,7 @@ internal fun PlayerScreenRuntime.tryMewSourceFailover(
                     triedKeys = state.triedKeys,
                     isFailed = MewSessionFailedSources::isFailed,
                     canResolve = DirectDebridPlaybackResolver::shouldResolveToPlayableStream,
+                    providerFailures = state.providerFailures,
                 )
                 if (next == null) {
                     val searchDone = sourceState.emptyStateReason != null ||
