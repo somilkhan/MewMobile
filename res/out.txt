@@ -1,26 +1,22 @@
-tapx 'Search' at 425 2216
-NOTFOUND 'MoviesDrive'
-NOTFOUND 'CineStream'
-TIMEOUT 'Breaking Bad'
-NOTFOUND 'Breaking Bad'
-TIMEOUT 'Season'
-content-desc="Picture in Picture"
-content-desc="Watch in portrait"
-content-desc="Watch party"
-content-desc="Player buttons"
-content-desc="Lock player controls"
-content-desc="Close player"
-content-desc="Seek backward 10 seconds"
-content-desc="Seek forward 10 seconds"
+tapx 'Go back' at 1200 647
+text="Search"
+content-desc="Search"
 text="Interstellar"
-content-desc="Playback position"
-content-desc="Playback speed 1x"
-content-desc="Fit"
-content-desc="Subtitles"
-content-desc="More controls"
-text="00:00 / 00:00"
-text="Playback error"
-text="The stream source is blocked or restricted. Try a different source.&#10;&#10;HTTP 403 [loading failed]"
-text="Go back"
-text="Sources"
+content-desc="Clear search"
+text="Searching all providers"
+text="Bollyflix · CloudStream"
+text="Continue Watching"
+content-desc="Interstellar"
+text="Interstellar"
+text="2h 43m left"
+content-desc="Interstellar"
+text="Interstellar"
+tapx 'Search' at 425 2216
+tapx 'Search' at 477 196
+text="Search"
+content-desc="Search"
+text="Interstellar"
+content-desc="Clear search"
+text="Searching all providers"
+text="Bollyflix · CloudStream"
 EXIT=0
