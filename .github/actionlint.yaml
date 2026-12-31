@@ -1,0 +1,6 @@
+# actionlint config (used by repo-hygiene.yml). Runner labels that exist on GitHub but are
+# newer than actionlint's built-in list.
+self-hosted-runner:
+  labels:
+    - macos-15-intel
+    - xcode-27
