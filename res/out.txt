@@ -1,13 +1,8 @@
-tap 'Wait' at 1263 667
-NOTFOUND 'Seek forward 10 seconds'
-NOTFOUND 'Seek forward 10 seconds'
-NOTFOUND 'Seek forward 10 seconds'
-12-31 01:23:11.325 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=20 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 01:23:12.430 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=img1.hscow.com,port=-1,loopback=false audioSource=false mime=application/x-mpegURL startPositionMs=0
-12-31 01:23:12.433 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=4 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 01:23:16.213 I/NuvioPlayerDiag(22438): firstFrame attempt=1 elapsedMs=3784 positionMs=0
-12-31 01:23:16.216 I/NuvioPlayerDiag(22438): state=READY attempt=1 elapsedMs=3786 positionMs=21 bufferedMs=8591 durationMs=10082076 playWhenReady=true terminalError=none
-12-31 01:23:16.425 I/NuvioPlayerDiag(22438): isPlaying=true attempt=1 elapsedMs=3995 positionMs=84
-      state=PlaybackState {state=PLAYING(3), position=225391, buffered position=277193, speed=1.0, updated=15012068, actions=847, custom actions=[], active item id=-1, error=null}
-      state=PlaybackState {state=ERROR(7), position=0, buffered position=0, speed=0.0, updated=38167, actions=0, custom actions=[], active item id=-1, error=Bluetooth audio disconnected}
+state=PLAYING(3) position=244375 
+state=PLAYING(3) position=253787 
+UI hierchary dumped to: /sdcard/u.xml
+/sdcard/u.xml: 1 file pulled, 0 skipped. 0.0 MB/s (4140 bytes in 0.101s)
+1
+ff=
+state=PLAYING(3) position=267351 
 EXIT=0
