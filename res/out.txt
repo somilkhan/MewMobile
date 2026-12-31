@@ -1,14 +1,11 @@
-package:com.mew.mobile.debug
-adb: device offline
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+INFO         | Boot completed in 29403 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell logcat -G 2M ' failed: 'adb: device 'emulator-5554' not found'
 NOTFOUND 'Open details for'
-error: device 'emulator-5554' not found
 shot details_02_Cinematic
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
+adb: device offline
 adb: device 'emulator-5554' not found
 adb: device 'emulator-5554' not found
 adb: device 'emulator-5554' not found
