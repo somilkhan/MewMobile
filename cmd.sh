@@ -1,4 +1,4 @@
 source /tmp/w/cmd/lib.sh
-mp(){ adb shell dumpsys media_session | grep -m1 "state=PlaybackState" | grep -o "state=[A-Z]*([0-9])\|position=[0-9]*" | head -2 | tr '\n' ' '; echo; }
-adb shell input tap 1200 540; sleep 2; shot t1; dump; grep -c "<node" u.xml; grep -o 'content-desc="Seek[^"]*"\|text="[0-9:]* / [0-9:]*"' u.xml
-mp
+adb shell settings put global hide_error_dialogs 0
+adb shell monkey -p com.mew.mobile.debug -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 20
+tapx "Search" 0; sleep 3; tapx "Bollyflix"; sleep 2; texts 30; shot chip
