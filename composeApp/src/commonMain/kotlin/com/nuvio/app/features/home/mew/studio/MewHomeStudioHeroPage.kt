@@ -299,9 +299,11 @@ internal object MewHomeStudioHeroPage : MewStudioCategoryPage {
     @Composable
     override fun Preview(resolved: MewStudioResolved, modifier: Modifier) {
         val items = rememberMewStudioPreviewItems()
-        val style = resolved.hero.style
-        if (style.isStudioHero && items.isNotEmpty()) {
-            MewStudioPreviewViewport(modifier) { MewStudioHeroTile(style, resolved.mewHeroKnobs(), items) }
+        val homeSettings by HomeCatalogSettingsRepository.uiState.collectAsState()
+        // Same rendering as the picker tiles (legacy/Default tiles included); Off = the "no hero" frame.
+        val tile = mewHeroPickerValue(resolved.stored.hero.style, resolved.legacy, homeSettings.heroEnabled)
+        if (tile == MewHeroStyle.Classic || items.isNotEmpty()) {
+            MewStudioPreviewViewport(modifier) { MewStudioHeroTile(tile, resolved.mewHeroKnobs(), items) }
         } else {
             MewHeroLivePreview(state = rememberMewLivePreviewState(), modifier = modifier)
         }
