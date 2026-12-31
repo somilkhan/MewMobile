@@ -33,4 +33,4 @@ Web-oriented skills (frontend-design, impeccable, ui-ux-pro-max) are used for de
 | diagnosing-bugs | mattpocock/skills | Bug diagnosis workflow |
 | caveman | juliusbrussee/caveman | Terse output to save tokens/credits |
 
-Not installed: improve-ui (ibelick) failed to install; resolving-merge-conflicts no longer published.
+Also: improve-ui (ibelick, via `npx ui-skills get improve-ui`) — read-only UI audit → plans; resolving-merge-conflicts (mattpocock, restored from repo history daa01d8^) — upstream/branch merges.
