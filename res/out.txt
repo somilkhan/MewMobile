@@ -1,17 +1,43 @@
-FG-relaunch
-tapx 'Premiere' at 433 970
-shot 05_hub_Premiere
-{'hero': {'style': 'logo_collapse'}, 'cards': {'style': 'art_only'}, 'rows': {'style': 'centre_peek'}, 'details': {'hero': 'centred_logo', 'body': 'magazine'}, 'meta': {'layout': 'two_tier'}, 'motion': {'intensity': 'expressive'}, 'snapshots': [{'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}]}
-shot 05_home_Premiere
-FG-relaunch
-shot 06_home_Premiere_after_restart
-{'hero': {'style': 'logo_collapse'}, 'cards': {'style': 'art_only'}, 'rows': {'style': 'centre_peek'}, 'details': {'hero': 'centred_logo', 'body': 'magazine'}, 'meta': {'layout': 'two_tier'}, 'motion': {'intensity': 'expressive'}, 'snapshots': [{'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}]}
-tapx 'Reset look to default' at 408 1467
-shot 07_reset_dialog
-tapx 'Reset' at 815 1460
-AFTER-RESET
-{'snapshots': [{'id': 'snap-1798716714940', 'name': 'Before reset 2', 'createdAtMillis': 1798716714940, 'look': {'hero': {'style': 'logo_collapse'}, 'cards': {'style': 'art_only'}, 'rows': {'style': 'centre_peek'}, 'details': {'hero': 'centred_logo', 'body': 'magazine'}, 'meta': {'layout': 'two_tier'}, 'motion': {'intensity': 'expressive'}}, 'legacy': {'originalBanner': False, 'posterArtHero': False, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}, {'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}]}
-shot 08_home_after_reset_restart
-1
+tapx 'Search' at 358 2216
+tapx 'Search' at 975 191
+shot 09_search
+text="Avengers Doomsday"
+text="CineStream · CloudStream"
+content-desc="Avengers: Doomsday"
+text="Avengers: Doomsday"
+content-desc="Avengers: Doomsday World Premiere"
+text="Avengers: Doomsday World Premiere"
+content-desc="Doomsday Avengers"
+text="Doomsday Avengers"
+NOTFOUND 'Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub'
+shot 10_details
+text="Search"
+content-desc="Search"
+text="Avengers Doomsday"
+content-desc="Clear search"
+text="Searching all providers"
+text="CineStream · CloudStream"
+ERROR 0 s
+shot 11_play_a
+ERROR 0 s
+bar=
+ERROR 0 s
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "tap"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:377)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:236)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3297)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1339)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+ERROR 0 s
+shot 12_seek
+ERROR 0 s
 0
 EXIT=1
