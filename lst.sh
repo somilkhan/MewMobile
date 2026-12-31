@@ -47,3 +47,8 @@ for n in re.findall(r'<node [^>]*>',s):
   d=re.search(r'content-desc=\"([^\"]*)\"',n).group(1); t=re.search(r' text=\"([^\"]*)\"',n).group(1)
   if d in ('Close mini player','Open full screen player','Pause','Play','Back') or t in ('Home source',) or 'Details' in t: print('MINI/HDR',repr(t),repr(d),re.search(r'bounds=\"([^\"]*)\"',n).group(1))"; }
 openinc(){ tosearch; search "Inception"; sleep 25; rowcard "MoviesDrive · CloudStream"; sleep 20; }
+mb(){ dump; python3 -c "
+import re;s=open('u.xml').read()
+for n in re.findall(r'<node [^>]*>',s):
+  d=re.search(r'content-desc=\"([^\"]*)\"',n).group(1)
+  if d in ('Close mini player','Open full screen player'): print('$1',d,re.search(r'bounds=\"([^\"]*)\"',n).group(1))"; }
