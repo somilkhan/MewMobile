@@ -1,4 +1,3 @@
 ODIR=job3_1.1.0; source /tmp/w/cmd/qlib.sh
 revive
-adb logcat -d -v time | grep -aE "MewSourceFailover|prepare begin|Playback error|cs-load-links" | cut -c1-200 | tail -40
-mp; dump; grep -o 'text="[^"]*"' u.xml | head -12
+adb logcat -d -v time | grep -a " 23238)" | grep -aiE "fall|sport|failover|retry|engine|switch|prepare begin|replacement" | grep -v "mpv_log" | cut -c1-220 | sed -n '1,400p' | awk 'NR>0' | tail -30
