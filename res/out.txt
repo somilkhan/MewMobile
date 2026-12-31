@@ -1,65 +1,51 @@
 tap 'Hub-Cloud[Pixeldrain]' at 617 669
-bar=1434 865
-PLAYING 216 s
-PLAYING 221 s
-shot 08_seek_avg
-PLAYING 230 s
-tapx 'Tracking' at 294 2230
+bar=496 870
+STOPPED 333 s
+PAUSED 64 s
+shot 08_seek_back
+PAUSED 64 s
+tapx 'Tracking' at 294 1556
 shot 10_tracking
-text="Discover"
+text="Accounts"
+content-desc="Trakt"
+text="Not connected"
+content-desc="Simkl"
+text="Not connected"
+text="MDBList"
+text="Not connected"
+text="AniList"
+text="Not connected"
+text="WeTrakr"
+text="Not connected"
+text="PublicMetaDB"
+text="Not connected"
+content-desc="MyAnimeList"
+text="Not connected"
+content-desc="Back"
+text="Tracking"
+content-desc="Home"
 content-desc="Search"
-text="CloudStream"
-text="Bollyflix • CloudStream"
-content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-content-desc="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
-text="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
-content-desc="Cosmic Samson (2026) Dual Audio {Hindi-Malayalam} Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub"
-text="Cosmic Samson (2026) Dual Audio {Hindi-Malayalam} Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub"
-content-desc="Brother (2024) Dual Audio {Hindi-Tamil} Movie 480p | 720p | 1080p | 2160p WEB-DL ESub"
-text="Brother (2024) Dual Audio {Hindi-Tamil} Movie 480p | 720p | 1080p | 2160p WEB-DL ESub"
-content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-content-desc="The Remarried Empress (Season 1) Dual Audio {English-Korean} WEB Series 720p | 1080p WEB-DL ESub"
-text="The Remarried Empress (Season 1) Dual Audio {English-Korean} WEB Series 720p | 1080p WEB-DL ESub"
-NOTFOUND 'Trakt'
+content-desc="Library"
+tap 'Trakt' at 208 462
 shot 11_trakt
-text="Discover"
+text="Accounts"
+content-desc="Trakt"
+text="Not connected"
+text="Sync your watchlist, watch progress, continue watching, scrobbles, and personal lists with Trakt."
+text="Connect Trakt"
+text="Connect with code"
+text="Missing TRAKT_CLIENT_ID / TRAKT_CLIENT_SECRET in local.properties."
+content-desc="Simkl"
+text="Not connected"
+text="MDBList"
+text="Not connected"
+text="AniList"
+text="Not connected"
+text="WeTrakr"
+text="Not connected"
+content-desc="Back"
+text="Tracking"
+content-desc="Home"
 content-desc="Search"
-text="CloudStream"
-text="Bollyflix • CloudStream"
-content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-content-desc="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
-text="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
-content-desc="Cosmic Samson (2026) Dual Audio {Hindi-Malayalam} Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub"
-text="Cosmic Samson (2026) Dual Audio {Hindi-Malayalam} Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub"
-content-desc="Brother (2024) Dual Audio {Hindi-Tamil} Movie 480p | 720p | 1080p | 2160p WEB-DL ESub"
-text="Brother (2024) Dual Audio {Hindi-Tamil} Movie 480p | 720p | 1080p | 2160p WEB-DL ESub"
-content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-content-desc="The Remarried Empress (Season 1) Dual Audio {English-Korean} WEB Series 720p | 1080p WEB-DL ESub"
-text="The Remarried Empress (Season 1) Dual Audio {English-Korean} WEB Series 720p | 1080p WEB-DL ESub"
-tapx 'Playback' at 298 1638
-shot 12_settings_playback
-text="Player"
-text="Default player and playback engine"
-text="Stream selection"
-text="Choose streams automatically or reuse the last link"
-text="Up next"
-text="Next episode autoplay and when to show the prompt"
-text="Skip segments"
-text="Skip intros, recaps, and credits"
-text="Player interface"
-text="Controls, overlays, touch gestures, and hold to speed"
-11569
-0
-EXIT=1
+content-desc="Library"
+EXIT=0
