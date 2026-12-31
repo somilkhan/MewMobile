@@ -1,12 +1,30 @@
-tapx 'Clear search' at 975 355
-found 'CineStream'
+tapx 'Breaking Bad' at 540 354
+found 'Season'
+text="Search"
+content-desc="Search"
 text="Breaking Bad"
-text="CineStream · CloudStream"
-text="Breaking Bad"
-text="Breaking Bad: Original Minisodes"
+content-desc="Clear search"
+text="Searching all providers"
 text="Bollyflix · CloudStream"
+content-desc="Breaking Bad (Season 1 – 5) Dual Audio {Hindi-English} AMC WEB Series 480p | 720p | 1080p BluRay
 text="Breaking Bad (Season 1 – 5) Dual Audio {Hindi-English} AMC WEB Series 480p | 720p | 1080p BluRay ESub"
+content-desc="Breaking Bad (Season 01) English WEB Series 480p | 720p | 1080p BluRay ESub"
 text="Breaking Bad (Season 01) English WEB Series 480p | 720p | 1080p BluRay ESub"
+content-desc="Breaking Bad (2012) S05 Complete English WEB Series 480p | 720p | 1080p BluRay ESub"
 text="Breaking Bad (2012) S05 Complete English WEB Series 480p | 720p | 1080p BluRay ESub"
-text="VegaMovies · CloudStream"
+text="CineStream · CloudStream"
+content-desc="Breaking Bad"
+text="Breaking Bad"
+content-desc="El Camino: A Breaking Bad Movie"
+text="El Camino: A Breaking Bad Movie"
+content-desc="Breaking Bad: Original Minisodes"
+text="Breaking Bad: Original Minisodes"
+text="MoviesDrive · CloudStream"
+content-desc="El Camino: A Breaking Bad Movie (2019) WEB-DL [Hindi (DD5.1) &amp; English] 480p | 720p | 1080p 
+content-desc="Download Breaking Bad (Season 1 - 5) Complete Dual Audio [Hindi Dubbed (ORG) – English] 480p | 7
+content-desc="The Bad Guys: Breaking In (Season 1) 2025 Dual Audio [Hindi (DD5.1) - English] NETFLIX Series 48
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+content-desc="Profile"
 EXIT=0
