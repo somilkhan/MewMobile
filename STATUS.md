@@ -39,3 +39,11 @@ Helpers: ci/emu-cmd3:lib.sh (tap/tapx/texts/shot via uiautomator).
 ## Other tracks
 - Upstream: PR #102 (upstream/sync-20261231, merge of upstream 0df8c3320). Returned for fixes: 7 tests @Ignored, decisions.tsv empty, UA check.
 - Studio: feature/mew-enhance 9bc394624 (foundation+home+details merged, variants wired, presets). No APK yet (known test blocks); test-only branch integrate/mew-studio-e2e = studio + cs3 requested.
+
+## 2026-12-31 05:50 IST — paused (owner credits exhausted)
+In flight when paused (check `gh run view <id> -R somilkhan/MewMobile`):
+- cs3 0f3d6e930 (source failover + subtitle labels 969cd91a8): stable-key APK run 52867917704. NEXT: install via harness, verify failover on Bollyflix/MoviesDrive Interstellar (links failing 500/403), labels "OpenSubtitles · VTT · n", error-screen Sources button. Code never compiled locally; CI is first check.
+- integrate/mew-studio-e2e 890a1baf0 (test-only: feature/mew-enhance 9bc394624 + cs3): APK run 52866932902. NEXT: E2E every Studio page, presets, reset, default look unchanged; independent UX review.
+- upstream/sync-20261231 PR #102: returned for fixes (un-ignore 6 ExoPlayer surface tests + TraktApiSyncRemoteTest decision, fill decisions.tsv, UA check, dead AddonPlatform helpers). Agent stopped mid-task; inspect branch tip for partial pushes.
+Merge order after verification: PR #101 cs3 → enhanced; enhanced → feature/mew-enhance → PR; enhanced → upstream/sync-20261231 → PR #102.
+Emulator harness run 52841591357 expires ~02:45 UTC; restart by pushing a commit to ci/remote-emulator.
