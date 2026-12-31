@@ -23,3 +23,21 @@ P
 tosearch(){ for k in 1 2 3 4 5; do dump; grep -q 'content-desc="Search"' u.xml && grep -q 'content-desc="Profile"' u.xml && break; adb shell input keyevent 4; sleep 2; done; tapx "Search"; sleep 2; }
 trytitle(){ tosearch; search "$1"; sleep 25; rowcard "$2"; sleep 25; s "d_${3}"; dump; grep -o 'text="via [^"]*"' u.xml; adb logcat -c
   if grep -q 'text="Resume"' u.xml; then tapx "Start from beginning"; else tapx "Play"; fi; sleep 60; echo "== $1 / $2:"; mp; diag "MewSourceFailover|NuvioPlayerDiag.*(prepare begin|READY|error attempt)" 6 | cut -c1-200; s "p_${3}"; }
+# tap exact text/desc $1 whose center y > ${2:-250}
+tapy(){ dump; b=$(python3 - "$1" "${2:-250}" <<'P'
+import re,sys
+s=open('u.xml').read()
+for n in re.findall(r'<node [^>]*>',s):
+  t=re.search(r' text="([^"]*)"',n).group(1); d=re.search(r'content-desc="([^"]*)"',n).group(1)
+  if sys.argv[1] in (t,d):
+    a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); y=(a[1]+a[3])//2
+    if y>int(sys.argv[2]) and y<2150: print((a[0]+a[2])//2,y); break
+P
+); [ -n "$b" ] && { echo "tapy '$1' at $b"; adb shell input tap $b; } || echo "NOTFOUND '$1'"; }
+near(){ python3 -c "
+import re;s=open('u.xml').read()
+ns=re.findall(r'<node [^>]*>',s)
+for i,n in enumerate(ns):
+  if '$1' in n:
+    for m in ns[max(0,i-${2:-3}):i+${3:-6}]: print(re.sub(r' (index|resource-id|package|focusable|focused|scrollable|long-clickable|password|enabled|selected)=\"[^\"]*\"','',m)[:260])
+    break"; }
