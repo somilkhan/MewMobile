@@ -6,6 +6,8 @@ import androidx.compose.material.icons.rounded.Notes
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.nuvio.app.core.ui.MewPickerItem
 import com.nuvio.app.core.ui.MewStylePicker
@@ -271,6 +273,12 @@ internal object MewDetailsStudioMetaPage : MewStudioCategoryPage {
                 asList = true,
             )
         }
+        // Classic Home hero ignores this page by design (it has its own metadata switches): say so.
+        com.nuvio.app.features.home.MewStudioMetaClassicNote(
+            stored = scope.stored.hero.style,
+            legacy = scope.legacy,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        )
         SettingsGroup(isTablet = scope.isTablet) {
             MewKnobColumn {
                 MewEnumKnob(

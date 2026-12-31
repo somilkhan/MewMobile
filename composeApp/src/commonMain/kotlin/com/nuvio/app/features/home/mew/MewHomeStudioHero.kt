@@ -124,7 +124,7 @@ internal fun MewHomeStudioHero(
         when (variant.canonical()) {
             // Cinematic: full-bleed backdrop; the logo shrinks/fades as the list scrolls (merged LogoCollapse).
             MewHeroStyle.Marquee, MewHeroStyle.LogoCollapse -> MarqueeHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions, scrollPx, collapseLogo = listState != null)
-            MewHeroStyle.Editorial -> SpotlightHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
+            MewHeroStyle.Editorial -> SpotlightHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions, maxWidth.value)
             MewHeroStyle.PeekCarousel -> CarouselHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
             MewHeroStyle.BannerStrip -> BannerStripHero(heroItems, knobs, meta, indicator, autoInterval, heightDp, actions)
             MewHeroStyle.Filmstrip -> FilmstripHero(heroItems, knobs, meta, autoInterval, heightDp, actions)
@@ -182,6 +182,9 @@ private fun MarqueeHero(
     )
     val density = LocalDensity.current
     val heightPx = with(density) { height.toPx() }
+    // The indicator gets its own band under the CTA row (its 48dp touch targets used to run under the
+    // CTA buttons on 360dp phones); without an indicator the copy keeps its original 28dp inset.
+    val showIndicator = items.size > 1 && indicator != MewHeroPageIndicator.None
     Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))) {
         HorizontalPager(
             state = pagerState,
@@ -208,7 +211,7 @@ private fun MarqueeHero(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .fillMaxWidth()
-                        .padding(start = 20.dp, end = 20.dp, bottom = 28.dp)
+                        .padding(start = 20.dp, end = 20.dp, bottom = if (showIndicator) MarqueeBottomWithIndicator else 28.dp)
                         .mewHeroContentLayer(pagerState, page, reduced = motion.reduced),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
@@ -233,10 +236,14 @@ private fun MarqueeHero(
         MewHeroPageIndicator(
             style = indicator,
             pagerState = pagerState,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 22.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = MarqueeIndicatorBottom),
         )
     }
 }
+
+/** Indicator band under the Cinematic CTA row: 6dp corner inset + the indicator's 48dp touch row. */
+private val MarqueeIndicatorBottom = 6.dp
+private val MarqueeBottomWithIndicator = MarqueeIndicatorBottom + 48.dp
 
 /**
  * Logo collapse (CONCEPTS C4): as the hero scrolls away the logo shrinks towards a ≤56dp mark
@@ -266,11 +273,17 @@ private fun SpotlightHero(
     autoInterval: Long?,
     height: Dp,
     actions: MewHomeHeroActions,
+    widthDp: Float,
 ) {
     val pagerState = rememberPagerState(pageCount = { items.size })
     val motion = currentMewHomeMotion()
     MewHeroAutoAdvance(pagerState, autoInterval, enabled = true)
     val tokens = MaterialTheme.nuvio
+    // Ribbon grows with the width (tablets) so the art keeps its slim-banner proportion; the hero
+    // height itself is capped in mewHomeHeroHeightDp, so wide screens don't get an empty band.
+    val ribbonHeight = mewSpotlightRibbonHeightDp(widthDp).dp
+    // Narrow phones: two title lines leave the overview room for at least a line.
+    val titleLines = if (widthDp < MEW_SPOTLIGHT_NARROW_DP) 2 else 3
     val current = items[pagerState.currentPage.coerceIn(0, items.lastIndex)]
     val tint = rememberArtworkDominantColor(current.mewBackdropUrl(), enabled = !motion.lite) ?: tokens.colors.accent
     val wash by androidx.compose.animation.animateColorAsState(tint, motion.tweenMs(420), label = "mewSpotlightWash")
@@ -310,7 +323,7 @@ private fun SpotlightHero(
                         lineHeight = 40.sp,
                     ),
                     color = tokens.colors.textPrimary,
-                    maxLines = 3,
+                    maxLines = titleLines,
                     overflow = TextOverflow.Ellipsis,
                 )
                 MewHeroMetadata(item, meta, color = tokens.colors.textSecondary)
@@ -321,7 +334,7 @@ private fun SpotlightHero(
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(SpotlightRibbonHeight)
+                        .height(ribbonHeight)
                         .clip(RoundedCornerShape(14.dp)),
                 ) {
                     MewHeroArtwork(item.mewLandscapeUrl(), Modifier.fillMaxSize())
@@ -332,7 +345,7 @@ private fun SpotlightHero(
             Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .padding(start = 24.dp, end = 24.dp, bottom = SpotlightBottomPadding + SpotlightRibbonHeight + SpotlightGap)
+                .padding(start = 24.dp, end = 24.dp, bottom = SpotlightBottomPadding + ribbonHeight + SpotlightGap)
                 .height(SpotlightCtaSlot),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -346,7 +359,6 @@ private fun SpotlightHero(
 
 private val SpotlightGap = 12.dp
 private val SpotlightCtaSlot = 56.dp
-private val SpotlightRibbonHeight = 88.dp
 private val SpotlightBottomPadding = 16.dp
 
 // ---------------------------------------------------------------- 3D carousel (was Peek carousel)

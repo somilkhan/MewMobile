@@ -176,9 +176,22 @@ internal fun mewHomeHeroHeightDp(
         MewHeroStyle.PeekCarousel, MewHeroStyle.SplitSpotlight -> 420f
         else -> 340f
     }
-    val max = (maxWidthDp * 1.9f).coerceAtLeast(min + 1f).coerceAtMost(820f)
+    val cap = if (variant.canonical() == MewHeroStyle.Editorial) MEW_SPOTLIGHT_MAX_HEIGHT_DP else 820f
+    val max = (maxWidthDp * 1.9f).coerceAtLeast(min + 1f).coerceAtMost(cap)
     return raw.coerceIn(min, max)
 }
+
+/**
+ * Spotlight is text-forward: past ~600dp the copy block can't use the height and it turned into an
+ * empty gradient band on tablets (QA tab_02), so its height is capped lower than the art-led heroes.
+ */
+internal const val MEW_SPOTLIGHT_MAX_HEIGHT_DP = 600f
+
+/** Below this width Spotlight caps the title at two lines so the overview keeps room. */
+internal const val MEW_SPOTLIGHT_NARROW_DP = 400f
+
+/** Spotlight art ribbon: 88dp on phones, growing with the width up to 176dp on tablets. */
+internal fun mewSpotlightRibbonHeightDp(maxWidthDp: Float): Float = (maxWidthDp * 0.22f).coerceIn(88f, 176f)
 
 internal fun <T> List<T>.mewHeroLimited(count: MewHeroItemsCount): List<T> =
     count.limit?.let { take(it) } ?: this

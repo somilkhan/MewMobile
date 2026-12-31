@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import com.nuvio.app.core.ui.nuvio
@@ -37,6 +38,9 @@ import com.nuvio.app.core.ui.MewPickerItem
 import com.nuvio.app.core.ui.MewPickerTileShape
 import com.nuvio.app.core.ui.MewStudioPreviewViewport
 import com.nuvio.app.core.ui.MewStylePicker
+import com.nuvio.app.core.ui.LocalMewStudio
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.fillMaxWidth
 import com.nuvio.app.features.settings.MewEnumKnob
 import com.nuvio.app.features.settings.MewHeroAutoAdvance
 import com.nuvio.app.features.settings.MewHeroCta
@@ -208,6 +212,99 @@ internal fun rememberMewStudioPreviewItems(): List<MetaPreview> {
     }
 }
 
+/**
+ * Sample titles for hero previews before Home has loaded. Only used so a Studio hero preview always
+ * runs the real hero (and so follows the metadata layout / scope / separator settings) instead of the
+ * Classic sample card; real Home items replace them as soon as they exist.
+ */
+internal fun mewStudioSampleHeroItems(title: String, overview: String): List<MetaPreview> = listOf(
+    MetaPreview(
+        id = "mew-preview-sample-1", type = "movie", name = title, description = overview,
+        releaseInfo = "2024", runtime = "2h 46m", imdbRating = "8.5", ageRating = "PG-13",
+        genres = listOf("Sci-Fi", "Adventure", "Drama"),
+    ),
+    MetaPreview(
+        id = "mew-preview-sample-2", type = "series", name = title, description = overview,
+        releaseInfo = "2023", imdbRating = "8.1", ageRating = "TV-14", genres = listOf("Drama", "Thriller"),
+    ),
+)
+
+@Composable
+private fun rememberMewStudioHeroPreviewItems(): List<MetaPreview> {
+    val items = rememberMewStudioPreviewItems()
+    val title = stringResource(Res.string.mew_studio_preview_sample_title)
+    val overview = stringResource(Res.string.mew_studio_preview_sample_overview)
+    return remember(items, title, overview) { items.ifEmpty { mewStudioSampleHeroItems(title, overview) } }
+}
+
+/**
+ * Settings › Hero banner live preview hook: when a Studio hero is the active Home hero, the legacy
+ * stage shows that real hero (same knobs and metadata mapping as Home) instead of the Classic sample.
+ * Returns false for the Classic / legacy heroes, which keep their own preview (they don't use
+ * Studio metadata settings).
+ */
+@Composable
+internal fun MewStudioHeroStagePreview(modifier: Modifier): Boolean {
+    val resolved = LocalMewStudio.current
+    val homeSettings by HomeCatalogSettingsRepository.uiState.collectAsState()
+    val tile = mewHeroPickerValue(resolved.stored.hero.style, resolved.legacy, homeSettings.heroEnabled)
+    if (!tile.isStudioHero) return false
+    val items = rememberMewStudioHeroPreviewItems()
+    val shown = remember(resolved) { resolved.forStaticPreview() }
+    CompositionLocalProvider(LocalMewStudio provides shown) {
+        MewStudioPreviewViewport(modifier.fillMaxWidth().height(MewStudioHeroStageHeight)) {
+            MewStudioHeroTile(tile, shown.mewHeroKnobs(), items)
+        }
+    }
+    return true
+}
+
+private val MewStudioHeroStageHeight = 320.dp
+
+/** Note on the Metadata page while a Classic / legacy Home hero is active (they ignore Studio metadata). */
+@Composable
+internal fun MewStudioMetaClassicNote(stored: MewHeroStyle, legacy: NuvioEnhancedSettingsUiState, modifier: Modifier = Modifier) {
+    val homeSettings by HomeCatalogSettingsRepository.uiState.collectAsState()
+    val tile = mewHeroPickerValue(stored, legacy, homeSettings.heroEnabled)
+    if (tile.isStudioHero || tile == MewHeroStyle.Classic) return // Studio hero, or hero Off
+    Text(
+        text = stringResource(Res.string.mew_studio_meta_classic_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.nuvio.colors.textMuted,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Metadata page preview, Home half: the metadata line exactly as the active Studio hero draws it
+ * (scope, layout, separator, genres, age badge). Classic / legacy heroes keep their own metadata
+ * style, so they get a note instead of a line they would never show.
+ */
+@Composable
+internal fun MewStudioMetaHomePreview(resolved: MewStudioResolved, modifier: Modifier = Modifier) {
+    val tokens = MaterialTheme.nuvio
+    val homeSettings by HomeCatalogSettingsRepository.uiState.collectAsState()
+    val tile = mewHeroPickerValue(resolved.stored.hero.style, resolved.legacy, homeSettings.heroEnabled)
+    val item = rememberMewStudioHeroPreviewItems().first()
+    if (tile == MewHeroStyle.Classic) return // hero Off: Home shows no metadata line
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+            text = stringResource(Res.string.mew_studio_meta_preview_home),
+            style = MaterialTheme.typography.labelMedium,
+            color = tokens.colors.textMuted,
+        )
+        if (tile.isStudioHero) {
+            MewHeroMetadata(item, resolved.mewHeroKnobs().resolvedMetaLayout(tile), color = tokens.colors.textSecondary)
+        } else {
+            Text(
+                text = stringResource(Res.string.mew_studio_meta_classic_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = tokens.colors.textSecondary,
+            )
+        }
+    }
+}
+
 /** Real Studio hero inside the virtual 360×640 screen; falls back to a skeleton while Home loads. */
 @Composable
 internal fun BoxScope.MewStudioHeroTile(style: MewHeroStyle, knobs: MewHomeHeroKnobs, items: List<MetaPreview>) {
@@ -288,10 +385,14 @@ internal object MewHomeStudioHeroPage : MewStudioCategoryPage {
 
     @Composable
     override fun Preview(resolved: MewStudioResolved, modifier: Modifier) {
-        val items = rememberMewStudioPreviewItems()
+        val homeItems = rememberMewStudioPreviewItems()
+        val sampleItems = rememberMewStudioHeroPreviewItems()
         val homeSettings by HomeCatalogSettingsRepository.uiState.collectAsState()
         // Same rendering as the picker tiles (legacy/Default tiles included); Off = the "no hero" frame.
         val tile = mewHeroPickerValue(resolved.stored.hero.style, resolved.legacy, homeSettings.heroEnabled)
+        // Studio heroes always render the real hero (sample titles until Home loads) so the preview
+        // follows the metadata settings exactly like Home; legacy tiles keep the Classic preview.
+        val items = if (tile.isStudioHero) sampleItems else homeItems
         if (tile == MewHeroStyle.Classic || items.isNotEmpty()) {
             MewStudioPreviewViewport(modifier) { MewStudioHeroTile(tile, resolved.mewHeroKnobs(), items) }
         } else {

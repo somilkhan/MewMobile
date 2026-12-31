@@ -44,4 +44,30 @@ class MewHomeHeroKnobsMappingTest {
         val fixed = 24f + 28f + 56f + 88f + 16f + 2 * 12f
         assertTrue(height - fixed >= 96f, "copy block too small: ${height - fixed}dp")
     }
+
+    @Test
+    fun spotlightHeightIsCappedOnTabletsSoNoEmptyBand() {
+        // 1600x2560 @ d320 = 800x1280dp tablet (QA tab_02): was 820dp with a ~600dp empty band.
+        listOf(MewHeroHeight.Short, MewHeroHeight.VariantDefault, MewHeroHeight.Tall).forEach { h ->
+            assertTrue(mewHomeHeroHeightDp(MewHeroStyle.Editorial, h, 1280f, 800f) <= MEW_SPOTLIGHT_MAX_HEIGHT_DP)
+        }
+        // Art-led heroes keep their old cap.
+        assertEquals(820f, mewHomeHeroHeightDp(MewHeroStyle.Marquee, MewHeroHeight.VariantDefault, 1280f, 800f))
+        // Phones are unchanged.
+        assertEquals(640f * 0.64f, mewHomeHeroHeightDp(MewHeroStyle.Editorial, MewHeroHeight.VariantDefault, 640f, 360f))
+    }
+
+    @Test
+    fun spotlightRibbonScalesWithWidth() {
+        assertEquals(88f, mewSpotlightRibbonHeightDp(360f))
+        assertEquals(176f, mewSpotlightRibbonHeightDp(800f))
+        assertEquals(176f, mewSpotlightRibbonHeightDp(1400f))
+    }
+
+    @Test
+    fun previewSampleItemsCarryMetadataSoLayoutsAreVisible() {
+        val items = mewStudioSampleHeroItems("T", "O")
+        assertTrue(items.size >= 2, "need 2+ pages so the indicator shows")
+        items.forEach { assertTrue(it.mewMetaTokens().size >= 3, "sample metadata too thin: ${it.mewMetaTokens()}") }
+    }
 }

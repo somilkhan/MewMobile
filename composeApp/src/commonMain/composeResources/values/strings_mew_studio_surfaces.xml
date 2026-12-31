@@ -244,4 +244,9 @@
     <string name="mew_studio_preset_lite_desc">Default look with the lightest motion for low-end devices.</string>
     <string name="mew_studio_preset_reset_all">Reset look to default</string>
     <string name="mew_studio_preset_reset_all_desc">Every Studio page goes back to the default MewMobile look. Features and sources are kept.</string>
+    <string name="mew_studio_preview_sample_title">Sample title</string>
+    <string name="mew_studio_preview_sample_overview">A short overview shows here, so you can see how the hero reads before Home has loaded.</string>
+    <string name="mew_studio_meta_preview_home">Home hero</string>
+    <string name="mew_studio_meta_preview_details">Details</string>
+    <string name="mew_studio_meta_classic_note">The Classic Home hero keeps its own metadata style. This layout applies to the Studio hero looks and to Details.</string>
 </resources>

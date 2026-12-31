@@ -52,6 +52,8 @@ internal fun MewHeroLivePreview(
     state: MewLivePreviewState,
     modifier: Modifier = Modifier,
 ) {
+    // A Studio hero on Home: show that real hero so the preview follows the Studio metadata settings.
+    if (!state.upstreamHeroActive && com.nuvio.app.features.home.MewStudioHeroStagePreview(modifier)) return
     val enhanced = state.enhanced
     val mode = when {
         state.upstreamHeroActive -> HeroPreviewMode.UpstreamFallback

@@ -33,6 +33,7 @@ import com.nuvio.app.features.settings.MewStudioResolved
 import com.nuvio.app.features.settings.rememberMewLivePreviewState
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.mew_studio_details_preview_empty
+import nuvio.composeapp.generated.resources.mew_studio_meta_preview_details
 import org.jetbrains.compose.resources.stringResource
 
 // Live previews for the details Studio pages: real Home titles rendered through the real details composables.
@@ -224,7 +225,18 @@ private fun MewStudioDetailsBodySample(meta: MetaDetails, render: MewDetailsRend
 internal fun MewStudioMetaPreview(resolved: MewStudioResolved, modifier: Modifier) {
     val meta = rememberMewStudioPreviewMeta()
     if (meta == null) {
-        MewStudioDetailsEmptyPreview(modifier)
+        // Home not loaded yet: the Home half still previews (sample title); Details waits for a real title.
+        Column(
+            modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        ) {
+            com.nuvio.app.features.home.MewStudioMetaHomePreview(resolved)
+            Text(
+                text = stringResource(Res.string.mew_studio_details_preview_empty),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.nuvio.colors.textMuted,
+            )
+        }
         return
     }
     val render = rememberMewStudioDetailsRender(resolved, meta)
@@ -232,6 +244,14 @@ internal fun MewStudioMetaPreview(resolved: MewStudioResolved, modifier: Modifie
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(16.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
     ) {
+        // Home and Details side by side so the scope switch (Both / Home only / Details only) is visible.
+        com.nuvio.app.features.home.MewStudioMetaHomePreview(resolved, Modifier.padding(bottom = 16.dp))
+        Text(
+            text = stringResource(Res.string.mew_studio_meta_preview_details),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.nuvio.colors.textMuted,
+            modifier = Modifier.padding(bottom = 6.dp),
+        )
         Text(
             text = meta.name,
             style = MaterialTheme.typography.titleLarge,
