@@ -1,15 +1,13 @@
-List of devices attached
-emulator-5554	device
-
-1
-cwY=9999 -> 25
+cwY=1545
 shot hero_02_Default_Mew_banner
-cwY=25 -> 902
+cwY=1833
 shot hero_03_Cinematic
-cwY=902 -> 25
+cwY=9999
 shot hero_04_Poster_card
-cwY=25 -> 580
+cwY=1833
 shot hero_05_3D_carousel
-cwY=25 -> 900
+cwY=1593
 shot hero_06_Spotlight
+cwY=1737
+shot hero_07_Billboard
 EXIT=0
