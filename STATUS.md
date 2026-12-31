@@ -95,3 +95,8 @@ Next: upstream merges enhanced into PR #102; Studio v2 branches (settings, desig
 | upstream_engineer | upstream/sync-20261231 | merge enhanced, keep Mew failover, CI green + APK |
 Merge order: Studio v2 → PR to enhanced (after QA); PR #102 → enhanced (after smoke). Delete obsolete branches only after both merge
 (candidates: integrate/mew-studio, integrate/mew-studio-e2e, integrate/mew-studio-v2-settings, integrate/cloudstream-repair, upstream/sync-20261230*).
+## 2026-12-31 14:15 IST — upstream_engineer: enhanced merged into PR #102
+upstream/sync-20261231 tip 2ead52202 = merge of enhanced c7b5200a8 (cs3 failover) + 2 fixes: Slovenian bare %d
+(StringResourcePlaceholderTest), CloudStreamPlatformStorage.clearPackages no-op when uninitialised (CloudLibrarySessionTest).
+Player: sports fallback then MewSourceFailover at every hook. CI green 52926761780 + Repo Hygiene; APK run 52927956327
+(artifact 18316091294, mew-cloudstream-full-debug). Flakes seen: Robolectric jar fetch, TraktHistoryServiceTest (upstream). Next: qa E2E.
