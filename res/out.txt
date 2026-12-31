@@ -1,27 +1,48 @@
-tapx 'Search' at 425 2216
-text="Discover"
-content-desc="Search"
-text="CloudStream"
-text="Bollyflix"
-text="All Genres"
-text="Bollyflix • CloudStream"
-content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-content-desc="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
-text="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
-content-desc="Cosmic Samson (2026) Dual Audio {Hindi-Malayalam} Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub"
-text="Cosmic Samson (2026) Dual Audio {Hindi-Malayalam} Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub"
-content-desc="Brother (2024) Dual Audio {Hindi-Tamil} Movie 480p | 720p | 1080p | 2160p WEB-DL ESub"
-text="Brother (2024) Dual Audio {Hindi-Tamil} Movie 480p | 720p | 1080p | 2160p WEB-DL ESub"
-content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-content-desc="The Remarried Empress (Season 1) Dual Audio {English-Korean} WEB Series 720p | 1080p WEB-DL ESub"
-text="The Remarried Empress (Season 1) Dual Audio {English-Korean} WEB Series 720p | 1080p WEB-DL ESub"
-content-desc="The Simpsons (Season 1 – 38) English WEB Series 1080p WEB-DL ESub [S38E12 Added]"
-text="The Simpsons (Season 1 – 38) English WEB Series 1080p WEB-DL ESub [S38E12 Added]"
-content-desc="Home"
+tapx 'Search' at 975 191
+found 'Interstellar (2014)'
+text="Interstellar"
+text="Interstellar (2014) iMAX-BluRay Dual Audio [Hindi ORG DD 5.1 – English] 480p [700MB] | 720p [1.8GB] | 1080p [3.5GB] | 2160p [10GB] 4K SDR Full-Movie"
+text="Interstellar"
+tap 'Interstellar (2014)' at 207 920
+found 'text="Play"'
+tapx 'Play' at 574 1614
+t=11s BUFFERING 0 s | 
+t=22s BUFFERING 0 s | 
+t=34s BUFFERING 0 s | 
+t=47s BUFFERING 0 s | 
+t=59s BUFFERING 0 s | 
+t=71s BUFFERING 0 s | 
+t=83s BUFFERING 0 s | 
+t=94s BUFFERING 0 s | 
+t=105s BUFFERING 0 s | 
+t=117s BUFFERING 0 s | 
+t=128s BUFFERING 0 s | 
+t=139s BUFFERING 0 s | 
+t=150s BUFFERING 0 s | 
+t=162s BUFFERING 0 s | 
+t=173s BUFFERING 0 s | 
+t=184s BUFFERING 0 s | 
+t=195s BUFFERING 0 s | 
+t=207s BUFFERING 0 s | 
+t=218s BUFFERING 0 s | 
+t=229s BUFFERING 0 s | 
+t=240s BUFFERING 0 s | 
+t=252s BUFFERING 0 s | 
+12-31 02:52:29.779 I/MewMobile( 6100): cs-load-links-result provider=MoviesDrive completed=true returned=true links=8 subtitles=0
+12-31 02:52:32.415 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=green-snow-8e07.jawosar4657699.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 02:52:41.169 E/NuvioPlayerDiag( 6100): error attempt=1 elapsedMs=8749 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 02:52:41.807 I/MewSourceFailover( 6100): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 02:52:44.777 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=tiny-king-90e4.terapiyo231.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 02:52:54.634 E/NuvioPlayerDiag( 6100): error attempt=1 elapsedMs=9853 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 02:52:55.268 I/MewSourceFailover( 6100): Source failed before the first frame, trying CineStream (3/5)
+12-31 02:52:58.236 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=img1.hscow.com,port=-1,loopback=false audioSource=false mime=application/x-mpegURL startPositionMs=0
+12-31 02:53:12.169 I/MewSourceFailover( 6100): Source failed before the first frame, trying CineStream (4/5)
+12-31 02:53:17.278 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 02:53:21.127 E/NuvioPlayerDiag( 6100): error attempt=1 elapsedMs=3847 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 02:53:21.667 I/MewSourceFailover( 6100): Source failed before the first frame, trying MoviesDrive (5/5)
+12-31 02:53:22.719 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=files.dolic45578.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 02:53:24.349 I/MewMobile( 6100): cs-load-links-result provider=BollyFlix completed=true returned=true links=22 subtitles=0
+12-31 02:53:33.776 E/NuvioPlayerDiag( 6100): error attempt=1 elapsedMs=11076 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Inval
+12-31 02:53:37.217 E/NuvioPlayerDiag( 6100): mpv_error attempt=2 fileError=loading failed
+12-31 02:54:32.016 I/MewMobile( 6100): cs-load-links-result provider=CineStream completed=false returned=timeout links=71 subtitles=142
 EXIT=0
