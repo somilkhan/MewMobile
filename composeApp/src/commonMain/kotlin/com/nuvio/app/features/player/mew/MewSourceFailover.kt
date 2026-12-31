@@ -56,6 +56,8 @@ internal class MewSourceFailoverState {
     var attempts = 0
     /** The URL failover started last; a failure of any other URL starts a new chain. */
     var lastStartedUrl: String? = null
+    /** Video of this chain; a source upstream's fallback started for it continues the chain. */
+    var chainVideoId: String? = null
     val triedKeys = mutableSetOf<String>()
     /** Failed sources per provider (addon id) in this chain. */
     val providerFailures = mutableMapOf<String, Int>()
@@ -118,7 +120,11 @@ internal fun PlayerScreenRuntime.tryMewSourceFailover(
     if (beforeEngineSwitch && classifyMewPlaybackFailure(message) != MewPlaybackFailureKind.HttpStatus) return false
     val videoId = activeVideoId ?: return false
 
-    if (failedUrl != state.lastStartedUrl) {
+    // Upstream's auto fallback may have started this source from one failover picked. Resetting
+    // here made the two fallbacks ping-pong between the same two links forever (device E2E).
+    val upstreamContinued = videoId == state.chainVideoId && sourceFallbackAttempts > 0 &&
+        failedUrl == autoSelectedSourceUrl
+    if (failedUrl != state.lastStartedUrl && !upstreamContinued) {
         state.attempts = 1
         state.triedKeys.clear()
         state.providerFailures.clear()
@@ -188,6 +194,7 @@ internal fun PlayerScreenRuntime.tryMewSourceFailover(
                 )
                 mewFailoverLog.i { "Source failed before the first frame, trying ${playable.addonName} (${state.attempts}/$MEW_SOURCE_FAILOVER_MAX_ATTEMPTS)" }
                 state.lastStartedUrl = url
+                state.chainVideoId = videoId
                 playReplacementSource(playable, url, videoId)
                 return@launch
             }
