@@ -1,40 +1,14 @@
-tapx 'Resume' at 574 1614
-t=11s ERROR 0 s
-t=20s BUFFERING 287 s
-t=29s ERROR 0 s
-t=38s BUFFERING 287 s
-t=49s BUFFERING 0 s
-t=58s BUFFERING 0 s
-t=67s BUFFERING 0 s
-t=76s BUFFERING 0 s
-t=85s BUFFERING 0 s
-t=95s BUFFERING 0 s
-t=104s BUFFERING 0 s
-t=113s BUFFERING 0 s
-t=122s BUFFERING 0 s
-t=131s BUFFERING 0 s
-t=140s BUFFERING 0 s
-t=149s BUFFERING 0 s
-t=158s BUFFERING 0 s
-t=167s BUFFERING 0 s
-t=176s BUFFERING 0 s
-t=186s BUFFERING 0 s
-12-31 03:08:25.590 I/MewMobile(10726): cs-load-links-result provider=BollyFlix completed=true returned=true links=22 subtitles=0
-12-31 03:08:28.942 I/NuvioPlayerDiag(10726): prepare begin attempt=1 source=scheme=https,host=production.nameless-glitter-c0cfieunjfvc.4pgwyrb3fq.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=287121
-12-31 03:08:32.710 E/NuvioPlayerDiag(10726): error attempt=1 elapsedMs=3768 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=287121 bufferedMs=287121 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error
-12-31 03:08:33.266 I/MewSourceFailover(10726): Source failed before the first frame, trying Bollyflix (2/5)
-12-31 03:08:34.444 I/MewMobile(10726): cs-load-links-result provider=MoviesDrive completed=true returned=true links=8 subtitles=0
-12-31 03:08:34.890 I/NuvioPlayerDiag(10726): prepare begin attempt=1 source=scheme=https,host=production.empty-wood-d42a.joker19.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=287121
-12-31 03:08:39.040 E/NuvioPlayerDiag(10726): error attempt=1 elapsedMs=4148 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=287121 bufferedMs=287121 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error
-12-31 03:08:39.631 I/MewSourceFailover(10726): Source failed before the first frame, trying CineStream (3/5)
-12-31 03:08:40.779 I/NuvioPlayerDiag(10726): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=287121
-12-31 03:08:44.704 E/NuvioPlayerDiag(10726): error attempt=1 elapsedMs=3907 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=287121 bufferedMs=287121 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error
-12-31 03:08:45.330 I/MewSourceFailover(10726): Source failed before the first frame, trying MoviesDrive (4/5)
-12-31 03:08:47.083 I/NuvioPlayerDiag(10726): prepare begin attempt=1 source=scheme=https,host=green-snow-8e07.jawosar4657699.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=287121
-12-31 03:08:57.545 E/NuvioPlayerDiag(10726): error attempt=1 elapsedMs=10505 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=287121 bufferedMs=287121 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source erro
-12-31 03:08:58.123 I/MewSourceFailover(10726): Source failed before the first frame, trying CineStream (5/5)
-12-31 03:08:59.967 I/NuvioPlayerDiag(10726): prepare begin attempt=1 source=scheme=https,host=shrill-tree-4e6f.nepox34810.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=287121
-12-31 03:09:04.372 E/NuvioPlayerDiag(10726): error attempt=1 elapsedMs=4403 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=287121 bufferedMs=287121 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error
-12-31 03:09:09.006 E/NuvioPlayerDiag(10726): mpv_error attempt=2 fileError=loading failed
-12-31 03:10:24.494 I/MewMobile(10726): cs-load-links-result provider=CineTmdb completed=false returned=timeout links=75 subtitles=142
+tapx 'Sources' at 1200 802
+text="Sources"
+text="Close"
+text="Interstellar"
+content-desc="Refresh streams"
+text="All"
+text="Bollyflix · CS3"
+text="CineStream · CS3"
+text="MoviesDrive · CS3"
+content-desc="More sources"
+text="&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;&#120313;&#120310;&#120325;[&#120278;&#120281;]] &#10;BluRay &#128191; | IMAX &#127967;️ | Hindi &#127470;&#127475; | English &#127482;&#127480; | English Subs &#127482;&#127480; | 14.65GB &#128190; · 1080p"
+text="Playing"
+text="&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;&#120313;&#120310;&#120325;[&#120278;&#120281;]] &#10;BluRay &#128191; | IMAX &#127967;️ | Hindi &#127470;&#127475; | English &#127482;&#127480; | English Subs &#127482;&#127480; | 14.65GB &#128190; · 1080p"
 EXIT=0
