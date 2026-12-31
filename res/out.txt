@@ -1,20 +1,39 @@
-tapx 'Play' at 574 1614
-PLAYING 28 s
-shot 07_play_avg_a
-PLAYING 40 s
+PLAYING 105 s
 NOTFOUND 'Seek forward 10 seconds'
 NOTFOUND 'Seek forward 10 seconds'
 NOTFOUND 'Seek forward 10 seconds'
-PLAYING 62 s
 shot 08_seek_avg
-12-31 10:46:53.043 I/NuvioPlayerDiag(11569): prepare begin attempt=1 source=scheme=https,host=mbfiles.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
-12-31 10:46:53.048 I/NuvioPlayerDiag(11569): state=BUFFERING attempt=1 elapsedMs=5 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 10:46:56.351 I/NuvioPlayerDiag(11569): state=IDLE attempt=1 elapsedMs=3309 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
-12-31 10:46:56.859 I/MewSourceFailover(11569): Source failed before the first frame, trying MoviesDrive (4/5)
-12-31 10:46:57.039 I/NuvioPlayerDiag(11569): prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 10:46:57.041 I/NuvioPlayerDiag(11569): state=BUFFERING attempt=1 elapsedMs=2 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 10:47:00.718 I/NuvioPlayerDiag(11569): state=IDLE attempt=1 elapsedMs=3679 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
-12-31 10:47:01.359 I/NuvioPlayerDiag(11569): prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 10:47:01.361 I/NuvioPlayerDiag(11569): state=BUFFERING attempt=1 elapsedMs=2 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 10:47:06.463 I/NuvioPlayerDiag(11569): state=READY attempt=1 elapsedMs=5102 positionMs=1196 bufferedMs=1502 durationMs=333344 playWhenReady=true terminalError=none
+PLAYING 143 s
+shot 09_profile
+content-desc="Bram"
+text="Tester"
+text="Your viewing pulse, library signals, and profile actions."
+text="Account"
+text="Account and sync status"
+text="Watch party"
+text="Join friends with a party code"
+text="Appearance"
+text="Themes, app icon, and language"
+text="Layout"
+text="Home, cards, details, streams, and navigation"
+text="Content &amp; Discovery"
+text="Manage addons and discovery sources."
+text="Playback"
+text="Player, subtitles, and auto-play"
+text="Downloads"
+text="Manage your downloaded movies and episodes."
+text="Integrations"
+text="Manage available integrations"
+text="Tracking"
+text="Connect tracking providers and choose which one powers your Library and Continue Watching."
+text="Settings"
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+content-desc="SportsHub"
+content-desc="Profile"
+text="Avengers: Doomsday"
+text="Hub-Cloud[Pixeldrain] Avengers.Doomsday.A.Special.Look.(2026).DSNP.WEB-DL.English.1080p.AVC.DDP.5.1.ESub.MoviesDrives.mov.mkv[238.54 MB] · 1080p"
+content-desc="Pause"
+content-desc="Close mini player"
 EXIT=0
