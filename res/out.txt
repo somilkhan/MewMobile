@@ -1,68 +1,104 @@
 art=18313643290
--rw-r--r-- 1 runner runner 266587036 Dec 31 08:32 /tmp/a.apk
+total 270144
+drwxr-xr-x  2 runner runner      4096 Dec 31 08:35 .
+drwxrwxrwt 15 root   root        4096 Dec 31 08:35 ..
+-rw-r--r--  1 runner runner 276616527 Dec 31 07:52 androidApp-full-debug.apk
 Performing Streamed Install
-adb: failed to install /tmp/a.apk: Failure [INSTALL_PARSE_FAILED_UNEXPECTED_EXCEPTION: Failed to parse /data/app/vmdl1449405520.tmp/base.apk: AndroidManifest.xml]
-
-/tmp/a.apk: 1 file pushed, 0 skipped. 716.9 MB/s (266587036 bytes in 0.355s)
-
-Exception occurred while executing 'install':
-java.lang.IllegalArgumentException: Error: Failed to parse APK file: /data/local/tmp/a.apk: Failed to parse /data/local/tmp/a.apk
-	at com.android.server.pm.PackageManagerShellCommand.setParamsSize(PackageManagerShellCommand.java:697)
-	at com.android.server.pm.PackageManagerShellCommand.doRunInstall(PackageManagerShellCommand.java:1557)
-	at com.android.server.pm.PackageManagerShellCommand.runInstall(PackageManagerShellCommand.java:1523)
-	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:236)
-	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
-	at android.os.ShellCommand.exec(ShellCommand.java:38)
-	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
-	at android.os.Binder.shellCommand(Binder.java:1068)
-	at android.os.Binder.onTransact(Binder.java:888)
-	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
-	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
-	at android.os.Binder.execTransactInternal(Binder.java:1344)
-	at android.os.Binder.execTransact(Binder.java:1275)
-Caused by: java.io.FileNotFoundException: AndroidManifest.xml
-	at android.content.res.ApkAssets.nativeOpenXml(Native Method)
-	at android.content.res.ApkAssets.openXml(ApkAssets.java:382)
-	at android.content.pm.parsing.ApkLiteParseUtils.parseApkLiteInner(ApkLiteParseUtils.java:363)
-	at android.content.pm.parsing.ApkLiteParseUtils.parseApkLite(ApkLiteParseUtils.java:344)
-	at com.android.server.pm.PackageManagerShellCommand.setParamsSize(PackageManagerShellCommand.java:691)
-	... 12 more
-/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 898.5 MB/s (1002324 bytes in 0.001s)
-/system/bin/sh: cd: /data/data/com.mew.mobile.debug: No such file or directory
-chown: /data/data/com.mew.mobile.debug: No such file or directory
-restored uid=
-TIMEOUT 'Home source'
+Success
+package:com.mew.mobile.debug
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 618.2 MB/s (1002324 bytes in 0.002s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restored uid=10192
+    versionName=1.2.0
+    lastUpdateTime=2026-12-31 08:35:06
+found 'Home source'
 shot 01_home_default
-text="Calendar"
-content-desc="Calendar"
-text="Camera"
-content-desc="Camera"
-text="Chrome"
-content-desc="Chrome"
-text="Clock"
-content-desc="Clock"
-text="Contacts"
-content-desc="Contacts"
-text="Drive"
-content-desc="Drive"
-text="Files"
-content-desc="Files"
-text="Gmail"
-content-desc="Gmail"
-text="Google"
-content-desc="Google"
-text="Maps"
-content-desc="Maps"
-text="Messages"
-content-desc="Messages"
-text="Phone"
-content-desc="Phone"
-text="Photos"
-content-desc="Photos"
-text="Settings"
-content-desc="Settings"
-text="TMoble"
-content-desc="TMoble"
-cat: /data/data/com.mew.mobile.debug/shared_prefs/nuvio_enhanced_settings.xml: No such file or directory
+text="Continue Watching"
+content-desc="Breaking Bad"
+text="S2 E2"
+text="Breaking Bad"
+text="Grilled"
+text="39m left"
+content-desc="Interstellar"
+text="Interstellar"
+text="Home"
+content-desc="View All"
+content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Bollywood Movies"
+content-desc="View All"
+content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
+text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
+content-desc="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+text="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+text="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+text="Hollywood Movies"
+content-desc="Your Mother Your Mother Your Mother (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="The Night Mother Returns Home (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="Kill Me Again (2025) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="CloudStream extensions. Home source: All extensions"
+content-desc="Home"
+mew_studio_payload_1">{"ui":{"migrationLevel":1},"presets":[{"id":"look-1798683213685","name":"My look 1","createdAtMillis":1798683213685,"legacy":{"originalBanner":false,"posterArtHero":true,"showcaseHero":false,"heroDisplayMode":"Balanced","cinematicDetailHeader":false}}],"snapshots":[{"id":"snap-1798683271503","name":"Before reset 1","createdAtMillis":1798683271503,"legacy":{"originalBanner":false,"posterArtHero":true,"showcaseHero":false,"heroDisplayMode":"Balanced","cinematicDetailHeader":false}}]}
 
+shot 02_profile
+content-desc="Bram"
+text="Tester"
+text="Your viewing pulse, library signals, and profile actions."
+text="Account"
+text="Account and sync status"
+text="Watch party"
+text="Join friends with a party code"
+text="Appearance"
+text="Themes, app icon, and language"
+text="Layout"
+text="Home, cards, details, streams, and navigation"
+text="Content &amp; Discovery"
+text="Manage addons and discovery sources."
+text="Playback"
+text="Player, subtitles, and auto-play"
+text="Downloads"
+text="Manage your downloaded movies and episodes."
+text="Integrations"
+text="Manage available integrations"
+text="Tracking"
+text="Connect tracking providers and choose which one powers your Library and Continue Watching."
+text="Settings"
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+content-desc="Profile"
+shot 03_profile_bottom
+text="Playback"
+text="Player, subtitles, and auto-play"
+text="Downloads"
+text="Manage your downloaded movies and episodes."
+text="Integrations"
+text="Manage available integrations"
+text="Tracking"
+text="Connect tracking providers and choose which one powers your Library and Continue Watching."
+text="Notifications"
+text="Manage episode release alerts and send a test notification."
+text="Advanced"
+text="Startup and profile behavior."
+text="About"
+text="App info, updates, and acknowledgements"
+text="Mew Studio"
+text="Look, sources, presets and every Mew feature"
+content-desc="New setting"
+text="github.com/somilkhan/MewMobile"
+text="Version 1.2.0 (168)"
+text="Based on upstream Nuvio 0.4.11"
+text="Settings"
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+content-desc="Profile"
 EXIT=0
