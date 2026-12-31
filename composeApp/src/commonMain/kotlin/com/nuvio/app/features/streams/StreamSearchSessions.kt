@@ -109,6 +109,10 @@ internal object StreamSearchSessions {
         @Volatile
         var parkedAtMs: Long? = null
 
+        /** Mew: a CloudStream provider was stopped before reporting, so the results are partial. */
+        @Volatile
+        var mewTasksCancelled = false
+
         @Volatile
         var abandoned = false
 
@@ -215,6 +219,7 @@ internal object StreamSearchSessions {
                                     if (!startedDuringPlayback) session.awaitViewerDuringPlayback()
                                     session.isAbandoned()
                                 },
+                                onMewTaskCancelled = { session.mewTasksCancelled = true }, // Mew hook
                             ) { completion ->
                                 session.progress.update { it.copy(completions = it.completions + completion) }
                             }
@@ -244,7 +249,8 @@ internal object StreamSearchSessions {
                     is StreamLoadCompletion.PluginScraper -> completion.streams.isNotEmpty()
                 }
             }
-            val reusable = hasResults && !session.abandoned
+            val reusable = hasResults && !session.abandoned &&
+                !session.mewTasksCancelled // Mew hook
             if (reusable) session.completedAtMs = epochMs() else sessions.remove(key)
         }
     }
@@ -301,6 +307,7 @@ private fun CoroutineScope.launchStreamSearchTasks(
     targets: StreamSearchTargets,
     forceRefresh: Boolean,
     skipPlugins: suspend () -> Boolean,
+    onMewTaskCancelled: () -> Unit,
     onCompletion: (StreamLoadCompletion) -> Unit,
 ) {
     val log = Logger.withTag("StreamSearch")
@@ -408,7 +415,7 @@ private fun CoroutineScope.launchStreamSearchTasks(
         }
     }
 
-    launchMewStreamSearchTasks(targets.mewExtras, onCompletion)
+    launchMewStreamSearchTasks(targets.mewExtras, onMewTaskCancelled, onCompletion)
 }
 
 /**

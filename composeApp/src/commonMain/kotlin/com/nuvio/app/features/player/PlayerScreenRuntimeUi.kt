@@ -182,14 +182,17 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
         val resolvingAudioUrl = activeSourceAudioUrl
         val resolvingHeaders = activeSourceHeaders
         val resolvingTorrentInfoHash = activeTorrentInfoHash
+        // The launch streamType belongs to the first source; after a source switch the
+        // active source's type decides HLS inspection (e.g. CloudStream M3U8 links).
+        val resolvingStreamType = activeStreamType
 
         selectedPlayerQualityId = null
-        val forceHlsForResolve = streamType.equals("hls", ignoreCase = true) || streamType.equals("m3u8", ignoreCase = true)
+        val forceHlsForResolve = resolvingStreamType.equals("hls", ignoreCase = true) || resolvingStreamType.equals("m3u8", ignoreCase = true)
         val shouldInspectQuality = activeTorrentInfoHash == null &&
             activeSourceAudioUrl == null &&
             shouldInspectPlayerQualityManifest(
                 url = activeSourceUrl,
-                streamType = streamType,
+                streamType = resolvingStreamType,
                 forceHls = forceHlsForResolve,
             )
         val waitForQuality = shouldInspectQuality && !isLiveSource
@@ -201,7 +204,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
         InAppLogger.debug(
             "Player/Quality",
             "source changed inspectQuality=$shouldInspectQuality url=${InAppLogger.redactUrl(resolvingSourceUrl)} " +
-                "streamType=${streamType.orEmpty()} audio=${!resolvingAudioUrl.isNullOrBlank()} torrent=${!resolvingTorrentInfoHash.isNullOrBlank()} " +
+                "streamType=${resolvingStreamType.orEmpty()} audio=${!resolvingAudioUrl.isNullOrBlank()} torrent=${!resolvingTorrentInfoHash.isNullOrBlank()} " +
                 "requestHeaders=${InAppLogger.headerKeys(resolvingHeaders)}",
         )
 
@@ -211,7 +214,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                     sourceUrl = resolvingSourceUrl,
                     requestHeaders = resolvingHeaders,
                     forceHls = forceHlsForResolve,
-                    streamType = streamType,
+                    streamType = resolvingStreamType,
                 )
             }.getOrElse { error ->
                 InAppLogger.warn(
@@ -422,6 +425,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                         if (message != null && tryFallbackToNextSourceAfterError(message)) {
                             return@PlatformPlayerSurface
                         }
+                        if (message != null && tryMewSourceFailover(message, beforeEngineSwitch = true)) return@PlatformPlayerSurface // Mew hook
                         // Engine failover is decided here, driven by its own player setting;
                         // the engine's own decoder/MIME retries have already been tried.
                         if (message != null && maybeFailoverPlaybackEngine(resolvedAutoEngine)) {
@@ -430,6 +434,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                         if (message != null && trySportsFallbackAfterError(message)) {
                             return@PlatformPlayerSurface
                         }
+                        if (message != null && tryMewSourceFailover(message, beforeEngineSwitch = false)) return@PlatformPlayerSurface // Mew hook
                         errorMessage = message
                         if (message != null) {
                             scrubbingPositionMs = null
@@ -1114,6 +1119,7 @@ private fun BoxScope.RenderPlaybackOverlays(
             onDismissError = {
                 exitPlayer()
             },
+            onShowSourcesFromError = mewErrorSourcesAction(), // Mew hook
         )
     }
 }

@@ -1,5 +1,8 @@
 # Agent Organization — MewMobile
 
+> Superseded for day-to-day agent work by [docs/agents/PARALLEL_WORK.md](../agents/PARALLEL_WORK.md)
+> and [AGENTS.md](../../AGENTS.md). Kept as the record of the 2026-12-11 CloudStream mission setup.
+
 Adopted 2026-12-11 by founder directive. Founder = final authority.
 
 ## Hierarchy

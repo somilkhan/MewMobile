@@ -13,7 +13,9 @@ data class StreamSubtitle(
     val url: String,
     val language: String,
     val name: String? = null,
-    val headers: Map<String, String>? = null
+    val headers: Map<String, String>? = null,
+    /** Where the subtitle came from (e.g. the CloudStream provider name), shown as its source chip. */
+    val sourceName: String? = null,
 )
 
 data class StreamItem(

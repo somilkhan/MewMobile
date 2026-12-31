@@ -35,6 +35,12 @@ data class CachedStreamLink(
     /** The season and episode the kept release was searched by, when the episode's own numbering differs. */
     val usenetSeason: Int? = null,
     val usenetEpisode: Int? = null,
+    /**
+     * Subtitles that came with the stream itself (e.g. CloudStream subtitleCallback or a
+     * Stremio stream's subtitles). Reusing the link without them silently lost the
+     * provider's subtitle tracks on Resume.
+     */
+    val externalSubtitles: List<StreamSubtitle> = emptyList(),
 )
 
 internal expect fun epochMs(): Long
@@ -89,6 +95,7 @@ object StreamLinkCacheRepository {
         publishedAt: Long? = null,
         usenetSeason: Int? = null,
         usenetEpisode: Int? = null,
+        externalSubtitles: List<StreamSubtitle> = emptyList(),
     ) {
         val entry = CachedStreamLink(
             url = url,
@@ -115,6 +122,7 @@ object StreamLinkCacheRepository {
             publishedAt = publishedAt,
             usenetSeason = usenetSeason,
             usenetEpisode = usenetEpisode,
+            externalSubtitles = externalSubtitles,
         )
         val payload = json.encodeToString(CachedStreamLink.serializer(), entry)
         StreamLinkCacheStorage.saveEntry(hashedKey(contentKey), payload)

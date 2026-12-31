@@ -597,6 +597,32 @@ class HomeCloudStreamProviderSelectionTest {
         )
     }
 
+    /**
+     * Regression: Home loaded before the extensions were installed/enabled kept its empty
+     * result, so "All extensions" showed "No Home content available". A change in the
+     * runnable set must trigger a Home reload.
+     */
+    @Test
+    fun runnableCloudStreamSetChangeRequestsHomeReload() {
+        val alpha = runnableProvider("Alpha")
+        val beta = runnableProvider("Beta")
+        val before = cloudStreamHomeRegistrySignature(registryRevision = 3, plugins = emptyList())
+        val after = cloudStreamHomeRegistrySignature(registryRevision = 4, plugins = listOf(alpha, beta))
+        assertTrue(shouldRefreshHomeForCloudStreamRegistry(before, after))
+        // Disabling a provider changes the set too.
+        val disabled = cloudStreamHomeRegistrySignature(4, listOf(alpha, beta.copy(enabled = false)))
+        assertTrue(shouldRefreshHomeForCloudStreamRegistry(after, disabled))
+        // Same set in another order is the same signature.
+        assertFalse(
+            shouldRefreshHomeForCloudStreamRegistry(
+                after,
+                cloudStreamHomeRegistrySignature(4, listOf(beta, alpha)),
+            ),
+        )
+        // Before Home's first load the watcher stays quiet.
+        assertFalse(shouldRefreshHomeForCloudStreamRegistry(null, after))
+    }
+
     private fun pickerEntries(
         providers: List<CloudStreamPluginItem>,
         selectedProviderId: String? = null,

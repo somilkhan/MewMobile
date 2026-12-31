@@ -239,6 +239,8 @@ object ProfileRepository {
         if (com.nuvio.app.core.build.AppFeaturePolicy.pluginsEnabled) {
             PluginRepository.onProfileChanged(profileIndex)
         }
+        // Unloads the previous profile's CloudStream plugins/caches (no-op when unchanged).
+        com.nuvio.app.features.cloudstream.CloudStreamRepository.onProfileChanged(profileIndex)
         ThemeSettingsRepository.onProfileChanged()
         PosterCardStyleRepository.onProfileChanged()
         CardDepthStyleRepository.onProfileChanged()

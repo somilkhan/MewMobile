@@ -432,6 +432,7 @@ internal fun PlayerControlsShell(
 
             if (showPlaybackControls && useLegacyLayout) {
                 ProgressControls(
+                    showClockEndTime = showClockEndTime,
                     playbackSnapshot = playbackSnapshot,
                     displayedPositionMs = displayedPositionMs,
                     metrics = metrics,
@@ -517,6 +518,7 @@ internal fun PlayerControlsShell(
                             playbackSpeed = playbackSnapshot.playbackSpeed,
                             isPlaying = playbackSnapshot.isPlaying,
                             metrics = metrics,
+                            shownByClockCard = showClockEndTime,
                         )
                     }
                     PlayerTimeline(
@@ -1063,6 +1065,7 @@ internal fun PlayPauseControlButton(
 
 @Composable
 private fun ProgressControls(
+    showClockEndTime: Boolean,
     playbackSnapshot: PlayerPlaybackSnapshot,
     displayedPositionMs: Long,
     metrics: PlayerLayoutMetrics,
@@ -1115,6 +1118,7 @@ private fun ProgressControls(
                 playbackSpeed = playbackSnapshot.playbackSpeed,
                 isPlaying = playbackSnapshot.isPlaying,
                 metrics = metrics,
+                shownByClockCard = showClockEndTime,
             )
         }
         PlayerSeekBar(

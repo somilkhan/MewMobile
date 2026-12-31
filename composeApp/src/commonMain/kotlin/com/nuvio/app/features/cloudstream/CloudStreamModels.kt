@@ -336,6 +336,8 @@ internal data class StoredCloudStreamState(
     val securityWarningAccepted: Boolean = false,
     // Keep the pre-existing enabled behavior when loading older saved state.
     val autoUpdatesEnabled: Boolean = true,
+    // Safe default for new and older saved profiles: NSFW extensions stay hidden.
+    val hideNsfw: Boolean = true,
 )
 
 @Serializable
@@ -370,6 +372,8 @@ internal data class StoredCloudStreamPlugin(
     val enabled: Boolean = false,
     val verified: Boolean = false,
     val installedAtEpochMs: Long = 0L,
+    val delisted: Boolean = false,
+    val installedFileHash: String? = null,
 )
 
 @Serializable
@@ -419,6 +423,11 @@ data class CloudStreamEpisode(
     val description: String? = null,
     /** UPSTREAM: Episode.runTime, in minutes. */
     val runtimeMinutes: Int? = null,
+    /**
+     * UPSTREAM: AnimeLoadResponse.episodes key (DubStatus name: "Subbed", "Dubbed", "None").
+     * Null for non-anime responses. Dub and sub lists repeat the same episode numbers.
+     */
+    val dubStatus: String? = null,
 )
 
 data class CloudStreamLoadItem(
@@ -461,11 +470,6 @@ sealed interface CloudStreamProviderError {
 }
 
 
-internal fun shouldKeepCloudStreamPluginEnabled(
-    wasEnabled: Boolean,
-    statusCanInstall: Boolean,
-    compatibilityIsRunnable: Boolean,
-): Boolean = wasEnabled && statusCanInstall && compatibilityIsRunnable
 
 data class CloudStreamRepositoryCounts(
     val enabled: Int,
@@ -488,7 +492,7 @@ fun cloudStreamRepositoryCounts(
     scoped.forEach { plugin ->
         when {
             !plugin.isInstalled -> notDownloaded += 1
-            plugin.enabled && plugin.verified && plugin.compatibility.isRunnable -> enabled += 1
+            plugin.isRunnable -> enabled += 1
             else -> disabled += 1
         }
     }

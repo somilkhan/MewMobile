@@ -18,6 +18,8 @@ import com.nuvio.app.features.settings.NuvioCloudStreamHomeMode
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -143,6 +145,45 @@ internal fun selectHomeCloudStreamPlugins(
 }
 
 internal const val CLOUDSTREAM_ALL_EXTENSIONS_LABEL = "All extensions"
+
+/** Identity of the CloudStream providers Home may load shelves from. */
+internal fun cloudStreamHomeRegistrySignature(
+    registryRevision: Long,
+    plugins: List<CloudStreamPluginItem>,
+): String = buildString {
+    append(registryRevision)
+    append(':')
+    plugins.filter(CloudStreamPluginItem::isRunnable)
+        .map { it.metadata.id.value }
+        .sorted()
+        .joinTo(this, separator = ",")
+}
+
+/**
+ * Home must reload once the runnable CloudStream set changes after it last loaded.
+ * Before Home's first refresh ([lastSignature] null) the app's own initial refresh
+ * owns loading, so the watcher stays quiet.
+ */
+internal fun shouldRefreshHomeForCloudStreamRegistry(
+    lastSignature: String?,
+    currentSignature: String,
+): Boolean = lastSignature != null && lastSignature != currentSignature
+
+/**
+ * Whether Home shows the CloudStream FAB. Unlike the shelves picker it does not need
+ * runnable providers: with none installed it becomes the "Add extensions" entry point,
+ * so a new user is never left without a way in.
+ */
+internal fun shouldShowCloudStreamHomeFab(
+    hasAddonCatalogs: Boolean,
+    discoveryAllowed: Boolean,
+    mode: NuvioCloudStreamHomeMode,
+    pluginsEnabled: Boolean,
+): Boolean = pluginsEnabled && discoveryAllowed && when (mode) {
+    NuvioCloudStreamHomeMode.Always -> true
+    NuvioCloudStreamHomeMode.Auto -> !hasAddonCatalogs
+    NuvioCloudStreamHomeMode.Off -> false
+}
 
 /**
  * The CS3 Home picker only makes sense when CloudStream discovery is allowed and at
@@ -442,4 +483,22 @@ internal suspend fun loadCloudStreamHomeSections(
     }
     resultChannel.close()
     return CloudHomeSectionsResult(sections = sections, errorMessage = firstError)
+}
+
+/**
+ * Home shelves for "All extensions" are computed from the runnable CloudStream set at
+ * refresh() time, so installing/enabling/updating an extension after Home loaded must
+ * reload them (previously nothing did, and Home kept "No Home content available").
+ */
+internal fun launchCloudStreamHomeRegistryWatcher(
+    scope: kotlinx.coroutines.CoroutineScope,
+    lastSignature: () -> String?,
+    onRegistryChanged: () -> Unit,
+): kotlinx.coroutines.Job = scope.launch {
+    CloudStreamRepository.uiState
+        .map { state -> cloudStreamHomeRegistrySignature(state.registryRevision, state.plugins) }
+        .distinctUntilChanged()
+        .collect { signature ->
+            if (shouldRefreshHomeForCloudStreamRegistry(lastSignature(), signature)) onRegistryChanged()
+        }
 }

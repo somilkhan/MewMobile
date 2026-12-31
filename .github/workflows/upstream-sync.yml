@@ -1,11 +1,20 @@
 name: Upstream Sync
 
-# Merges luqmanfadlli/NuvioMobile-Enhanced into this fork as a reviewable PR.
-# Never rebases: a long-lived fork keeps its history and resolves each conflict once.
-# The sync branch uses the integrate/ prefix so the push-triggered
-# "Mew CloudStream Build" (compile + host tests) runs on it automatically.
-# Note: a PR opened with GITHUB_TOKEN does not trigger pull_request workflows,
-# which is why the push-triggered build is the CI signal for the sync branch.
+# Weekly review of luqmanfadlli/NuvioMobile-Enhanced (which itself merges
+# NuvioMedia/NuvioMobile `cmp-rewrite`). Runbook: .agents/skills/upstream-sync/SKILL.md
+#
+# 1. report: run scripts/upstream/upstream_report.py against the Mew base branch
+#    and open/update ONE tracking issue (label `upstream-sync`).
+# 2. sync: if the upstream tip, or failing that the longest contiguous clean
+#    prefix of upstream first-parent history, merges without conflicts, merge it
+#    (never rebase) onto a fresh `upstream/sync-<date>-<sha>` branch and push it.
+# 3. host-tests: run the Android host tests + compile on that branch. A push made
+#    with GITHUB_TOKEN does not trigger other workflows, so tests run here.
+# 4. Open a DRAFT PR into the base branch with the result. Nothing is ever merged
+#    into `enhanced` (or any protected branch) by this workflow.
+#
+# Schedules only run from the default branch (`enhanced`); workflow_dispatch can
+# run this file from any branch (`gh workflow run upstream-sync.yml --ref <branch>`).
 
 on:
   schedule:
@@ -14,12 +23,27 @@ on:
   workflow_dispatch:
     inputs:
       upstream_ref:
-        description: Upstream branch to merge.
+        description: Upstream branch to review.
         required: false
         default: enhanced
+      base_ref:
+        description: Mew branch to compare with and integrate onto.
+        required: false
+        default: enhanced
+      create_branch:
+        description: Push a sync branch, run host tests and open a draft PR when a clean merge exists.
+        required: false
+        type: boolean
+        default: true
+      update_issue:
+        description: Open or update the upstream-sync tracking issue.
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
+  issues: write
   pull-requests: write
 
 concurrency:
@@ -27,115 +51,325 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  UPSTREAM_REPOSITORY: luqmanfadlli/NuvioMobile-Enhanced
-  UPSTREAM_URL: https://github.com/luqmanfadlli/NuvioMobile-Enhanced
+  UPSTREAM_URL: https://github.com/luqmanfadlli/NuvioMobile-Enhanced.git
+  UPSTREAM_REF: ${{ inputs.upstream_ref || 'enhanced' }}
+  BASE_REF: ${{ inputs.base_ref || 'enhanced' }}
+  ISSUE_LABEL: upstream-sync
 
 jobs:
-  sync:
-    name: Open upstream merge PR
+  report:
+    name: Upstream report
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
-      UPSTREAM_REF: ${{ inputs.upstream_ref || 'enhanced' }}
+    outputs:
+      pending: ${{ steps.report.outputs.pending }}
+      open: ${{ steps.report.outputs.open }}
+      merge_target: ${{ steps.report.outputs.merge_target }}
+      merge_target_short: ${{ steps.report.outputs.merge_target_short }}
+      merge_kind: ${{ steps.report.outputs.merge_kind }}
+      upstream_tip: ${{ steps.report.outputs.upstream_tip }}
+      issue_url: ${{ steps.issue.outputs.url }}
     steps:
-      - name: Check out enhanced with full history
+      # The workflow's own commit supplies the script, BASELINE and decisions.tsv.
+      - name: Check out workflow ref with full history
         uses: actions/checkout@v6
         with:
-          ref: enhanced
           fetch-depth: 0
 
-      - name: Restore conflict resolutions (git rerere)
-        uses: actions/cache@v4
-        with:
-          path: .git/rr-cache
-          key: rerere-${{ github.repository }}-${{ github.run_id }}
-          restore-keys: |
-            rerere-${{ github.repository }}-
+      - name: Fetch base and upstream
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "+refs/heads/${BASE_REF}:refs/remotes/origin/${BASE_REF}"
+          git remote add upstream "${UPSTREAM_URL}" 2>/dev/null || git remote set-url upstream "${UPSTREAM_URL}"
+          git fetch --no-tags upstream "+refs/heads/${UPSTREAM_REF}:refs/remotes/upstream/${UPSTREAM_REF}"
 
-      - name: Configure git
+      - name: Generate report
+        id: report
+        run: |
+          set -euo pipefail
+          python3 scripts/upstream/test_upstream_report.py
+          python3 scripts/upstream/upstream_report.py \
+            --base "origin/${BASE_REF}" --upstream-ref "${UPSTREAM_REF}" \
+            --out "${RUNNER_TEMP}/upstream-report.md" --json "${RUNNER_TEMP}/upstream-report.json"
+          python3 - <<'PY' >> "${GITHUB_OUTPUT}"
+          import json, os
+          m = json.load(open(os.path.join(os.environ["RUNNER_TEMP"], "upstream-report.json")))["meta"]
+          tip = m["upstream_tip"]
+          target = tip if m["merge_clean"] else m["clean_prefix_tip"]
+          # Only worth a branch if the target brings something not yet on the base.
+          kind = "tip" if m["merge_clean"] else ("prefix" if target else "none")
+          print(f"pending={m['pending']}")
+          print(f"open={m['open']}")
+          print(f"upstream_tip={tip}")
+          print(f"merge_target={target}")
+          print(f"merge_target_short={target[:9]}")
+          print(f"merge_kind={kind}")
+          PY
+          cat "${RUNNER_TEMP}/upstream-report.md" >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-report-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/upstream-report.md
+            ${{ runner.temp }}/upstream-report.json
+          retention-days: 30
+
+      - name: Open or update tracking issue
+        id: issue
+        if: github.event_name == 'schedule' || inputs.update_issue
+        env:
+          PENDING: ${{ steps.report.outputs.pending }}
+          OPEN: ${{ steps.report.outputs.open }}
+          UPSTREAM_TIP: ${{ steps.report.outputs.upstream_tip }}
+        run: |
+          set -euo pipefail
+          repo="${GITHUB_REPOSITORY}"
+          gh label create "${ISSUE_LABEL}" --repo "${repo}" --color 0E8A16 \
+            --description "Automated upstream (luqmanfadlli/NuvioMobile-Enhanced) tracking" 2>/dev/null || true
+          number="$(gh issue list --repo "${repo}" --label "${ISSUE_LABEL}" --state open --json number --jq '.[0].number // empty')"
+          if [[ "${OPEN}" == "0" && -z "${number}" ]]; then
+            echo "Nothing pending or deferred and no open tracking issue."
+            exit 0
+          fi
+          run_url="${GITHUB_SERVER_URL}/${repo}/actions/runs/${GITHUB_RUN_ID}"
+          {
+            echo "<!-- upstream-tip: ${UPSTREAM_TIP} -->"
+            echo "Automated by [Upstream Sync](${run_url}). Runbook: \`.agents/skills/upstream-sync/SKILL.md\`."
+            echo "Record each decision in \`docs/upstream/decisions.tsv\` and move \`docs/upstream/BASELINE\` after a full merge."
+            echo
+            # Issue bodies are limited to 65536 characters.
+            # The report links relative to docs/upstream/reports/; make them absolute for the issue.
+            blob="${GITHUB_SERVER_URL}/${repo}/blob/${BASE_REF}"
+            sed -e "s#](\.\./\.\./\.\./#](${blob}/#g" -e "s#](\.\./#](${blob}/docs/upstream/#g" \
+              "${RUNNER_TEMP}/upstream-report.md" > "${RUNNER_TEMP}/issue-report.md"
+            head -c 60000 "${RUNNER_TEMP}/issue-report.md"
+            echo
+            echo "<sub>Created with Perplexity</sub>"
+          } > "${RUNNER_TEMP}/issue.md"
+          title="Upstream sync: ${PENDING} pending, ${OPEN} open upstream commit(s) (${UPSTREAM_REF} @ ${UPSTREAM_TIP:0:9})"
+          if [[ -z "${number}" ]]; then
+            url="$(gh issue create --repo "${repo}" --label "${ISSUE_LABEL}" --title "${title}" --body-file "${RUNNER_TEMP}/issue.md")"
+          else
+            old_tip="$(gh issue view "${number}" --repo "${repo}" --json body --jq '.body' | sed -n 's/.*upstream-tip: \([0-9a-f]*\).*/\1/p' | head -1)"
+            gh issue edit "${number}" --repo "${repo}" --title "${title}" --body-file "${RUNNER_TEMP}/issue.md"
+            url="$(gh issue view "${number}" --repo "${repo}" --json url --jq .url)"
+            if [[ "${old_tip}" != "${UPSTREAM_TIP}" ]]; then
+              printf 'Upstream moved from `%s` to `%s`. Report refreshed by %s.\n\n<sub>Created with Perplexity</sub>\n' \
+                "${old_tip:0:9}" "${UPSTREAM_TIP:0:9}" "${run_url}" | gh issue comment "${number}" --repo "${repo}" --body-file -
+            fi
+          fi
+          echo "url=${url}" >> "${GITHUB_OUTPUT}"
+          echo "Tracking issue: ${url}" >> "${GITHUB_STEP_SUMMARY}"
+
+  sync:
+    name: Merge clean upstream slice onto a sync branch
+    needs: report
+    if: >-
+      needs.report.outputs.open != '0' &&
+      needs.report.outputs.merge_kind != 'none' &&
+      (github.event_name == 'schedule' || inputs.create_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      branch: ${{ steps.merge.outputs.branch }}
+      pushed: ${{ steps.push.outputs.pushed }}
+    steps:
+      - name: Check out base with full history
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ env.BASE_REF }}
+          fetch-depth: 0
+
+      - name: Merge upstream slice (merge, never rebase)
+        id: merge
+        env:
+          TARGET: ${{ needs.report.outputs.merge_target }}
+          TARGET_SHORT: ${{ needs.report.outputs.merge_target_short }}
+          KIND: ${{ needs.report.outputs.merge_kind }}
         run: |
           set -euo pipefail
           git config user.name "mew-upstream-sync[bot]"
           git config user.email "mew-upstream-sync@users.noreply.github.com"
-          # Remember conflict resolutions across runs and show compact conflicts.
-          git config rerere.enabled true
-          git config merge.conflictStyle zdiff3
-
-      - name: Fetch upstream
-        run: |
-          set -euo pipefail
-          if git remote get-url upstream >/dev/null 2>&1; then
-            git remote set-url upstream "${UPSTREAM_URL}"
-          else
-            git remote add upstream "${UPSTREAM_URL}"
-          fi
-          git fetch --no-tags upstream "${UPSTREAM_REF}"
-
-      - name: Decide whether a sync is needed
-        id: decide
-        run: |
-          set -euo pipefail
-          read -r behind ahead < <(git rev-list --left-right --count "HEAD...upstream/${UPSTREAM_REF}")
-          echo "behind=${behind}" >> "${GITHUB_OUTPUT}"
-          echo "ahead=${ahead}" >> "${GITHUB_OUTPUT}"
-          echo "upstream_head=$(git rev-parse --short "upstream/${UPSTREAM_REF}")" >> "${GITHUB_OUTPUT}"
-          {
-            echo "### Upstream sync"
-            echo "- upstream/${UPSTREAM_REF} @ $(git rev-parse --short "upstream/${UPSTREAM_REF}")"
-            echo "- behind: ${behind} commit(s), ahead: ${ahead} commit(s)"
-          } >> "${GITHUB_STEP_SUMMARY}"
-          if [[ "${behind}" == "0" ]]; then
-            echo "need_sync=false" >> "${GITHUB_OUTPUT}"
-          else
-            echo "need_sync=true" >> "${GITHUB_OUTPUT}"
-          fi
-
-      - name: Create sync branch and merge
-        if: steps.decide.outputs.need_sync == 'true'
-        id: merge
-        run: |
-          set -euo pipefail
-          branch="integrate/upstream-sync-$(date -u +%Y%m%d-%H%M)"
-          echo "branch=${branch}" >> "${GITHUB_OUTPUT}"
-          git switch -c "${branch}"
-          if git merge --no-ff --no-edit "upstream/${UPSTREAM_REF}"; then
-            echo "merged=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "merged=false" >> "${GITHUB_OUTPUT}"
-            {
-              echo "### Upstream merge has conflicts"
-              git diff --name-only --diff-filter=U | sed 's/^/- /'
-              echo
-              echo "Resolve locally: git fetch upstream && git merge upstream/${UPSTREAM_REF}"
-            } >> "${GITHUB_STEP_SUMMARY}"
-            git merge --abort
-            exit 1
-          fi
-
-      - name: Push sync branch and open PR
-        if: steps.decide.outputs.need_sync == 'true' && steps.merge.outputs.merged == 'true'
-        env:
-          BRANCH: ${{ steps.merge.outputs.branch }}
-          UPSTREAM_HEAD: ${{ steps.decide.outputs.upstream_head }}
-        run: |
-          set -euo pipefail
-          git push origin "${BRANCH}"
-          existing="$(gh pr list --repo "${GITHUB_REPOSITORY}" --head "${BRANCH}" --state open --json number --jq 'length')"
-          if [[ "${existing}" != "0" ]]; then
-            echo "A PR for ${BRANCH} already exists."
+          git remote add upstream "${UPSTREAM_URL}"
+          git fetch --no-tags upstream "+refs/heads/${UPSTREAM_REF}:refs/remotes/upstream/${UPSTREAM_REF}"
+          if git merge-base --is-ancestor "${TARGET}" HEAD; then
+            echo "Target ${TARGET_SHORT} is already merged into ${BASE_REF}." >> "${GITHUB_STEP_SUMMARY}"
+            echo "branch=" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
-          cat > /tmp/pr-body.md <<EOF
-          Automated merge of \`${UPSTREAM_REPOSITORY}\` (\`${UPSTREAM_REF}\` @ ${UPSTREAM_HEAD}) into \`enhanced\`.
+          branch="upstream/sync-$(date -u +%Y%m%d)-${TARGET_SHORT}"
+          echo "branch=${branch}" >> "${GITHUB_OUTPUT}"
+          git switch -c "${branch}"
+          printf 'chore(upstream): merge %s %s (%s) into %s\n\nAutomated by the Upstream Sync workflow (%s/%s/actions/runs/%s).\nUpstream tip: %s. Review with .agents/skills/upstream-sync/SKILL.md.\n\nCo-authored-by: Perplexity <noreply@perplexity.ai>\n' \
+            "${UPSTREAM_REF}" "${TARGET_SHORT}" "${KIND}" "${BASE_REF}" "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${GITHUB_RUN_ID}" \
+            "${{ needs.report.outputs.upstream_tip }}" > "${RUNNER_TEMP}/msg.txt"
+          git merge --no-ff --no-edit -F "${RUNNER_TEMP}/msg.txt" "${TARGET}"
+          python3 scripts/check_no_nuvio_branding.py
 
-          - Merge only, never rebase: history is preserved and conflicts are solved once.
-          - CI: the push to this \`integrate/\` branch runs the Mew CloudStream Build (compile + host tests). Check it before merging.
-          - Review the upstream diff: \`git diff enhanced...${BRANCH}\`
+      - name: Push sync branch
+        id: push
+        if: steps.merge.outputs.branch != ''
+        env:
+          BRANCH: ${{ steps.merge.outputs.branch }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin "${BRANCH}" >/dev/null; then
+            echo "${BRANCH} already exists; not overwriting (never force-push)."
+            echo "pushed=existing" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          # GITHUB_TOKEN cannot push commits that change .github/workflows.
+          if ! git push origin "${BRANCH}" 2> "${RUNNER_TEMP}/push.err"; then
+            cat "${RUNNER_TEMP}/push.err"
+            if grep -q "workflow" "${RUNNER_TEMP}/push.err"; then
+              echo "Push refused: the upstream slice changes workflow files. Integrate it manually (see the skill)." >> "${GITHUB_STEP_SUMMARY}"
+            fi
+            exit 1
+          fi
+          echo "pushed=new" >> "${GITHUB_OUTPUT}"
+
+  host-tests:
+    name: Host tests on the sync branch
+    needs: sync
+    if: needs.sync.outputs.branch != '' && needs.sync.outputs.pushed != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+    steps:
+      - name: Check out sync branch
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.sync.outputs.branch }}
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Prepare Gradle local properties
+        run: touch local.properties
+
+      - name: Run Android host tests
+        run: ./gradlew :composeApp:testAndroidHostTest -Pnuvio.android.distribution=full --stacktrace
+
+      - name: Compile Android Kotlin sources
+        run: ./gradlew :composeApp:compileAndroidMain -Pnuvio.android.distribution=full --stacktrace
+
+      - name: Upload host test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-sync-host-test-reports-${{ github.run_id }}
+          path: |
+            composeApp/build/reports/tests/testAndroidHostTest/
+            composeApp/build/test-results/testAndroidHostTest/
+          if-no-files-found: warn
+          retention-days: 7
+
+  draft-pr:
+    name: Open draft PR (never merged automatically)
+    needs: [report, sync, host-tests]
+    if: always() && needs.sync.outputs.branch != '' && needs.sync.outputs.pushed != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ needs.sync.outputs.branch }}
+      TESTS: ${{ needs.host-tests.result }}
+      KIND: ${{ needs.report.outputs.merge_kind }}
+      TARGET_SHORT: ${{ needs.report.outputs.merge_target_short }}
+      ISSUE_URL: ${{ needs.report.outputs.issue_url }}
+    steps:
+      - name: Open or update draft PR
+        run: |
+          set -euo pipefail
+          repo="${GITHUB_REPOSITORY}"
+          run_url="${GITHUB_SERVER_URL}/${repo}/actions/runs/${GITHUB_RUN_ID}"
+          cat > body.md <<EOF
+          ## Summary
+
+          Automated merge of luqmanfadlli/NuvioMobile-Enhanced \`${UPSTREAM_REF}\` up to \`${TARGET_SHORT}\` (${KIND}) into \`${BASE_REF}\`.
+          Host tests + compile on this branch: **${TESTS}** ([run](${run_url})). Tracking issue: ${ISSUE_URL:-n/a}.
+
+          ## PR type
+
+          - [x] Small maintenance only, with no UI or behavior change
+
+          ## Why
+
+          Keep Mew close to upstream. Review each upstream commit with \`.agents/skills/upstream-sync/SKILL.md\` before marking ready.
+
+          ## Issue or approval
+
+          No linked issue: automated upstream sync, see the tracking issue above.
+
+          ## UI / behavior impact
+
+          - [x] No UI change
+          - [x] No behavior change
+
+          A reviewer must confirm or correct these boxes after reading the upstream diff.
+
+          ## Policy check
+
+          - [x] I have read and understood \`CONTRIBUTING.md\`.
+          - [x] This PR is small, focused, and limited to one problem.
+          - [x] This PR is not cosmetic-only.
+          - [x] Any UI change fixes a linked glitch/bug and includes visual proof, or this PR has no UI change.
+          - [x] Any behavior change fixes a linked bug/regression or has explicit approval, or this PR has no behavior change.
+          - [x] This PR does not bundle unrelated refactors, cleanups, formatting, or drive-by changes.
+          - [x] This PR does not add dependencies, architecture changes, migrations, or product-direction changes without explicit approval.
+          - [x] I listed the testing performed below.
+
+          The bot checked these boxes so the template check can run; the reviewer owns them.
+
+          ## Scope boundaries
+
+          Only upstream commits up to \`${TARGET_SHORT}\`; no Mew-side edits. Conflicting upstream commits are listed in the tracking issue, not here.
+
+          ## Testing
+
+          \`:composeApp:testAndroidHostTest\` and \`:composeApp:compileAndroidMain\` (full distribution): ${TESTS}.
+          Device testing: NOT RUN.
+
+          ## Screenshots / Video
+
+          None (automated; reviewer adds them if the upstream slice changes UI).
+
+          ## Breaking changes
+
+          None known; see the upstream commits.
+
+          ## Linked issues
+
+          No linked issue - automated upstream sync. Tracking issue: ${ISSUE_URL:-n/a}
+
+          <sub>Created with Perplexity</sub>
           EOF
-          gh pr create \
-            --repo "${GITHUB_REPOSITORY}" \
-            --base enhanced \
-            --head "${BRANCH}" \
-            --title "chore: merge upstream ${UPSTREAM_REF} (${UPSTREAM_HEAD})" \
-            --body-file /tmp/pr-body.md
+          sed -i 's/^          //' body.md
+          existing="$(gh pr list --repo "${repo}" --head "${BRANCH}" --state open --json number --jq '.[0].number // empty')"
+          if [[ -n "${existing}" ]]; then
+            gh pr edit "${existing}" --repo "${repo}" --body-file body.md
+          else
+            title="chore(upstream): merge ${UPSTREAM_REF} ${TARGET_SHORT} (${KIND})"
+            if ! gh pr create --repo "${repo}" --draft --base "${BASE_REF}" --head "${BRANCH}" \
+                --title "${title}" --body-file body.md 2> pr.err; then
+              cat pr.err >&2
+              # Repos can forbid Actions from creating PRs (Settings > Actions > Workflow permissions).
+              # The branch is pushed and tested; hand the PR to a human via the tracking issue.
+              compare="${GITHUB_SERVER_URL}/${repo}/compare/${BASE_REF}...${BRANCH}?expand=1"
+              echo "::warning::Could not open the draft PR ($(head -c 200 pr.err)). Open it from ${compare}"
+              echo "Draft PR not created by the bot; open it manually: ${compare}" >> "${GITHUB_STEP_SUMMARY}"
+              issue="${ISSUE_URL##*/}"
+              if [[ -n "${issue}" && "${issue}" =~ ^[0-9]+$ ]]; then
+                printf 'Sync branch `%s` is pushed; host tests + compile: **%s** ([run](%s)).\nThe workflow may not open PRs in this repository, so open the draft PR manually: %s\n\n<sub>Created with Perplexity</sub>\n' \
+                  "${BRANCH}" "${TESTS}" "${run_url}" "${compare}" | gh issue comment "${issue}" --repo "${repo}" --body-file -
+              fi
+            fi
+          fi

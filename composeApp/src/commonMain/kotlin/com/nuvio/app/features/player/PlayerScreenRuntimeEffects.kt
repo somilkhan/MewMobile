@@ -175,7 +175,9 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
         delay(startupTimeoutSeconds * 1_000L)
         if (!initialLoadCompleted && errorMessage == null) {
             val message = getString(Res.string.player_error_source_startup_timeout, startupTimeoutSeconds)
-            if (!tryFallbackToNextSourceAfterError(message)) trySportsFallbackAfterError(message)
+            if (!tryFallbackToNextSourceAfterError(message) && !trySportsFallbackAfterError(message)) {
+                tryMewSourceFailover(message, beforeEngineSwitch = false, showErrorWhenExhausted = false) // Mew hook
+            }
         }
     }
 
