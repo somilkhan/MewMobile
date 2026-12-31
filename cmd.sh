@@ -1,3 +1,3 @@
 source /tmp/w/cmd/lib.sh
-search "Breaking Bad"; sleep 3; adb shell input keyevent 111; sleep 25; dump; grep -o 'text="Breaking Bad[^"]*"' u.xml | head -3
-tapx "Breaking Bad" 1; sleep 15; waitfor 'Season' 60; sleep 3; texts 60 | cut -c1-110; shot bbd
+for i in 1 2 3 4; do adb shell input swipe 540 1900 540 900 500; sleep 2; dump; grep -q 'Season 2\|S2\|Episodes' u.xml && break; done
+texts 50 | cut -c1-110; shot bbseason
