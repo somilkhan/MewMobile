@@ -64,6 +64,7 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.mew_home_back_to_top
 import nuvio.composeapp.generated.resources.mew_home_loading
 import nuvio.composeapp.generated.resources.mew_home_shuffle
+import nuvio.composeapp.generated.resources.mew_studio_fb_search
 import org.jetbrains.compose.resources.stringResource
 
 // ---------------------------------------------------------------- Skeleton
