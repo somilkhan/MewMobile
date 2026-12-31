@@ -1,33 +1,35 @@
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-NOTFOUND 'Open details for'
-error: device 'emulator-5554' not found
-shot details_02_Cinematic
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-NOTFOUND 'Open details for'
-error: device 'emulator-5554' not found
-shot details_03_Poster_split
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-NOTFOUND 'Open details for'
-error: device 'emulator-5554' not found
-shot details_04_Immersive_sheet
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-NOTFOUND 'Open details for'
-error: device 'emulator-5554' not found
-shot details_06_Centred_logo
+List of devices attached
+emulator-5554	device
+
+27909 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-headless -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f4b9bc01000 as it is in the protected range from 0x7f4a9bc00000 to 0x7f4b9be00000
+pc_memory_init: above 4g size: 40000000
+INFO         | Monitoring duration of emulator setup.
+WARNING      | The emulator now requires a signed jwt token for gRPC access! Use the -grpc flag if you really want an open unprotected grpc port
+INFO         | Using security allow list from: /usr/local/lib/android/sdk/emulator/lib/emulator_access.json
+INFO         | The active JSON Web Key Sets can be found here: /run/user/1001/avd/running/27909/jwks/dab21a8c-4da7-42ba-8f8e-8a1b5f8e23c3/active.jwk
+INFO         | Scanning /run/user/1001/avd/running/27909/jwks/dab21a8c-4da7-42ba-8f8e-8a1b5f8e23c3 for jwk keys.
+INFO         | Started GRPC server at 127.0.0.1:8554, security: Local, auth: +token
+INFO         | Advertising in: /run/user/1001/avd/running/pid_27909.ini
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+INFO         | Boot completed in 29431 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: ''
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: 'adb: device 'emulator-5554' not found'
+emulator gone, relaunching Thu Dec 31 03:58:58 UTC 2026
+emulator gone, relaunching Thu Dec 31 04:58:50 UTC 2026
+emulator gone, relaunching Thu Dec 31 05:13:56 UTC 2026
+emulator gone, relaunching Thu Dec 31 05:47:56 UTC 2026
+emulator gone, relaunching Thu Dec 31 06:04:01 UTC 2026
+emulator gone, relaunching Thu Dec 31 06:08:23 UTC 2026
+               total        used        free      shared  buff/cache   available
+Mem:           15982        4293        7047          51        5037       11688
+Swap:           3071           0        3071
+/dev/root       145G   74G   72G  51% /
 EXIT=0
