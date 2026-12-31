@@ -1,12 +1,10 @@
 source /tmp/w/cmd/qlib.sh
-revive; fg
-pp(){ dumpprefs | grep -o '"\(hero\|cards\|nav\|details\)":{[^}]*}' | tr '\n' ' '; echo; }
-hp(){ hub; totop; tapx "$1"; sleep 3; s 76_hub_$1; pp; home; sleep 4; s 76_home_$1; }
-hp Premiere
-adb shell am force-stop $P; fg; up3; s 77_home_Premiere_after_restart; pp
-hp Midnight
-hub; for i in 1 2 3; do adb shell input swipe 540 1800 540 900 400; sleep 1.5; done; tapx "Reset look to default"; sleep 2; s 78_reset_dialog; texts 8; tapx "Reset"; sleep 3; s 78_after_reset; texts 6
-echo AFTER-RESET; pp
-home; sleep 4; s 79_home_after_reset
-adb shell am force-stop $P; fg; up3; s 79_home_after_reset_restart; pp
+revive; echo TOP-AFTER-RESET; pp
+vd(){ fg; up3; sleep 2; s $1_home; dump; if grep -q 'text="View Details"' u.xml; then tapx "View Details"; else tapx "Open details for" 0; fi; waitfor 'Cast\|Show More' 45 >/dev/null; sleep 6; s $1_details; adb shell input keyevent 4; sleep 2; }
+inst 52883417501; restore; adb shell dumpsys package $P | grep -m1 versionCode
+launch 4; waitfor "Home source" 45 >/dev/null; sleep 10; vd 80_ENH
+adb shell am force-stop $P
+inst 52940491473; adb shell dumpsys package $P | grep -m1 lastUpdateTime
+launch 4; waitfor "Home source" 45 >/dev/null; sleep 10; vd 81_STUDIO; pp
+setp nav.style=orb >/dev/null 2>&1; launch 4; waitfor "Home source" 45 >/dev/null; sleep 8; s 82_orb_home; tapx "Tester" || tap "Open menu"; sleep 2; s 82_orb_tap; dump; grep -o 'content-desc="[^"]*menu[^"]*"' u.xml
 adb logcat -d | grep -E "FATAL EXCEPTION" -A5 | tail -8
