@@ -1,15 +1,27 @@
-shot 06_details_back
-tq 'Open in external player' at 540 1783
-shot 07_ext
-'' 'Seek backward 10 seconds' [758,440][922,604]
-'' 'Seek forward 10 seconds' [1478,440][1642,604]
+BUFFERING 0 s
+12-31 22:53:30.423 I/MewSourceFailover(26413): Source failed before the first frame, trying CineStream (3/5)
+12-31 22:53:30.700 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=move26.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=4307028
+12-31 22:53:33.935 E/NuvioPlayerDiag(26413): error attempt=1 elapsedMs=3235 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=4307028 bufferedMs=4307028 durationMs=0 message=Source error ca
+12-31 22:53:34.446 I/MewSourceFailover(26413): Source failed before the first frame, trying Bollyflix (4/5)
+12-31 22:53:34.668 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=blue-hat-62d5.somiho3134.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=4307028
+12-31 22:53:38.152 E/NuvioPlayerDiag(26413): error attempt=1 elapsedMs=3483 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=4307028 bufferedMs=4307028 durationMs=0 message=Source error ca
+12-31 22:53:38.663 I/MewSourceFailover(26413): Source failed before the first frame, trying CineStream (5/5)
+12-31 22:53:38.891 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=move26.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=4307028
+12-31 22:53:42.028 E/NuvioPlayerDiag(26413): error attempt=1 elapsedMs=3136 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=4307028 bufferedMs=4307028 durationMs=0 message=Source error ca
+12-31 22:53:43.508 E/NuvioPlayerDiag(26413): mpv_error attempt=2 fileError=loading failed
+shot 08_player
+'' 'Seek backward 10 seconds' [758,569][922,604]
+'' 'Play' [1150,569][1250,572]
+'' 'Seek forward 10 seconds' [1478,569][1642,604]
 'Inception' '' [58,761][317,802]
 '' 'Playback position' [27,802][2373,928]
 '' 'Playback speed 1x' [90,960][153,1023]
 '' 'Fit' [216,960][279,1023]
 '' 'Subtitles' [342,960][405,1023]
 '' 'More controls' [468,960][531,1023]
-'1:11:47 / 00:00' '' [2062,970][2305,1013]
-'Inception' '' [937,472][1462,607]
-'Starting stream…' '' [126,681][2274,717]
+'00:00 / 00:00' '' [2061,970][2305,1013]
+'Playback error' '' [912,190][1488,289]
+'The stream source is blocked or restricted. Try a different source.&#10;&#10;HTTP 403 [loading failed]&#10;tra' '' [561,331][1840,569]
+'Go back' '' [859,654][1542,703]
+'Sources' '' [859,809][1542,858]
 EXIT=0
