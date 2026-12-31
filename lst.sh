@@ -52,3 +52,15 @@ import re;s=open('u.xml').read()
 for n in re.findall(r'<node [^>]*>',s):
   d=re.search(r'content-desc=\"([^\"]*)\"',n).group(1)
   if d in ('Close mini player','Open full screen player'): print('$1',d,re.search(r'bounds=\"([^\"]*)\"',n).group(1))"; }
+pb(){ dump; python3 -c "
+import re,html;s=open('u.xml').read()
+ns=re.findall(r'<node [^>]*>',s)
+for i,n in enumerate(ns):
+  if 'Play best for this device' in n:
+    t=re.search(r' text=\"([^\"]*)\"',ns[i+1]).group(1); print('PLAYBEST[$1]:',html.unescape(t))
+m=re.search(r'text=\"(\d+ OF [^\"]*)\"',s); print('COUNT[$1]:',m.group(1) if m else None)
+c=0
+for n in ns:
+  t=html.unescape(re.search(r' text=\"([^\"]*)\"',n).group(1))
+  b=re.search(r'bounds=\"\[\d+,(\d+)\]',n).group(1)
+  if len(t)>25 and int(b)>950 and c<3: print('  item:',t[:150].replace(chr(10),' | ')); c+=1"; }
