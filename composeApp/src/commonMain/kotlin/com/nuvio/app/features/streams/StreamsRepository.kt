@@ -418,7 +418,7 @@ object StreamsRepository {
                 return StreamAutoPlayEvaluation(stream = ready.firstOrNull(), readyStreams = ready)
             }
 
-            fun evaluateAutoPlay(bingeGroupOnly: Boolean = false): StreamAutoPlayEvaluation =
+            fun evaluateAutoPlayRanked(bingeGroupOnly: Boolean): StreamAutoPlayEvaluation =
                 if (smartAutoPlay && !bingeGroupOnly) {
                     smartRanking()?.let(::smartEvaluation) ?: StreamAutoPlayEvaluation()
                 } else StreamAutoPlaySelector.evaluateAutoPlayStream(
@@ -438,6 +438,9 @@ object StreamsRepository {
                     debridEnabled = debridSettings.canResolvePlayableLinks,
                     activeResolverProviderId = debridSettings.activeResolverProviderId,
                 )
+
+            fun evaluateAutoPlay(bingeGroupOnly: Boolean = false): StreamAutoPlayEvaluation =
+                evaluateAutoPlayRanked(bingeGroupOnly).withSessionFailedSourcesLast() // Mew hook
 
             fun settleAutoPlay(evaluation: StreamAutoPlayEvaluation) {
                 if (autoSelectTriggered) return

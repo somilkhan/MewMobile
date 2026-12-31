@@ -64,6 +64,7 @@ internal fun PlayerScreenRuntime.playReplacementSource(stream: StreamItem, url: 
 internal fun PlayerScreenRuntime.showErrorUnlessSourceFallback(message: String?) {
     if (tryNextUsenetReleaseAfterError(message)) return
     if (tryFallbackToNextSourceAfterError(message)) return
+    if (tryMewSourceFailover(message, beforeEngineSwitch = false)) return // Mew hook
     errorMessage = message
     controlsVisible = !playerControlsLocked
 }
