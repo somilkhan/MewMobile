@@ -2,21 +2,15 @@ tapx 'Search' at 358 2216
 tapx 'Search' at 975 191
 shot 09_search
 text="Avengers Doomsday"
+text="Bollyflix · CloudStream"
+content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p TELESYNC ESub"
+text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p TELESYNC ESub"
 text="CineStream · CloudStream"
 content-desc="Avengers: Doomsday"
 text="Avengers: Doomsday"
 content-desc="Avengers: Doomsday World Premiere"
-text="Avengers: Doomsday World Premiere"
-content-desc="Doomsday Avengers"
-text="Doomsday Avengers"
-NOTFOUND 'Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub'
-shot 10_details
-text="Search"
-content-desc="Search"
-text="Avengers Doomsday"
-content-desc="Clear search"
-text="Searching all providers"
-text="CineStream · CloudStream"
+tapx 'Home' at 176 2216
+tapx 'Avengers: Doomsday' at 207 1659
 ERROR 0 s
 shot 11_play_a
 ERROR 0 s
