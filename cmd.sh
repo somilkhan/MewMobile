@@ -1,3 +1,3 @@
 source /tmp/w/cmd/lib.sh
-for i in 1 2 3 4; do adb shell input swipe 540 1900 540 900 500; sleep 2; dump; grep -q 'Season 2\|S2\|Episodes' u.xml && break; done
-texts 50 | cut -c1-110; shot bbseason
+tapx "Season 2"; sleep 5; dump; grep -o 'text="[0-9]* of [0-9]* episodes"' u.xml; shot s2
+adb shell input swipe 540 1900 540 1300 500; sleep 2; texts 70 | grep -iE "episode|content-desc" | cut -c1-90 | tail -15
