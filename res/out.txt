@@ -1,32 +1,37 @@
-tapx 'Premiere' at 433 970
-shot 76_hub_Premiere
-"hero":{"style":"logo_collapse"} "cards":{"style":"art_only"} "details":{"hero":"centred_logo","body":"magazine"} 
-shot 76_home_Premiere
-FG-relaunch
-shot 77_home_Premiere_after_restart
-"hero":{"style":"logo_collapse"} "cards":{"style":"art_only"} "details":{"hero":"centred_logo","body":"magazine"} 
-tapx 'Midnight' at 891 970
-shot 76_hub_Midnight
-"hero":{"style":"marquee"} "cards":{"style":"meta_line"} "nav":{"style":"split_search"} "details":{"hero":"fixed_backdrop"} 
-shot 76_home_Midnight
-tapx 'Reset look to default' at 408 525
-shot 78_reset_dialog
-text="Reset your look?"
-text="All Studio styles return to the default MewMobile look. Your features, sources and upstream settings stay as they are. You can undo or restore the snapshot later."
-text="Reset"
-text="Cancel"
-tapx 'Reset' at 815 1460
-shot 78_after_reset
-text="CloudStream / CS3"
-text="Repositories, providers and the CloudStream hub"
-text="Presets &amp; reset"
-text="Presets &amp; saved looks"
-text="Apply a complete look in one tap, or go back to the default look."
-text="Reset look to default"
-AFTER-RESET
-"hero":{"style":"marquee"} "cards":{"style":"meta_line"} "nav":{"style":"split_search"} "details":{"hero":"fixed_backdrop"} 
-shot 79_home_after_reset
-FG-relaunch
-shot 79_home_after_reset_restart
-"hero":{"style":"marquee"} "cards":{"style":"meta_line"} "nav":{"style":"split_search"} "details":{"hero":"fixed_backdrop"} 
+TOP-AFTER-RESET
+{'snapshots': [{'id': 'snap-1798711466839', 'name': 'Before reset 2', 'createdAtMillis': 1798711466839, 'look': {'hero': {'style': 'marquee'}, 'cards': {'style': 'meta_line'}, 'nav': {'style': 'split_search'}, 'details': {'hero': 'fixed_backdrop'}, 'meta': {'layout': 'dot_line'}, 'motion': {'intensity': 'standard'}}, 'legacy': {'originalBanner': False, 'posterArtHero': False, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}, {'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}]}
+art=18297250463
+total 269096
+drwxr-xr-x  2 runner runner      4096 Dec 31 10:06 .
+drwxrwxrwt 15 root   root        4096 Dec 31 10:06 ..
+-rw-r--r--  1 runner runner 275542209 Dec 31 02:19 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 307.7 MB/s (1002324 bytes in 0.003s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restored uid=10192
+    versionCode=168 minSdk=24 targetSdk=36
+shot 80_ENH_home
+tapx 'View Details' at 540 1356
+shot 80_ENH_details
+art=18319578948
+total 270144
+drwxr-xr-x  2 runner runner      4096 Dec 31 10:07 .
+drwxrwxrwt 15 root   root        4096 Dec 31 10:07 ..
+-rw-r--r--  1 runner runner 276617835 Dec 31 09:53 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+    lastUpdateTime=2026-12-31 10:07:22
+shot 81_STUDIO_home
+NOTFOUND 'Open details for'
+shot 81_STUDIO_details
+{'snapshots': [{'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}]}
+shot 82_orb_home
+NOTFOUND 'Tester'
+shot 82_orb_tap
 EXIT=0
