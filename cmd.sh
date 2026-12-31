@@ -1,3 +1,4 @@
 source /tmp/w/cmd/dlib.sh
-adb shell cat /data/data/$P/shared_prefs/nuvio_home_catalog_settings.xml | python3 -c "import sys,re,html;s=html.unescape(sys.stdin.read());[print(m) for m in re.findall(r'.{0,60}[Hh]ero.{0,60}',s)]"
-adb shell cat $F | python3 -c "import sys,re,html;s=html.unescape(sys.stdin.read());[print(m) for m in re.findall(r'.{0,40}([Tt]heme|[Ll]ight|mew_studio_payload).{0,200}',s)]; print(re.findall(r'mew_studio_payload_1\">(.*?)<',s,re.S))"
+setp hero.style=marquee >/dev/null 2>&1; launch 25
+for i in 1 2 3; do adb shell input swipe 540 700 540 2000 300; done; sleep 3; s dbg_top
+texts 30
