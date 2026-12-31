@@ -30,6 +30,9 @@ private val log = Logger.withTag("PlayerSourceFallback")
 internal fun PlayerScreenRuntime.playReplacementSource(stream: StreamItem, url: String, videoId: String) {
     saveDirectStreamForReuse(stream, url, videoId, activeSeasonNumber, activeEpisodeNumber)
     if (activeSourceUrl == autoSelectedSourceUrl) autoSelectedSourceUrl = url
+    // Mew hook: an automatic replacement (link refresh, upstream fallback) of a source the Mew
+    // failover started continues its chain; else the chain reset and looped forever (device E2E).
+    if (activeSourceUrl == mewSourceFailover.lastStartedUrl) mewSourceFailover.lastStartedUrl = url
     continueFrom(sourceSwitchPositionMs(stream))
     flushWatchProgress()
     stopActiveP2pStream()
