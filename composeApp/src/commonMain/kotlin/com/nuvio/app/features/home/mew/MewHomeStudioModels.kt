@@ -18,6 +18,7 @@ import com.nuvio.app.features.settings.MewHeroItemsCount
 import com.nuvio.app.features.settings.MewHeroPageIndicator
 import com.nuvio.app.features.settings.MewHeroStyle
 import com.nuvio.app.features.settings.canonical
+import com.nuvio.app.features.settings.isMewStudioStyle
 import com.nuvio.app.features.settings.MewMetaLayout
 import com.nuvio.app.features.settings.MewNavStyle
 import com.nuvio.app.features.settings.MewRowItemCap
