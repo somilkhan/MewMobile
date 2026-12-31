@@ -1,3 +1,2 @@
-source /tmp/w/cmd/dlib.sh
-prof; s dbg2; enh; s dbg3; texts 5
-page "Navigation"; s dbg4; pick "Classic"; texts 3
+adb shell "grep -l -i 'orb' /data/data/com.mew.mobile.debug/shared_prefs/*.xml"
+adb shell "grep -h -i 'studio\|hero\|nav_\|card' /data/data/com.mew.mobile.debug/shared_prefs/*.xml" | cut -c1-200 | head -60
