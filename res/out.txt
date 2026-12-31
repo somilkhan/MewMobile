@@ -1,37 +1,85 @@
-found 'Interstellar (2014)'
-text="Interstellar"
-text="Interstellar"
-text="Interstellar Ella"
-text="Interstellar (2014) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p | 2160p BluRay ESub"
-tap 'Interstellar (2014)' at 207 1659
-content-desc="Back"
-NOTFOUND 'Play'
+tapx 'Play' at 574 1614
 t=10s 
-t=21s 
-t=31s 
-t=42s 
-t=53s 
-t=65s 
-t=76s 
-t=87s 
-t=98s 
-t=109s 
-t=120s 
-t=131s 
-content-desc="Interstellar"
+t=23s 
+t=37s text="00:00 / 00:00" 
+t=50s text="00:00 / 00:00" Playback error text="Sources" 
+t=61s text="00:00 / 00:00" Playback error text="Sources" 
+t=72s text="00:00 / 00:00" Playback error text="Sources" 
+t=83s text="00:00 / 00:00" Playback error text="Sources" 
+t=94s text="00:00 / 00:00" Playback error text="Sources" 
+t=104s text="00:00 / 00:00" Playback error text="Sources" 
+t=115s text="00:00 / 00:00" Playback error text="Sources" 
+t=126s text="00:00 / 00:00" Playback error text="Sources" 
+t=136s text="00:00 / 00:00" Playback error text="Sources" 
+t=147s text="00:00 / 00:00" Playback error text="Sources" 
+t=157s text="00:00 / 00:00" Playback error text="Sources" 
+12-31 01:17:53.910 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=production.fragrant-heart-d5fadnjkckjijci.holos35100.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:17:53.915 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=5 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:17:54.635 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=still-recipe-4192.wakot88064.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:17:54.651 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=16 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:17:58.614 E/ExoPlayerImplInternal(22438):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 01:17:58.658 E/NuvioPlayerDiag(22438): error attempt=1 elapsedMs=4013 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 01:17:58.658 E/NuvioPlayerDiag(22438): androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 01:17:58.658 E/NuvioPlayerDiag(22438): Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 500
+12-31 01:17:58.732 I/NuvioPlayerDiag(22438): state=IDLE attempt=1 elapsedMs=4084 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 01:17:59.289 I/MewSourceFailover(22438): Source failed before the first frame, trying Bollyflix (3/5)
+12-31 01:18:00.378 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=still-recipe-4192.wakot88064.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:18:00.401 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=24 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:18:01.466 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=holy-hat-f878ddad.fayov69081.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:18:01.490 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=23 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:18:05.855 E/ExoPlayerImplInternal(22438):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 01:18:05.862 E/NuvioPlayerDiag(22438): error attempt=1 elapsedMs=4396 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 01:18:05.862 E/NuvioPlayerDiag(22438): androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 01:18:05.862 E/NuvioPlayerDiag(22438): Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 500
+12-31 01:18:05.878 I/NuvioPlayerDiag(22438): state=IDLE attempt=1 elapsedMs=4414 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 01:18:06.410 I/MewSourceFailover(22438): Source failed before the first frame, trying Bollyflix (4/5)
+12-31 01:18:06.731 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=holy-hat-f878ddad.fayov69081.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:18:06.744 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=14 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:18:07.103 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=soft-pond-50c1.joker44.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:18:07.111 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=8 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:18:10.953 E/ExoPlayerImplInternal(22438):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 01:18:10.959 E/NuvioPlayerDiag(22438): error attempt=1 elapsedMs=3856 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 01:18:10.959 E/NuvioPlayerDiag(22438): androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 01:18:10.959 E/NuvioPlayerDiag(22438): Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 500
+12-31 01:18:10.964 I/NuvioPlayerDiag(22438): state=IDLE attempt=1 elapsedMs=3862 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 01:18:11.485 I/MewSourceFailover(22438): Source failed before the first frame, trying Bollyflix (5/5)
+12-31 01:18:11.737 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=soft-pond-50c1.joker44.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:18:11.768 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=30 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:18:12.063 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=production.shrill-hat-9db8ddad.wogin499185429.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:18:12.079 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=17 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:18:15.904 E/ExoPlayerImplInternal(22438):   androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 01:18:15.910 E/NuvioPlayerDiag(22438): error attempt=1 elapsedMs=3847 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 01:18:15.910 E/NuvioPlayerDiag(22438): androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 01:18:15.910 E/NuvioPlayerDiag(22438): Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 500
+12-31 01:18:15.919 I/NuvioPlayerDiag(22438): state=IDLE attempt=1 elapsedMs=3856 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 01:18:16.187 I/NuvioPlayerDiag(22438): mpv_prepare_begin attempt=1 source=scheme=https,host=production.shrill-hat-9db8ddad.wogin499185429.workers.dev,port=-1,loopback=false audioSource=false
+12-31 01:18:16.219 W/NuvioPlayerDiag(22438): mpv_log level=30 prefix=cplayer message=Option af-remove: item label @nuvio_night not found. 
+12-31 01:18:16.588 I/NuvioPlayerDiag(22438): mpv_prepare_begin attempt=2 source=scheme=https,host=production.shrill-hat-9db8ddad.wogin499185429.workers.dev,port=-1,loopback=false audioSource=false
+12-31 01:18:16.769 W/NuvioPlayerDiag(22438): mpv_log level=20 prefix=vo/gpu-next/libplacebo message=libplacebo compiled without LittleCMS 2 support! 
+12-31 01:18:17.681 I/NuvioPlayerDiag(22438): mpv_event=START_FILE attempt=2 elapsedMs=1094
+12-31 01:18:17.753 W/NuvioPlayerDiag(22438): mpv_log level=30 prefix=cplayer message=Option af-remove: item label @nuvio_night not found. 
+12-31 01:18:18.270 W/NuvioPlayerDiag(22438): mpv_log level=20 prefix=curl message=HTTP error 500 
+12-31 01:18:18.278 W/NuvioPlayerDiag(22438): mpv_log level=20 prefix=stream message=Failed to open https://production.shrill-hat-9db8ddad.wogin499185429.workers.dev/f37f06df4574eee312f69ca9f5ce10f5/new12.gdflix.io/Interstellar%20(2014)%20IMAX%2
+12-31 01:18:18.292 W/NuvioPlayerDiag(22438): mpv_event=END_FILE attempt=2 elapsedMs=1705 positionMs=0 bufferedMs=0 durationMs=0 eof=false data={"reason":"error","playlist_entry_id":1,"event":"end-file","file_error":"loading failed"}
+12-31 01:18:18.295 E/NuvioPlayerDiag(22438): mpv_error attempt=2 fileError=loading failed
+12-31 01:19:43.794 I/MewMobile(22438): cs-load-links-result provider=CineTmdb completed=false returned=timeout links=84 subtitles=142
+content-desc="Picture in Picture"
+content-desc="Watch in portrait"
+content-desc="Watch party"
+content-desc="Player buttons"
+content-desc="Lock player controls"
+content-desc="Close player"
+content-desc="Seek backward 10 seconds"
+content-desc="Seek forward 10 seconds"
 text="Interstellar"
-text="via Bollyflix · CloudStream"
-text="Play"
-content-desc="Download"
-content-desc="Open in external player"
-content-desc="Mark as watched"
-content-desc="Add to library"
-text="2014"
-content-desc="IMDb"
-text="8.7"
-text="With humanity teetering on the brink of extinction, a group of astronauts travels through a wormhole in search of another inhabitable planet."
-text="Movie Details"
-text="Release Info"
-text="2014"
-content-desc="Back"
+content-desc="Playback position"
+content-desc="Playback speed 1x"
+content-desc="Fit"
+content-desc="Subtitles"
+content-desc="More controls"
+text="00:00 / 00:00"
+text="Playback error"
+text="The stream server is currently unavailable. Try a different source.&#10;&#10;HTTP 500 [loading failed]"
+text="Go back"
+text="Sources"
 EXIT=0
