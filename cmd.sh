@@ -1,9 +1,11 @@
 source /tmp/w/cmd/dlib.sh
-hs hero.style=banner_strip; s hero_08_Banner_strip
-for o in caption_overlay:Caption_overlay progress:Progress art_only:Art_only; do
-  hs hero.style=classic cards.style=${o%%:*}; sw 1700 700 800; s cards_${o#*:}
-done
-hs cards.style=classic
-for o in classic:Classic split_search:Split_search expanding_label:Expanding_label icon_dock:Icon_dock; do
+for o in minimal_underline:Docked_bar side_rail:Side_rail orb:Orb; do
   hs nav.style=${o%%:*}; s nav_${o#*:}
 done
+sethero false; hs nav.style=classic hero.style=classic; s hero_01_Off
+sethero false; hs hero.style=marquee; s hero_11_ShowHeroOFF_plus_Cinematic
+sethero true
+adb logcat -c
+setp hero.style=mosaic >/dev/null 2>&1; launch 4; waitfor "Home source" 45 >/dev/null; sleep 8; adb shell dumpsys meminfo $P | grep -E "TOTAL|Graphics" | head -3; up3; sleep 3; up3; s hero_10_Mosaic
+adb shell dumpsys meminfo $P | grep -E "TOTAL|Graphics" | head -3
+adb logcat -d | grep -iE "FATAL|AndroidRuntime|lowmemory|lmkd|OutOfMemory" | tail -20
