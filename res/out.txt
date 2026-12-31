@@ -1,49 +1,19 @@
-<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-    <string name="enhanced_settings_payload_1">{&quot;enhancedHomeFeaturesEnabled&quot;:true,&quot;nuvioConciergeEnabled&quot;:true,&quot;smartResumeEnabled&quot;:true,&quot;releaseRadarHomeSignalsEnabled&quot;:true,&quot;profileStatsEnabled&quot;:true,&quot;liveTvEnabled&quot;:true,&quot;streamSourcePinningEnabled&quot;:false,&quot;backgroundStreamPrefetchEnabled&quot;:false,&quot;seasonBatchDownloadEnabled&quot;:false,&quot;nuvioReadEnabled&quot;:false,&quot;cinematicDetailHeaderEnabled&quot;:false,&quot;cinematicHeaderContentMode&quot;:&quot;Productions&quot;,&quot;heroDisplayMode&quot;:&quot;Balanced&quot;,&quot;heroArtworkSource&quot;:&quot;Backdrop&quot;,&quot;posterArtHeroEnabled&quot;:false,&quot;streamingShowcaseHeroEnabled&quot;:false,&quot;streamingShowcaseVideoPreviewEnabled&quot;:true,&quot;streamingShowcaseVideoPreviewSoundEnabled&quot;:true,&quot;compactHeroMetadata&quot;:true,&quot;showHeroRatings&quot;:true,&quot;ratingsAboveMetadata&quot;:false,&quot;showHeroOverview&quot;:false,&quot;showHeroDetailsButton&quot;:true,&quot;originalNuvioHeroBannerEnabled&quot;:false,&quot;heroRefreshHapticsEnabled&quot;:true,&quot;smartShelvesEnabled&quot;:false,&quot;releaseRadarDigestEnabled&quot;:false,&quot;quietHomeModeEnabled&quot;:false,&quot;cloudStreamOnHome&quot;:&quot;Auto&quot;,&quot;cloudStreamAutoPlayEnabled&quot;:true,&quot;libraryHealthEnabled&quot;:false,&quot;statusBarVisible&quot;:true,&quot;playerStatusOverlayEnabled&quot;:false,&quot;subtitleSelectorStyle&quot;:&quot;Enhanced&quot;,&quot;audioSelectorStyle&quot;:&quot;Enhanced&quot;,&quot;nextEpisodeButtonEnabled&quot;:false,&quot;showContinueWatchingReadyBadge&quot;:true,&quot;releaseRadarLibraryOnly&quot;:true,&quot;releaseRadarWindowDays&quot;:30,&quot;releaseRadarContentFilter&quot;:&quot;All&quot;,&quot;featureHighlightsEnabled&quot;:true,&quot;livePreviewEnabled&quot;:true,&quot;discordWelcomeSeen&quot;:false,&quot;seenFeatureIds&quot;:[&quot;home_experience_controls&quot;,&quot;smart_resume_2&quot;,&quot;backup_import&quot;,&quot;feature_highlights&quot;,&quot;live_tv_controls&quot;,&quot;contact_support&quot;,&quot;hero_experience_controls&quot;,&quot;release_radar_filters&quot;,&quot;detail_experience_controls&quot;,&quot;player_status_overlay&quot;,&quot;subtitle_sync_menu_v3&quot;,&quot;subtitle_selector_style_v1&quot;,&quot;audio_selector_style_v1&quot;,&quot;next_episode_button_v1&quot;,&quot;player_time_overlay_v3&quot;,&quot;persistent_episode_shuffle_v3&quot;,&quot;status_bar_visibility&quot;,&quot;network_controls&quot;,&quot;community_links&quot;,&quot;premium_labs&quot;,&quot;smart_shelf_composer&quot;,&quot;release_radar_digest&quot;,&quot;quiet_home_mode&quot;,&quot;library_health&quot;,&quot;stream_source_pinning&quot;,&quot;background_stream_prefetch&quot;,&quot;content_warnings&quot;],&quot;heroOverviewUserConfigured&quot;:false}</string>
-    <string name="mew_studio_payload_1">...</string>
-</map>
-<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-    <string name="catalog_settings_payload_1">{&quot;heroEnabled&quot;:true,&quot;heroStyle&quot;:&quot;full_bleed&quot;,&quot;heroTrailerPlaybackEnabled&quot;:false,&quot;heroTrailerStartDelaySeconds&quot;:0,&quot;heroTrailerStartUnmuted&quot;:false,&quot;heroAutoScrollEnabled&quot;:true,&quot;heroMotionPreviewEnabled&quot;:false,&quot;showCatalogType&quot;:true,&quot;hideUnreleasedContent&quot;:false,&quot;followAddonsOrder&quot;:false,&quot;items&quot;:[],&quot;heroSourcesChosen&quot;:false}</string>
-</map>
-
-shot 83_STUDIO_home_wait25
-text="Continue Watching"
-content-desc="Breaking Bad"
-text="S2 E2"
-text="Breaking Bad"
-text="Grilled"
-text="39m left"
-content-desc="Interstellar"
-text="Interstellar"
-text="Home"
-content-desc="View All"
-content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Bollywood Movies"
-content-desc="View All"
-content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-content-desc="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-content-desc="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Hollywood Movies"
-shot 83_STUDIO_home_wait45
-art=18297250463
-total 269096
-drwxr-xr-x  2 runner runner      4096 Dec 31 10:11 .
-drwxrwxrwt 15 root   root        4096 Dec 31 10:11 ..
--rw-r--r--  1 runner runner 275542209 Dec 31 02:19 androidApp-full-debug.apk
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 788.4 MB/s (1002324 bytes in 0.001s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restored uid=10192
+shot 85_ENH_restored_home
+art=18319578948
+total 270144
+drwxr-xr-x  2 runner runner      4096 Dec 31 10:13 .
+drwxrwxrwt 15 root   root        4096 Dec 31 10:13 ..
+-rw-r--r--  1 runner runner 276617835 Dec 31 09:53 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
-shot 84_ENH_home_sameData
+shot 86_STUDIO_upgraded_home
 text="Continue Watching"
 content-desc="Breaking Bad"
 text="S2 E2"
@@ -56,22 +26,7 @@ text="Home"
 content-desc="View All"
 content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
 text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Bollywood Movies"
-content-desc="View All"
-content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-content-desc="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-content-desc="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Hollywood Movies"
-<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-    <string name="enhanced_settings_payload_1">{&quot;enhancedHomeFeaturesEnabled&quot;:true,&quot;nuvioConciergeEnabled&quot;:true,&quot;smartResumeEnabled&quot;:true,&quot;releaseRadarHomeSignalsEnabled&quot;:true,&quot;profileStatsEnabled&quot;:true,&quot;liveTvEnabled&quot;:true,&quot;streamSourcePinningEnabled&quot;:false,&quot;backgroundStreamPrefetchEnabled&quot;:false,&quot;seasonBatchDownloadEnabled&quot;:false,&quot;nuvioReadEnabled&quot;:false,&quot;cinematicDetailHeaderEnabled&quot;:false,&quot;cinematicHeaderContentMode&quot;:&quot;Productions&quot;,&quot;heroDisplayMode&quot;:&quot;Balanced&quot;,&quot;heroArtworkSource&quot;:&quot;Backdrop&quot;,&quot;posterArtHeroEnabled&quot;:false,&quot;streamingShowcaseHeroEnabled&quot;:false,&quot;streamingShowcaseVideoPreviewEnabled&quot;:true,&quot;streamingShowcaseVideoPreviewSoundEnabled&quot;:true,&quot;compactHeroMetadata&quot;:true,&quot;showHeroRatings&quot;:true,&quot;ratingsAboveMetadata&quot;:false,&quot;showHeroOverview&quot;:false,&quot;showHeroDetailsButton&quot;:true,&quot;originalNuvioHeroBannerEnabled&quot;:false,&quot;heroRefreshHapticsEnabled&quot;:true,&quot;smartShelvesEnabled&quot;:false,&quot;releaseRadarDigestEnabled&quot;:false,&quot;quietHomeModeEnabled&quot;:false,&quot;cloudStreamOnHome&quot;:&quot;Auto&quot;,&quot;cloudStreamAutoPlayEnabled&quot;:true,&quot;libraryHealthEnabled&quot;:false,&quot;statusBarVisible&quot;:true,&quot;playerStatusOverlayEnabled&quot;:false,&quot;subtitleSelectorStyle&quot;:&quot;Enhanced&quot;,&quot;audioSelectorStyle&quot;:&quot;Enhanced&quot;,&quot;nextEpisodeButtonEnabled&quot;:false,&quot;showContinueWatchingReadyBadge&quot;:true,&quot;releaseRadarLibraryOnly&quot;:true,&quot;releaseRadarWindowDays&quot;:30,&quot;releaseRadarContentFilter&quot;:&quot;All&quot;,&quot;featureHighlightsEnabled&quot;:true,&quot;livePreviewEnabled&quot;:true,&quot;discordWelcomeSeen&quot;:false,&quot;seenFeatureIds&quot;:[&quot;home_experience_controls&quot;,&quot;smart_resume_2&quot;,&quot;backup_import&quot;,&quot;feature_highlights&quot;,&quot;live_tv_controls&quot;,&quot;contact_support&quot;,&quot;hero_experience_controls&quot;,&quot;release_radar_filters&quot;,&quot;detail_experience_controls&quot;,&quot;player_status_overlay&quot;,&quot;subtitle_sync_menu_v3&quot;,&quot;subtitle_selector_style_v1&quot;,&quot;audio_selector_style_v1&quot;,&quot;next_episode_button_v1&quot;,&quot;player_time_overlay_v3&quot;,&quot;persistent_episode_shuffle_v3&quot;,&quot;status_bar_visibility&quot;,&quot;network_controls&quot;,&quot;community_links&quot;,&quot;premium_labs&quot;,&quot;smart_shelf_composer&quot;,&quot;release_radar_digest&quot;,&quot;quiet_home_mode&quot;,&quot;library_health&quot;,&quot;stream_source_pinning&quot;,&quot;background_stream_prefetch&quot;,&quot;content_warnings&quot;],&quot;heroOverviewUserConfigured&quot;:false}</string>
-    <string name="mew_studio_payload_1">...</string>
-</map>
+150320 /tmp/w/out/studio_v2_e2e/prefs/enh_restored.txt
+150320 /tmp/w/out/studio_v2_e2e/prefs/studio_upgraded.txt
+300640 total
 EXIT=0
