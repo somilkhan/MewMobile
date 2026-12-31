@@ -1,24 +1,31 @@
-tapx 'Search' at 477 196
-tq 'Search' at 477 196
-tapx 'Clear search' at 975 355
-rowcard 207 931 Dune:_Part_Two
-shot 16_details_dune
-text="via CineStream · CloudStream"
-text="Play"
-tq 'Play' at 574 1614
-shot 17_dune_streams
-'' 'Seek backward 10 seconds' [758,569][922,604]
-'' 'Seek forward 10 seconds' [1478,569][1642,604]
-'Dune: Part Two' '' [58,761][466,802]
-'' 'Playback position' [27,802][2373,928]
-'' 'Playback speed 1x' [90,960][153,1023]
-'' 'Fit' [216,960][279,1023]
-'' 'Subtitles' [342,960][405,1023]
-'' 'More controls' [468,960][531,1023]
-'00:00 / 00:00' '' [2061,970][2305,1013]
-'Playback error' '' [912,190][1488,289]
-'The stream source is blocked or restricted. Try a different source.&#10;&#10;HTTP 403 [loading failed]&#10;tra' '' [561,331][1840,569]
-'Go back' '' [859,654][1542,703]
-'Sources' '' [859,809][1542,858]
-BUFFERING 0 s
+12-31 23:00:31.324 D/StreamsRepo(26413): Found 0 addons for stream type=movie id=cloudstream:79:https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStreamnuvio-cs-api:26:com.megix
+12-31 23:00:36.426 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 23:00:40.859 I/MewSourceFailover(26413): Source failed before the first frame, trying CineStream (2/5)
+12-31 23:00:41.344 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 23:00:45.609 I/MewSourceFailover(26413): Source failed before the first frame, trying MoviesDrive (3/5)
+12-31 23:00:47.375 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=old-resonance-1076.pixovev8821914.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matros
+12-31 23:00:56.112 I/MewSourceFailover(26413): Source failed before the first frame, trying MoviesDrive (4/5)
+12-31 23:00:56.357 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=index.cdn-utube.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs
+12-31 23:01:04.774 I/MewSourceFailover(26413): Source failed before the first frame, trying CineStream (5/5)
+12-31 23:01:05.105 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+tq 'Go back' at 1200 678
+shot 18_after_goback
+'' 'Dune: Part Two' [0,0][1080,1436]
+'' 'Dune: Part Two logo' [244,1141][836,1351]
+'Science Fiction • Adventure' '' [303,1372][778,1415]
+'via CineStream · CloudStream' '' [73,1473][568,1509]
+'Play' '' [539,1588][610,1641]
+'' 'Download' [240,1752][303,1815]
+'' 'Open in external player' [419,1752][482,1815]
+'' 'Mark as watched' [598,1752][661,1815]
+'' 'Add to library' [780,1755][838,1813]
+'2024' '' [47,1910][151,1959]
+'2h 47m' '' [188,1910][332,1959]
+'PG-13' '' [390,1916][492,1952]
+'' 'IMDb' [550,1914][629,1956]
+'8.1' '' [642,1910][695,1959]
+'Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a path of revenge a' '' [47,1995][1033,2154]
+'Show More' '' [79,2186][273,2229]
+'Cast' '' [47,2302][163,2363]
+'' 'Back' [58,175][111,228]
 EXIT=0
