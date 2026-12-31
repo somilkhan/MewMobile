@@ -1131,7 +1131,12 @@ private fun LazyListScope.streamSection(
                     }
                 },
                 onLongClick = {
-                    if (stream.playableDirectUrl != null || stream.shouldOpenExternally || stream.isAddonDebridCandidate) {
+                    if (
+                        stream.playableDirectUrl != null ||
+                        stream.shouldOpenExternally ||
+                        stream.isAddonDebridCandidate ||
+                        stream.needsServerPreparation
+                    ) {
                         onStreamLongPress(stream)
                     }
                 },
@@ -1695,7 +1700,7 @@ internal fun StreamSearchEmptyBlock(modifier: Modifier = Modifier) {
 /** The source name to show; the downloaded copy is labelled here because it's built outside composition. */
 @Composable
 internal fun AddonStreamGroup.displayName(): String {
-    val name = displayAddonName(addonId, addonName)
+    val name = displayName ?: displayAddonName(addonId, addonName)
     return if (isCloudStreamGroup) "$name · CS3" else name
 }
 

@@ -1,6 +1,6 @@
 package com.nuvio.app.features.addons
 
-import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.core.build.appUserAgent
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.HttpTimeout
@@ -31,9 +31,7 @@ import platform.Foundation.NSUserDefaults
 actual object AddonStorage {
     private const val addonUrlsKey = "installed_manifest_urls"
     private const val addonEnabledStatesKey = "installed_manifest_enabled_states"
-    private const val addonKnownVersionsKey = "installed_manifest_known_versions"
-    private const val addonPendingVersionsKey = "installed_manifest_pending_version_changes"
-    private const val addonPendingRemoteSyncKey = "pending_remote_sync"
+    private const val pendingEditsKey = "pending_addon_edits"
 
     actual fun loadInstalledAddonUrls(profileId: Int): List<String> =
         NSUserDefaults.standardUserDefaults
@@ -64,37 +62,11 @@ actual object AddonStorage {
         NSUserDefaults.standardUserDefaults.setObject(payload, forKey = "${addonEnabledStatesKey}_$profileId")
     }
 
-    actual fun loadKnownAddonVersions(profileId: Int): Map<String, String> =
-        NSUserDefaults.standardUserDefaults.stringForKey("${addonKnownVersionsKey}_$profileId").orEmpty()
-            .lineSequence().mapNotNull { line ->
-                val url = line.substringBefore("\t").trim()
-                val version = line.substringAfter("\t", "").trim()
-                if (url.isNotEmpty() && version.isNotEmpty()) url to version else null
-            }.toMap()
+    actual fun loadPendingEdits(profileId: Int): String? =
+        NSUserDefaults.standardUserDefaults.stringForKey("${pendingEditsKey}_$profileId")
 
-    actual fun saveKnownAddonVersions(profileId: Int, versions: Map<String, String>) {
-        val payload = versions.entries.joinToString(separator = "\n") { (url, version) -> "$url\t$version" }
-        NSUserDefaults.standardUserDefaults.setObject(payload, forKey = "${addonKnownVersionsKey}_$profileId")
-    }
-
-    actual fun loadPendingAddonVersionChanges(profileId: Int): Map<String, String> =
-        NSUserDefaults.standardUserDefaults.stringForKey("${addonPendingVersionsKey}_$profileId").orEmpty()
-            .lineSequence().mapNotNull { line ->
-                val url = line.substringBefore("\t").trim()
-                val version = line.substringAfter("\t", "").trim()
-                if (url.isNotEmpty() && version.isNotEmpty()) url to version else null
-            }.toMap()
-
-    actual fun savePendingAddonVersionChanges(profileId: Int, changes: Map<String, String>) {
-        val payload = changes.entries.joinToString(separator = "\n") { (url, version) -> "$url\t$version" }
-        NSUserDefaults.standardUserDefaults.setObject(payload, forKey = "${addonPendingVersionsKey}_$profileId")
-    }
-    
-    actual fun hasPendingRemoteSync(profileId: Int): Boolean =
-        NSUserDefaults.standardUserDefaults.boolForKey("${addonPendingRemoteSyncKey}_$profileId")
-
-    actual fun setPendingRemoteSync(profileId: Int, pending: Boolean) {
-        NSUserDefaults.standardUserDefaults.setBool(pending, forKey = "${addonPendingRemoteSyncKey}_$profileId")
+    actual fun savePendingEdits(profileId: Int, payload: String?) {
+        NSUserDefaults.standardUserDefaults.setObject(payload, forKey = "${pendingEditsKey}_$profileId")
     }
 }
 
@@ -118,7 +90,7 @@ private val addonHttpClient = HttpClient(Darwin) {
     defaultRequest {
         // Ktor otherwise sends its own `ktor-client` User-Agent; add-ons use
         // the Nuvio identity to decide which stream variants a client can play.
-        header(HttpHeaders.UserAgent, "Nuvio/${AppVersionConfig.VERSION_NAME.ifBlank { "dev" }}")
+        if (headers[HttpHeaders.UserAgent] == null) header(HttpHeaders.UserAgent, appUserAgent)
     }
 }
 

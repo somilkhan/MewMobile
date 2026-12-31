@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.settings.AppBrandWordmark
-import com.nuvio.app.features.settings.AppIconOption
 import com.nuvio.app.features.settings.AppIconRepository
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,6 +38,7 @@ import kotlin.math.sin
 
 internal const val AppIntroMinDurationMs = 1300L
 internal const val AppLaunchIntroMaxDurationMs = 5000L
+internal val LaunchBackgroundColor = Color(0xFF0D0D0D)
 
 @Composable
 internal fun AppIntroContent(
@@ -85,7 +85,7 @@ internal fun AppIntroContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.nuvio.colors.background),
+            .background(LaunchBackgroundColor),
         contentAlignment = Alignment.Center,
     ) {
         val accent = MaterialTheme.nuvio.colors.accent
@@ -126,14 +126,13 @@ private fun LaunchIntroContent(modifier: Modifier, onIntroFinished: () -> Unit) 
         AppIconRepository.ensureLoaded()
         AppIconRepository.state
     }.collectAsStateWithLifecycle()
-    val launchIcon = if (isIos) AppIconOption.ORIGINAL else iconState.selected
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.nuvio.colors.background),
+            .background(LaunchBackgroundColor),
         contentAlignment = Alignment.Center,
     ) {
-        CompositionLocalProvider(LocalLaunchIcon provides launchIcon) {
+        CompositionLocalProvider(LocalLaunchIcon provides iconState.selected) {
             LaunchAnimation(onFinished = onIntroFinished)
         }
     }

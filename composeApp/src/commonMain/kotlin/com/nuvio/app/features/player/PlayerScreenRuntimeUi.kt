@@ -195,7 +195,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 streamType = resolvingStreamType,
                 forceHls = forceHlsForResolve,
             )
-        val waitForQuality = shouldInspectQuality && !isLiveTvPlayback
+        val waitForQuality = shouldInspectQuality && !isLiveSource
         activePlaybackSourceUrl = if (waitForQuality) null else activeSourceUrl
         playerQualityState = PlayerQualitySelectionState(
             isLoading = waitForQuality,
@@ -239,7 +239,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                 return@LaunchedEffect
             }
 
-            if (isLiveTvPlayback) {
+            if (isLiveSource) {
                 playerQualityState = resolved.copy(recommendedVariantId = null)
                 if (selectedPlayerQualityId == null) activePlaybackSourceUrl = resolvingSourceUrl
             } else {
@@ -386,7 +386,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                     playbackEngine = playbackEngineOverride ?: resolvedAutoEngine,
                     animeContent = animeContentState.value,
                     discPlaybackEnabled = !isLiveTvPlayback && !parentMetaType.equals("live", ignoreCase = true),
-                    liveStream = isLiveTvPlayback,
+                    liveStream = isLiveSource,
                     controlsVisible = playerSettingsUiState.liftSubtitlesWithControls &&
                         controlsVisible && !playerControlsLocked && !isInPip && fold == null,
                     onInitialPositionHandled = { key, handled ->
@@ -406,13 +406,16 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                         refreshAudioTracksIfChanged()
                         if (!snapshot.isLoading) initialLoadCompleted = true
                         if (snapshot.isPlaying && !snapshot.isLoading) UsenetPlayback.onFirstFrame(activeSourceUrl)
-                        if (snapshot.isEnded) {
+                        if (snapshot.isEnded && !trySportsFallbackAfterEnd()) {
                             shouldPlay = false
                             controlsVisible = !playerControlsLocked
                         }
                     },
                     onError = { message ->
                         if (!active.value || playbackKey != activePlaybackKey) return@PlatformPlayerSurface
+                        if (message != null && initialLoadCompleted && trySportsFallbackAfterError(message)) {
+                            return@PlatformPlayerSurface
+                        }
                         if (message != null && tryRefreshExpiredLinkAfterError(message)) {
                             return@PlatformPlayerSurface
                         }
@@ -426,6 +429,9 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                         // Engine failover is decided here, driven by its own player setting;
                         // the engine's own decoder/MIME retries have already been tried.
                         if (message != null && maybeFailoverPlaybackEngine(resolvedAutoEngine)) {
+                            return@PlatformPlayerSurface
+                        }
+                        if (message != null && trySportsFallbackAfterError(message)) {
                             return@PlatformPlayerSurface
                         }
                         if (message != null && tryMewSourceFailover(message, beforeEngineSwitch = false)) return@PlatformPlayerSurface // Mew hook
@@ -809,6 +815,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
                 { showUserRatingSheet = true }
             } else null,
             userRating = userRating,
+            sleepTimer = sleepTimerControl(),
             onVideoSettingsClick = if (isIos || isAnimePlayback) {
                 {
                     showVideoSettingsModal = true
@@ -817,7 +824,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             } else {
                 null
             },
-            onSourcesClick = if (!isLiveTvPlayback && activeVideoId != null) {
+            onSourcesClick = if ((!isLiveTvPlayback || sportsSession?.hasSources == true) && sourcesVideoId != null) {
                 {
                     openSourcesPanel()
                 }
@@ -841,6 +848,11 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             onLiveChannelsClick = if (isLiveTvPlayback) {
                 {
                     showLiveChannelsPanel = true
+                }
+            } else null,
+            onMatchDetailsClick = if (sportsSession?.hasMatchDetails == true) {
+                {
+                    openMatchPanel()
                 }
             } else null,
             qualityLabel = playerQualityControlLabel(),
@@ -934,7 +946,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
                     }
                     finishTimelineScrub(targetMs)
                     playerController?.seekTo(targetMs)
-                    scheduleProgressSyncAfterSeek()
+                    scheduleProgressSyncAfterSeek(targetMs)
                     publishPartyPlayback(positionMs = targetMs)
                 }
             },
@@ -1048,7 +1060,7 @@ private fun BoxScope.RenderPlaybackOverlays(
                             "startSec=${interval.startTime} endSec=${interval.endTime}",
                     )
                     playerController?.seekTo(seekMs)
-                    scheduleProgressSyncAfterSeek()
+                    scheduleProgressSyncAfterSeek(seekMs)
                     publishPartyPlayback(positionMs = seekMs)
                     skipIntervalDismissed = true
                 }
@@ -1196,6 +1208,16 @@ private fun PlayerScreenRuntime.RenderPlayerModals() {
         }
     }
 
+    sportsSession?.takeIf { it.hasMatchDetails }?.let { session ->
+        PlayerMatchPanel(
+            visible = showMatchPanel,
+            session = session,
+            onDismiss = {
+                showMatchPanel = false
+                controlsVisible = true
+            },
+        )
+    }
     PlayerScreenModalHosts(
         pendingP2pSwitch = pendingP2pSwitch,
         onPendingP2pSwitchChanged = { pendingP2pSwitch = it },
@@ -1310,9 +1332,12 @@ private fun PlayerScreenRuntime.RenderPlayerModals() {
             controlsVisible = true
         },
         onSourceFilterSelected = PlayerStreamsRepository::selectSourceFilter,
-        onSourceStreamSelected = { stream -> switchToSource(stream) },
+        onSourceStreamSelected = { stream ->
+            resetSportsFallback()
+            switchToSource(stream)
+        },
         onReloadSources = {
-            val vid = activeVideoId
+            val vid = sourcesVideoId
             if (vid != null) {
                 PlayerStreamsRepository.loadSources(
                     type = contentType ?: parentMetaType,

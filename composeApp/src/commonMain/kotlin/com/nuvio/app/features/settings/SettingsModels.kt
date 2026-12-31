@@ -339,11 +339,6 @@ internal enum class SettingsPage(
         category = SettingsCategory.System,
         parentPage = NuvioEnhanced,
     ),
-    DiscordRpc(
-        titleRes = Res.string.compose_settings_page_discord_rpc,
-        category = SettingsCategory.Services,
-        parentPage = Integrations,
-    ),
     WebDav(
         titleRes = Res.string.compose_settings_page_webdav,
         category = SettingsCategory.Services,
@@ -356,6 +351,16 @@ internal enum class SettingsPage(
     ),
     UsenetSorting(
         titleRes = Res.string.compose_settings_page_usenet_sorting,
+        category = SettingsCategory.Watch,
+        parentPage = Usenet,
+    ),
+    UsenetFilters(
+        titleRes = Res.string.usenet_filters,
+        category = SettingsCategory.Watch,
+        parentPage = Usenet,
+    ),
+    UsenetSortPriority(
+        titleRes = Res.string.usenet_sort_priority,
         category = SettingsCategory.Watch,
         parentPage = Usenet,
     ),
@@ -434,6 +439,8 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.Catalogs -> Icons.Default.ViewModule
         SettingsPage.Usenet -> Icons.Default.Dns
         SettingsPage.UsenetSorting -> Icons.Default.Dns
+        SettingsPage.UsenetFilters -> Icons.Default.Dns
+        SettingsPage.UsenetSortPriority -> Icons.Default.Dns
         SettingsPage.UsenetDiagnostics -> Icons.Default.Dns
         SettingsPage.UsenetStats -> Icons.Default.Dns
         SettingsPage.Homescreen -> Icons.Default.Dashboard
@@ -460,7 +467,6 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.Omdb -> Icons.Default.Link
         SettingsPage.LiveTv -> Icons.Default.LiveTv
         SettingsPage.WebDav -> Icons.Default.FolderShared
-        SettingsPage.DiscordRpc -> Icons.Default.Link
         SettingsPage.FavoriteActors -> Icons.Default.Person
         SettingsPage.AiAssistant -> Icons.Default.AutoAwesome
         SettingsPage.CloudStream -> Icons.Default.Extension

@@ -5,12 +5,8 @@ internal expect object AddonStorage {
     fun saveInstalledAddonUrls(profileId: Int, urls: List<String>)
     fun loadAddonEnabledStates(profileId: Int): Map<String, Boolean>
     fun saveAddonEnabledStates(profileId: Int, states: Map<String, Boolean>)
-    fun loadKnownAddonVersions(profileId: Int): Map<String, String>
-    fun saveKnownAddonVersions(profileId: Int, versions: Map<String, String>)
-    fun loadPendingAddonVersionChanges(profileId: Int): Map<String, String>
-    fun savePendingAddonVersionChanges(profileId: Int, changes: Map<String, String>)
-    fun hasPendingRemoteSync(profileId: Int): Boolean
-    fun setPendingRemoteSync(profileId: Int, pending: Boolean)
+    fun loadPendingEdits(profileId: Int): String?
+    fun savePendingEdits(profileId: Int, payload: String?)
 }
 
 data class RawHttpResponse(

@@ -14,6 +14,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -27,6 +30,8 @@ import nuvio.composeapp.generated.resources.app_brand_name
 import nuvio.composeapp.generated.resources.launch_symbol
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+
+private const val LaunchAnimationFadeInMs = 200
 
 internal val LocalLaunchAnimationLoading = staticCompositionLocalOf<((Boolean) -> Unit)?> { null }
 
@@ -52,12 +57,16 @@ internal fun LaunchAnimation(onFinished: () -> Unit) {
         }
     }
     val progress = remember { Animatable(0f) }
+    val entrance = remember { Animatable(if (isIos) 0f else 1f) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(result.isComplete, lifecycle) {
         if (!result.isComplete) return@LaunchedEffect
         result.value?.let { animation ->
             lifecycle.currentStateFlow.first { it == Lifecycle.State.RESUMED }
             withFrameNanos { }
+            if (isIos) {
+                entrance.animateTo(1f, tween(LaunchAnimationFadeInMs, easing = LinearEasing))
+            }
             progress.animateTo(1f, tween(animation.duration.inWholeMilliseconds.toInt(), easing = LinearEasing))
         }
         currentOnFinished()
@@ -65,12 +74,14 @@ internal fun LaunchAnimation(onFinished: () -> Unit) {
 
     val composition = result.value
     Image(
-        painter = if (composition == null) {
-            painterResource(Res.drawable.launch_symbol)
-        } else {
-            rememberLottiePainter(composition, progress = { progress.value })
+        painter = when {
+            composition != null -> rememberLottiePainter(composition, progress = { progress.value })
+            icon == AppIconOption.ORIGINAL -> painterResource(Res.drawable.launch_symbol)
+            else -> ColorPainter(Color.Transparent)
         },
         contentDescription = stringResource(Res.string.app_brand_name),
-        modifier = Modifier.size(220.dp),
+        modifier = Modifier
+            .size(220.dp)
+            .graphicsLayer { alpha = entrance.value },
     )
 }
