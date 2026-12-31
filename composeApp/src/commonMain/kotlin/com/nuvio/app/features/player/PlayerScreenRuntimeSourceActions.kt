@@ -509,6 +509,7 @@ internal fun PlayerScreenRuntime.switchToSource(
         saveDirectStreamForReuse(stream, url, currentVideoId, activeSeasonNumber, activeEpisodeNumber)
     }
     externalSubtitles = stream.externalSubtitles
+    activePlaybackSourceUrl = null // Mew hook: no stale-URL prepare before the source-change effect
     activeSourceUrl = url
     activeSourceAudioUrl = null
     activeSourceHeaders = sanitizePlaybackHeaders(stream.behaviorHints.proxyHeaders?.request)
@@ -618,6 +619,7 @@ internal fun PlayerScreenRuntime.switchToEpisodeStream(
         saveDirectStreamForReuse(stream, url, epVideoId, episode.season, episode.episode)
     }
     externalSubtitles = stream.externalSubtitles
+    if (url != activeSourceUrl) activePlaybackSourceUrl = null // Mew hook: no stale-URL prepare before the source-change effect
     activeSourceUrl = url
     restartSourceFallback(url, autoSelection)
     activeSourceAudioUrl = null
