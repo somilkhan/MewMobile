@@ -41,3 +41,9 @@ for i,n in enumerate(ns):
   if '$1' in n:
     for m in ns[max(0,i-${2:-3}):i+${3:-6}]: print(re.sub(r' (index|resource-id|package|focusable|focused|scrollable|long-clickable|password|enabled|selected)=\"[^\"]*\"','',m)[:260])
     break"; }
+mini(){ dump; python3 -c "
+import re;s=open('u.xml').read()
+for n in re.findall(r'<node [^>]*>',s):
+  d=re.search(r'content-desc=\"([^\"]*)\"',n).group(1); t=re.search(r' text=\"([^\"]*)\"',n).group(1)
+  if d in ('Close mini player','Open full screen player','Pause','Play','Back') or t in ('Home source',) or 'Details' in t: print('MINI/HDR',repr(t),repr(d),re.search(r'bounds=\"([^\"]*)\"',n).group(1))"; }
+openinc(){ tosearch; search "Inception"; sleep 25; rowcard "MoviesDrive · CloudStream"; sleep 20; }
