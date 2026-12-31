@@ -1,50 +1,34 @@
-PLAYING 47 s
-shot 20_inc_play_a
-PLAYING 90 s
-shot 21_inc_play_b
-bar
-  File "<string>", line 1
-    print(int(+(-)*142/8888))
-                 ^
-SyntaxError: invalid syntax
-P0=142 thumb=
-
-Exception occurred while executing 'swipe':
-java.lang.IllegalArgumentException: Argument expected after "1500"
-	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
-	at com.android.server.input.InputShellCommand.sendSwipe(InputShellCommand.java:402)
-	at com.android.server.input.InputShellCommand.runSwipe(InputShellCommand.java:395)
-	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:238)
-	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
-	at android.os.ShellCommand.exec(ShellCommand.java:38)
-	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3297)
-	at android.os.Binder.shellCommand(Binder.java:1068)
-	at android.os.Binder.onTransact(Binder.java:888)
-	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1339)
-	at android.os.Binder.execTransactInternal(Binder.java:1344)
-	at android.os.Binder.execTransact(Binder.java:1275)
+12-31 22:09:45.171 E/AndroidRuntime(12683): FATAL EXCEPTION: main
+12-31 22:09:45.171 E/AndroidRuntime(12683): PID: 12683
+12-31 22:09:45.171 E/AndroidRuntime(12683): java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.CharSequence android.view.accessibility.AccessibilityNodeInfo.getContentDescription()' on a null obj
+12-31 22:09:45.171 E/AndroidRuntime(12683): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.childNafCheck(AccessibilityNodeInfoDumper.java:296)
+12-31 22:09:45.171 E/AndroidRuntime(12683): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.nafCheck(AccessibilityNodeInfoDumper.java:276)
+12-31 22:09:45.171 E/AndroidRuntime(12683): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:200)
+12-31 22:09:45.171 E/AndroidRuntime(12683): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-31 22:09:45.171 E/AndroidRuntime(12683): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-31 22:09:45.171 E/AndroidRuntime(12683): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-31 22:09:45.171 E/AndroidRuntime(12683): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-31 22:09:45.171 E/AndroidRuntime(12683): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-31 22:09:45.171 E/AndroidRuntime(12683): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+12-31 22:09:45.171 E/AndroidRuntime(12683): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+PLAYING 345 s
+PAUSED 346 s
+text="05:46 / 2:28:08"
+bar 27 2373 865
+shot 30_paused_ctl
+P0=346 thumb=118
 after-drag
-PLAYING 145 s
-shot 22_after_drag
-PLAYING 183 s
-shot 23_after_drag_12s
-NOTFOUND 'Seek forward 10 seconds'
-NOTFOUND 'Seek forward 10 seconds'
-fwd x2: PLAYING 223 s -> PLAYING 233 s
-NOTFOUND 'Seek backward 10 seconds'
-back x1:  -> PLAYING 258 s
-shot 24_after_skip
-PAUSED 283 s
-paused-8s
-PAUSED 283 s
-shot 25_paused
-resumed-8s
-PLAYING 290 s
-shot 26_resumed
-12-31 22:05:46.274 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=8437 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
-12-31 22:05:57.610 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=9272 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
-12-31 22:06:01.802 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=3481 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
-12-31 22:06:05.756 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=3275 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
-12-31 22:06:10.375 I/NuvioPlayerDiag( 5045): state=READY attempt=1 elapsedMs=3874 positionMs=0 bufferedMs=6757 durationMs=8888107 playWhenReady=true terminalError=none
+PAUSED 4290 s
+text="1:11:30 / 2:28:08"
+shot 31_after_drag_paused
+PLAYING 4292 s
+shot 32_after_drag_play_a
+PLAYING 4308 s
+shot 33_after_drag_play_b
+fwd x2: PLAYING 4311 s -> PLAYING 4333 s
+shot 34_after_fwd
+back x1: PLAYING 4333 s -> PLAYING 4329 s
+shot 35_after_back
+back x3: PLAYING 4329 s -> BUFFERING 4307 s
 1
 EXIT=0
