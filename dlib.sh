@@ -1,0 +1,19 @@
+source /tmp/w/cmd/lib.sh
+P=com.mew.mobile.debug
+D=/tmp/w/out/studio_designs; mkdir -p $D
+s(){ adb exec-out screencap -p > $D/$1.png; echo "shot $1"; }
+enh(){ tapx "Profile"; sleep 2; for i in 1 2 3 4; do adb shell input swipe 540 1900 540 800 300; sleep 0.7; done; tapx "Mew Enhanced" >/dev/null; sleep 3; }
+page(){ enh; for i in 1 2 3 4 5; do dump; grep -q "text=\"$1\"" u.xml && break; adb shell input swipe 540 1800 540 900 400; sleep 1.5; done; tap "$1" >/dev/null; sleep 3; }
+# pick option by content-desc prefix "$1, " cycling Next style (first rewind)
+pick(){ for j in $(seq 1 16); do dump; grep -q "content-desc=\"$1, [0-9]* of" u.xml && break; grep -q 'content-desc="Previous style"[^>]*enabled="true"' u.xml || true; tapx "Previous style" >/dev/null; sleep 0.5; done
+  for j in $(seq 1 16); do dump; grep -q "content-desc=\"$1, [0-9]* of" u.xml && break; tapx "Next style" >/dev/null; sleep 0.6; done
+  b=$(python3 - "$1" <<'Q'
+import re,sys
+s=open('u.xml').read()
+for n in re.findall(r'<node [^>]*>',s):
+  d=re.search(r'content-desc="([^"]*)"',n).group(1)
+  if re.match(re.escape(sys.argv[1])+r', \d+ of \d+$',d):
+    a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+Q
+); [ -n "$b" ] && { adb shell input tap $b; echo "picked $1"; } || echo "NOPICK $1"; sleep 1.5; }
+home(){ tapx "Home" >/dev/null; sleep 5; }
