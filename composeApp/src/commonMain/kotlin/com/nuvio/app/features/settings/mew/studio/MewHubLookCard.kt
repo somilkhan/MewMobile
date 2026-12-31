@@ -121,6 +121,8 @@ internal fun MewHubLookCard(isTablet: Boolean, onPageChange: (SettingsPage) -> U
                                 text = stringResource(hero.titleRes),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = tokens.colors.accent,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(top = 4.dp),
                             )
                         }

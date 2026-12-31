@@ -1,7 +1,6 @@
 package com.nuvio.app.core.ui
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -216,7 +215,7 @@ private fun <T> MewStyleTile(
     val corner = RoundedCornerShape(if (shape.isMini) 10.dp else 14.dp)
     val ringColor by animateColorAsState(
         targetValue = if (selected) tokens.colors.accent else tokens.colors.borderSubtle,
-        animationSpec = tween(160),
+        animationSpec = mewMotion.tween(MewDuration.Fast),
         label = "mewTileRing",
     )
     val position = stringResource(Res.string.mew_studio_picker_position, index + 1, count)
@@ -308,6 +307,7 @@ private fun <T> MewStyleTile(
                 color = tokens.colors.warning,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

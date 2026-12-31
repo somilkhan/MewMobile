@@ -45,22 +45,7 @@ internal fun MewHomeStudioHeroSlot(
     val hero = studio.hero
     val meta = studio.meta
     val scope = rememberCoroutineScope()
-    val knobs = remember(hero, meta) {
-        MewHomeHeroKnobs(
-            height = hero.height,
-            indicator = hero.pageIndicator,
-            cta = hero.cta,
-            title = hero.titleDisplay,
-            autoAdvance = hero.autoAdvance,
-            itemCount = hero.itemsCount,
-            // MK-01 scope: a details-only metadata layout leaves the home hero on its variant default.
-            meta = if (meta.scope == com.nuvio.app.features.settings.MewMetaScope.DetailsOnly) {
-                com.nuvio.app.features.settings.MewMetaLayout.Classic
-            } else {
-                meta.layout
-            },
-        )
-    }
+    val knobs = remember(hero, meta) { mewHomeHeroKnobsOf(hero, meta) }
     val actions = remember(onPosterClick) {
         MewHomeHeroActions(
             onItemClick = onPosterClick,

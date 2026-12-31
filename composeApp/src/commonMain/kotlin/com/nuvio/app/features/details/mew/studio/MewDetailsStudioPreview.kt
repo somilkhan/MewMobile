@@ -192,6 +192,8 @@ private fun MewStudioDetailsBodySample(meta: MetaDetails, render: MewDetailsRend
             text = meta.name,
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
         sections.forEach { section ->

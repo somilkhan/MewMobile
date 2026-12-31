@@ -33,6 +33,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
@@ -206,6 +209,9 @@ internal fun <T> MewStudioChoiceRow(
                         style = MaterialTheme.typography.labelLarge,
                         color = if (isSelected) tokens.colors.onAccent else tokens.colors.textPrimary,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -247,7 +253,11 @@ internal fun MewStudioStepperRow(
             text = valueLabel,
             style = MaterialTheme.typography.titleMedium,
             color = tokens.colors.textPrimary,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier
+                .widthIn(min = 48.dp, max = 112.dp)
                 .widthIn48()
                 .semantics { stateDescription = valueLabel },
         )

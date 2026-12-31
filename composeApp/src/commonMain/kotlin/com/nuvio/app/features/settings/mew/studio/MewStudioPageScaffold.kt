@@ -5,7 +5,6 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -57,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.LocalMewStudio
+import com.nuvio.app.core.ui.MewDuration
 import com.nuvio.app.core.ui.LocalMewStudioPreview
 import com.nuvio.app.core.ui.MewStudioPreviewViewport
 import com.nuvio.app.core.ui.MewStudioActionRow
@@ -410,7 +410,7 @@ internal fun MewStudioPreviewFrame(
                 val transform = if (instant) {
                     EnterTransition.None togetherWith ExitTransition.None
                 } else {
-                    fadeIn(tween(180)) togetherWith fadeOut(tween(120))
+                    fadeIn(shown.motion.tween(MewDuration.Fast)) togetherWith fadeOut(shown.motion.tween(MewDuration.Micro))
                 }
                 transform using SizeTransform(clip = true) { _, _ -> snap() }
             },

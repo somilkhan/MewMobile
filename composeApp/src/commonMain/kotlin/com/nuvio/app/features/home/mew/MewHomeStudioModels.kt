@@ -84,6 +84,24 @@ internal data class MewHomeHeroKnobs(
     val showOverview: Boolean = true,
 )
 
+/**
+ * Single mapping from the stored Studio sections to the hero knobs. Home and every Studio preview use it,
+ * so a preview can never drift from the real screen. MK-01 scope: a details-only metadata layout leaves
+ * the home hero on its variant default.
+ */
+internal fun mewHomeHeroKnobsOf(
+    hero: com.nuvio.app.features.settings.MewHeroStudio,
+    meta: com.nuvio.app.features.settings.MewMetaStudio,
+): MewHomeHeroKnobs = MewHomeHeroKnobs(
+    height = hero.height,
+    indicator = hero.pageIndicator,
+    cta = hero.cta,
+    title = hero.titleDisplay,
+    autoAdvance = hero.autoAdvance,
+    itemCount = hero.itemsCount,
+    meta = if (meta.scope == com.nuvio.app.features.settings.MewMetaScope.DetailsOnly) MewMetaLayout.Classic else meta.layout,
+)
+
 /** Indicator each variant uses when the knob is left on "Variant default". */
 internal fun MewHeroStyle.defaultIndicator(): MewHeroPageIndicator = when (canonical()) {
     MewHeroStyle.Marquee, MewHeroStyle.BannerStrip -> MewHeroPageIndicator.Bars

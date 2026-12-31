@@ -174,6 +174,8 @@ internal fun MewStudioRowPreview(section: HomeCatalogSection, modifier: Modifier
                 text = section.title,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.nuvio.colors.textPrimary,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
             LazyRow(

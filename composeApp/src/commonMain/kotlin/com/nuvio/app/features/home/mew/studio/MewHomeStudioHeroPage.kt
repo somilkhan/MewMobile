@@ -46,8 +46,6 @@ import com.nuvio.app.features.settings.MewHeroPageIndicator
 import com.nuvio.app.features.settings.MewHeroStyle
 import com.nuvio.app.features.settings.MewHeroLivePreview
 import com.nuvio.app.features.settings.MewKnobColumn
-import com.nuvio.app.features.settings.MewMetaScope
-import com.nuvio.app.features.settings.MewMetaLayout
 import com.nuvio.app.features.settings.MewSettingsSection
 import com.nuvio.app.features.settings.MewStudioCategoryPage
 import com.nuvio.app.features.settings.MewStudioOption
@@ -197,15 +195,7 @@ internal fun mewResetLegacyHero() {
 }
 
 /** Knobs for a Studio hero from the resolved look (same mapping as the Home hook). */
-internal fun MewStudioResolved.mewHeroKnobs(): MewHomeHeroKnobs = MewHomeHeroKnobs(
-    height = hero.height,
-    indicator = hero.pageIndicator,
-    cta = hero.cta,
-    title = hero.titleDisplay,
-    autoAdvance = hero.autoAdvance,
-    itemCount = hero.itemsCount,
-    meta = if (meta.scope == MewMetaScope.DetailsOnly) MewMetaLayout.Classic else meta.layout,
-)
+internal fun MewStudioResolved.mewHeroKnobs(): MewHomeHeroKnobs = mewHomeHeroKnobsOf(hero, meta)
 
 private val MewPreviewHeroActions = MewHomeHeroActions(onItemClick = null, onPlayClick = null, onSaveClick = null, isSaved = { false })
 

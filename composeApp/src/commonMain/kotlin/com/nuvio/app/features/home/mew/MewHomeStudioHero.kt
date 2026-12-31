@@ -295,10 +295,13 @@ private fun SpotlightHero(
                     .fillMaxSize()
                     .clickable(role = Role.Button) { actions.onItemClick?.invoke(item) }
                     .statusBarsPadding()
-                    .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 16.dp)
+                    .padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = SpotlightBottomPadding)
                     .mewHeroContentLayer(pagerState, page, factor = 0.28f, reduced = motion.reduced),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(SpotlightGap),
             ) {
+                // Copy block takes the free height and gives way first (overview shrinks/ellipsizes), so on
+                // short heroes or 360dp widths it can never run under the CTA slot or the art ribbon.
+                Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(SpotlightGap)) {
                 Text(
                     text = item.name,
                     style = MaterialTheme.typography.displaySmall.copy(
@@ -311,12 +314,14 @@ private fun SpotlightHero(
                     overflow = TextOverflow.Ellipsis,
                 )
                 MewHeroMetadata(item, meta, color = tokens.colors.textSecondary)
-                MewHeroOverview(item, knobs.showOverview, maxLines = 3, modifier = Modifier.fillMaxWidth(0.94f), color = tokens.colors.textSecondary)
-                Spacer(Modifier.weight(1f))
+                MewHeroOverview(item, knobs.showOverview, maxLines = 3, modifier = Modifier.fillMaxWidth(0.94f).weight(1f, fill = false), color = tokens.colors.textSecondary)
+                }
+                // Reserved slot for the shared CTA row drawn above the pager (kept out of the swipe).
+                Spacer(Modifier.height(SpotlightCtaSlot))
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .height(88.dp)
+                        .height(SpotlightRibbonHeight)
                         .clip(RoundedCornerShape(14.dp)),
                 ) {
                     MewHeroArtwork(item.mewLandscapeUrl(), Modifier.fillMaxSize())
@@ -327,7 +332,8 @@ private fun SpotlightHero(
             Modifier
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
-                .padding(start = 24.dp, end = 24.dp, bottom = 120.dp),
+                .padding(start = 24.dp, end = 24.dp, bottom = SpotlightBottomPadding + SpotlightRibbonHeight + SpotlightGap)
+                .height(SpotlightCtaSlot),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             androidx.compose.runtime.CompositionLocalProvider(LocalMewHeroInk provides tokens.colors.textPrimary) {
@@ -337,6 +343,11 @@ private fun SpotlightHero(
         }
     }
 }
+
+private val SpotlightGap = 12.dp
+private val SpotlightCtaSlot = 56.dp
+private val SpotlightRibbonHeight = 88.dp
+private val SpotlightBottomPadding = 16.dp
 
 // ---------------------------------------------------------------- 3D carousel (was Peek carousel)
 
