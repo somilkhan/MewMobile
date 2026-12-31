@@ -1,77 +1,68 @@
-art=18329239506
-total 271200
-drwxr-xr-x  2 runner runner      4096 Dec 31 21:53 .
-drwxrwxrwt 15 root   root        4096 Dec 31 21:53 ..
--rw-r--r--  1 runner runner 277696567 Dec 31 12:40 androidApp-full-debug.apk
-Performing Streamed Install
-Success
-package:com.mew.mobile.debug
-/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 16.9 MB/s (1002324 bytes in 0.056s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-restored uid=10192
-    versionName=1.2.0
-    lastUpdateTime=2026-12-31 21:53:34
-found 'Home source'
-shot 01_home
-text="Continue Watching"
-content-desc="Breaking Bad"
-text="S2 E2"
-text="Breaking Bad"
-text="Grilled"
-text="39m left"
+shot 04_search2
+shot 05_details_cine
 content-desc="Interstellar"
-text="Interstellar"
-text="Home"
-content-desc="View All"
-content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Bollywood Movies"
-content-desc="View All"
-content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
-content-desc="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-content-desc="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Hollywood Movies"
-tapx 'Search' at 358 2216
-tapx 'Search' at 975 191
-shot 02_search
-text="Search"
-content-desc="Search"
-text="Interstellar"
-content-desc="Clear search"
-text="Searching all providers"
-text="Bollyflix · CloudStream"
-content-desc="Interstellar (2014) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p | 2160p BluRay ESub"
-text="Interstellar (2014) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p | 2160p BluRay ESub"
-content-desc="Supergirl (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Supergirl (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
-content-desc="Greenland 2: Migration (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p WEB-DL ESub"
-text="Greenland 2: Migration (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p WEB-DL ESub"
-text="CineStream · CloudStream"
-content-desc="Interstellar"
-text="Interstellar"
-content-desc="Interstellar Ella"
-text="Interstellar Ella"
-content-desc="Inside 'Interstellar'"
-text="Inside 'Interstellar'"
-text="MoviesDrive · CloudStream"
-content-desc="Interstellar (2014) iMAX-BluRay Dual Audio [Hindi ORG DD 5.1 – English] 480p [700MB] | 720p [1.8GB] | 1080p [3.5GB] | 2160p [10GB] 4K SDR Full-Movie"
-content-desc="Download Interstellar (2014) Dual Audio {Hindi-English} 480p [500MB] | 720p [1.3GB] | 1080p [2.4GB]"
-content-desc="Home"
-content-desc="Search"
-content-desc="Library"
-content-desc="SportsHub"
-content-desc="Profile"
-shot 03_details
+content-desc="Interstellar logo"
+text="Adventure • Drama • Science Fiction"
+text="via CineStream · CloudStream"
+text="Resume"
+content-desc="Download"
+content-desc="Start from beginning"
+content-desc="Open in external player"
+content-desc="Mark as watched"
+content-desc="Add to library"
+text="2014"
+text="2h 49m"
+text="PG-13"
+content-desc="IMDb"
+text="8.5"
+text="The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage."
+text="Show More"
+text="Cast"
 content-desc="Back"
+text="Resume"
+NOTFOUND 'Play'
+ERROR 0 s
+shot 06_play_a
+shot 07_controls
+content-desc="Interstellar"
+content-desc="Interstellar logo"
+text="Adventure • Drama • Science Fiction"
+text="via CineStream · CloudStream"
+text="Resume"
+content-desc="Download"
+content-desc="Start from beginning"
+content-desc="Open in external player"
+content-desc="Mark as watched"
+content-desc="Add to library"
+text="2014"
+text="2h 49m"
+text="PG-13"
+content-desc="IMDb"
+text="8.5"
+text="The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage."
+text="Show More"
+text="Cast"
+content-desc="Back"
+'' 'Interstellar' [0,0][1080,1436] 
+'' 'Interstellar logo' [244,1141][836,1351] 
+'Adventure • Drama • Science Fiction' '' [230,1372][850,1415] 
+'via CineStream · CloudStream' '' [73,1473][568,1509] 
+'Resume' '' [504,1588][644,1641] 
+'' 'Download' [151,1752][214,1815] 
+'' 'Start from beginning' [330,1752][393,1815] 
+'' 'Open in external player' [509,1752][572,1815] 
+'' 'Mark as watched' [688,1752][751,1815] 
+'' 'Add to library' [870,1755][928,1813] 
+'2014' '' [47,1910][144,1959] 
+'2h 49m' '' [181,1910][330,1959] 
+'PG-13' '' [388,1916][490,1952] 
+'' 'IMDb' [548,1914][627,1956] 
+'8.5' '' [640,1910][701,1959] 
+'The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage.' '' [47,1995][1033,2154] 
+'Show More' '' [79,2186][273,2229] 
+'Cast' '' [47,2302][163,2363] 
+'' 'Back' [58,175][111,228] 
+ERROR 0 s
+shot 08_play_b
 0
 EXIT=1
