@@ -1,6 +1,13 @@
-ODIR=qa_20270101/pr104; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
+ODIR=qa_20270101/polish3; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
 revive
-adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
-adb shell run-as com.mew.mobile.debug sh -c 'grep -il "team" shared_prefs/*' ; adb shell run-as com.mew.mobile.debug sh -c 'grep -io "[a-zA-Z]*[Tt]eam[a-zA-Z]*[^,]\{0,40\}" shared_prefs/* | sort -u | head -20'
-launch; sleep 10; s 38_home_top
-for i in 1 2 3 4 5 6; do dump; grep -o 'text="[^"]*[Tt]eam[^"]*"' u.xml; adb shell input swipe 540 1800 540 700 600; sleep 2; done; s 39_home_scroll
+inst 53051287952
+adb shell dumpsys package com.mew.mobile.debug | grep -E "versionName|lastUpdateTime"
+adb logcat -c; launch; sleep 10; s 01_home
+tosearch; tq "Search" 0; sleep 1; search "Dune Part Two"; sleep 20; rowcard "CineStream · CloudStream"; sleep 12; s 02_details; tq "Play" 1400
+for i in $(seq 1 12); do sleep 8; adb exec-out screencap -p > /tmp/x.png; dump 2>/dev/null; grep -q 'Playback error' u.xml && break; done
+adb logcat -d | grep MewSourceFailover | tail -2
+s 03_error; adb shell input keyevent 4; sleep 4; s 04_after_back; dump; grep -o 'content-desc="[^"]*"' u.xml | head -20; grep -o 'text="[^"]*"' u.xml | head -15
+adb shell input keyevent 4; sleep 3; s 05_after_back2
+# Go back button path
+tq "Play" 1400 2>/dev/null
+echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION")
