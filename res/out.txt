@@ -1,2 +1,6 @@
-/data/data/com.mew.mobile.debug/shared_prefs/nuvio_enhanced_settings.xml
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="enhanced_settings_payload_1">{&quot;enhancedHomeFeaturesEnabled&quot;:true,&quot;nuvioConciergeEnabled&quot;:true,&quot;smartResumeEnabled&quot;:true,&quot;releaseRadarHomeSignalsEnabled&quot;:true,&quo
+    <string name="mew_studio_payload_1">{&quot;hero&quot;:{&quot;style&quot;:&quot;logo_stage&quot;},&quot;cards&quot;:{&quot;style&quot;:&quot;art_only&quot;},&quot;nav&quot;:{&quot;style&quot;:&quot;orb&quot;},&quot;pr
+</map>
 EXIT=0
