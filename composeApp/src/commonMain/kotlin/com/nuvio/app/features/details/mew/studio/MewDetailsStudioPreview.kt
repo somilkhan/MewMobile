@@ -4,7 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.nuvio.app.features.home.MewHeroArtwork
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -112,7 +117,8 @@ internal fun MewStudioDetailsPreview(resolved: MewStudioResolved, modifier: Modi
     val render = rememberMewStudioDetailsRender(resolved, meta)
     val hero = render.hero
     if (hero == null && !showBody) {
-        MewDetailsLivePreview(state = rememberMewLivePreviewState(), modifier = modifier)
+        // Default (upstream) details hero: real artwork + title, like the picker tiles.
+        MewStudioPreviewViewport(modifier) { MewStudioDetailsDefaultFrame(meta) }
         return
     }
     val background = MaterialTheme.colorScheme.background
@@ -136,6 +142,40 @@ internal fun MewStudioDetailsPreview(resolved: MewStudioResolved, modifier: Modi
                     MewStudioDetailsBodySample(meta, render)
                 }
             }
+        }
+    }
+}
+
+/** Default details look: full-width backdrop fading into the page, title below. Deterministic. */
+@Composable
+private fun BoxScope.MewStudioDetailsDefaultFrame(meta: MetaDetails) {
+    val background = MaterialTheme.colorScheme.background
+    Column(Modifier.fillMaxSize().background(background)) {
+        Box(Modifier.fillMaxWidth().height(380.dp)) {
+            MewHeroArtwork(url = meta.background ?: meta.poster, modifier = Modifier.fillMaxSize())
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(0.45f to Color.Transparent, 1f to background),
+                ),
+            )
+            Text(
+                text = meta.name,
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+        meta.description?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+                maxLines = 4,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
         }
     }
 }
