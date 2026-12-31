@@ -1,56 +1,37 @@
-{"hero": {"style": "classic"}, "cards": {"style": "classic"}, "nav": {"style": "classic"}} {}
-/tmp/es.xml: 1 file pushed, 0 skipped. 39.3 MB/s (3895 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot hero_02_Default_Mew_banner
-/tmp/es.xml: 1 file pushed, 0 skipped. 43.6 MB/s (3895 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot hero_03_Cinematic
-/tmp/es.xml: 1 file pushed, 0 skipped. 36.3 MB/s (3903 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot hero_04_Poster_card
-/tmp/es.xml: 1 file pushed, 0 skipped. 35.9 MB/s (3901 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot hero_05_3D_carousel
-/tmp/es.xml: 1 file pushed, 0 skipped. 50.4 MB/s (3897 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot hero_06_Spotlight
-/tmp/es.xml: 1 file pushed, 0 skipped. 37.3 MB/s (3898 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot hero_07_Billboard
-/tmp/es.xml: 1 file pushed, 0 skipped. 49.5 MB/s (3900 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot hero_08_Banner_strip
-/tmp/es.xml: 1 file pushed, 0 skipped. 36.3 MB/s (3897 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot hero_09_Filmstrip
-/tmp/es.xml: 1 file pushed, 0 skipped. 36.9 MB/s (3894 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot hero_10_Mosaic
-EXIT=0
+AwOriginVisitLoggerPrefs.xml
+WebViewChromiumPrefs.xml
+nuvio_anilist_sync.xml
+nuvio_auth.xml
+nuvio_avatar_cache.xml
+nuvio_cloudstream.xml
+nuvio_cw_enrichment.xml
+nuvio_discover_selection.xml
+nuvio_download_live_notifications.xml
+nuvio_enhanced_settings.xml
+nuvio_episode_release_notifications_platform.xml
+nuvio_home_catalog_settings.xml
+nuvio_mdblist_sync.xml
+nuvio_meta_screen_settings.xml
+nuvio_mew_tutorial.xml
+nuvio_player_settings.xml
+nuvio_player_track_preferences.xml
+nuvio_profile_cache.xml
+nuvio_profile_pin_cache.xml
+nuvio_publicmetadb_sync.xml
+nuvio_resume_prompt.xml
+nuvio_search_history.xml
+nuvio_stream_link_cache.xml
+nuvio_subtitle_device_preferences.xml
+nuvio_sync_client_identity.xml
+nuvio_updater.xml
+nuvio_watch_progress.xml
+nuvio_watched.xml
+nuvio_wetrakr_sync.xml
+rebuild_preference.xml
+/data/data/com.mew.mobile.debug/shared_prefs/nuvio_enhanced_settings.xml
+/data/data/com.mew.mobile.debug/shared_prefs/nuvio_home_catalog_settings.xml
+/data/data/com.mew.mobile.debug/shared_prefs/nuvio_meta_screen_settings.xml
+Segmentation fault 
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="enhanced_settings_payload_1">{&quot;enhancedHomeFeaturesEnabled&quot;:true,&quot;nuvioConciergeEnabled&quot;:true,&quot;smartResumeEnabled&quot;:true,&quot;releaseRadarHomeSignalsEnabled&quot;:true,&quot;profileStatsEnabled&quot;:true,&quot;liveTvEnabled&quot;:true,&quot;streamSourcePinningEnabled&quot;:false,&quot;backgroundStreamPrefetchEnabled&quot;:false,&quot;seasonBatchDownloadEnabled&quot;:false,&quot;nuvioReadEnabled&quot;:false,&quot;cinematicDetailHeaderEnabled&quot;:false,&quot;cinematicHeaderContentMode&quot;:&quot;Productions&quot;,&quot;heroDisplayMode&quot;:&quot;Balanced&quot;,&quot;heroArtworkSource&quot;:&quot;Backdrop&quot;,&quot;posterArtHeroEnabled&quot;:false,&quot;streamingShowcaseHeroEnabled&quot;:true,&quot;streamingShowcaseVideoPreviewEnabled&quot;:true,&quot;streamingShowcaseVideoPreviewSoundEnabled&quot;:true,&quot;compactHeroMetadata&quot;:true,&quot;showHeroRatings&quot;:true,&quot;ratingsAboveMetadata&quot;:false,&quot;showHeroOverview&quot;:false,&quot;showHeroDetailsButton&quot;:true,&quot;originalNuvioHeroBannerEnabled&quot;:false,&quot;heroRefreshHapticsEnabled&quot;:true,&quot;smartShelvesEnabled&quot;:false,&quot;releaseRadarDigestEnabled&quot;:false,&quot;quietHomeModeEnabled&quot;:false,&quot;cloudStreamOnHome&quot;:&quot;Auto&quot;,&quot;cloudStreamAutoPlayEnabled&quot;:true,&quot;libraryHealthEnabled&quot;:false,&quot;statusBarVisible&quot;:true,&quot;playEXIT=0
