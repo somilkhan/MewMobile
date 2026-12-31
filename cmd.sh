@@ -1,16 +1,13 @@
 ODIR=qa_20270101/polish3; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
 revive
-geom
-hh hero.style=marquee hero.height=variant_default meta.layout=classic meta.scope=both
-dump; d=$(grep -o 'content-desc="Add [^"]* to library"[^>]*bounds="[^"]*"' u.xml | head -1); echo "D=$d"
+hh hero.style=marquee
+dump; d=$(grep -o 'content-desc="Add [^"]* to library"[^>]*bounds="[^"]*"' u.xml | head -1); echo "D=${d%% checkable*}"
 set -- $(echo "$d" | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ')
-adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 0.8; s 20_plus_tapped; dump; grep -o 'content-desc="[^"]*library[^"]*"' u.xml; grep -o 'text="[^"]*\(ibrary\|dded\|atchlist\)[^"]*"' u.xml
-hh meta.layout=chip_row meta.scope=both; s 21_home_chip_both; sleep 5; s 21_home_chip_both_b
-tostudio; findup 'text="Hero banner"' 4; tq "Hero banner"; sleep 4; findup 'Live Preview' 6; up; sleep 2; s 22_preview_chip_both
-hh meta.layout=chip_row meta.scope=details_only; s 23_home_chip_detonly; sleep 5; s 23_home_chip_detonly_b
-tostudio; findup 'text="Hero banner"' 4; tq "Hero banner"; sleep 4; findup 'Live Preview' 6; up; sleep 2; s 24_preview_chip_detonly
-hh hero.style=classic meta.layout=chip_row meta.scope=both
-tostudio; texts 40
-for pgn in "Metadata line" "Metadata" "Meta line"; do findup "text=\"$pgn\"" 6 && { tq "$pgn"; break; }; done; sleep 3; s 25_metapage_classic; texts 40; up; s 25_metapage_classic_b; texts 40 | grep -i -E "classic|ignore"
-hh hero.style=classic meta.layout=classic meta.scope=both; s 26_classic_defaults
+adb logcat -c; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 0.4; s 27_plus_04; sleep 3; s 27_plus_3s; dump; grep -o 'content-desc="[^"]*library[^"]*"' u.xml; grep -o 'text="[^"]\+"' u.xml | head -12
+adb logcat -d | grep -i -E "library|watchlist" | tail -5
+tapx "Library"; sleep 4; s 28_library; texts 25
+tosearch; tq "Search" 0; sleep 1; search "Animal"; sleep 25; rowcard "MoviesDrive · CloudStream"; sleep 20; dump
+if grep -q 'text="Resume"' u.xml; then tapx "Resume"; else tapx "Play"; fi
+for i in $(seq 1 30); do sleep 2; st=$(mp); echo "$st" | grep -q PLAYING && break; done; echo "$st"; sleep 4; mp; s 29_cs_plays
+adb shell input keyevent 127
 echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION")
