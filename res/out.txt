@@ -1,13 +1,23 @@
-PLAYING 280 s
-BUFFERING 343 s
-PLAYING 353 s
-PLAYING 361 s
-PLAYING 366 s
-PLAYING 371 s
-PLAYING 376 s
-PLAYING 386 s
-PLAYING 395 s
-12-31 01:59:15.350 I/MewMobile(26562): cs-load-links-result provider=MoviesDrive completed=true returned=true links=3 subtitles=0
-12-31 01:59:16.626 I/MewMobile(26562): cs-load-links-result provider=BollyFlix completed=true returned=true links=0 subtitles=0
-12-31 01:59:22.580 I/MewMobile(26562): cs-load-links-result provider=BollyFlix completed=true returned=true links=7 subtitles=0
+tapx 'CineStream · CS3' at 1657 395
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text="Streams"
+pick=CineStream · CS3
+tapx 'CineStream · CS3' at 1657 395
+PLAYING 450 s
+PLAYING 458 s
+PLAYING 468 s
+PLAYING 479 s
+PLAYING 488 s
 EXIT=0
