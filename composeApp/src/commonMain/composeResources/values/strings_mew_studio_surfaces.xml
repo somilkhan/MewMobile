@@ -87,7 +87,7 @@
     <string name="mew_studio_hc_info">Info card</string>
     <string name="mew_studio_hc_info_desc">Poster with a side panel of details.</string>
     <string name="mew_studio_hc_ambient">Ambient</string>
-    <string name="mew_studio_hc_ambient_desc">A soft glow in the artwork\'s own colour.</string>
+    <string name="mew_studio_hc_ambient_desc">A soft glow in the artwork's own colour.</string>
     <string name="mew_studio_hc_meta_line">Meta line</string>
     <string name="mew_studio_hc_meta_line_desc">Rating, year and type under the poster.</string>
     <string name="mew_studio_hr_style">Row layout</string>
@@ -179,7 +179,7 @@
     <string name="mew_studio_dh_fixed">Fixed backdrop</string>
     <string name="mew_studio_dh_fixed_desc">The backdrop stays put and dims as you scroll.</string>
     <string name="mew_studio_dh_color">Color field</string>
-    <string name="mew_studio_dh_color_desc">No image; a gradient in the title\'s colours.</string>
+    <string name="mew_studio_dh_color_desc">No image; a gradient in the title's colours.</string>
     <string name="mew_studio_dk_actions">Actions layout</string>
     <string name="mew_studio_dk_icon_row">Icon row</string>
     <string name="mew_studio_dk_stacked">Stacked full-width</string>

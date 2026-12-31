@@ -543,7 +543,13 @@ private fun OrbNav(items: List<FloatingNavigationItem>, modifier: Modifier, alig
                 if (isOpen) {
                     Icon(Icons.Rounded.Close, contentDescription = null, tint = tokens.colors.onAccent)
                 } else {
-                    NavItemIcon(current, tokens.colors.onAccent)
+                    // Profile uses custom content (avatar) and has no icon; show it so the orb is never blank.
+                    val custom = current.content
+                    if (custom != null) {
+                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) { custom({ open = !open }, tokens.colors.onAccent) }
+                    } else {
+                        NavItemIcon(current, tokens.colors.onAccent)
+                    }
                 }
             }
         }
