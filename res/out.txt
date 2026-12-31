@@ -1,14 +1,12 @@
+tapx 'MoviesDrive · CS3' at 1714 346
+shot 10_src_md
 'Sources' '' [1098,69][2122,153]
 'Close' '' [2196,89][2295,132]
 'Interstellar' '' [1098,200][1298,246]
-'' 'Refresh streams' [1161,325][1214,378]
-'All' '' [1340,325][1382,368]
-'CineStream · CS3' '' [1508,325][1807,368]
-'Bollyflix · CS3' '' [1933,325][2164,368]
-'MoviesDrive · CS3' '' [2290,325][2337,368]
+'Bollyflix · CS3' '' [1202,325][1433,368]
+'MoviesDrive · CS3' '' [1559,325][1868,368]
+'VegaMovies · CS3' '' [1994,325][2300,368]
 '' 'More sources' [2266,328][2313,375]
-'GDFlix[CF] Interstellar (2014) IMAX {Hindi-English} 1080p HQ BluRay ESub [BollyFlix].mkv[14.65GB | Views : 235' '' [1156,531][2121,680]
-'Playing' '' [2163,577][2258,635]
-'GDFlix[CF] Interstellar (2014) IMAX {Hindi-English} 1080p HQ BluRay ESub [BollyFlix].mkv[14.65GB | Views : 235' '' [1156,780][2279,876]
-'GDFlix[CF] Interstellar (2014) IMAX {Hindi-English} 1080p HQ BluRay ESub [BollyFlix].mkv[14.65GB | Views : 235' '' [1156,980][2279,1017]
+'Hub-Cloud [[ moviesdrives.com ]] Interstellar.(2014).IMAX.1080p.10bit.BluRay.HEVC.x265.Org.NF.Hindi.DDP.5.1.64' '' [1156,531][2279,733]
+'Hub-Cloud [[ moviesdrives.com ]] Interstellar.2014.1080p.BluRay.HIN-ENG.5.1.x264.ESub.- moviesdrives.com.mkv[4' '' [1156,828][2279,977]
 EXIT=0
