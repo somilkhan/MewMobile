@@ -1,12 +1,19 @@
-nuvio_subtitle_device_preferences.xml appearance":{"fontId":"default"
+nuvio_enhanced_settings.xml indowDays":30,"releaseRadarContentFilter":"All","featureHighlightsEnabled":true,"livePreviewEnabled":true
+nuvio_enhanced_settings.xml nce_controls","smart_resume_2","backup_import","feature_highlights","live_tv_controls","contact_support",
+Night mode: no
 tapx 'King (2026) Hindi Movie 480p | 720p | 1080p HDTC' at 564 917
+found 'via Bollyflix\|Movie Details'
 shot details_01_Classic
 tapx 'King (2026) Hindi Movie 480p | 720p | 1080p HDTC' at 564 917
+found 'via Bollyflix\|Movie Details'
 shot details_02_Cinematic
 NOTFOUND 'King (2026) Hindi Movie 480p | 720p | 1080p HDTC'
+TIMEOUT 'via Bollyflix\|Movie Details'
 shot details_03_Poster_split
-tapx 'King (2026) Hindi Movie 480p | 720p | 1080p HDTC' at 564 917
+NOTFOUND 'King (2026) Hindi Movie 480p | 720p | 1080p HDTC'
+TIMEOUT 'via Bollyflix\|Movie Details'
 shot details_04_Immersive_sheet
 tapx 'King (2026) Hindi Movie 480p | 720p | 1080p HDTC' at 564 917
+found 'via Bollyflix\|Movie Details'
 shot details_05_Compact_banner
 EXIT=0
