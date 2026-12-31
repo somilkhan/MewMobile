@@ -249,6 +249,17 @@ internal enum class MewHubGroupId(val titleRes: StringResource) {
     Community(Res.string.mew_hub_group_community),
 }
 
+/**
+ * Pages owned elsewhere (CloudStream lives under Content discovery) but opened from the hub: Back returns to
+ * the hub instead of their upstream parent. Cleared when the hub shows again or Content discovery opens.
+ */
+internal object MewHubReturn {
+    var sourcePage: SettingsPage? by mutableStateOf(null)
+
+    fun parentFor(page: SettingsPage): SettingsPage? =
+        if (page == sourcePage) SettingsPage.NuvioEnhanced else null
+}
+
 /** Hub-only actions that are not a page. */
 internal enum class MewHubAction { ResetLook }
 
@@ -501,6 +512,7 @@ private fun MewHubGroupItem(
                 )
             }
             if (groupId == MewHubGroupId.Look && settings.hasNewFeatures) {
+                if (group.newCount > 0) androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
                 NuvioActionLabel(
                     text = stringResource(Res.string.nuvio_enhanced_mark_all_seen),
                     modifier = Modifier
@@ -607,7 +619,10 @@ private fun MewHubEntryRow(
             description = stringResource(Res.string.mew_hub_sources_cloudstream_desc),
             icon = Icons.Rounded.Extension,
             isTablet = isTablet,
-            onClick = { onPageChange(entry.page) },
+            onClick = {
+                MewHubReturn.sourcePage = entry.page
+                onPageChange(entry.page)
+            },
         )
         is MewHubEntry.ActionEntry -> when (entry.action) {
             MewHubAction.ResetLook -> SettingsNavigationRow(

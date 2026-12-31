@@ -49,7 +49,7 @@
     <string name="mew_studio_page_motion">Motion</string>
     <string name="mew_studio_page_effects">Effects</string>
     <string name="mew_studio_page_comfort">Comfort &amp; accessibility</string>
-    <string name="mew_studio_page_presets">Presets &amp; backup</string>
+    <string name="mew_studio_page_presets">Presets &amp; saved looks</string>
     <!-- Category descriptions -->
     <string name="mew_studio_page_typography_desc">Text size, spacing and display type on Mew surfaces.</string>
     <string name="mew_studio_page_motion_desc">How Mew moves: speed, transitions and haptics.</string>

@@ -329,6 +329,7 @@ fun SettingsScreen(
         fun openPage(targetPage: SettingsPage) {
             if (!targetPage.isEnabledByPolicy()) return
             if (targetPage != SettingsPage.NuvioEnhanced) MewHubNotice.pendingPage = null
+            if (targetPage == SettingsPage.ContentDiscovery) MewHubReturn.sourcePage = null // Mew hook
             val externalNavigator = onNavigatePage
             if (externalNavigator == null) {
                 currentPage = targetPage.name
