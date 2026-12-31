@@ -1,33 +1,10 @@
 tapx 'Search' at 358 2216
 tapx 'Search' at 975 191
-text="via CineStream · CloudStream"
-text="Play"
-content-desc="Open in external player"
-BUFFERING 0 s
-bar=
-PLAYING 16 s
-
-Exception occurred while executing 'tap':
-java.lang.IllegalArgumentException: Argument expected after "tap"
-	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
-	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:377)
-	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:236)
-	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
-	at android.os.ShellCommand.exec(ShellCommand.java:38)
-	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3297)
-	at android.os.Binder.shellCommand(Binder.java:1068)
-	at android.os.Binder.onTransact(Binder.java:888)
-	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1339)
-	at android.os.Binder.execTransactInternal(Binder.java:1344)
-	at android.os.Binder.execTransact(Binder.java:1275)
-PLAYING 20 s
-shot 17_seek_ok2
-STOPPED 22 s
-12-31 12:56:55.203 I/NuvioPlayerDiag(18015): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 12:56:59.220 I/MewSourceFailover(18015): Source failed before the first frame, trying CineStream (2/5)
-12-31 12:56:59.677 I/NuvioPlayerDiag(18015): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 12:57:03.433 I/MewSourceFailover(18015): Source failed before the first frame, trying CineStream (3/5)
-12-31 12:57:04.285 I/NuvioPlayerDiag(18015): prepare begin attempt=1 source=scheme=https,host=macdn.aoneroom.com,port=-1,loopback=false audioSource=false mime=video/mp4 startPositionMs=0
-12-31 12:57:08.256 I/NuvioPlayerDiag(18015): state=READY attempt=1 elapsedMs=3971 positionMs=0 bufferedMs=22666 durationMs=22708 playWhenReady=true terminalError=none
+ERROR 0 s
+ERROR 0 s
+NOTFOUND 'Seek backward 10 seconds'
+ERROR 0 s
+shot 17_seek_back10
+ERROR 0 s
 0
 EXIT=1
