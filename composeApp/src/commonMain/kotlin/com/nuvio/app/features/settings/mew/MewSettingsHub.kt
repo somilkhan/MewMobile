@@ -11,7 +11,10 @@ package com.nuvio.app.features.settings
 // the settings state, emitted as one keyed lazy item per group, and every row carries a
 // short summary of what is currently on instead of static marketing copy.
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
@@ -20,16 +23,21 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Tv
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +50,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.diagnostics.CrashDiagnostics
 import com.nuvio.app.core.ui.NuvioActionLabel
 import com.nuvio.app.core.ui.nuvio
@@ -102,7 +111,6 @@ internal enum class MewSettingsSection(
             NuvioEnhancedFeature.SubtitleSyncMenu,
             NuvioEnhancedFeature.SubtitleSelectorStyle,
             NuvioEnhancedFeature.AudioSelectorStyle,
-            NuvioEnhancedFeature.NextEpisodeButton,
             NuvioEnhancedFeature.PersistentEpisodeShuffle,
             NuvioEnhancedFeature.PlayerStatusOverlay,
             NuvioEnhancedFeature.BackgroundStreamPrefetch,
@@ -228,11 +236,32 @@ private fun togglesSummary(enabled: List<Boolean>): MewHubSummary =
         args = listOf(enabled.count { it }, enabled.size),
     )
 
+/**
+ * Groups of the single Mew Studio entry (owner feedback: "Mew Enhance" and the Studio list were two
+ * confusing entries). Look first, then everything else Mew adds, then presets/reset, data and community.
+ */
 internal enum class MewHubGroupId(val titleRes: StringResource) {
-    Experience(Res.string.mew_settings_hub_group_experience),
-    AppAndData(Res.string.mew_settings_hub_group_app_data),
-    HelpAndCommunity(Res.string.mew_settings_hub_group_help_community),
+    Look(Res.string.mew_hub_group_look),
+    Features(Res.string.mew_hub_group_features),
+    Sources(Res.string.mew_hub_group_sources),
+    Presets(Res.string.mew_hub_group_presets),
+    Data(Res.string.mew_hub_group_data),
+    Community(Res.string.mew_hub_group_community),
 }
+
+/**
+ * Pages owned elsewhere (CloudStream lives under Content discovery) but opened from the hub: Back returns to
+ * the hub instead of their upstream parent. Cleared when the hub shows again or Content discovery opens.
+ */
+internal object MewHubReturn {
+    var sourcePage: SettingsPage? by mutableStateOf(null)
+
+    fun parentFor(page: SettingsPage): SettingsPage? =
+        if (page == sourcePage) SettingsPage.NuvioEnhanced else null
+}
+
+/** Hub-only actions that are not a page. */
+internal enum class MewHubAction { ResetLook }
 
 /** Non-section rows of the hub: community and support links. */
 internal enum class MewHubLink(
@@ -276,10 +305,28 @@ internal sealed interface MewHubEntry {
     val newCount: Int
         get() = newFeatureIds.size
 
+    /** A legacy Mew section page (Home, Hero, Details, Player, App, Downloads, Backup, Diagnostics). */
     data class SectionEntry(
         val section: MewSettingsSection,
         val summary: MewHubSummary?,
         override val newFeatureIds: Set<String>,
+    ) : MewHubEntry
+
+    /** A Mew Studio category page (rows, cards, nav, typography, ... and Presets). */
+    data class StudioEntry(
+        val page: SettingsPage,
+        override val newFeatureIds: Set<String> = emptySet(),
+    ) : MewHubEntry
+
+    /** A sources page reused from upstream/CloudStream settings (same screen, also reachable upstream). */
+    data class SourceEntry(
+        val page: SettingsPage,
+        override val newFeatureIds: Set<String> = emptySet(),
+    ) : MewHubEntry
+
+    data class ActionEntry(
+        val action: MewHubAction,
+        override val newFeatureIds: Set<String> = emptySet(),
     ) : MewHubEntry
 
     data class LinkEntry(
@@ -299,45 +346,83 @@ internal data class MewHubGroup(
 
 /** Pure hub structure: group order, availability filtering and new-feature counts. */
 internal object MewHubModel {
+    /**
+     * @param studioPages Studio category pages with at least one wired option, in display order.
+     *   Hero / Details are legacy sections that host the Studio page too, so they are listed once.
+     * @param sourcesAvailable whether the build ships plugins / CloudStream sources.
+     */
     fun groups(
         settings: NuvioEnhancedSettingsUiState,
         diagnosticsAvailable: Boolean = CrashDiagnostics.reportsSupported,
+        sourcesAvailable: Boolean = false,
+        studioPages: List<SettingsPage> = emptyList(),
     ): List<MewHubGroup> = listOf(
         MewHubGroup(
-            id = MewHubGroupId.Experience,
+            id = MewHubGroupId.Look,
+            entries = buildList {
+                add(MewSettingsSection.Hero.hubEntry(settings))
+                add(MewSettingsSection.Details.hubEntry(settings))
+                studioPages
+                    .filter { it !in HostedBySections && it != SettingsPage.MewStudioPresets }
+                    .distinct()
+                    .forEach { add(MewHubEntry.StudioEntry(it)) }
+            },
+        ),
+        MewHubGroup(
+            id = MewHubGroupId.Features,
             entries = listOf(
                 MewSettingsSection.Home,
-                MewSettingsSection.Hero,
-                MewSettingsSection.Details,
                 MewSettingsSection.Player,
-            ).map { it.hubEntry(settings) },
-        ),
-        MewHubGroup(
-            id = MewHubGroupId.AppAndData,
-            entries = listOf(
                 MewSettingsSection.App,
                 MewSettingsSection.Downloads,
-                MewSettingsSection.Backup,
             ).map { it.hubEntry(settings) },
         ),
         MewHubGroup(
-            id = MewHubGroupId.HelpAndCommunity,
-            entries = buildList<MewHubEntry> {
-                MewHubLink.entries.forEach { link ->
-                    add(
-                        MewHubEntry.LinkEntry(
-                            link = link,
-                            newFeatureIds = link.feature
-                                ?.takeIf(settings::isNew)
-                                ?.let { setOf(it.id) }
-                                .orEmpty(),
-                        ),
-                    )
-                }
+            id = MewHubGroupId.Sources,
+            entries = if (sourcesAvailable) listOf(MewHubEntry.SourceEntry(SettingsPage.CloudStream)) else emptyList(),
+        ),
+        MewHubGroup(
+            id = MewHubGroupId.Presets,
+            entries = buildList {
+                if (SettingsPage.MewStudioPresets in studioPages) add(MewHubEntry.StudioEntry(SettingsPage.MewStudioPresets))
+                add(MewHubEntry.ActionEntry(MewHubAction.ResetLook))
+            },
+        ),
+        MewHubGroup(
+            id = MewHubGroupId.Data,
+            entries = buildList {
+                add(MewSettingsSection.Backup.hubEntry(settings))
                 if (diagnosticsAvailable) add(MewSettingsSection.Diagnostics.hubEntry(settings))
             },
         ),
-    )
+        MewHubGroup(
+            id = MewHubGroupId.Community,
+            entries = MewHubLink.entries.map { link ->
+                MewHubEntry.LinkEntry(
+                    link = link,
+                    newFeatureIds = link.feature
+                        ?.takeIf(settings::isNew)
+                        ?.let { setOf(it.id) }
+                        .orEmpty(),
+                )
+            },
+        ),
+    ).filter { it.entries.isNotEmpty() }
+
+    /** Studio pages that live inside a legacy section page, so the hub lists them once. */
+    val HostedBySections: Set<SettingsPage> = setOf(SettingsPage.MewHero, SettingsPage.MewDetails)
+
+    /** Every page the hub can open (used to keep old deep links routable). */
+    fun destinations(groups: List<MewHubGroup>): List<SettingsPage> = groups.flatMap { group ->
+        group.entries.mapNotNull { entry ->
+            when (entry) {
+                is MewHubEntry.SectionEntry -> entry.section.page
+                is MewHubEntry.StudioEntry -> entry.page
+                is MewHubEntry.SourceEntry -> entry.page
+                is MewHubEntry.ActionEntry, is MewHubEntry.LinkEntry -> null
+            }
+        }
+    }
 }
 
 private fun MewSettingsSection.hubEntry(settings: NuvioEnhancedSettingsUiState): MewHubEntry.SectionEntry =
@@ -356,7 +441,11 @@ internal object MewHubNotice {
     var pendingPage: SettingsPage? by mutableStateOf(null)
 }
 
-/** Hub groups as keyed lazy items, so each group keeps its identity while settings change. */
+/** Studio pages the hub lists (wired options only), in Studio order. */
+internal fun mewHubStudioPages(): List<SettingsPage> =
+    MewStudioCategories.all.filter(MewStudioAvailability::isPageAvailable).map { it.page }
+
+/** Hub as keyed lazy items: notice, "Your look" card, then one item per group. */
 internal fun LazyListScope.mewSettingsHubItems(
     isTablet: Boolean,
     onPageChange: (SettingsPage) -> Unit,
@@ -367,6 +456,9 @@ internal fun LazyListScope.mewSettingsHubItems(
         item(key = "mew_hub_notice") {
             MewHubNoticeRow(page = noticePage, isTablet = isTablet)
         }
+    }
+    item(key = "mew_hub_look_card") {
+        MewHubLookCard(isTablet = isTablet, onPageChange = onPageChange)
     }
     MewHubGroupId.entries.forEach { groupId ->
         item(key = "mew_hub_group_${groupId.name}") {
@@ -391,11 +483,17 @@ private fun MewHubGroupItem(
         NuvioEnhancedSettingsRepository.ensureLoaded()
         NuvioEnhancedSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
+    val studioPages = remember { mewHubStudioPages() }
     val group = MewHubModel
-        .groups(settings, diagnosticsAvailable = CrashDiagnostics.reportsSupported)
+        .groups(
+            settings = settings,
+            diagnosticsAvailable = CrashDiagnostics.reportsSupported,
+            sourcesAvailable = AppFeaturePolicy.pluginsEnabled,
+            studioPages = studioPages,
+        )
         .firstOrNull { it.id == groupId }
         ?: return
-    if (group.entries.isEmpty()) return
+    var confirmReset by remember { mutableStateOf(false) }
 
     SettingsSection(
         title = stringResource(group.id.titleRes),
@@ -413,7 +511,8 @@ private fun MewHubGroupItem(
                     fontWeight = FontWeight.Bold,
                 )
             }
-            if (groupId == MewHubGroupId.Experience && settings.hasNewFeatures) {
+            if (groupId == MewHubGroupId.Look && settings.hasNewFeatures) {
+                if (group.newCount > 0) androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
                 NuvioActionLabel(
                     text = stringResource(Res.string.nuvio_enhanced_mark_all_seen),
                     modifier = Modifier
@@ -431,10 +530,47 @@ private fun MewHubGroupItem(
                     entry = entry,
                     isTablet = isTablet,
                     onPageChange = onPageChange,
+                    onAction = { action ->
+                        when (action) {
+                            MewHubAction.ResetLook -> confirmReset = true
+                        }
+                    },
                 )
             }
         }
     }
+    if (confirmReset) {
+        MewHubResetDialog(onDismiss = { confirmReset = false })
+    }
+}
+
+@Composable
+internal fun MewHubResetDialog(onDismiss: () -> Unit) {
+    val doneMessage = stringResource(Res.string.mew_hub_reset_done)
+    val studio by remember {
+        MewStudioSettingsRepository.ensureLoaded()
+        MewStudioSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    val snapshotName = stringResource(Res.string.mew_hub_snapshot_name, studio.snapshots.size + 1)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.mew_hub_reset_confirm_title)) },
+        text = { Text(stringResource(Res.string.mew_hub_reset_confirm_body)) },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    mewResetStudioLook(
+                        snapshotNameFor = { snapshotName },
+                        undoMessage = doneMessage,
+                    )
+                    onDismiss()
+                },
+            ) { Text(stringResource(Res.string.mew_hub_reset_confirm)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.mew_hub_cancel)) }
+        },
+    )
 }
 
 @Composable
@@ -442,6 +578,7 @@ private fun MewHubEntryRow(
     entry: MewHubEntry,
     isTablet: Boolean,
     onPageChange: (SettingsPage) -> Unit,
+    onAction: (MewHubAction) -> Unit,
 ) {
     when (entry) {
         is MewHubEntry.SectionEntry -> SettingsNavigationRow(
@@ -454,6 +591,48 @@ private fun MewHubEntryRow(
             highlighted = entry.newCount > 0,
             onClick = { onPageChange(entry.section.page) },
         )
+        is MewHubEntry.StudioEntry -> {
+            val category = remember(entry.page) { MewStudioCategories.all.firstOrNull { it.page == entry.page } }
+            val resolved = com.nuvio.app.core.ui.LocalMewStudio.current
+            val studio by remember {
+                MewStudioSettingsRepository.ensureLoaded()
+                MewStudioSettingsRepository.uiState
+            }.collectAsStateWithLifecycle()
+            val changed = category != null && category.lookKeys.isNotEmpty() &&
+                MewStudioLookOps.changedKeys(studio, category.lookKeys).isNotEmpty()
+            SettingsNavigationRow(
+                title = category?.let { stringResource(it.titleRes) } ?: stringResource(entry.page.titleRes),
+                description = category?.let { it.summary(resolved) ?: stringResource(it.descriptionRes) },
+                icon = category?.icon ?: Icons.Rounded.Palette,
+                isTablet = isTablet,
+                highlighted = entry.newCount > 0,
+                trailingContent = if (changed) {
+                    { MewHubChangedDot() }
+                } else {
+                    null
+                },
+                onClick = { onPageChange(entry.page) },
+            )
+        }
+        is MewHubEntry.SourceEntry -> SettingsNavigationRow(
+            title = stringResource(entry.page.titleRes),
+            description = stringResource(Res.string.mew_hub_sources_cloudstream_desc),
+            icon = Icons.Rounded.Extension,
+            isTablet = isTablet,
+            onClick = {
+                MewHubReturn.sourcePage = entry.page
+                onPageChange(entry.page)
+            },
+        )
+        is MewHubEntry.ActionEntry -> when (entry.action) {
+            MewHubAction.ResetLook -> SettingsNavigationRow(
+                title = stringResource(Res.string.mew_hub_reset_all),
+                description = stringResource(Res.string.mew_hub_reset_all_desc),
+                icon = Icons.Rounded.SettingsBackupRestore,
+                isTablet = isTablet,
+                onClick = { onAction(entry.action) },
+            )
+        }
         is MewHubEntry.LinkEntry -> {
             val uriHandler = LocalUriHandler.current
             SettingsNavigationRow(
@@ -469,6 +648,16 @@ private fun MewHubEntryRow(
             )
         }
     }
+}
+
+@Composable
+private fun MewHubChangedDot() {
+    val accent = MaterialTheme.nuvio.colors.accent
+    androidx.compose.foundation.layout.Box(
+        modifier = Modifier
+            .size(8.dp)
+            .background(accent, CircleShape),
+    )
 }
 
 @Composable

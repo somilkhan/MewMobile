@@ -65,7 +65,12 @@ internal fun rememberLibraryEnhancedContent(items: List<LibraryItem>): LibraryEn
         NuvioEnhancedSettingsRepository.uiState
     }.collectAsStateWithLifecycle()
     val profileId = ProfileRepository.activeProfileId
-    val detailsRequestKey = remember(items) { items.homeRadarDetailsRequestKey() }
+    // Mew: only scan the library (and fetch series details) when a Library surface is switched on,
+    // so default users pay no network/CPU cost and see no new UI.
+    val active = settings.libraryEnhancedSurfacesActive()
+    val detailsRequestKey = remember(items, active) {
+        if (active) items.homeRadarDetailsRequestKey() else ""
+    }
     var resolvedDetails by remember(profileId, detailsRequestKey) {
         mutableStateOf<Map<String, MetaDetails>>(emptyMap())
     }
@@ -80,6 +85,7 @@ internal fun rememberLibraryEnhancedContent(items: List<LibraryItem>): LibraryEn
 
     val todayIsoDate = CurrentDateProvider.todayIsoDate()
     val releaseRadarItems = remember(todayIsoDate, items, resolvedDetails, settings) {
+        if (!active) return@remember emptyList()
         buildHomeReleaseRadarItems(
             todayIsoDate = todayIsoDate,
             continueWatchingItems = emptyList(),
@@ -88,8 +94,12 @@ internal fun rememberLibraryEnhancedContent(items: List<LibraryItem>): LibraryEn
             resolvedLibraryDetails = resolvedDetails,
         ).filteredByNuvioEnhancedReleaseRadar(settings)
     }
-    val healthReport = remember(items, releaseRadarItems, todayIsoDate) {
-        buildLibraryHealthReport(items, releaseRadarItems, todayIsoDate)
+    val healthReport = remember(items, releaseRadarItems, todayIsoDate, active) {
+        if (active) {
+            buildLibraryHealthReport(items, releaseRadarItems, todayIsoDate)
+        } else {
+            buildLibraryHealthReport(emptyList(), emptyList(), todayIsoDate)
+        }
     }
 
     return LibraryEnhancedContent(settings, releaseRadarItems, healthReport)
@@ -99,7 +109,7 @@ internal fun LazyListScope.libraryEnhancedSections(
     content: LibraryEnhancedContent,
     onPosterClick: ((LibraryItem) -> Unit)?,
 ) {
-    if (content.settings.enhancedHomeFeaturesEnabled && content.settings.libraryHealthEnabled) {
+    if (content.settings.libraryHealthVisible()) {
         item(key = "library_health") {
             LibraryHealthCard(
                 report = content.healthReport,
@@ -107,7 +117,7 @@ internal fun LazyListScope.libraryEnhancedSections(
             )
         }
     }
-    if (content.releaseRadarItems.isNotEmpty()) {
+    if (content.settings.libraryReleaseRadarVisible() && content.releaseRadarItems.isNotEmpty()) {
         item(key = "library_release_radar") {
             HomeReleaseRadarSection(
                 items = content.releaseRadarItems,
@@ -314,3 +324,15 @@ private fun LibraryHealthMetric(
 }
 
 private val ISO_DATE_REGEX = Regex("\\d{4}-\\d{2}-\\d{2}")
+
+/** Mew: Library Health card (opt-in). */
+internal fun NuvioEnhancedSettingsUiState.libraryHealthVisible(): Boolean =
+    enhancedHomeFeaturesEnabled && libraryHealthEnabled
+
+/** Mew: Release Radar + digest in Library (opt-in via "Release Radar Digest"). */
+internal fun NuvioEnhancedSettingsUiState.libraryReleaseRadarVisible(): Boolean =
+    enhancedHomeFeaturesEnabled && releaseRadarDigestEnabled
+
+internal fun NuvioEnhancedSettingsUiState.libraryEnhancedSurfacesActive(): Boolean =
+    libraryHealthVisible() || libraryReleaseRadarVisible()
+

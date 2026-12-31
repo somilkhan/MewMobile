@@ -89,6 +89,7 @@ fun SubtitleModal(
     modifier: Modifier = Modifier,
     supportsAssStyleCustomization: Boolean = false,
 ) {
+    if (mewStandardSubtitleModal(visible, subtitleTracks, selectedSubtitleIndex, addonSubtitles, selectedAddonSubtitleId, isLoadingAddonSubtitles, subtitleStyle, supportsAssStyleCustomization, subtitleDelayMs, selectedAddonSubtitle, subtitleAutoSyncState, onBuiltInTrackSelected, onAddonSubtitleSelected, onStyleChanged, onSubtitleDelayChanged, onSubtitleDelayReset, onSyncByEarClick, onAutoSyncCapture, onAutoSyncCueSelected, onAutoSyncReload, onDismiss)) return // Mew hook
     val effectiveSelectedAddonSubtitle = selectedAddonSubtitle
         ?: addonSubtitles.findSelectedAddon(selectedAddonSubtitleId)
     val playbackLanguageKey = selectedSubtitleLanguageKey(

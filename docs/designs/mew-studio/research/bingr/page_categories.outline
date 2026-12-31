@@ -1,0 +1,327 @@
+  <body  .
+    <div  .
+    <div  .flex flex-col min-h-screen bg-black text-white overflow-x-clip
+      <aside  .group/sidebar hidden md:flex flex-col justify-center fixed left-0 top-0 bottom-0 z-50 w-[80px] hover:w-[240px] has-[:focus-visible]:w-[240px] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
+        <div  .absolute left-0 top-0 bottom-0 w-[200px] bg-[linear-gradient(to_right,rgba(0,0,0,0.8)_0%,rgba(0,0,0,0.66)_18%,rgba(0,0,0,0.46)_36%,rgba(0,0,0,0.27)_54%,rgba(0,0,0,0.13)_70%,rgba(0,0,0,0.05)_85%,transparent_100%)] pointer-events-none z-[-2]
+        <div  .absolute left-0 top-0 bottom-0 w-[350px] lg:w-[450px] bg-gradient-to-r from-black/95 via-black/70 to-transparent opacity-0 group-hover/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:opacity-100 transition-opacity duration-500 pointer-events-none z-[-1]
+        <div  .absolute top-8 left-0 w-[80px] flex justify-center z-[60]
+          <a aria-label=Bingr home href=/home .relative flex items-center justify-center transition-transform hover:scale-110
+          <img alt=Bingr Logo ph=None cls=object-contain drop-shadow-lg>
+        <nav aria-label=Main .flex flex-col gap-0.5 py-10 w-full z-10
+          <a style=--i:0 href=/home .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Home"
+          <a style=--i:1 href=/explore .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Search"
+          <a style=--i:2 href=/tv .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "TV"
+          <a style=--i:3 href=/anime .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Anime"
+          <a style=--i:4 href=/movies .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Movies"
+          <a style=--i:5 href=/arena .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Arena"
+          <a style=--i:6 href=/live-tv .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Sparks"
+          <a style=--i:7 href=/categories .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-100 scale-y-100
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-white scale-125
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Categories"
+          <a style=--i:8 href=/space .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-7 h-7 -ml-0.5 overflow-hidden text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+              <span  .flex w-full h-full items-center justify-center rounded-full bg-white/10 text-white border border-transparent group-hover:border-white/50 transition-all
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "My Space"
+      <div  .md:hidden
+      <main  .relative z-10 min-h-screen pl-0 md:pl-[80px] lg:pl-[100px] pt-16 md:pt-20 pb-24 md:pb-16
+        <div  .px-6 lg:px-20
+          <header  .mb-8 md:mb-10
+            <h1  .text-[30px] md:text-[40px] font-bold leading-tight tracking-[-0.02em] text-white capitalize
+              "Categories"
+            <p  .mt-1.5 text-[14px] text-white/45
+              "Studios, languages, genres and more — pick a lane."
+        <template  .
+        <section  .px-6 lg:px-20 pt-8
+          <div  .bg-white/10 animate-pulse rounded-md h-5 w-32 mb-4
+          <div  .flex gap-3 overflow-hidden py-4
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+        <section  .px-6 lg:px-20 pt-8
+          <div  .bg-white/10 animate-pulse rounded-md h-5 w-32 mb-4
+          <div  .flex gap-3 overflow-hidden py-4
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+        <section  .px-6 lg:px-20 pt-8
+          <div  .bg-white/10 animate-pulse rounded-md h-5 w-32 mb-4
+          <div  .flex gap-3 overflow-hidden py-4
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+        <section  .px-6 lg:px-20 pt-8
+          <div  .bg-white/10 animate-pulse rounded-md h-5 w-32 mb-4
+          <div  .flex gap-3 overflow-hidden py-4
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+            <div  .bg-white/10 animate-pulse rounded-md w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9] shrink-0
+      <footer  .site-footer w-full bg-black text-white/50 py-6 px-6 md:pl-[80px] lg:pl-[100px] mt-auto relative z-10
+        <div  .w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent mb-5
+        <div  .flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-12 pr-0 md:pr-14
+          <p  .text-[11px] leading-[1.7] text-white/40 max-w-xl
+            "Bingr does not host, upload, or store any files. Titles shown here are indexed automatically from pu"
+          <div  .shrink-0 md:text-right
+            <p  .text-[11px] text-white/40
+              "©"
+              "2026"
+              "Bingr"
+              "· v"
+              "2.0.0"
+            <nav aria-label=Legal .mt-1.5 flex flex-wrap gap-x-2.5 text-[11px] text-white/40 md:justify-end
+              <a href=/help .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Get help"
+              <a href=/legal/terms .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Terms"
+              <a href=/legal/privacy .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Privacy"
+              <a href=/legal/dmca .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "DMCA"
+              <a href=https://bingr.fans .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Official domains"
+              <a href=https://vidly.pro .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "API"
+        <button aria-label=Back to top .hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 w-9 h-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white/70 hover:text-white transition-colors duration-200
+      <button aria-label=Back to top .fixed bottom-24 right-4 z-[45] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#141419]/90 text-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.45)] outline-none will-change-[opacity,translate,scale] md:bottom-8 md:right-8 transitio
+      <button aria-label=Open chat .fixed bottom-[152px] right-4 z-[45] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#141419]/90 text-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.45)] outline-none md:bottom-[88px] md:right-8 transition-[opacity,transform,backgro
+    <div role=status .pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-[120] flex justify-center px-4 md:bottom-8
+    <template  .
+    <div  .psb-track
+      <div  .psb-thumb
+    <div  .
+      <div  .-mt-8
+        <section  .px-6 lg:px-20 pt-8
+          <div  .flex items-center justify-between gap-4 mb-4
+            <h2  .text-[18px] lg:text-[20px] font-semibold tracking-tight text-white/90 truncate
+              "Browse"
+            <a href=/categories/all/BROWSE .group/va shrink-0 flex items-center gap-1.5 py-1 text-[13px] font-medium tracking-[-0.01em] text-white/50 outline-none transition-colors duration-200 hover:text-white focus-visible:text-white
+              <span  .relative after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/va:after:scale-x-100 group-focus-visible/
+                "View all"
+          <div style=margin-inline:-12px;--bleed:24px .group/row relative max-md:!mx-[calc(var(--bleed)*-1)]
+            <div role=group aria-label=Browse style=padding-inline:12px;scroll-padding-inline:12px .flex overflow-x-auto scroll-smooth no-scrollbar overscroll-x-contain gap-3 py-4 snap-x max-md:!px-[var(--bleed)] max-md:![scroll-padding-inline:var(--bleed)]
+              <a aria-label=Sparks href=/spark .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Anime href=/anime .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=TV href=/tv .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Movies href=/movies .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=News href=/live-tv .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+        <section  .px-6 lg:px-20 pt-8
+          <div  .flex items-center justify-between gap-4 mb-4
+            <h2  .text-[18px] lg:text-[20px] font-semibold tracking-tight text-white/90 truncate
+              "Studios"
+            <a href=/categories/all/STUDIOS .group/va shrink-0 flex items-center gap-1.5 py-1 text-[13px] font-medium tracking-[-0.01em] text-white/50 outline-none transition-colors duration-200 hover:text-white focus-visible:text-white
+              <span  .relative after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/va:after:scale-x-100 group-focus-visible/
+                "View all"
+          <div style=margin-inline:-12px;--bleed:24px .group/row relative max-md:!mx-[calc(var(--bleed)*-1)]
+            <div role=group aria-label=Studios style=padding-inline:12px;scroll-padding-inline:12px .flex overflow-x-auto scroll-smooth no-scrollbar overscroll-x-contain gap-3 py-4 snap-x max-md:!px-[var(--bleed)] max-md:![scroll-padding-inline:var(--bleed)]
+              <a aria-label=Specials href=/studio/Specials .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Disney Plus href=/studio/Disney%20Plus .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=HBO Max href=/studio/HBO%20Max .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Peacock href=/studio/Peacock .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Paramount href=/studio/Paramount .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Netflix href=/studio/Netflix .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Hulu href=/studio/Hulu .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Prime Video href=/studio/Prime%20Video .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Apple TV+ href=/studio/Apple%20TV%2B .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+        <section  .px-6 lg:px-20 pt-8
+          <div  .flex items-center justify-between gap-4 mb-4
+            <h2  .text-[18px] lg:text-[20px] font-semibold tracking-tight text-white/90 truncate
+              "Popular Languages"
+            <a href=/categories/all/LANGUAGES .group/va shrink-0 flex items-center gap-1.5 py-1 text-[13px] font-medium tracking-[-0.01em] text-white/50 outline-none transition-colors duration-200 hover:text-white focus-visible:text-white
+              <span  .relative after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/va:after:scale-x-100 group-focus-visible/
+                "View all"
+          <div style=margin-inline:-12px;--bleed:24px .group/row relative max-md:!mx-[calc(var(--bleed)*-1)]
+            <div role=group aria-label=Popular Languages style=padding-inline:12px;scroll-padding-inline:12px .flex overflow-x-auto scroll-smooth no-scrollbar overscroll-x-contain gap-3 py-4 snap-x max-md:!px-[var(--bleed)] max-md:![scroll-padding-inline:var(--bleed)]
+              <a aria-label=English href=/language/English .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Japanese href=/language/Japanese .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Korean href=/language/Korean .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Hindi href=/language/Hindi .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Portuguese href=/language/Portuguese .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Spanish href=/language/Spanish .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Tamil href=/language/Tamil .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Telugu href=/language/Telugu .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Kannada href=/language/Kannada .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Malayalam href=/language/Malayalam .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Marathi href=/language/Marathi .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Bengali href=/language/Bengali .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+        <section  .px-6 lg:px-20 pt-8
+          <div  .flex items-center justify-between gap-4 mb-4
+            <h2  .text-[18px] lg:text-[20px] font-semibold tracking-tight text-white/90 truncate
+              "Popular Genres"
+            <a href=/categories/all/GENRES .group/va shrink-0 flex items-center gap-1.5 py-1 text-[13px] font-medium tracking-[-0.01em] text-white/50 outline-none transition-colors duration-200 hover:text-white focus-visible:text-white
+              <span  .relative after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover/va:after:scale-x-100 group-focus-visible/
+                "View all"
+          <div style=margin-inline:-12px;--bleed:24px .group/row relative max-md:!mx-[calc(var(--bleed)*-1)]
+            <div role=group aria-label=Popular Genres style=padding-inline:12px;scroll-padding-inline:12px .flex overflow-x-auto scroll-smooth no-scrollbar overscroll-x-contain gap-3 py-4 snap-x max-md:!px-[var(--bleed)] max-md:![scroll-padding-inline:var(--bleed)]
+              <a aria-label=Romance href=/genre/Romance .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Drama href=/genre/Drama .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Family href=/genre/Family .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Reality href=/genre/Reality .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Comedy href=/genre/Comedy .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Mythology href=/genre/Mythology .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Action href=/genre/Action .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Thriller href=/genre/Thriller .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Crime href=/genre/Crime .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Horror href=/genre/Horror .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Mystery href=/genre/Mystery .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Sci-Fi href=/genre/Sci-Fi .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Fantasy href=/genre/Fantasy .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Adventure href=/genre/Adventure .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Superhero href=/genre/Superhero .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Anime href=/anime .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Animation href=/genre/Animation .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Biopic href=/genre/Biopic .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Historical href=/genre/Historical .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Documentary href=/genre/Documentary .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Musical href=/genre/Musical .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Devotional href=/genre/Devotional .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Teen href=/genre/Teen .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Lifestyle href=/genre/Lifestyle .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Travel href=/genre/Travel .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300
+              <a aria-label=Science and Technology href=/genre/Science%20and%20Technology .flex-none snap-start group/cat relative rounded-md overflow-hidden bg-[#16181f] outline-none transition-transform duration-300 hover:scale-105 hover:z-10 focus-visible:ring-2 focus-visible:ring-white/60 w-[160px] md:w-[220px] lg:w-[280px] aspect-[16/9]
+              <img alt= ph=None cls=w-full h-full object-cover transition-transform duration-300 group-hover/cat:scale-105>
+                <div  .absolute inset-0 bg-black/0 group-hover/cat:bg-white/5 transition-colors duration-300

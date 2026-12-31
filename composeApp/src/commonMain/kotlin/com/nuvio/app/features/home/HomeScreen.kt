@@ -725,6 +725,8 @@ fun HomeScreen(
         )
     }
     val hasContinueWatchingRows = continueWatchingItems.isNotEmpty() || upcomingItems.isNotEmpty()
+    // Mew hook: opt-in Smart Shelf Composer (empty unless enabled in Mew Enhanced).
+    val mewSmartShelves = rememberMewHomeSmartShelves(nuvioEnhancedSettings, continueWatchingItems, homeUiState.sections)
 
     ScreenActivityEffect(activeProfileId, continueWatchingItems.isNotEmpty(), hasUserScrolledContinueWatching) { active ->
         if (!active) return@ScreenActivityEffect
@@ -1119,8 +1121,9 @@ fun HomeScreen(
         }
     }
     val hasRenderableHomeRows = homeUiState.sections.isNotEmpty() || hasRenderableCollectionRows
+    val mewHeroSelection = mewHomeHeroSelection(homeSettingsUiState.heroEnabled) // Mew hook
     val showHeroSlot = shouldShowHomeHeroSlot(
-        heroEnabled = homeSettingsUiState.heroEnabled,
+        heroEnabled = mewHeroSelection != com.nuvio.app.features.settings.MewHeroSelection.Off,
         hasHeroItems = homeUiState.heroItems.isNotEmpty(),
         isResolvingHeroSources = isResolvingHeroSources,
     )
@@ -1239,8 +1242,11 @@ fun HomeScreen(
 
         // Mew hook: effective Mew hero style. Card style / hero trailers switch Home to the upstream
         // hero, and the classic banner ignores poster-art / showcase, so placeholders must match.
-        val useUpstreamHero = homeSettingsUiState.heroStyle == HomeHeroStyle.CARD ||
-            homeSettingsUiState.heroTrailerPlaybackEnabled
+        val mewStudioHeroPicked = mewHeroSelection is com.nuvio.app.features.settings.MewHeroSelection.Mew
+        val useUpstreamHero = !mewStudioHeroPicked && (
+            homeSettingsUiState.heroStyle == HomeHeroStyle.CARD ||
+                homeSettingsUiState.heroTrailerPlaybackEnabled
+            )
         val mewStyledHeroActive = !useUpstreamHero && !nuvioEnhancedSettings.originalNuvioHeroBannerEnabled
         val effectivePosterArtHero = mewStyledHeroActive && nuvioEnhancedSettings.posterArtHeroEnabled
         val effectiveStreamingShowcaseHero = mewStyledHeroActive &&
@@ -1312,6 +1318,8 @@ fun HomeScreen(
                                     mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
                                     heroStyle = homeSettingsUiState.heroStyle,
                                 )
+
+                                mewStudioHeroPicked && homeUiState.heroItems.isNotEmpty() -> MewHomeStudioHeroSlot(homeUiState.heroItems, maxHeight, homeListState, homeSettingsUiState.heroAutoScrollEnabled, onPosterClick) // Mew hook
 
                                 // Mew hook: Mew hero (hero refresh haptics/pull progress from 9033
                                 // are not ported; refreshPullProgress stays 0f)
@@ -1506,6 +1514,8 @@ fun HomeScreen(
                             onItemLongPress = onContinueWatchingLongPress,
                         disintegrationRequest = continueWatchingDisintegrationRequest,
                         )
+                        // Mew hook: opt-in Smart Shelf Composer.
+                        mewHomeSmartShelves(mewSmartShelves, homeSectionPadding, onPosterClick)
 
                         if (showCloudStreamEmptyCard) {
                             item(key = "mew_cloudstream_empty_card") {
@@ -1529,6 +1539,7 @@ fun HomeScreen(
                             }
                         }
 
+                        MewHomeRowOrder.firstCatalogKey = keyedEnabledHomeItems.firstOrNull { !it.value.isCollection && sectionsMap[it.value.key]?.items?.isNotEmpty() == true }?.value?.key // Mew hook
                         keyedEnabledHomeItems.forEach { keyedSettingsItem ->
                             val settingsItem = keyedSettingsItem.value
                             if (settingsItem.isCollection) {
@@ -1603,6 +1614,7 @@ fun HomeScreen(
             }
         }
 
+        MewHomeStudioQuickButtonSlot(homeListState, homeUiState.sections, onPosterClick) // Mew hook
         if (showCloudStreamFab) {
             // Floating CloudStream FAB, bottom-end above the native bottom navigation.
             // It collapses to its icon while Home scrolls down and expands again on

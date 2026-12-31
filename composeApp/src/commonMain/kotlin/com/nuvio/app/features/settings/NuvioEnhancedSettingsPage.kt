@@ -213,8 +213,8 @@ private fun NuvioEnhancedSettingsPageContent(
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
-                    title = stringResource(Res.string.settings_continue_watching_ready_badge_title),
-                    description = stringResource(Res.string.settings_continue_watching_ready_badge_description),
+                    title = stringResource(Res.string.mew_ready_signals_title),
+                    description = stringResource(Res.string.mew_ready_signals_desc),
                     checked = settings.showContinueWatchingReadyBadge,
                     isTablet = isTablet,
                     highlighted = isNew(NuvioEnhancedFeature.HomeExperienceControls),
@@ -552,18 +552,7 @@ private fun NuvioEnhancedSettingsPageContent(
                         NuvioEnhancedSettingsRepository.setShowHeroOverview(it)
                     },
                 )
-                SettingsGroupDivider(isTablet = isTablet)
-                SettingsSwitchRow(
-                    title = stringResource(Res.string.nuvio_enhanced_hero_refresh_haptics_title),
-                    description = stringResource(Res.string.nuvio_enhanced_hero_refresh_haptics_desc),
-                    checked = settings.heroRefreshHapticsEnabled,
-                    isTablet = isTablet,
-                    highlighted = isNew(NuvioEnhancedFeature.HeroExperienceControls),
-                    onCheckedChange = {
-                        markSeen(NuvioEnhancedFeature.HeroExperienceControls)
-                        NuvioEnhancedSettingsRepository.setHeroRefreshHapticsEnabled(it)
-                    },
-                )
+                // Hero refresh haptics row hidden: Home pull-to-refresh is not ported (stored key kept).
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.settings_advanced_hero_auto_scroll),
@@ -722,18 +711,7 @@ private fun NuvioEnhancedSettingsPageContent(
                             PlayerSettingsRepository.setRandomNextEpisodeEnabled(it)
                         },
                     )
-                    SettingsGroupDivider(isTablet = isTablet)
-                    SettingsSwitchRow(
-                        title = stringResource(Res.string.nuvio_enhanced_next_episode_button_title),
-                        description = stringResource(Res.string.nuvio_enhanced_next_episode_button_desc),
-                        checked = settings.nextEpisodeButtonEnabled,
-                        isTablet = isTablet,
-                        highlighted = isNew(NuvioEnhancedFeature.NextEpisodeButton),
-                        onCheckedChange = {
-                            markSeen(NuvioEnhancedFeature.NextEpisodeButton)
-                            NuvioEnhancedSettingsRepository.setNextEpisodeButtonEnabled(it)
-                        },
-                    )
+                    // Next Ep button row hidden: the player toolbar editor controls it (stored field kept).
                     if (!isIos) {
                         SettingsGroupDivider(isTablet = isTablet)
                         SettingsSwitchRow(
@@ -982,7 +960,7 @@ private fun NuvioEnhancedSettingsPageContent(
                         description = stringResource(Res.string.mew_live_preview_desc),
                         checked = settings.livePreviewEnabled,
                         isTablet = isTablet,
-                        onCheckedChange = NuvioEnhancedSettingsRepository::setLivePreviewEnabled,
+                        onCheckedChange = ::mewSetLivePreviewEnabled,
                     )
                 }
             }

@@ -1,0 +1,132 @@
+package com.nuvio.app.features.details.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import com.nuvio.app.core.ui.heroStretchHeight
+import com.nuvio.app.features.details.factor
+
+/**
+ * DH-02 Poster split: a short backdrop band, the 2:3 poster lifted over its lower edge on the start side,
+ * and the title + metadata beside it. The poster is the M7 Poster-morph target ([MewDetailHeroArgs.posterModifier]).
+ */
+@Composable
+internal fun MewDetailHeroPosterSplit(args: MewDetailHeroArgs) {
+    val bandHeight = (if (args.isTablet) 340.dp else 260.dp) * args.look.heroHeight.factor
+    val posterWidth = if (args.isTablet) 150.dp else 112.dp
+    val overlap = posterWidth * 0.62f
+    val background = args.backgroundColor
+    val onBackground = MaterialTheme.colorScheme.onBackground
+    val facts = rememberMewHeroFacts(args)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .mewReportHeight(args.onHeightChanged),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heroStretchHeight(bandHeight, args.stretchPx)
+                .graphicsLayer { clip = true },
+        ) {
+            MewHeroBackdrop(args = args, parallax = 0.4f)
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Black.copy(alpha = 0.30f),
+                            0.35f to Color.Transparent,
+                            0.70f to background.copy(alpha = 0.35f),
+                            1f to background,
+                        ),
+                    ),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = args.horizontalPadding),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = args.contentMaxWidth)
+                    .layout { measurable, constraints ->
+                        // Lift the whole row so the poster overlaps the band without leaving a gap below.
+                        val placeable = measurable.measure(constraints)
+                        val lift = overlap.roundToPx().coerceAtMost(placeable.height)
+                        layout(placeable.width, placeable.height - lift) { placeable.place(0, -lift) }
+                    },
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                val poster = args.meta.poster
+                if (!poster.isNullOrBlank()) {
+                    AsyncImage(
+                        model = poster,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .width(posterWidth)
+                            .aspectRatio(2f / 3f)
+                            .then(args.posterModifier)
+                            .shadow(12.dp, RoundedCornerShape(12.dp), clip = false)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(bottom = 2.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    MewHeroTitle(
+                        meta = args.meta,
+                        preferLogo = args.look.heroPreferLogo,
+                        color = onBackground,
+                        textStyle = if (args.isTablet) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
+                        maxLogoHeight = 56.dp,
+                        logoWidthFraction = 0.9f,
+                    )
+                    MewMetaLine(
+                        style = args.look.heroMetaStyle(),
+                        facts = facts.copy(genres = emptyList()),
+                        look = args.look,
+                        contentColor = onBackground,
+                    )
+                    if (args.look.heroShowGenres) {
+                        MewGenreLine(facts.genres, MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+}
