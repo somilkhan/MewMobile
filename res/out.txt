@@ -1,13 +1,44 @@
-12-31 02:52:58.236 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=img1.hscow.com,port=-1,loopback=false audioSource=false mime=application/x-mpegURL startPositionMs=0
-12-31 02:52:58.282 D/NuvioPlayer( 6100): onPlaybackStateChanged: BUFFERING
-12-31 02:52:58.287 I/NuvioPlayerDiag( 6100): state=BUFFERING attempt=1 elapsedMs=61 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 02:53:10.573 D/NuvioPlayer( 6100): onTracksChanged: 4 groups total
-12-31 02:53:10.577 D/NuvioPlayer( 6100): --- logCurrentTracks (onTracksChanged) ---
-12-31 02:53:10.577 D/NuvioPlayer( 6100):   textDisabled=true
-12-31 02:53:10.578 D/NuvioPlayer( 6100):   group type=VIDEO selected=true supported=true mime=video/avc codec=avc1.64001F id=0 resolution=1280x720 dynamicRange=transfer=-1 space=-1 range=-1
-12-31 02:53:10.580 D/NuvioPlayer( 6100):   group type=AUDIO selected=true supported=true mime=audio/mp4a-latm codec=mp4a.40.2 id=1/15 lang=und channels=2 sampleRate=48000Hz
-12-31 02:53:10.580 D/NuvioPlayer( 6100):   group type=TEXT selected=false supported=true mime=application/cea-608 codec=unknown id=1/8219
-12-31 02:53:10.580 D/NuvioPlayer( 6100):   group type=OTHER(5) selected=true supported=true mime=application/id3 codec=unknown
-12-31 02:53:10.581 D/NuvioPlayer( 6100): --- end logCurrentTracks ---
-12-31 02:53:12.169 I/MewSourceFailover( 6100): Source failed before the first frame, trying CineStream (4/5)
+tapx 'Go back' at 1200 647
+content-desc="Interstellar"
+text="Interstellar"
+text="via MoviesDrive · CloudStream"
+text="Play"
+content-desc="Download"
+content-desc="Open in external player"
+found 'text="Play"'
+tapx 'Play' at 574 1614
+t=12s BUFFERING 0 s
+t=21s BUFFERING 0 s
+t=30s BUFFERING 0 s
+t=41s ERROR 0 s
+t=50s BUFFERING 0 s
+t=59s BUFFERING 0 s
+t=69s BUFFERING 0 s
+t=78s BUFFERING 0 s
+t=87s BUFFERING 0 s
+t=96s BUFFERING 0 s
+t=105s BUFFERING 0 s
+t=114s BUFFERING 0 s
+t=123s BUFFERING 0 s
+t=133s BUFFERING 0 s
+t=142s BUFFERING 0 s
+t=151s BUFFERING 0 s
+t=160s BUFFERING 0 s
+t=169s BUFFERING 0 s
+12-31 02:58:30.077 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=holy-bonus-8aed.roxacob784.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 02:58:38.925 E/NuvioPlayerDiag( 6100): error attempt=1 elapsedMs=8847 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 02:58:39.444 I/MewSourceFailover( 6100): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 02:58:40.073 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=frosty-star-a866.xatem334794489.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 02:58:48.600 E/NuvioPlayerDiag( 6100): error attempt=1 elapsedMs=8526 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 02:58:49.123 I/MewSourceFailover( 6100): Source failed before the first frame, trying CineStream (3/5)
+12-31 02:58:49.435 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 02:58:53.309 E/NuvioPlayerDiag( 6100): error attempt=1 elapsedMs=3873 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 02:58:53.875 I/MewSourceFailover( 6100): Source failed before the first frame, trying Bollyflix (4/5)
+12-31 02:58:54.752 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=production.small-field-e1d1hgtfd.lodejaj920.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 02:58:58.970 E/NuvioPlayerDiag( 6100): error attempt=1 elapsedMs=4174 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 02:58:59.557 I/MewSourceFailover( 6100): Source failed before the first frame, trying CineStream (5/5)
+12-31 02:59:01.872 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=holy-water-af89.5fklzpbpk3.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 02:59:05.998 E/NuvioPlayerDiag( 6100): error attempt=1 elapsedMs=4124 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 02:59:10.029 E/NuvioPlayerDiag( 6100): mpv_error attempt=2 fileError=loading failed
+12-31 03:00:32.859 I/MewMobile( 6100): cs-load-links-result provider=CineTmdb completed=false returned=timeout links=71 subtitles=142
 EXIT=0
