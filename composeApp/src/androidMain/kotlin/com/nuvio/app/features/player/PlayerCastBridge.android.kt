@@ -97,6 +97,9 @@ internal class PlayerCastBridge(private val hostContext: Context) {
     private var nowPlaying: PlayerNowPlayingInfo? = null
     private var snapshotSink: (PlayerPlaybackSnapshot) -> Unit = {}
     private var controllerSink: (PlayerEngineController) -> Unit = {}
+    // Mew hook: a surface whose effects run before the first bind() (eager effect dispatchers,
+    // e.g. host tests) handed its controller to the no-op sink and the screen never got one.
+    private var controllerSinkBound = false
     private var latestLocal = PlayerPlaybackSnapshot()
     private var loadedUrl: String? = null
     private var pendingStartMs: Long = 0L
@@ -187,11 +190,20 @@ internal class PlayerCastBridge(private val hostContext: Context) {
         this.source = source
         this.snapshotSink = snapshotSink
         this.controllerSink = controllerSink
+        if (!controllerSinkBound) {
+            controllerSinkBound = true
+            delegate?.let(::deliverController)
+        }
         if (changed && started) refreshMode()
     }
 
     fun onLocalControllerReady(controller: PlayerEngineController) {
         delegate = controller
+        if (controllerSinkBound) deliverController(controller)
+        if (isCasting) controller.pause()
+    }
+
+    private fun deliverController(controller: PlayerEngineController) {
         controllerSink(
             if (controller is AutoSyncPlayerController) {
                 AutoSyncCastAwareController(controller, this, controller)
@@ -199,7 +211,6 @@ internal class PlayerCastBridge(private val hostContext: Context) {
                 PlayerCastAwareController(controller, this)
             },
         )
-        if (isCasting) controller.pause()
     }
 
     fun onLocalSnapshot(snapshot: PlayerPlaybackSnapshot) {
