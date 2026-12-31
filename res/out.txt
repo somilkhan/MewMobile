@@ -1,8 +1,33 @@
-0
 art=18313643290
--rw-r--r-- 1 runner runner 266587036 Dec 31 08:29 /tmp/a.apk
+-rw-r--r-- 1 runner runner 266587036 Dec 31 08:32 /tmp/a.apk
+Performing Streamed Install
+adb: failed to install /tmp/a.apk: Failure [INSTALL_PARSE_FAILED_UNEXPECTED_EXCEPTION: Failed to parse /data/app/vmdl1449405520.tmp/base.apk: AndroidManifest.xml]
 
-/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 853.6 MB/s (1002324 bytes in 0.001s)
+/tmp/a.apk: 1 file pushed, 0 skipped. 716.9 MB/s (266587036 bytes in 0.355s)
+
+Exception occurred while executing 'install':
+java.lang.IllegalArgumentException: Error: Failed to parse APK file: /data/local/tmp/a.apk: Failed to parse /data/local/tmp/a.apk
+	at com.android.server.pm.PackageManagerShellCommand.setParamsSize(PackageManagerShellCommand.java:697)
+	at com.android.server.pm.PackageManagerShellCommand.doRunInstall(PackageManagerShellCommand.java:1557)
+	at com.android.server.pm.PackageManagerShellCommand.runInstall(PackageManagerShellCommand.java:1523)
+	at com.android.server.pm.PackageManagerShellCommand.onCommand(PackageManagerShellCommand.java:236)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onShellCommand(PackageManagerService.java:6350)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.content.pm.IPackageManager$Stub.onTransact(IPackageManager.java:4352)
+	at com.android.server.pm.PackageManagerService$IPackageManagerImpl.onTransact(PackageManagerService.java:6334)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+Caused by: java.io.FileNotFoundException: AndroidManifest.xml
+	at android.content.res.ApkAssets.nativeOpenXml(Native Method)
+	at android.content.res.ApkAssets.openXml(ApkAssets.java:382)
+	at android.content.pm.parsing.ApkLiteParseUtils.parseApkLiteInner(ApkLiteParseUtils.java:363)
+	at android.content.pm.parsing.ApkLiteParseUtils.parseApkLite(ApkLiteParseUtils.java:344)
+	at com.android.server.pm.PackageManagerShellCommand.setParamsSize(PackageManagerShellCommand.java:691)
+	... 12 more
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 898.5 MB/s (1002324 bytes in 0.001s)
 /system/bin/sh: cd: /data/data/com.mew.mobile.debug: No such file or directory
 chown: /data/data/com.mew.mobile.debug: No such file or directory
 restored uid=
@@ -40,75 +65,4 @@ text="TMoble"
 content-desc="TMoble"
 cat: /data/data/com.mew.mobile.debug/shared_prefs/nuvio_enhanced_settings.xml: No such file or directory
 
-shot 02_profile
-text="Thu, Dec 31"
-content-desc="Thu, Dec 31"
-text="Gmail"
-content-desc="Gmail"
-text="Photos"
-content-desc="Photos"
-text="YouTube"
-content-desc="YouTube"
-content-desc="Home"
-text="Phone"
-content-desc="Phone"
-text="Messages"
-content-desc="Messages"
-text="Chrome"
-content-desc="Chrome"
-text="Gmail"
-content-desc="Predicted app: Gmail"
-content-desc="Search"
-content-desc="Google app"
-content-desc="Voice search"
-content-desc="Google Lens"
-shot 03_profile_bottom
-text="Calendar"
-content-desc="Calendar"
-text="Camera"
-content-desc="Camera"
-text="Chrome"
-content-desc="Chrome"
-text="Clock"
-content-desc="Clock"
-text="Contacts"
-content-desc="Contacts"
-text="Drive"
-content-desc="Drive"
-text="Files"
-content-desc="Files"
-text="Gmail"
-content-desc="Gmail"
-text="Google"
-content-desc="Google"
-text="Maps"
-content-desc="Maps"
-text="Messages"
-content-desc="Messages"
-text="Phone"
-content-desc="Phone"
-text="Photos"
-content-desc="Photos"
-text="Settings"
-content-desc="Settings"
-text="TMoble"
-content-desc="TMoble"
-text="YouTube"
-content-desc="YouTube"
-text="YT Music"
-content-desc="YT Music"
-text="YouTube"
-content-desc="YouTube"
-text="Settings"
-content-desc="Settings"
-text="Photos"
-content-desc="Photos"
-text="Clock"
-content-desc="Clock"
-content-desc="Search"
-content-desc="Google app"
-text="Search apps, web and more"
-content-desc="Voice search"
-content-desc="Google Lens"
-content-desc="Home"
 EXIT=0
