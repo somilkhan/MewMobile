@@ -1,37 +1,37 @@
-Success
-    lastUpdateTime=2026-12-31 01:12:17
-text="Continue Watching"
+found 'Interstellar (2014)'
+text="Interstellar"
+text="Interstellar"
+text="Interstellar Ella"
+text="Interstellar (2014) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p | 2160p BluRay ESub"
+tap 'Interstellar (2014)' at 207 1659
+content-desc="Back"
+NOTFOUND 'Play'
+t=10s 
+t=21s 
+t=31s 
+t=42s 
+t=53s 
+t=65s 
+t=76s 
+t=87s 
+t=98s 
+t=109s 
+t=120s 
+t=131s 
 content-desc="Interstellar"
 text="Interstellar"
-text="2h 41m left"
-content-desc="Inception"
-text="Inception"
-text="Home"
-content-desc="View All"
-content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
-content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
-content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
-tapx 'Search' at 425 2216
-edit=
-
-Exception occurred while executing 'tap':
-java.lang.IllegalArgumentException: Argument expected after "tap"
-	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
-	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:377)
-	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:236)
-	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
-	at android.os.ShellCommand.exec(ShellCommand.java:38)
-	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3297)
-	at android.os.Binder.shellCommand(Binder.java:1068)
-	at android.os.Binder.onTransact(Binder.java:888)
-	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1339)
-	at android.os.Binder.execTransactInternal(Binder.java:1344)
-	at android.os.Binder.execTransact(Binder.java:1275)
-text="Bollyflix"
-text="Interstellar"
-text="InterstellarInterstellar"
-text="Bollyflix • CloudStream"
+text="via Bollyflix · CloudStream"
+text="Play"
+content-desc="Download"
+content-desc="Open in external player"
+content-desc="Mark as watched"
+content-desc="Add to library"
+text="2014"
+content-desc="IMDb"
+text="8.7"
+text="With humanity teetering on the brink of extinction, a group of astronauts travels through a wormhole in search of another inhabitable planet."
+text="Movie Details"
+text="Release Info"
+text="2014"
+content-desc="Back"
 EXIT=0
