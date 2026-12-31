@@ -22,3 +22,12 @@ for n in re.findall(r'<node [^>]*>',s):
     c+=1
 P
 ); [ -n "$b" ] && { echo "tapx '$1' at $b"; adb shell input tap $b; } || echo "NOTFOUND '$1'"; }
+# wait up to $2 s for text/desc containing $1
+waitfor(){ for i in $(seq 1 $(( ${2:-30}/3 ))); do dump; grep -q -- "$1" u.xml && { echo "found '$1'"; return 0; }; sleep 3; done; echo "TIMEOUT '$1'"; return 1; }
+# type a fresh query in the Search screen's field
+search(){ adb shell input tap 540 353; sleep 1; adb shell input keyevent KEYCODE_MOVE_END; for i in $(seq 1 40); do adb shell input keyevent 67; done; adb shell input text "$1"; adb shell input keyevent 66; }
+# scroll down until $1 visible (max $2 swipes)
+scrollto(){ for i in $(seq 1 ${2:-6}); do dump; grep -q -- "$1" u.xml && return 0; adb shell input swipe 540 1800 540 900 400; sleep 2; done; dump; grep -q -- "$1" u.xml; }
+# playback position text from player (tap to show controls first)
+pos(){ dump; grep -o 'text="[0-9:]* / [0-9:]*"' u.xml | head -1; }
+diag(){ adb logcat -d -v time | grep -aE "${1:-NuvioPlayerDiag|MewSourceFailover|cs-load-links-result}" | grep -v "	at" | cut -c1-260 | tail -${2:-20}; }
