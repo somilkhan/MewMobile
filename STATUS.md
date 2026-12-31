@@ -107,3 +107,27 @@ Player: sports fallback then MewSourceFailover at every hook. CI green 529267617
   (conflict: SettingsModels.kt, DiscordRpc dropped as upstream removed it). APK run 52951807844. Draft PR #103 → enhanced.
 - Open before #103 is ready: post-merge smoke, Mosaic hero crash triage (qa_engineer). Low: mini player overlaps page header.
 - Harness gotcha: the artifact zip CONTAINS androidApp-full-debug.apk, so unzip before `adb install`.
+
+## 2027-01-01 03:30 IST — lead takeover #4 (recovery verified from git/CI)
+- enhanced 4d7aa5583 (PR #101 cs3 + PR #102 upstream 1.1.0 merged). PR #103 head integrate/mew-studio-v2 92d2663bb:
+  CI green (Mew CloudStream Build 52963210651, PR Full Debug 52963218931, Repo Hygiene); failover fix verified on device
+  (attempt 2/5→5/5 then "Playback error" + Sources). Lead reviewed 92d2663bb: chain URL carried across playReplacementSource; OK.
+- Open before release: seek on latest APK, mini-player/header overlap, Studio UI consistency, upstream +16 commits after 0df8c3320.
+- Release: MARKETING_VERSION 1.2.0 was bumped but never tagged/published (latest public 1.1.1). Next public release = 1.3.0
+  via a final version-bump commit on enhanced (android-release.yml requires the bump to be the last app change).
+### Branch cleanup (every deleted branch is preserved as tag archive/2027-01-01/<name>)
+Deleted: cs3, integrate/cloudstream-repair, upstream/sync-20261231 (merged); upstream/sync-20261230 (all 16 picks are in upstream 1.1.0),
+upstream/sync-20261230-812ba940f (superseded); feature/mew-enhance{,-details,-foundation,-home}, feature/mew-studio-v2-{designs,settings},
+integrate/mew-studio, integrate/mew-studio-e2e, integrate/mew-studio-v2-settings (all contained in integrate/mew-studio-v2).
+Kept: enhanced (default/protected), integrate/mew-studio-v2 (PR #103), notes/cloudstream-repair (tracker), tools/agent-skills (skills library, reference),
+ci/remote-emulator, ci/emu-cmd3, ci/emu-out3 (emulator harness).
+### Issues triage
+#71 TV remote nav, #96 auto quality (upstream Smart Streams may cover), #97 selected-card colours, #98 per-gesture toggles: feature requests, not release blockers.
+#99: upstream-sync bot tracker. No open app-bug issues.
+### Assignments
+| Agent | Branch | Deliverable |
+|---|---|---|
+| qa_engineer (owns emulator) | ci/emu-* | seek on 92d2663bb, mini-player overlap repro, screen sizes; then RC regression E2E |
+| ui_engineer | integrate/mew-studio-v2-polish | overlap fix + Studio V2 consistency fixes, CI + APK |
+| upstream_engineer | upstream/sync-20270101 | audited merge of upstream after 0df8c3320, draft PR |
+Merge order: polish → integrate/mew-studio-v2 → PR #103 → enhanced; enhanced → upstream/sync-20270101 → PR → enhanced; release PR (CHANGELOG 1.3.0 + bump) last.
