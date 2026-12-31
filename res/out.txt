@@ -1,36 +1,32 @@
-NOTFOUND 'Premiere'
+tapx 'Premiere' at 433 970
 shot 76_hub_Premiere
-"hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
+"hero":{"style":"logo_collapse"} "cards":{"style":"art_only"} "details":{"hero":"centred_logo","body":"magazine"} 
 shot 76_home_Premiere
 FG-relaunch
 shot 77_home_Premiere_after_restart
-"hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
-NOTFOUND 'Midnight'
+"hero":{"style":"logo_collapse"} "cards":{"style":"art_only"} "details":{"hero":"centred_logo","body":"magazine"} 
+tapx 'Midnight' at 891 970
 shot 76_hub_Midnight
-"hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
+"hero":{"style":"marquee"} "cards":{"style":"meta_line"} "nav":{"style":"split_search"} "details":{"hero":"fixed_backdrop"} 
 shot 76_home_Midnight
-NOTFOUND 'Reset look to default'
+tapx 'Reset look to default' at 408 525
 shot 78_reset_dialog
-content-desc="Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-Teleugu) TELESYNC V4 480p [600MB] || 720p [1.6GB] || 1080p [3.2GB]"
-text="Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-Teleugu) TELESYNC V4 480p [600MB] || 720p [1.6GB] || 1080p [3.2GB]"
-content-desc="Harry Potter (Season 1) [E02 Added] Dual Audio (English-Hindi) WEB-DL MSubs 480p [210MB] || 720p [560MB] || 1080p [1.3GB]"
-text="Harry Potter (Season 1) [E02 Added] Dual Audio (English-Hindi) WEB-DL MSubs 480p [210MB] || 720p [560MB] || 1080p [1.3GB]"
-content-desc="Tantara (Season 1) Multi Audio {Hindi-English-Korean} WeB-DL 480p [180MB] || 720p [330MB] || 1080p [1.4GB]"
-text="Tantara (Season 1) Multi Audio {Hindi-English-Korean} WeB-DL 480p [180MB] || 720p [330MB] || 1080p [1.4GB]"
-text="Moviesmod · Latest Web Series"
-content-desc="See all in Moviesmod · Latest Web Series"
-NOTFOUND 'Reset'
+text="Reset your look?"
+text="All Studio styles return to the default MewMobile look. Your features, sources and upstream settings stay as they are. You can undo or restore the snapshot later."
+text="Reset"
+text="Cancel"
+tapx 'Reset' at 815 1460
 shot 78_after_reset
-content-desc="Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-Teleugu) TELESYNC V4 480p [600MB] || 720p [1.6GB] || 1080p [3.2GB]"
-text="Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-Teleugu) TELESYNC V4 480p [600MB] || 720p [1.6GB] || 1080p [3.2GB]"
-content-desc="Harry Potter (Season 1) [E02 Added] Dual Audio (English-Hindi) WEB-DL MSubs 480p [210MB] || 720p [560MB] || 1080p [1.3GB]"
-text="Harry Potter (Season 1) [E02 Added] Dual Audio (English-Hindi) WEB-DL MSubs 480p [210MB] || 720p [560MB] || 1080p [1.3GB]"
-content-desc="Tantara (Season 1) Multi Audio {Hindi-English-Korean} WeB-DL 480p [180MB] || 720p [330MB] || 1080p [1.4GB]"
-text="Tantara (Season 1) Multi Audio {Hindi-English-Korean} WeB-DL 480p [180MB] || 720p [330MB] || 1080p [1.4GB]"
+text="CloudStream / CS3"
+text="Repositories, providers and the CloudStream hub"
+text="Presets &amp; reset"
+text="Presets &amp; saved looks"
+text="Apply a complete look in one tap, or go back to the default look."
+text="Reset look to default"
 AFTER-RESET
-"hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
+"hero":{"style":"marquee"} "cards":{"style":"meta_line"} "nav":{"style":"split_search"} "details":{"hero":"fixed_backdrop"} 
 shot 79_home_after_reset
 FG-relaunch
 shot 79_home_after_reset_restart
-"hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
+"hero":{"style":"marquee"} "cards":{"style":"meta_line"} "nav":{"style":"split_search"} "details":{"hero":"fixed_backdrop"} 
 EXIT=0
