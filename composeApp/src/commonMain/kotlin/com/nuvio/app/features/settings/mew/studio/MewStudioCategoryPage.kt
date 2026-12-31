@@ -37,7 +37,12 @@ internal interface MewStudioCategoryPage {
      * Width / height of this page's preview frame (e.g. 9f / 16f for a full phone screen, 360f / 420f for a
      * row strip). The pinned preview, compare frames and hub thumbnails keep this ratio. Null = fill the stage.
      */
-    val previewAspect: Float? get() = null
+    val previewAspect: Float?
+        get() = when (page) {
+            // Full-screen surfaces render a portrait phone: a matching frame avoids pillarbox bars.
+            SettingsPage.MewHero, SettingsPage.MewDetails -> 9f / 16f
+            else -> null
+        }
 
     /** Tile geometry for value thumbnails of this page's knobs ([MewEnumKnob] with a `preview`). */
     val knobTileShape: com.nuvio.app.core.ui.MewPickerTileShape get() = com.nuvio.app.core.ui.MewPickerTileShape.PortraitMini
