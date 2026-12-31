@@ -110,3 +110,21 @@ APKs tested: 52923845512 (54e83683c), 52940491473 (60edc31), 52946945382 (f7bc45
   - The Magazine backdrop band ends behind the Play button.
   - The Hub "Details page" summary stays "Classic detail header" after a preset.
   - The "Home source" chip overlays content (pre-existing).
+
+### QA smoke: PR #102 upstream/sync-20261231 (2ead52202), APK run 52927956327, 2026-12-31
+The APK was installed over existing enhanced data (52883417501 plus the restored backup). Evidence is on branch ci/emu-out3 under upstream_102/.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Launch over existing data, no crash | PASS (FATAL count 0, same pid) | 01_home, u1/u5 logs |
+| Home with hero, Continue Watching and the new SportsHub tab | PASS | 01_home |
+| Search "Oppenheimer" across providers | PASS | 02_search |
+| Details (CineStream, Bollyflix) | PASS | 03_details, 06_details_avengers |
+| Playback with frames advancing (MoviesDrive pixeldrain 1080p) | PASS: 28→40→62→105→143 s | 07_play_avg_a |
+| Seek (scrub to 20 %) | PASS: 333→64 s, frame changed | 08_seek_back |
+| Source failover | PASS: Bollyflix HTTP 500 → MewSourceFailover "trying MoviesDrive (4/5)" → plays; CineStream 1→3/5 | u3 log, 04_play_a |
+| Settings (Profile hub, Playback) | PASS | 09_profile, 12_settings_playback |
+| Trakt screen opens | PASS ("Missing TRAKT_CLIENT_ID" is a CI build config) | 10_tracking, 11_trakt |
+
+- Provider-side: CineStream Oppenheimer resolves to a 22 s MovieBox promo clip (04_play_a). This is not an app bug.
+- Observation (low): the mini player overlaps the page header on Tracking and Playback (11_trakt, 12_settings_playback).
