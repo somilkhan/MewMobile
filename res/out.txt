@@ -1,102 +1,103 @@
-tapx 'Profile' at 822 2237
+NOTFOUND 'Profile'
 == Hero banner
-text="Announcements, support and feature requests"
-text="Help keep Mew independent and support its continued de
-text="Support via UPI"
-text="Support my work and the continued development of Mew v
-text="Diagnostics"
-text="Copy reports for support"
-text="Mew Studio"
-text="Rows &amp; cards"
-text="Choose poster cards, row layouts and the Home quick bu
-text="Navigation"
-text="Restyle the floating navigation pill."
-text="Metadata line"
-text="How year, runtime, rating and genres are laid out."
-text="Motion"
-text="How Mew moves: speed, transitions and haptics."
-text="Comfort &amp; accessibility"
-text="Calmer previews, solid surfaces and bigger targets."
-text="Presets &amp; backup"
-text="Apply a complete look in one tap, or go back to Classi
-content-desc="Back"
-tapx 'Profile' at 822 2237
-== Details page
-text="Announcements, support and feature requests"
-text="Help keep Mew independent and support its continued de
-text="Support via UPI"
-text="Support my work and the continued development of Mew v
-text="Diagnostics"
-text="Copy reports for support"
-text="Mew Studio"
-text="Rows &amp; cards"
-text="Choose poster cards, row layouts and the Home quick bu
-text="Navigation"
-text="Restyle the floating navigation pill."
-text="Metadata line"
-text="How year, runtime, rating and genres are laid out."
-text="Motion"
-text="How Mew moves: speed, transitions and haptics."
-text="Comfort &amp; accessibility"
-text="Calmer previews, solid surfaces and bigger targets."
-text="Presets &amp; backup"
-text="Apply a complete look in one tap, or go back to Classi
-content-desc="Back"
-tapx 'Profile' at 822 2237
-== Rows &amp; cards
-content-desc="Art only, 8 of 8"
-content-desc="Backdrop, 5 of 8"
-content-desc="Caption overlay, 3 of 8"
-content-desc="Classic, 1 of 6"
-content-desc="Classic, 1 of 8"
-content-desc="Glass, 4 of 8"
-content-desc="Info card, 7 of 8"
-content-desc="Progress, 6 of 8"
-content-desc="Spotlight first, 2 of 6"
-content-desc="Title under, 2 of 8"
+adb: device offline
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+content-desc="3D carousel, 8 of 13"
+content-desc="Billboard, 10 of 13"
+content-desc="Cinematic, 6 of 13"
+content-desc="Mew banner, 2 of 13"
+content-desc="Original banner, 3 of 13"
+content-desc="Poster art, 4 of 13"
+content-desc="Poster card, 7 of 13"
+content-desc="Showcase, 5 of 13"
+content-desc="Spotlight, 9 of 13"
 content-desc="Previous style"
-text="Info card"
-text="Art only"
+text="3D carousel"
+text="Spotlight"
+text="Billboard"
 content-desc="Next style"
-text="Clean artwork; the title appears on focus."
-content-desc="Previous style"
-text="Classic"
-text="Classic"
-text="Spotlight first"
-content-desc="Next style"
-text="The look you have today."
-text="Top 10 numerals"
-text="Off"
-text="First row"
-text="Chosen rows"
-text="Card title lines"
-text="1"
-text="2"
+text="Slow Ken Burns backdrop, centred logo and letterbox; t
+text="Hero height"
+text="These apply to the Studio hero styles."
+text="Style default"
+text="Short"
+text="Tall"
+text="Page indicator"
+text="Style default"
+text="Dots"
+text="Bars with progress"
+text="Counter"
+text="None"
 content-desc="Back"
-text="Rows &amp; cards"
-tapx 'Profile' at 822 2237
-== Navigation
-content-desc="Classic, 1 of 7"
-content-desc="Docked bar, 5 of 7"
-content-desc="Expanding label, 3 of 7"
-content-desc="Icon dock, 4 of 7"
-content-desc="Side rail, 6 of 7"
-content-desc="Split search, 2 of 7"
-content-desc="Previous style"
-text="Side rail"
-text="Orb"
-content-desc="Next style"
-text="One round button that fans out into the menu."
-text="Search button side"
-text="End"
-text="Start"
-text="Reset this page"
-text="Saved on this device. Included in Mew backups."
-content-desc="Back"
-text="Navigation"
-content-desc="Live preview. Orb"
+text="Hero banner"
+content-desc="Live preview. Billboard"
 text="Hold to compare with Classic"
 content-desc="Split compare"
 content-desc="Expand preview"
 content-desc="Open navigation, Profile"
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+NOTFOUND 'Profile'
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+== Details page
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+content-desc="3D carousel, 8 of 13"
+content-desc="Spotlight, 9 of 13"
+content-desc="Previous style"
+text="3D carousel"
+text="Spotlight"
+text="Billboard"
+content-desc="Next style"
+text="Slow Ken Burns backdrop, centred logo and letterbox; t
+text="Hero height"
+text="These apply to the Studio hero styles."
+text="Style default"
+text="Short"
+text="Tall"
+text="Page indicator"
+text="Style default"
+text="Dots"
+text="Bars with progress"
+text="Counter"
+text="None"
+content-desc="Back"
+text="Hero banner"
+content-desc="Live preview. Billboard"
+text="Hold to compare with Classic"
+content-desc="Split compare"
+content-desc="Expand preview"
+content-desc="Open navigation, Profile"
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
 EXIT=0
