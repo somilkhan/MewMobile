@@ -1,9 +1,5 @@
 source /tmp/w/cmd/qlib.sh
 revive
-tapx "CineStream · CS3"; sleep 3; s 95_sources_cs; dump; python3 - <<'P'
-import re,html
-s=open('u.xml').read()
-for n in re.findall(r'<node [^>]*>',s):
-  t=re.search(r' text="([^"]*)"',n).group(1)
-  if len(t)>3: print(re.search(r'bounds="([^"]*)"',n).group(1), html.unescape(t)[:90].replace('\n',' '))
-P
+adb logcat -c; adb shell input tap 1420 583; sleep 30; mp; s 96_play_a; sleep 10; mp; s 96_play_b
+adb shell input tap 1200 540; sleep 1; pos; tapx "Seek forward 10 seconds"; sleep 6; mp; s 96_play_c
+diag "MewSourceFailover|NuvioPlayerDiag.*(state=|terminal|first)" 8
