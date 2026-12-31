@@ -23,3 +23,12 @@ setp(){ adb shell am force-stop $P; adb shell cat $F > /tmp/es.xml; python3 /tmp
 launch(){ adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep ${1:-20}; }
 top(){ for i in 1 2 3; do adb shell input swipe 540 700 540 2000 250; done; sleep 4; }
 hs(){ setp "$@" >/dev/null 2>&1; launch 22; top; }
+cwy(){ dump; python3 - <<'P'
+import re;s=open('u.xml').read()
+m=re.search(r'text="Continue Watching"[^>]*bounds="\[\d+,(\d+)\]',s);print(m.group(1) if m else 9999)
+P
+}
+hs(){ setp "$@" >/dev/null 2>&1; launch 4; waitfor "Continue Watching" 45 >/dev/null; sleep 5
+  y=$(cwy); if [ "$y" -lt 700 ]; then adb shell input swipe 540 900 540 2100 600; sleep 4; fi
+  dump; grep -q "Finding stream source" u.xml && { adb shell input keyevent 4; sleep 3; echo WARN-played; }
+  echo "cwY=$y -> $(cwy)"; }
