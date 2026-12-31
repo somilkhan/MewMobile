@@ -93,7 +93,9 @@ internal actual object CloudStreamPlatformStorage {
     }
 
     actual fun clearPackages() {
-        packagesRootDirectory().deleteRecursively()
+        // Like clearAllState: nothing was installed when storage was never initialized.
+        val context = appContext ?: return
+        File(context.filesDir, packagesDirectoryName).deleteRecursively()
     }
 
     actual fun clearAllState() {
