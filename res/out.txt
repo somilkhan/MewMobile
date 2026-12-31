@@ -1,103 +1,15 @@
+List of devices attached
+emulator-5554	device
+
+1
+cwY=9999 -> 25
 shot hero_02_Default_Mew_banner
+cwY=25 -> 902
 shot hero_03_Cinematic
+cwY=902 -> 25
 shot hero_04_Poster_card
+cwY=25 -> 580
 shot hero_05_3D_carousel
+cwY=25 -> 900
 shot hero_06_Spotlight
-shot hero_07_Billboard
-shot hero_08_Banner_strip
-shot hero_09_Filmstrip
-error: closed
-shot hero_10_Mosaic
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot cards_Classic
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot cards_Title_under
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot cards_Caption_overlay
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot cards_Glass
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot cards_Backdrop
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot cards_Progress
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot cards_Info_card
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot cards_Art_only
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot nav_Classic
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot nav_Split_search
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot nav_Expanding_label
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot nav_Icon_dock
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot nav_Docked_bar
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot nav_Side_rail
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot nav_Orb
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
 EXIT=0
