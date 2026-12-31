@@ -1,53 +1,33 @@
+Success
 package:com.mew.mobile.debug
-totop-done
-qemu-alive
-device
-15272
--rw-r--r-- 1 runner runner 15482 Dec 31 10:53 /tmp/emulator.log
-emulator gone, relaunching Thu Dec 31 09:05:10 UTC 2026
-emulator gone, relaunching Thu Dec 31 09:21:10 UTC 2026
----filtered
-12-31 10:58:34.441 I/AndroidRuntime(15254): Using default boot image
-12-31 10:58:34.441 I/AndroidRuntime(15254): Leaving lock profiling enabled
-12-31 10:58:34.492 D/nativeloader(15254): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
-12-31 10:58:34.510 D/AndroidRuntime(15254): Calling main entry com.android.commands.monkey.Monkey
-12-31 10:58:34.543 I/AndroidRuntime(15254): VM exiting with result code 0.
-12-31 10:58:35.634 D/libEGL  (15272): loaded /vendor/lib64/egl/libEGL_emulation.so
-12-31 10:58:35.635 D/libEGL  (15272): loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
-12-31 10:58:35.637 D/libEGL  (15272): loaded /vendor/lib64/egl/libGLESv2_emulation.so
-12-31 10:58:35.883 W/OpenGLRenderer(15272): Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-31 10:58:38.215 W/OpenGLRenderer(15272): Failed to initialize 101010-2 format, error = EGL_SUCCESS
-12-31 10:58:38.636 I/AppsFilter(  551): interaction: PackageSetting{ac11a75 com.mew.mobile.debug/10192} -> PackageSetting{814f53d com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
-12-31 10:58:38.676 D/AndroidRuntime(15460): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-12-31 10:58:38.679 I/AndroidRuntime(15460): Using default boot image
-12-31 10:58:38.679 I/AndroidRuntime(15460): Leaving lock profiling enabled
-12-31 10:58:38.732 D/nativeloader(15460): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
-12-31 10:58:38.765 D/AndroidRuntime(15460): Calling main entry com.android.commands.uiautomator.Launcher
-12-31 10:58:39.810 D/AndroidRuntime(15460): Shutting down VM
-12-31 10:58:39.971 I/AppsFilter(  551): interaction: PackageSetting{ac11a75 com.mew.mobile.debug/10192} -> PackageSetting{814f53d com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
-12-31 10:58:40.081 I/AppsFilter(  551): interaction: PackageSetting{ac11a75 com.mew.mobile.debug/10192} -> PackageSetting{814f53d com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
-12-31 10:58:40.330 I/AppsFilter(  551): interaction: PackageSetting{ac11a75 com.mew.mobile.debug/10192} -> PackageSetting{814f53d com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
-12-31 10:58:40.532 I/AppsFilter(  551): interaction: PackageSetting{ac11a75 com.mew.mobile.debug/10192} -> PackageSetting{814f53d com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
-12-31 10:58:40.814 I/AppsFilter(  551): interaction: PackageSetting{ac11a75 com.mew.mobile.debug/10192} -> PackageSetting{814f53d com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
-12-31 10:58:41.280 D/EGL_emulation(15272): app_time_stats: avg=1101.05ms min=60.68ms max=3773.94ms count=4
-12-31 10:58:43.612 D/EGL_emulation(15272): app_time_stats: avg=1165.96ms min=878.19ms max=1453.73ms count=2
-12-31 10:58:43.795 D/AndroidRuntime(15574): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-12-31 10:58:43.799 I/AndroidRuntime(15574): Using default boot image
-12-31 10:58:43.799 I/AndroidRuntime(15574): Leaving lock profiling enabled
-12-31 10:58:43.853 D/nativeloader(15574): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.s
-12-31 10:58:43.887 D/AndroidRuntime(15574): Calling main entry com.android.commands.uiautomator.Launcher
-12-31 10:58:44.677 D/EGL_emulation(15272): app_time_stats: avg=211.24ms min=102.25ms max=359.77ms count=5
-12-31 10:58:45.647 D/AndroidRuntime(15574): Shutting down VM
-12-31 10:58:46.145 D/EGL_emulation(15272): app_time_stats: avg=160.43ms min=46.05ms max=651.90ms count=9
-12-31 10:58:48.433 D/EGL_emulation(15272): app_time_stats: avg=2288.29ms min=2288.29ms max=2288.29ms count=1
-12-31 10:58:49.667 D/EGL_emulation(15272): app_time_stats: avg=1233.46ms min=1233.46ms max=1233.46ms count=1
-12-31 10:58:50.692 D/EGL_emulation(15272): app_time_stats: avg=127.47ms min=77.66ms max=205.12ms count=8
-12-31 10:58:54.485 D/EGL_emulation(15272): app_time_stats: avg=473.39ms min=84.76ms max=2855.09ms count=8
-12-31 10:59:00.016 D/EGL_emulation(  770): app_time_stats: avg=49770.53ms min=49770.53ms max=49770.53ms count=1
-12-31 10:59:50.246 D/EGL_emulation(  770): app_time_stats: avg=50229.45ms min=50229.45ms max=50229.45ms count=1
-12-31 11:00:00.015 D/EGL_emulation(  770): app_time_stats: avg=9769.57ms min=9769.57ms max=9769.57ms count=1
-12-31 11:00:20.245 D/EGL_emulation(  770): app_time_stats: avg=20230.14ms min=20230.14ms max=20230.14ms count=1
----emu
----crashbuf
-reset-classic
-EXIT=0
+    versionName=1.2.0
+shot 01_home_default
+1
+shot 02_hub
+text="Your look"
+text="Default MewMobile look"
+text="Look, sources, presets and every Mew feature"
+text="Home hero"
+text="Presets"
+text="Default"
+text="Premiere"
+text="Glass"
+text="Midnight"
+text="Look &amp; style"
+text="3 new"
+text="Mark all seen"
+text="Hero banner"
+text="5 of 7 on"
+content-desc="New setting"
+text="Details page"
+text="Classic detail header"
+content-desc="New setting"
+text="Rows &amp; cards"
+text="Choose poster cards, row layouts and the Home quick button."
+shot 03_home_hero_PosterCard
+shot 03_home_hero_Carousel3D
+shot 03_home_hero_Cinematic
+tapx 'View Details' at 540 1356
+shot 04_details_PosterSplit
+0
+EXIT=1
