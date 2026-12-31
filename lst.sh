@@ -64,3 +64,4 @@ for n in ns:
   t=html.unescape(re.search(r' text=\"([^\"]*)\"',n).group(1))
   b=re.search(r'bounds=\"\[\d+,(\d+)\]',n).group(1)
   if len(t)>25 and int(b)>950 and c<3: print('  item:',t[:150].replace(chr(10),' | ')); c+=1"; }
+dunestreams(){ tosearch; tq "Search" 0; sleep 1; dump; grep -q EditText u.xml || { tq "Search"; sleep 2; }; search "Dune Part Two"; sleep 20; rowcard "CineStream · CloudStream"; sleep 12; tq "Play" 1400; sleep 40; }
