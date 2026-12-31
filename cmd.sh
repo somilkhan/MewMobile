@@ -1,12 +1,10 @@
 source /tmp/w/cmd/lib.sh
 D=/tmp/w/out/studio_settings; mkdir -p $D
 s(){ adb exec-out screencap -p > $D/$1.png; echo "shot $1"; }
-tapx "Expand preview"; sleep 2; s 05_hero_large
-tapx "Compare with default"; sleep 2; s 05_hero_compare
-tapx "Compare with default"; sleep 1
-tapx "Original banner"; sleep 0.3; s 06_pick1_t0; sleep 0.5; s 06_pick1_t05; sleep 1; s 06_pick1_t15
-tapx "Poster art"; sleep 0.3; s 06_pick2_t0; sleep 0.5; s 06_pick2_t05; sleep 1; s 06_pick2_t15
-texts 12 | cut -c1-70
-tapx "Mew banner"; sleep 1
-adb shell screenrecord --time-limit 6 /sdcard/rec.mp4 & sleep 1; tapx "Original banner"; sleep 2; tapx "Poster art"; wait; adb pull /sdcard/rec.mp4 $D/06_switch_recording.mp4 >/dev/null; ls -la $D/06_switch_recording.mp4
-tapx "Mew banner"; sleep 1
+tapx "Reset this page"; sleep 2; texts 6 | cut -c1-60; dump; grep -q 'text="Reset"' u.xml && tapx "Reset"; sleep 1
+adb shell input keyevent 4; sleep 2
+for i in 1 2 3; do dump; grep -q 'Typography' u.xml && break; adb shell input swipe 540 1700 540 1000 400; sleep 2; done
+tapx "Typography"; sleep 3; s 07_typography; texts 10 | cut -c1-60; adb shell input swipe 540 1700 540 900 400; sleep 1; s 07_typography_2; adb shell input keyevent 4; sleep 2
+dump; grep -q 'Effects' u.xml || { adb shell input swipe 540 1700 540 1100 400; sleep 2; }
+tapx "Effects"; sleep 3; s 07_effects; texts 10 | cut -c1-60; adb shell input swipe 540 1700 540 900 400; sleep 1; s 07_effects_2; adb shell input keyevent 4; sleep 2
+texts 40 | cut -c1-60
