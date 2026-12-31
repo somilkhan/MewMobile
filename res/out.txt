@@ -1,28 +1,27 @@
-package:com.mew.mobile.debug
 tapx 'Search' at 358 2216
 tapx 'Search' at 975 191
+text="via MoviesDrive · CloudStream"
+text="Play"
+content-desc="Open in external player"
 ERROR 0 s
 shot 15_fix2_play_100s
 content-desc="Avengers: Doomsday"
-content-desc="Avengers: Doomsday logo"
-text="Science Fiction • Action • Adventure"
-text="via CineStream · CloudStream"
+text="Avengers: Doomsday"
+text="via MoviesDrive · CloudStream"
 text="Play"
 content-desc="Download"
 content-desc="Open in external player"
 content-desc="Mark as watched"
 content-desc="Add to library"
 text="2026"
-text="2h 32m"
-text="PG-13"
 content-desc="IMDb"
-text="6.5"
-text="Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered."
+text="6.6"
+text="Doctor Doom has officially arrived. This villain, a master of cutting-edge science and powerful magic, will unleash a cascading crisis across the entire multiverse."
 text="Cast"
 content-desc="Robert Downey Jr."
-content-desc="Chris Evans"
-content-desc="Chris Hemsworth"
 content-desc="Pedro Pascal"
+content-desc="Vanessa Kirby"
+content-desc="Joseph Quinn"
 content-desc="Back"
 trying=0
 0
