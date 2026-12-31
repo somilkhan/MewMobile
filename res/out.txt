@@ -1,5 +1,57 @@
-grep: no REGEX
-grep: no REGEX
-shot 38_home_top
-shot 39_home_scroll
+art=18367295297
+total 271212
+drwxr-xr-x  2 runner runner      4096 Dec 31 23:29 .
+drwxrwxrwt 15 root   root        4096 Dec 31 23:29 ..
+-rw-r--r--  1 runner runner 277712779 Dec 31 23:15 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+    versionName=1.2.0
+    lastUpdateTime=2026-12-31 23:29:27
+shot 01_home
+tapx 'Search' at 358 2216
+tq 'Search' at 975 191
+rowcard 207 920 Dune:_Part_Two
+shot 02_details
+NOTFOUND 'Play'
+shot 03_error
+shot 04_after_back
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc=""
+content-desc="Search"
+content-desc=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+text=""
+shot 05_after_back2
+NOTFOUND 'Play'
+FATAL=0
 EXIT=0
