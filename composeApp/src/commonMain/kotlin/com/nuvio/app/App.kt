@@ -90,6 +90,7 @@ internal fun AppEnvironment(
                 .components {
                     add(CustomPosterFallbackInterceptor())
                     add(PlexArtworkInterceptor())
+                    add(com.nuvio.app.features.cloudstream.CloudStreamImageHeadersInterceptor())
                     add(SiloArtworkInterceptor())
                     add(SvgDecoder.Factory())
                     add(

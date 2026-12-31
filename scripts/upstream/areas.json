@@ -1,0 +1,89 @@
+{
+  "_comment": "Path classification for scripts/upstream/upstream_report.py. Globs use fnmatch on repo-relative paths ('*' also crosses '/'). Edit this file, not the script, when ownership changes.",
+  "protected": {
+    "_comment": "Files under active CloudStream work. Upstream commits touching these are always DEFER until the owning branch lands (see AGENTS.md > Parallel work).",
+    "globs": [
+      "composeApp/*/cloudstream/*",
+      "*MewCloudStream*",
+      "*/StreamDestination.kt",
+      "*/StreamLinkCacheRepository.kt",
+      "*/plugins/CloudStreamSettings*",
+      "*/settings/CloudStreamSettings*",
+      "composeApp/src/androidFull/kotlin/com/lagradost/*"
+    ]
+  },
+  "mew_custom": {
+    "_comment": "Mew-owned or Mew-identity code (MEW_INTEGRATION.md feature rule). Overlap means ADAPT, never blind take.",
+    "globs": [
+      "*/mew/*",
+      "*/Mew*.kt",
+      "composeApp/src/androidFull/*",
+      "composeApp/src/fullCommonMain/*",
+      "composeApp/src/androidFullHostTest/*",
+      "composeApp/src/commonMain/kotlin/com/nuvio/app/features/updater/*",
+      "composeApp/src/commonMain/kotlin/com/nuvio/app/features/downloads/*",
+      "composeApp/src/commonMain/kotlin/com/nuvio/app/features/details/MetaDetailsScreen.kt",
+      "composeApp/src/commonMain/kotlin/com/nuvio/app/features/discord/*",
+      "*/composeResources/drawable/app_logo_wordmark*",
+      "*/composeResources/drawable/mew_*",
+      "*/composeResources/files/splash*",
+      "*/res/mipmap-*",
+      "*/res/drawable*/*splash*",
+      "*/values*/themes.xml",
+      "*/AppIconResources.kt",
+      "*/AppBrandWordmark.kt",
+      "README.md",
+      "store.json",
+      "store-beta.json",
+      ".github/*",
+      "androidApp/build.gradle.kts",
+      "iosApp/Configuration/Version.xcconfig"
+    ]
+  },
+  "hybrid": {
+    "_comment": "Hand-merged files that mix both sides (MEW_INTEGRATION.md > Hybrid files).",
+    "globs": [
+      "*/com/nuvio/app/App.kt",
+      "*/home/HomeScreen.kt",
+      "*/home/HomeRepository.kt",
+      "*/TmdbMetadataService.kt",
+      "*/MetaDetailsRepository.kt",
+      "*/search/SearchRepository.kt",
+      "*/MainActivity.kt",
+      "*/PlayerScreenRuntimeUi.kt",
+      "*/PlayerScreenRuntimeEffects.kt",
+      "*/PlayerControls.kt",
+      "*/AddonRepository.kt",
+      "*/settings/SettingsScreen.kt",
+      "*/settings/SettingsModels.kt",
+      "*/settings/SettingsSearch.kt",
+      "*/streams/StreamsScreen.kt",
+      "*/streams/StreamsRepository.kt",
+      "*/streams/StreamSearchSessions.kt",
+      "*/composeResources/values/strings*.xml",
+      "*/composeResources/values-tr/strings*.xml",
+      "composeApp/build.gradle.kts",
+      "*/AndroidManifest.xml"
+    ]
+  },
+  "areas": {
+    "_comment": "First match wins. Used to group commits when the conventional-commit scope is missing.",
+    "livetv": ["*/features/livetv/*", "*/features/sports*"],
+    "player": ["*/features/player/*", "iosApp/iosApp/Player/*", "*/autosync/*", "*/audiosync/*"],
+    "streams": ["*/features/streams/*"],
+    "addons-plugins": ["*/features/addons/*", "*/features/plugins/*"],
+    "trackers": ["*/features/trakt/*", "*/features/simkl/*", "*/features/mdblist/*", "*/features/watched/*", "*/features/watchprogress/*", "*/features/tracking/*"],
+    "usenet-debrid": ["*/features/usenet/*", "*/features/debrid/*", "native/usenet/*"],
+    "details-catalog": ["*/features/details/*", "*/features/catalog/*", "*/features/collections/*", "*/features/trailer*"],
+    "home-search": ["*/features/home/*", "*/features/search/*"],
+    "profiles-auth-cloud": ["*/features/profiles/*", "*/features/auth/*", "*/features/cloud/*", "*/core/network/*"],
+    "settings": ["*/features/settings/*"],
+    "i18n": ["*/composeResources/values*/*.xml"],
+    "branding-assets": ["*/composeResources/files/*", "*/composeResources/drawable/*", "*/res/*"],
+    "ios": ["iosApp/*", "composeApp/src/iosMain/*", "composeApp/src/iosFull/*"],
+    "release-store": ["store.json", "store-beta.json", "iosApp/Configuration/*"],
+    "build-ci": ["*.gradle.kts", "gradle/*", ".github/*"],
+    "tests": ["composeApp/src/*Test/*"],
+    "docs": ["*.md"]
+  }
+}

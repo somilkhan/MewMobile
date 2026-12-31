@@ -10,6 +10,7 @@ on:
     branches:
       - enhanced
       - 'integrate/**'
+      - 'upstream/**'
   pull_request:
     branches:
       - enhanced
@@ -80,6 +81,15 @@ jobs:
             composeApp/build/test-results/testAndroidHostTest/
           if-no-files-found: warn
           retention-days: 3
+
+      - name: Upload CloudStream hub screenshots
+        if: always() && steps.android_host_tests.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudstream-hub-screenshots-${{ github.run_id }}
+          path: composeApp/build/cloudstream-hub-screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Compile Android Kotlin sources without packaging an APK
         run: ./gradlew :composeApp:compileAndroidMain -Pnuvio.android.distribution=full --stacktrace

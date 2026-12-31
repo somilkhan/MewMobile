@@ -466,7 +466,7 @@ internal fun StreamDestination(
                 sourceUrl = cached.url,
                 sourceHeaders = sanitizePlaybackHeaders(cached.requestHeaders),
                 sourceResponseHeaders = sanitizePlaybackResponseHeaders(cached.responseHeaders),
-                externalSubtitles = emptyList(),
+                externalSubtitles = cached.externalSubtitles,
                 streamType = cached.streamType,
                 logo = launchLogo,
                 poster = launch.poster,
@@ -508,6 +508,7 @@ internal fun StreamDestination(
                         bingeGroup = cached.bingeGroup,
                         clearKeys = cached.clearKeys,
                     ),
+                    externalSubtitles = cached.externalSubtitles,
                 ),
                 sourceFromLinkCache = true,
                 sourceAutoSelected = true,
@@ -703,6 +704,7 @@ internal fun StreamDestination(
                 addonLogo = stream.addonLogo,
                 streamDescription = stream.streamSubtitle,
                 clearKeys = stream.behaviorHints.clearKeys,
+                externalSubtitles = stream.externalSubtitles,
             )
         }
         val playerLaunch = PlayerLaunch(
@@ -974,6 +976,7 @@ internal fun StreamDestination(
                 addonLogo = stream.addonLogo,
                 streamDescription = stream.streamSubtitle,
                 clearKeys = stream.behaviorHints.clearKeys,
+                externalSubtitles = stream.externalSubtitles,
             )
         }
         val playerLaunch = PlayerLaunch(

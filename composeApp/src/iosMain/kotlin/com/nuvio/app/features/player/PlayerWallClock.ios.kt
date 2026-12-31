@@ -6,10 +6,12 @@ import platform.Foundation.NSDateFormatterNoStyle
 import platform.Foundation.NSDateFormatterShortStyle
 
 internal actual object PlayerWallClock {
-    actual fun snapshotForRemaining(remainingMs: Long): PlayerWallClockSnapshot {
+    actual fun snapshotForRemaining(remainingMs: Long, use24Hour: Boolean?): PlayerWallClockSnapshot {
         val formatter = NSDateFormatter().apply {
             dateStyle = NSDateFormatterNoStyle
             timeStyle = NSDateFormatterShortStyle
+            // The iOS short style already follows the device 24-Hour Time switch.
+            if (use24Hour != null) dateFormat = playerClockPattern(use24Hour)
         }
         val now = NSDate()
         return PlayerWallClockSnapshot(
@@ -23,3 +25,6 @@ internal actual object PlayerWallClock {
         )
     }
 }
+
+@androidx.compose.runtime.Composable
+internal actual fun rememberPlayerUses24HourClock(): Boolean? = null
