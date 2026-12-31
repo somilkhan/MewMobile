@@ -1,39 +1,21 @@
-tapx 'Search' at 425 2216
-tapx 'Search' at 975 191
-shot 97_search_opp
-text="Search"
-content-desc="Search"
-text="Oppenheimer"
-content-desc="Clear search"
-text="Searching all providers"
-text="Bollyflix · CloudStream"
-content-desc="Oppenheimer (2023) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p IMAX BluRay ESub"
-text="Oppenheimer (2023) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p IMAX BluRay ESub"
-content-desc="The Oscars (2024) English Movie 480p | 720p | 1080p WEB-DL ESub"
-text="The Oscars (2024) English Movie 480p | 720p | 1080p WEB-DL ESub"
-text="CineStream · CloudStream"
-content-desc="Oppenheimer"
-tapx 'Oppenheimer' at 207 1659
-shot 97_details_opp
-content-desc="Oppenheimer"
-content-desc="Oppenheimer logo"
-text="Drama • History • War"
-text="via CineStream · CloudStream"
-text="Play"
-content-desc="Download"
-content-desc="Open in external player"
-content-desc="Mark as watched"
-tapx 'Play' at 574 1614
-PLAYING 21 s
-shot 97_play_a
+tapx 'Breaking Bad' at 906 314
 STOPPED 22 s
-shot 97_play_b
-12-31 10:32:56.850 I/NuvioPlayerDiag( 3631): state=IDLE attempt=1 elapsedMs=3607 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
-12-31 10:32:57.390 I/MewSourceFailover( 3631): Source failed before the first frame, trying CineStream (2/5)
-12-31 10:32:57.900 I/NuvioPlayerDiag( 3631): state=BUFFERING attempt=1 elapsedMs=5 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 10:33:01.101 I/NuvioPlayerDiag( 3631): state=IDLE attempt=1 elapsedMs=3206 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
-12-31 10:33:01.610 I/MewSourceFailover( 3631): Source failed before the first frame, trying CineStream (3/5)
-12-31 10:33:02.354 I/NuvioPlayerDiag( 3631): state=BUFFERING attempt=1 elapsedMs=4 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 10:33:06.666 I/NuvioPlayerDiag( 3631): state=READY attempt=1 elapsedMs=4316 positionMs=0 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
-12-31 10:33:33.169 I/NuvioPlayerDiag( 3631): state=ENDED attempt=1 elapsedMs=30819 positionMs=22718 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+shot 98_bb_a
+STOPPED 22 s
+shot 98_bb_b
+text="00:08 / 00:22"
+tapx 'Seek forward 10 seconds' at 1560 522
+tapx 'Seek forward 10 seconds' at 1560 522
+PAUSED 22 s
+shot 98_bb_seek
+12-31 10:34:57.527 I/NuvioPlayerDiag( 6114): state=BUFFERING attempt=1 elapsedMs=5 positionMs=516142 bufferedMs=516142 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:35:00.140 I/NuvioPlayerDiag( 6114): state=READY attempt=1 elapsedMs=2618 positionMs=22718 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+12-31 10:35:00.307 I/NuvioPlayerDiag( 6114): state=ENDED attempt=1 elapsedMs=2786 positionMs=22740 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+12-31 10:35:45.303 I/NuvioPlayerDiag( 6114): state=BUFFERING attempt=1 elapsedMs=47782 positionMs=0 bufferedMs=0 durationMs=22708 playWhenReady=false terminalError=none
+12-31 10:35:46.691 I/NuvioPlayerDiag( 6114): state=READY attempt=1 elapsedMs=49170 positionMs=0 bufferedMs=21184 durationMs=22708 playWhenReady=true terminalError=none
+12-31 10:36:02.664 I/NuvioPlayerDiag( 6114): state=BUFFERING attempt=1 elapsedMs=65142 positionMs=22708 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+12-31 10:36:03.570 I/NuvioPlayerDiag( 6114): state=READY attempt=1 elapsedMs=66049 positionMs=22708 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+12-31 10:36:03.636 I/NuvioPlayerDiag( 6114): state=ENDED attempt=1 elapsedMs=66114 positionMs=22730 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+12-31 10:36:06.291 I/NuvioPlayerDiag( 6114): state=BUFFERING attempt=1 elapsedMs=68769 positionMs=22708 bufferedMs=22708 durationMs=22708 playWhenReady=false terminalError=none
+12-31 10:36:07.403 I/NuvioPlayerDiag( 6114): state=READY attempt=1 elapsedMs=69881 positionMs=22708 bufferedMs=22708 durationMs=22708 playWhenReady=false terminalError=none
 EXIT=0
