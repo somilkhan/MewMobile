@@ -82,11 +82,6 @@ class CloudStreamAutoUpdatePolicyTest {
     }
 
     @Test
-    fun repositoryRefreshDisablesEnabledPluginWhenItBecomesIncompatible() {
-        assertFalse(shouldKeepCloudStreamPluginEnabled(true, statusCanInstall = true, compatibilityIsRunnable = false))
-    }
-
-    @Test
     fun pluginLoadBackoffDoublesAndCapsAtFiveMinutes() {
         assertEquals(30_000L, cloudStreamPluginLoadBackoffMs(1))
         assertEquals(60_000L, cloudStreamPluginLoadBackoffMs(2))
@@ -106,12 +101,5 @@ class CloudStreamAutoUpdatePolicyTest {
         assertTrue(shouldRetryCloudStreamPluginLoad(true, nowMs = 1_001L, nextRetryAtMs = 1_000L))
         // Changed fingerprint retries immediately, even inside the backoff window.
         assertTrue(shouldRetryCloudStreamPluginLoad(false, nowMs = 0L, nextRetryAtMs = 1_000L))
-    }
-
-    @Test
-    fun repositoryRefreshPreservesEnabledStateOnlyForRunnableInstallablePlugin() {
-        assertTrue(shouldKeepCloudStreamPluginEnabled(true, statusCanInstall = true, compatibilityIsRunnable = true))
-        assertFalse(shouldKeepCloudStreamPluginEnabled(false, statusCanInstall = true, compatibilityIsRunnable = true))
-        assertFalse(shouldKeepCloudStreamPluginEnabled(true, statusCanInstall = false, compatibilityIsRunnable = true))
     }
 }

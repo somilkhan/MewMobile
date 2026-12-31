@@ -1,3 +1,5 @@
+> ARCHIVED 2026-12-30. Describes an early experimental branch that never executed downloaded DEX. Current Mew executes `.cs3` DEX on Android full; see [docs/architecture/cloudstream.md](../architecture/cloudstream.md).
+
 # CloudStream cross-platform compatibility
 
 This document describes the experimental CloudStream repository compatibility work on

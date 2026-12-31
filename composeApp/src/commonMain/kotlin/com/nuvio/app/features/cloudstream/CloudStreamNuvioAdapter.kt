@@ -159,6 +159,7 @@ fun CloudStreamPlaybackSource.toStreamItem(
                 language = subtitle.language,
                 name = subtitle.name,
                 headers = subtitle.headers.takeIf { it.isNotEmpty() },
+                sourceName = providerName.takeIf { it.isNotBlank() },
             )
         },
     )

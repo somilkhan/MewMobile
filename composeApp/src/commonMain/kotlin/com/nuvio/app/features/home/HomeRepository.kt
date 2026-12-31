@@ -64,10 +64,17 @@ object HomeRepository {
 
     fun setSelectedCloudStreamProvider(providerId: String?) {
         val normalized = providerId?.trim()?.takeIf { it.isNotEmpty() }
-        if (_selectedCloudStreamProviderId.value == normalized) return
         _selectedCloudStreamProviderId.value = normalized
-        refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = true)
+        // Always re-run (not only on change): re-picking "All extensions" while it is
+        // already the selection must reload shelves that were computed before the
+        // extensions became runnable. The request key includes the selected provider,
+        // and refresh() skips a load already in flight for the same key; it must not
+        // force-refetch every add-on catalog either.
+        refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = false)
     }
+
+    private var lastCloudStreamHomeSignature: String? = null // Mew hook
+    private var cloudStreamRegistryWatcher: Job? = null // Mew hook
 
     /**
      * Refreshes Home only when the "CloudStream on Home" setting changed since the
@@ -115,6 +122,8 @@ object HomeRepository {
         cachedSections = cachedSections.filterKeys(requestCacheKeys::contains)
         CloudStreamRepository.initialize()
         val cloudState = CloudStreamRepository.uiState.value
+        lastCloudStreamHomeSignature = cloudStreamHomeRegistrySignature(cloudState.registryRevision, cloudState.plugins) // Mew hook
+        cloudStreamRegistryWatcher = cloudStreamRegistryWatcher ?: launchCloudStreamHomeRegistryWatcher(scope, { lastCloudStreamHomeSignature }) { refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = false) } // Mew hook
         val hasAddonCatalogs = requests.isNotEmpty()
         _hasAddonCatalogSources.value = hasAddonCatalogs
         val cloudStreamHomeMode = NuvioEnhancedSettingsRepository.cloudStreamHomeMode()

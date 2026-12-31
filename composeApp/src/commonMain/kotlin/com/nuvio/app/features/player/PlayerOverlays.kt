@@ -294,6 +294,7 @@ internal fun PauseMetadataOverlay(
 internal fun ErrorModal(
     message: String,
     onDismiss: () -> Unit,
+    onShowSources: (() -> Unit)? = null, // Mew hook
 ) {
     Box(
         modifier = Modifier
@@ -340,6 +341,7 @@ internal fun ErrorModal(
                     textAlign = TextAlign.Center,
                 )
             }
+            onShowSources?.let { MewErrorSourcesButton(onClick = it) } // Mew hook
         }
     }
 }

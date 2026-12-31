@@ -418,7 +418,7 @@ object StreamsRepository {
                 return StreamAutoPlayEvaluation(stream = ready.firstOrNull(), readyStreams = ready)
             }
 
-            fun evaluateAutoPlay(bingeGroupOnly: Boolean = false): StreamAutoPlayEvaluation =
+            fun evaluateAutoPlayRanked(bingeGroupOnly: Boolean): StreamAutoPlayEvaluation =
                 if (smartAutoPlay && !bingeGroupOnly) {
                     smartRanking()?.let(::smartEvaluation) ?: StreamAutoPlayEvaluation()
                 } else StreamAutoPlaySelector.evaluateAutoPlayStream(
@@ -438,6 +438,9 @@ object StreamsRepository {
                     debridEnabled = debridSettings.canResolvePlayableLinks,
                     activeResolverProviderId = debridSettings.activeResolverProviderId,
                 )
+
+            fun evaluateAutoPlay(bingeGroupOnly: Boolean = false): StreamAutoPlayEvaluation =
+                evaluateAutoPlayRanked(bingeGroupOnly).withSessionFailedSourcesLast() // Mew hook
 
             fun settleAutoPlay(evaluation: StreamAutoPlayEvaluation) {
                 if (autoSelectTriggered) return
@@ -629,17 +632,27 @@ object StreamsRepository {
                 ).firstOrNull() ?: badgeGroup
             }
 
-            val preparedDebridKeys = mutableSetOf<String>()
+            // Mew: results arrive from several coroutines, so the bookkeeping is atomic. The
+            // prepared streams are kept so a later publish of the same group (a CloudStream
+            // grouped provider publishes a partial, then the merged final group built from the raw
+            // links) does not put the unprepared links back while their keys count as prepared.
+            fun StreamItem.debridPrepareKey(): String = url ?: infoHash ?: streamLabel
+            val preparedDebridKeys = MutableStateFlow<Set<String>>(emptySet())
+            val preparedDebridStreams = MutableStateFlow<Map<String, StreamItem>>(emptyMap())
             fun prepareDebridIncrementally(sourceGroups: List<AddonStreamGroup>) {
                 val debridEligibleGroupIds = installedAddonIds +
                     sourceGroups.filter { it.isCloudStreamGroup }.map { it.addonId }
-                val streamsToPrepare = sourceGroups
+                val candidates = sourceGroups
                     .filter { it.addonId in debridEligibleGroupIds }
                     .flatMap { it.streams }
-                    .filter { stream ->
-                        val key = stream.url ?: stream.infoHash ?: stream.streamLabel
-                        preparedDebridKeys.add(key)
-                    }
+                var claimed: Set<String> = emptySet()
+                preparedDebridKeys.update { prepared ->
+                    claimed = candidates.map { it.debridPrepareKey() }.filterNot { it in prepared }.toSet()
+                    prepared + claimed
+                }
+                val streamsToPrepare = candidates
+                    .filter { it.debridPrepareKey() in claimed }
+                    .distinctBy { it.debridPrepareKey() }
                 if (streamsToPrepare.isEmpty()) return
                 launch {
                     DirectDebridStreamPreparer.prepare(
@@ -649,6 +662,7 @@ object StreamsRepository {
                         playerSettings = playerSettings,
                         installedAddonNames = installedAddonNames,
                     ) { original, prepared ->
+                        preparedDebridStreams.update { it + (original.debridPrepareKey() to prepared) }
                         _uiState.update { current ->
                             val currentEligibleIds = installedAddonIds +
                                 current.groups.filter { it.isCloudStreamGroup }.map { it.addonId }
@@ -666,7 +680,13 @@ object StreamsRepository {
                 }
             }
 
-            fun publishAddonGroup(group: AddonStreamGroup) {
+            fun publishAddonGroup(incoming: AddonStreamGroup) {
+                val prepared = preparedDebridStreams.value
+                val group = if (prepared.isEmpty()) {
+                    incoming
+                } else {
+                    incoming.copy(streams = incoming.streams.map { prepared[it.debridPrepareKey()] ?: it })
+                }
                 _uiState.update { current ->
                     val updated = StreamAutoPlaySelector.orderAddonStreams(
                         groups = current.groups.map { currentGroup ->
@@ -869,6 +889,9 @@ object StreamsRepository {
         activeJob = null
         // This hands over to playback: badges wait so they don't slow its start.
         deferredBadges?.pause()
+        // Groups still loading were stopped, so the list is partial: the next load for the
+        // same title must search (or rejoin the shared session) instead of keeping it.
+        if (_uiState.value.groups.any { it.isLoading }) activeRequestKey = null // Mew hook
         _uiState.update { current ->
             val updatedGroups = current.groups.map { group ->
                 if (group.isLoading) group.copy(isLoading = false) else group

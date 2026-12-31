@@ -1,0 +1,56 @@
+name: Repo Hygiene
+
+# JDK-free gates for agent docs, upstream tooling and workflows. Fast (< 1 min).
+on:
+  push:
+    branches: [enhanced, 'integrate/**', 'upstream/**']
+    paths:
+      - '**.md'
+      - '.agents/**'
+      - '.claude/**'
+      - '.github/**'
+      - 'docs/**'
+      - 'specs/**'
+      - 'scripts/**'
+      - 'composeApp/src/**/composeResources/**'
+  pull_request:
+    branches: [enhanced]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repo-hygiene-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    name: Docs, skills, branding and workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (full history for the upstream tool tests)
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Agent docs, links, skills and decisions
+        run: python3 scripts/check_repo_hygiene.py
+
+      - name: Mew branding
+        run: python3 scripts/check_no_nuvio_branding.py
+
+      - name: Upstream tooling self-test
+        run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@users.noreply.github.com"
+          python3 scripts/upstream/test_upstream_report.py
+
+      - name: Lint workflows (actionlint)
+        run: |
+          set -euo pipefail
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.7/scripts/download-actionlint.bash) 1.7.7
+          # Shell scripts inside existing workflows predate this gate and have no shellcheck
+          # baseline, so shellcheck integration is off; syntax/expressions/labels are checked.
+          ./actionlint -color -shellcheck=

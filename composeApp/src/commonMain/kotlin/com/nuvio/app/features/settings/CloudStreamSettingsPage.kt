@@ -1,28 +1,19 @@
 package com.nuvio.app.features.settings
 
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.runtime.MutableState
-import com.nuvio.app.features.cloudstream.CloudStreamUiState
-import com.nuvio.app.features.streams.StreamSourcePreferencesUiState
+import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubController
+import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubModel
 
 /**
- * Everything the CloudStream settings section needs, collected and held by
- * [ProvideMewSettingsHost] so the section can emit lazy items into the settings
- * LazyColumn instead of composing every repository/plugin card up front.
- * The MutableState holders carry the form/filter state (rememberSaveable-backed
- * in the provider, matching the section's previous behavior).
+ * Everything the CloudStream settings pages need, collected by [ProvideMewSettingsHost]
+ * so the section can emit lazy items into the settings LazyColumn. The same hub
+ * model/controller types back the Home "Browse source" sheet.
  */
 internal class CloudStreamSettingsContentParams(
-    val uiState: CloudStreamUiState,
-    val selectedAppLanguage: AppLanguage,
-    val sourcePreferences: StreamSourcePreferencesUiState,
-    val query: MutableState<String>,
-    val selectedLanguage: MutableState<Set<String>>,
-    val selectedType: MutableState<String?>,
-    val bulkInstallMessage: MutableState<String?>,
-    val isBulkInstalling: MutableState<Boolean>,
-    val selectedRepositoryUrl: MutableState<String?>,
-    val selectedPluginId: MutableState<String?>,
+    val model: CloudStreamHubModel,
+    val controller: CloudStreamHubController,
+    val selectedRepositoryUrl: String?,
+    val selectedPluginId: String?,
 )
 
 internal expect fun LazyListScope.cloudStreamSettingsContent(

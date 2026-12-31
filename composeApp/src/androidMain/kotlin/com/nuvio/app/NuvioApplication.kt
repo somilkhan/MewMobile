@@ -41,6 +41,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
             .components {
                 add(CustomPosterFallbackInterceptor())
                 add(PlexArtworkInterceptor())
+                add(com.nuvio.app.features.cloudstream.CloudStreamImageHeadersInterceptor())
                 add(SiloArtworkInterceptor())
                 add(SvgDecoder.Factory())
                 add(

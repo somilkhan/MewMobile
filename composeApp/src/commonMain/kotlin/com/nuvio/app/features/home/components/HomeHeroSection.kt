@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
+import com.nuvio.app.core.media.HighResArtwork
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.nuvio.app.core.build.AppFeaturePolicy
@@ -496,7 +497,8 @@ internal fun HomeHeroSection(
                                         backdropFocus.onImageLoaded(state.result.image)
                                         if (isCurrentLayer) currentOnArtworkSettled?.invoke()
                                     },
-                                    onError = {
+                                    onError = { errorState ->
+                                        HighResArtwork.onLoadError(errorState)
                                         backdropFocus.onImageFailed()
                                         if (isCurrentLayer) currentOnArtworkSettled?.invoke()
                                     },
@@ -743,7 +745,7 @@ private data class HeroPageLayer(
 private fun heroArtworkUrl(item: MetaPreview, source: HomeHeroArtworkSource): String? = when (source) {
     HomeHeroArtworkSource.POSTER -> item.poster ?: item.banner
     HomeHeroArtworkSource.BACKDROP -> item.banner ?: item.poster
-}
+}.let(HighResArtwork::forLargeSurface)
 
 private fun heroPageOffset(
     pagerState: PagerState,
