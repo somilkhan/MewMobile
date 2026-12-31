@@ -1,24 +1,24 @@
-tapx 'Close mini player' at 980 754
 W=720 H=1280 dens=Override density: 320
-shot 360_01_home_default
-shot 360_02_home_Spotlight
-shot 360_02_home_Spotlight_b
-shot 360_02_home_Cinematic
-shot 360_02_home_Cinematic_b
-shot 360_02_home_Filmstrip
-shot 360_02_home_Filmstrip_b
-shot 360_03_spot_short
-shot 360_03_spot_short_b
-shot 360_03_spot_short_c
-tq 'View Details' at 360 879
-shot 360_04_details
-shot 360_04_details_scrolled
+shot 360_01_home_default_wait
 tq 'Profile' at 597 1140
-tq 'Mew Studio' at 248 1017
-shot 360_05_studio_hub
-shot 360_05_studio_hub_b
-tq 'Profile' at 549 1156
+tq 'Mew Studio' at 248 971
+shot 360f_05_hub
+tq 'Hero banner' at 251 982
+shot 360f_07_heropage
+shot 360f_07_heropage_b
+shot 360f_07_heropage_c
+W=1600 H=2560 dens=Override density: 320
+shot tab_01_home_default
+shot tab_02_home_Spotlight
+shot tab_02_home_Cinematic
+tq 'View Details' at 227 551
+shot tab_04_details
+tq 'Profile' at 1305 2360
+NOTFOUND 'Mew Studio'
+shot tab_05_studio_hub
+tq 'Profile' at 1056 2364
 NOTFOUND 'Playback'
-shot 360_06_settings_playback
+shot tab_06_settings_playback
+W=1080 H=2400 dens=Physical density: 420
 0
 EXIT=1
