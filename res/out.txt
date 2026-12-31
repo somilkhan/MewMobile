@@ -1,31 +1,33 @@
-12-31 23:00:31.324 D/StreamsRepo(26413): Found 0 addons for stream type=movie id=cloudstream:79:https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStreamnuvio-cs-api:26:com.megix
-12-31 23:00:36.426 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 23:00:40.859 I/MewSourceFailover(26413): Source failed before the first frame, trying CineStream (2/5)
-12-31 23:00:41.344 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 23:00:45.609 I/MewSourceFailover(26413): Source failed before the first frame, trying MoviesDrive (3/5)
-12-31 23:00:47.375 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=old-resonance-1076.pixovev8821914.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matros
-12-31 23:00:56.112 I/MewSourceFailover(26413): Source failed before the first frame, trying MoviesDrive (4/5)
-12-31 23:00:56.357 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=index.cdn-utube.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs
-12-31 23:01:04.774 I/MewSourceFailover(26413): Source failed before the first frame, trying CineStream (5/5)
-12-31 23:01:05.105 I/NuvioPlayerDiag(26413): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-tq 'Go back' at 1200 678
-shot 18_after_goback
-'' 'Dune: Part Two' [0,0][1080,1436]
-'' 'Dune: Part Two logo' [244,1141][836,1351]
-'Science Fiction • Adventure' '' [303,1372][778,1415]
-'via CineStream · CloudStream' '' [73,1473][568,1509]
-'Play' '' [539,1588][610,1641]
-'' 'Download' [240,1752][303,1815]
-'' 'Open in external player' [419,1752][482,1815]
-'' 'Mark as watched' [598,1752][661,1815]
-'' 'Add to library' [780,1755][838,1813]
-'2024' '' [47,1910][151,1959]
-'2h 47m' '' [188,1910][332,1959]
-'PG-13' '' [390,1916][492,1952]
-'' 'IMDb' [550,1914][629,1956]
-'8.1' '' [642,1910][695,1959]
-'Follow the mythic journey of Paul Atreides as he unites with Chani and the Fremen while on a path of revenge a' '' [47,1995][1033,2154]
-'Show More' '' [79,2186][273,2229]
-'Cast' '' [47,2302][163,2363]
+{"hero": null, "cards": null, "nav": null} {}
+/tmp/es.xml: 1 file pushed, 0 skipped. 39.1 MB/s (3969 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+cloudStreamAutoPlayEnabled&quot;:false
+tapx 'Search' at 358 2216
+tq 'Search' at 975 191
+rowcard 207 920 Dune:_Part_Two
+tq 'Play' at 574 1614
+shot 19_streams_cs_route
+'' 'Dune: Part Two' [81,143][999,353]
+'' 'Refresh streams' [69,426][122,479]
+'All' '' [217,431][263,474]
+'CineStream · CS3' '' [358,431][662,474]
+'Bollyflix · CS3' '' [757,431][992,474]
+'' 'More sources' [1009,429][1056,476]
+'Play best for this device' '' [196,587][615,640]
+'1080p · HEVC · Instant · EN/HI · 8.1 GB' '' [196,640][825,676]
+'Best match' '' [184,773][378,816]
+'Filters' '' [780,773][886,816]
+'56 OF 56+ STREAMS · BEST MATCH FIRST' '' [32,883][647,925]
+'&#120816;&#120286;&#120309;&#120305;&#120309;&#120322;&#120303; [&#120283;&#120322;&#120303;-&#120278;&#120313' '' [69,1010][798,1218]
+'Best match' '' [840,1085][990,1143]
+'&#120816;&#120286;&#120309;&#120305;&#120309;&#120322;&#120303; [&#120283;&#120322;&#120303;-&#120278;&#120313' '' [69,1318][1011,1473]
+'&#120283;&#120305;&#120309;&#120322;&#120303;&#120816;&#120322; [&#120283;&#120322;&#120303;-&#120278;&#120313' '' [69,1573][1011,1728]
+'&#120288;&#120316;&#120323;&#120310;&#120306;&#120320;&#120279;&#120319;&#120310;&#120323;&#120306; [&#120283;' '' [69,1828][1011,1983]
+'&#120816;&#120286;&#120309;&#120305;&#120309;&#120322;&#120303; [&#120283;&#120322;&#120303;-&#120278;&#120313' '' [69,2083][1011,2238]
+'&#120816;&#120286;&#120309;&#120305;&#120309;&#120322;&#120303; [&#120283;&#120322;&#120303;-&#120278;&#120313' '' [69,2338][1011,2400]
 '' 'Back' [58,175][111,228]
+ERROR 0 s
 EXIT=0
