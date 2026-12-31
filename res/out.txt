@@ -1,28 +1,25 @@
-tq 'Close' at 2245 110
-NOTFOUND 'Go back'
-tapx 'Search' at 477 196
-tq 'Search' at 477 196
-shot 11_search_matrix
-rowcard 207 1023 Download_The_Matrix_Resurrections_(2021)_Dual_Audio_[Hindi_O
-shot 12_details_matrix
-text="via MoviesDrive · CloudStream"
-text="Play"
-tq 'Play' at 574 1614
-shot 13_after_play
+shot 14_mini_top_overlap_pr104
+<node text="Inception" class="android.widget.TextView" content-desc="" checkable="false" checked="false" clickable="false" bounds="[454,582][609,640]" />
+<node text="MovieBlast(Multi Audio) · 720p" class="android.widget.TextView" content-desc="" checkable="false" checked="false" clickable="false" bounds="[454,640][781,698]" />
+<node text="" class="android.view.View" content-desc="" checkable="false" checked="false" clickable="true" bounds="[787,578][913,704]">
+<node text="" class="android.view.View" content-desc="Play" checkable="false" checked="false" clickable="false" bounds="[818,609][881,672]" />
+<node text="" class="android.widget.Button" content-desc="" checkable="false" checked="false" clickable="false" bounds="[797,588][902,693]" />
+<node text="" class="android.view.View" content-desc="" checkable="false" checked="false" clickable="true" bounds="[918,578][1044,704]">
+<node text="" class="android.view.View" content-desc="Close mini player" checkable="false" checked="false" clickable="false" bounds="[949,609][1012,672]" />
+<node text="" class="android.widget.Button" content-desc="" checkable="false" checked="false" clickable="false" bounds="[928,588][1033,693]" />
+tq 'Close mini player' at 980 640
+tq 'Retry' at 540 1271
+shot 15_streams
 'The Matrix Resurrections (2021) Dual Audio [Hindi ORG. + English] WEB-DL 480p [500MB] | 720p [1.3GB] | 1080p [' '' [53,150][1027,347]
 '' 'Refresh streams' [69,426][122,479]
 'All' '' [217,431][263,474]
-'MoviesDrive · CS3' '' [358,431][422,474]
+'MoviesDrive · CS3' '' [358,431][673,474]
 'CineStream · CS3' '' [768,431][1072,474]
-'' 'More sources' [1048,429][1056,476]
+'' 'More sources' [1009,429][1056,476]
 'Best match' '' [184,589][378,632]
-'Filters' '' [781,589][787,632]
+'Filters' '' [780,589][886,632]
 'Could not load streams' '' [306,989][775,1038]
 'The installed stream addons failed to return a valid stream response.' '' [116,1059][964,1144]
 'Retry' '' [495,1247][585,1295]
 '' 'Back' [58,175][111,228]
-'Inception' '' [454,582][609,640]
-'MovieBlast(Multi Audio) · 720p' '' [454,640][781,698]
-'' 'Play' [818,609][881,672]
-'' 'Close mini player' [949,609][1012,672]
 EXIT=0
