@@ -17,3 +17,6 @@ hub(){ for k in 1 2 3 4; do dump; grep -q 'text="Mew Studio"' u.xml && break; ad
 spage(){ hub; for i in 1 2 3 4; do adb shell input swipe 540 900 540 1900 200; sleep 0.4; done; sleep 1; for i in 1 2 3 4 5 6; do dump; grep -q "text=\"$1\"" u.xml && break; adb shell input swipe 540 1800 540 1100 400; sleep 1.5; done; tapx "$1" >/dev/null || tap "$1"; sleep 3; dump; grep -q 'text="Mew Studio"' u.xml && echo "PAGE-NOT-OPEN $1" || echo "PAGE-OPEN $1"; }
 # tap first radio/tile option whose text == $1
 opt(){ tapx "$1" ${2:-0}; }
+fg(){ adb shell dumpsys window | grep -q "mCurrentFocus.*$P" || { adb shell cmd statusbar collapse; launch 4; waitfor "Home source" 45 >/dev/null; sleep 5; echo FG-relaunch; }; }
+hub(){ fg; for k in 1 2 3; do dump; grep -q 'text="Mew Studio"' u.xml && break; adb shell input keyevent 4; sleep 1.5; fg; done; dump; grep -q 'text="Mew Studio"' u.xml || studio; }
+totop(){ for i in 1 2 3 4; do adb shell input swipe 540 1200 540 2000 200; sleep 0.4; done; sleep 1; }
