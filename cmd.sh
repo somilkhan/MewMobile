@@ -4,7 +4,7 @@ adb shell am force-stop $P; inst 52946945382 | tail -1
 setp hero.style=mosaic >/dev/null 2>&1
 adb logcat -c; adb logcat -b all -v time > /tmp/mos_logcat.txt 2>&1 &
 LP=$!; : > /tmp/emu_mark; wc -l < /tmp/emulator.log > /tmp/emu_lines 2>/dev/null
-launch 4
+launch 4; waitfor "Home source" 45 >/dev/null; sleep 3; totop; echo totop-done; adb exec-out screencap -p > $M/mosaic_top.png
 for i in $(seq 1 30); do sleep 3; adb get-state >/dev/null 2>&1 || { echo "ADB GONE at $((i*3))s"; break; }; done
 pgrep -f qemu-system >/dev/null && echo qemu-alive || echo qemu-DEAD
 adb get-state 2>&1; adb shell pidof $P; adb exec-out screencap -p > $M/mosaic_screen.png 2>/dev/null
