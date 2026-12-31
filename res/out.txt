@@ -1,57 +1,17 @@
-art=18367295297
-total 271212
-drwxr-xr-x  2 runner runner      4096 Dec 31 23:29 .
-drwxrwxrwt 15 root   root        4096 Dec 31 23:29 ..
--rw-r--r--  1 runner runner 277712779 Dec 31 23:15 androidApp-full-debug.apk
-Performing Streamed Install
-Success
-package:com.mew.mobile.debug
-    versionName=1.2.0
-    lastUpdateTime=2026-12-31 23:29:27
-shot 01_home
 tapx 'Search' at 358 2216
-tq 'Search' at 975 191
-rowcard 207 920 Dune:_Part_Two
-shot 02_details
-NOTFOUND 'Play'
+tq 'Search' at 477 196
+tapx 'Clear search' at 975 355
+rowcard 207 893 Dune:_Part_Two
+tq 'Resume' at 574 1614
+12-31 23:35:20.932 16571 16571 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (4/5)
+12-31 23:35:30.829 16571 16571 I MewSourceFailover: Source failed before the first frame, trying CineStream (5/5)
 shot 03_error
 shot 04_after_back
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc=""
-content-desc="Search"
-content-desc=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-shot 05_after_back2
-NOTFOUND 'Play'
+content-desc="Dune: Part Two"
+content-desc="Dune: Part Two logo"
+text="Science Fiction • Adventure"
+text="via CineStream · CloudStream"
+content-desc="Back"
+shot 05_after_back_5s
 FATAL=0
 EXIT=0
