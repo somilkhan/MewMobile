@@ -1,21 +1,37 @@
-    versionName=1.2.0
-    lastUpdateTime=2026-12-30 23:31:51
-    topResumedActivity=ActivityRecord{7336145 u0 com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault t13}
-  ResumedActivity: ActivityRecord{7336145 u0 com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault t13}
-content-desc="Picture in Picture"
-content-desc="Watch in portrait"
-content-desc="Watch party"
-content-desc="Player buttons"
-content-desc="Lock player controls"
-content-desc="Close player"
+Success
+    lastUpdateTime=2026-12-31 01:12:17
+text="Continue Watching"
+content-desc="Interstellar"
 text="Interstellar"
-content-desc="Playback position"
-content-desc="Playback speed 1x"
-content-desc="Fit"
-content-desc="Subtitles"
-content-desc="More controls"
-text="00:00 / 00:00"
-text="Playback error"
-text="The stream source is blocked or restricted. Try a different source.&#10;&#10;HTTP 403 [loading failed]&#10;transfer failed: Failed writing received data to disk/application"
-text="Go back"
+text="2h 41m left"
+content-desc="Inception"
+text="Inception"
+text="Home"
+content-desc="View All"
+content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+tapx 'Search' at 425 2216
+edit=
+
+Exception occurred while executing 'tap':
+java.lang.IllegalArgumentException: Argument expected after "tap"
+	at com.android.modules.utils.BasicShellCommandHandler.getNextArgRequired(BasicShellCommandHandler.java:295)
+	at com.android.server.input.InputShellCommand.runTap(InputShellCommand.java:377)
+	at com.android.server.input.InputShellCommand.onCommand(InputShellCommand.java:236)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.input.InputManagerService.onShellCommand(InputManagerService.java:3297)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.hardware.input.IInputManager$Stub.onTransact(IInputManager.java:1339)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
+text="Bollyflix"
+text="Interstellar"
+text="InterstellarInterstellar"
+text="Bollyflix • CloudStream"
 EXIT=0
