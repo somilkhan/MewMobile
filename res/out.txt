@@ -1,154 +1,29 @@
+package:com.mew.mobile.debug
 tapx 'Search' at 358 2216
 tapx 'Search' at 975 191
-grep: (standard input): binary file matches
-12-31 12:16:55.832 32592 32592 I NuvioPlayerDiag: state=BUFFERING attempt=1 elapsedMs=9 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 12:16:56.093 32592  3006 I SubtitleRenderer: frame-timestamps: enabled (source=1)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal: Playback error
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:927)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:899)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 401
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at androidx.media3.datasource.okhttp.OkHttpDataSource.open(OkHttpDataSource.java:315)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at com.nuvio.app.features.player.SubtitleRequestHeaderDataSource.open(PlayerEngine.android.kt:5668)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at androidx.media3.datasource.DefaultDataSource.open(DefaultDataSource.java:288)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at com.nuvio.app.features.player.PlaybackLoggingDataSource.open(ResponseHeaderOverridingDataSource.kt:59)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:90)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1109)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:453)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-31 12:16:58.977 32592  3004 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: error attempt=1 elapsedMs=3155 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> I
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: androidx.media3.exoplayer.ExoPlaybackException: Source error
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:927)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:899)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at android.os.Handler.dispatchMessage(Handler.java:102)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at android.os.Looper.loop(Looper.java:294)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 401
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.datasource.okhttp.OkHttpDataSource.open(OkHttpDataSource.java:315)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at com.nuvio.app.features.player.SubtitleRequestHeaderDataSource.open(PlayerEngine.android.kt:5668)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.datasource.DefaultDataSource.open(DefaultDataSource.java:288)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at com.nuvio.app.features.player.PlaybackLoggingDataSource.open(ResponseHeaderOverridingDataSource.kt:59)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:90)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1109)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:453)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-31 12:16:58.979 32592 32592 E NuvioPlayerDiag: 	at java.lang.Thread.run(Thread.java:1012)
-12-31 12:16:58.981 32592 32592 D NuvioPlayer: onPlaybackStateChanged: IDLE
-12-31 12:16:58.981 32592 32592 I NuvioPlayerDiag: state=IDLE attempt=1 elapsedMs=3158 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
-12-31 12:16:58.987 32592  2734 I MewMobile: cs-load-cache-hit id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Bollyflix dataLength=122
-12-31 12:16:58.988 32592  2734 I MewMobile: cs-load-links-coalesced provider=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Bollyflix
-12-31 12:16:58.988 32592   434 I MewMobile: cs-search-cache-hit provider=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#VegaMovies providers=1
-12-31 12:16:58.988 32592   434 I MewMobile: cs-search-cache-hit provider=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#VegaMovies providers=1
-12-31 12:16:58.989 32592  2734 I MewMobile: cs-search-start providers=1
-12-31 12:16:58.989 32592  2734 I MewMobile: cs-search-provider-start id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmod
-12-31 12:16:58.989 32592   524 I MewMobile: cs-search-cache-hit provider=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream providers=1
-12-31 12:16:58.991 32592  2735 I MewMobile: cs-search-cache-hit provider=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#MoviesDrive providers=1
-12-31 12:16:58.992 32592   358 I System.out: Exception in NiceHttp: java.net.UnknownHostException Unable to resolve host "moviesleech.club": No address associated with hostname
-12-31 12:16:58.993 32592   518 W MewMobile: cs-search-fail provider=TopMovies err=UnknownHostException:Unable to resolve host "moviesleech.club": No address associated with hostname
-12-31 12:16:58.993 32592   518 W CloudStreamProvider: CloudStream search failed api=TopMovies
-12-31 12:16:58.994 32592   524 I MewMobile: cs-load-cache-hit id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream dataLength=97
-12-31 12:16:58.994 32592   524 I MewMobile: cs-load-links-coalesced provider=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream
-12-31 12:16:58.996 32592  2735 I MewMobile: cs-load-cache-hit id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#MoviesDrive dataLength=147
-12-31 12:16:58.997 32592  2735 I MewMobile: cs-load-links-cache-hit provider=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#MoviesDrive links=2
-12-31 12:16:58.998 32592  2735 I CloudStreamFetch: Resolved 2 stream(s) provider=MoviesDrive
-12-31 12:16:59.000 32592   434 I MewMobile: cs-load-cache-hit id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#VegaMovies dataLength=140
-12-31 12:16:59.001 32592   434 D CloudStreamFetch: cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=false imdbEqual=false episodes=0 sea
-12-31 12:16:59.001 32592   434 I MewMobile: cs-load-cache-hit id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#VegaMovies dataLength=133
-12-31 12:16:59.001 32592   434 D CloudStreamFetch: cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=false imdbEqual=false episodes=0 sea
-12-31 12:16:59.001 32592   434 I MewMobile: cs-load-cache-hit id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#VegaMovies dataLength=134
-12-31 12:16:59.002 32592   434 D CloudStreamFetch: cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=false imdbEqual=false episodes=0 sea
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: Provider produced no streams provider=VegaMovies
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: java.lang.IllegalStateException: No verified CloudStream search result found
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at com.nuvio.app.features.streams.MewCloudStreamFetchSupportKt$resolveCloudStreamProviderStreams$providerTask$1$1.invokeSuspend(MewCloudStreamFetchSupport.kt:535)
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at com.nuvio.app.features.streams.MewCloudStreamFetchSupportKt$resolveCloudStreamProviderStreams$providerTask$1$1.invoke(Unknown Source:8)
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at com.nuvio.app.features.streams.MewCloudStreamFetchSupportKt$resolveCloudStreamProviderStreams$providerTask$1$1.invoke(Unknown Source:2)
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at com.nuvio.app.features.streams.StreamFetchSupportKt.runCatchingUnlessCancelled(StreamFetchSupport.kt:82)
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at com.nuvio.app.features.streams.MewCloudStreamFetchSupportKt$resolveCloudStreamProviderStreams$providerTask$1.invokeSuspend(MewCloudStreamFetchSupport.kt:356)
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:807)
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
-12-31 12:16:59.002 32592   434 W CloudStreamFetch: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
-12-31 12:16:59.510 32592 32592 I ExoPlayerImpl: Release 43cbc71 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.exoplayer, media3.decoder, media3.ui, media3.datasource.okhttp, media3.datasource, media3.extractor]
-12-31 12:16:59.528 32592 32592 I NuvioPlayer: Audio downmix: off (bluetooth=false)
-12-31 12:16:59.529 32592 32592 I ExoPlayerImpl: Init 2cdc27 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
-12-31 12:16:59.571 32592 32600 I ew.mobile.debug: Compiler allocated 5638KB to compile void com.nuvio.app.features.player.PlayerControlsKt.PlayerControlsShell-0DW35u8(java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, java.lang.Integer, j
-12-31 12:16:59.606 32592 32592 I NuvioPlayerDiag: prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 12:16:59.608 32592 32592 D NuvioPlayer: onPlaybackStateChanged: BUFFERING
-12-31 12:16:59.612 32592 32592 I NuvioPlayerDiag: state=BUFFERING attempt=1 elapsedMs=5 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 12:16:59.953 32592  3014 I SubtitleRenderer: frame-timestamps: enabled (source=1)
-12-31 12:17:00.425 32592   434 D Meowtv  : decResponse: error code: 502
-12-31 12:17:03.306 32592  2118 I System.out: Exception in NiceHttp: java.io.IOException Canceled
-12-31 12:17:03.306 32592  2118 W System.err: 	at okhttp3.internal.http.RetryAndFollowUpInterceptor.intercept(RetryAndFollowUpInterceptor.kt:70)
-12-31 12:17:03.306 32592  2118 W System.err: 	at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:126)
-12-31 12:17:03.306 32592  2118 W System.err: 	at com.lagradost.cloudstream3.network.CloudflareKiller$intercept$1.invokeSuspend(CloudflareKiller.kt:94)
-12-31 12:17:03.306 32592  2118 W System.err: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
-12-31 12:17:03.306 32592  2118 W System.err: 	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source:1)
-12-31 12:17:03.306 32592  2118 W System.err: 	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source:1)
-12-31 12:17:03.306 32592  2118 W System.err: 	at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source:1)
-12-31 12:17:03.306 32592  2118 W System.err: 	at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source:1)
-12-31 12:17:03.306 32592  2118 W System.err: 	at com.lagradost.cloudstream3.network.CloudflareKiller.intercept(CloudflareKiller.kt:72)
-12-31 12:17:03.306 32592  2118 W System.err: 	at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:126)
-12-31 12:17:03.306 32592  2118 W System.err: 	at com.lagradost.cloudstream3.network.RequestsHelperKt$buildDefaultClient$$inlined$-addInterceptor$1.intercept(OkHttpClient.kt:1390)
-12-31 12:17:03.306 32592  2118 W System.err: 	at okhttp3.internal.http.RealInterceptorChain.proceed(RealInterceptorChain.kt:126)
-12-31 12:17:03.307 32592  2118 W System.err: 	at okhttp3.internal.connection.RealCall.getResponseWithInterceptorChain$okhttp(RealCall.kt:226)
-12-31 12:17:03.307 32592  2118 W System.err: 	at okhttp3.internal.connection.RealCall$AsyncCall.run(RealCall.kt:574)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal: Playback error
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:   androidx.media3.exoplayer.ExoPlaybackException: Source error
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:927)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:899)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at android.os.Handler.dispatchMessage(Handler.java:102)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at android.os.Looper.loopOnce(Looper.java:205)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at android.os.Looper.loop(Looper.java:294)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at android.os.HandlerThread.run(HandlerThread.java:67)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:   Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 403
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at androidx.media3.datasource.okhttp.OkHttpDataSource.open(OkHttpDataSource.java:315)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at com.nuvio.app.features.player.SubtitleRequestHeaderDataSource.open(PlayerEngine.android.kt:5668)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at androidx.media3.datasource.DefaultDataSource.open(DefaultDataSource.java:288)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at com.nuvio.app.features.player.PlaybackLoggingDataSource.open(ResponseHeaderOverridingDataSource.kt:59)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:90)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1109)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:453)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-31 12:17:03.612 32592  3012 E ExoPlayerImplInternal:       at java.lang.Thread.run(Thread.java:1012)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: error attempt=1 elapsedMs=4008 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> I
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: androidx.media3.exoplayer.ExoPlaybackException: Source error
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.exoplayer.ExoPlayerImplInternal.handleIoException(ExoPlayerImplInternal.java:927)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.exoplayer.ExoPlayerImplInternal.handleMessage(ExoPlayerImplInternal.java:899)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at android.os.Handler.dispatchMessage(Handler.java:102)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at android.os.Looper.loopOnce(Looper.java:205)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at android.os.Looper.loop(Looper.java:294)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at android.os.HandlerThread.run(HandlerThread.java:67)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 403
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.datasource.okhttp.OkHttpDataSource.open(OkHttpDataSource.java:315)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at com.nuvio.app.features.player.SubtitleRequestHeaderDataSource.open(PlayerEngine.android.kt:5668)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.datasource.DefaultDataSource.open(DefaultDataSource.java:288)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at com.nuvio.app.features.player.PlaybackLoggingDataSource.open(ResponseHeaderOverridingDataSource.kt:59)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.datasource.StatsDataSource.open(StatsDataSource.java:90)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.exoplayer.source.ProgressiveMediaPeriod$ExtractingLoadable.load(ProgressiveMediaPeriod.java:1109)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at androidx.media3.exoplayer.upstream.Loader$LoadTask.run(Loader.java:453)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
-12-31 12:17:03.615 32592 32592 E NuvioPlayerDiag: 	at java.lang.Thread.run(Thread.java:1012)
-12-31 12:17:03.617 32592 32592 D NuvioPlayer: onPlaybackStateChanged: IDLE
-12-31 12:17:03.617 32592 32592 I NuvioPlayerDiag: state=IDLE attempt=1 elapsedMs=4011 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
-12-31 12:17:03.622 32592   434 D StreamSearchSessions: Joining source search for movie cloudstream:78:https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Bollyflixnuvio-cs-api:27:com.megix.BollyflixProviderhttps://new.bollyflix.ng/avengers-doo
-12-31 12:17:04.126 32592 32592 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (2/5)
-12-31 12:17:04.143 32592 32592 I ExoPlayerImpl: Release 2cdc27 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34] [media3.common, media3.exoplayer, media3.decoder, media3.ui, media3.datasource.okhttp, media3.datasource, media3.extractor]
-12-31 12:17:04.182 32592 32592 I NuvioPlayer: Audio downmix: off (bluetooth=false)
-12-31 12:17:04.185 32592 32592 I ExoPlayerImpl: Init d0f14a8 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
-12-31 12:17:04.314 32592 32592 I NuvioPlayerDiag: prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 12:17:04.315 32592 32592 D NuvioPlayer: onPlaybackStateChanged: BUFFERING
-12-31 12:17:04.316 32592 32592 I NuvioPlayerDiag: state=BUFFERING attempt=1 elapsedMs=4 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 12:17:04.596 32592  3019 I SubtitleRenderer: frame-timestamps: enabled (source=1)
-EXIT=0
+ERROR 0 s
+shot 15_fix2_play_100s
+content-desc="Avengers: Doomsday"
+content-desc="Avengers: Doomsday logo"
+text="Science Fiction • Action • Adventure"
+text="via CineStream · CloudStream"
+text="Play"
+content-desc="Download"
+content-desc="Open in external player"
+content-desc="Mark as watched"
+content-desc="Add to library"
+text="2026"
+text="2h 32m"
+text="PG-13"
+content-desc="IMDb"
+text="6.5"
+text="Beloved heroes from three distinct universes are set on a deadly collision course and face an existential threat unlike anything they've ever encountered."
+text="Cast"
+content-desc="Robert Downey Jr."
+content-desc="Chris Evans"
+content-desc="Chris Hemsworth"
+content-desc="Pedro Pascal"
+content-desc="Back"
+trying=0
+0
+EXIT=1
