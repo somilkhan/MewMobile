@@ -1,8 +1,23 @@
-tapx 'Clear search' at 975 355
-tap 'Interstellar (2014) iMAX-BluRay' at 207 2276
-text="Continue Watching"
+tapx 'Search' at 425 2216
+text="Search"
+content-desc="Search"
+text="Interstellar"
+tap 'Interstellar (2014) iMAX-BluRay' at 207 1821
 content-desc="Interstellar"
 text="Interstellar"
-text="2h 41m left"
-NOTFOUND 'Play'
+text="via MoviesDrive · CloudStream"
+text="Play"
+tapx 'Play' at 574 1614
+12-30 23:59:55.184 I/MewMobile(14967): cs-load-links-result provider=MoviesDrive completed=true returned=true links=8 subtitles=0
+12-30 23:59:56.236 I/NuvioPlayerDiag(14967): prepare begin attempt=1 source=scheme=https,host=purple-fire-deb1.maxifi91007948.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-30 23:59:56.243 I/NuvioPlayerDiag(14967): state=BUFFERING attempt=1 elapsedMs=6 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 00:00:03.058 E/NuvioPlayerDiag(14967): error attempt=1 elapsedMs=6821 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 00:00:03.058 E/NuvioPlayerDiag(14967): androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 00:00:03.058 E/NuvioPlayerDiag(14967): Caused by: androidx.media3.datasource.HttpDataSource$InvalidResponseCodeException: Response code: 403
+12-31 00:00:03.065 I/NuvioPlayerDiag(14967): state=IDLE attempt=1 elapsedMs=6829 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 00:00:03.164 I/NuvioPlayerDiag(14967): mpv_prepare_begin attempt=1 source=scheme=https,host=purple-fire-deb1.maxifi91007948.workers.dev,port=-1,loopback=false audioSource=false
+12-31 00:00:03.225 W/NuvioPlayerDiag(14967): mpv_log level=30 prefix=cplayer message=Option af-remove: item label @nuvio_night not found. 
+12-31 00:00:03.405 I/NuvioPlayerDiag(14967): mpv_prepare_begin attempt=2 source=scheme=https,host=purple-fire-deb1.maxifi91007948.workers.dev,port=-1,loopback=false audioSource=false
+12-31 00:00:05.682 W/NuvioPlayerDiag(14967): mpv_log level=30 prefix=cplayer message=Option af-remove: item label @nuvio_night not found. 
+12-31 00:00:05.797 I/NuvioPlayerDiag(14967): mpv_event=START_FILE attempt=2 elapsedMs=2393
 EXIT=0
