@@ -1,68 +1,52 @@
-shot 04_search2
-shot 05_details_cine
-content-desc="Interstellar"
-content-desc="Interstellar logo"
-text="Adventure • Drama • Science Fiction"
-text="via CineStream · CloudStream"
-text="Resume"
-content-desc="Download"
-content-desc="Start from beginning"
-content-desc="Open in external player"
-content-desc="Mark as watched"
-content-desc="Add to library"
-text="2014"
-text="2h 49m"
-text="PG-13"
-content-desc="IMDb"
-text="8.5"
-text="The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage."
-text="Show More"
-text="Cast"
-content-desc="Back"
-text="Resume"
-NOTFOUND 'Play'
-ERROR 0 s
+tapx 'Resume' at 574 1614
+BUFFERING 386 s
 shot 06_play_a
+content-desc="Picture in Picture"
+content-desc="Watch in portrait"
+content-desc="Watch party"
+content-desc="Player buttons"
+content-desc="Lock player controls"
+content-desc="Close player"
+content-desc="Seek backward 10 seconds"
+content-desc="Seek forward 10 seconds"
+text="Interstellar"
+content-desc="Playback position"
+content-desc="Playback speed 1x"
+content-desc="Fit"
 shot 07_controls
-content-desc="Interstellar"
-content-desc="Interstellar logo"
-text="Adventure • Drama • Science Fiction"
-text="via CineStream · CloudStream"
-text="Resume"
-content-desc="Download"
-content-desc="Start from beginning"
-content-desc="Open in external player"
-content-desc="Mark as watched"
-content-desc="Add to library"
-text="2014"
-text="2h 49m"
-text="PG-13"
-content-desc="IMDb"
-text="8.5"
-text="The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage."
-text="Show More"
-text="Cast"
-content-desc="Back"
-'' 'Interstellar' [0,0][1080,1436] 
-'' 'Interstellar logo' [244,1141][836,1351] 
-'Adventure • Drama • Science Fiction' '' [230,1372][850,1415] 
-'via CineStream · CloudStream' '' [73,1473][568,1509] 
-'Resume' '' [504,1588][644,1641] 
-'' 'Download' [151,1752][214,1815] 
-'' 'Start from beginning' [330,1752][393,1815] 
-'' 'Open in external player' [509,1752][572,1815] 
-'' 'Mark as watched' [688,1752][751,1815] 
-'' 'Add to library' [870,1755][928,1813] 
-'2014' '' [47,1910][144,1959] 
-'2h 49m' '' [181,1910][330,1959] 
-'PG-13' '' [388,1916][490,1952] 
-'' 'IMDb' [548,1914][627,1956] 
-'8.5' '' [640,1910][701,1959] 
-'The adventures of a group of explorers who make use of a newly discovered wormhole to surpass the limitations on human space travel and conquer the vast distances involved in an interstellar voyage.' '' [47,1995][1033,2154] 
-'Show More' '' [79,2186][273,2229] 
-'Cast' '' [47,2302][163,2363] 
-'' 'Back' [58,175][111,228] 
-ERROR 0 s
+text="00:00 / 00:00"
+'' 'Picture in Picture' [1602,58][1665,121] 
+'' 'Watch in portrait' [1728,58][1791,121] 
+'' 'Watch party' [1854,58][1917,121] 
+'' 'Player buttons' [1980,58][2043,121] 
+'' 'Lock player controls' [2106,58][2169,121] 
+'' 'Close player' [2253,58][2316,121] 
+'' 'Seek backward 10 seconds' [758,569][922,604] clk
+'' 'Seek forward 10 seconds' [1478,569][1642,604] clk
+'Interstellar' '' [58,761][351,802] 
+'' 'Playback position' [27,802][2373,928] 
+'' 'Playback speed 1x' [90,960][153,1023] 
+'' 'Fit' [216,960][279,1023] 
+'' 'Subtitles' [342,960][405,1023] 
+'' 'More controls' [468,960][531,1023] 
+'00:00 / 00:00' '' [2061,970][2305,1013] 
+'Playback error' '' [912,190][1488,289] 
+'The stream server is currently unavailable. Try a different source.&#10;&#10;HTTP 500 [loading failed]&#10;transfer failed: Failed writing received data to disk/application' '' [571,331][1829,569] 
+'Go back' '' [859,654][1542,703] 
+'Sources' '' [859,809][1542,858] 
+BUFFERING 0 s
 shot 08_play_b
+12-31 21:58:48.122 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=9099 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=386156 bufferedMs=386156 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error
+12-31 21:58:48.122 E/NuvioPlayerDiag( 5045): androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 21:58:48.139 I/NuvioPlayerDiag( 5045): state=IDLE attempt=1 elapsedMs=9144 positionMs=386156 bufferedMs=386156 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 21:58:48.747 I/MewSourceFailover( 5045): Source failed before the first frame, trying Bollyflix (5/5)
+12-31 21:58:49.652 I/NuvioPlayerDiag( 5045): prepare begin attempt=1 source=scheme=https,host=production.old-dawn-3494fdr.viwixom601.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=386156
+12-31 21:58:49.701 I/NuvioPlayerDiag( 5045): state=BUFFERING attempt=1 elapsedMs=50 positionMs=386156 bufferedMs=386156 durationMs=0 playWhenReady=true terminalError=none
+12-31 21:58:53.671 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=4018 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=386156 bufferedMs=386156 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error
+12-31 21:58:53.671 E/NuvioPlayerDiag( 5045): androidx.media3.exoplayer.ExoPlaybackException: Source error
+12-31 21:58:53.690 I/NuvioPlayerDiag( 5045): state=IDLE attempt=1 elapsedMs=4038 positionMs=386156 bufferedMs=386156 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 21:58:55.699 W/NuvioPlayerDiag( 5045): mpv_log level=20 prefix=curl message=HTTP error 500 
+12-31 21:58:56.179 W/NuvioPlayerDiag( 5045): mpv_event=END_FILE attempt=2 elapsedMs=2023 positionMs=0 bufferedMs=0 durationMs=0 eof=false data={"reason":"error","playlist_entry_id":1,"event":"end-file","file_error":"loading failed"}
+12-31 21:58:56.286 E/NuvioPlayerDiag( 5045): mpv_error attempt=2 fileError=loading failed
 0
 EXIT=1
