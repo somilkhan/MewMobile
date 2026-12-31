@@ -1,61 +1,13 @@
-12-31 02:53:00.045 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 97 milliseconds.
-12-31 02:53:00.045 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 97 milliseconds.
-12-31 02:53:00.089 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 78 milliseconds.
-12-31 02:53:00.089 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 79 milliseconds.
-12-31 02:53:00.090 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 49 milliseconds.
-12-31 02:53:00.096 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 103 milliseconds.
-12-31 02:53:00.177 D/TrafficStats( 6100): tagSocket(420) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:00.180 D/TrafficStats( 6100): tagSocket(515) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:00.183 D/TrafficStats( 6100): tagSocket(525) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:00.289 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:00.630 D/TrafficStats( 6100): tagSocket(238) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:00.640 D/TrafficStats( 6100): tagSocket(238) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:00.893 D/TrafficStats( 6100): tagSocket(403) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:00.940 I/ew.mobile.debug( 6100): Background concurrent copying GC freed 2335303(111MB) AllocSpace objects, 254(5300KB) LOS objects, 12% free, 170MB/194MB, paused 6.890ms,8.345ms total 6.179s
-12-31 02:53:01.000 D/TrafficStats( 6100): tagSocket(392) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:01.025 I/Choreographer( 6100): Skipped 43 frames!  The application may be doing too much work on its main thread.
-12-31 02:53:01.257 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:01.282 D/TrafficStats( 6100): tagSocket(515) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:01.323 D/TrafficStats( 6100): tagSocket(422) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:01.383 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:01.580 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:01.599 D/TrafficStats( 6100): tagSocket(516) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:01.607 W/ew.mobile.debug( 6100): Long monitor contention with owner OkHttp https://new12.gdflix.io/... (7982) at void okhttp3.internal.cache.DiskLruCache.completeEdit$okhttp(okhttp3.internal.cache.DiskLruCache$Editor, boolean)(DiskLruCache.kt:612) 
-12-31 02:53:01.609 D/TrafficStats( 6100): tagSocket(546) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:01.798 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:02.050 D/TrafficStats( 6100): tagSocket(516) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:02.192 W/ew.mobile.debug( 6100): Long monitor contention with owner DefaultDispatcher-worker-43 (8176) at void com.android.internal.compat.ChangeReporter.markAsReported(int, com.android.internal.compat.ChangeReporter$ChangeReport)(ChangeReporter.ja
-12-31 02:53:02.228 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:02.243 W/ew.mobile.debug( 6100): Long monitor contention with owner DefaultDispatcher-worker-43 (8176) at void com.android.internal.compat.ChangeReporter.markAsReported(int, com.android.internal.compat.ChangeReporter$ChangeReport)(ChangeReporter.ja
-12-31 02:53:02.287 W/MewMobile( 6100): cs-search-fail provider=Moviesmod err=TimeoutCancellationException:Timed out waiting for 30000 ms
-12-31 02:53:02.288 W/CloudStreamProvider( 6100): CloudStream search failed api=Moviesmod
-12-31 02:53:02.288 W/CloudStreamProvider( 6100): kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 30000 ms
-12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at kotlinx.coroutines.TimeoutKt.TimeoutCancellationException(Timeout.kt:281)
-12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at kotlinx.coroutines.TimeoutCoroutine.run(Timeout.kt:243)
-12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at kotlinx.coroutines.EventLoopImplBase$DelayedRunnableTask.run(EventLoop.common.kt:498)
-12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
-12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at kotlinx.coroutines.DefaultExecutor.run(DefaultExecutor.kt:105)
-12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at java.lang.Thread.run(Thread.java:1012)
-12-31 02:53:02.472 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:02.522 D/TrafficStats( 6100): tagSocket(322) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:02.558 D/TrafficStats( 6100): tagSocket(237) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:02.602 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:02.776 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:02.916 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:03.033 D/TrafficStats( 6100): tagSocket(334) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:03.039 D/TrafficStats( 6100): tagSocket(334) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:03.044 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:03.172 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:03.301 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:03.430 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:03.492 D/TrafficStats( 6100): tagSocket(421) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:03.519 D/TrafficStats( 6100): tagSocket(422) with statsTag=0xffffffff, statsUid=-1
-12-31 02:53:03.556 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:03.683 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:03.809 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
-12-31 02:53:03.837 W/ew.mobile.debug( 6100): Long monitor contention with owner OkHttp https://hubdrive.tips/... (7637) at void okhttp3.internal.cache.DiskLruCache.completeEdit$okhttp(okhttp3.internal.cache.DiskLruCache$Editor, boolean)(DiskLruCache.kt:612) wa
-12-31 02:53:03.839 W/ew.mobile.debug( 6100): Long monitor contention with owner OkHttp https://hubdrive.tips/... (7637) at void okhttp3.internal.cache.DiskLruCache.completeEdit$okhttp(okhttp3.internal.cache.DiskLruCache$Editor, boolean)(DiskLruCache.kt:612) wa
-12-31 02:53:03.872 W/CloudStreamRepo( 6100): CloudStream provider request failed id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmod
-12-31 02:53:03.872 W/CloudStreamRepo( 6100): kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 30000 ms
-12-31 02:53:03.872 W/CloudStreamRepo( 6100): 	at kotlinx.coroutines.TimeoutKt.TimeoutCancellationException(Timeout.kt:281)
+12-31 02:52:58.236 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=img1.hscow.com,port=-1,loopback=false audioSource=false mime=application/x-mpegURL startPositionMs=0
+12-31 02:52:58.282 D/NuvioPlayer( 6100): onPlaybackStateChanged: BUFFERING
+12-31 02:52:58.287 I/NuvioPlayerDiag( 6100): state=BUFFERING attempt=1 elapsedMs=61 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 02:53:10.573 D/NuvioPlayer( 6100): onTracksChanged: 4 groups total
+12-31 02:53:10.577 D/NuvioPlayer( 6100): --- logCurrentTracks (onTracksChanged) ---
+12-31 02:53:10.577 D/NuvioPlayer( 6100):   textDisabled=true
+12-31 02:53:10.578 D/NuvioPlayer( 6100):   group type=VIDEO selected=true supported=true mime=video/avc codec=avc1.64001F id=0 resolution=1280x720 dynamicRange=transfer=-1 space=-1 range=-1
+12-31 02:53:10.580 D/NuvioPlayer( 6100):   group type=AUDIO selected=true supported=true mime=audio/mp4a-latm codec=mp4a.40.2 id=1/15 lang=und channels=2 sampleRate=48000Hz
+12-31 02:53:10.580 D/NuvioPlayer( 6100):   group type=TEXT selected=false supported=true mime=application/cea-608 codec=unknown id=1/8219
+12-31 02:53:10.580 D/NuvioPlayer( 6100):   group type=OTHER(5) selected=true supported=true mime=application/id3 codec=unknown
+12-31 02:53:10.581 D/NuvioPlayer( 6100): --- end logCurrentTracks ---
+12-31 02:53:12.169 I/MewSourceFailover( 6100): Source failed before the first frame, trying CineStream (4/5)
 EXIT=0
