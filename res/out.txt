@@ -1,4 +1,14 @@
-tapy 'Playback' at 298 1817
-shot 03_playback
-shot 04_mini_setting
+tapy 'Player interface' at 227 1086
+shot 05_player_iface
+shot 06_mini_setting
+<node NAF="true" text="" class="android.view.View" content-desc="" checkable="true" checked="true" clickable="true" bounds="[859,1414][996,1540]">
+<node text="" class="android.view.View" content-desc="" checkable="false" checked="false" clickable="false" bounds="[891,1415][1017,1541]" />
+<node text="" class="android.view.View" content-desc="" checkable="false" checked="false" clickable="false" bounds="[859,1435][996,1519]" />
+<node text="" class="android.view.View" content-desc="" checkable="false" checked="false" clickable="true" bounds="[42,1591][1038,1977]">
+<node text="Mini Player" class="android.widget.TextView" content-desc="" checkable="false" checked="false" clickable="false" bounds="[84,1628][287,1674]" />
+<node text="Shows the mini player button in the player so you can keep watching in a floating window while you browse. Picture in Picture when leaving the app works either way." class="android.widget.TextView" content-desc="" checkable="false" checked="false" 
+<node NAF="true" text="" class="android.view.View" content-desc="" checkable="true" checked="true" clickable="true" bounds="[859,1721][996,1847]">
+<node text="" class="android.view.View" content-desc="" checkable="false" checked="false" clickable="false" bounds="[891,1722][1017,1848]" />
+<node text="" class="android.view.View" content-desc="" checkable="false" checked="false" clickable="false" bounds="[859,1742][996,1826]" />
+<node text="" class="android.view.View" content-desc="" checkable="false" checked="false" clickable="true" bounds="[42,1978][1038,2258]">
 EXIT=0
