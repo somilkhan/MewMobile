@@ -1,103 +1,14 @@
 NOTFOUND 'Profile'
-== Hero banner
-adb: device offline
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-content-desc="3D carousel, 8 of 13"
-content-desc="Billboard, 10 of 13"
-content-desc="Cinematic, 6 of 13"
-content-desc="Mew banner, 2 of 13"
-content-desc="Original banner, 3 of 13"
-content-desc="Poster art, 4 of 13"
-content-desc="Poster card, 7 of 13"
-content-desc="Showcase, 5 of 13"
-content-desc="Spotlight, 9 of 13"
-content-desc="Previous style"
-text="3D carousel"
-text="Spotlight"
-text="Billboard"
-content-desc="Next style"
-text="Slow Ken Burns backdrop, centred logo and letterbox; t
-text="Hero height"
-text="These apply to the Studio hero styles."
-text="Style default"
-text="Short"
-text="Tall"
-text="Page indicator"
-text="Style default"
-text="Dots"
-text="Bars with progress"
-text="Counter"
-text="None"
-content-desc="Back"
-text="Hero banner"
-content-desc="Live preview. Billboard"
-text="Hold to compare with Classic"
-content-desc="Split compare"
-content-desc="Expand preview"
-content-desc="Open navigation, Profile"
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
+NOPICK Off
+shot hero_01_Off
 NOTFOUND 'Profile'
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-== Details page
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-content-desc="3D carousel, 8 of 13"
-content-desc="Spotlight, 9 of 13"
-content-desc="Previous style"
-text="3D carousel"
-text="Spotlight"
-text="Billboard"
-content-desc="Next style"
-text="Slow Ken Burns backdrop, centred logo and letterbox; t
-text="Hero height"
-text="These apply to the Studio hero styles."
-text="Style default"
-text="Short"
-text="Tall"
-text="Page indicator"
-text="Style default"
-text="Dots"
-text="Bars with progress"
-text="Counter"
-text="None"
-content-desc="Back"
-text="Hero banner"
-content-desc="Live preview. Billboard"
-text="Hold to compare with Classic"
-content-desc="Split compare"
-content-desc="Expand preview"
-content-desc="Open navigation, Profile"
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-EXIT=0
+NOPICK Mew banner
+shot hero_02_Mew_banner
+NOTFOUND 'Profile'
+NOPICK Cinematic
+shot hero_03_Cinematic
+NOTFOUND 'Profile'
+NOPICK Poster card
+shot hero_04_Poster_card
+NOTFOUND 'Profile'
+EXIT=124
