@@ -1,3 +1,4 @@
+tapx 'English' at 231 678
 text="Subtitles"
 text="Languages"
 text="None"
@@ -12,5 +13,12 @@ text="12"
 text="Korean"
 text="5"
 text="Subtitles"
-text="None"
+text="CineStream"
+text="English"
+text="OpenSubtitles · VTT · 1"
+text="CineStream"
+text="English"
+text="OpenSubtitles · VTT · 2"
+text="CineStream"
+text="English"
 EXIT=0
