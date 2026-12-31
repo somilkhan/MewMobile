@@ -1,28 +1,37 @@
 tapx 'Search' at 358 2216
 tapx 'Search' at 975 191
-text="via MoviesDrive · CloudStream"
+text="via CineStream · CloudStream"
 text="Play"
 content-desc="Open in external player"
-ERROR 0 s
+BUFFERING 0 s
 shot 15_fix2_play_100s
-content-desc="Avengers: Doomsday"
+content-desc="Picture in Picture"
+content-desc="Watch in portrait"
+content-desc="Watch party"
+content-desc="Player buttons"
+content-desc="Lock player controls"
+content-desc="Close player"
 text="Avengers: Doomsday"
-text="via MoviesDrive · CloudStream"
-text="Play"
-content-desc="Download"
-content-desc="Open in external player"
-content-desc="Mark as watched"
-content-desc="Add to library"
-text="2026"
-content-desc="IMDb"
-text="6.6"
-text="Doctor Doom has officially arrived. This villain, a master of cutting-edge science and powerful magic, will unleash a cascading crisis across the entire multiverse."
-text="Cast"
-content-desc="Robert Downey Jr."
-content-desc="Pedro Pascal"
-content-desc="Vanessa Kirby"
-content-desc="Joseph Quinn"
-content-desc="Back"
-trying=0
+content-desc="Playback position"
+content-desc="Playback speed 1x"
+content-desc="Fit"
+content-desc="Subtitles"
+content-desc="More controls"
+text="00:00 / 00:00"
+text="Playback error"
+text="Source error: The stream source returned invalid or unplayable content. The link may have expired or the server returned an error page instead of video.&#10;&#10;Try a different source.&#10;&#10;unrecognized file format&#10;Failed to recognize file format.&#10;vo gpu-next, hwdec auto"
+text="Go back"
+text="Sources"
+12-31 12:50:14.431 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=mbfiles.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 12:50:18.513 I/MewSourceFailover(14046): Source failed before the first frame, trying CineStream (2/5)
+12-31 12:50:19.187 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=mbfiles.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 12:50:22.973 I/MewSourceFailover(14046): Source failed before the first frame, trying MoviesDrive (3/5)
+12-31 12:50:23.211 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 12:50:27.321 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 12:50:32.080 I/MewSourceFailover(14046): Source failed before the first frame, trying CineStream (4/5)
+12-31 12:50:32.351 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=mbfiles.spacemb.site,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 12:50:36.071 I/MewSourceFailover(14046): Source failed before the first frame, trying CineStream (5/5)
+12-31 12:50:36.275 I/NuvioPlayerDiag(14046): prepare begin attempt=1 source=scheme=https,host=transfer.it,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+trying=4
 0
 EXIT=1
