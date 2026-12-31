@@ -47,3 +47,25 @@ In flight when paused (check `gh run view <id> -R somilkhan/MewMobile`):
 - upstream/sync-20261231 PR #102: returned for fixes (un-ignore 6 ExoPlayer surface tests + TraktApiSyncRemoteTest decision, fill decisions.tsv, UA check, dead AddonPlatform helpers). Agent stopped mid-task; inspect branch tip for partial pushes.
 Merge order after verification: PR #101 cs3 → enhanced; enhanced → feature/mew-enhance → PR; enhanced → upstream/sync-20261231 → PR #102.
 Emulator harness run 52841591357 expires ~02:45 UTC; restart by pushing a commit to ci/remote-emulator.
+
+## 2026-12-31 06:45 IST — resumed by new lead account (recovery verified from git/CI)
+Branch tips: cs3 0f3d6e930 (APK run 52867917704 SUCCESS, untested on device); feature/mew-enhance 19a35a772;
+integrate/mew-studio-e2e 66656a932 (APK run 52869864157 SUCCESS — the build the owner installed);
+upstream/sync-20261231 6f7c43919 (PR #102 draft); upstream/probe-surface-tests 1a9ad3651 (CI failing, probe only).
+No unpushed work from previous agents was found beyond what is listed above.
+Skills: curated skills.sh skills on branch tools/agent-skills (.agents/skills/EXTERNAL_SKILLS.md).
+
+### Owner feedback on Studio build (66656a932) — must be fixed before Studio PR
+1. Live preview is glitchy/broken.
+2. "Mew Enhance" and "Mew Hub" settings must become ONE entry (confusing).
+3. Hero conflict: disabling upstream hero must not disable Mew hero styles. Model hero as one selector:
+   Off / Default (upstream) / Mew styles...
+4. Hero, card and other variants look too similar; each option must be visually distinct (layout, not just tweaks).
+
+### Assignments
+| Agent | Branch | Deliverable |
+|---|---|---|
+| cs_qa | cs3 + ci/emu-* (owns emulator) | device E2E of 0f3d6e930: failover, subtitle labels, multi-provider playback; fixes on cs3; then Studio E2E |
+| studio_settings | feature/mew-studio-v2 (settings/mew/studio/** UI, hub merge, preview) | unified entry + stable preview |
+| studio_designs | feature/mew-studio-v2 (home/details composables, studio/model/MewStudioHero.kt etc.) | distinct variants + hero selector |
+| upstream_sync | upstream/sync-20261231 | PR #102 return items |
