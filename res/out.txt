@@ -1,12 +1,52 @@
-tapx 'MoviesDrive · CS3' at 1714 346
-shot 10_src_md
-'Sources' '' [1098,69][2122,153]
-'Close' '' [2196,89][2295,132]
-'Interstellar' '' [1098,200][1298,246]
-'Bollyflix · CS3' '' [1202,325][1433,368]
-'MoviesDrive · CS3' '' [1559,325][1868,368]
-'VegaMovies · CS3' '' [1994,325][2300,368]
-'' 'More sources' [2266,328][2313,375]
-'Hub-Cloud [[ moviesdrives.com ]] Interstellar.(2014).IMAX.1080p.10bit.BluRay.HEVC.x265.Org.NF.Hindi.DDP.5.1.64' '' [1156,531][2279,733]
-'Hub-Cloud [[ moviesdrives.com ]] Interstellar.2014.1080p.BluRay.HIN-ENG.5.1.x264.ESub.- moviesdrives.com.mkv[4' '' [1156,828][2279,977]
-EXIT=0
+BUFFERING 0 s
+text="00:00 / 00:00"
+shot 11_play_a
+BUFFERING 0 s
+text="00:00 / 00:00"
+shot 12_play_b
+12-31 22:01:46.780 E/NuvioPlayerDiag( 5045): mpv_error attempt=2 fileError=unrecognized file format
+12-31 22:01:46.798 I/MewSourceFailover( 5045): Source failed before the first frame, trying Bollyflix (4/5)
+12-31 22:01:47.114 I/NuvioPlayerDiag( 5045): prepare begin attempt=1 source=scheme=https,host=production.dawn-haze-21e6asdsd.jeroj50258.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=386156
+12-31 22:01:50.656 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=3541 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=386156 bufferedMs=386156 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error
+12-31 22:01:51.168 I/MewSourceFailover( 5045): Source failed before the first frame, trying CineStream (5/5)
+12-31 22:01:51.432 I/NuvioPlayerDiag( 5045): prepare begin attempt=1 source=scheme=https,host=transfer.it,port=-1,loopback=false audioSource=false mime=auto startPositionMs=386156
+12-31 22:01:51.717 E/NuvioPlayerDiag( 5045): error attempt=1 elapsedMs=284 code=ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED cause=UnrecognizedInputFormatException positionMs=386156 bufferedMs=386156 durationMs=0 message=Source error causeChain=ExoPlaybackExceptio
+12-31 22:01:57.173 E/NuvioPlayerDiag( 5045): mpv_error attempt=2 fileError=unrecognized file format
+bar 27 2373 865
+P0=0 D=00:00
+DS=0
+thumb=27
+after-drag
+BUFFERING 0 s
+text="00:00 / 00:00"
+shot 13_after_drag
+BUFFERING 0 s
+text="00:00 / 00:00"
+shot 14_after_drag_12s
+'' 'Seek backward 10 seconds' [758,571][922,604]
+'' 'Seek forward 10 seconds' [1478,571][1642,604]
+'Interstellar' '' [58,761][351,802]
+'' 'Playback position' [27,802][2373,928]
+'' 'Playback speed 1x' [90,960][153,1023]
+'' 'Fit' [216,960][279,1023]
+'' 'Subtitles' [342,960][405,1023]
+'' 'More controls' [468,960][531,1023]
+'00:00 / 00:00' '' [2061,970][2305,1013]
+'Playback error' '' [912,189][1488,288]
+'Source error: The stream source returned invalid or unplayable content. The link may have expired or the serve' '' [84,330][2316,571]
+'Go back' '' [859,656][1542,705]
+tapx 'Seek forward 10 seconds' at 1560 587
+tapx 'Seek forward 10 seconds' at 1560 587
+fwd x2: BUFFERING 0 s -> BUFFERING 0 s
+tapx 'Seek backward 10 seconds' at 840 587
+back x1: 840 587 -> BUFFERING 0 s
+shot 15_after_skip
+BUFFERING 0 s
+paused-6s
+BUFFERING 0 s
+shot 16_paused
+resumed-6s
+BUFFERING 0 s
+shot 17_resumed
+0
+EXIT=1
