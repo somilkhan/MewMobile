@@ -1,30 +1,39 @@
-tq 'Maximum' at 825 1395
-shot 26_q_max
+NOTFOUND 'Balanced'
+{"hero": null, "cards": null, "nav": null} {}
+/tmp/es.xml: 1 file pushed, 0 skipped. 36.3 MB/s (3968 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
 tapx 'Search' at 358 2216
-tq 'Search' at 477 196
-tapx 'Clear search' at 975 355
+tq 'Search' at 975 191
 rowcard 207 920 Dune:_Part_Two
 tq 'Play' at 574 1614
-PLAYBEST[maximum]: 1080p · H.264 · Instant · EN/HI · 30.1 GB
-COUNT[maximum]: 81 OF 81 STREAMS · BEST MATCH FIRST
-  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | H.264 📦 | Dolby TrueHD 🔊 | Dolby Atmos 🌌 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 30.1 GB 💾 · 1080p
-  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | HEVC ⚡ | 10bit 🎨 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Dolby Vision 👁️ | HDR 🔆 | Hindi 🇮🇳 | English 🇺🇸 | 17.59 GB 💾 · 1080p
-  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | H.264 📦 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 19.33 GB 💾 · 1080p
-shot 27_streams_max
-tq 'Profile' at 904 2216
-NOTFOUND 'Playback'
-NOTFOUND 'Stream selection'
-tq 'Preferences' at 197 793
-tq 'Efficiency' at 255 1395
-tapx 'Search' at 358 2216
-tq 'Search' at 477 196
-tapx 'Clear search' at 975 355
-rowcard 207 916 Dune:_Part_Two
-tq 'Play' at 574 1614
-PLAYBEST[efficiency]: 1080p · HEVC · Instant · EN/HI · 8.1 GB
-COUNT[efficiency]: 81 OF 81 STREAMS · BEST MATCH FIRST
-  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | HEVC ⚡ | 10bit 🎨 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 8.12 GB 💾 · 1080p
-  item: 𝗛𝗱𝗵𝘂𝗯𝟰𝘂 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | WEB-DL ☁️ | H.264 📦 | Hindi 🇮🇳 | English 🇺🇸 | 8.72 GB 💾 · 1080p
-  item: 𝗠𝗼𝘃𝗶𝗲𝘀𝗗𝗿𝗶𝘃𝗲 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | WEB-DL ☁️ | H.264 📦 | Hindi 🇮🇳 | English 🇺🇸 | 8.72 GB 💾 · 1080p
-shot 28_streams_eff
+shot 29_cs_autoplay_1
+shot 29_cs_autoplay_2
+12-31 23:15:37.684  8033  8033 I MewSourceFailover: Source failed before the first frame, trying CineStream (2/5)
+12-31 23:15:42.217  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (3/5)
+shot 29_cs_autoplay_3
+12-31 23:15:42.217  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (3/5)
+12-31 23:15:51.315  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (4/5)
+shot 29_cs_autoplay_4
+12-31 23:15:51.315  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (4/5)
+12-31 23:16:01.666  8033  8033 I MewSourceFailover: Source failed before the first frame, trying CineStream (5/5)
+shot 29_cs_autoplay_5
+12-31 23:15:51.315  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (4/5)
+12-31 23:16:01.666  8033  8033 I MewSourceFailover: Source failed before the first frame, trying CineStream (5/5)
+shot 29_cs_autoplay_6
+12-31 23:15:51.315  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (4/5)
+12-31 23:16:01.666  8033  8033 I MewSourceFailover: Source failed before the first frame, trying CineStream (5/5)
+BUFFERING 0 s
+shot 30_paused_ctl
+PAUSED 0 s
+shot 31_thumb_middrag
+shot 32_thumb_after
+PAUSED 0 s
+PAUSED 0 s
+PAUSED 0 s
+BUFFERING 0 s
+shot 33_after_seek_play
+FATAL=0
 EXIT=0
