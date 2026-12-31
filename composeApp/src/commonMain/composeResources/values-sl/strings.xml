@@ -2531,10 +2531,10 @@
     <string name="player_external_loading_subtitles">Nalaganje podnapisov iz dodatkov…</string>
     <string name="player_external_downloading_subtitles">Prenašanje podnapisov...</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d naslov</item>
-        <item quantity="two">%d naslova</item>
-        <item quantity="few">%d naslovi</item>
-        <item quantity="other">%d naslovov</item>
+        <item quantity="one">%1$d naslov</item>
+        <item quantity="two">%1$d naslova</item>
+        <item quantity="few">%1$d naslovi</item>
+        <item quantity="other">%1$d naslovov</item>
     </plurals>
     <string name="settings_playback_auto_skip_segments">Samodejno preskakovanje</string>
     <string name="settings_playback_auto_skip_none">Brez</string>
