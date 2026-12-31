@@ -1,75 +1,52 @@
-tapx 'Search' at 425 2224
-chip=text="" 
+tapx 'Search' at 425 2216
 tapx 'Bollyflix' at 513 346
 tapx 'VegaMovies' at 540 2196
-content-desc="Hello Kadhal (2026) Zee5: Dual Audio [Hindi + Tamil] 480p [530MB] | 720p [900MB] | 1080p [2GB] WeB-DL"
-text="Hello Kadhal (2026) Zee5: Dual Audio [Hindi + Tamil] 480p [530MB] | 720p [900MB] | 1080p [2GB] WeB-DL"
-content-desc="Alias Rukmini (2026) Netflix: Dual Audio [Hindi + Telugu] 480p [300MB] | 720p [1.4GB] | 1080p [2.9GB] WeB-DL"
-text="Alias Rukmini (2026) Netflix: Dual Audio [Hindi + Telugu] 480p [300MB] | 720p [1.4GB] | 1080p [2.9GB] WeB-DL"
-content-desc="Modern Missamma (2026) Dual Audio [Hindi.ORG + Telugu] WeB-DL 480p [380MB] | 720p [1.4GB] | 1080p [3.3GB]"
-text="Modern Missamma (2026) Dual Audio [Hindi.ORG + Telugu] WeB-DL 480p [380MB] | 720p [1.4GB] | 1080p [3.3GB]"
-content-desc="King (2026) V2-HQ HDTC ( Hindi – AAC2.0 ) Full Movie 480p [610MB] | 720p [1.6GB] | 1080p [3.6GB] – *No-Ads*"
-text="King (2026) V2-HQ HDTC ( Hindi – AAC2.0 ) Full Movie 480p [610MB] | 720p [1.6GB] | 1080p [3.6GB] – *No-Ads*"
-item 197 731 Hello Kadhal (2026) Zee5: Dual Audio [Hindi + Tamil] 480p [5
 found 'Play\|Resume'
 content-desc="Hello Kadhal"
 text="Hello Kadhal"
 text="via VegaMovies · CloudStream"
-text="Play"
-content-desc="Download"
-tap 'Play' at 574 1614
-NOTFOUND 'Resume'
-t=14s BUFFERING 0 s
-t=23s BUFFERING 0 s
-t=32s PLAYING 4 s
-t=41s PLAYING 13 s
-t=50s PLAYING 22 s
-t=60s PLAYING 32 s
-t=69s PLAYING 41 s
-t=78s PLAYING 51 s
-t=88s PLAYING 59 s
-t=97s PLAYING 69 s
-12-31 03:13:27.473 I/MewMobile(13623): cs-load-links-result provider=Rogmovies completed=true returned=true links=0 subtitles=0
-12-31 03:13:29.738 I/MewMobile(13623): cs-load-links-result provider=Rogmovies completed=true returned=true links=0 subtitles=0
-12-31 03:13:35.362 I/MewMobile(13623): cs-load-links-result provider=MoviesDrive completed=true returned=true links=9 subtitles=0
-12-31 03:13:37.235 I/NuvioPlayerDiag(13623): prepare begin attempt=1 source=scheme=https,host=max.indexserver.shop,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
-12-31 03:13:40.946 E/NuvioPlayerDiag(13623): error attempt=1 elapsedMs=3710 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
-12-31 03:13:40.994 I/MewSourceFailover(13623): Source failed before the first frame, trying MoviesDrive (2/5)
-12-31 03:13:42.457 I/NuvioPlayerDiag(13623): prepare begin attempt=1 source=scheme=https,host=cloud-dl.7uhzgi3nt4s.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
-12-31 03:13:50.428 I/NuvioPlayerDiag(13623): firstFrame attempt=1 elapsedMs=7971 positionMs=0
-12-31 03:13:50.433 I/NuvioPlayerDiag(13623): state=READY attempt=1 elapsedMs=7976 positionMs=0 bufferedMs=3160 durationMs=7292928 playWhenReady=true terminalError=none
+text="Resume"
+tap 'Resume' at 574 1614
+NOTFOUND 'Play'
+t=12s ERROR 0 s
+t=20s BUFFERING 60 s
+t=29s PLAYING 61 s
+before seek PLAYING 70 s
+after seek PLAYING 141 s
+later PLAYING 152 s
+12-31 03:19:11.778 I/MewMobile(16550): cs-load-links-result provider=Rogmovies completed=true returned=true links=0 subtitles=0
+12-31 03:19:12.877 I/MewMobile(16550): cs-load-links-result provider=Rogmovies completed=true returned=true links=0 subtitles=0
+12-31 03:19:19.662 I/MewMobile(16550): cs-load-links-result provider=MoviesDrive completed=true returned=true links=9 subtitles=0
+12-31 03:19:21.720 I/NuvioPlayerDiag(16550): prepare begin attempt=1 source=scheme=https,host=max.indexserver.shop,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=60275
+12-31 03:19:25.374 E/NuvioPlayerDiag(16550): error attempt=1 elapsedMs=3653 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=60275 bufferedMs=60275 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -
+12-31 03:19:25.957 I/MewSourceFailover(16550): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 03:19:27.760 I/NuvioPlayerDiag(16550): prepare begin attempt=1 source=scheme=https,host=cloud-dl.fbejwcufhl8.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=60275
+12-31 03:19:36.017 I/NuvioPlayerDiag(16550): firstFrame attempt=1 elapsedMs=8284 positionMs=60275
+12-31 03:19:36.063 I/NuvioPlayerDiag(16550): state=READY attempt=1 elapsedMs=8330 positionMs=60605 bufferedMs=64720 durationMs=7292928 playWhenReady=true terminalError=none
+12-31 03:19:57.142 I/NuvioPlayerDiag(16550): firstFrame attempt=1 elapsedMs=29409 positionMs=135389
+12-31 03:19:57.189 I/NuvioPlayerDiag(16550): state=READY attempt=1 elapsedMs=29456 positionMs=136064 bufferedMs=147320 durationMs=7292928 playWhenReady=true terminalError=none
 tapx 'Search' at 425 2224
-chip=text="" 
 tapx 'Bollyflix' at 513 346
-tapx 'Moviesmod' at 540 2049
-content-desc="Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-Teleugu) TELESYNC V4 480p [600MB] || 720p [1.6GB] || 1080p [3.2GB]"
-text="Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-Teleugu) TELESYNC V4 480p [600MB] || 720p [1.6GB] || 1080p [3.2GB]"
-content-desc="Harry Potter (Season 1) [E02 Added] Dual Audio (English-Hindi) WEB-DL MSubs 480p [210MB] || 720p [560MB] || 1080p [1.3GB]"
-text="Harry Potter (Season 1) [E02 Added] Dual Audio (English-Hindi) WEB-DL MSubs 480p [210MB] || 720p [560MB] || 1080p [1.3GB]"
-content-desc="Tantara (Season 1) Multi Audio {Hindi-English-Korean} WeB-DL 480p [180MB] || 720p [330MB] || 1080p [1.4GB]"
-text="Tantara (Season 1) Multi Audio {Hindi-English-Korean} WeB-DL 480p [180MB] || 720p [330MB] || 1080p [1.4GB]"
-content-desc="Emily in Paris (Season 1-6) Dual Audio {Hindi-English} WeB-DL 720p [220MB] ||1080p [830MB]"
-text="Emily in Paris (Season 1-6) Dual Audio {Hindi-English} WeB-DL 720p [220MB] ||1080p [830MB]"
-item 197 731 Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-T
+tapx 'Bollyflix' at 495 1608
 found 'Play\|Resume'
 content-desc="Avengers: Doomsday"
 text="Avengers: Doomsday"
-text="via Moviesmod · CloudStream"
+text="via Bollyflix · CloudStream"
 text="Play"
-content-desc="Download"
-tap 'Play' at 574 1614
 NOTFOUND 'Resume'
-t=14s ERROR 0 s
-t=23s ERROR 0 s
-t=32s ERROR 0 s
-t=41s ERROR 0 s
-t=50s ERROR 0 s
-t=61s ERROR 0 s
-t=70s ERROR 0 s
-t=79s ERROR 0 s
-t=88s ERROR 0 s
-t=97s ERROR 0 s
-12-31 03:16:11.480 I/MewMobile(15165): cs-load-links-result provider=Moviesmod completed=true returned=true links=0 subtitles=0
-12-31 03:16:17.180 I/MewMobile(15165): cs-load-links-result provider=MoviesDrive completed=true returned=true links=2 subtitles=0
-12-31 03:16:34.331 I/MewMobile(15165): cs-load-links-result provider=BollyFlix completed=true returned=true links=11 subtitles=0
+tap 'Play' at 574 1614
+t=12s ERROR 0 s
+t=20s PLAYING 2 s
+before seek BUFFERING 10 s
+after seek PLAYING 81 s
+later PLAYING 95 s
+12-31 03:21:42.801 I/MewMobile(17843): cs-load-links-result provider=MoviesDrive completed=true returned=true links=2 subtitles=0
+12-31 03:21:44.309 I/NuvioPlayerDiag(17843): prepare begin attempt=1 source=scheme=https,host=pub-9fe45a7a2e1e45439effd0f1890d7df6.r2.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 03:21:50.332 I/NuvioPlayerDiag(17843): firstFrame attempt=1 elapsedMs=6024 positionMs=0
+12-31 03:21:50.434 I/NuvioPlayerDiag(17843): state=READY attempt=1 elapsedMs=6125 positionMs=403 bufferedMs=4338 durationMs=8475168 playWhenReady=true terminalError=none
+12-31 03:22:01.928 I/NuvioPlayerDiag(17843): state=READY attempt=1 elapsedMs=17619 positionMs=10306 bufferedMs=12672 durationMs=8475168 playWhenReady=true terminalError=none
+12-31 03:22:13.340 I/NuvioPlayerDiag(17843): firstFrame attempt=1 elapsedMs=29032 positionMs=44646
+12-31 03:22:13.863 I/NuvioPlayerDiag(17843): firstFrame attempt=1 elapsedMs=29554 positionMs=44646
+12-31 03:22:17.908 I/NuvioPlayerDiag(17843): firstFrame attempt=1 elapsedMs=33568 positionMs=74646
+12-31 03:22:17.980 I/NuvioPlayerDiag(17843): state=READY attempt=1 elapsedMs=33655 positionMs=75382 bufferedMs=81297 durationMs=8475168 playWhenReady=true terminalError=none
 EXIT=0
