@@ -1,6 +1,56 @@
-<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
-<map>
-    <string name="enhanced_settings_payload_1">{&quot;enhancedHomeFeaturesEnabled&quot;:true,&quot;nuvioConciergeEnabled&quot;:true,&quot;smartResumeEnabled&quot;:true,&quot;releaseRadarHomeSignalsEnabled&quot;:true,&quo
-    <string name="mew_studio_payload_1">{&quot;hero&quot;:{&quot;style&quot;:&quot;logo_stage&quot;},&quot;cards&quot;:{&quot;style&quot;:&quot;art_only&quot;},&quot;nav&quot;:{&quot;style&quot;:&quot;orb&quot;},&quot;pr
-</map>
+{"hero": {"style": "classic"}, "cards": {"style": "classic"}, "nav": {"style": "classic"}} {}
+/tmp/es.xml: 1 file pushed, 0 skipped. 39.3 MB/s (3895 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_02_Default_Mew_banner
+/tmp/es.xml: 1 file pushed, 0 skipped. 43.6 MB/s (3895 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_03_Cinematic
+/tmp/es.xml: 1 file pushed, 0 skipped. 36.3 MB/s (3903 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_04_Poster_card
+/tmp/es.xml: 1 file pushed, 0 skipped. 35.9 MB/s (3901 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_05_3D_carousel
+/tmp/es.xml: 1 file pushed, 0 skipped. 50.4 MB/s (3897 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_06_Spotlight
+/tmp/es.xml: 1 file pushed, 0 skipped. 37.3 MB/s (3898 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_07_Billboard
+/tmp/es.xml: 1 file pushed, 0 skipped. 49.5 MB/s (3900 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_08_Banner_strip
+/tmp/es.xml: 1 file pushed, 0 skipped. 36.3 MB/s (3897 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_09_Filmstrip
+/tmp/es.xml: 1 file pushed, 0 skipped. 36.9 MB/s (3894 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_10_Mosaic
 EXIT=0
