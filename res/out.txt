@@ -1,21 +1,3 @@
-  native: #00 pc 000b81f7  /apex/com.android.runtime/lib64/bionic/libc.so (read+7) 
-  native: #01 pc 00017cff  /vendor/lib64/libOpenglSystemCommon.so (qemu_pipe_read+15) 
-  native: #02 pc 00011f6e  /vendor/lib64/libOpenglSystemCommon.so (QemuPipeStream::commitBufferAndReadFully+302) 
-  native: #03 pc 0008480f  /vendor/lib64/libGLESv2_enc.so ((anonymous namespace)::glBufferDataSyncAEMU_enc+383) 
-  native: #04 pc 009d0d4e  /system/lib64/libhwui.so (GrGLBuffer::onUpdateData+302) 
-  native: #05 pc 003ab6ec  /system/lib64/libhwui.so (GrDrawingManager::executeRenderTasks+2220) 
-  native: #06 pc 003a5e76  /system/lib64/libhwui.so (GrDrawingManager::flush+8646) 
-  native: #07 pc 00795200  /system/lib64/libhwui.so (SkSurface_Gpu::onFlush+272) 
-  native: #08 pc 007de08c  /system/lib64/libhwui.so (android::uirenderer::skiapipeline::SkiaOpenGLPipeline::draw+1004) 
-  native: #09 pc 0039e970  /system/lib64/libhwui.so (android::uirenderer::renderthread::CanvasContext::draw+944) 
-  native: #10 pc 0039d644  /system/lib64/libhwui.so (android::uirenderer::renderthread::DrawFrameTask::run+2052) 
-  native: #11 pc 00453f6e  /system/lib64/libhwui.so (android::uirenderer::renderthread::RenderThread::threadLoop+878) 
-  native: #12 pc 000105b2  /system/lib64/libutils.so (android::Thread::_threadLoop+210) 
-  native: #13 pc 000cd06a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start+58) 
-  native: #14 pc 00062d88  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) 
-  native: #00 pc 000b94da  /apex/com.android.runtime/lib64/bionic/libc.so (__epoll_pwait+10) 
 1
-tap 'Wait' at 1263 667
-state=PLAYING(3) position=306557 
-1
-EXIT=1
+state=ERROR(7) position=0 
+EXIT=0
