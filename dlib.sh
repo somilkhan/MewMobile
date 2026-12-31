@@ -32,3 +32,7 @@ hs(){ setp "$@" >/dev/null 2>&1; launch 4; waitfor "Continue Watching" 45 >/dev/
   y=$(cwy); if [ "$y" -lt 700 ]; then adb shell input swipe 540 900 540 2100 600; sleep 4; fi
   dump; grep -q "Finding stream source" u.xml && { adb shell input keyevent 4; sleep 3; echo WARN-played; }
   echo "cwY=$y -> $(cwy)"; }
+up3(){ for i in 1 2 3; do adb shell input swipe 540 900 540 2100 500; sleep 1; done; sleep 3; }
+hs(){ setp "$@" >/dev/null 2>&1; launch 4; waitfor "Continue Watching" 45 >/dev/null; sleep 8; up3; sleep 4; up3
+  dump; grep -q "Finding stream source" u.xml && { adb shell input keyevent 4; sleep 3; echo WARN-played; }
+  echo "cwY=$(cwy)"; }
