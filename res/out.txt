@@ -1,14 +1,10 @@
-NOTFOUND 'Profile'
+NOPICK Classic
+content-desc="Ray Gunn"
+content-desc="En nombre de otro"
+content-desc="Verity"
+NOPICK Classic
 NOPICK Off
 shot hero_01_Off
-NOTFOUND 'Profile'
 NOPICK Mew banner
 shot hero_02_Mew_banner
-NOTFOUND 'Profile'
-NOPICK Cinematic
-shot hero_03_Cinematic
-NOTFOUND 'Profile'
-NOPICK Poster card
-shot hero_04_Poster_card
-NOTFOUND 'Profile'
 EXIT=124
