@@ -1,47 +1,96 @@
 W=1080 H=2400 dens=Physical density: 420
-1.0
-shot 40_E_home_classic_default
-shot 41_C_home_detailsonly
-tq 'Profile' at 904 2216
-tq 'Mew Studio' at 327 2132
-tq 'Hero banner' at 330 1330
-shot 42_C_studio_preview_detailsonly
-shot 43_C_home_both_chip
-tq 'Profile' at 904 2216
-tq 'Mew Studio' at 327 2149
-tq 'Hero banner' at 330 1330
-shot 44_C_studio_preview_both_chip
-tq 'Profile' at 904 2216
-tq 'Appearance' at 328 1045
-shot 45_appearance
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text=""
-text="THEME"
-text=""
-text=""
-text=""
-text=""
-text="White"
-text="Glass UI"
-text=""
-text=""
-text="Glass UI (Experimental)"
-text="Turns cards, sheets and dialogs into frosted glass over the app background."
-text=""
-text=""
-text=""
-text="DISPLAY"
-text=""
-EXIT=0
+art=18362709578
+total 270256
+drwxr-xr-x  2 runner runner      4096 Dec 31 22:45 .
+drwxrwxrwt 15 root   root        4096 Dec 31 22:45 ..
+-rw-r--r--  1 runner runner 276730220 Dec 31 22:09 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+    versionName=1.2.0
+    lastUpdateTime=2026-12-31 22:45:33
+found 'Home source'
+shot 01_home
+text="Continue Watching"
+content-desc="Inception"
+text="Inception"
+text="Next Up"
+content-desc="Interstellar"
+text="Interstellar"
+text="Home"
+content-desc="View All"
+content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Bollywood Movies"
+content-desc="View All"
+content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
+text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
+content-desc="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+text="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+text="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+text="Hollywood Movies"
+content-desc="Your Mother Your Mother Your Mother (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="The Night Mother Returns Home (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="Kill Me Again (2025) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="CloudStream extensions. Home source: All extensions"
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+shot 01b_home_scrolled
+text="Naruto: Shippuden (Season 1-17) Multi Audio [Hindi-English-Japanese-Malayalam-Tamil] Anime Series 480p | 720p | 1080p BluRay ESub [S17E372 Added]"
+text="Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p | 1080p Bluray ESub"
+text="GROTESQQQUE (Season 01) Multi Audio {Hindi-English-Japanese-Tamil-Telugu} Anime Series 480p | 720p | 1080p WEB-DL ESub"
+text="Home"
+text="Jumanji: Open World (2026) HQ-HDTC [Hindi – Tamil – Telugu – English (ALL LiNE)] 480p | 720p | 1080p [x264/ESubs] | Full Movie"
+text="Hello Kadhal (2026) WEB-DL [Hindi (DD5.1) &amp; Tamil] 480p | 720p | 1080p | 2160p 4K SDR [x264/ESubs] | Full Movie"
+text="King (2026) V3 HQ-HDTC [Hindi – Tamil – Telugu (ALL ORGs)] 480p | 720p | 1080p [x264/ESubs] | Full Movie"
+text="Prime Video"
+text="Motor City (2026) WEB-DL [Hindi (DD5.1)] 480p | 720p | 1080p [x264/ESubs] | Full Movie"
+text="The Thousand Faces of Dunuia 2 (2023) WEB-DL [Hindi (DD5.1) &amp; Chinese] 480p | 720p | 1080p [x264/ESubs] | Full Movie"
+text="Beast Games (Season 3) 2026 [Hindi – English] (S03 Ep07 Added) AMZN Series 720p 1080p – WEB-DL"
+text="Netflix"
+tq 'Search' at 358 2216
+tq 'Search' at 975 191
+shot 02_search
+text="MoviesDrive · CloudStream"
+text="CineStream · CloudStream"
+text="VegaMovies · CloudStream"
+rowcard 207 2276 Inception_(2010)_BluRay_[Hindi_(ORG_5.1)_&amp;_English]_4K_1
+shot 03_details
+'' 'Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p |' [42,0][373,439]
+'Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub' '' [42,455][373,498]
+'' 'King (2026) Hindi Movie 480p | 720p | 1080p HDTC' [399,0][730,439]
+'King (2026) Hindi Movie 480p | 720p | 1080p HDTC' '' [399,455][730,498]
+'' 'Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDT' [756,0][1080,439]
+'Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC' '' [756,455][1080,498]
+'Bollywood Movies' '' [42,593][933,648]
+'' 'View All' [975,599][1017,641]
+'' 'Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL' [42,688][373,1178]
+'Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub' '' [42,1194][373,1237]
+'' 'Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub' [399,688][730,1178]
+'Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub' '' [399,1194][730,1237]
+'' 'Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p' [756,688][1080,1178]
+'Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub' '' [756,1194][1080,1237]
+'Hollywood Movies' '' [42,1332][933,1387]
+'' 'View All' [975,1338][1017,1380]
+'' 'Your Mother Your Mother Your Mother (2026) Dual Audio {Hindi-English} Movie 480p' [42,1427][373,1917]
+'Your Mother Your Mother Your Mother (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub' '' [42,1933][373,1976]
+'' 'The Night Mother Returns Home (2026) Dual Audio {Hindi-English} Movie 480p | 720' [399,1427][730,1917]
+'The Night Mother Returns Home (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub' '' [399,1933][730,1976]
+'' 'Kill Me Again (2025) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL' [756,1427][1080,1917]
+'Kill Me Again (2025) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p WEB-DL ESub' '' [756,1933][1080,1976]
+'Anime' '' [42,2071][933,2126]
+'' 'View All' [975,2106][1017,2119]
+'' 'Naruto: Shippuden (Season 1-17) Multi Audio [Hindi-English-Japanese-Malayalam-Ta' [42,2166][373,2400]
+'' 'Bleach (Season 01) Multi Audio {Hindi-English-Japanese} Anime Series 480p | 720p' [399,2300][730,2400]
+'' 'GROTESQQQUE (Season 01) Multi Audio {Hindi-English-Japanese-Tamil-Telugu} Anime ' [756,2166][1080,2400]
+'' 'CloudStream extensions. Home source: All extensions' [620,1959][1038,2106]
+'' 'Home' [85,2132][267,2300]
+'' 'Search' [267,2132][449,2300]
+0
+EXIT=1
