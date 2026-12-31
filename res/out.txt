@@ -1,9 +1,6 @@
-tapx 'Search' at 388 2237
-tq 'Search' at 477 196
-tapx 'Clear search' at 975 355
-rowcard 207 1124 Inception_(2010)_BluRay_[Hindi_(ORG_5.1)_&amp;_English]_4K_1
-tq 'Start from beginning' at 361 1783
-shot 05_after_play
+shot 06_details_back
+tq 'Open in external player' at 540 1783
+shot 07_ext
 '' 'Seek backward 10 seconds' [758,440][922,604]
 '' 'Seek forward 10 seconds' [1478,440][1642,604]
 'Inception' '' [58,761][317,802]
@@ -12,8 +9,7 @@ shot 05_after_play
 '' 'Fit' [216,960][279,1023]
 '' 'Subtitles' [342,960][405,1023]
 '' 'More controls' [468,960][531,1023]
-'00:00 / 00:00' '' [2061,970][2305,1013]
+'1:11:47 / 00:00' '' [2062,970][2305,1013]
 'Inception' '' [937,472][1462,607]
 'Starting stream…' '' [126,681][2274,717]
-'Trying next source (2/5)…' '' [989,64][1411,107]
 EXIT=0
