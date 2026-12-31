@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.LocalMewStudio
 import com.nuvio.app.core.ui.LocalMewStudioPreview
+import com.nuvio.app.core.ui.MewStudioPreviewViewport
 import com.nuvio.app.core.ui.MewStudioActionRow
 import com.nuvio.app.core.ui.MewStudioSwitchRow
 import com.nuvio.app.core.ui.NuvioScreenHeader
@@ -206,7 +208,8 @@ private fun MewStudioPageBody(
             }
         }
         category.Content(scope)
-        SettingsGroup(isTablet = isTablet) {
+        // Pages without look keys (Presets) have their own global reset; no dead "Reset this page" row.
+        if (category.lookKeys.isNotEmpty() || category.options.any { it.advanced }) SettingsGroup(isTablet = isTablet) {
             if (category.options.any { it.advanced }) {
                 MewStudioSwitchRow(
                     title = stringResource(Res.string.mew_studio_advanced_show),
@@ -218,7 +221,7 @@ private fun MewStudioPageBody(
                 )
                 SettingsGroupDivider(isTablet = isTablet)
             }
-            MewStudioActionRow(
+            if (category.lookKeys.isNotEmpty()) MewStudioActionRow(
                 title = stringResource(Res.string.mew_studio_reset_page),
                 onClick = { resetMewStudioCategory(category, resetMessage) },
                 isTablet = isTablet,
@@ -415,8 +418,20 @@ internal fun MewStudioPreviewFrame(
             label = "mewStudioPreviewFrame",
         ) { target ->
             CompositionLocalProvider(LocalMewStudio provides target, LocalMewStudioPreview provides true) {
-                Box(Modifier.fillMaxSize()) {
-                    category.Preview(target, Modifier.fillMaxSize())
+                // Render on a phone-width virtual canvas with the frame's own aspect, then scale down, so
+                // fixed-dp renderers (legacy live previews) look like the real screen instead of clipping.
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val w = maxWidth
+                    val h = maxHeight
+                    val virtualWidth = if (w > h) 640.dp else 360.dp
+                    val virtualHeight = if (w.value > 0f) virtualWidth * (h.value / w.value) else virtualWidth
+                    MewStudioPreviewViewport(
+                        modifier = Modifier.fillMaxSize(),
+                        virtualWidth = virtualWidth,
+                        virtualHeight = virtualHeight,
+                    ) {
+                        category.Preview(target, Modifier.fillMaxSize())
+                    }
                 }
             }
         }

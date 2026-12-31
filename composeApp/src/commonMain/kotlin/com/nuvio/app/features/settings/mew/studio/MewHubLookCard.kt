@@ -47,7 +47,10 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MewHubLookCard(isTablet: Boolean, onPageChange: (SettingsPage) -> Unit) {
-    LaunchedEffect(Unit) { mewRunStudioMigrations() }
+    LaunchedEffect(Unit) {
+        MewHubReturn.sourcePage = null
+        mewRunStudioMigrations()
+    }
     val tokens = MaterialTheme.nuvio
     val resolved = LocalMewStudio.current
     val hero = remember { MewStudioCategories.all.firstOrNull { it.page == SettingsPage.MewHero && it.hasPreview } }

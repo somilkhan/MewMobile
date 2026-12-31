@@ -435,7 +435,7 @@ internal enum class SettingsPage(
 internal val SettingsPage.opensInlineOnTablet: Boolean
     get() = parentPage != null
 
-internal fun SettingsPage.previousPage(): SettingsPage? = parentPage
+internal fun SettingsPage.previousPage(): SettingsPage? = MewHubReturn.parentFor(this) ?: parentPage // Mew hook
 
 /**
  * Where a deep link should land when its target cannot be opened.
