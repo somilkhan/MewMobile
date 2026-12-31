@@ -41,3 +41,5 @@ fixhome(){ onhome || { adb shell input keyevent 4; sleep 3; onhome || { adb shel
 sw(){ adb shell input swipe 540 $1 540 $2 ${3:-500}; sleep 2; fixhome; }
 up3(){ for i in 1 2 3; do sw 900 2100; done; sleep 2; }
 hs(){ setp "$@" >/dev/null 2>&1; launch 4; waitfor "Home source" 45 >/dev/null; sleep 8; up3; sleep 4; up3; echo "cwY=$(cwy)"; }
+CF=/data/data/$P/shared_prefs/nuvio_home_catalog_settings.xml
+sethero(){ adb shell am force-stop $P; adb shell cat $CF > /tmp/cs.xml; KEY=catalog_settings_payload_1 python3 /tmp/w/cmd/setp.py /tmp/cs.xml heroEnabled=$1 >/dev/null; grep -o 'heroEnabled[^,]*' /tmp/cs.xml; adb push /tmp/cs.xml /data/local/tmp/cs.xml >/dev/null; U=$(adb shell stat -c %u $CF); adb shell "cp /data/local/tmp/cs.xml $CF && chown $U:$U $CF && chmod 660 $CF && restorecon $CF" 2>/dev/null; }

@@ -1,11 +1,12 @@
-import sys,re,json,html
+import sys,re,json,html,os
+KEY=os.environ.get('KEY','mew_studio_payload_1')
 f=sys.argv[1]; s=open(f).read()
-m=re.search(r'(<string name="mew_studio_payload_1">)(.*?)(</string>)',s,re.S)
+m=re.search(r'(<string name="'+KEY+r'">)(.*?)(</string>)',s,re.S)
 d=json.loads(html.unescape(m.group(2))) if m else {}
 for kv in sys.argv[2:]:
     k,v=kv.split('=',1); path=k.split('.'); o=d
     for p in path[:-1]: o=o.setdefault(p,{})
-    o[path[-1]]=v
+    o[path[-1]]={'true':True,'false':False}.get(v,v)
 enc=html.escape(json.dumps(d,separators=(',',':')),quote=True)
 if m: s=s[:m.start(2)]+enc+s[m.end(2):]
 else: s=s.replace('</map>','    <string name="mew_studio_payload_1">'+enc+'</string>\n</map>')
