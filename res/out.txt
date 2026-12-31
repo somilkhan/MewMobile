@@ -1,41 +1,28 @@
-tapx 'Back' at 105 191
-shot 10_back_button
-text="SEARCH"
-text="Recent Searches"
-text="Save recent searches and show them when the search bar
-text="SOURCES"
-text="Playback"
-text="Player, subtitles, and auto-play"
-text="Downloads"
-text="Manage your downloaded movies and episodes."
-NOTFOUND 'Home &amp; Concierge'
+tapx 'Mew Studio' at 327 1919
+tapx 'Home &amp; Concierge' at 392 128
 shot 11_features_home
-text="Layout"
-text="Home, cards, details, streams, and navigation"
-text="Content &amp; Discovery"
-text="Manage addons and discovery sources."
-text="Playback"
-text="Player, subtitles, and auto-play"
+text="Features"
+text="Home &amp; Concierge"
+text="Player &amp; subtitles"
+text="0 of 3 on"
+text="Interface"
+text="3 of 3 on"
 text="Downloads"
-text="Manage your downloaded movies and episodes."
-text="Integrations"
-text="Manage available integrations"
-text="Tracking"
-text="Connect tracking providers and choose which one powers
-text="Notifications"
-text="Manage episode release alerts and send a test notifica
-text="Advanced"
-text="Startup and profile behavior."
-text="About"
-text="App info, updates, and acknowledgements"
-text="Mew Studio"
-text="Look, sources, presets and every Mew feature"
-content-desc="New setting"
-text="github.com/somilkhan/MewMobile"
-text="Version 1.2.0 (168)"
-text="Settings"
-content-desc="Home"
-content-desc="Search"
-content-desc="Library"
-content-desc="Profile"
+text="Season batches off"
+text="Sources"
+text="CloudStream / CS3"
+text="Repositories, providers and the CloudStream hub"
+text="Presets &amp; reset"
+text="Presets &amp; backup"
+text="Apply a complete look in one tap, or go back to the de
+text="Reset look to default"
+text="Every Studio page goes back to the default MewMobile l
+text="Your data"
+text="Backup &amp; restore"
+text="Export, import or copy a backup"
+text="Diagnostics"
+NOTFOUND 'Live Preview'
+shot 11_preview_toggled
+NOTFOUND 'Live Preview'
+shot 11_preview_toggled2
 EXIT=0
