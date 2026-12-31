@@ -1,9 +1,12 @@
 tapx 'Clear search' at 975 355
 found 'CineStream'
-text="Breaking"
-text="MoviesDrive · CloudStream"
-text="Bollyflix · CloudStream"
-text="Breaking (2022) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p Bluray ESub"
-text="Breaking Bad (Season 1 – 5) Dual Audio {Hindi-English} AMC WEB Series 480p | 720p | 1080p BluRay ESub"
+text="Breaking Bad"
 text="CineStream · CloudStream"
+text="Breaking Bad"
+text="Breaking Bad: Original Minisodes"
+text="Bollyflix · CloudStream"
+text="Breaking Bad (Season 1 – 5) Dual Audio {Hindi-English} AMC WEB Series 480p | 720p | 1080p BluRay ESub"
+text="Breaking Bad (Season 01) English WEB Series 480p | 720p | 1080p BluRay ESub"
+text="Breaking Bad (2012) S05 Complete English WEB Series 480p | 720p | 1080p BluRay ESub"
+text="VegaMovies · CloudStream"
 EXIT=0
