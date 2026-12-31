@@ -40,7 +40,7 @@ internal object MewStudioSettingsRepository {
         if (loadedProfileId == profileId) return
         flush()
         loadedProfileId = profileId
-        _uiState.value = MewStudioCodec.decode(storage.load(profileId))
+        publish(MewStudioCodec.decode(storage.load(profileId)))
     }
 
     /** Call after the active profile changed; flushes pending writes to the old profile first. */
@@ -53,7 +53,7 @@ internal object MewStudioSettingsRepository {
         val current = _uiState.value
         val next = transform(current)
         if (next == current) return
-        _uiState.value = next
+        publish(next)
         schedulePersist(next)
     }
 
@@ -71,7 +71,7 @@ internal object MewStudioSettingsRepository {
     fun importPayload(payload: String?) {
         ensureLoaded()
         val decoded = MewStudioCodec.decode(payload)
-        _uiState.value = decoded
+        publish(decoded)
         schedulePersist(decoded)
         flush()
     }
@@ -89,6 +89,17 @@ internal object MewStudioSettingsRepository {
         pendingPayload.store(null)
         loadedProfileId = null
         _uiState.value = MewStudioSettings()
+    }
+
+    /** Test seam / hook: called when a Mew hero style is picked or cleared (Home must (re)load hero items). */
+    internal var onHeroItemsNeedChanged: () -> Unit = {
+        runCatching { com.nuvio.app.features.home.HomeRepository.applyCurrentSettings() }
+    }
+
+    private fun publish(next: MewStudioSettings) {
+        val before = _uiState.value.hero.style.isMewStudioStyle
+        _uiState.value = next
+        if (before != next.hero.style.isMewStudioStyle) onHeroItemsNeedChanged()
     }
 
     private fun schedulePersist(settings: MewStudioSettings) {

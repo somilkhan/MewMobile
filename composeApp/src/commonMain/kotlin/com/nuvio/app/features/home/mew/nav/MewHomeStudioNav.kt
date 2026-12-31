@@ -6,6 +6,7 @@ package com.nuvio.app.features.home
 // upward over content), and use no live blur (a translucent surface works on every API level).
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -72,6 +73,7 @@ import com.nuvio.app.core.ui.MewNavPillBehavior
 import com.nuvio.app.core.ui.MewSpringToken
 import com.nuvio.app.features.settings.MewNavSearchSide
 import com.nuvio.app.features.settings.MewNavStyle
+import com.nuvio.app.features.settings.canonical
 import com.nuvio.app.features.settings.NavBarPosition
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.core.ui.nuvio
@@ -107,7 +109,7 @@ internal fun MewHomeStudioNavHook(
     contentPadding: PaddingValues,
 ): Boolean {
     val studio = LocalMewStudio.current
-    val style = studio.nav.style
+    val style = studio.nav.style.canonical()
     val position by ThemeSettingsRepository.navBarPosition.collectAsState()
     if (position == NavBarPosition.TOP || items.isEmpty()) return false
     val behaviour = resolveMewNavScroll(style, studio.motion.variants.navPill)
@@ -116,8 +118,24 @@ internal fun MewHomeStudioNavHook(
     if (style !in MEW_STUDIO_NAV_STYLES && style != MewNavStyle.Classic) return false
     val chrome = MewNavChrome.state ?: return false
     val density = LocalDensity.current
-    val travel = with(density) { (NavBarHeight + contentPadding.calculateBottomPadding() + 8.dp).toPx() }
     val searchStart = studio.nav.searchSide == MewNavSearchSide.Start
+    if (style == MewNavStyle.MinimalUnderline) {
+        // Docked bar: edge to edge, sitting on the bottom edge; the inset becomes inner padding.
+        val bottom = contentPadding.calculateBottomPadding()
+        val travel = with(density) { (NavBarHeight + bottom + 8.dp).toPx() }
+        Box(modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+            DockedBar(items, Modifier.mewNavScrollBehaviour(behaviour, chrome) { travel }, bottomInset = bottom)
+        }
+        return true
+    }
+    if (style == MewNavStyle.SideRail) {
+        val travel = with(density) { (NavRailItem * items.size + contentPadding.calculateBottomPadding() + 40.dp).toPx() }
+        Box(modifier.fillMaxWidth().padding(contentPadding).padding(horizontal = 12.dp), contentAlignment = Alignment.BottomEnd) {
+            SideRail(items, Modifier.align(if (searchStart) Alignment.BottomStart else Alignment.BottomEnd).mewNavScrollBehaviour(behaviour, chrome) { travel })
+        }
+        return true
+    }
+    val travel = with(density) { (NavBarHeight + contentPadding.calculateBottomPadding() + 8.dp).toPx() }
     Box(
         modifier
             .fillMaxWidth()
@@ -146,10 +164,11 @@ internal fun MewHomeStudioNavHook(
 @Composable
 private fun NavVariantBody(style: MewNavStyle, items: List<FloatingNavigationItem>, modifier: Modifier, searchStart: Boolean) {
     when (style) {
-        MewNavStyle.IconDock -> NavPill(items, modifier, showLabels = false, indicator = NavIndicator.Disc)
-        MewNavStyle.MinimalUnderline -> NavPill(items, modifier, showLabels = true, indicator = NavIndicator.Underline, shape = RoundedCornerShape(20.dp))
-        MewNavStyle.SplitSearch -> SplitNav(items, items.mewSearchIndex(), modifier, detachedFirst = searchStart)
-        MewNavStyle.ProfileEnd -> SplitNav(items, items.mewProfileIndex(), modifier, detachedFirst = false)
+        MewNavStyle.IconDock -> IconDock(items, modifier)
+        MewNavStyle.MinimalUnderline -> DockedBar(items, modifier, bottomInset = 0.dp)
+        MewNavStyle.SplitSearch, MewNavStyle.ProfileEnd -> SplitNav(items, items.mewSearchIndex(), modifier, detachedFirst = searchStart)
+        MewNavStyle.ExpandingLabel -> ExpandingLabelNav(items, modifier)
+        MewNavStyle.SideRail -> SideRail(items, modifier)
         // Classic look (only reached for Minimize to orb): labelled pill with a thumb, like upstream.
         else -> NavPill(items, modifier, showLabels = true, indicator = NavIndicator.Thumb)
     }
@@ -276,6 +295,151 @@ private fun NavItemIcon(item: FloatingNavigationItem, tint: Color, size: Dp = 24
     when {
         icon != null -> Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(size))
         drawable != null -> Icon(painterResource(drawable), contentDescription = null, tint = tint, modifier = Modifier.size(size))
+    }
+}
+
+// ---------------------------------------------------------------- Icon dock (compact, wraps its icons)
+
+@Composable
+private fun IconDock(items: List<FloatingNavigationItem>, modifier: Modifier) {
+    val tokens = MaterialTheme.nuvio
+    Row(
+        modifier
+            .height(56.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(navSurfaceColor())
+            .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.08f), RoundedCornerShape(18.dp))
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        items.forEach { item ->
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                NavSlot(item, Modifier, showLabel = false, disc = true)
+                if (item.selected) {
+                    Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp).size(4.dp).clip(CircleShape).background(tokens.colors.accent))
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Docked bar (edge to edge)
+
+@Composable
+private fun DockedBar(items: List<FloatingNavigationItem>, modifier: Modifier, bottomInset: Dp) {
+    val tokens = MaterialTheme.nuvio
+    val accent = tokens.colors.accent
+    val selectedIndex = items.indexOfFirst { it.selected }
+    val motion = currentMewHomeMotion()
+    val position = remember { Animatable(selectedIndex.coerceAtLeast(0).toFloat()) }
+    LaunchedEffect(selectedIndex, motion) {
+        if (selectedIndex < 0) return@LaunchedEffect
+        if (motion.reduced) position.snapTo(selectedIndex.toFloat())
+        else position.animateTo(selectedIndex.toFloat(), motion.spring(MewSpringToken.Snappy))
+    }
+    val shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)
+    val count = items.size
+    Row(
+        modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(tokens.colors.surfaceElevated)
+            .drawBehind {
+                // Hairline + accent segment above the selected tab, read in draw only.
+                drawRect(tokens.colors.textPrimary.copy(alpha = 0.08f), size = Size(size.width, 1.dp.toPx()))
+                if (selectedIndex >= 0) {
+                    val slot = size.width / count
+                    val w = slot * 0.42f
+                    drawRoundRect(
+                        accent,
+                        topLeft = Offset(slot * position.value + (slot - w) / 2f, 0f),
+                        size = Size(w, 3.dp.toPx()),
+                        cornerRadius = CornerRadius(2.dp.toPx()),
+                    )
+                }
+            }
+            .padding(bottom = bottomInset)
+            .height(NavBarHeight),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        items.forEach { item -> NavSlot(item, Modifier.weight(1f), showLabel = true, disc = false) }
+    }
+}
+
+// ---------------------------------------------------------------- Expanding label
+
+@Composable
+private fun ExpandingLabelNav(items: List<FloatingNavigationItem>, modifier: Modifier) {
+    val tokens = MaterialTheme.nuvio
+    val motion = currentMewHomeMotion()
+    Row(
+        modifier
+            .height(NavBarHeight)
+            .clip(CircleShape)
+            .background(navSurfaceColor())
+            .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.08f), CircleShape)
+            .padding(horizontal = 6.dp)
+            .then(if (motion.reduced) Modifier else Modifier.animateContentSize(motion.spring(MewSpringToken.Snappy))),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        items.forEach { item ->
+            val custom = item.content
+            if (custom != null || !item.selected) {
+                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { NavSlot(item, Modifier, showLabel = false, disc = false) }
+            } else {
+                Row(
+                    Modifier
+                        .height(46.dp)
+                        .clip(CircleShape)
+                        .background(tokens.colors.accent)
+                        .clickable(role = Role.Tab, onClick = item.onClick)
+                        .semantics(mergeDescendants = true) { selected = true; contentDescription = item.label }
+                        .padding(horizontal = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    NavItemIcon(item, tokens.colors.onAccent, size = 22.dp)
+                    Text(
+                        item.label,
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = tokens.colors.onAccent,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Side rail
+
+private val NavRailItem = 52.dp
+
+@Composable
+private fun SideRail(items: List<FloatingNavigationItem>, modifier: Modifier) {
+    val tokens = MaterialTheme.nuvio
+    Column(
+        modifier
+            .clip(RoundedCornerShape(26.dp))
+            .background(navSurfaceColor())
+            .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.08f), RoundedCornerShape(26.dp))
+            .padding(vertical = 6.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        items.forEach { item ->
+            Box(
+                Modifier
+                    .size(48.dp, NavRailItem - 2.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(if (item.selected) tokens.colors.accent.copy(alpha = 0.20f) else Color.Transparent),
+                contentAlignment = Alignment.Center,
+            ) {
+                NavSlot(item, Modifier, showLabel = false, disc = false)
+            }
+        }
     }
 }
 
@@ -455,6 +619,7 @@ private fun MinimizeToOrb(
  */
 @Composable
 internal fun MewHomeStudioNavPreview(style: MewNavStyle, searchSide: MewNavSearchSide, modifier: Modifier = Modifier) {
+    val style = style.canonical()
     if (style == MewNavStyle.Classic || style !in MEW_STUDIO_NAV_STYLES) return
     val tint = MaterialTheme.nuvio.colors.textPrimary
     val items = listOf(
@@ -485,6 +650,8 @@ internal fun MewHomeStudioNavPreview(style: MewNavStyle, searchSide: MewNavSearc
     Box(modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.BottomCenter) {
         if (style == MewNavStyle.Orb) {
             OrbNav(items, Modifier.align(if (searchStart) Alignment.BottomStart else Alignment.BottomEnd), alignEnd = !searchStart)
+        } else if (style == MewNavStyle.SideRail) {
+            SideRail(items, Modifier.align(if (searchStart) Alignment.BottomStart else Alignment.BottomEnd))
         } else {
             NavVariantBody(style, items, Modifier, searchStart)
         }

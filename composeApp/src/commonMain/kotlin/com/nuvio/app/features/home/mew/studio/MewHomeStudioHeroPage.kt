@@ -1,7 +1,28 @@
 package com.nuvio.app.features.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.settings.MewHeroSelection
+import com.nuvio.app.features.settings.canonical
+import com.nuvio.app.features.settings.resolveMewHeroSelection
+import com.nuvio.app.features.settings.toWrite
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Movie
@@ -55,15 +76,19 @@ internal val MewHeroStyle.studioLabel: StringResource
         MewHeroStyle.OriginalBanner -> Res.string.mew_studio_hh_original
         MewHeroStyle.PosterArt -> Res.string.mew_studio_hh_poster_art
         MewHeroStyle.Showcase -> Res.string.mew_studio_hh_showcase
-        MewHeroStyle.PeekCarousel -> Res.string.mew_studio_hh_peek
-        MewHeroStyle.SplitSpotlight -> Res.string.mew_studio_hh_split
-        MewHeroStyle.LogoStage -> Res.string.mew_studio_hh_logo_stage
+        MewHeroStyle.PeekCarousel -> Res.string.mew_v2_hh_carousel3d
+        MewHeroStyle.SplitSpotlight -> Res.string.mew_v2_hh_poster_card
+        MewHeroStyle.LogoStage -> Res.string.mew_v2_hh_billboard
         MewHeroStyle.Filmstrip -> Res.string.mew_studio_hh_filmstrip
         MewHeroStyle.Mosaic -> Res.string.mew_studio_hh_mosaic
-        MewHeroStyle.Marquee -> Res.string.mew_studio_hh_marquee
-        MewHeroStyle.Editorial -> Res.string.mew_studio_hh_editorial
-        MewHeroStyle.LogoCollapse -> Res.string.mew_studio_hh_logo_collapse
+        MewHeroStyle.Marquee, MewHeroStyle.LogoCollapse -> Res.string.mew_v2_hh_cinematic
+        MewHeroStyle.Editorial -> Res.string.mew_v2_hh_spotlight
+        MewHeroStyle.BannerStrip -> Res.string.mew_v2_hh_banner_strip
     }
+
+/** Picker label: the Classic slot doubles as the "Off" tile of the v2 selector. */
+private val MewHeroStyle.pickerLabel: StringResource
+    get() = if (this == MewHeroStyle.Classic) Res.string.mew_v2_hh_off else studioLabel
 
 private val MewHeroStyle.studioDescription: StringResource
     get() = when (this) {
@@ -71,18 +96,26 @@ private val MewHeroStyle.studioDescription: StringResource
         MewHeroStyle.OriginalBanner -> Res.string.mew_studio_hh_original_desc
         MewHeroStyle.PosterArt -> Res.string.mew_studio_hh_poster_art_desc
         MewHeroStyle.Showcase -> Res.string.mew_studio_hh_showcase_desc
-        MewHeroStyle.PeekCarousel -> Res.string.mew_studio_hh_peek_desc
-        MewHeroStyle.SplitSpotlight -> Res.string.mew_studio_hh_split_desc
-        MewHeroStyle.LogoStage -> Res.string.mew_studio_hh_logo_stage_desc
+        MewHeroStyle.PeekCarousel -> Res.string.mew_v2_hh_carousel3d_desc
+        MewHeroStyle.SplitSpotlight -> Res.string.mew_v2_hh_poster_card_desc
+        MewHeroStyle.LogoStage -> Res.string.mew_v2_hh_billboard_desc
         MewHeroStyle.Filmstrip -> Res.string.mew_studio_hh_filmstrip_desc
         MewHeroStyle.Mosaic -> Res.string.mew_studio_hh_mosaic_desc
-        MewHeroStyle.Marquee -> Res.string.mew_studio_hh_marquee_desc
-        MewHeroStyle.Editorial -> Res.string.mew_studio_hh_editorial_desc
-        MewHeroStyle.LogoCollapse -> Res.string.mew_studio_hh_logo_collapse_desc
+        MewHeroStyle.Marquee, MewHeroStyle.LogoCollapse -> Res.string.mew_v2_hh_cinematic_desc
+        MewHeroStyle.Editorial -> Res.string.mew_v2_hh_spotlight_desc
+        MewHeroStyle.BannerStrip -> Res.string.mew_v2_hh_banner_strip_desc
     }
 
-/** Picker tiles in matrix order; Classic is represented by the legacy-derived tile (Mew banner by default). */
+private val MewHeroStyle.pickerDescription: StringResource
+    get() = if (this == MewHeroStyle.Classic) Res.string.mew_v2_hh_off_desc else studioDescription
+
+/**
+ * v2 selector in one picker: **Off** (the Classic slot), the **Default** upstream heroes (Mew banner =
+ * today's look, then the legacy tiles), then the Mew styles. Mew styles work regardless of the upstream
+ * "Show hero" switch.
+ */
 internal val MEW_HERO_PICKER_STYLES: List<MewHeroStyle> = listOf(
+    MewHeroStyle.Classic,
     MewHeroStyle.MewBanner,
     MewHeroStyle.OriginalBanner,
     MewHeroStyle.PosterArt,
@@ -96,6 +129,42 @@ internal fun mewEffectiveHeroStyle(stored: MewHeroStyle, legacy: NuvioEnhancedSe
     legacy.streamingShowcaseHeroEnabled -> MewHeroStyle.Showcase
     legacy.posterArtHeroEnabled -> MewHeroStyle.PosterArt
     else -> MewHeroStyle.MewBanner
+}
+
+/** Picker value for the current state: Classic = Off, legacy tile = Default look, else the Mew style. */
+internal fun mewHeroPickerValue(stored: MewHeroStyle, legacy: NuvioEnhancedSettingsUiState, upstreamHeroEnabled: Boolean): MewHeroStyle =
+    when (resolveMewHeroSelection(stored, upstreamHeroEnabled)) {
+        MewHeroSelection.Off -> MewHeroStyle.Classic
+        MewHeroSelection.Default -> mewEffectiveHeroStyle(MewHeroStyle.Classic, legacy)
+        is MewHeroSelection.Mew -> stored.canonical()
+    }
+
+/**
+ * Applies a v2 selection: Off / Default write the upstream switch, a Mew style only writes
+ * `studio.hero.style` (and leaves the upstream switch alone). [legacyTile] picks which upstream look
+ * Default uses (Mew banner / Original / Poster art / Showcase); null keeps the current one.
+ */
+internal fun mewSelectHero(
+    selection: MewHeroSelection,
+    update: ((MewStudioSettings) -> MewStudioSettings) -> Unit,
+    legacyTile: MewHeroStyle? = null,
+) {
+    val write = selection.toWrite()
+    if (selection is MewHeroSelection.Mew) {
+        update { it.copy(hero = it.hero.copy(style = write.style)) }
+    } else {
+        if (legacyTile != null) mewSelectHeroStyle(legacyTile, update) else update { it.copy(hero = it.hero.copy(style = write.style)) }
+    }
+    write.upstreamHeroEnabled?.let { enabled ->
+        if (HomeCatalogSettingsRepository.uiState.value.heroEnabled != enabled) HomeCatalogSettingsRepository.setHeroEnabled(enabled)
+    }
+}
+
+/** Maps a picker tile to its selection (see [MEW_HERO_PICKER_STYLES]). */
+internal fun mewSelectHeroTile(tile: MewHeroStyle, update: ((MewStudioSettings) -> MewStudioSettings) -> Unit) = when {
+    tile == MewHeroStyle.Classic -> mewSelectHero(MewHeroSelection.Off, update)
+    tile.isStudioHero -> mewSelectHero(MewHeroSelection.Mew(tile), update)
+    else -> mewSelectHero(MewHeroSelection.Default, update, legacyTile = tile)
 }
 
 /** Writes a hero pick: Studio heroes go to `studio.hero.style`, legacy tiles to their legacy fields. */
@@ -152,7 +221,9 @@ internal fun rememberMewStudioPreviewItems(): List<MetaPreview> {
 /** Real Studio hero inside the virtual 360×640 screen; falls back to a skeleton while Home loads. */
 @Composable
 internal fun BoxScope.MewStudioHeroTile(style: MewHeroStyle, knobs: MewHomeHeroKnobs, items: List<MetaPreview>) {
-    if (style.isStudioHero && items.isNotEmpty()) {
+    if (style == MewHeroStyle.Classic) {
+        MewHeroOffTile()
+    } else if (style.isStudioHero && items.isNotEmpty()) {
         MewHomeStudioHero(
             variant = style,
             knobs = knobs,
@@ -165,6 +236,29 @@ internal fun BoxScope.MewStudioHeroTile(style: MewHeroStyle, knobs: MewHomeHeroK
         val url = items.firstOrNull()?.let { if (style == MewHeroStyle.PosterArt) it.mewPosterUrl() else it.mewBackdropUrl() }
         MewHeroArtwork(url = url, modifier = Modifier.fillMaxSize())
     }
+}
+
+/** "Off" tile: an empty home top with the first rows pulled up (no hero). */
+@Composable
+private fun BoxScope.MewHeroOffTile() {
+    val c = MaterialTheme.nuvio.colors
+    Column(
+        Modifier.fillMaxSize().background(c.background).padding(top = 48.dp, start = 16.dp, end = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        repeat(3) {
+            Box(Modifier.width(120.dp).height(14.dp).clip(RoundedCornerShape(7.dp)).background(c.textPrimary.copy(alpha = 0.18f)))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                repeat(3) { Box(Modifier.width(96.dp).aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)).background(c.textPrimary.copy(alpha = 0.10f))) }
+            }
+        }
+    }
+    Icon(
+        Icons.Rounded.VisibilityOff,
+        contentDescription = null,
+        tint = c.textSecondary,
+        modifier = Modifier.align(Alignment.TopEnd).padding(14.dp).size(28.dp),
+    )
 }
 
 internal object MewHomeStudioHeroPage : MewStudioCategoryPage {
@@ -188,10 +282,10 @@ internal object MewHomeStudioHeroPage : MewStudioCategoryPage {
 
     @Composable
     override fun summary(resolved: MewStudioResolved): String? {
-        val effective = mewEffectiveHeroStyle(resolved.stored.hero.style, resolved.legacy)
+        val effective = mewHeroPickerValue(resolved.stored.hero.style, resolved.legacy, HomeCatalogSettingsRepository.uiState.collectAsState().value.heroEnabled)
         val h = resolved.stored.hero
         val parts = buildList {
-            if (effective != MewHeroStyle.MewBanner) add(stringResource(effective.studioLabel))
+            if (effective != MewHeroStyle.MewBanner) add(stringResource(effective.pickerLabel))
             if (h.height != d.height) add(stringResource(h.height.label))
             if (h.pageIndicator != d.pageIndicator) add(stringResource(h.pageIndicator.label))
             if (h.cta != d.cta) add(stringResource(h.cta.label))
@@ -206,7 +300,7 @@ internal object MewHomeStudioHeroPage : MewStudioCategoryPage {
     override fun Preview(resolved: MewStudioResolved, modifier: Modifier) {
         val items = rememberMewStudioPreviewItems()
         val style = resolved.hero.style
-        if (style.isStudioHero && items.isNotEmpty() && !resolved.context.upstreamHeroActive) {
+        if (style.isStudioHero && items.isNotEmpty()) {
             MewStudioPreviewViewport(modifier) { MewStudioHeroTile(style, resolved.mewHeroKnobs(), items) }
         } else {
             MewHeroLivePreview(state = rememberMewLivePreviewState(), modifier = modifier)
@@ -216,23 +310,22 @@ internal object MewHomeStudioHeroPage : MewStudioCategoryPage {
     @Composable
     override fun Content(scope: MewStudioPageScope) {
         val items = rememberMewStudioPreviewItems()
-        val selected = mewEffectiveHeroStyle(scope.stored.hero.style, scope.legacy)
+        val homeSettings by HomeCatalogSettingsRepository.uiState.collectAsState()
+        val selected = mewHeroPickerValue(scope.stored.hero.style, scope.legacy, homeSettings.heroEnabled)
         val knobs = scope.resolved.mewHeroKnobs()
-        val upstreamNeeds = if (scope.resolved.context.upstreamHeroActive) stringResource(Res.string.mew_studio_hh_needs) else null
         val pickerItems = MEW_HERO_PICKER_STYLES.map { style ->
             MewPickerItem(
                 value = style,
-                label = stringResource(style.studioLabel),
-                description = stringResource(style.studioDescription),
+                label = stringResource(style.pickerLabel),
+                description = stringResource(style.pickerDescription),
                 isClassic = style == MewHeroStyle.MewBanner,
-                needs = if (style.isStudioHero) upstreamNeeds else null,
             )
         }
         SettingsGroup(isTablet = scope.isTablet) {
             MewStylePicker(
                 items = pickerItems,
                 selected = selected,
-                onSelect = { mewSelectHeroStyle(it, scope::update) },
+                onSelect = { mewSelectHeroTile(it, scope::update) },
                 shape = MewPickerTileShape.Portrait,
                 asList = scope.pickerAsList,
                 tile = { style -> MewStudioHeroTile(style, knobs, items) },
@@ -264,7 +357,7 @@ internal object MewHomeStudioHeroPage : MewStudioCategoryPage {
                     MewTitleDisplay.entries, { it.heroLabel }, h.titleDisplay, d.titleDisplay,
                     { v -> scope.update { it.copy(hero = it.hero.copy(titleDisplay = v)) } },
                 )
-                if (selected.pages && selected != MewHeroStyle.Editorial) {
+                if (selected.pages) {
                     MewEnumKnob(
                         scope, "HK-09", stringResource(Res.string.mew_studio_hk_auto), stringResource(Res.string.mew_studio_hk_auto_desc),
                         MewHeroAutoAdvance.entries, { it.label }, h.autoAdvance, d.autoAdvance,

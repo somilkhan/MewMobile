@@ -25,6 +25,7 @@ import com.nuvio.app.features.settings.MewEnumKnob
 import com.nuvio.app.features.settings.MewKnobColumn
 import com.nuvio.app.features.settings.MewNavSearchSide
 import com.nuvio.app.features.settings.MewNavStyle
+import com.nuvio.app.features.settings.canonical
 import com.nuvio.app.features.settings.MewStudioCategoryPage
 import com.nuvio.app.features.settings.MewStudioOption
 import com.nuvio.app.features.settings.MewStudioPageScope
@@ -44,21 +45,23 @@ import org.jetbrains.compose.resources.stringResource
 internal val MewNavStyle.studioLabel: StringResource
     get() = when (this) {
         MewNavStyle.Classic -> Res.string.mew_studio_classic
-        MewNavStyle.SplitSearch -> Res.string.mew_studio_nv_split
+        MewNavStyle.SplitSearch, MewNavStyle.ProfileEnd -> Res.string.mew_studio_nv_split
         MewNavStyle.IconDock -> Res.string.mew_studio_nv_dock
-        MewNavStyle.MinimalUnderline -> Res.string.mew_studio_nv_underline
+        MewNavStyle.MinimalUnderline -> Res.string.mew_v2_nv_docked
         MewNavStyle.Orb -> Res.string.mew_studio_nv_orb
-        MewNavStyle.ProfileEnd -> Res.string.mew_studio_nv_profile
+        MewNavStyle.ExpandingLabel -> Res.string.mew_v2_nv_expanding
+        MewNavStyle.SideRail -> Res.string.mew_v2_nv_rail
     }
 
 private val MewNavStyle.studioDescription: StringResource
     get() = when (this) {
         MewNavStyle.Classic -> Res.string.mew_studio_nv_classic_preview
-        MewNavStyle.SplitSearch -> Res.string.mew_studio_nv_split_desc
-        MewNavStyle.IconDock -> Res.string.mew_studio_nv_dock_desc
-        MewNavStyle.MinimalUnderline -> Res.string.mew_studio_nv_underline_desc
+        MewNavStyle.SplitSearch, MewNavStyle.ProfileEnd -> Res.string.mew_studio_nv_split_desc
+        MewNavStyle.IconDock -> Res.string.mew_v2_nv_dock_desc
+        MewNavStyle.MinimalUnderline -> Res.string.mew_v2_nv_docked_desc
         MewNavStyle.Orb -> Res.string.mew_studio_nv_orb_desc
-        MewNavStyle.ProfileEnd -> Res.string.mew_studio_nv_profile_desc
+        MewNavStyle.ExpandingLabel -> Res.string.mew_v2_nv_expanding_desc
+        MewNavStyle.SideRail -> Res.string.mew_v2_nv_rail_desc
     }
 
 private val MewNavSearchSide.label: StringResource
@@ -123,7 +126,7 @@ internal object MewHomeStudioNavPage : MewStudioCategoryPage {
         val n = scope.stored.nav
         SettingsGroup(isTablet = scope.isTablet) {
             MewStylePicker(
-                items = MewNavStyle.entries.filter { it == MewNavStyle.Classic || it in MEW_STUDIO_NAV_STYLES }.map {
+                items = (listOf(MewNavStyle.Classic) + MEW_STUDIO_NAV_STYLES).map {
                     MewPickerItem(
                         value = it,
                         label = stringResource(it.studioLabel),
@@ -132,14 +135,14 @@ internal object MewHomeStudioNavPage : MewStudioCategoryPage {
                         needs = if (it == MewNavStyle.Classic) null else needs,
                     )
                 },
-                selected = n.style,
+                selected = n.style.canonical(),
                 onSelect = { v -> scope.update { it.copy(nav = it.nav.copy(style = v)) } },
                 shape = MewPickerTileShape.Landscape,
                 asList = scope.pickerAsList,
                 tile = { style -> MewStudioNavStage(style, n.searchSide) },
             )
         }
-        if (n.style == MewNavStyle.SplitSearch || n.style == MewNavStyle.Orb) {
+        if (n.style.canonical() in setOf(MewNavStyle.SplitSearch, MewNavStyle.Orb, MewNavStyle.SideRail)) {
             SettingsGroup(isTablet = scope.isTablet) {
                 MewKnobColumn {
                     MewEnumKnob(

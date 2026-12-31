@@ -203,3 +203,46 @@ internal fun MewStudioMetaPreview(resolved: MewStudioResolved, modifier: Modifie
         }
     }
 }
+
+/**
+ * v2 picker-thumbnail entry point: the real details hero for [style] and [item] at the caller's fixed
+ * viewport, with motion frozen and no trailer. Classic / Cinematic fall back to the live preview.
+ */
+@Composable
+internal fun androidx.compose.foundation.layout.BoxScope.MewDetailsHeroPreview(
+    style: com.nuvio.app.features.settings.MewDetailsHeroStyle,
+    item: MetaPreview,
+    modifier: Modifier = Modifier,
+) {
+    val current = com.nuvio.app.core.ui.LocalMewStudio.current
+    val resolved = current.copy(
+        settings = current.settings.copy(details = current.settings.details.copy(hero = style)),
+        motion = current.motion.forStaticPreview(),
+    )
+    val meta = remember(item) { item.mewStudioPreviewMeta() }
+    val render = rememberMewStudioDetailsRender(resolved, meta)
+    val hero = render.hero
+    val background = MaterialTheme.colorScheme.background
+    CompositionLocalProvider(com.nuvio.app.core.ui.LocalMewStudio provides resolved) {
+        Box(modifier.matchParentSize().background(background)) {
+            if (hero == null) {
+                MewDetailsLivePreview(state = rememberMewLivePreviewState(), modifier = Modifier.fillMaxSize())
+            } else {
+                CompositionLocalProvider(LocalMewDetailsRender provides render) {
+                    MewDetailHero(
+                        hero,
+                        MewDetailHeroArgs(
+                            meta = meta, look = render.look, isTablet = false, contentMaxWidth = 360.dp,
+                            horizontalPadding = 16.dp, viewportHeight = 640.dp,
+                            scrollOffsetPx = { 0f }, stretchPx = { 0f }, onHeightChanged = {},
+                            onBackdropLoaded = { _, _ -> }, showOverallRatings = true, isMdbListActive = false,
+                            trailerSourceUrl = null, trailerSourceAudioUrl = null, trailerReady = false,
+                            trailerPlayWhenReady = { false }, trailerMuted = true, onTrailerMuteToggle = {},
+                            onTrailerReady = {}, onTrailerFinished = {}, backgroundColor = background,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}

@@ -36,9 +36,61 @@ internal enum class MewHeroStyle(override val id: String) : MewStableEnum {
     Marquee("marquee"),
     /** HH-11 (needs Smart features) */
     Editorial("editorial"),
-    /** HH-12 */
+    /** HH-12 — merged into Marquee (Cinematic) in Studio v2; [canonical] maps it. Id kept for old blobs. */
     LogoCollapse("logo_collapse"),
+    /** HH-13 Compact banner strip (Studio v2). */
+    BannerStrip("banner_strip"),
     ;
+}
+
+/**
+ * Studio v2 merges near-duplicate looks. Old stored ids keep decoding and render as their successor,
+ * so no blob rewrite is needed (persisted ids stay stable).
+ */
+internal fun MewHeroStyle.canonical(): MewHeroStyle = when (this) {
+    MewHeroStyle.LogoCollapse -> MewHeroStyle.Marquee
+    else -> this
+}
+
+/** One Home-hero selector (owner feedback): Off / Default (today's hero, unchanged) / a Mew style. */
+@Immutable
+internal sealed interface MewHeroSelection {
+    data object Off : MewHeroSelection
+    /** Today's hero path (upstream / legacy Mew banner switches), unchanged. */
+    data object Default : MewHeroSelection
+    data class Mew(val style: MewHeroStyle) : MewHeroSelection
+}
+
+/** Styles the Studio hero renders itself (HH-05+). Legacy tiles and Classic are part of Default. */
+internal val MewHeroStyle.isMewStudioStyle: Boolean
+    get() = when (this) {
+        MewHeroStyle.Classic, MewHeroStyle.OriginalBanner, MewHeroStyle.MewBanner,
+        MewHeroStyle.PosterArt, MewHeroStyle.Showcase -> false
+        else -> true
+    }
+
+/**
+ * Effective selection. A Mew style wins over the upstream `heroEnabled` flag, Card style and hero
+ * trailers, so switching the upstream hero off never makes Mew styles unusable. Otherwise the
+ * upstream flag decides between Default and Off (existing users keep exactly what they had).
+ */
+internal fun resolveMewHeroSelection(style: MewHeroStyle, upstreamHeroEnabled: Boolean): MewHeroSelection = when {
+    style.isMewStudioStyle -> MewHeroSelection.Mew(style.canonical())
+    upstreamHeroEnabled -> MewHeroSelection.Default
+    else -> MewHeroSelection.Off
+}
+
+/** True when Home must load hero items: upstream hero on, or a Mew style picked. */
+internal fun mewHeroItemsNeeded(style: MewHeroStyle, upstreamHeroEnabled: Boolean): Boolean =
+    resolveMewHeroSelection(style, upstreamHeroEnabled) != MewHeroSelection.Off
+
+/** Stored writes for a pick: the studio style plus, for Off/Default, the upstream flag. Pure (testable). */
+internal data class MewHeroSelectionWrite(val style: MewHeroStyle, val upstreamHeroEnabled: Boolean?)
+
+internal fun MewHeroSelection.toWrite(): MewHeroSelectionWrite = when (this) {
+    MewHeroSelection.Off -> MewHeroSelectionWrite(MewHeroStyle.Classic, upstreamHeroEnabled = false)
+    MewHeroSelection.Default -> MewHeroSelectionWrite(MewHeroStyle.Classic, upstreamHeroEnabled = true)
+    is MewHeroSelection.Mew -> MewHeroSelectionWrite(style.canonical(), upstreamHeroEnabled = null)
 }
 
 internal object MewHeroStyleSerializer : MewLenientEnumSerializer<MewHeroStyle>(

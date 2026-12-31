@@ -5,6 +5,7 @@ package com.nuvio.app.features.home
 // Rules: pager offsets are read only inside graphicsLayer/layout/draw lambdas; no live blur.
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
@@ -330,6 +331,12 @@ private fun MewMetaChip(label: String, highlighted: Boolean) {
 
 // ---------------------------------------------------------------- CTA
 
+/**
+ * Ink for hero buttons. White over artwork (default); heroes drawn on the themed page colour
+ * (Spotlight, 3D carousel, Poster card) provide `textPrimary` so buttons stay legible in light themes.
+ */
+internal val LocalMewHeroInk = androidx.compose.runtime.staticCompositionLocalOf { Color.White }
+
 @Composable
 internal fun MewHeroCtaRow(
     item: MetaPreview,
@@ -386,35 +393,39 @@ internal fun MewHeroCtaRow(
 
 @Composable
 internal fun MewHeroRoundButton(icon: ImageVector, label: String, filled: Boolean, onClick: () -> Unit) {
+    val ink = LocalMewHeroInk.current
+    val onInk = if (ink.luminance() > 0.5f) Color.Black else Color.White
     Box(
         modifier = Modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(if (filled) Color.White else Color.White.copy(alpha = 0.16f))
-            .border(1.dp, Color.White.copy(alpha = if (filled) 0f else 0.18f), CircleShape)
+            .background(if (filled) ink else ink.copy(alpha = 0.16f))
+            .border(1.dp, ink.copy(alpha = if (filled) 0f else 0.22f), CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = if (filled) Color.Black else Color.White, modifier = Modifier.size(26.dp))
+        Icon(icon, contentDescription = null, tint = if (filled) onInk else ink, modifier = Modifier.size(26.dp))
     }
 }
 
 @Composable
 internal fun MewHeroGlassPill(text: String, icon: ImageVector, label: String, onClick: () -> Unit, filled: Boolean = false) {
+    val ink = LocalMewHeroInk.current
+    val onInk = if (ink.luminance() > 0.5f) Color.Black else Color.White
     Row(
         modifier = Modifier
             .heightIn(min = 48.dp)
             .clip(CircleShape)
-            .background(if (filled) Color.White else Color.White.copy(alpha = 0.16f))
-            .border(1.dp, Color.White.copy(alpha = if (filled) 0f else 0.18f), CircleShape)
+            .background(if (filled) ink else ink.copy(alpha = 0.16f))
+            .border(1.dp, ink.copy(alpha = if (filled) 0f else 0.22f), CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = label }
             .padding(horizontal = 18.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        val tint = if (filled) Color.Black else Color.White
+        val tint = if (filled) onInk else ink
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
         Text(text, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = tint)
     }
@@ -576,13 +587,20 @@ internal fun Modifier.mewHeroContentLayer(pagerState: PagerState, page: Int, fac
     }
 
 @Composable
-internal fun MewHeroOverview(item: MetaPreview, show: Boolean, maxLines: Int = 3, modifier: Modifier = Modifier, centered: Boolean = false) {
+internal fun MewHeroOverview(
+    item: MetaPreview,
+    show: Boolean,
+    maxLines: Int = 3,
+    modifier: Modifier = Modifier,
+    centered: Boolean = false,
+    color: Color = Color.White.copy(alpha = 0.78f),
+) {
     val text = item.description?.trim()?.takeIf(String::isNotEmpty)
     if (!show || text == null) return
     Text(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
-        color = Color.White.copy(alpha = 0.78f),
+        color = color,
         maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
         textAlign = if (centered) TextAlign.Center else TextAlign.Start,
