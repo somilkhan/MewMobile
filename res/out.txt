@@ -1,33 +1,60 @@
-{"hero": null, "cards": null, "nav": null} {}
-/tmp/es.xml: 1 file pushed, 0 skipped. 39.1 MB/s (3969 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-cloudStreamAutoPlayEnabled&quot;:false
-tapx 'Search' at 358 2216
-tq 'Search' at 975 191
-rowcard 207 920 Dune:_Part_Two
-tq 'Play' at 574 1614
-shot 19_streams_cs_route
-'' 'Dune: Part Two' [81,143][999,353]
-'' 'Refresh streams' [69,426][122,479]
-'All' '' [217,431][263,474]
-'CineStream · CS3' '' [358,431][662,474]
-'Bollyflix · CS3' '' [757,431][992,474]
-'' 'More sources' [1009,429][1056,476]
-'Play best for this device' '' [196,587][615,640]
-'1080p · HEVC · Instant · EN/HI · 8.1 GB' '' [196,640][825,676]
-'Best match' '' [184,773][378,816]
-'Filters' '' [780,773][886,816]
-'56 OF 56+ STREAMS · BEST MATCH FIRST' '' [32,883][647,925]
-'&#120816;&#120286;&#120309;&#120305;&#120309;&#120322;&#120303; [&#120283;&#120322;&#120303;-&#120278;&#120313' '' [69,1010][798,1218]
-'Best match' '' [840,1085][990,1143]
-'&#120816;&#120286;&#120309;&#120305;&#120309;&#120322;&#120303; [&#120283;&#120322;&#120303;-&#120278;&#120313' '' [69,1318][1011,1473]
-'&#120283;&#120305;&#120309;&#120322;&#120303;&#120816;&#120322; [&#120283;&#120322;&#120303;-&#120278;&#120313' '' [69,1573][1011,1728]
-'&#120288;&#120316;&#120323;&#120310;&#120306;&#120320;&#120279;&#120319;&#120310;&#120323;&#120306; [&#120283;' '' [69,1828][1011,1983]
-'&#120816;&#120286;&#120309;&#120305;&#120309;&#120322;&#120303; [&#120283;&#120322;&#120303;-&#120278;&#120313' '' [69,2083][1011,2238]
-'&#120816;&#120286;&#120309;&#120305;&#120309;&#120322;&#120303; [&#120283;&#120322;&#120303;-&#120278;&#120313' '' [69,2338][1011,2400]
-'' 'Back' [58,175][111,228]
-ERROR 0 s
+PLAYBEST[all]: 1080p · HEVC · Instant · EN/HI · 8.1 GB
+COUNT[all]: 71 OF 71+ STREAMS · BEST MATCH FIRST
+  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | HEVC ⚡ | 10bit 🎨 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 8.12 GB 💾 · 1080p
+  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | H.264 📦 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 19.33 GB 💾 · 1080p
+  item: 𝗛𝗱𝗵𝘂𝗯𝟰𝘂 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | WEB-DL ☁️ | H.264 📦 | Hindi 🇮🇳 | English 🇺🇸 | 8.72 GB 💾 · 1080p
+tq 'CineStream · CS3' at 510 452
+PLAYBEST[cinestream]: 1080p · HEVC · Instant · EN/HI · 8.1 GB
+COUNT[cinestream]: 52 OF 52+ STREAMS · BEST MATCH FIRST
+  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | HEVC ⚡ | 10bit 🎨 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 8.12 GB 💾 · 1080p
+  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | H.264 📦 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 19.33 GB 💾 · 1080p
+  item: 𝗛𝗱𝗵𝘂𝗯𝟰𝘂 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | WEB-DL ☁️ | H.264 📦 | Hindi 🇮🇳 | English 🇺🇸 | 8.72 GB 💾 · 1080p
+shot 20_grp_cinestream
+tq 'Bollyflix · CS3' at 872 452
+PLAYBEST[bollyflix]: 1080p · Instant · 9.3 GB
+COUNT[bollyflix]: 13 OF 13 STREAMS · BEST MATCH FIRST
+  item: GDFlix[Direct] Dune Part Two (2024) {Hindi-English} 1080p HQ WEB-DL MSubs [BollyFlix].mkv[9.36GB | Views : 4326] · 1080p
+  item: GDFlix[FAST CLOUD] Dune Part Two (2024) {Hindi-English} 1080p HQ WEB-DL MSubs [BollyFlix].mkv[9.36GB | Views : 4326] · 1080p
+  item: GDFlix[Direct] Dune Part Two (2024) Dual Audio {Hindi-English} 1080p WEB-DL Msubs [BollyFlix].mkv[3.51GB | Views : 11890] · 1080p
+shot 21_grp_bollyflix
+tq 'All' at 239 452
+tq 'Filters' at 833 794
+shot 22_filters_sheet
+'' 'Close sheet' [0,0][1080,244]
+'Filters' '' [79,318][223,373]
+'RESOLUTION' '' [79,415][276,457]
+'4K' '' [105,504][150,547]
+'1080p' '' [240,504][350,547]
+'720p' '' [440,504][526,547]
+'SD' '' [616,504][665,547]
+'HDR' '' [79,615][145,657]
+'Dolby Vision' '' [105,704][316,747]
+'HDR10 / HDR10+' '' [406,704][691,747]
+'SDR' '' [781,704][854,747]
+'VIDEO' '' [79,815][176,857]
+'HEVC' '' [105,904][208,947]
+'H.264' '' [298,904][401,947]
+'AV1' '' [491,904][553,947]
+'AUDIO' '' [79,1015][178,1057]
+'Atmos' '' [105,1104][216,1147]
+'DD+ / DD 5.1' '' [306,1104][518,1147]
+'DTS / TrueHD' '' [608,1104][840,1147]
+'Stereo' '' [105,1215][218,1258]
+'SOURCE' '' [79,1326][207,1368]
+'Remux' '' [105,1415][222,1458]
+'Blu-ray' '' [312,1415][435,1458]
+'WEB-DL' '' [525,1415][678,1458]
+'WEBRip' '' [768,1415][911,1458]
+'FILE SIZE' '' [79,1526][221,1568]
+'Any' '' [133,1621][195,1657]
+'&lt; 5 GB' '' [296,1621][407,1657]
+'&lt; 10 GB' '' [476,1621][604,1657]
+'&lt; 20 GB' '' [661,1621][794,1657]
+'&lt; 30 GB' '' [849,1621][982,1657]
+'Instant only' '' [110,1768][325,1814]
+'Streams that start with no waiting' '' [110,1819][641,1861]
+'Hide low quality' '' [110,1939][406,1985]
+'CAM, telesync and screener copies' '' [110,1990][664,2032]
+'Reset' '' [171,2153][272,2206]
+'Show 81 streams' '' [559,2153][853,2206]
 EXIT=0
