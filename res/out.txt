@@ -1,9 +1,34 @@
-shot 87_ENH_run1
-1
-shot 87_ENH_run2
-1
-shot 87_STU_run1
-0
-shot 87_STU_run2
-0
-EXIT=1
+shot 90_search
+content-desc="A Silent Voice"
+text="Continue Watching"
+content-desc="Breaking Bad"
+text="S2 E2"
+text="Breaking Bad"
+text="Grilled"
+text="39m left"
+content-desc="Interstellar"
+text="Interstellar"
+text="Home"
+content-desc="View All"
+content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub"
+content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+content-desc="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDTC"
+text="Bollywood Movies"
+content-desc="View All"
+content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub"
+content-desc="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub"
+content-desc="CloudStream extensions. Home source: All extensions"
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+content-desc="Profile"
+tap 'Interstellar' at 906 829
+shot 91_details
+content-desc="Close player"
+text="Interstellar"
+text="Finding stream source"
+EXIT=0
