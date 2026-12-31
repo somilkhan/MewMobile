@@ -525,6 +525,8 @@ internal fun MewHomeHeroSection(
                     ) {
                         val motionVisibility = if (motionPreviewEnabled) 1f else 0f
                         val motionPulse = if (motionPreviewEnabled) cinematicPulse else HeroStaticMotionPulse
+                        // Mew fix: zIndex-ordered artwork layers live in their own Box so they stay under the gradients and title/CTA.
+                        Box(modifier = Modifier.fillMaxSize()) {
                         visiblePages.forEach { layerPage ->
                             val layerItem = items[layerPage]
                             val layerItemKey = layerItem.stableKey()
@@ -568,6 +570,7 @@ internal fun MewHomeHeroSection(
                                 contentScale = ContentScale.Crop,
                             )
                         }
+                        } // own Box: layer zIndex must not lift artwork above the overlays/content
 
                         Box(
                             modifier = Modifier
