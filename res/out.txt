@@ -1,52 +1,35 @@
-tapx 'Search' at 425 2224
-tapx 'VegaMovies' at 540 2196
-found 'Play\|Resume'
-content-desc="Hello Kadhal"
-text="Hello Kadhal"
-text="via VegaMovies · CloudStream"
-text="Resume"
-tap 'Resume' at 574 1614
-NOTFOUND 'Play'
-t=13s ERROR 0 s
-t=21s ERROR 0 s
-t=29s ERROR 0 s
-t=37s ERROR 0 s
-t=45s ERROR 0 s
-t=53s ERROR 0 s
-t=61s ERROR 0 s
-t=69s ERROR 0 s
-t=77s ERROR 0 s
-t=85s ERROR 0 s
-t=93s ERROR 0 s
-t=101s ERROR 0 s
-t=109s ERROR 0 s
-t=117s ERROR 0 s
-before seek ERROR 0 s
-after seek ERROR 0 s
-later ERROR 0 s
-12-31 03:23:48.709 I/MewMobile(19238): cs-load-links-result provider=Rogmovies completed=true returned=true links=0 subtitles=0
-12-31 03:23:51.154 I/MewMobile(19238): cs-load-links-result provider=Rogmovies completed=true returned=true links=0 subtitles=0
-12-31 03:25:15.680 I/MewMobile(19238): cs-load-links-result provider=MoviesDrive completed=true returned=true links=9 subtitles=0
-12-31 03:25:52.408 I/MewMobile(19238): cs-load-links-result provider=CineTmdb completed=false returned=timeout links=104 subtitles=0
-tapx 'Search' at 425 2216
-tapx 'Bollyflix' at 495 1608
-found 'Play\|Resume'
-content-desc="Avengers: Doomsday"
-text="Avengers: Doomsday"
-text="via Bollyflix · CloudStream"
-text="Resume"
-tap 'Resume' at 574 1614
-NOTFOUND 'Play'
-t=13s BUFFERING 74 s
-t=21s PLAYING 75 s
-before seek PLAYING 84 s
-after seek PLAYING 157 s
-later PLAYING 170 s
-12-31 03:27:37.816 I/MewMobile(20449): cs-load-links-result provider=MoviesDrive completed=true returned=true links=2 subtitles=0
-12-31 03:27:38.600 I/NuvioPlayerDiag(20449): prepare begin attempt=1 source=scheme=https,host=pub-9fe45a7a2e1e45439effd0f1890d7df6.r2.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=74646
-12-31 03:27:45.747 I/NuvioPlayerDiag(20449): firstFrame attempt=1 elapsedMs=7167 positionMs=74646
-12-31 03:27:45.749 I/NuvioPlayerDiag(20449): state=READY attempt=1 elapsedMs=7168 positionMs=74656 bufferedMs=78672 durationMs=8475168 playWhenReady=true terminalError=none
-12-31 03:28:10.899 I/NuvioPlayerDiag(20449): firstFrame attempt=1 elapsedMs=32318 positionMs=132825
-12-31 03:28:15.561 I/NuvioPlayerDiag(20449): firstFrame attempt=1 elapsedMs=36980 positionMs=152825
-12-31 03:28:15.570 I/NuvioPlayerDiag(20449): state=READY attempt=1 elapsedMs=36989 positionMs=153317 bufferedMs=173755 durationMs=8475168 playWhenReady=true terminalError=none
+Success
+tapx 'Profile' at 881 2224
+tapx 'Mew Studio' at 327 1535
+shot a_hub_top
+text="Your look"
+text="Default MewMobile look"
+text="Look, sources, presets and every Mew feature"
+text="Home hero"
+text="Presets"
+text="Default"
+text="Premiere"
+text="Glass"
+text="Midnight"
+text="Look &amp; style"
+text="3 new"
+text="Mark all seen"
+text="Hero banner"
+text="5 of 7 on"
+content-desc="New setting"
+text="Details page"
+text="Classic detail header"
+content-desc="New setting"
+text="Rows &amp; cards"
+text="Choose poster cards, row layouts and the Home quick button."
+text="Navigation"
+text="Restyle the floating navigation pill."
+text="Metadata line"
+text="How year, runtime, rating and genres are laid out."
+text="Motion"
+text="How Mew moves: speed, transitions and haptics."
+content-desc="Back"
+text="Mew Studio"
+content-desc="Home"
+content-desc="Search"
 EXIT=0
