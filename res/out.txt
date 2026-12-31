@@ -1,21 +1,9 @@
-tapx 'Breaking Bad' at 906 314
-STOPPED 22 s
-shot 98_bb_a
-STOPPED 22 s
-shot 98_bb_b
-text="00:08 / 00:22"
-tapx 'Seek forward 10 seconds' at 1560 522
-tapx 'Seek forward 10 seconds' at 1560 522
-PAUSED 22 s
-shot 98_bb_seek
-12-31 10:34:57.527 I/NuvioPlayerDiag( 6114): state=BUFFERING attempt=1 elapsedMs=5 positionMs=516142 bufferedMs=516142 durationMs=0 playWhenReady=true terminalError=none
-12-31 10:35:00.140 I/NuvioPlayerDiag( 6114): state=READY attempt=1 elapsedMs=2618 positionMs=22718 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
-12-31 10:35:00.307 I/NuvioPlayerDiag( 6114): state=ENDED attempt=1 elapsedMs=2786 positionMs=22740 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
-12-31 10:35:45.303 I/NuvioPlayerDiag( 6114): state=BUFFERING attempt=1 elapsedMs=47782 positionMs=0 bufferedMs=0 durationMs=22708 playWhenReady=false terminalError=none
-12-31 10:35:46.691 I/NuvioPlayerDiag( 6114): state=READY attempt=1 elapsedMs=49170 positionMs=0 bufferedMs=21184 durationMs=22708 playWhenReady=true terminalError=none
-12-31 10:36:02.664 I/NuvioPlayerDiag( 6114): state=BUFFERING attempt=1 elapsedMs=65142 positionMs=22708 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
-12-31 10:36:03.570 I/NuvioPlayerDiag( 6114): state=READY attempt=1 elapsedMs=66049 positionMs=22708 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
-12-31 10:36:03.636 I/NuvioPlayerDiag( 6114): state=ENDED attempt=1 elapsedMs=66114 positionMs=22730 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
-12-31 10:36:06.291 I/NuvioPlayerDiag( 6114): state=BUFFERING attempt=1 elapsedMs=68769 positionMs=22708 bufferedMs=22708 durationMs=22708 playWhenReady=false terminalError=none
-12-31 10:36:07.403 I/NuvioPlayerDiag( 6114): state=READY attempt=1 elapsedMs=69881 positionMs=22708 bufferedMs=22708 durationMs=22708 playWhenReady=false terminalError=none
+Success
+package:com.mew.mobile.debug
+shot 88_FIX_run1
+1
+shot 88_FIX_run2
+1
+shot 89_FIX_orb_home
+content-desc="Open navigation, Home"
 EXIT=0
