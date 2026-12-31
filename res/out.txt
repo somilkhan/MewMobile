@@ -1,38 +1,36 @@
 NOTFOUND 'Premiere'
-shot 70_hub_Premiere
-"hero":{"style":"classic"} "nav":{"style":"classic"} "details":{"hero":"magazine","body":"classic"} "cards":{"style":"classic"} 
-shot 70_home_Premiere
-FIXED-back
-shot 71_home_Premiere_after_restart
-"hero":{"style":"classic"} "nav":{"style":"classic"} "details":{"hero":"magazine","body":"classic"} "cards":{"style":"classic"} 
-tapx 'Glass' at 662 970
-shot 70_hub_Glass
+shot 76_hub_Premiere
 "hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
-shot 70_home_Glass
+shot 76_home_Premiere
+FG-relaunch
+shot 77_home_Premiere_after_restart
+"hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
 NOTFOUND 'Midnight'
-shot 70_hub_Midnight
+shot 76_hub_Midnight
 "hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
-shot 70_home_Midnight
+shot 76_home_Midnight
 NOTFOUND 'Reset look to default'
-shot 72_reset_dialog
-content-desc="Signal (Season 1-2) 2016-26 [Hindi – Korean] NETFLIX Korean Drama 720p 1080p – WEB-DL"
-text="Signal (Season 1-2) 2016-26 [Hindi – Korean] NETFLIX Korean Drama 720p 1080p – WEB-DL"
-content-desc="The Åre Murders (Season 1 – 2) 2025 – 26 [Hindi – English] NETFLIX Series 720p 1080p – WEB-DL"
-text="The Åre Murders (Season 1 – 2) 2025 – 26 [Hindi – English] NETFLIX Series 720p 1080p – WEB-DL"
-content-desc="The Great Indian Kapil Show (Season 5) 2026 [Hindi] NETFLIX Drama (S05 Ep14 Added) 480p 720p 1080p – WEB-DL"
-text="The Great Indian Kapil Show (Season 5) 2026 [Hindi] NETFLIX Drama (S05 Ep14 Added) 480p 720p 1080p – WEB-DL"
-text="Hotstar"
-content-desc="See all in Hotstar"
+shot 78_reset_dialog
+content-desc="Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-Teleugu) TELESYNC V4 480p [600MB] || 720p [1.6GB] || 1080p [3.2GB]"
+text="Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-Teleugu) TELESYNC V4 480p [600MB] || 720p [1.6GB] || 1080p [3.2GB]"
+content-desc="Harry Potter (Season 1) [E02 Added] Dual Audio (English-Hindi) WEB-DL MSubs 480p [210MB] || 720p [560MB] || 1080p [1.3GB]"
+text="Harry Potter (Season 1) [E02 Added] Dual Audio (English-Hindi) WEB-DL MSubs 480p [210MB] || 720p [560MB] || 1080p [1.3GB]"
+content-desc="Tantara (Season 1) Multi Audio {Hindi-English-Korean} WeB-DL 480p [180MB] || 720p [330MB] || 1080p [1.4GB]"
+text="Tantara (Season 1) Multi Audio {Hindi-English-Korean} WeB-DL 480p [180MB] || 720p [330MB] || 1080p [1.4GB]"
+text="Moviesmod · Latest Web Series"
+content-desc="See all in Moviesmod · Latest Web Series"
 NOTFOUND 'Reset'
-shot 73_after_reset
-content-desc="Signal (Season 1-2) 2016-26 [Hindi – Korean] NETFLIX Korean Drama 720p 1080p – WEB-DL"
-text="Signal (Season 1-2) 2016-26 [Hindi – Korean] NETFLIX Korean Drama 720p 1080p – WEB-DL"
-content-desc="The Åre Murders (Season 1 – 2) 2025 – 26 [Hindi – English] NETFLIX Series 720p 1080p – WEB-DL"
-text="The Åre Murders (Season 1 – 2) 2025 – 26 [Hindi – English] NETFLIX Series 720p 1080p – WEB-DL"
-content-desc="The Great Indian Kapil Show (Season 5) 2026 [Hindi] NETFLIX Drama (S05 Ep14 Added) 480p 720p 1080p – WEB-DL"
-text="The Great Indian Kapil Show (Season 5) 2026 [Hindi] NETFLIX Drama (S05 Ep14 Added) 480p 720p 1080p – WEB-DL"
+shot 78_after_reset
+content-desc="Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-Teleugu) TELESYNC V4 480p [600MB] || 720p [1.6GB] || 1080p [3.2GB]"
+text="Avengers: Doomsday (2026) Multi Audio (Hindi-English-Tamil-Teleugu) TELESYNC V4 480p [600MB] || 720p [1.6GB] || 1080p [3.2GB]"
+content-desc="Harry Potter (Season 1) [E02 Added] Dual Audio (English-Hindi) WEB-DL MSubs 480p [210MB] || 720p [560MB] || 1080p [1.3GB]"
+text="Harry Potter (Season 1) [E02 Added] Dual Audio (English-Hindi) WEB-DL MSubs 480p [210MB] || 720p [560MB] || 1080p [1.3GB]"
+content-desc="Tantara (Season 1) Multi Audio {Hindi-English-Korean} WeB-DL 480p [180MB] || 720p [330MB] || 1080p [1.4GB]"
+text="Tantara (Season 1) Multi Audio {Hindi-English-Korean} WeB-DL 480p [180MB] || 720p [330MB] || 1080p [1.4GB]"
 AFTER-RESET
-mew_studio_payload_1">{"hero":{"style":"filmstrip"},"cards":{"style":"caption_strip"},"nav":{"style":"icon_dock"},"details":{"hero":"immersive_sheet","body":"grouped_cards"},"meta":{"layout":"chip_row"},"motion":{"intensity":"standard"},"ui":{"migrationLevel":1},"presets":[{"id":"look-1798683213685","name":"My look 1","createdAtMillis":1798683213685,"legacy":{"originalBanner":false,"posterArtHero"
-shot 74_home_after_reset
-shot 75_home_after_reset_restart
+"hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
+shot 79_home_after_reset
+FG-relaunch
+shot 79_home_after_reset_restart
+"hero":{"style":"filmstrip"} "cards":{"style":"caption_strip"} "nav":{"style":"icon_dock"} "details":{"hero":"immersive_sheet","body":"grouped_cards"} 
 EXIT=0
