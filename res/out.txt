@@ -1,14 +1,1 @@
-tapx 'MovieBox [Original]' at 1305 806
-PLAYING 3 s
-PLAYING 11 s
-PLAYING 21 s
-STOPPED 22 s
-STOPPED 22 s
-STOPPED 22 s
-12-31 02:02:39.674 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=img1.hscow.com,port=-1,loopback=false audioSource=false mime=application/x-mpegURL startPositionMs=0
-12-31 02:02:40.210 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=macdn.aoneroom.com,port=-1,loopback=false audioSource=false mime=video/mp4 startPositionMs=0
-12-31 02:02:42.768 I/NuvioPlayerDiag(26562): firstFrame attempt=1 elapsedMs=2557 positionMs=0
-12-31 02:02:42.788 I/NuvioPlayerDiag(26562): state=READY attempt=1 elapsedMs=2575 positionMs=539 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
-12-31 02:03:35.205 I/NuvioPlayerDiag(26562): firstFrame attempt=1 elapsedMs=54995 positionMs=0
-12-31 02:03:35.319 I/NuvioPlayerDiag(26562): state=READY attempt=1 elapsedMs=55108 positionMs=0 bufferedMs=22666 durationMs=22708 playWhenReady=true terminalError=none
 EXIT=0
