@@ -74,3 +74,10 @@ Skills: curated skills.sh skills on branch tools/agent-skills (.agents/skills/EX
 - cs3 d148ce7d0 (APK 52883417501 = 075eb7ca6 + docs). Two integration bugs fixed and device-verified: failover provider rotation, stale URL re-prepare after a switch. Details in RECORD.md.
 - Verified: failover → playback (MoviesDrive), error-screen Sources, subtitle labels, series + next episode, CineStream + MoviesDrive playback with seek. Bollyflix/Moviesmod/VegaMovies have no playable own links from CI (provider-side).
 - PR #101 ready for merge (not merged).
+
+## 2026-12-31 09:25 IST — lead: PR #101 MERGED into enhanced (c7b5200a8)
+Head d148ce7d0; CI build checks green (runs 52894164826, 52894164831); device-verified by cs_qa (APK 52883417501).
+validate_pr_body waived by lead (template not applicable). Lead reviewed failover rotation diff (0f3d6e930..d148ce7d0).
+Open CloudStream items: process-global registry on profile switch; low items in docs/architecture/cloudstream.md;
+only 2 providers verified for playback (Bollyflix/Moviesmod/VegaMovies links failing provider-side from CI network).
+Next: upstream merges enhanced into PR #102; Studio v2 branches (settings, designs) in progress.
