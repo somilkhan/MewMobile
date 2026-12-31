@@ -69,3 +69,8 @@ Skills: curated skills.sh skills on branch tools/agent-skills (.agents/skills/EX
 | studio_settings | feature/mew-studio-v2 (settings/mew/studio/** UI, hub merge, preview) | unified entry + stable preview |
 | studio_designs | feature/mew-studio-v2 (home/details composables, studio/model/MewStudioHero.kt etc.) | distinct variants + hero selector |
 | upstream_sync | upstream/sync-20261231 | PR #102 return items |
+
+## 2026-12-31 09:00 IST — cs3 QA (cs_qa_engineer)
+- cs3 d148ce7d0 (APK 52883417501 = 075eb7ca6 + docs). Two integration bugs fixed and device-verified: failover provider rotation, stale URL re-prepare after a switch. Details in RECORD.md.
+- Verified: failover → playback (MoviesDrive), error-screen Sources, subtitle labels, series + next episode, CineStream + MoviesDrive playback with seek. Bollyflix/Moviesmod/VegaMovies have no playable own links from CI (provider-side).
+- PR #101 ready for merge (not merged).

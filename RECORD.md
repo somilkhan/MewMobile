@@ -58,3 +58,29 @@ Inconclusive: seekbar tap-to-seek.
 ### Next agent checklist
 - Verify the cs3 engineer's APK on device: items 1–4 above, then re-run the E2E list.
 - Then merge cs3 into feature/mew-enhance (no force-push) and confirm CI is green.
+
+## 2026-12-31 cs3 QA pass (cs_qa_engineer). APKs 52867917704 (0f3d6e930) then 52883417501 (075eb7ca6). Emulator API 34, harness runs 52841591357 / 52885374785 / current
+Screenshots: ci/emu-out3 `cs3v/` (075eb7ca6) and earlier `res`-era commits for 0f3d6e930.
+
+### Integration bugs found and fixed on cs3
+1. Failover spent all 5 attempts on one dead provider ("same provider first"). Fixed in b22146cbd: rotate after 2 failures per provider (`MEW_SOURCE_FAILOVER_SAME_PROVIDER_LIMIT`). Test: `MewSourceFailoverTest.providerThatKeepsFailingIsRotatedOut`. VERIFIED on device, 075eb7ca6: a Bollyflix Interstellar start went Bollyflix 1/5, 2/5 → CineStream 3/5 → MoviesDrive 4/5 → CineStream 5/5. A MoviesDrive start went MoviesDrive ×2 → CineStream → Bollyflix → CineStream.
+2. After a source switch, the player first re-prepared the previous (failed) URL with the new MIME type and headers. Fixed in b22146cbd (playReplacementSource, test `PlayerSourceFallbackTest.replacementBeforePlaybackStartedKeepsTheResumePosition`) and in 075eb7ca6 (switchToSource, switchToEpisodeStream). VERIFIED on device: every `prepare begin` after a switch has a new host (logcat NuvioPlayerDiag, 3 failover runs).
+
+### Device results on 075eb7ca6
+- (a) Pre-first-frame failover ending in playback is VERIFIED. VegaMovies "Hello Kadhal" started on a MoviesDrive link (max.indexserver.shop, HTTP 4xx), then "trying MoviesDrive (2/5)" moved to cloud-dl workers.dev: firstFrame after 8.0 s, READY, duration 7293 s, position advancing 4→69 s.
+- Bollyflix and MoviesDrive Interstellar: every link returned HTTP 4xx/5xx (GDFlix/Hub-Cloud workers.dev, linkmove.spacemb.site). This is provider-side. After the 5-attempt budget, the app falls back to mpv and then shows the error screen. Screenshot: cs3v/bf_21.
+- (c) The error screen shows the Go back and Sources buttons. Sources opens the panel with the Bollyflix, CineStream and MoviesDrive tabs (cs3v/sources_panel). VERIFIED on both APKs.
+- (d) Playback with frames advancing plus a seek:
+  - CineStream Interstellar and Breaking Bad S2E2: 280→343 s (0f3d6e930).
+  - MoviesDrive "Avengers: Doomsday" (r2.dev): 75→84 s, then a seek to 157 s, then 170 s (cs3v/Bollyflix_play, cs3v/Bollyflix_seek).
+  - MoviesDrive "Hello Kadhal" (workers.dev, above).
+  - Bollyflix, Moviesmod and VegaMovies produced no playable link of their own from the CI network: Bollyflix returns HTTP 500 on all links, Moviesmod search timed out after 30 s / 0 links, and VegaMovies' own loadLinks returned 0 (its titles play through MoviesDrive). So two distinct providers are verified for playback. A third is blocked provider-side.
+- (b) Subtitle labels read "CineStream / English / OpenSubtitles · VTT · n". VERIFIED on 0f3d6e930.
+- (e) Series flow is VERIFIED: details → seasons → S2 "13 of 13" → Grilled plays → the Next Episode card opens S2E3 streams.
+- (f) posterHeaders: not observed. Bollyflix, VegaMovies and Moviesmod catalog posters all load without headers (cs3v/discover).
+- Observation (open, low): the user-configurable "Time for a source to start" (15 s by default) can cut a working HLS source. CineStream img1.hscow.com had reported tracks at +12 s but was failed over at +14 s on the slow emulator. Not changed; it is the user's setting.
+- Environment: ANRs during playback come from emulator swiftshader (RenderThread in qemu_pipe_read), not from the app.
+
+### Architecture review (docs/architecture/cloudstream.md, d148ce7d0)
+- Fixed: #1 profile hooks, #3 lock nesting, #4 delisted plugins and version -1, #6 detail-page routing (96ac8486b).
+- Partly fixed: #2 registry still process-global on profile switch, #5 remaining low items.
