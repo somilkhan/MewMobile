@@ -1,15 +1,32 @@
-tapx 'Sources' at 1200 802
+tapx 'CineStream · CS3' at 2014 346
 text="Sources"
 text="Close"
 text="Interstellar"
-content-desc="Refresh streams"
 text="All"
 text="Bollyflix · CS3"
 text="CineStream · CS3"
 text="MoviesDrive · CS3"
 content-desc="More sources"
-text="GDFlix[CF] Interstellar (2014) IMAX {Hindi-English} 1080p HQ BluRay ESub [BollyFlix].mkv[14.65GB | Views : 2339] · 1080p"
-text="Playing"
-text="GDFlix[CF] Interstellar (2014) IMAX {Hindi-English} 1080p HQ BluRay ESub [BollyFlix].mkv[14.65GB | Views : 2339] · 1080p"
-text="GDFlix[Direct] Interstellar (2014) IMAX {Hindi-English} 1080p (10bit) BluRay ESub [BollyFlix].mkv[4.01GB | Views : 6231] · 1080p"
+text="Castle Auto (USE VLC)"
+text="MovieBlast(Multi Audio) · 720p"
+text="&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;&#120313;&#120310;&#120325;[&#1202
+first=
+tapx '' at 1200 540
+t=8s 
+t=28s 
+t=47s 
+t=62s 
+t=76s 
+t=91s 
+t=105s 
+t=119s 
+t=133s 
+t=148s 
+12-31 01:23:11.305 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=production.shrill-hat-9db8ddad.wogin499185429.workers.dev,port=-1,loopback=false audioSource=false mime=application/x-mpegURL startPositionMs=0
+12-31 01:23:11.325 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=20 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:23:12.430 I/NuvioPlayerDiag(22438): prepare begin attempt=1 source=scheme=https,host=img1.hscow.com,port=-1,loopback=false audioSource=false mime=application/x-mpegURL startPositionMs=0
+12-31 01:23:12.433 I/NuvioPlayerDiag(22438): state=BUFFERING attempt=1 elapsedMs=4 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 01:23:16.213 I/NuvioPlayerDiag(22438): firstFrame attempt=1 elapsedMs=3784 positionMs=0
+12-31 01:23:16.216 I/NuvioPlayerDiag(22438): state=READY attempt=1 elapsedMs=3786 positionMs=21 bufferedMs=8591 durationMs=10082076 playWhenReady=true terminalError=none
+12-31 01:23:16.425 I/NuvioPlayerDiag(22438): isPlaying=true attempt=1 elapsedMs=3995 positionMs=84
 EXIT=0
