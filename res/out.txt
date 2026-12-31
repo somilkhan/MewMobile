@@ -1,27 +1,11 @@
-STOPPED 22 s
-12-31 23:19:06.201 I/MewSourceFailover( 8033): Source failed before the first frame, trying CineStream (2/5)
-12-31 23:19:07.430 I/NuvioPlayerDiag( 8033): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 23:19:11.018 E/NuvioPlayerDiag( 8033): error attempt=1 elapsedMs=3584 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
-12-31 23:19:11.550 I/MewSourceFailover( 8033): Source failed before the first frame, trying CineStream (3/5)
-12-31 23:19:12.836 I/NuvioPlayerDiag( 8033): prepare begin attempt=1 source=scheme=https,host=macdn.aoneroom.com,port=-1,loopback=false audioSource=false mime=video/mp4 startPositionMs=0
-12-31 23:19:15.936 I/NuvioPlayerDiag( 8033): state=READY attempt=1 elapsedMs=3100 positionMs=0 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
-shot p_opp
 tapx 'Search' at 477 196
-rowcard 207 2250 Kuriyan_Jawan_Baapu_Preshaan_2_(2025)_Punjabi_Full_Movie_WEB
-shot d_jaw
-tapx 'Play' at 849 640
-== Jawan / VegaMovies · CloudStream:
-STOPPED 22 s
-12-31 23:21:27.341 I/NuvioPlayerDiag( 8033): state=READY attempt=1 elapsedMs=134505 positionMs=0 bufferedMs=1728 durationMs=22708 playWhenReady=true terminalError=none
-shot p_jaw
-STOPPED 22 s
-12-31 23:24:09.283 I/MewSourceFailover( 8033): Source failed before the first frame, trying CineStream (3/5)
-12-31 23:24:10.528 I/NuvioPlayerDiag( 8033): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
-12-31 23:24:14.016 E/NuvioPlayerDiag( 8033): error attempt=1 elapsedMs=3486 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
-12-31 23:24:14.530 I/MewSourceFailover( 8033): Source failed before the first frame, trying CineStream (4/5)
-12-31 23:24:14.858 I/NuvioPlayerDiag( 8033): prepare begin attempt=1 source=scheme=https,host=macdn.aoneroom.com,port=-1,loopback=false audioSource=false mime=video/mp4 startPositionMs=0
-12-31 23:24:16.492 I/NuvioPlayerDiag( 8033): state=READY attempt=1 elapsedMs=1634 positionMs=0 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
-shot p_ani
-OK=0
-FATAL=0
+rowcard 207 1010 Animal_(2023)_Hindi_Full_Movie_NF_WEB-DL_480p_[450MB]_|_720p
+tapx 'Play' at 574 1614
+PLAYING 0 s
+shot 34_vod_paused
+PAUSED 0 s
+shot 35_thumb_middrag
+shot 36_thumb_after
+PAUSED 14 s
+PAUSED 14 s
 EXIT=0
