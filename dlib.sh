@@ -36,3 +36,8 @@ up3(){ for i in 1 2 3; do adb shell input swipe 540 900 540 2100 500; sleep 1; d
 hs(){ setp "$@" >/dev/null 2>&1; launch 4; waitfor "Continue Watching" 45 >/dev/null; sleep 8; up3; sleep 4; up3
   dump; grep -q "Finding stream source" u.xml && { adb shell input keyevent 4; sleep 3; echo WARN-played; }
   echo "cwY=$(cwy)"; }
+onhome(){ dump; grep -q 'Home source' u.xml; }
+fixhome(){ onhome || { adb shell input keyevent 4; sleep 3; onhome || { adb shell input keyevent 4; sleep 3; }; echo FIXED-back; }; }
+sw(){ adb shell input swipe 540 $1 540 $2 ${3:-500}; sleep 2; fixhome; }
+up3(){ for i in 1 2 3; do sw 900 2100; done; sleep 2; }
+hs(){ setp "$@" >/dev/null 2>&1; launch 4; waitfor "Home source" 45 >/dev/null; sleep 8; up3; sleep 4; up3; echo "cwY=$(cwy)"; }
