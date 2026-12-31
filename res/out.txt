@@ -1,20 +1,29 @@
-cwY=825
-shot hero_08_Banner_strip
-FIXED-back
 cwY=1545
-shot cards_Caption_overlay
-FIXED-back
+shot nav_Docked_bar
 cwY=1545
-shot cards_Progress
+shot nav_Side_rail
 cwY=1545
-shot cards_Art_only
-cwY=1545
-cwY=1545
-shot nav_Classic
-cwY=1545
-shot nav_Split_search
-cwY=1545
-shot nav_Expanding_label
-cwY=1545
-shot nav_Icon_dock
-EXIT=0
+shot nav_Orb
+heroEnabled&quot;:false
+/tmp/cs.xml: 1 file pushed, 0 skipped. 6.5 MB/s (580 bytes in 0.000s)
+cwY=179
+shot hero_01_Off
+heroEnabled&quot;:false
+/tmp/cs.xml: 1 file pushed, 0 skipped. 5.3 MB/s (580 bytes in 0.000s)
+cwY=1833
+shot hero_11_ShowHeroOFF_plus_Cinematic
+heroEnabled&quot;:true
+/tmp/cs.xml: 1 file pushed, 0 skipped. 9.3 MB/s (579 bytes in 0.000s)
+        TOTAL   342765   317136    12968        0   466928   133422   102303    27081
+            Graphics:        0                              0
+           TOTAL PSS:   342765            TOTAL RSS:   466928      TOTAL SWAP (KB):        0
+adb: device offline
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+shot hero_10_Mosaic
+adb: device 'emulator-5554' not found
+- waiting for device -
+EXIT=124
