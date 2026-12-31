@@ -23,12 +23,14 @@ import com.nuvio.app.features.library.toLibraryItem
 import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
 import kotlinx.coroutines.launch
 
-/** True when the user picked one of the Studio heroes (HH-05..12) and Home isn't forced upstream. */
+/** True when the user picked one of the Studio heroes; wins over Card style / trailers / heroEnabled. */
 @Composable
-internal fun mewHomeStudioHeroActive(): Boolean {
-    val studio = LocalMewStudio.current
-    return !studio.context.upstreamHeroActive && studio.hero.style.isStudioHero
-}
+internal fun mewHomeStudioHeroActive(): Boolean = LocalMewStudio.current.hero.style.isStudioHero
+
+/** The one hero selector (Off / Default / Mew style) for Home, from Studio + the upstream flag. */
+@Composable
+internal fun mewHomeHeroSelection(upstreamHeroEnabled: Boolean): com.nuvio.app.features.settings.MewHeroSelection =
+    com.nuvio.app.features.settings.resolveMewHeroSelection(LocalMewStudio.current.hero.style, upstreamHeroEnabled)
 
 /** Home hero slot for the Studio heroes; actions mirror the Mew hero (play = open, save = library). */
 @Composable

@@ -71,6 +71,7 @@ import com.nuvio.app.features.home.components.homePosterImages
 import com.nuvio.app.features.home.components.toPrefetchTarget
 import com.nuvio.app.features.library.LocalLibraryMembershipLookup
 import com.nuvio.app.features.settings.MewCardStyle
+import com.nuvio.app.features.settings.canonical
 import com.nuvio.app.features.settings.MewCardTitleLines
 import com.nuvio.app.features.settings.MewMetaLayout
 import com.nuvio.app.features.settings.MewRowHeaderStyle
@@ -144,8 +145,8 @@ internal fun MewHomeStudioCatalogRow(
     PosterRowImagePrefetchEffect(state = rowState, targets = prefetch)
     val knobs = rows.cardKnobs()
     val library = LocalLibraryMembershipLookup.current
-    // Lite turns the Ambient glow off (HC-05) but keeps the caption treatment.
-    val effectiveCardStyle = if (cardStyle == MewCardStyle.Ambient && studio.motion.lite) MewCardStyle.CaptionStrip else cardStyle
+    // v2: merged styles render as their canonical sibling; Lite drops the Glass glow inside the card.
+    val effectiveCardStyle = cardStyle.canonical()
     val card: MewRowCard = { item, cardModifier, onClick ->
         val watched = WatchingState.isPosterWatched(watchedKeys = watchedKeys, item = item, fullyWatchedSeriesKeys = fullyWatchedSeriesKeys)
         val click = onClick ?: onPosterClick?.let { { it(item) } }

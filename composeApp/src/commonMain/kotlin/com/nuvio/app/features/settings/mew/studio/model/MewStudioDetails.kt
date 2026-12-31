@@ -30,6 +30,8 @@ internal enum class MewDetailsHeroStyle(override val id: String) : MewStableEnum
     FixedBackdrop("fixed_backdrop"),
     /** DH-08 */
     ColorField("color_field"),
+    /** DH-09 Magazine: poster as a cover with a serif masthead and cover lines */
+    Magazine("magazine"),
     ;
 }
 

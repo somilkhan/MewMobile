@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mew Studio v2 designs: hero selector + distinct variants -->
+    <string name="mew_v2_hh_off">Off</string>
+    <string name="mew_v2_hh_off_desc">No hero. Home opens straight on your rows.</string>
+    <string name="mew_v2_hh_cinematic">Cinematic</string>
+    <string name="mew_v2_hh_cinematic_desc">Full-bleed backdrop with the title logo; the logo shrinks away as you scroll.</string>
+    <string name="mew_v2_hh_poster_card">Poster card</string>
+    <string name="mew_v2_hh_poster_card_desc">Backdrop band with a raised info card and the poster overlapping its edge.</string>
+    <string name="mew_v2_hh_carousel3d">3D carousel</string>
+    <string name="mew_v2_hh_carousel3d_desc">Posters on a cover-flow ring; neighbours tilt away, the caption sits centred below.</string>
+    <string name="mew_v2_hh_spotlight">Spotlight</string>
+    <string name="mew_v2_hh_spotlight_desc">Type first: a huge title on a colour wash, with a slim artwork ribbon.</string>
+    <string name="mew_v2_hh_billboard">Billboard</string>
+    <string name="mew_v2_hh_billboard_desc">Slow Ken Burns backdrop, centred logo and letterbox; tap the logo for details.</string>
+    <string name="mew_v2_hh_banner_strip">Banner strip</string>
+    <string name="mew_v2_hh_banner_strip_desc">A short row of wide banners, so your rows are on screen right away.</string>
+
+    <string name="mew_v2_hc_title_under">Title under</string>
+    <string name="mew_v2_hc_title_under_desc">Poster with the title and one line of details beneath it.</string>
+    <string name="mew_v2_hc_glass">Glass</string>
+    <string name="mew_v2_hc_glass_desc">Rounded art with a frosted caption panel and a soft colour glow.</string>
+    <string name="mew_v2_hc_backdrop">Backdrop</string>
+    <string name="mew_v2_hc_backdrop_desc">Wide 16:9 artwork with the title logo on a side shade.</string>
+    <string name="mew_v2_hc_progress">Progress</string>
+    <string name="mew_v2_hc_progress_desc">Wide card led by a bold progress bar and the time you have left.</string>
+
+    <string name="mew_v2_nv_dock_desc">A compact icon-only dock that hugs its icons.</string>
+    <string name="mew_v2_nv_docked">Docked bar</string>
+    <string name="mew_v2_nv_docked_desc">A full-width bar on the bottom edge with labels and an accent line.</string>
+    <string name="mew_v2_nv_expanding">Expanding label</string>
+    <string name="mew_v2_nv_expanding_desc">Icons only; the selected tab grows into an icon and label capsule.</string>
+    <string name="mew_v2_nv_rail">Side rail</string>
+    <string name="mew_v2_nv_rail_desc">A vertical floating rail in the bottom corner.</string>
+
+    <string name="mew_v2_dh_magazine">Magazine</string>
+    <string name="mew_v2_dh_magazine_desc">The poster as a magazine cover with a serif masthead and cover lines.</string>
+</resources>

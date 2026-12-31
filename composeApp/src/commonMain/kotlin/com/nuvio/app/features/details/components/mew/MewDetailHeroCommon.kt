@@ -91,6 +91,7 @@ internal fun MewDetailHero(style: MewDetailsHeroStyle, args: MewDetailHeroArgs) 
         MewDetailsHeroStyle.Gallery -> MewDetailHeroGallery(args)
         MewDetailsHeroStyle.FixedBackdrop -> MewDetailHeroFixedBackdrop(args)
         MewDetailsHeroStyle.ColorField -> MewDetailHeroColorField(args)
+        MewDetailsHeroStyle.Magazine -> MewDetailHeroMagazine(args)
     }
 }
 

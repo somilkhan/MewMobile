@@ -16,15 +16,25 @@ internal enum class MewNavStyle(override val id: String) : MewStableEnum {
     Classic("classic"),
     /** NV-01 */
     SplitSearch("split_search"),
-    /** NV-02 */
+    /** NV-02 v2: compact icon-only dock that hugs its icons */
     IconDock("icon_dock"),
-    /** NV-03 */
+    /** NV-03 v2 "Docked bar": full-width bar on the bottom edge with a top accent line */
     MinimalUnderline("minimal_underline"),
     /** NV-04 */
     Orb("orb"),
-    /** NV-05 */
+    /** NV-05 (v2: merged into [SplitSearch]; kept for stored values) */
     ProfileEnd("profile_end"),
+    /** NV-06 Expanding label: icon-only pill whose selected tab grows into an icon + label capsule */
+    ExpandingLabel("expanding_label"),
+    /** NV-07 Side rail: vertical floating rail at the bottom corner */
+    SideRail("side_rail"),
     ;
+}
+
+/** v2: trivially-different nav styles render as their canonical sibling. */
+internal fun MewNavStyle.canonical(): MewNavStyle = when (this) {
+    MewNavStyle.ProfileEnd -> MewNavStyle.SplitSearch
+    else -> this
 }
 
 internal object MewNavStyleSerializer : MewLenientEnumSerializer<MewNavStyle>(

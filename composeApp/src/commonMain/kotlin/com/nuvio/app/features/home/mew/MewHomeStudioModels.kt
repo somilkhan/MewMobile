@@ -17,6 +17,8 @@ import com.nuvio.app.features.settings.MewHeroHeight
 import com.nuvio.app.features.settings.MewHeroItemsCount
 import com.nuvio.app.features.settings.MewHeroPageIndicator
 import com.nuvio.app.features.settings.MewHeroStyle
+import com.nuvio.app.features.settings.canonical
+import com.nuvio.app.features.settings.isMewStudioStyle
 import com.nuvio.app.features.settings.MewMetaLayout
 import com.nuvio.app.features.settings.MewNavStyle
 import com.nuvio.app.features.settings.MewRowItemCap
@@ -27,19 +29,23 @@ import com.nuvio.app.features.settings.MewTopTen
 
 // ---------------------------------------------------------------- Hero
 
-/** Hero styles rendered by the Studio hero (HH-05..12). Classic and the legacy tiles stay upstream. */
+/**
+ * Hero styles rendered by the Studio hero. Classic and the legacy tiles stay upstream. Independent of
+ * the upstream "Show hero" switch: a Mew style renders even when that switch is off (v2 selector).
+ */
 internal val MewHeroStyle.isStudioHero: Boolean
-    get() = this in MEW_STUDIO_HERO_STYLES
+    get() = isMewStudioStyle
 
+/** Canonical, picker-visible Mew hero styles; each is a different composition (v2). */
 internal val MEW_STUDIO_HERO_STYLES: List<MewHeroStyle> = listOf(
-    MewHeroStyle.PeekCarousel,
-    MewHeroStyle.SplitSpotlight,
-    MewHeroStyle.LogoStage,
-    MewHeroStyle.Filmstrip,
-    MewHeroStyle.Mosaic,
-    MewHeroStyle.Marquee,
-    MewHeroStyle.Editorial,
-    MewHeroStyle.LogoCollapse,
+    MewHeroStyle.Marquee,        // Cinematic: full-bleed backdrop + logo that collapses on scroll
+    MewHeroStyle.SplitSpotlight, // Poster card: backdrop band + elevated info card with overlapping poster
+    MewHeroStyle.PeekCarousel,   // 3D carousel: cover-flow portrait posters, centred caption
+    MewHeroStyle.Editorial,      // Spotlight: text-forward, giant type on a colour wash, art ribbon
+    MewHeroStyle.LogoStage,      // Billboard: Ken Burns backdrop, centred logo, letterbox, tap to reveal
+    MewHeroStyle.BannerStrip,    // Banner strip: short row of wide banners, rows visible immediately
+    MewHeroStyle.Filmstrip,      // Filmstrip: backdrop with a thumbnail strip selector
+    MewHeroStyle.Mosaic,         // Mosaic: static collage grid
 )
 
 /** Legacy-mapped tiles (HH-01..04): selecting one writes the legacy switch. */
@@ -48,7 +54,7 @@ internal val MewHeroStyle.isLegacyHero: Boolean
         this == MewHeroStyle.PosterArt || this == MewHeroStyle.Showcase
 
 /** Variants that page through items (and therefore use auto-advance + an indicator). */
-internal val MewHeroStyle.pages: Boolean get() = isStudioHero && this != MewHeroStyle.Mosaic
+internal val MewHeroStyle.pages: Boolean get() = isStudioHero && canonical() != MewHeroStyle.Mosaic
 
 internal const val MEW_HOME_HERO_DEFAULT_INTERVAL_MS = 5_500L
 
@@ -79,25 +85,25 @@ internal data class MewHomeHeroKnobs(
 )
 
 /** Indicator each variant uses when the knob is left on "Variant default". */
-internal fun MewHeroStyle.defaultIndicator(): MewHeroPageIndicator = when (this) {
-    MewHeroStyle.Marquee -> MewHeroPageIndicator.Bars
+internal fun MewHeroStyle.defaultIndicator(): MewHeroPageIndicator = when (canonical()) {
+    MewHeroStyle.Marquee, MewHeroStyle.BannerStrip -> MewHeroPageIndicator.Bars
     MewHeroStyle.Editorial, MewHeroStyle.SplitSpotlight -> MewHeroPageIndicator.Counter
     MewHeroStyle.Filmstrip, MewHeroStyle.Mosaic -> MewHeroPageIndicator.None
     else -> MewHeroPageIndicator.Dots
 }
 
 /** Metadata layout each variant uses when the meta layout is Classic (IA §5.4 compat). */
-internal fun MewHeroStyle.defaultMetaLayout(): MewMetaLayout = when (this) {
+internal fun MewHeroStyle.defaultMetaLayout(): MewMetaLayout = when (canonical()) {
     MewHeroStyle.Marquee -> MewMetaLayout.DotLine
     MewHeroStyle.Editorial -> MewMetaLayout.TwoTier
-    MewHeroStyle.PeekCarousel, MewHeroStyle.Mosaic, MewHeroStyle.Filmstrip -> MewMetaLayout.Minimal
+    MewHeroStyle.PeekCarousel, MewHeroStyle.Mosaic, MewHeroStyle.Filmstrip, MewHeroStyle.BannerStrip -> MewMetaLayout.Minimal
     MewHeroStyle.SplitSpotlight -> MewMetaLayout.IconRail
     MewHeroStyle.LogoStage -> MewMetaLayout.ChipRow
     else -> MewMetaLayout.DotLine
 }
 
 /** CTA each variant uses when the CTA knob is on "Variant default". */
-internal fun MewHeroStyle.defaultCta(): MewHeroCta = when (this) {
+internal fun MewHeroStyle.defaultCta(): MewHeroCta = when (canonical()) {
     MewHeroStyle.Mosaic, MewHeroStyle.Filmstrip -> MewHeroCta.PlayOnly
     else -> MewHeroCta.PlayAndInfo
 }
@@ -111,7 +117,7 @@ internal fun MewHomeHeroKnobs.resolvedCta(variant: MewHeroStyle): MewHeroCta =
 /** Space-constrained variants cap the meta layout to one line (Peek/Mosaic → Minimal). */
 internal fun MewHomeHeroKnobs.resolvedMetaLayout(variant: MewHeroStyle): MewMetaLayout {
     val requested = if (meta == MewMetaLayout.Classic) variant.defaultMetaLayout() else meta
-    val compact = variant == MewHeroStyle.PeekCarousel || variant == MewHeroStyle.Mosaic
+    val compact = variant == MewHeroStyle.PeekCarousel || variant == MewHeroStyle.Mosaic || variant == MewHeroStyle.BannerStrip
     return if (compact && requested != MewMetaLayout.Minimal && requested != MewMetaLayout.DotLine) {
         MewMetaLayout.Minimal
     } else {
@@ -121,13 +127,15 @@ internal fun MewHomeHeroKnobs.resolvedMetaLayout(variant: MewHeroStyle): MewMeta
 
 /** Fraction of the viewport the hero takes, before min/max clamps. */
 internal fun MewHeroStyle.viewportFraction(height: MewHeroHeight): Float {
-    val base = when (this) {
+    val base = when (canonical()) {
         MewHeroStyle.Marquee, MewHeroStyle.LogoCollapse -> 0.74f
-        MewHeroStyle.Editorial, MewHeroStyle.LogoStage -> 0.70f
-        MewHeroStyle.PeekCarousel -> 0.58f
+        MewHeroStyle.LogoStage -> 0.70f
+        MewHeroStyle.Editorial -> 0.64f
+        MewHeroStyle.PeekCarousel -> 0.74f
         MewHeroStyle.Filmstrip -> 0.66f
         MewHeroStyle.Mosaic -> 0.52f
-        MewHeroStyle.SplitSpotlight -> 0.56f
+        MewHeroStyle.SplitSpotlight -> 0.62f
+        MewHeroStyle.BannerStrip -> 0.32f
         else -> 0.82f
     }
     return when (height) {
@@ -144,7 +152,12 @@ internal fun mewHomeHeroHeightDp(
     maxWidthDp: Float,
 ): Float {
     val raw = viewportHeightDp * variant.viewportFraction(height)
-    val min = if (variant == MewHeroStyle.Mosaic) 300f else 340f
+    val min = when (variant.canonical()) {
+        MewHeroStyle.BannerStrip -> 210f
+        MewHeroStyle.Mosaic -> 300f
+        MewHeroStyle.PeekCarousel, MewHeroStyle.SplitSpotlight -> 420f
+        else -> 340f
+    }
     val max = (maxWidthDp * 1.9f).coerceAtLeast(min + 1f).coerceAtMost(820f)
     return raw.coerceIn(min, max)
 }
@@ -190,15 +203,20 @@ internal fun MewMetaLayout.effectiveFor(item: MetaPreview): MewMetaLayout =
 
 // ---------------------------------------------------------------- Cards
 
-/** Card styles the Studio card renders (HC-01..06). */
+/** Canonical card styles the Studio card renders (v2: each a different composition). */
 internal val MEW_STUDIO_CARD_STYLES: List<MewCardStyle> = listOf(
-    MewCardStyle.CaptionOverlay,
-    MewCardStyle.CaptionStrip,
-    MewCardStyle.ArtOnly,
-    MewCardStyle.InfoCard,
-    MewCardStyle.Ambient,
-    MewCardStyle.MetaLine,
+    MewCardStyle.MetaLine,       // Title under: poster with title + one meta line beneath
+    MewCardStyle.CaptionOverlay, // Overlay: title on a scrim inside the poster
+    MewCardStyle.Ambient,        // Glass: rounded art, frosted inset caption, colour glow
+    MewCardStyle.BackdropTitle,  // Backdrop: wide 16:9 art with logo/title
+    MewCardStyle.Progress,       // Progress: wide art led by a thick progress bar + time left
+    MewCardStyle.InfoCard,       // Info card: poster + synopsis side by side
+    MewCardStyle.ArtOnly,        // Art only: clean poster, no labels
 )
+
+/** Styles that render a wide (landscape) card regardless of the poster shape setting. */
+internal val MewCardStyle.isWideCard: Boolean
+    get() = this == MewCardStyle.BackdropTitle || this == MewCardStyle.Progress || this == MewCardStyle.InfoCard
 
 /** Card subline knobs (RK-04 year + rating on the caption styles). */
 internal data class MewHomeCardKnobs(
@@ -245,19 +263,24 @@ internal const val MEW_HOME_WALL_ITEMS = 6
 
 // ---------------------------------------------------------------- Navigation
 
+/** Canonical nav styles (v2: each a different composition). */
 internal val MEW_STUDIO_NAV_STYLES: List<MewNavStyle> = listOf(
-    MewNavStyle.SplitSearch,
-    MewNavStyle.IconDock,
-    MewNavStyle.MinimalUnderline,
-    MewNavStyle.Orb,
-    MewNavStyle.ProfileEnd,
+    MewNavStyle.SplitSearch,      // Split: tab pill + detached search orb
+    MewNavStyle.ExpandingLabel,   // Expanding: icons, selected grows into icon + label
+    MewNavStyle.IconDock,         // Icon dock: compact centred icon-only dock
+    MewNavStyle.MinimalUnderline, // Docked bar: full-width bar on the bottom edge
+    MewNavStyle.SideRail,         // Side rail: vertical floating rail in the corner
+    MewNavStyle.Orb,              // Orb: one button that opens a list menu
 )
+
+/** Nav styles rendered by the Studio nav (canonical or merged). */
+internal val MewNavStyle.isStudioNav: Boolean get() = this != MewNavStyle.Classic
 
 /** Scroll behaviour of a Studio nav variant (MO-02); Classic keeps the pill where it is. */
 internal fun resolveMewNavScroll(style: MewNavStyle, behavior: MewNavPillBehavior): MewNavPillBehavior = when {
     behavior == MewNavPillBehavior.Classic -> MewNavPillBehavior.Pinned
     // The orb is already an orb; minimize-to-orb on it is meaningless (IA §5.7 compat).
-    style == MewNavStyle.Orb && behavior == MewNavPillBehavior.MinimizeToOrb -> MewNavPillBehavior.Pinned
+    (style == MewNavStyle.Orb || style == MewNavStyle.SideRail) && behavior == MewNavPillBehavior.MinimizeToOrb -> MewNavPillBehavior.Pinned
     else -> behavior
 }
 
