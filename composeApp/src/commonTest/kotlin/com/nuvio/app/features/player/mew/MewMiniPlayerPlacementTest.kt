@@ -2,6 +2,8 @@ package com.nuvio.app.features.player
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class MewMiniPlayerPlacementTest {
     @Test
@@ -31,5 +33,13 @@ class MewMiniPlayerPlacementTest {
     @Test
     fun headerClearanceIsBelowStatusBarBand() {
         assertEquals(64f, MewMiniPlayerPlacement.HeaderClearance.value)
+    }
+
+    @Test
+    fun failedOrSourcelessSessionsNeverHostTheMiniPlayer() {
+        assertTrue(MewMiniPlayerEligibility.canHost(errorMessage = null, activeSourceUrl = "https://cdn/x.m3u8"))
+        assertFalse(MewMiniPlayerEligibility.canHost(errorMessage = "All sources failed", activeSourceUrl = "https://cdn/x.m3u8"))
+        assertFalse(MewMiniPlayerEligibility.canHost(errorMessage = null, activeSourceUrl = ""))
+        assertFalse(MewMiniPlayerEligibility.canHost(errorMessage = null, activeSourceUrl = null))
     }
 }

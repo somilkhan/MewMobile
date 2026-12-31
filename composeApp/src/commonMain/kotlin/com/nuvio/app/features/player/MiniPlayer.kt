@@ -136,7 +136,8 @@ object MiniPlayerController {
 }
 
 internal fun PlayerScreenRuntime.canHandOffToMiniPlayer(): Boolean =
-    MiniPlayerController.hostedRuntime === this && !isMiniPresentation
+    MiniPlayerController.hostedRuntime === this && !isMiniPresentation &&
+        mewCanHostMiniPlayer() // Mew hook
 
 internal fun PlayerScreenRuntime.handOffToMiniPlayer(): Boolean {
     if (!canHandOffToMiniPlayer()) return false
@@ -199,6 +200,7 @@ fun MiniPlayerHost(
             MiniPlayerController.close()
         }
     }
+    MewCloseFailedMiniPlayer(mini) // Mew hook
     key(route.launchId) {
         MiniPlayerFrame(
             route = route,

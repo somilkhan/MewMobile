@@ -25,3 +25,27 @@ internal object MewMiniPlayerPlacement {
         return if (mini && userPlaced) currentY.coerceIn(minY, upper) else upper
     }
 }
+
+/**
+ * Mew: a session that ended on the "Playback error" screen (all sources dead, terminal failover) or has
+ * no playable source must not hand off to the mini player: the card would only show black video.
+ * Used by `canHandOffToMiniPlayer()` (no hand-off) and by the host (closes an already minimised card
+ * when the session fails while small). Pure so it stays host-testable.
+ */
+internal object MewMiniPlayerEligibility {
+    fun canHost(errorMessage: String?, activeSourceUrl: String?): Boolean =
+        errorMessage == null && !activeSourceUrl.isNullOrBlank()
+}
+
+internal fun PlayerScreenRuntime.mewCanHostMiniPlayer(): Boolean =
+    MewMiniPlayerEligibility.canHost(errorMessage, activeSourceUrl)
+
+/** Closes the minimised card as soon as its session fails or loses its source (no black empty card). */
+@androidx.compose.runtime.Composable
+internal fun MewCloseFailedMiniPlayer(mini: Boolean) {
+    val runtime = MiniPlayerController.hostedRuntime
+    val canHost = runtime?.mewCanHostMiniPlayer() ?: true
+    androidx.compose.runtime.LaunchedEffect(mini, canHost) {
+        if (mini && !canHost) MiniPlayerController.close()
+    }
+}
