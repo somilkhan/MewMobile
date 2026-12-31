@@ -1,39 +1,27 @@
-NOTFOUND 'Balanced'
-{"hero": null, "cards": null, "nav": null} {}
-/tmp/es.xml: 1 file pushed, 0 skipped. 36.3 MB/s (3968 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-tapx 'Search' at 358 2216
-tq 'Search' at 975 191
-rowcard 207 920 Dune:_Part_Two
-tq 'Play' at 574 1614
-shot 29_cs_autoplay_1
-shot 29_cs_autoplay_2
-12-31 23:15:37.684  8033  8033 I MewSourceFailover: Source failed before the first frame, trying CineStream (2/5)
-12-31 23:15:42.217  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (3/5)
-shot 29_cs_autoplay_3
-12-31 23:15:42.217  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (3/5)
-12-31 23:15:51.315  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (4/5)
-shot 29_cs_autoplay_4
-12-31 23:15:51.315  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (4/5)
-12-31 23:16:01.666  8033  8033 I MewSourceFailover: Source failed before the first frame, trying CineStream (5/5)
-shot 29_cs_autoplay_5
-12-31 23:15:51.315  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (4/5)
-12-31 23:16:01.666  8033  8033 I MewSourceFailover: Source failed before the first frame, trying CineStream (5/5)
-shot 29_cs_autoplay_6
-12-31 23:15:51.315  8033  8033 I MewSourceFailover: Source failed before the first frame, trying MoviesDrive (4/5)
-12-31 23:16:01.666  8033  8033 I MewSourceFailover: Source failed before the first frame, trying CineStream (5/5)
-BUFFERING 0 s
-shot 30_paused_ctl
-PAUSED 0 s
-shot 31_thumb_middrag
-shot 32_thumb_after
-PAUSED 0 s
-PAUSED 0 s
-PAUSED 0 s
-BUFFERING 0 s
-shot 33_after_seek_play
+STOPPED 22 s
+12-31 23:19:06.201 I/MewSourceFailover( 8033): Source failed before the first frame, trying CineStream (2/5)
+12-31 23:19:07.430 I/NuvioPlayerDiag( 8033): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 23:19:11.018 E/NuvioPlayerDiag( 8033): error attempt=1 elapsedMs=3584 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
+12-31 23:19:11.550 I/MewSourceFailover( 8033): Source failed before the first frame, trying CineStream (3/5)
+12-31 23:19:12.836 I/NuvioPlayerDiag( 8033): prepare begin attempt=1 source=scheme=https,host=macdn.aoneroom.com,port=-1,loopback=false audioSource=false mime=video/mp4 startPositionMs=0
+12-31 23:19:15.936 I/NuvioPlayerDiag( 8033): state=READY attempt=1 elapsedMs=3100 positionMs=0 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+shot p_opp
+tapx 'Search' at 477 196
+rowcard 207 2250 Kuriyan_Jawan_Baapu_Preshaan_2_(2025)_Punjabi_Full_Movie_WEB
+shot d_jaw
+tapx 'Play' at 849 640
+== Jawan / VegaMovies · CloudStream:
+STOPPED 22 s
+12-31 23:21:27.341 I/NuvioPlayerDiag( 8033): state=READY attempt=1 elapsedMs=134505 positionMs=0 bufferedMs=1728 durationMs=22708 playWhenReady=true terminalError=none
+shot p_jaw
+STOPPED 22 s
+12-31 23:24:09.283 I/MewSourceFailover( 8033): Source failed before the first frame, trying CineStream (3/5)
+12-31 23:24:10.528 I/NuvioPlayerDiag( 8033): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 23:24:14.016 E/NuvioPlayerDiag( 8033): error attempt=1 elapsedMs=3486 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source 
+12-31 23:24:14.530 I/MewSourceFailover( 8033): Source failed before the first frame, trying CineStream (4/5)
+12-31 23:24:14.858 I/NuvioPlayerDiag( 8033): prepare begin attempt=1 source=scheme=https,host=macdn.aoneroom.com,port=-1,loopback=false audioSource=false mime=video/mp4 startPositionMs=0
+12-31 23:24:16.492 I/NuvioPlayerDiag( 8033): state=READY attempt=1 elapsedMs=1634 positionMs=0 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+shot p_ani
+OK=0
 FATAL=0
 EXIT=0
