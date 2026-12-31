@@ -1,0 +1,13 @@
+# Upstream integration baseline. Read by scripts/upstream/upstream_report.py.
+# `baseline` = newest upstream commit whose whole history is merged into Mew
+# `enhanced` (it is the merge-base after a full merge). Commits after it are
+# either pending or have a row in docs/upstream/decisions.tsv.
+# Update this file in the same commit that merges upstream (see
+# .agents/skills/upstream-sync/SKILL.md). Never move it past a commit that is
+# not an ancestor of the merged upstream tip.
+upstream_repo=luqmanfadlli/NuvioMobile-Enhanced
+upstream_url=https://github.com/luqmanfadlli/NuvioMobile-Enhanced.git
+upstream_ref=enhanced
+baseline=54630d1a7547a8654fa128508fbc53d74c1a5c6c
+integrated_on=2026-12-22
+integration_record=docs/upstream-merges/upstream-54630d1a7.md

@@ -2,6 +2,7 @@ package com.nuvio.app.features.cloudstream
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.lagradost.cloudstream3.plugins.RepositoryManager
 import java.io.File
 import java.io.FileOutputStream
 
@@ -12,6 +13,7 @@ internal actual object CloudStreamPlatformStorage {
 
     private var appContext: Context? = null
     private var preferences: SharedPreferences? = null
+    @Volatile
     private var activeProfileId: Int = 1
 
     actual fun initialize(context: Any?) {
@@ -23,13 +25,20 @@ internal actual object CloudStreamPlatformStorage {
 
     actual fun setActiveProfile(profileId: Int) {
         activeProfileId = profileId.coerceAtLeast(1)
+        // Extensions write to the native RepositoryManager; keep it on the same profile.
+        RepositoryManager.setActiveProfile(activeProfileId)
     }
 
     actual fun loadState(profileId: Int): String? =
         preferences?.getString("${stateKey}_$profileId", null)
 
+    /**
+     * Called from CloudStreamRepository's background state writer, never from the
+     * UI thread, so a synchronous commit is fine and keeps writes strictly ordered
+     * (apply() would also queue work that Android flushes on the main thread).
+     */
     actual fun saveState(profileId: Int, payload: String) {
-        preferences?.edit()?.putString("${stateKey}_$profileId", payload)?.apply()
+        preferences?.edit()?.putString("${stateKey}_$profileId", payload)?.commit()
     }
 
     actual fun savePackageAtomically(storageKey: String, bytes: ByteArray) {
@@ -88,7 +97,8 @@ internal actual object CloudStreamPlatformStorage {
     }
 
     actual fun clearAllState() {
-        preferences?.edit()?.clear()?.apply()
+        preferences?.edit()?.clear()?.commit()
+        appContext?.let(RepositoryManager::clearAllProfiles)
     }
 
     private fun packagesDirectory(): File {

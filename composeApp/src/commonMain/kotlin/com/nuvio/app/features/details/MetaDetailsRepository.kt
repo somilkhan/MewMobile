@@ -422,6 +422,8 @@ object MetaDetailsRepository {
     private val backgroundBackoffUntilByHost = mutableMapOf<String, Long>()
 
     internal suspend fun fetchLightweight(type: String, id: String): MetaLookupOutcome {
+        // Mew: CloudStream routes are served by their provider's load() (see MewCloudStreamDetailsSupport).
+        fetchLightweightCloudStreamMeta(type = type, id = id)?.let { return it }
         val metaLookupId = resolveMetaLookupId(itemId = id, itemType = type)
         val manifests = findReadyMetaManifests(type = type, id = metaLookupId)
         if (manifests.isEmpty()) {

@@ -11,7 +11,8 @@ class CloudStreamSettingsDuplicateOptionTest {
     @Test
     fun cloudStreamPagesDoNotShareRepositorySetters() {
         val pluginsDir = pluginsDirectory()
-        val cloudStream = pluginsDir.resolve("CloudStreamSettingsSection.kt").readText()
+        // The Settings page is an adapter over the shared hub; scan both.
+        val cloudStream = CloudStreamHubSources.all()
         val pluginsScreen = pluginsDir.resolve("PluginsSettingsScreen.kt").readText()
 
         val cloudStreamSetters = collectSetters(cloudStream)
@@ -24,11 +25,11 @@ class CloudStreamSettingsDuplicateOptionTest {
         )
         assertFalse(
             cloudStream.contains("setGroupStreamsByRepository("),
-            "CloudStreamSettingsSection.kt must not own groupStreamsByRepository",
+            "The CloudStream hub must not own groupStreamsByRepository",
         )
         assertFalse(
             cloudStream.contains("editingRepositoryUrl"),
-            "CloudStreamSettingsSection.kt must not contain editingRepositoryUrl",
+            "The CloudStream hub must not contain editingRepositoryUrl",
         )
     }
 

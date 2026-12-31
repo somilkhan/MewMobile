@@ -39,6 +39,7 @@ internal fun PlayerScreenRuntime.playReplacementSource(stream: StreamItem, url: 
     // A newer engine session has already replaced it; otherwise the source it played is left.
     UsenetPlayback.release(activeSourceUrl)
     externalSubtitles = stream.externalSubtitles
+    if (url != activeSourceUrl) activePlaybackSourceUrl = null // Mew hook: no stale-URL prepare before the source-change effect
     activeSourceUrl = url
     activeSourceAudioUrl = null
     activeSourceHeaders = sanitizePlaybackHeaders(stream.behaviorHints.proxyHeaders?.request)
@@ -64,6 +65,7 @@ internal fun PlayerScreenRuntime.playReplacementSource(stream: StreamItem, url: 
 internal fun PlayerScreenRuntime.showErrorUnlessSourceFallback(message: String?) {
     if (tryNextUsenetReleaseAfterError(message)) return
     if (tryFallbackToNextSourceAfterError(message)) return
+    if (tryMewSourceFailover(message, beforeEngineSwitch = false)) return // Mew hook
     errorMessage = message
     controlsVisible = !playerControlsLocked
 }

@@ -49,4 +49,73 @@ class PlayerStartupSubtitlesTest {
             merged.map { it.url },
         )
     }
+
+    /**
+     * Regression: a CloudStream provider emitted 52 subtitles with lang "English" and the
+     * picker showed every row as "English / English".
+     */
+    @Test
+    fun cloudStreamSubtitlesGetDistinctLabelsAndProviderSource() {
+        val subtitles = listOf(
+            StreamSubtitle(url = "https://subs.example/c/1/Inception.2010.1080p.BluRay.srt", language = "en", name = "English", sourceName = "CineStream"),
+            StreamSubtitle(url = "https://subs.example/c/1/Inception.2010.1080p.BluRay.srt", language = "en", name = "English", sourceName = "CineStream"),
+            StreamSubtitle(url = "https://subs.example/c/2/Inception%202010%20WEB.vtt", language = "en", name = "English", sourceName = "CineStream"),
+            StreamSubtitle(url = "https://sub.wyzie.example/c/abc/id/111?format=srt", language = "en", name = "English", sourceName = "CineStream"),
+            StreamSubtitle(url = "https://sub.wyzie.example/c/abc/id/222?format=srt", language = "en", name = "English", sourceName = "CineStream"),
+            StreamSubtitle(url = "https://other.example/x/999", language = "en", name = "English (SDH)", sourceName = "CineStream"),
+        )
+
+        val merged = mergeStreamAndAddonSubtitles(addonSubtitles = emptyList(), streamSubtitles = subtitles)
+
+        // Identical URLs collapse.
+        assertEquals(5, merged.size)
+        // The source chip names the provider, not the language.
+        assertTrue(merged.all { it.addonName == "CineStream" })
+        val labels = merged.map { it.label }
+        assertEquals(labels.size, labels.toSet().size, "labels must be distinguishable: $labels")
+        assertEquals("Inception.2010.1080p.BluRay.srt", labels[0])
+        assertEquals("Inception 2010 WEB.vtt", labels[1])
+        assertEquals("Wyzie · SRT · 1", labels[2])
+        assertEquals("Wyzie · SRT · 2", labels[3])
+        assertEquals("English (SDH) · other.example", labels[4])
+    }
+
+    @Test
+    fun subtitleWithoutSourceKeepsItsNameAsSource() {
+        val merged = mergeStreamAndAddonSubtitles(
+            addonSubtitles = emptyList(),
+            streamSubtitles = listOf(StreamSubtitle(url = "https://a.example/en.srt", language = "en", name = "Stream English")),
+        )
+        assertEquals("Stream English", merged.single().addonName)
+        assertEquals("Stream English · a.example · SRT", merged.single().label)
+    }
+
+    /** Device report: 35 CineStream rows labelled "sub.vtt · #1..#35". */
+    @Test
+    fun genericFileNamesUseFriendlySourceFormatAndNumber() {
+        val subtitles = (1..3).map { index ->
+            StreamSubtitle(
+                url = "https://opensubtitles.stremio.homes/sub.vtt/?lang_code=en&sub_id=1325126$index",
+                language = "en",
+                name = "English",
+                sourceName = "CineStream",
+            )
+        } + StreamSubtitle(url = "https://dl.subdl.com/subtitle/index.srt", language = "en", name = "English", sourceName = "CineStream")
+
+        val labels = mergeStreamAndAddonSubtitles(emptyList(), subtitles).map { it.label }
+
+        assertEquals(
+            listOf("OpenSubtitles · VTT · 1", "OpenSubtitles · VTT · 2", "OpenSubtitles · VTT · 3", "SubDL · SRT"),
+            labels,
+        )
+    }
+
+    @Test
+    fun subtitleSourceFallsBackToRegistrableDomain() {
+        assertEquals("OpenSubtitles", subtitleSourceFromHost("opensubtitles.stremio.homes"))
+        assertEquals("example.co.uk", subtitleSourceFromHost("cdn.subs.example.co.uk"))
+        assertEquals("example.com", subtitleSourceFromHost("a.b.example.com"))
+        assertTrue(isGenericSubtitleFileName("subtitle", "en"))
+        assertFalse(isGenericSubtitleFileName("Inception.2010.1080p", "en"))
+    }
 }

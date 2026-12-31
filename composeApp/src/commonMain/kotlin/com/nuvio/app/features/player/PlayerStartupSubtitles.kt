@@ -13,12 +13,15 @@ internal fun String.isLocalSubtitleUri(): Boolean {
     }
 }
 
-internal fun StreamSubtitle.toAddonSubtitle(): AddonSubtitle = AddonSubtitle(
+internal fun StreamSubtitle.toAddonSubtitle(label: String? = null): AddonSubtitle = AddonSubtitle(
     id = url,
     url = url,
     language = language,
     display = name?.takeIf { it.isNotBlank() } ?: language,
-    addonName = name,
+    // The source chip names the provider; the extension's display name (often just
+    // "English") is the language, not a source.
+    addonName = sourceName?.takeIf { it.isNotBlank() } ?: name,
+    label = label,
     headers = headers.orEmpty(),
 )
 
@@ -28,6 +31,6 @@ internal fun mergeStreamAndAddonSubtitles(
 ): List<AddonSubtitle> {
     val remoteStreamSubtitles = streamSubtitles.filterNot { it.url.isLocalSubtitleUri() }
     if (remoteStreamSubtitles.isEmpty()) return addonSubtitles
-    return (remoteStreamSubtitles.map { it.toAddonSubtitle() } + addonSubtitles)
+    return (remoteStreamSubtitles.toLabelledAddonSubtitles() + addonSubtitles) // Mew hook
         .distinctBy { "${it.id}|${it.url}" }
 }

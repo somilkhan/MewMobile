@@ -1,3 +1,5 @@
+> ARCHIVED 2026-12-30. November 2026 settings/parity audit against branches that no longer exist (`Main-dev`, `upstream-sync`). Its "read this first" protocol is superseded by [AGENTS.md](../../AGENTS.md) and [docs/upstream/README.md](../upstream/README.md). Findings may still be useful as leads; re-verify against current source.
+
 # CURRENT HANDOFF — SETTINGS + FULL UPSTREAM PARITY AUDIT (2026-11-20 18:32 IST)
 
 > Canonical source of truth for settings and full upstream parity. Every future agent must read this entire file from beginning to end before investigating or changing settings or upstream feature code. Search prior findings before every new audit so existing work is not repeated and duplicate implementations are not introduced.

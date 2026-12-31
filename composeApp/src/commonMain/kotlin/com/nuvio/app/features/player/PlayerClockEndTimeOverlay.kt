@@ -33,10 +33,13 @@ internal fun PlayerClockEndTimeOverlay(playbackSnapshot: PlayerPlaybackSnapshot,
     val remainingMs = ((duration - playbackSnapshot.positionMs).coerceAtLeast(0L) / speed).roundToLong()
     val useTvLayout = isTvLayoutProfileEnabled()
     val shape = RoundedCornerShape(if (useTvLayout) 18.dp else 12.dp)
-    var clock by remember(remainingMs) { mutableStateOf(PlayerWallClock.snapshotForRemaining(remainingMs)) }
-    LaunchedEffect(remainingMs) {
+    val use24Hour = rememberPlayerUses24HourClock()
+    var clock by remember(remainingMs, use24Hour) {
+        mutableStateOf(PlayerWallClock.snapshotForRemaining(remainingMs, use24Hour))
+    }
+    LaunchedEffect(remainingMs, use24Hour) {
         while (true) {
-            clock = PlayerWallClock.snapshotForRemaining(remainingMs)
+            clock = PlayerWallClock.snapshotForRemaining(remainingMs, use24Hour)
             delay(1_000)
         }
     }

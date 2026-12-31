@@ -4,6 +4,7 @@ package com.nuvio.app.features.streams
 // Kept out of the upstream StreamFetchSupport.kt (same package, so callers are
 // unchanged) to keep luq merges conflict-free. See MEW_INTEGRATION.md.
 
+import com.nuvio.app.features.player.DeviceLanguagePreferences
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,8 +26,6 @@ import com.nuvio.app.features.cloudstream.sha256Hex
 import com.nuvio.app.features.cloudstream.sortCloudStreamEpisodes
 import com.nuvio.app.features.cloudstream.toStreamItem
 import com.nuvio.app.features.details.MetaDetailsRepository
-import com.nuvio.app.features.player.PlayerQualityResolver
-import com.nuvio.app.features.player.PlayerQualityVariant
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -46,6 +45,12 @@ internal data class CloudStreamProviderTarget(
     val providerName: String,
     val repositoryUrl: String,
     val directData: String? = null,
+    /**
+     * True when [directData] is the details (load) route the user opened rather than
+     * playback data (a movie's dataUrl or an episode's data). UPSTREAM never passes the
+     * load URL to loadLinks; it always resolves load() first and uses LoadResponse.dataUrl.
+     */
+    val directDataIsDetailsRoute: Boolean = false,
 )
 
 internal data class CloudStreamProviderGroup(
@@ -54,6 +59,7 @@ internal data class CloudStreamProviderGroup(
     val providerId: String,
     val directData: String? = null,
     val providers: List<CloudStreamProviderTarget> = emptyList(),
+    val directDataIsDetailsRoute: Boolean = false,
 )
 
 internal data class CloudStreamSearchRequest(
@@ -114,6 +120,7 @@ internal fun cloudStreamProviderGroupsForRequest(
     request: CloudStreamSearchRequest?,
     directRoute: CloudStreamRouteData? = null,
     groupByRepository: Boolean = false,
+    directRouteIsDetailsRoute: Boolean = false,
 ): List<CloudStreamProviderGroup> {
     TmdbSettingsRepository.ensureLoaded()
     if (!isCloudStreamDiscoveryAllowed(TmdbSettingsRepository.snapshot().enabled)) {
@@ -129,6 +136,7 @@ internal fun cloudStreamProviderGroupsForRequest(
         type = type,
         request = request,
         directRoute = directRoute,
+        preferredLanguages = DeviceLanguagePreferences.preferredLanguageCodes(),
     )
         .map { plugin ->
             CloudStreamProviderTarget(
@@ -140,6 +148,8 @@ internal fun cloudStreamProviderGroupsForRequest(
                 directData = directRoute
                     ?.takeIf { route -> route.providerId == plugin.metadata.id.value }
                     ?.data,
+                directDataIsDetailsRoute = directRouteIsDetailsRoute &&
+                    directRoute?.providerId == plugin.metadata.id.value,
             )
         }
         .distinctBy(CloudStreamProviderTarget::providerId)
@@ -151,6 +161,7 @@ internal fun cloudStreamProviderGroupsForRequest(
                 addonName = target.providerName,
                 providerId = target.providerId,
                 directData = target.directData,
+                directDataIsDetailsRoute = target.directDataIsDetailsRoute,
             )
         }
     }
@@ -173,9 +184,27 @@ internal fun cloudStreamProviderGroupsForRequest(
                 directData = preferredTarget?.directData
                     ?: firstProvider.directData.takeIf { providers.size == 1 },
                 providers = providers.takeIf { providers.size > 1 }.orEmpty(),
+                directDataIsDetailsRoute = (preferredTarget ?: firstProvider.takeIf { providers.size == 1 })
+                    ?.directDataIsDetailsRoute == true,
             )
         }
 }
+
+/**
+ * Route data that may be passed verbatim to loadLinks before any load(). A details route
+ * (the load URL of the page the user opened) is not playback data: UPSTREAM resolves it via
+ * load() and calls loadLinks with LoadResponse.dataUrl, which resolveFromRouteData does.
+ * Without a search request that resolver cannot run, so the raw route stays the last resort.
+ */
+internal fun CloudStreamProviderGroup.rawLoadLinksDirectData(hasSearchRequest: Boolean): String? =
+    directData?.takeUnless { directDataIsDetailsRoute && hasSearchRequest }
+
+/** Details passes parentMetaId = meta.id, so a movie's videoId equal to it is the load route. */
+internal fun isCloudStreamDetailsRoute(
+    route: CloudStreamRouteData?,
+    videoId: String,
+    parentMetaId: String?,
+): Boolean = route != null && videoId == parentMetaId
 
 /** The opened route's provider inside a repository group, if it is present. */
 internal fun List<CloudStreamProviderTarget>.preferredCloudStreamDirectTarget(): CloudStreamProviderTarget? =
@@ -193,6 +222,7 @@ internal fun flattenCloudStreamProviderTasks(
                     addonName = group.addonName,
                     providerId = target.providerId,
                     directData = target.directData,
+                    directDataIsDetailsRoute = target.directDataIsDetailsRoute,
                 )
             }
         }
@@ -226,8 +256,23 @@ internal suspend fun resolveCloudStreamProviderStreams(
 ): AddonStreamGroup {
     if (providerGroup.providers.size > 1) {
         val gate = Semaphore(CLOUDSTREAM_GROUPED_PROVIDER_CONCURRENCY)
+        // The opened provider (directData) must take the first permit; behind three slow
+        // siblings it waited for a slot and its partial result was published last.
+        val orderedProviders = providerGroup.providers.sortedByDescending { it.directData != null }
+        val preferredPartialRelay: (suspend (AddonStreamGroup) -> Unit)? = onPartial?.let { sink ->
+            val relay: suspend (AddonStreamGroup) -> Unit = { childPartial ->
+                sink(
+                    mergeGroupedCloudStreamResults(
+                        providerGroup = providerGroup,
+                        providerResults = listOf(childPartial),
+                        isLoading = true,
+                    ),
+                )
+            }
+            relay
+        }
         return coroutineScope {
-            val deferreds = providerGroup.providers.map { target ->
+            val deferreds = orderedProviders.map { target ->
                 async {
                     gate.withPermit {
                         resolveCloudStreamProviderStreams(
@@ -236,13 +281,17 @@ internal suspend fun resolveCloudStreamProviderStreams(
                                 addonName = target.providerName,
                                 providerId = target.providerId,
                                 directData = target.directData,
+                                directDataIsDetailsRoute = target.directDataIsDetailsRoute,
                             ),
                             request = request,
+                            // The opened provider streams its links into this group as they
+                            // arrive, so auto-play need not wait for its slowest extractor.
+                            onPartial = preferredPartialRelay.takeIf { target.directData != null },
                         )
                     }
                 }
             }
-            val preferredIndex = providerGroup.providers.indexOfFirst { it.directData != null }
+            val preferredIndex = orderedProviders.indexOfFirst { it.directData != null }
             val results = LinkedHashMap<Int, AddonStreamGroup>()
             if (preferredIndex >= 0 && onPartial != null) {
                 val preferredResult = deferreds[preferredIndex].await()
@@ -282,12 +331,33 @@ internal suspend fun resolveCloudStreamProviderStreams(
     // Run them in a detached supervisor and bound the wait with the chain timeout; on
     // timeout the task is cancelled and awaited for a bounded grace period (see below)
     // so the caller's semaphore permit is normally held until the task truly finishes.
+    // Links reach the Streams screen as the provider's extractors emit them (UPSTREAM
+    // RepoLinkGenerator callback), not only when loadLinks completes or times out.
+    suspend fun loadLinksStreaming(linkData: String): List<CloudStreamPlaybackSource> {
+        val partialSink = onPartial
+            ?: return CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
+        return loadWithPartialPublishing(
+            publish = { sources ->
+                val streams = cloudStreamSourcesToStreamItems(
+                    providerId = providerGroup.providerId,
+                    providerName = providerGroup.addonName,
+                    sources = sources,
+                )
+                if (streams.isNotEmpty()) {
+                    partialSink(providerGroup.toCloudStreamGroup(streams = streams).copy(isLoading = true))
+                }
+            },
+        ) { onProgress ->
+            CloudStreamRepository.loadLinks(providerGroup.providerId, linkData, onProgress).getOrThrow()
+        }
+    }
+
     val providerTask = cloudStreamProviderScope.async {
         runCatchingUnlessCancelled {
             var lastError: Throwable? = null
-            providerGroup.directData?.let { directData ->
+            providerGroup.rawLoadLinksDirectData(hasSearchRequest = searchRequest != null)?.let { directData ->
                 val directSources = runCatchingUnlessCancelled {
-                    CloudStreamRepository.loadLinks(providerGroup.providerId, directData).getOrThrow()
+                    loadLinksStreaming(directData)
                 }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                 val directStreams = directSources?.let { sources ->
@@ -304,6 +374,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
             suspend fun resolveMatch(
                 match: CloudStreamSearchItem,
                 allowProviderRankedFallback: Boolean,
+                isUniqueTitleMatch: Boolean = false,
             ): List<StreamItem>? {
                 val loaded = runCatchingUnlessCancelled {
                     CloudStreamRepository.load(providerGroup.providerId, match.data).getOrThrow()
@@ -314,8 +385,16 @@ internal suspend fun resolveCloudStreamProviderStreams(
                         request = activeSearchRequest,
                         searchItem = match,
                         allowProviderRankedFallback = allowProviderRankedFallback,
+                        isUniqueTitleMatch = isUniqueTitleMatch,
                     )
-                ) return null
+                ) {
+                    cloudStreamFetchLog.d {
+                        "cs-match-rejected provider=${providerGroup.addonName} " +
+                            loaded.cloudStreamMatchDiagnostic(activeSearchRequest, match) +
+                            " fallback=$allowProviderRankedFallback unique=$isUniqueTitleMatch"
+                    }
+                    return null
+                }
 
                 val linkData = loaded.linkDataForCloudStreamRequest(activeSearchRequest)
                 if (linkData == null) {
@@ -324,7 +403,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
                 }
 
                 val sources = runCatchingUnlessCancelled {
-                    CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
+                    loadLinksStreaming(linkData)
                 }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                     ?: return null
@@ -361,7 +440,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
                     return null
                 }
                 val sources = runCatchingUnlessCancelled {
-                    CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
+                    loadLinksStreaming(linkData)
                 }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                     .getOrNull()
                     ?: return null
@@ -407,7 +486,7 @@ internal suspend fun resolveCloudStreamProviderStreams(
                     val linkData = loaded.linkDataForCloudStreamRequest(activeSearchRequest)
                     if (linkData != null) {
                         val directSources = runCatchingUnlessCancelled {
-                            CloudStreamRepository.loadLinks(providerGroup.providerId, linkData).getOrThrow()
+                            loadLinksStreaming(linkData)
                         }.onFailure { error -> lastError = recordCloudStreamFailure(lastError, error) }
                             .getOrNull()
                         if (directSources != null) {
@@ -439,8 +518,11 @@ internal suspend fun resolveCloudStreamProviderStreams(
                     if (matches.isEmpty()) continue
                     val isProviderRankedFallback = strictMatches.isEmpty()
 
+                    // A single strict title match in the provider's results is the only case where
+                    // a provider that omits years can still be trusted for a dated movie request.
+                    val isUniqueTitleMatch = !isProviderRankedFallback && strictMatches.size == 1
                     for (match in matches) {
-                        resolveMatch(match, isProviderRankedFallback)?.let {
+                        resolveMatch(match, isProviderRankedFallback, isUniqueTitleMatch)?.let {
                             return@runCatchingUnlessCancelled it
                         }
                     }
@@ -508,70 +590,29 @@ internal suspend fun resolveCloudStreamProviderStreams(
     )
 }
 
-internal suspend fun cloudStreamSourcesToStreamItems(
+// UPSTREAM: CloudStream lists one entry per ExtractorLink and leaves HLS variant choice to the
+// player. Links are not fetched here: a master-playlist GET per link delayed every result and
+// could consume single-use tokenized URLs; the player's quality panel inspects the manifest.
+internal fun cloudStreamSourcesToStreamItems(
     providerId: String,
     providerName: String,
     sources: List<CloudStreamPlaybackSource>,
 ): List<StreamItem> =
-    coroutineScope {
-        sources
-            .map { source ->
-                source.toStreamItem(
-                    providerId = providerId,
-                    providerName = providerName,
-                )
-            }
-            .map { stream -> async { stream.expandCloudStreamHlsVariants() } }
-            .awaitAll()
-            .flatten()
-            .distinctBy { stream ->
-                listOf(
-                    stream.addonId,
-                    stream.sourceName.orEmpty(),
-                    stream.streamLabel,
-                    stream.playableDirectUrl.orEmpty(),
-                )
-            }
-    }
-
-private suspend fun StreamItem.expandCloudStreamHlsVariants(): List<StreamItem> {
-    val sourceUrl = playableDirectUrl?.takeIf { it.isNotBlank() } ?: return listOf(this)
-    val normalizedType = normalizeStreamType(streamType)
-    val shouldInspectHls = normalizedType == "hls" || sourceUrl.contains(".m3u8", ignoreCase = true)
-    if (!shouldInspectHls) return listOf(this)
-
-    val resolved = runCatchingUnlessCancelled {
-        PlayerQualityResolver.resolve(
-            sourceUrl = sourceUrl,
-            requestHeaders = behaviorHints.proxyHeaders?.request.orEmpty(),
-            forceHls = normalizedType == "hls",
-        )
-    }.getOrNull()
-
-    val variants = resolved
-        ?.variants
-        .orEmpty()
-        .distinctBy { variant -> variant.qualityName to variant.absoluteUri }
-        .filter { variant ->
-            val url = variant.playbackUrl.trim()
-            !url.startsWith("file://", ignoreCase = true)
-        }
-    if (variants.size <= 1) return listOf(this)
-
-    return variants
-        .sortedWith(compareByDescending<PlayerQualityVariant> { it.sortHeight }.thenByDescending { it.bandwidth ?: 0L })
-        .map { variant ->
-            copy(
-                name = listOfNotNull(
-                    sourceName?.takeIf { it.isNotBlank() } ?: name?.substringBefore(" · ")?.takeIf { it.isNotBlank() },
-                    variant.qualityName.takeIf { it.isNotBlank() },
-                ).joinToString(" · "),
-                title = title,
-                url = variant.playbackUrl,
-                streamType = "hls",
+    sources
+        .map { source ->
+            source.toStreamItem(
+                providerId = providerId,
+                providerName = providerName,
             )
         }
-}
+        .distinctBy { stream ->
+            listOf(
+                stream.addonId,
+                stream.sourceName.orEmpty(),
+                stream.streamLabel,
+                stream.playableDirectUrl.orEmpty(),
+            )
+        }
 
 internal fun buildCloudStreamSearchRequest(
     type: String,
@@ -678,8 +719,9 @@ internal fun orderCloudStreamProviders(
     type: String,
     request: CloudStreamSearchRequest?,
     directRoute: CloudStreamRouteData?,
-): List<CloudStreamPluginItem> =
-    plugins
+    preferredLanguages: List<String> = emptyList(),
+): List<CloudStreamPluginItem> {
+    return plugins
         .filter(CloudStreamPluginItem::isRunnable)
         .filterNot { plugin ->
             isPermanentCloudStreamLoadFailure(
@@ -695,11 +737,25 @@ internal fun orderCloudStreamProviders(
             }.thenBy { plugin ->
                 plugin.cloudStreamTypePriority(type)
             }.thenBy { plugin ->
-                plugin.metadata.language?.lowercase() != "tr"
+                // Providers in the user's languages run first (they hold the limited
+                // concurrency permits). This used to be a hardcoded Turkish-first bias.
+                cloudStreamLanguagePriority(plugin.metadata.language, preferredLanguages)
             }.thenBy { plugin ->
                 plugin.metadata.name.lowercase()
             },
         )
+}
+
+/**
+ * Index of the provider's language in the user's preferred language codes ("en-US" and "en"
+ * compare equal); unknown or unlisted languages sort after every preferred one.
+ */
+internal fun cloudStreamLanguagePriority(language: String?, preferredLanguages: List<String>): Int {
+    fun base(code: String) = code.trim().lowercase().substringBefore('-').substringBefore('_')
+    val providerLanguage = language?.let(::base)?.takeIf { it.isNotBlank() } ?: return preferredLanguages.size
+    val index = preferredLanguages.map(::base).indexOf(providerLanguage)
+    return if (index >= 0) index else preferredLanguages.size
+}
 
 /** Pure provider-type eligibility logic so supported CloudStream types stay regression-tested. */
 internal fun cloudStreamTypeSupportsRequest(
@@ -804,7 +860,7 @@ internal fun List<CloudStreamSearchItem>.bestCloudStreamMatches(
         .mapNotNull { item ->
             requestedTitles
                 .mapIndexedNotNull { index, requestedTitle ->
-                    item.matchScore(requestedTitle, request.year)?.let { score ->
+                    item.matchScore(requestedTitle, request.year, isMovie = requestedType == "movie")?.let { score ->
                         score + if (index == 0) 5 else 0
                     }
                 }
@@ -812,13 +868,56 @@ internal fun List<CloudStreamSearchItem>.bestCloudStreamMatches(
                 ?.let { score -> item to score }
         }
         .sortedWith(
-            compareByDescending<Pair<CloudStreamSearchItem, Int>> { (_, score) -> score }
+            // Season-split release pages ("Show (2009) S02 Complete ...") share one title, so
+            // within the candidate limit an episode request must prefer the page that carries
+            // its season. A page whose name names only other seasons is demoted, not dropped:
+            // release names are hints, and load() still validates the actual episode list.
+            compareBy<Pair<CloudStreamSearchItem, Int>> { (item, _) ->
+                item.name.cloudStreamSeasonRank(request.season)
+            }
+                .thenByDescending { (_, score) -> score }
                 .thenBy { (item, _) -> item.name.length },
         )
         .map { (item, _) -> item }
         .distinctBy { item -> item.data }
         .take(CLOUDSTREAM_SEARCH_CANDIDATE_LIMIT)
 }
+
+/**
+ * 0 when the release name lists [requestedSeason], 1 when it names no season (or no season
+ * was requested), 2 when it names only other seasons.
+ */
+internal fun String.cloudStreamSeasonRank(requestedSeason: Int?): Int {
+    if (requestedSeason == null) return 1
+    val seasons = cloudStreamReleaseSeasons()
+    return when {
+        seasons.isEmpty() -> 1
+        requestedSeason in seasons -> 0
+        else -> 2
+    }
+}
+
+/**
+ * Seasons named in a release title: "S02", "S02E03", "Season 2", "Season 01", and ranges such
+ * as "Season 1 - 5", "Seasons 1-3" or "S01-S05". Empty when the name carries no season marker.
+ */
+internal fun String.cloudStreamReleaseSeasons(): Set<Int> {
+    val seasons = mutableSetOf<Int>()
+    cloudStreamReleaseSeasonRegex.findAll(this).forEach { match ->
+        val start = match.groupValues[1].toIntOrNull() ?: return@forEach
+        val end = match.groupValues[2].toIntOrNull()
+        if (end != null && end > start && end - start <= 50) {
+            seasons += start..end
+        } else {
+            seasons += start
+        }
+    }
+    return seasons
+}
+
+private val cloudStreamReleaseSeasonRegex = Regex(
+    """(?i)(?<![a-z0-9])(?:seasons?\s*|s)0*(\d{1,2})(?!\d)(?:\s*(?:-|–|—|to|&)\s*(?:seasons?\s*|s)?0*(\d{1,2})(?!\d))?""",
+)
 
 private fun List<CloudStreamSearchItem>.providerRankedCloudStreamFallbacks(
     request: CloudStreamSearchRequest,
@@ -842,13 +941,16 @@ private fun List<CloudStreamSearchItem>.providerRankedCloudStreamFallbacks(
         .take(CLOUDSTREAM_SEARCH_CANDIDATE_LIMIT)
 }
 
-private fun CloudStreamSearchItem.matchScore(requestedTitle: String, requestedYear: Int?): Int? {
+private fun CloudStreamSearchItem.matchScore(requestedTitle: String, requestedYear: Int?, isMovie: Boolean): Int? {
     val candidateTitle = name.normalizedCloudStreamSearchTitle()
     val requestedCanonical = requestedTitle.cloudStreamCanonicalTitle()
     val candidateCanonical = candidateTitle.cloudStreamCanonicalTitle()
     if (requestedCanonical.isBlank() || candidateCanonical.isBlank()) return null
+    val releaseBase = name.cloudStreamReleaseBaseTitle()
 
+    // A series name's bracketed year is usually the season's, not the show's start year.
     val candidateYear = year ?: candidateTitle.trailingCloudStreamReleaseYear()
+        ?: name.cloudStreamBracketedReleaseYear().takeIf { isMovie }
     if (requestedYear != null && candidateYear != null && requestedYear != candidateYear) return null
 
     val yearBonus = when {
@@ -856,20 +958,13 @@ private fun CloudStreamSearchItem.matchScore(requestedTitle: String, requestedYe
         candidateYear != null -> 1
         else -> 0
     }
-    val requestedTokens = requestedCanonical.split(' ').filter { it.length >= 2 }.distinct()
-    val candidateTokens = candidateCanonical.split(' ').filter { it.isNotBlank() }.toSet()
-    val allTokensPresent = requestedTokens.isNotEmpty() && requestedTokens.all { it in candidateTokens }
-    val containment = requestedCanonical.length >= 4 && (
-        candidateCanonical == requestedCanonical ||
-        candidateCanonical.startsWith("$requestedCanonical ") ||
-        candidateCanonical.contains(" $requestedCanonical ") ||
-        candidateCanonical.endsWith(" $requestedCanonical")
-    )
+    // Only exact or canonical-equal titles are strict matches. Substring/token containment
+    // ("Dune" vs "Dune: Part Two", "Tank" vs "Tank Girl") is not identity evidence, and a
+    // non-empty strict tier suppresses the localized-title provider-ranked fallback.
     return when {
         candidateTitle == requestedTitle -> 100 + yearBonus
         candidateCanonical == requestedCanonical -> 90 + yearBonus
-        containment -> 82 + yearBonus
-        allTokensPresent && requestedTokens.size >= 2 -> 76 + yearBonus
+        releaseBase?.matchesRequestedCloudStreamTitle(requestedTitle) == true -> 85 + yearBonus
         else -> null
     }
 }
@@ -878,8 +973,29 @@ internal fun CloudStreamLoadItem.linkDataForCloudStreamRequest(
     request: CloudStreamSearchRequest,
 ): String? {
     val requestedType = normalizeCloudStreamNuvioType(request.type)
-    val sortedEpisodes = sortCloudStreamEpisodes(episodes)
     if (requestedType != "series") return data
+    // AnimeLoadResponse lists every episode once per DubStatus. Mixed together, S1E3 matches
+    // twice and the unknown-season fallback rejects it as ambiguous ("episode not found"), or
+    // the provider's map order silently picks the dub. Resolve within one variant: the original
+    // audio first (matching Nuvio's metadata), falling back when a variant lacks the episode.
+    val variants = episodes.groupBy { it.dubStatus }
+    if (variants.size <= 1) return linkDataForEpisodes(episodes, request)
+    return variants.keys
+        .sortedBy { status -> cloudStreamDubStatusPriority(status) }
+        .firstNotNullOfOrNull { status -> linkDataForEpisodes(variants.getValue(status), request) }
+}
+
+private fun cloudStreamDubStatusPriority(status: String?): Int = when (status?.lowercase()) {
+    "subbed" -> 0
+    "none", null -> 1
+    else -> 2
+}
+
+private fun CloudStreamLoadItem.linkDataForEpisodes(
+    episodes: List<CloudStreamEpisode>,
+    request: CloudStreamSearchRequest,
+): String? {
+    val sortedEpisodes = sortCloudStreamEpisodes(episodes)
     // A series-level route is not a safe substitute for a requested episode. Some
     // providers interpret loadLinks(series.data) as the default episode (often S1E1).
     // Only return the series route when the caller did not request a specific episode.
@@ -956,31 +1072,53 @@ internal fun CloudStreamLoadItem.matchesCloudStreamRequest(
     request: CloudStreamSearchRequest,
     searchItem: CloudStreamSearchItem,
     allowProviderRankedFallback: Boolean = false,
+    isUniqueTitleMatch: Boolean = false,
 ): Boolean {
     val requestedType = normalizeCloudStreamNuvioType(request.type)
     if (!type.matchesCloudStreamType(requestedType)) return false
+
+    // UPSTREAM: LoadResponse.getImdbId() (syncData). When the provider exposes an IMDb id it is
+    // authoritative in both directions: a match verifies the title even without a year, and a
+    // different id rejects a same-titled remake.
+    val requestedImdbId = request.externalId?.trim()?.lowercase()?.takeIf { it.startsWith("tt") }
+    val loadedImdbId = imdbId?.trim()?.lowercase()?.takeIf { it.startsWith("tt") }
+    if (requestedImdbId != null && loadedImdbId != null) {
+        // For series the request id may be an episode id; only the show id is comparable then.
+        if (requestedType == "movie" || request.season == null) return loadedImdbId == requestedImdbId
+    }
 
     val requestedTitles = request.titleCandidates
         .map { title -> title.normalizedCloudStreamSearchTitle() }
         .filter { title -> title.isNotBlank() }
         .distinct()
     val loadedTitle = name.normalizedCloudStreamSearchTitle()
+    val loadedReleaseBase = name.cloudStreamReleaseBaseTitle()
     val titleMatches = requestedTitles.any { requestedTitle ->
-        loadedTitle.matchesRequestedCloudStreamTitle(requestedTitle)
+        loadedTitle.matchesRequestedCloudStreamTitle(requestedTitle) ||
+            loadedReleaseBase?.matchesRequestedCloudStreamTitle(requestedTitle) == true
     }
     if (!titleMatches && !allowProviderRankedFallback) {
         return false
     }
 
     val requestedYear = request.year
+    val isMovieRequest = requestedType == "movie"
     val searchYear = searchItem.year ?: searchItem.name.normalizedCloudStreamSearchTitle().trailingCloudStreamReleaseYear()
+        ?: searchItem.name.cloudStreamBracketedReleaseYear().takeIf { isMovieRequest }
     val loadedYear = year ?: loadedTitle.trailingCloudStreamReleaseYear()
+        ?: name.cloudStreamBracketedReleaseYear().takeIf { isMovieRequest }
     if (requestedYear != null) {
         // Reject only on positive year evidence mismatch. A missing provider year
         // is not proof the title is wrong; many providers omit years and rejecting
         // them causes false "No streams found" for valid titles.
         if (searchYear != null && searchYear != requestedYear) return false
         if (loadedYear != null && loadedYear != requestedYear) return false
+        // No year anywhere for a dated movie: titles like "Fury", "Dune" or "The Lion King"
+        // exist as several films, so an exact title alone would play the wrong one. Accept it
+        // only when it is the provider's single exact-title result for this type.
+        if (requestedType == "movie" && searchYear == null && loadedYear == null && !isUniqueTitleMatch) {
+            return false
+        }
     }
 
     // Provider-ranked fallback can be useful for localized movie titles only when
@@ -999,6 +1137,25 @@ internal fun CloudStreamLoadItem.matchesCloudStreamRequest(
     }
 
     return true
+}
+
+/** Rejection diagnostic for [matchesCloudStreamRequest]: kinds and years only, never raw titles. */
+internal fun CloudStreamLoadItem.cloudStreamMatchDiagnostic(
+    request: CloudStreamSearchRequest,
+    searchItem: CloudStreamSearchItem,
+): String {
+    val loadedTitle = name.normalizedCloudStreamSearchTitle()
+    val titleMatches = request.titleCandidates
+        .map { title -> title.normalizedCloudStreamSearchTitle() }
+        .filter { title -> title.isNotBlank() }
+        .any { requestedTitle -> loadedTitle.matchesRequestedCloudStreamTitle(requestedTitle) }
+    val searchYear = searchItem.year ?: searchItem.name.normalizedCloudStreamSearchTitle().trailingCloudStreamReleaseYear()
+    return "loadedType=${normalizeCloudStreamNuvioType(type.nuvioType)} " +
+        "requestedType=${normalizeCloudStreamNuvioType(request.type)} titleMatch=$titleMatches " +
+        "requestedYear=${request.year} searchYear=$searchYear loadedYear=${year ?: loadedTitle.trailingCloudStreamReleaseYear()} " +
+        "imdbLoaded=${imdbId?.startsWith("tt") == true} imdbRequested=${request.externalId != null} " +
+        "imdbEqual=${imdbId != null && imdbId.equals(request.externalId, ignoreCase = true)} " +
+        "episodes=${episodes.size} season=${request.season}"
 }
 
 /**
@@ -1131,6 +1288,33 @@ private fun String.trailingCloudStreamReleaseYear(): Int? {
     if (tokens.size <= 1) return null
     return tokens.last().toIntOrNull()?.takeIf { it in 1900..2099 }
 }
+
+/**
+ * Many CloudStream providers (notably the Hindi/dual-audio sites) name cards and load
+ * responses after the release instead of the title: "Download Breaking Bad (Season 1 - 5)
+ * Complete Dual Audio [Hindi - English] 480p | 720p". The title is everything before the
+ * first release decoration: a bracket or pipe, a season marker, or a resolution/source tag.
+ * Bare years and words are deliberately not boundaries ("Blade Runner 2049", "English
+ * Vinglish"), so this only adds a match signal and never shortens a plain title.
+ */
+private val cloudStreamReleaseDecorationRegex = Regex(
+    """(?i)[(\[{|]|\b(?:seasons?\s*\d|s\d{2}(?:\s*e\d{1,3})?\b|s\d\s*e\d{1,3}\b|\d{3,4}p\b|web[- ]?dl\b|web[- ]?rip\b|blu[- ]?ray\b|hdrip\b|hdtc\b|hdcam\b|dual[- ]audio\b|multi[- ]audio\b)""",
+)
+private val cloudStreamReleasePrefixRegex = Regex("""(?i)^\s*download\s+""")
+private val cloudStreamBracketedYearRegex = Regex("""[(\[{]\s*((?:19|20)\d{2})\b""")
+
+/** Normalized title before the first release decoration, or null for a plain title. */
+internal fun String.cloudStreamReleaseBaseTitle(): String? {
+    val raw = replace(cloudStreamReleasePrefixRegex, "")
+    val boundary = cloudStreamReleaseDecorationRegex.find(raw)?.range?.first
+    val base = (if (boundary != null && boundary > 0) raw.substring(0, boundary) else raw)
+        .normalizedCloudStreamSearchTitle()
+    return base.takeIf { it.isNotBlank() && it != normalizedCloudStreamSearchTitle() }
+}
+
+/** First bracketed year in a release name ("Inception (2010) Dual Audio ..."). */
+internal fun String.cloudStreamBracketedReleaseYear(): Int? =
+    cloudStreamBracketedYearRegex.find(this)?.groupValues?.get(1)?.toIntOrNull()
 
 private val cloudStreamLeadingArticles = setOf("a", "an", "the")
 private val cloudStreamReleaseYearRegex = Regex("""\b(?:19|20)\d{2}\b""")

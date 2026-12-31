@@ -111,7 +111,8 @@ internal fun MewPlayerDeviceStatusOverlay(
 ) {
     val typeScale = MaterialTheme.nuvioTypeScale
     val remainingLabel = playerFinishRemainingLabel(playbackSnapshot)
-    val finishClockLabel = playerFinishClockLabel(status.timeLabel, playbackSnapshot)
+    val use24Hour = rememberPlayerUses24HourClock()
+    val finishClockLabel = playerFinishClockLabel(status.timeLabel, playbackSnapshot, use24Hour)
     Surface(
         modifier = modifier.widthIn(min = 220.dp, max = 460.dp),
         shape = RoundedCornerShape(999.dp),
@@ -169,23 +170,17 @@ internal fun MewPlayerDeviceStatusOverlay(
 }
 
 private fun playerFinishClockLabel(
-    currentTimeLabel: String,
+    @Suppress("UNUSED_PARAMETER") currentTimeLabel: String,
     snapshot: PlayerPlaybackSnapshot,
+    use24Hour: Boolean?,
 ): String? {
     val durationMs = snapshot.durationMs.takeIf { it > 0L } ?: return null
     val remainingMs = (durationMs - snapshot.positionMs).coerceAtLeast(0L)
     if (remainingMs <= 0L) return null
     val speed = snapshot.playbackSpeed.takeIf { it > 0.05f } ?: 1f
-    val adjustedMinutes = ((remainingMs / speed) / 60_000f).roundToLong().coerceAtLeast(1L)
-    val clockMatch = Regex("""(\d{1,2})\D+(\d{2})""").find(currentTimeLabel) ?: return null
-    val hour = clockMatch.groupValues.getOrNull(1)?.toIntOrNull() ?: return null
-    val minute = clockMatch.groupValues.getOrNull(2)?.toIntOrNull() ?: return null
-    val totalMinutes = ((hour * 60L + minute + adjustedMinutes) % (24L * 60L)).let { value ->
-        if (value < 0L) value + 24L * 60L else value
-    }
-    val finishHour = (totalMinutes / 60L).toInt()
-    val finishMinute = (totalMinutes % 60L).toInt()
-    return "${finishHour.toString().padStart(2, '0')}:${finishMinute.toString().padStart(2, '0')}"
+    // Same formatter as the clock card and seekbar label (device 12/24-hour setting);
+    // the old parse of the status clock always printed 24-hour "HH:mm".
+    return PlayerWallClock.snapshotForRemaining((remainingMs / speed).roundToLong(), use24Hour).endTime
 }
 
 private fun playerFinishRemainingLabel(snapshot: PlayerPlaybackSnapshot): String? {

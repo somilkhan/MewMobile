@@ -19,10 +19,12 @@ actual object CloudStreamRepository {
     actual fun refreshAll() = Unit
     actual fun checkForUpdates(force: Boolean): Boolean = false
     actual fun setAutoUpdatesEnabled(enabled: Boolean) = Unit
+    actual fun setHideNsfw(hide: Boolean) = Unit
     actual fun removeRepository(manifestUrl: String) = Unit
     actual fun removePluginsInRepository(manifestUrl: String) = Unit
     actual suspend fun installPlugin(pluginId: String): CloudStreamInstallResult = CloudStreamInstallResult.Error("CloudStream is available only in full builds")
     actual suspend fun updatePlugin(pluginId: String): CloudStreamInstallResult = CloudStreamInstallResult.Error("CloudStream is available only in full builds")
+    actual suspend fun retryPlugin(pluginId: String): CloudStreamInstallResult = CloudStreamInstallResult.Error("CloudStream is available only in full builds")
     actual suspend fun installAndEnablePlugins(pluginIds: List<String>): CloudStreamBulkInstallResult =
         CloudStreamBulkInstallResult(
             requestedCount = pluginIds.distinct().size,
@@ -42,5 +44,9 @@ actual object CloudStreamRepository {
     actual suspend fun search(query: String, providerId: String?) = emptyList<Result<List<CloudStreamSearchItem>>>()
     actual suspend fun loadByExternalId(providerId: String, externalId: String) = Result.failure<CloudStreamLoadItem?>(UnsupportedOperationException())
     actual suspend fun load(providerId: String, data: String) = Result.failure<CloudStreamLoadItem>(UnsupportedOperationException())
-    actual suspend fun loadLinks(providerId: String, data: String) = Result.failure<List<CloudStreamPlaybackSource>>(UnsupportedOperationException())
+    actual suspend fun loadLinks(
+        providerId: String,
+        data: String,
+        onProgress: ((List<CloudStreamPlaybackSource>) -> Unit)?,
+    ) = Result.failure<List<CloudStreamPlaybackSource>>(UnsupportedOperationException())
 }

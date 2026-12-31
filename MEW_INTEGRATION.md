@@ -4,8 +4,11 @@ Mew Mobile tracks **luqmanfadlli/NuvioMobile-Enhanced** ("luq") as its upstream.
 This file explains how the codebase is laid out so future luq releases can be merged
 with small, predictable conflicts.
 
-Last integrated release: **luq `1.1.0-beta.3`** (merge commit on `integrate/luqman-1.1.0-beta.3`).
-The per-file record of decisions is in [`docs/upstream-merges/luqman-1.1.0-beta.3.md`](docs/upstream-merges/luqman-1.1.0-beta.3.md).
+Last full upstream merge: luq `enhanced` @ `54630d1a7` (1.1.0-beta.10-2, PR #95,
+[record](docs/upstream-merges/upstream-54630d1a7.md)); later upstream commits are tracked one by
+one in [docs/upstream/decisions.tsv](docs/upstream/decisions.tsv). The process, tooling and
+scheduled workflow are in [docs/upstream/README.md](docs/upstream/README.md); this file keeps the
+code-layout and branding rules that every merge must respect.
 
 ## Feature rule
 
@@ -83,18 +86,15 @@ take luq's file (`git checkout <tag> -- <file>`) and re-apply the hooks.
 Then run the static checks from the repo root (no JDK needed):
 
 ```bash
-python3 tools/upstream-merge/importcheck.py      # unresolved com.nuvio imports
-python3 tools/upstream-merge/objcheck.py         # Object.member uses that do not exist
-python3 tools/upstream-merge/xdup.py             # same-package duplicate declarations
-python3 tools/upstream-merge/expectcheck.py | grep MISSING   # expect without actual
-python3 tools/upstream-merge/expectsig.py        # expect/actual signature drift (heuristic)
-python3 tools/upstream-merge/dupdecl.py $(git diff --name-only HEAD -- '*.kt')
-python3 tools/upstream-merge/sigcheck.py <file>  # named-arg checks (heuristic)
-python3 tools/upstream-merge/fix_res_imports.py $(git diff --name-only HEAD -- '*.kt')
-python3 tools/upstream-merge/dedupe_imports.py  $(git diff --name-only HEAD -- '*.kt')
-python3 tools/upstream-merge/merge_strings.py <strings xml files>   # key-level 3-way merge
-python3 tools/upstream-merge/brand_new_strings.py                   # Nuvio -> Mew in new strings
+python3 scripts/upstream/postmerge_check.py --against origin/enhanced   # conflict markers, Mew hook count, branding, inert stubs
+python3 scripts/check_no_nuvio_branding.py                             # user-visible Nuvio text
 ```
+
+Kotlin-level problems (unresolved imports, missing `actual`s, duplicate declarations) are caught
+by `:composeApp:compileAndroidMain` and the host tests in `mew-cloudstream-build.yml`; push the
+integration branch and read the CI result. (Earlier versions of this guide listed
+`tools/upstream-merge/*.py` helpers; they were never committed to the repository.) Strings:
+merge `strings.xml` per key (keep Mew keys, add new upstream keys, rebrand new text to Mew).
 
 Branding rules: user-visible text says **Mew**, except "upstream Nuvio", "Nuvio Supporter",
 "Supporting Nuvio", "Nuvio tier" and the "Nuvio web panel". The Mew settings page is titled
@@ -131,7 +131,7 @@ feature rule, and record decisions per file in `docs/upstream-merges/luqman-<tag
 Record each file decision in `docs/upstream-merges/luqman-<tag>.md`, commit the merge with
 the luq tag as second parent, and let `mew-cloudstream-build.yml` compile it.
 
-## Not adopted from luq (as of 1.1.0-beta.3)
+## Not adopted from luq (as of 1.1.0-beta.3; current list in [docs/upstream/AUDIT.md](docs/upstream/AUDIT.md))
 
 - Discord Rich Presence, luq membership / profile backgrounds, luq update channels.
 - luq downloads module (Mew downloads kept), luq offline download metadata.
