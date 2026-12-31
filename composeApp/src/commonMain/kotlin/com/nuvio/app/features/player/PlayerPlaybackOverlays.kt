@@ -82,6 +82,7 @@ internal fun BoxScope.PlayerPlaybackOverlays(
     onExitStillWatching: () -> Unit,
     errorMessage: String?,
     onDismissError: () -> Unit,
+    onShowSourcesFromError: (() -> Unit)? = null, // Mew hook
 ) {
     var skipHeightPx by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
@@ -203,6 +204,7 @@ internal fun BoxScope.PlayerPlaybackOverlays(
         ErrorModal(
             message = errorMessage,
             onDismiss = onDismissError,
+            onShowSources = onShowSourcesFromError, // Mew hook
         )
     }
 }

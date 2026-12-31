@@ -63,14 +63,27 @@ iOS full cannot execute DEX; it only uses reviewed built-in adapters (`KickTrClo
 Tracked on `integrate/cloudstream-arch`; check [docs/agents/HANDOVER.md](../agents/HANDOVER.md)
 before starting any of these:
 
-1. `onProfileChanged()` / `clearLocalState()` are not wired into profile switch / sign-out.
-2. The native `RepositoryManager` registry is process-global, so repositories can leak across profiles.
-3. Lock nesting: install commit holds `profileMutationLock` while `Runtime.unload()` waits on
-   `pluginLoadLock` (ANR risk).
-4. Refresh drops installed plugins missing from the remote list; `enabled` mixes user intent with
-   runnability; `version = -1` (always update) is coerced to 0.
-5. Whole-state JSON persisted synchronously; main-page cache capped at 16 entries thrashes with
-   more providers; "usable provider" computed five different ways; no ViewModel for the hub.
+Status as of cs3 `075eb7ca6` (2026-12-31 QA pass; checked in code, plus device runs where noted):
+
+1. FIXED: `onProfileChanged()` / `clearLocalState()` are not wired into profile switch / sign-out.
+   They are now called from `ProfileRepository` and `LocalAccountDataCleaner`
+   (`CloudStreamLocalStateTest`).
+2. PARTLY FIXED: the native `RepositoryManager` registry is process-global, so repositories can
+   leak across profiles. Sign-out now wipes it (`clearLocalStateWipesEveryProfileStateAndNativeRegistry`).
+   A profile switch still only resets the import memo, so the registry stays process-global
+   (open, low).
+3. FIXED: lock nesting. The install commit held `profileMutationLock` while `Runtime.unload()`
+   waited on `pluginLoadLock` (ANR risk). The unload now runs outside the mutation lock, and
+   `clear()` unloads in the background.
+4. FIXED: refresh dropped installed plugins that were missing from the remote list. They are now
+   kept as `delisted`. `version = -1` (always update) now survives parsing
+   (`CloudStreamStateSupportTest`). Still open (low): `enabled` mixes user intent with
+   runnability.
+5. PARTLY FIXED: state JSON is now persisted through the async `stateWriter`, and the main-page
+   cache now holds 96 entries. Still open (low): "usable provider" is computed in several places,
+   and the hub uses `CloudStreamHubController` rather than a ViewModel.
+6. FIXED (review P0-1): repository and extension detail pages were unreachable from Settings.
+   Routing is pinned by a test (`96ac8486b`).
 
 ## Provider-side failures that are not Mew bugs
 
