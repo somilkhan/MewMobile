@@ -1,8 +1,5 @@
 adb: device 'emulator-5554' not found
 adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
 NOTFOUND 'Open details for'
 error: device 'emulator-5554' not found
 shot details_02_Cinematic
@@ -33,13 +30,4 @@ adb: device 'emulator-5554' not found
 NOTFOUND 'Open details for'
 error: device 'emulator-5554' not found
 shot details_06_Centred_logo
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-NOTFOUND 'Open details for'
-error: device 'emulator-5554' not found
-shot details_07_Gallery
 EXIT=0
