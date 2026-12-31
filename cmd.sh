@@ -1,4 +1,2 @@
 source /tmp/w/cmd/lib.sh
-tapx "Go back"; sleep 4; texts 6; adb shell input keyevent 4; sleep 3; texts 6
-dump; grep -q 'text="Search movies' u.xml || { tapx "Search" 0; sleep 3; dump; grep -q 'text="Search movies' u.xml || { tapx "Search" 0; sleep 3; }; }
-texts 6
+search "Breaking Bad"; sleep 5; waitfor "CineStream" 60; sleep 15; dump; grep -o 'text="Breaking[^"]*"\|text="[A-Za-z]* · CloudStream"' u.xml | head -12; shot bbs
