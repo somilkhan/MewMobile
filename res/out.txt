@@ -1,17 +1,16 @@
-tapx 'Inception' at 366 314
-shot 10_after_cw_tap
-BUFFERING 4307 s
-shot 10b_player
-shot 11_after_back
-MINI/HDR '' 'Pause' [818,1986][881,2049]
-MINI/HDR '' 'Close mini player' [949,1986][1012,2049]
-  mCurrentFocus=Window{ab4cfc6 u0 com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault}
-shot 12_after_back_b
-shot 13_back2
-NOTFOUND 'Home'
-shot 14_home_with_mini
-MINI/HDR 'View Details' '' [416,1332][665,1381]
-MINI/HDR '' 'Pause' [818,1986][881,2049]
-MINI/HDR '' 'Close mini player' [949,1986][1012,2049]
+Physical size: 1080x2400
+start Close mini player [949,1986][1012,2049]
+shot 15_mini_drag_top
+after_drag_top Close mini player [949,723][1012,786]
+shot 16_mini_mid
+mid Close mini player [949,1241][1012,1304]
+shot 17_mini_rot_land
+land Close mini player [949,1241][1012,1304]
+shot 18_mini_rot_back
+portrait_back Close mini player [949,1241][1012,1304]
+NOTFOUND 'Open full screen player'
+shot 19_expanded
+shot 20_reminimised
+/sdcard/f1.png: 1 file pulled, 0 skipped. 166.5 MB/s (1456422 bytes in 0.008s)
 0
 EXIT=1
