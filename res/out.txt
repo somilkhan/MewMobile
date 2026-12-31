@@ -1,29 +1,66 @@
 W=1080 H=2400 dens=Physical density: 420
-tq 'Search' at 358 2216
-tapx 'Clear search' at 975 355
-shot 02_search
-text="VegaMovies · CloudStream"
-text="CineStream · CloudStream"
-text="Bollyflix · CloudStream"
-rowcard 207 1010 Inception_(2010)_BluRay_[Hindi_(ORG_5.1)_&amp;_English]_4K_1
-shot 03_details
-'' 'Inception' [0,0][1080,1436]
-'Inception' '' [47,1299][1033,1415]
-'via MoviesDrive · CloudStream' '' [73,1473][578,1509]
-'Resume' '' [504,1588][644,1641]
-'' 'Download' [151,1752][214,1815]
-'' 'Start from beginning' [330,1752][393,1815]
-'' 'Open in external player' [509,1752][572,1815]
-'' 'Mark as watched' [688,1752][751,1815]
-'' 'Add to library' [870,1755][928,1813]
-'2010' '' [47,1905][146,1954]
-'' 'IMDb' [183,1909][262,1951]
-'8.8' '' [275,1905][336,1954]
-"A troubled thief who extracts secrets from people's dreams takes one last job: leading a dangerous mission to " '' [47,1986][1033,2145]
-'Cast' '' [47,2198][163,2259]
-'' 'Leonardo DiCaprio' [63,2296][273,2400]
-'' 'Joseph Gordon-Levitt' [347,2296][557,2400]
-'' 'Elliot Page' [631,2296][841,2400]
-'' 'Tom Hardy' [915,2296][1080,2400]
-'' 'Back' [58,175][111,228]
+tq 'Profile' at 904 2216
+tq 'Playback' at 298 1638
+tq 'Stream selection' at 240 526
+shot 04_stream_sel
+'STREAM SELECTION'  [105,297][453,333]
+'Reuse Last Link'  [84,396][372,442]
+'Auto-play your last working stream for this same movie/episode when cache is still valid'  [84,453][816,602]
+'SMART STREAMS'  [105,671][397,707]
+'Preferences'  [84,770][310,816]
+'Sort, filters, highest resolution and mobile data'  [84,821][873,864]
+'STREAM AUTO-PLAY'  [105,933][454,969]
+'Auto Stream Selection'  [84,1032][498,1078]
+'Manual (choose stream)'  [84,1083][492,1126]
+'Stream Selection Timeout'  [84,1190][565,1236]
+'Wait time for addons before selecting.'  [84,1236][737,1279]
+'3s'  [955,1213][996,1256]
+'Auto-play Source Scope'  [84,1469][536,1515]
+'All sources'  [84,1520][269,1563]
+'Allowed Addons'  [84,1638][386,1684]
+'All installed addons'  [84,1689][413,1732]
+'Allowed Plugins'  [84,1807][379,1853]
+'All enabled plugins'  [84,1858][404,1901]
+'Stream selection'  [189,133][1038,249]
+shot 04_stream_sel_1
+'STREAM SELECTION'  [105,297][453,333]
+'Reuse Last Link'  [84,396][372,442]
+'Auto-play your last working stream for this same movie/episode when cache is still valid'  [84,453][816,602]
+'SMART STREAMS'  [105,671][397,707]
+'Preferences'  [84,770][310,816]
+'Sort, filters, highest resolution and mobile data'  [84,821][873,864]
+'STREAM AUTO-PLAY'  [105,933][454,969]
+'Auto Stream Selection'  [84,1032][498,1078]
+'Manual (choose stream)'  [84,1083][492,1126]
+'Stream Selection Timeout'  [84,1190][565,1236]
+'Wait time for addons before selecting.'  [84,1236][737,1279]
+'3s'  [955,1213][996,1256]
+'Auto-play Source Scope'  [84,1469][536,1515]
+'All sources'  [84,1520][269,1563]
+'Allowed Addons'  [84,1638][386,1684]
+'All installed addons'  [84,1689][413,1732]
+'Allowed Plugins'  [84,1807][379,1853]
+'All enabled plugins'  [84,1858][404,1901]
+'Stream selection'  [189,133][1038,249]
+shot 04_stream_sel_2
+'STREAM SELECTION'  [105,297][453,333]
+'Reuse Last Link'  [84,396][372,442]
+'Auto-play your last working stream for this same movie/episode when cache is still valid'  [84,453][816,602]
+'SMART STREAMS'  [105,671][397,707]
+'Preferences'  [84,770][310,816]
+'Sort, filters, highest resolution and mobile data'  [84,821][873,864]
+'STREAM AUTO-PLAY'  [105,933][454,969]
+'Auto Stream Selection'  [84,1032][498,1078]
+'Manual (choose stream)'  [84,1083][492,1126]
+'Stream Selection Timeout'  [84,1190][565,1236]
+'Wait time for addons before selecting.'  [84,1236][737,1279]
+'3s'  [955,1213][996,1256]
+'Auto-play Source Scope'  [84,1469][536,1515]
+'All sources'  [84,1520][269,1563]
+'Allowed Addons'  [84,1638][386,1684]
+'All installed addons'  [84,1689][413,1732]
+'Allowed Plugins'  [84,1807][379,1853]
+'All enabled plugins'  [84,1858][404,1901]
+'Stream selection'  [189,133][1038,249]
+shot 04_stream_sel_3
 EXIT=0
