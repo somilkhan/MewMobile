@@ -21,3 +21,5 @@ home(){ dump; if grep -q 'content-desc="Home"' u.xml; then tapx "Home" >/dev/nul
 F=/data/data/$P/shared_prefs/nuvio_enhanced_settings.xml
 setp(){ adb shell am force-stop $P; adb shell cat $F > /tmp/es.xml; python3 /tmp/w/cmd/setp.py /tmp/es.xml "$@"; adb push /tmp/es.xml /data/local/tmp/es.xml >/dev/null; U=$(adb shell stat -c %u $F); adb shell "cp /data/local/tmp/es.xml $F && chown $U:$U $F && chmod 660 $F && restorecon $F"; }
 launch(){ adb shell monkey -p $P -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep ${1:-20}; }
+top(){ for i in 1 2 3; do adb shell input swipe 540 700 540 2000 250; done; sleep 4; }
+hs(){ setp "$@" >/dev/null 2>&1; launch 22; top; }
