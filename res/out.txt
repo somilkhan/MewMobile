@@ -1,10 +1,26 @@
-tapx 'Search' at 425 2224
-tapx 'Bollyflix' at 513 346
-content-desc="Close sheet"
-text="Select Catalog"
+tapx 'MoviesDrive' at 540 1902
+TIMEOUT 'Interstellar (2014)'
+NOTFOUND 'Interstellar (2014)'
+TIMEOUT 'text="Play"'
+text="Discover"
+content-desc="Search"
+text="CloudStream"
 text="Bollyflix"
-text="CineStream"
-text="MoviesDrive"
-text="Moviesmod"
-text="VegaMovies"
+text="All Genres"
+text="Bollyflix • CloudStream"
+NOTFOUND 'Play'
+t=10s state=P state=ERROR 
+t=19s state=P state=ERROR 
+t=28s state=P state=ERROR 
+t=37s state=P state=ERROR 
+t=46s state=P state=ERROR 
+t=55s state=P state=ERROR 
+t=64s state=P state=ERROR 
+t=73s state=P state=ERROR 
+t=82s state=P state=ERROR 
+t=91s state=P state=ERROR 
+t=100s state=P state=ERROR 
+t=109s state=P state=ERROR 
+t=118s state=P state=ERROR 
+t=127s state=P state=ERROR 
 EXIT=0
