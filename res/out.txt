@@ -1,95 +1,12 @@
-mew_studio_payload_1">{"hero":{"style":"logo_stage"},"nav":{"style":"orb"},"ui":{"migrationLevel":1},"presets":[{"id":"look-1798683213685","name":"My look 1","createdAtMillis":1798683213685,"legacy":{"originalBanner":false,"posterArtHero":true,"showcaseHero":false,"heroDisplayMode":"Balanced","cinematicDetailHeader":false}}],"snapshots":[{"id":"snap-1798683271503","name":"Before reset 1","createdAtMillis":1798683271503,"legacy":{"originalBanner":false,"posterArtHero":true,"showcaseHero":false,"heroDisplayMode":"Balanced","cinematicDetailHeader":false}}]}
-
-
-heroEnabled&quot;:true
-heroEnabled&quot;:false
-/tmp/cs.xml: 1 file pushed, 0 skipped. 5.9 MB/s (580 bytes in 0.000s)
-shot 40_home_upstreamHeroOff_classic
-text="Monogatari"
-content-desc="Show featured title 1"
-content-desc="Show featured title 2"
-content-desc="Show featured title 3"
-content-desc="Show featured title 4"
-content-desc="Show featured title 5"
-content-desc="Show featured title 6"
-content-desc="Show featured title 7"
-PAGE-OPEN Hero banner
-shot 41_heropage_upstreamOff
-content-desc="Previous style"
-content-desc="Billboard, 10 of 13, Changed from default"
-text="Billboard"
-content-desc="Banner strip, 11 of 13"
-text="Banner strip"
-content-desc="Filmstrip, 12 of 13"
-text="Filmstrip"
-content-desc="Next style"
-text="Slow Ken Burns backdrop, centred logo and letterbox; tap the logo for details."
-text="Hero height"
-text="These apply to the Studio hero styles."
-text="Style default"
-text="Short"
-text="Tall"
-shot 41b_heropage_first_tile
-content-desc="Mew banner, 2 of 13"
-content-desc="Original banner, 3 of 13"
-content-desc="Poster art, 4 of 13"
-picked Cinematic
-shot 42_heropage_picked_cinematic
-content-desc="Previous style"
-content-desc="Showcase, 5 of 13"
-text="Showcase"
-content-desc="Cinematic, 6 of 13, Changed from default"
-text="Cinematic"
-content-desc="Poster card, 7 of 13"
-text="Poster card"
-content-desc="Next style"
-text="Full-bleed backdrop with the title logo; the logo shrinks away as you scroll."
-text="Hero height"
-heroEnabled&quot;:true
-"hero":{"style":"marquee"}
-shot 43_home_cinematic_via_ui_upstreamOff
-text="Avengers: Doomsday"
-content-desc="Play Avengers: Doomsday"
-content-desc="Open details for Avengers: Doomsday"
-text="Details"
-content-desc="Add Avengers: Doomsday to library"
-content-desc="Show featured title 1"
-content-desc="Show featured title 2"
-content-desc="Show featured title 3"
-content-desc="Show featured title 4"
-content-desc="Show featured title 5"
-shot 44_home_hero_PosterCard
-shot 44_home_hero_Carousel3D
-shot 44_home_hero_Spotlight
-shot 44_home_hero_Billboard
-shot 44_home_hero_BannerStrip
-shot 44_home_hero_Filmstrip
-adb: device offline
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot 44_home_hero_Mosaic
-adb: device 'emulator-5554' not found
+device
+emulator gone, relaunching Thu Dec 31 09:05:10 UTC 2026
 adb: device 'emulator-5554' not found
 adb: device 'emulator-5554' not found
 adb: device 'emulator-5554' not found
 adb: device 'emulator-5554' not found
 adb: device 'emulator-5554' not found
 error: device 'emulator-5554' not found
-shot 44_home_hero_Cinematic
+shot 46_home_hero_Mosaic
 adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: error: failed to get feature set: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot 45_home_default_upstreamHeroOn
 - waiting for device -
 EXIT=124
