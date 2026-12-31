@@ -3,6 +3,7 @@ package com.nuvio.app.features.home
 // Mew Studio (home): entry points for the one-line `// Mew hook` call sites in upstream Home files.
 // Every entry point is inert (false / no-op) for default users so the upstream code path runs.
 
+import com.nuvio.app.features.settings.MewQuickButtonStyle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -84,8 +85,14 @@ internal fun MewHomeStudioQuickButtonSlot(
     sections: List<HomeCatalogSection>,
     onPosterClick: ((MetaPreview) -> Unit)?,
 ) {
-    if (LocalMewStudio.current.home.quickButton !in MEW_STUDIO_QUICK_BUTTONS) return
-    Box(Modifier.fillMaxSize().navigationBarsPadding().padding(end = 16.dp, bottom = 96.dp), contentAlignment = Alignment.BottomEnd) {
+    val studio = LocalMewStudio.current
+    if (!mewQuickButtonShown(studio.home.quickButton, studio.nav.style)) return
+    // Bottom-start keeps clear of the CloudStream button at bottom-end; the edge tab sits on the end edge (>= 24dp insets).
+    val edge = studio.home.quickButton == MewQuickButtonStyle.EdgeTab
+    Box(
+        Modifier.fillMaxSize().navigationBarsPadding().padding(start = if (edge) 0.dp else 16.dp, top = 24.dp, bottom = if (edge) 24.dp else 96.dp),
+        contentAlignment = if (edge) Alignment.CenterEnd else Alignment.BottomStart,
+    ) {
         MewHomeStudioFab(
             listState = listState,
             shuffleCandidates = { sections.flatMap { it.items } },

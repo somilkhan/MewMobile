@@ -14,7 +14,7 @@ internal object MewHomeStudioRegistry {
      */
     val consumedOptions: Set<String> = setOf(
         "HH-00", "HK-05", "HK-06", "HK-07", "HK-08", "HK-09", "HK-11", "HC-00", "HR-00",
-        "RK-01", "RK-02", "RK-03", "RK-04", "RK-06", "RK-07", "RK-08", "RK-09", "FB-00", "SL-01",
+        "RK-01", "RK-02", "RK-03", "RK-04", "RK-05", "RK-06", "RK-07", "RK-08", "RK-09", "FB-00", "SL-01",
         "NV-00", "NK-01", "MO-01", "MO-02", "MO-03", "MO-04", "MO-05", "MO-10",
     )
 

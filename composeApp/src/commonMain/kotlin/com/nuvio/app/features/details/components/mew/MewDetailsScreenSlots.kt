@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.features.details.mewDetailsEntrance
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.MutableIntState
@@ -119,7 +120,9 @@ internal fun rememberMewDetails(
 internal fun MewDetailHeroSlot(state: MewDetailsScreenState): Boolean {
     val hero = state.hero ?: return false
     val args = state.heroArgs ?: return false
-    MewDetailHero(hero, args)
+    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.mewDetailsEntrance(args.meta.id, 0)) {
+        MewDetailHero(hero, args)
+    }
     return true
 }
 

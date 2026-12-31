@@ -849,7 +849,7 @@ internal object MewStudioMotionPage : MewStudioCategoryPage {
                     optionId = "MO-07",
                     title = stringResource(Res.string.mew_studio_mo_details),
                     description = null,
-                    values = MewDetailsEntrance.entries.toList(),
+                    values = com.nuvio.app.features.details.MEW_DETAILS_ENTRANCES,
                     label = { it.studioLabel() },
                     selected = scope.stored.motion.details,
                     default = MewStudioSettings().motion.details,

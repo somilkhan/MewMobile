@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -168,12 +169,23 @@ internal fun MewHomeStudioSkeletonRow(modifier: Modifier = Modifier, horizontalP
 
 // ---------------------------------------------------------------- Quick button
 
-/** Quick-button styles with a real implementation (Search shortcut / Edge tab are not offered). */
-internal val MEW_STUDIO_QUICK_BUTTONS = listOf(MewQuickButtonStyle.BackToTop, MewQuickButtonStyle.ShufflePick)
+/** Quick-button styles with a real implementation (FB-01..04). */
+internal val MEW_STUDIO_QUICK_BUTTONS = listOf(
+    MewQuickButtonStyle.BackToTop,
+    MewQuickButtonStyle.ShufflePick,
+    MewQuickButtonStyle.SearchShortcut,
+    MewQuickButtonStyle.EdgeTab,
+)
+
+/** FB-03 is not shown when the nav already has a split-out Search (NV-01). */
+internal fun mewQuickButtonShown(style: MewQuickButtonStyle, nav: com.nuvio.app.features.settings.MewNavStyle): Boolean =
+    style in MEW_STUDIO_QUICK_BUTTONS &&
+        !(style == MewQuickButtonStyle.SearchShortcut && nav == com.nuvio.app.features.settings.MewNavStyle.SplitSearch)
 
 /**
- * Back-to-top orb (after ~1.5 viewports) or Shuffle (opens a random Home title). Placed by the
- * caller; 56dp, labelled, alpha-only show/hide.
+ * Home quick button. Back to top (after ~1.5 viewports), Shuffle (opens a random Home title), Search shortcut
+ * (switches to the Search tab) are 56dp orbs placed by the caller; Edge tab is a slim end-edge handle that
+ * jumps back to top. Alpha/scale-only show/hide.
  */
 @Composable
 internal fun MewHomeStudioFab(
@@ -182,11 +194,12 @@ internal fun MewHomeStudioFab(
     onPosterClick: ((MetaPreview) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val style = LocalMewStudio.current.home.quickButton
-    if (style !in MEW_STUDIO_QUICK_BUTTONS) return
+    val studio = LocalMewStudio.current
+    val style = studio.home.quickButton
+    if (!mewQuickButtonShown(style, studio.nav.style)) return
     val density = LocalDensity.current
     val approxItemPx = with(density) { 260.dp.roundToPx() }
-    val visible by remember(listState) {
+    val scrolledFar by remember(listState) {
         derivedStateOf {
             mewBackToTopVisible(
                 firstVisibleIndex = listState.firstVisibleItemIndex,
@@ -196,45 +209,65 @@ internal fun MewHomeStudioFab(
             )
         }
     }
+    val needsScroll = style == MewQuickButtonStyle.BackToTop || style == MewQuickButtonStyle.EdgeTab
     val motion = currentMewHomeMotion()
     val shown by animateFloatAsState(
-        targetValue = if (visible || style == MewQuickButtonStyle.ShufflePick) 1f else 0f,
+        targetValue = if (!needsScroll || scrolledFar) 1f else 0f,
         animationSpec = motion.tweenMs(220),
         label = "mewHomeFab",
     )
     if (shown <= 0.01f) return
     val scope = rememberCoroutineScope()
     val tokens = MaterialTheme.nuvio
-    val label = stringResource(if (style == MewQuickButtonStyle.ShufflePick) Res.string.mew_home_shuffle else Res.string.mew_home_back_to_top)
+    val label = stringResource(
+        when (style) {
+            MewQuickButtonStyle.ShufflePick -> Res.string.mew_home_shuffle
+            MewQuickButtonStyle.SearchShortcut -> Res.string.mew_studio_fb_search
+            else -> Res.string.mew_home_back_to_top
+        },
+    )
+    val onClick: () -> Unit = {
+        when (style) {
+            MewQuickButtonStyle.BackToTop, MewQuickButtonStyle.EdgeTab -> scope.launch {
+                if (listState.firstVisibleItemIndex > 4) listState.scrollToItem(4)
+                if (motion.reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0)
+            }
+            MewQuickButtonStyle.ShufflePick -> shuffleCandidates().randomOrNull()?.let { onPosterClick?.invoke(it) }
+            MewQuickButtonStyle.SearchShortcut -> com.nuvio.app.core.ui.MewTabRequests.request(com.nuvio.app.AppScreenTab.Search)
+            MewQuickButtonStyle.Off -> Unit
+        }
+    }
+    val edge = style == MewQuickButtonStyle.EdgeTab
+    val shape = if (edge) RoundedCornerShape(topStart = 14.dp, bottomStart = 14.dp) else CircleShape
     Box(
         modifier
-            .size(56.dp)
+            .then(if (edge) Modifier.size(width = 28.dp, height = 72.dp) else Modifier.size(56.dp))
             .graphicsLayer {
                 alpha = shown
-                val s = MewHomeMotionValues.EnterScale + (1f - MewHomeMotionValues.EnterScale) * shown
-                scaleX = s
-                scaleY = s
-            }
-            .clip(CircleShape)
-            .background(tokens.colors.surfaceElevated.copy(alpha = 0.94f))
-            .border(1.dp, Color.White.copy(alpha = 0.10f), CircleShape)
-            .clickable(role = Role.Button) {
-                when (style) {
-                    MewQuickButtonStyle.BackToTop -> scope.launch {
-                        if (listState.firstVisibleItemIndex > 4) listState.scrollToItem(4)
-                        if (motion.reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0)
-                    }
-                    MewQuickButtonStyle.ShufflePick -> shuffleCandidates().randomOrNull()?.let { onPosterClick?.invoke(it) }
-                    else -> Unit
+                if (edge) {
+                    translationX = (1f - shown) * size.width
+                } else {
+                    val s = MewHomeMotionValues.EnterScale + (1f - MewHomeMotionValues.EnterScale) * shown
+                    scaleX = s
+                    scaleY = s
                 }
             }
+            .clip(shape)
+            .background(tokens.colors.surfaceElevated.copy(alpha = 0.94f))
+            .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
+            .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = androidx.compose.ui.Alignment.Center,
     ) {
         Icon(
-            imageVector = if (style == MewQuickButtonStyle.ShufflePick) Icons.Rounded.Shuffle else Icons.Rounded.KeyboardArrowUp,
+            imageVector = when (style) {
+                MewQuickButtonStyle.ShufflePick -> Icons.Rounded.Shuffle
+                MewQuickButtonStyle.SearchShortcut -> Icons.Rounded.Search
+                else -> Icons.Rounded.KeyboardArrowUp
+            },
             contentDescription = null,
             tint = tokens.colors.textPrimary,
+            modifier = if (edge) Modifier.size(20.dp) else Modifier,
         )
     }
 }

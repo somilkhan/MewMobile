@@ -118,8 +118,10 @@ internal fun MewDetailSectionContainer(
     contentMaxWidth: Dp,
     content: @Composable () -> Unit,
 ) {
-    if (sections.isNotEmpty() && mewDetailSectionFrame(sections, titleId, horizontalPadding, contentMaxWidth, content)) return
-    MewSectionContainer(horizontalPadding, contentMaxWidth, 20.dp, content)
+    androidx.compose.foundation.layout.Box(Modifier.mewDetailsEntrance(titleId, 1 + (sections.firstOrNull()?.order ?: 0))) {
+        if (sections.isNotEmpty() && mewDetailSectionFrame(sections, titleId, horizontalPadding, contentMaxWidth, content)) return@Box
+        MewSectionContainer(horizontalPadding, contentMaxWidth, 20.dp, content)
+    }
 }
 
 /**
