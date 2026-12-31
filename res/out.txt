@@ -1,28 +1,28 @@
-tapx 'Breaking Bad' at 540 354
-found 'Season'
+tapx 'Breaking Bad' at 207 1659
+found 'Season 1'
 text="Search"
 content-desc="Search"
-text="Breaking Bad"
+text="Breaking Badw"
 content-desc="Clear search"
 text="Searching all providers"
-text="Bollyflix · CloudStream"
-content-desc="Breaking Bad (Season 1 – 5) Dual Audio {Hindi-English} AMC WEB Series 480p | 720p | 1080p BluRay
-text="Breaking Bad (Season 1 – 5) Dual Audio {Hindi-English} AMC WEB Series 480p | 720p | 1080p BluRay ESub"
-content-desc="Breaking Bad (Season 01) English WEB Series 480p | 720p | 1080p BluRay ESub"
-text="Breaking Bad (Season 01) English WEB Series 480p | 720p | 1080p BluRay ESub"
-content-desc="Breaking Bad (2012) S05 Complete English WEB Series 480p | 720p | 1080p BluRay ESub"
-text="Breaking Bad (2012) S05 Complete English WEB Series 480p | 720p | 1080p BluRay ESub"
-text="CineStream · CloudStream"
-content-desc="Breaking Bad"
-text="Breaking Bad"
-content-desc="El Camino: A Breaking Bad Movie"
-text="El Camino: A Breaking Bad Movie"
-content-desc="Breaking Bad: Original Minisodes"
-text="Breaking Bad: Original Minisodes"
 text="MoviesDrive · CloudStream"
 content-desc="El Camino: A Breaking Bad Movie (2019) WEB-DL [Hindi (DD5.1) &amp; English] 480p | 720p | 1080p 
+text="El Camino: A Breaking Bad Movie (2019) WEB-DL [Hindi (DD5.1) &amp; English] 480p | 720p | 1080p [x264/ES
 content-desc="Download Breaking Bad (Season 1 - 5) Complete Dual Audio [Hindi Dubbed (ORG) – English] 480p | 7
+text="Download Breaking Bad (Season 1 - 5) Complete Dual Audio [Hindi Dubbed (ORG) – English] 480p | 720p | 10
 content-desc="The Bad Guys: Breaking In (Season 1) 2025 Dual Audio [Hindi (DD5.1) - English] NETFLIX Series 48
+text="The Bad Guys: Breaking In (Season 1) 2025 Dual Audio [Hindi (DD5.1) - English] NETFLIX Series 480p 720p 
+text="CineStream · CloudStream"
+content-desc="El Camino"
+text="El Camino"
+content-desc="Breaking Bad"
+text="Breaking Bad"
+content-desc="Ismo: Breaking Bad English"
+text="Ismo: Breaking Bad English"
+text="VegaMovies · CloudStream"
+content-desc="Badhu Alright Che (2026) Gujarati WEB-DL Full Movie 480p [480MB] | 720p [1.3GB] | 1080p [2.8GB]"
+content-desc="Bara Badhu (2026) Odia WEB-DL Full Movie 480p [420MB] | 720p [1.2GB] | 1080p [2.5GB]"
+content-desc="Satrangi - Badle Ka Khel (Season 1) Hindi DD5.1 Zee5 Complete Web Series 480p | 720p | 1080p WEB
 content-desc="Home"
 content-desc="Search"
 content-desc="Library"
