@@ -1,17 +1,39 @@
-BUFFERING 0 s
-shot 96_play_a
-BUFFERING 0 s
-shot 96_play_b
-text="00:00 / 00:00"
-tapx 'Seek forward 10 seconds' at 1560 571
-BUFFERING 0 s
-shot 96_play_c
-12-31 10:30:00.492 I/NuvioPlayerDiag(31646): state=BUFFERING attempt=1 elapsedMs=2 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 10:30:03.849 I/NuvioPlayerDiag(31646): state=IDLE attempt=1 elapsedMs=3359 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
-12-31 10:30:04.359 I/MewSourceFailover(31646): Source failed before the first frame, trying MoviesDrive (4/5)
-12-31 10:30:04.500 I/NuvioPlayerDiag(31646): state=BUFFERING attempt=1 elapsedMs=2 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 10:30:13.368 I/NuvioPlayerDiag(31646): state=IDLE attempt=1 elapsedMs=8870 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
-12-31 10:30:13.873 I/MewSourceFailover(31646): Source failed before the first frame, trying Bollyflix (5/5)
-12-31 10:30:14.041 I/NuvioPlayerDiag(31646): state=BUFFERING attempt=1 elapsedMs=6 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 10:30:17.387 I/NuvioPlayerDiag(31646): state=IDLE attempt=1 elapsedMs=3353 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+tapx 'Search' at 425 2216
+tapx 'Search' at 975 191
+shot 97_search_opp
+text="Search"
+content-desc="Search"
+text="Oppenheimer"
+content-desc="Clear search"
+text="Searching all providers"
+text="Bollyflix · CloudStream"
+content-desc="Oppenheimer (2023) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p IMAX BluRay ESub"
+text="Oppenheimer (2023) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p IMAX BluRay ESub"
+content-desc="The Oscars (2024) English Movie 480p | 720p | 1080p WEB-DL ESub"
+text="The Oscars (2024) English Movie 480p | 720p | 1080p WEB-DL ESub"
+text="CineStream · CloudStream"
+content-desc="Oppenheimer"
+tapx 'Oppenheimer' at 207 1659
+shot 97_details_opp
+content-desc="Oppenheimer"
+content-desc="Oppenheimer logo"
+text="Drama • History • War"
+text="via CineStream · CloudStream"
+text="Play"
+content-desc="Download"
+content-desc="Open in external player"
+content-desc="Mark as watched"
+tapx 'Play' at 574 1614
+PLAYING 21 s
+shot 97_play_a
+STOPPED 22 s
+shot 97_play_b
+12-31 10:32:56.850 I/NuvioPlayerDiag( 3631): state=IDLE attempt=1 elapsedMs=3607 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:32:57.390 I/MewSourceFailover( 3631): Source failed before the first frame, trying CineStream (2/5)
+12-31 10:32:57.900 I/NuvioPlayerDiag( 3631): state=BUFFERING attempt=1 elapsedMs=5 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:33:01.101 I/NuvioPlayerDiag( 3631): state=IDLE attempt=1 elapsedMs=3206 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=ERROR_CODE_IO_BAD_HTTP_STATUS
+12-31 10:33:01.610 I/MewSourceFailover( 3631): Source failed before the first frame, trying CineStream (3/5)
+12-31 10:33:02.354 I/NuvioPlayerDiag( 3631): state=BUFFERING attempt=1 elapsedMs=4 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
+12-31 10:33:06.666 I/NuvioPlayerDiag( 3631): state=READY attempt=1 elapsedMs=4316 positionMs=0 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
+12-31 10:33:33.169 I/NuvioPlayerDiag( 3631): state=ENDED attempt=1 elapsedMs=30819 positionMs=22718 bufferedMs=22708 durationMs=22708 playWhenReady=true terminalError=none
 EXIT=0
