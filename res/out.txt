@@ -1,29 +1,9 @@
-tapx 'Home &amp; Concierge' at 392 522
-shot 11_features_home
-text="Live Preview"
-text="·"
-text="Concierge · Radar"
+tapx 'Collapse preview' at 944 376
+shot 11_preview_collapsed
+content-desc="Expand preview"
+tapx 'Expand preview' at 944 376
+shot 11_preview_expanded
 content-desc="Collapse preview"
-text="Smart home"
-text="Smart home features"
-text="Master switch for Concierge, Smart Resume, release sig
-text="Mew Concierge"
-text="Shows the premium profile intelligence panel with resu
-text="Smart Resume 2.1"
-text="Ranks resume signals by context so Concierge can expla
-text="Show resume signals"
-text="CloudStream on Home"
-text="Always shows CloudStream shelves and the CS3 pill on H
-content-desc="Back"
-text="Home &amp; Concierge"
-content-desc="Home"
-content-desc="Search"
-content-desc="Library"
-content-desc="Profile"
-text="Live Preview"
-content-desc="Collapse preview"
-tapx 'Live Preview' at 188 376
-shot 11_preview_toggled
-tapx 'Live Preview' at 188 376
-shot 11_preview_toggled2
+shot 12_hub_fontscale13
+shot 12_hub_fontscale13_top
 EXIT=0
