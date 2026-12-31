@@ -1,1 +1,26 @@
+23238
+12-31 11:45:55.684 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
+12-31 11:45:55.685 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
+12-31 11:45:55.686 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
+12-31 11:45:56.357 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 11:45:56.778 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-31 11:46:00.858 I/MewSourceFailover(23238): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 11:46:01.011 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 11:46:01.428 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-31 11:46:04.227 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
+12-31 11:46:04.227 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
+12-31 11:46:04.228 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
+12-31 11:46:04.847 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 11:46:05.207 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-31 11:46:09.377 I/MewSourceFailover(23238): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 11:46:09.502 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 11:46:09.909 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-31 11:46:12.701 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
+12-31 11:46:12.703 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
+12-31 11:46:12.704 D/CloudStreamFetch(23238): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2026 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=f
+12-31 11:46:13.336 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=pixeldrain.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 11:46:13.702 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
+12-31 11:46:17.810 I/MewSourceFailover(23238): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 11:46:17.961 I/NuvioPlayerDiag(23238): prepare begin attempt=1 source=scheme=https,host=8f420fedc42571cf76f3c39ca4491a29.r2.cloudflarestorage.com,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+12-31 11:46:18.361 D/LocalImageResolver(  770): Couldn't use ImageDecoder for drawable, falling back to non-resized load.
 EXIT=0
