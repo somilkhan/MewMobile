@@ -1,16 +1,28 @@
-shot 09_error_sources
-tq 'Sources' at 1200 833
-shot 10_sources_panel
-'Sources' '' [1098,69][2122,153]
-'Close' '' [2196,89][2295,132]
-'Inception' '' [1098,200][1276,246]
-'' 'Refresh streams' [1161,325][1214,378]
-'All' '' [1340,325][1382,368]
-'MoviesDrive · CS3' '' [1508,325][1818,368]
-'CineStream · CS3' '' [1944,325][2243,368]
-'' 'More sources' [2266,328][2313,375]
-'MovieBlast(Multi Audio) · 720p' '' [1156,563][1686,606]
-'Playing' '' [1728,555][1823,613]
-'MovieBox [Original]' '' [1156,762][1497,805]
-'&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;' '' [1156,931][2279,1017]
+tq 'Close' at 2245 110
+NOTFOUND 'Go back'
+tapx 'Search' at 477 196
+tq 'Search' at 477 196
+shot 11_search_matrix
+rowcard 207 1023 Download_The_Matrix_Resurrections_(2021)_Dual_Audio_[Hindi_O
+shot 12_details_matrix
+text="via MoviesDrive · CloudStream"
+text="Play"
+tq 'Play' at 574 1614
+shot 13_after_play
+'The Matrix Resurrections (2021) Dual Audio [Hindi ORG. + English] WEB-DL 480p [500MB] | 720p [1.3GB] | 1080p [' '' [53,150][1027,347]
+'' 'Refresh streams' [69,426][122,479]
+'All' '' [217,431][263,474]
+'MoviesDrive · CS3' '' [358,431][422,474]
+'CineStream · CS3' '' [768,431][1072,474]
+'' 'More sources' [1048,429][1056,476]
+'Best match' '' [184,589][378,632]
+'Filters' '' [781,589][787,632]
+'Could not load streams' '' [306,989][775,1038]
+'The installed stream addons failed to return a valid stream response.' '' [116,1059][964,1144]
+'Retry' '' [495,1247][585,1295]
+'' 'Back' [58,175][111,228]
+'Inception' '' [454,582][609,640]
+'MovieBlast(Multi Audio) · 720p' '' [454,640][781,698]
+'' 'Play' [818,609][881,672]
+'' 'Close mini player' [949,609][1012,672]
 EXIT=0
