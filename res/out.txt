@@ -1,4 +1,4 @@
-tapx 'Playback' at 298 75
+tapy 'Playback' at 298 1817
 shot 03_playback
 shot 04_mini_setting
 EXIT=0
