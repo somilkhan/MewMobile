@@ -1,72 +1,61 @@
-NOTFOUND 'Got it'
-12-31 02:52:57.841 I/NuvioPlayer( 6100): Audio downmix: off (bluetooth=false)
-12-31 02:52:57.844 I/ExoPlayerImpl( 6100): Init 5b92b42 [AndroidXMedia3/1.8.0] [emu64xa, sdk_gphone64_x86_64, Google, 34]
-12-31 02:52:57.915 I/MediaSessionStack(  545): addSession to bottom of stack | record: com.mew.mobile.debug/NuvioNowPlaying (userId=0)
-12-31 02:52:57.920 V/MediaPlayerList( 1108): onActiveSessionsChanged: number of controllers: 1
-12-31 02:52:57.921 D/MediaPlayerList( 1108): onActiveSessionsChanged: controller: com.google.android.googlequicksearchbox
-12-31 02:52:57.921 V/MediaPlayerList( 1108): onActiveSessionsChanged: number of controllers: 1
-12-31 02:52:57.921 D/MediaPlayerList( 1108): onActiveSessionsChanged: controller: com.google.android.googlequicksearchbox
-12-31 02:52:57.922 I/MediaPlayerList( 1108): sendMediaUpdate: Creating a one item queue for a player with no queue
-12-31 02:52:57.922 D/MediaPlayerList( 1108): sendMediaUpdate state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=50118, actions=2409991, custom actions=[Action:mName='Rewind 10 seconds, mIcon=2131234345, 
-12-31 02:52:57.922 D/AvrcpTargetJni( 1108): sendMediaUpdateNative
-12-31 02:52:57.922 I/bt_stack( 1108): [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=0 :  play_state=0 :  queue=0
-12-31 02:52:58.143 I/MediaFocusControl(  545): requestAudioFocus() from uid/pid 10192/6100 AA=USAGE_MEDIA/CONTENT_TYPE_MOVIE clientId=android.media.AudioManager@5375db8com.nuvio.app.features.player.PlayerAudioFocus$$ExternalSyntheticLambda0
-12-31 02:52:58.214 W/System.err( 6100): 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
-12-31 02:52:58.236 I/NuvioPlayerDiag( 6100): prepare begin attempt=1 source=scheme=https,host=img1.hscow.com,port=-1,loopback=false audioSource=false mime=application/x-mpegURL startPositionMs=0
-12-31 02:52:58.277 I/AssHandler( 6100): onMediaItemTransition: item = androidx.media3.common.MediaItem@7f2fc89b, reason = 3
-12-31 02:52:58.282 D/NuvioPlayer( 6100): onPlaybackStateChanged: BUFFERING
-12-31 02:52:58.287 I/NuvioPlayerDiag( 6100): state=BUFFERING attempt=1 elapsedMs=61 positionMs=0 bufferedMs=0 durationMs=0 playWhenReady=true terminalError=none
-12-31 02:52:58.588 I/ew.mobile.debug( 6100): Compiler allocated 6246KB to compile void com.nuvio.app.features.player.PlayerScreenRuntimeUiKt.RenderPlayerRuntimeUi-WMci_g0(com.nuvio.app.features.player.PlayerScreenRuntime, float, float, bool
-12-31 02:52:58.973 V/MediaPlayerList( 1108): onActiveSessionsChanged: number of controllers: 2
-12-31 02:52:58.979 D/MediaPlayerList( 1108): onActiveSessionsChanged: controller: com.google.android.googlequicksearchbox
-12-31 02:52:58.979 D/MediaPlayerList( 1108): onActiveSessionsChanged: controller: com.mew.mobile.debug
-12-31 02:52:58.979 V/MediaPlayerList( 1108): onActiveSessionsChanged: number of controllers: 2
-12-31 02:52:58.980 D/MediaPlayerList( 1108): onActiveSessionsChanged: controller: com.google.android.googlequicksearchbox
-12-31 02:52:58.980 I/MediaPlayerList( 1108): sendMediaUpdate: Creating a one item queue for a player with no queue
-12-31 02:52:58.980 D/MediaPlayerList( 1108): sendMediaUpdate state=PlaybackState {state=NONE(0), position=0, buffered position=0, speed=0.0, updated=50118, actions=2409991, custom actions=[Action:mName='Rewind 10 seconds, mIcon=2131234345, 
-12-31 02:52:58.981 D/AvrcpTargetJni( 1108): sendMediaUpdateNative
-12-31 02:52:58.981 I/bt_stack( 1108): [INFO:avrcp_service.cc(515)] virtual void bluetooth::avrcp::AvrcpService::SendMediaUpdate(bool, bool, bool) track_changed=0 :  play_state=0 :  queue=0
-12-31 02:52:58.981 D/MediaPlayerList( 1108): onActiveSessionsChanged: controller: com.mew.mobile.debug
-12-31 02:52:59.007 I/MediaSessionStack(  545): onPlaybackStateChanged - Pushing session to top | record: com.mew.mobile.debug/NuvioNowPlaying (userId=0)
-12-31 02:52:59.200 I/WebViewResolver( 6100): Loading WebView URL: https://playerwish.com/favicon.ico
-12-31 02:52:59.315 D/MediaResumeListener(  911): Checking for service component for com.mew.mobile.debug
-12-31 02:52:59.359 W/LocalMediaManager(  911): BluetoothAdapter is null or muting expected device not exist
-12-31 02:52:59.361 D/MediaDeviceManager(  911): Can not get LocalBluetoothLeBroadcast
-12-31 02:52:59.404 D/MediaDeviceManager(  911): Can not get LocalBluetoothLeBroadcast
-12-31 02:52:59.450 W/ConstraintSet(  911): id unknown media_seamless
-12-31 02:52:59.450 W/ConstraintSet(  911): id unknown media_action_barrier_start
-12-31 02:52:59.450 W/ConstraintSet(  911): id unknown media_action_barrier_end
-12-31 02:52:59.450 W/ConstraintSet(  911): id unknown media_action_barrier_top
-12-31 02:52:59.492 W/ConstraintSet(  911): id unknown media_seamless
-12-31 02:52:59.492 W/ConstraintSet(  911): id unknown media_action_barrier_start
-12-31 02:52:59.492 W/ConstraintSet(  911): id unknown media_action_barrier_end
-12-31 02:52:59.492 W/ConstraintSet(  911): id unknown media_action_barrier_top
-12-31 02:52:59.506 W/ConstraintSet(  911): id unknown media_seamless
-12-31 02:52:59.506 W/ConstraintSet(  911): id unknown media_action_barrier_start
-12-31 02:52:59.506 W/ConstraintSet(  911): id unknown media_action_barrier_end
-12-31 02:52:59.506 W/ConstraintSet(  911): id unknown media_action_barrier_top
-12-31 02:52:59.517 W/ConstraintSet(  911): id unknown media_seamless
-12-31 02:52:59.517 W/ConstraintSet(  911): id unknown media_action_barrier_start
-12-31 02:52:59.517 W/ConstraintSet(  911): id unknown media_action_barrier_end
-12-31 02:52:59.517 W/ConstraintSet(  911): id unknown media_action_barrier_top
-12-31 02:52:59.531 W/ConstraintSet(  911): id unknown media_seamless
-12-31 02:52:59.531 W/ConstraintSet(  911): id unknown media_action_barrier_start
-12-31 02:52:59.531 W/ConstraintSet(  911): id unknown media_action_barrier_end
-12-31 02:52:59.531 W/ConstraintSet(  911): id unknown media_action_barrier_top
-12-31 02:52:59.544 W/ConstraintSet(  911): id unknown media_seamless
-12-31 02:52:59.544 W/ConstraintSet(  911): id unknown media_action_barrier_start
-12-31 02:52:59.544 W/ConstraintSet(  911): id unknown media_action_barrier_end
-12-31 02:52:59.544 W/ConstraintSet(  911): id unknown media_action_barrier_top
-12-31 02:52:59.582 W/ConstraintSet(  911): id unknown media_seamless
-12-31 02:52:59.582 W/ConstraintSet(  911): id unknown media_action_barrier_start
-12-31 02:52:59.582 W/ConstraintSet(  911): id unknown media_action_barrier_end
-12-31 02:52:59.582 W/ConstraintSet(  911): id unknown media_action_barrier_top
-12-31 02:52:59.849 I/ActivityManager(  545): Background started FGS: Allowed [callingPackage: com.mew.mobile.debug; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { act=com.nuvio.app.nowplaying.START_FOREGROUND cmp=com.m
-12-31 02:52:59.870 I/WebViewResolver( 6100): Web-view timeout after 15s
-12-31 02:53:00.082 I/WebViewResolver( 6100): Web-view timeout after 15s
-12-31 02:53:00.094 I/WebViewResolver( 6100): Web-view timeout after 15s
-12-31 02:53:00.109 W/ConstraintSet(  911): id unknown media_seamless
-12-31 02:53:00.109 W/ConstraintSet(  911): id unknown media_action_barrier_start
-12-31 02:53:00.110 W/ConstraintSet(  911): id unknown media_action_barrier_end
-12-31 02:53:00.110 W/ConstraintSet(  911): id unknown media_action_barrier_top
+12-31 02:53:00.045 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 97 milliseconds.
+12-31 02:53:00.045 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 97 milliseconds.
+12-31 02:53:00.089 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 78 milliseconds.
+12-31 02:53:00.089 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 79 milliseconds.
+12-31 02:53:00.090 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 49 milliseconds.
+12-31 02:53:00.096 W/ew.mobile.debug( 6100): Weak pointer dereference blocked for 103 milliseconds.
+12-31 02:53:00.177 D/TrafficStats( 6100): tagSocket(420) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:00.180 D/TrafficStats( 6100): tagSocket(515) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:00.183 D/TrafficStats( 6100): tagSocket(525) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:00.289 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:00.630 D/TrafficStats( 6100): tagSocket(238) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:00.640 D/TrafficStats( 6100): tagSocket(238) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:00.893 D/TrafficStats( 6100): tagSocket(403) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:00.940 I/ew.mobile.debug( 6100): Background concurrent copying GC freed 2335303(111MB) AllocSpace objects, 254(5300KB) LOS objects, 12% free, 170MB/194MB, paused 6.890ms,8.345ms total 6.179s
+12-31 02:53:01.000 D/TrafficStats( 6100): tagSocket(392) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:01.025 I/Choreographer( 6100): Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-31 02:53:01.257 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:01.282 D/TrafficStats( 6100): tagSocket(515) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:01.323 D/TrafficStats( 6100): tagSocket(422) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:01.383 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:01.580 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:01.599 D/TrafficStats( 6100): tagSocket(516) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:01.607 W/ew.mobile.debug( 6100): Long monitor contention with owner OkHttp https://new12.gdflix.io/... (7982) at void okhttp3.internal.cache.DiskLruCache.completeEdit$okhttp(okhttp3.internal.cache.DiskLruCache$Editor, boolean)(DiskLruCache.kt:612) 
+12-31 02:53:01.609 D/TrafficStats( 6100): tagSocket(546) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:01.798 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:02.050 D/TrafficStats( 6100): tagSocket(516) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:02.192 W/ew.mobile.debug( 6100): Long monitor contention with owner DefaultDispatcher-worker-43 (8176) at void com.android.internal.compat.ChangeReporter.markAsReported(int, com.android.internal.compat.ChangeReporter$ChangeReport)(ChangeReporter.ja
+12-31 02:53:02.228 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:02.243 W/ew.mobile.debug( 6100): Long monitor contention with owner DefaultDispatcher-worker-43 (8176) at void com.android.internal.compat.ChangeReporter.markAsReported(int, com.android.internal.compat.ChangeReporter$ChangeReport)(ChangeReporter.ja
+12-31 02:53:02.287 W/MewMobile( 6100): cs-search-fail provider=Moviesmod err=TimeoutCancellationException:Timed out waiting for 30000 ms
+12-31 02:53:02.288 W/CloudStreamProvider( 6100): CloudStream search failed api=Moviesmod
+12-31 02:53:02.288 W/CloudStreamProvider( 6100): kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 30000 ms
+12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at kotlinx.coroutines.TimeoutKt.TimeoutCancellationException(Timeout.kt:281)
+12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at kotlinx.coroutines.TimeoutCoroutine.run(Timeout.kt:243)
+12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at kotlinx.coroutines.EventLoopImplBase$DelayedRunnableTask.run(EventLoop.common.kt:498)
+12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at kotlinx.coroutines.DefaultExecutor.run(DefaultExecutor.kt:105)
+12-31 02:53:02.288 W/CloudStreamProvider( 6100): 	at java.lang.Thread.run(Thread.java:1012)
+12-31 02:53:02.472 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:02.522 D/TrafficStats( 6100): tagSocket(322) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:02.558 D/TrafficStats( 6100): tagSocket(237) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:02.602 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:02.776 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:02.916 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:03.033 D/TrafficStats( 6100): tagSocket(334) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:03.039 D/TrafficStats( 6100): tagSocket(334) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:03.044 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:03.172 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:03.301 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:03.430 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:03.492 D/TrafficStats( 6100): tagSocket(421) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:03.519 D/TrafficStats( 6100): tagSocket(422) with statsTag=0xffffffff, statsUid=-1
+12-31 02:53:03.556 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:03.683 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:03.809 W/OpenGLRenderer( 6100): Surface doesn't have any previously queued frames, nothing to readback from
+12-31 02:53:03.837 W/ew.mobile.debug( 6100): Long monitor contention with owner OkHttp https://hubdrive.tips/... (7637) at void okhttp3.internal.cache.DiskLruCache.completeEdit$okhttp(okhttp3.internal.cache.DiskLruCache$Editor, boolean)(DiskLruCache.kt:612) wa
+12-31 02:53:03.839 W/ew.mobile.debug( 6100): Long monitor contention with owner OkHttp https://hubdrive.tips/... (7637) at void okhttp3.internal.cache.DiskLruCache.completeEdit$okhttp(okhttp3.internal.cache.DiskLruCache$Editor, boolean)(DiskLruCache.kt:612) wa
+12-31 02:53:03.872 W/CloudStreamRepo( 6100): CloudStream provider request failed id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmod
+12-31 02:53:03.872 W/CloudStreamRepo( 6100): kotlinx.coroutines.TimeoutCancellationException: Timed out waiting for 30000 ms
+12-31 02:53:03.872 W/CloudStreamRepo( 6100): 	at kotlinx.coroutines.TimeoutKt.TimeoutCancellationException(Timeout.kt:281)
 EXIT=0
