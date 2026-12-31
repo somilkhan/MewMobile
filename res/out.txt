@@ -1,63 +1,14 @@
-tapx 'Presets &amp; backup' at 378 1967
-shot 08_presets
-content-desc="Previous style"
-content-desc="Default, 1 of 9"
-text="Default"
-text="Default"
-content-desc="Premiere, 2 of 9"
-text="Premiere"
-content-desc="Glass, 3 of 9"
-content-desc="Next style"
-text="The default MewMobile look."
-text="Your saved looks"
-text="Save current"
-text="Reset look to default"
-text="Every Studio page goes back to the default MewMobile l
-text="Reset this page"
-text="Saved on this device. Included in Mew backups."
-content-desc="Back"
-text="Presets &amp; backup"
-content-desc="Home"
-content-desc="Search"
-content-desc="Library"
-content-desc="Profile"
-tapx 'Save current' at 332 1302
-shot 08_save_current_dialog
-content-desc="Previous style"
-content-desc="Default, 1 of 9"
-text="Default"
-text="Default"
-content-desc="Premiere, 2 of 9"
-text="Premiere"
-content-desc="Glass, 3 of 9"
-content-desc="Next style"
-text="The default MewMobile look."
-text="Your saved looks"
-shot 08_after_save
-content-desc="Previous style"
-content-desc="Default, 1 of 9"
-text="Default"
-text="Default"
-content-desc="Premiere, 2 of 9"
-text="Premiere"
-content-desc="Glass, 3 of 9"
-content-desc="Next style"
-text="The default MewMobile look."
-text="Your saved looks"
-text="Save current"
-text="My look 1"
-text="Apply"
-content-desc="New setting"
-content-desc="Applied"
-content-desc="Delete My look 1"
-text="Reset look to default"
-text="Every Studio page goes back to the default MewMobile l
-text="Reset this page"
-text="Saved on this device. Included in Mew backups."
-content-desc="Back"
-text="Presets &amp; backup"
-content-desc="Home"
-content-desc="Search"
-content-desc="Library"
-content-desc="Profile"
+tapx 'Reset look to default' at 408 1689
+shot 09_reset_dialog
+text="Reset your look?"
+text="All Studio styles return to the default MewMobile look. Your fea
+text="Reset"
+text="Cancel"
+confirm=Reset
+NOTFOUND 'Reset'
+shot 09_after_reset
+text="Reset your look?"
+text="All Studio styles return to the default MewMobile look
+text="Reset"
+text="Cancel"
 EXIT=0
