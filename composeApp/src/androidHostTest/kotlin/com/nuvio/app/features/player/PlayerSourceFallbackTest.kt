@@ -91,6 +91,9 @@ class PlayerSourceFallbackTest {
         assertEquals(candidates[0].url, runtime.activeSourceUrl)
         assertEquals(120_000L, runtime.activeInitialPositionMs)
         assertEquals(candidates[0].url, runtime.autoSelectedSourceUrl)
+        // The surface must not re-prepare the failed URL with the new source's headers/type
+        // until the source-change effect publishes the new playback URL (device E2E 0f3d6e930).
+        assertNull(runtime.activePlaybackSourceUrl)
     }
 
     @Test
