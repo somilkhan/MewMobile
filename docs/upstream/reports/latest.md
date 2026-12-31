@@ -9,20 +9,51 @@ Verdicts ending in `?` are heuristics. A reviewer confirms them with the
 
 | Item | Value |
 | --- | --- |
-| Generated (UTC) | 2026-12-30 23:00 |
+| Generated (UTC) | 2026-12-31 01:15 |
 | Upstream | `luqmanfadlli/NuvioMobile-Enhanced` `enhanced` @ `0df8c3320d` (1.1.0-beta.13-11-g0df8c3320) |
-| Mew branch | `HEAD` @ `6dff3165a8` |
+| Mew branch | `origin/enhanced` @ `b1434f66ec` |
 | Recorded baseline | `0df8c3320d` |
-| Live merge-base | `0df8c3320d` (1.1.0-beta.13-11-g0df8c3320) |
-| Mew ahead / behind upstream | 1349 / 0 commits |
+| Live merge-base | `54630d1a75` (1.1.0-beta.10-2-g54630d1a7) |
+| Mew ahead / behind upstream | 1347 / 182 commits |
 | Upstream non-merge commits since baseline | 0 |
 | Already in Mew / decided / pending | 0 / 0 / 0 |
 | Open work (pending + deferred) | 0 |
 | Files changed upstream since baseline | 0 |
-| Whole-merge prediction | clean |
-| Clean merge prefix | 0 of 0 first-parent commits (up to `0df8c3320d`) |
+| Whole-merge prediction | 28 conflicted file(s) |
+| Clean merge prefix | 0 of 0 first-parent commits |
 
 Verdict counts: 
+
+## Whole-merge conflicts (`git merge-tree`)
+
+- `README.md`
+- `composeApp/src/androidMain/kotlin/com/nuvio/app/features/addons/AddonPlatform.android.kt`
+- `composeApp/src/commonMain/composeResources/files/splash.json`
+- `composeApp/src/commonMain/composeResources/files/splash_arctic_blue.json`
+- `composeApp/src/commonMain/composeResources/files/splash_copper.json`
+- `composeApp/src/commonMain/composeResources/files/splash_emerald.json`
+- `composeApp/src/commonMain/composeResources/files/splash_gold.json`
+- `composeApp/src/commonMain/composeResources/files/splash_graphite.json`
+- `composeApp/src/commonMain/composeResources/files/splash_rose_gold.json`
+- `composeApp/src/commonMain/composeResources/values-b+zh+Hant/strings_discord.xml`
+- `composeApp/src/commonMain/composeResources/values-es/strings.xml`
+- `composeApp/src/commonMain/composeResources/values-id/strings_discord.xml`
+- `composeApp/src/commonMain/composeResources/values-in/strings_discord.xml`
+- `composeApp/src/commonMain/composeResources/values-pt-rBR/strings_discord.xml`
+- `composeApp/src/commonMain/composeResources/values/strings_discord.xml`
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/core/network/SupabaseProvider.kt`
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/features/addons/AddonPlatform.kt`
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/features/discord/DiscordRpcConfig.kt`
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimePlaybackActions.kt`
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/features/player/PlayerScreenRuntimeUi.kt`
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/features/settings/SettingsModels.kt`
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/ProviderFilterRow.kt`
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamModels.kt`
+- `composeApp/src/commonMain/kotlin/com/nuvio/app/features/streams/StreamsScreen.kt`
+- `composeApp/src/iosMain/kotlin/com/nuvio/app/features/addons/AddonPlatform.ios.kt`
+- `iosApp/Configuration/Version.xcconfig`
+- `store-beta.json`
+- `store.json`
 
 ## Commits by area
 

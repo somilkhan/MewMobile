@@ -61,16 +61,48 @@ Post-merge fixes on the branch:
   `listItems` overload, suspend `wipe()` in `@AfterTest`); fixed, and Mew tracker storages it wipes
   (AniList, WeTrakr, PublicMetaDb, anime tracking) and the profile PIN cache are initialised in its setup.
 
-## Follow-ups (code merged, upstream tests ignored on Mew)
+## Upstream tests that failed on Mew: resolved (no skips left)
 
-The production code of these upstream fixes is merged; their new host tests fail on Mew and are
-`@Ignore`d with a reason pointing here. Upstream CI does not run host tests (the cloud test above
-did not even compile there), so these may also fail upstream. Un-ignore after adapting:
+Probe branch `upstream/probe-surface-tests` ran the tests on pristine upstream `0df8c3320`
+(only test files that compile upstream kept; workflow `Probe upstream surface tests`):
 
-| Upstream | Test | Failure on Mew |
+| Run | Tree | Result |
 | --- | --- | --- |
-| `be2759667` #3192, `5d745f6f3` #3195, `2d17d3d66` #3196, `525d390b6` #3197, `e4de1114a` #3198, `975b73fc1` #3199 | `AssRebuildAudioTrackTest`, `AssRebuildPositionTest`, `SameNameAudioTrackTest`, `AddonAssSubtitleSelectionTest`, `AudioPickWhileReloadingTest`, `DecoderFallbackSubtitleTest` | `ExoPlayerSurfaceTestBase.controller` never set: `onControllerReady` is not delivered in the Robolectric harness. Same as on `upstream/sync-20261230` (run 52662841950). |
-| `6c3f08969` Trakt Retry-After | `TraktApiSyncRemoteTest` "activity limits return the full delay without retrying" | Expects 900 s; the shared `retryAfterDelayMillis` clamps to 30 s (same code upstream). |
+| [52867575060](https://github.com/somilkhan/MewMobile/actions/runs/52867575060) | pristine `0df8c3320` | 6 surface test classes fail with `UninitializedPropertyAccessException` (`ExoPlayerSurfaceTestBase.controller` never set); Trakt test fails |
+| [52868868912](https://github.com/somilkhan/MewMobile/actions/runs/52868868912) | `0df8c3320` + bridge fix (`1a9ad3651`) | 34 tests, only the Trakt test fails |
+
+So both failures are upstream-side (upstream CI does not run host tests), and both are real bugs, fixed here instead of skipped:
+
+- `PlayerCastBridge`: the surface reported its controller before `bind()` installed the
+  screen's sink, so it went to the no-op sink and the screen never got a controller. The bridge
+  now delivers the controller on first bind. Un-ignored `AssRebuildAudioTrackTest`,
+  `AssRebuildPositionTest`, `SameNameAudioTrackTest`, `AddonAssSubtitleSelectionTest`,
+  `AudioPickWhileReloadingTest`, `DecoderFallbackSubtitleTest` (upstream `be2759667`,
+  `5d745f6f3`, `2d17d3d66`, `525d390b6`, `e4de1114a`, `975b73fc1`).
+- Trakt Retry-After (`6c3f08969`): `retryAfterDelayMillis` clamps to 30 s (meant for in-line
+  retries), so a 420 "900 s" account limit deferred the next activity check by only 60 s.
+  `retryAfterDelayMillis` takes `maxDelayMs`; Trakt activity checks (deferred, not slept on)
+  use 24 h. Un-ignored `TraktApiSyncRemoteTest`; `BackendRateLimitTest` covers both caps.
+
+The probe branch is deleted after this record; its commits are referenced above.
+
+## Review follow-ups
+
+- Dead code: `AddonStorage` known-version / pending-version / pending-remote-sync helpers
+  (Mew, replaced by upstream `AddonSync` pending edits) removed on Android, iOS and common;
+  the API now matches upstream.
+- User-Agent: upstream `e290eabb6` centralises `appUserAgent = "NuvioMobile/<version>"`.
+  Before the merge Mew sent `Nuvio/<version>` to add-ons (Android OkHttp interceptor, iOS Ktor
+  default) and `NuvioMobile/<version>` to Supabase; now both send `NuvioMobile/<version>`. It is
+  still Nuvio-prefixed (add-ons that key stream variants on it keep working) and only applies when
+  the caller sets no User-Agent (`d950baa6d` on iOS). Player, CloudStream, updater (`Mew`),
+  Simkl and WeTrakr keep their own agents. A Mew-branded UA is a separate product decision.
+- decisions.tsv: one row per upstream non-merge commit `54630d1a7..0df8c3320` (131: 100 adopted,
+  16 adapted, 15 skipped).
+- Newer upstream: `enhanced` tip is still `0df8c3320` (checked 2026-12-31). `stable-release`
+  has only merges of `enhanced` plus release bookkeeping (`1b07f0d01` bump version,
+  `5b8c6dc2a` release tag naming, upstream CI): skipped. `feat/sports-hub` is superseded by
+  its merge into `enhanced`; `feature/smart-streams` (Nov 2026) is unmerged upstream: not taken.
 
 Known unrelated failure: `CloudStreamMatchTest.doesNotSelectPrefixOnlyMovieForShortTitle` (red on
 `enhanced`, fixed on cs3).
