@@ -2,7 +2,7 @@ source /tmp/w/cmd/lib.sh
 P=com.mew.mobile.debug
 D=/tmp/w/out/studio_designs; mkdir -p $D
 s(){ adb exec-out screencap -p > $D/$1.png; echo "shot $1"; }
-prof(){ dump; if grep -q 'content-desc="Profile"' u.xml; then tapx "Profile" >/dev/null; else tap "Open navigation" >/dev/null; sleep 1.5; tapx "Profile" >/dev/null || tap "Profile"; fi; sleep 2; }
+prof(){ for k in 1 2 3 4; do dump; grep -q 'content-desc="Profile"\|content-desc="Open navigation' u.xml && break; adb shell input keyevent 4; sleep 1.5; done; dump; if grep -q 'content-desc="Profile"' u.xml; then tapx "Profile" >/dev/null; else tap "Open navigation" >/dev/null; sleep 1.5; tapx "Profile" >/dev/null || tap "Profile"; fi; sleep 2; }
 enh(){ prof; for i in 1 2 3 4; do adb shell input swipe 540 1900 540 800 300; sleep 0.7; done; tapx "Mew Enhanced" >/dev/null; sleep 3; }
 page(){ enh; for i in 1 2 3; do adb shell input swipe 540 900 540 1900 300; sleep 0.5; done; for i in 1 2 3 4 5; do dump; grep -q "text=\"$1\"" u.xml && break; adb shell input swipe 540 1800 540 900 400; sleep 1.5; done; tap "$1" >/dev/null; sleep 3; }
 # pick option by content-desc prefix "$1, " cycling Next style (first rewind)
