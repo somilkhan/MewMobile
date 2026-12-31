@@ -2,8 +2,7 @@ ODIR=job3_1.1.0; source /tmp/w/cmd/qlib.sh
 revive
 adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; sleep 4
 tapx "Search"; sleep 2; tapx "Search" 0; sleep 2; search "Avengers Doomsday"; sleep 20; s 09_search; texts 14 | grep -i "cloudstream\|avengers" | head -8
-tapx "Avengers: Doomsday (2026) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 2160p TELESYNC V4 ESub" 0; waitfor 'Play\|Resume' 40 >/dev/null; sleep 8; s 10_details; texts 6
-adb logcat -c; tapx "Start from beginning" >/dev/null || tapx "Play" || tapx "Resume"; sleep 60; mp; s 11_play_a; sleep 10; mp
+adb shell input keyevent 4; sleep 2; tapx "Home"; sleep 4; totop; sleep 2; adb logcat -c; tapx "Avengers: Doomsday" 0; sleep 60; mp; s 11_play_a; sleep 10; mp
 for k in 1 2 3 4; do dump; grep -q 'Playback position' u.xml && break; adb shell input tap 1200 400; sleep 0.8; done
 b=$(python3 -c "
 import re;s=open('u.xml').read()
