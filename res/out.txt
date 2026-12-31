@@ -1,22 +1,9 @@
-tapx 'Go back' at 1200 647
-text="Search"
-content-desc="Search"
-text="Interstellar"
-content-desc="Clear search"
-text="Searching all providers"
+tapx 'Clear search' at 975 355
+found 'CineStream'
+text="Breaking"
+text="MoviesDrive · CloudStream"
 text="Bollyflix · CloudStream"
-text="Continue Watching"
-content-desc="Interstellar"
-text="Interstellar"
-text="2h 43m left"
-content-desc="Interstellar"
-text="Interstellar"
-tapx 'Search' at 425 2216
-tapx 'Search' at 477 196
-text="Search"
-content-desc="Search"
-text="Interstellar"
-content-desc="Clear search"
-text="Searching all providers"
-text="Bollyflix · CloudStream"
+text="Breaking (2022) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p Bluray ESub"
+text="Breaking Bad (Season 1 – 5) Dual Audio {Hindi-English} AMC WEB Series 480p | 720p | 1080p BluRay ESub"
+text="CineStream · CloudStream"
 EXIT=0
