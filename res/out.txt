@@ -1,25 +1,26 @@
-shot 14_mini_top_overlap_pr104
-<node text="Inception" class="android.widget.TextView" content-desc="" checkable="false" checked="false" clickable="false" bounds="[454,582][609,640]" />
-<node text="MovieBlast(Multi Audio) · 720p" class="android.widget.TextView" content-desc="" checkable="false" checked="false" clickable="false" bounds="[454,640][781,698]" />
-<node text="" class="android.view.View" content-desc="" checkable="false" checked="false" clickable="true" bounds="[787,578][913,704]">
-<node text="" class="android.view.View" content-desc="Play" checkable="false" checked="false" clickable="false" bounds="[818,609][881,672]" />
-<node text="" class="android.widget.Button" content-desc="" checkable="false" checked="false" clickable="false" bounds="[797,588][902,693]" />
-<node text="" class="android.view.View" content-desc="" checkable="false" checked="false" clickable="true" bounds="[918,578][1044,704]">
-<node text="" class="android.view.View" content-desc="Close mini player" checkable="false" checked="false" clickable="false" bounds="[949,609][1012,672]" />
-<node text="" class="android.widget.Button" content-desc="" checkable="false" checked="false" clickable="false" bounds="[928,588][1033,693]" />
-tq 'Close mini player' at 980 640
-tq 'Retry' at 540 1271
-shot 15_streams
-'The Matrix Resurrections (2021) Dual Audio [Hindi ORG. + English] WEB-DL 480p [500MB] | 720p [1.3GB] | 1080p [' '' [53,150][1027,347]
-'' 'Refresh streams' [69,426][122,479]
-'All' '' [217,431][263,474]
-'MoviesDrive · CS3' '' [358,431][673,474]
-'CineStream · CS3' '' [768,431][1072,474]
-'' 'More sources' [1009,429][1056,476]
-'Best match' '' [184,589][378,632]
-'Filters' '' [780,589][886,632]
-'Could not load streams' '' [306,989][775,1038]
-'The installed stream addons failed to return a valid stream response.' '' [116,1059][964,1144]
-'Retry' '' [495,1247][585,1295]
-'' 'Back' [58,175][111,228]
+12-31 22:57:40.952 D/CloudStreamFetch(26413): cs-match-rejected provider=CineStream loadedType=movie requestedType=movie titleMatch=false requestedYear=2021 searchYear=null loadedYear=2021 imdbLoaded=false imdbRequested=false imdbEqual=false episodes=0 season=
+12-31 22:57:40.954 D/CloudStreamFetch(26413): cs-match-rejected provider=CineStream loadedType=movie requestedType=movie titleMatch=false requestedYear=2021 searchYear=null loadedYear=1995 imdbLoaded=true imdbRequested=false imdbEqual=false episodes=0 season=n
+12-31 22:57:40.955 W/CloudStreamFetch(26413): Provider produced no streams provider=CineStream
+12-31 22:57:40.955 W/CloudStreamFetch(26413): java.lang.IllegalStateException: No verified CloudStream search result found
+12-31 22:57:41.111 D/CloudStreamProvider(26413): CloudStream search api=VegaMovies query=The Matrix Resurrections (2021) Dual Audio [Hindi ORG. + English] WEB-DL 480p [500MB] | 720p [1.3GB] | 1080p [2.6GB] | 2160p 4K – MoviesDrive returned=0 sample=
+12-31 22:57:41.124 D/CloudStreamFetch(26413): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2021 searchYear=null loadedYear=2022 imdbLoaded=true imdbRequested=false imdbEqual=false episodes=0 season=n
+12-31 22:57:41.125 D/CloudStreamFetch(26413): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2021 searchYear=null loadedYear=null imdbLoaded=true imdbRequested=false imdbEqual=false episodes=0 season=n
+12-31 22:57:41.127 D/CloudStreamFetch(26413): cs-match-rejected provider=VegaMovies loadedType=movie requestedType=movie titleMatch=false requestedYear=2021 searchYear=null loadedYear=null imdbLoaded=false imdbRequested=false imdbEqual=false episodes=0 season=
+12-31 22:57:41.128 W/CloudStreamFetch(26413): Provider produced no streams provider=VegaMovies
+12-31 22:57:41.128 W/CloudStreamFetch(26413): java.lang.IllegalStateException: No verified CloudStream search result found
+12-31 22:57:41.140 D/CloudStreamProvider(26413): CloudStream search api=Moviesmod query=The Matrix Resurrections (2021) Dual Audio [Hindi ORG. + English] WEB-DL 480p [500MB] | 720p [1.3GB] | 1080p [2.6GB] | 2160p 4K – MoviesDrive returned=0 sample=
+12-31 22:57:41.145 W/CloudStreamProvider(26413): CloudStream search failed api=TopMovies
+12-31 22:57:41.169 D/CloudStreamProvider(26413): CloudStream search api=Moviesmod query=The Matrix Resurrections (2021) Dual Audio [Hindi ORG. + English] WEB-DL 480p [500MB] | 720p [1.3GB] | 1080p [2.6GB] | 2160p 4K – MoviesDrive 2021 returned=0 sample=
+12-31 22:57:41.171 W/CloudStreamFetch(26413): Provider produced no streams provider=Moviesmod
+12-31 22:57:41.171 W/CloudStreamFetch(26413): java.lang.IllegalStateException: No verified CloudStream search result found
+12-31 22:57:41.174 D/CloudStreamProvider(26413): CloudStream search api=MoviesDrive query=The Matrix Resurrections (2021) Dual Audio [Hindi ORG. + English] WEB-DL 480p [500MB] | 720p [1.3GB] | 1080p [2.6GB] | 2160p 4K – MoviesDrive returned=1 sample=Download T
+12-31 22:57:41.177 W/CloudStreamRepo(26413): CloudStream provider request failed id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#MoviesDrive
+12-31 22:57:41.177 W/CloudStreamRepo(26413): java.lang.IllegalStateException: CloudStream provider returned no playable links (provider=MoviesDrive, invalid data)
+12-31 22:57:41.179 W/CloudStreamFetch(26413): Provider produced no streams provider=MoviesDrive
+12-31 22:57:41.179 W/CloudStreamFetch(26413): java.lang.IllegalStateException: CloudStream provider returned no playable links (provider=MoviesDrive, invalid data)
+12-31 22:57:41.938 D/CloudStreamProvider(26413): CloudStream search api=BollyFlix query=The Matrix Resurrections (2021) Dual Audio [Hindi ORG. + English] WEB-DL 480p [500MB] | 720p [1.3GB] | 1080p [2.6GB] | 2160p 4K – MoviesDrive returned=0 sample=
+12-31 22:57:41.970 D/CloudStreamProvider(26413): CloudStream search api=BollyFlix query=The Matrix Resurrections (2021) Dual Audio [Hindi ORG. + English] WEB-DL 480p [500MB] | 720p [1.3GB] | 1080p [2.6GB] | 2160p 4K – MoviesDrive 2021 returned=0 sample=
+12-31 22:57:41.972 W/CloudStreamFetch(26413): Provider produced no streams provider=Bollyflix
+12-31 22:57:41.972 W/CloudStreamFetch(26413): java.lang.IllegalStateException: No verified CloudStream search result found
+12-31 22:57:41.973 W/StreamsRepo(26413): auto-play gave up: CloudStream provider returned no playable links (provider=MoviesDrive, invalid data)
 EXIT=0
