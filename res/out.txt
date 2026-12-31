@@ -1,19 +1,13 @@
-shot dbg0
-text="2027 -"
-text="IMDB"
-text="Ex-con Russell Lee Washington Jr. befriends Dwight in prison. Sent by the mob to kill him in Tulsa, he's instead inspired to build his own criminal empire in Frisco, Texas."
-text="Cast"
-content-desc="Samuel L. Jackson"
-text="Samuel L. Jackson"
-text="Russell Lee Washington Jr."
-content-desc="Asa Germann"
-shot dbg1
-text="2027 -"
-text="IMDB"
-text="Ex-con Russell Lee Washington Jr. befriends Dwight in prison. Sent by the mob to kill him in Tulsa, he's instead inspired to build his own criminal empire in Frisco, Texas."
-text="Cast"
-content-desc="Samuel L. Jackson"
-text="Samuel L. Jackson"
-text="Russell Lee Washington Jr."
-content-desc="Asa Germann"
+shot dbg2
+shot dbg3
+content-desc="Avengers: Doomsday"
+content-desc="Dune: Part Three"
+content-desc="The Hunger Games: Sunrise on the Reaping"
+text="CineTmdb · Popular Movies"
+content-desc="See all in CineTmdb · Popular Movies"
+shot dbg4
+NOPICK Classic
+content-desc="Download"
+content-desc="Open in external player"
+content-desc="Mark as watched"
 EXIT=0
