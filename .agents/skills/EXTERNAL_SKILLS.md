@@ -16,3 +16,21 @@ Restore on a fresh machine: `npx skills experimental_install`.
 | find-skills | vercel-labs/skills | Discovering further skills |
 
 Web-oriented skills (frontend-design, impeccable, ui-ux-pro-max) are used for design principles only; implement in Compose Multiplatform.
+
+## Added 2026-12-31 (ui-skills.com + skills.sh)
+| Skill | Source | Use it for |
+|---|---|---|
+| better-ui | jakubkrehel/skills | Polish details: shadows, radii, stagger, enter/exit |
+| improve-animations | emilkowalski/skills | Read-only motion audit → implementation plan |
+| apple-design | emilkowalski/skills | Apple-grade restraint, materials, spring motion |
+| interaction-design | wshobson/agents | Microinteractions, transitions, feedback |
+| mobile-ios-design | wshobson/agents | iOS HIG parity for the iOS target |
+| design-taste-frontend | leonxlnx/taste-skill | Layout variance — makes variants genuinely different |
+| no-ai-slop | petergyang/no-ai-slop | Strip generic AI look and copy |
+| systematic-debugging | obra/superpowers | Root-cause debugging before fixing |
+| verification-before-completion | obra/superpowers | Evidence before claiming done |
+| writing-plans | obra/superpowers | Small executable plans |
+| diagnosing-bugs | mattpocock/skills | Bug diagnosis workflow |
+| caveman | juliusbrussee/caveman | Terse output to save tokens/credits |
+
+Not installed: improve-ui (ibelick) failed to install; resolving-merge-conflicts no longer published.
