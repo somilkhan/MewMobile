@@ -1,5 +1,30 @@
-tapx 'Mew Studio' at 327 1535
-shot 02_hub_top
+tapx 'Premiere' at 433 970
+shot 03_preset_premiere_a
+shot 03_preset_premiere_b
+text="Your look"
+text="Premiere preset"
+text="Look, sources, presets and every Mew feature"
+text="Home hero"
+text="Presets"
+text="Default"
+text="Premiere"
+text="Glass"
+text="Midnight"
+text="Premiere applied"
+text="Undo"
+text="Look &amp; style"
+text="3 new"
+text="Mark all seen"
+tapx 'Undo' at 876 1118
+shot 03_after_undo
+text="Your look"
+text="Default MewMobile look"
+text="Look, sources, presets and every Mew feature"
+text="Home hero"
+text="Presets"
+text="Default"
+NOTFOUND 'Look & style'
+tapx 'Look &amp; style' at 208 1180
 text="Your look"
 text="Default MewMobile look"
 text="Look, sources, presets and every Mew feature"
@@ -30,38 +55,5 @@ content-desc="Back"
 text="Mew Studio"
 content-desc="Home"
 content-desc="Search"
-content-desc="Library"
-content-desc="Profile"
-shot 02_hub_scroll1
-shot 02_hub_scroll2
-shot 02_hub_scroll3
-shot 02_hub_scroll4
-shot 02_hub_scroll5
-text="CloudStream / CS3"
-text="Repositories, providers and the CloudStream hub"
-text="Presets &amp; reset"
-text="Presets &amp; backup"
-text="Apply a complete look in one tap, or go back to the default look."
-text="Reset look to default"
-text="Every Studio page goes back to the default MewMobile look. Features and so
-text="Your data"
-text="Backup &amp; restore"
-text="Export, import or copy a backup"
-text="Diagnostics"
-text="Copy reports for support"
-text="Help &amp; community"
-text="GitHub"
-text="Releases, changelog and source code"
-text="Telegram"
-text="Announcements, support and feature requests"
-text="Support on TYVM"
-text="Help keep Mew independent and support its continued development."
-text="Support via UPI"
-text="Support my work and the continued development of Mew via UPI."
-content-desc="Back"
-text="Mew Studio"
-content-desc="Home"
-content-desc="Search"
-content-desc="Library"
-content-desc="Profile"
+shot 04_look_style
 EXIT=0
