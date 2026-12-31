@@ -1,20 +1,45 @@
-tapx 'Bollyflix' at 513 346
-tapx 'MoviesDrive' at 540 1902
-text="Discover"
-content-desc="Search"
-text="CloudStream"
-text="MoviesDrive"
-text="All Genres"
-text="MoviesDrive • CloudStream"
-content-desc="Hello Kadhal (2026) WEB-DL [Hindi (DD5.1) &amp; Tamil] 480p | 720p | 1080p | 2160p 4K SDR [x264/ESubs] | Full Movie"
-text="Hello Kadhal (2026) WEB-DL [Hindi (DD5.1) &amp; Tamil] 480p | 720p | 1080p | 2160p 4K SDR [x264/ESubs] | Full Movie"
-tapx 'Search' at 975 191
-text="Search"
-content-desc="Search"
-text="Search movies, shows..."
-text="CloudStream"
-text="MoviesDrive"
-text="All Genres"
-text="Recent Searches"
+found 'Interstellar (2014)'
 text="Interstellar"
+text="Interstellar (2014) iMAX-BluRay Dual Audio [Hindi ORG DD 5.1 – English] 480p [700MB] | 720p [1.8GB] | 1080p [3.5GB] | 2160p [10GB] 4K SDR Full-Movie"
+text="Interstellar (2014) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p | 2160p BluRay ESub"
+tap 'Interstellar (2014)' at 207 920
+found 'text="Play"'
+content-desc="Interstellar"
+text="Interstellar"
+text="via MoviesDrive · CloudStream"
+text="Play"
+tapx 'Play' at 574 1614
+t=10s state=P state=BUFFERING 
+t=20s state=P state=BUFFERING 
+t=31s state=P state=ERROR 
+t=41s state=P state=BUFFERING 
+t=52s state=P state=BUFFERING 
+t=62s state=P state=BUFFERING 
+t=71s state=P state=BUFFERING 
+t=80s state=P state=BUFFERING 
+t=88s state=P state=BUFFERING 
+t=96s state=P state=BUFFERING 
+t=105s state=P state=BUFFERING 
+t=113s state=P state=BUFFERING 
+12-31 01:38:07.043 I/MewMobile(26562): cs-load-links-result provider=MoviesDrive completed=true returned=true links=8 subtitles=0
+12-31 01:38:09.006 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=gentle-snowflake-8a90.kamel42719.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:38:17.953 E/NuvioPlayerDiag(26562): error attempt=1 elapsedMs=8931 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 01:38:18.536 I/MewSourceFailover(26562): Source failed before the first frame, trying MoviesDrive (2/5)
+12-31 01:38:20.304 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=gentle-snowflake-8a90.kamel42719.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:38:21.074 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=filexdcn.google-cdn.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:38:30.670 E/NuvioPlayerDiag(26562): error attempt=1 elapsedMs=9594 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 01:38:31.201 I/MewSourceFailover(26562): Source failed before the first frame, trying MoviesDrive (3/5)
+12-31 01:38:32.309 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=filexdcn.google-cdn.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:38:32.933 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=files.dolic45578.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:38:42.169 E/NuvioPlayerDiag(26562): error attempt=1 elapsedMs=9234 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 01:38:42.800 I/MewSourceFailover(26562): Source failed before the first frame, trying MoviesDrive (4/5)
+12-31 01:38:44.147 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=files.dolic45578.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:38:44.950 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=vi.server-69.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:38:54.294 E/NuvioPlayerDiag(26562): error attempt=1 elapsedMs=9343 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 01:38:54.365 I/MewMobile(26562): cs-load-links-result provider=BollyFlix completed=true returned=true links=19 subtitles=0
+12-31 01:38:54.870 I/MewSourceFailover(26562): Source failed before the first frame, trying MoviesDrive (5/5)
+12-31 01:38:55.426 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=vi.server-69.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:38:55.765 I/NuvioPlayerDiag(26562): prepare begin attempt=1 source=scheme=https,host=fancy-forest-e349.terapiyo234.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+12-31 01:39:05.428 E/NuvioPlayerDiag(26562): error attempt=1 elapsedMs=9663 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+12-31 01:39:08.333 E/NuvioPlayerDiag(26562): mpv_error attempt=2 fileError=loading failed
 EXIT=0
