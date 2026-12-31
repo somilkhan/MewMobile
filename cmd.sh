@@ -1,8 +1,5 @@
 source /tmp/w/cmd/qlib.sh
 revive
-mkdir -p $O/prefs
-restore; launch 4; waitfor "Home source" 45 >/dev/null; sleep 20; s 85_ENH_restored_home
-adb shell "su 0 sh -c 'cd /data/data/$P/shared_prefs && cat *.xml'" > $O/prefs/enh_restored.txt 2>/dev/null || adb shell "cat /data/data/$P/shared_prefs/*.xml" > $O/prefs/enh_restored.txt
-adb shell am force-stop $P; inst 52940491473; launch 4; waitfor "Home source" 45 >/dev/null; sleep 20; s 86_STUDIO_upgraded_home; texts 12
-adb shell am force-stop $P; adb shell "cat /data/data/$P/shared_prefs/*.xml" > $O/prefs/studio_upgraded.txt
-wc -c $O/prefs/*
+for b in 52883417501:ENH 52940491473:STU; do id=${b%%:*}; n=${b##*:}
+adb shell am force-stop $P; inst $id >/dev/null; restore >/dev/null 2>&1
+for r in 1 2; do adb shell am force-stop $P; launch 4; waitfor "Home source" 45 >/dev/null; sleep 30; totop; sleep 5; s 87_${n}_run$r; dump; grep -c 'View Details' u.xml; done; done
