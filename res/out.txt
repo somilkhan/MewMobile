@@ -1,41 +1,30 @@
-tq 'Close sheet' at 540 515
+tq 'Maximum' at 825 1395
+shot 26_q_max
+tapx 'Search' at 358 2216
+tq 'Search' at 477 196
+tapx 'Clear search' at 975 355
+rowcard 207 920 Dune:_Part_Two
+tq 'Play' at 574 1614
+PLAYBEST[maximum]: 1080p · H.264 · Instant · EN/HI · 30.1 GB
+COUNT[maximum]: 81 OF 81 STREAMS · BEST MATCH FIRST
+  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | H.264 📦 | Dolby TrueHD 🔊 | Dolby Atmos 🌌 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 30.1 GB 💾 · 1080p
+  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | HEVC ⚡ | 10bit 🎨 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Dolby Vision 👁️ | HDR 🔆 | Hindi 🇮🇳 | English 🇺🇸 | 17.59 GB 💾 · 1080p
+  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | H.264 📦 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 19.33 GB 💾 · 1080p
+shot 27_streams_max
 tq 'Profile' at 904 2216
-tq 'Playback' at 298 1638
-tq 'Stream selection' at 240 526
+NOTFOUND 'Playback'
+NOTFOUND 'Stream selection'
 tq 'Preferences' at 197 793
-shot 25_smart_prefs
-shot 25b_smart_prefs_q
-'Smart Streams' '' [79,202][408,257]
-'How streams are sorted, filtered and picked as the best for this device' '' [79,268][1001,352]
-'SORT' '' [79,394][162,436]
-'Best match' '' [110,483][320,529]
-'Best for this device first · recommended' '' [110,537][742,579]
-'Highest quality' '' [110,633][387,679]
-'4K first, then HDR, then 1080p' '' [110,687][589,729]
-'Smallest file' '' [110,783][335,829]
-'Starts faster and uses less data' '' [110,837][602,879]
-'Largest file' '' [110,933][316,979]
-'Usually the highest bitrate' '' [110,987][524,1029]
-'Addon order' '' [110,1083][342,1129]
-'Grouped by addon, like before' '' [110,1137][589,1179]
-'Quality profile' '' [110,1278][370,1324]
-'Efficiency' '' [170,1377][340,1413]
-'Balanced' '' [463,1377][618,1413]
-'Maximum' '' [745,1377][905,1413]
-'Good picture quality without oversized files. Recommended.' '' [110,1465][970,1549]
-'Highest resolution' '' [110,1635][486,1681]
-'Auto' '' [558,1640][639,1676]
-'1080p' '' [701,1640][808,1676]
-'4K' '' [888,1640][933,1676]
-'On mobile data' '' [110,1785][486,1831]
-'Save data' '' [556,1790][719,1826]
-'Best quality' '' [772,1790][972,1826]
-'Use for every title' '' [110,1905][435,1951]
-'Remember this sort and your filters next time' '' [110,1956][801,2040]
-'RESOLUTION' '' [79,2103][276,2145]
-'4K' '' [105,2192][150,2235]
-'1080p' '' [240,2192][350,2235]
-'720p' '' [440,2192][526,2235]
-'SD' '' [616,2192][665,2235]
-'HDR' '' [79,2303][145,2311]
+tq 'Efficiency' at 255 1395
+tapx 'Search' at 358 2216
+tq 'Search' at 477 196
+tapx 'Clear search' at 975 355
+rowcard 207 916 Dune:_Part_Two
+tq 'Play' at 574 1614
+PLAYBEST[efficiency]: 1080p · HEVC · Instant · EN/HI · 8.1 GB
+COUNT[efficiency]: 81 OF 81 STREAMS · BEST MATCH FIRST
+  item: 𝟰𝗞𝗵𝗱𝗵𝘂𝗯 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | BluRay 💿 | HEVC ⚡ | 10bit 🎨 | DD+ 5.1 🔉 | 7.1 Ch 🔊 | Hindi 🇮🇳 | English 🇺🇸 | 8.12 GB 💾 · 1080p
+  item: 𝗛𝗱𝗵𝘂𝗯𝟰𝘂 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | WEB-DL ☁️ | H.264 📦 | Hindi 🇮🇳 | English 🇺🇸 | 8.72 GB 💾 · 1080p
+  item: 𝗠𝗼𝘃𝗶𝗲𝘀𝗗𝗿𝗶𝘃𝗲 [𝗛𝘂𝗯-𝗖𝗹𝗼𝘂𝗱]  | WEB-DL ☁️ | H.264 📦 | Hindi 🇮🇳 | English 🇺🇸 | 8.72 GB 💾 · 1080p
+shot 28_streams_eff
 EXIT=0
