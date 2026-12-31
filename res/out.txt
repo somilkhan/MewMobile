@@ -1,3 +1,26 @@
-34
-0
-EXIT=1
+a.zip
+androidApp-full-debug.apk
+Success
+-rw-r--r-- 1 runner runner 1002324 Dec 31 02:49 /tmp/dl/d.tgz
+/tmp/dl/d.tgz: 1 file pushed, 0 skipped. 49.7 MB/s (1002324 bytes in 0.019s)
+uid=10192
+app_textures
+cache
+code_cache
+databases
+files
+no_backup
+shared_prefs
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+app_textures
+cache
+code_cache
+databases
+files
+no_backup
+shared_prefs
+grep: u.xml: No such file or directory
+EXIT=0
