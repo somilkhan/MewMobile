@@ -46,9 +46,6 @@ actual object AddonStorage {
     private const val preferencesName = "nuvio_addons"
     private const val addonUrlsKey = "installed_manifest_urls"
     private const val addonEnabledStatesKey = "installed_manifest_enabled_states"
-    private const val addonKnownVersionsKey = "installed_manifest_known_versions"
-    private const val addonPendingVersionsKey = "installed_manifest_pending_version_changes"
-    private const val addonPendingRemoteSyncKey = "pending_remote_sync"
     private const val pendingEditsKey = "pending_addon_edits"
 
     private var preferences: SharedPreferences? = null
@@ -86,39 +83,6 @@ actual object AddonStorage {
             "$url\t$enabled"
         }
         preferences?.edit()?.putString("${addonEnabledStatesKey}_$profileId", payload)?.apply()
-    }
-
-    actual fun loadKnownAddonVersions(profileId: Int): Map<String, String> =
-        preferences?.getString("${addonKnownVersionsKey}_$profileId", null).orEmpty()
-            .lineSequence().mapNotNull { line ->
-                val url = line.substringBefore("\t").trim()
-                val version = line.substringAfter("\t", "").trim()
-                if (url.isNotEmpty() && version.isNotEmpty()) url to version else null
-            }.toMap()
-
-    actual fun saveKnownAddonVersions(profileId: Int, versions: Map<String, String>) {
-        val payload = versions.entries.joinToString(separator = "\n") { (url, version) -> "$url\t$version" }
-        preferences?.edit()?.putString("${addonKnownVersionsKey}_$profileId", payload)?.apply()
-    }
-
-    actual fun loadPendingAddonVersionChanges(profileId: Int): Map<String, String> =
-        preferences?.getString("${addonPendingVersionsKey}_$profileId", null).orEmpty()
-            .lineSequence().mapNotNull { line ->
-                val url = line.substringBefore("\t").trim()
-                val version = line.substringAfter("\t", "").trim()
-                if (url.isNotEmpty() && version.isNotEmpty()) url to version else null
-            }.toMap()
-
-    actual fun savePendingAddonVersionChanges(profileId: Int, changes: Map<String, String>) {
-        val payload = changes.entries.joinToString(separator = "\n") { (url, version) -> "$url\t$version" }
-        preferences?.edit()?.putString("${addonPendingVersionsKey}_$profileId", payload)?.apply()
-    }
-    
-    actual fun hasPendingRemoteSync(profileId: Int): Boolean =
-        preferences?.getBoolean("${addonPendingRemoteSyncKey}_$profileId", false) ?: false
-
-    actual fun setPendingRemoteSync(profileId: Int, pending: Boolean) {
-        preferences?.edit()?.putBoolean("${addonPendingRemoteSyncKey}_$profileId", pending)?.apply()
     }
 
     actual fun loadPendingEdits(profileId: Int): String? =
