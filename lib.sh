@@ -29,7 +29,7 @@ search(){ dump; grep -q 'content-desc="Clear search"' u.xml && { tapx "Clear sea
 import re;s=open('u.xml').read()
 for n in re.findall(r'<node [^>]*>',s):
   if 'EditText' in n:
-    a=list(map(int,re.findall(r'\\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print((a[0]+a[2])//2,(a[1]+a[3])//2);break"); adb shell input tap ${e:-540 353}; sleep 1; adb shell input keyevent KEYCODE_MOVE_END; for i in $(seq 1 40); do adb shell input keyevent 67; done; adb shell input text "$1"; adb shell input keyevent 66; }
+    a=list(map(int,re.findall(r'\\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print((a[0]+a[2])//2,(a[1]+a[3])//2);break"); adb shell input tap ${e:-540 353}; sleep 1; adb shell input keyevent KEYCODE_MOVE_END; for i in $(seq 1 40); do adb shell input keyevent 67; done; adb shell input text "${1// /%s}"; adb shell input keyevent 66; }
 # scroll down until $1 visible (max $2 swipes)
 scrollto(){ for i in $(seq 1 ${2:-6}); do dump; grep -q -- "$1" u.xml && return 0; adb shell input swipe 540 1800 540 900 400; sleep 2; done; dump; grep -q -- "$1" u.xml; }
 # playback position text from player (tap to show controls first)
