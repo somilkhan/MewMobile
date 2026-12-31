@@ -100,3 +100,10 @@ upstream/sync-20261231 tip 2ead52202 = merge of enhanced c7b5200a8 (cs3 failover
 (StringResourcePlaceholderTest), CloudStreamPlatformStorage.clearPackages no-op when uninitialised (CloudLibrarySessionTest).
 Player: sports fallback then MewSourceFailover at every hook. CI green 52926761780 + Repo Hygiene; APK run 52927956327
 (artifact 18316091294, mew-cloudstream-full-debug). Flakes seen: Robolectric jar fetch, TraktHistoryServiceTest (upstream). Next: qa E2E.
+
+## 2026-12-31 16:45 IST — lead
+- PR #102 (upstream 1.1.0) MERGED into enhanced → 4d7aa5583 (QA device PASS, RECORD c523589; template check waived).
+- Studio v2: QA E2E PASS a–e (RECORD dc38ebd), fixes f7bc45ce4 + 60edc31d9. Then enhanced was merged in → integrate/mew-studio-v2 f4f6f13c2
+  (conflict: SettingsModels.kt, DiscordRpc dropped as upstream removed it). APK run 52951807844. Draft PR #103 → enhanced.
+- Open before #103 is ready: post-merge smoke, Mosaic hero crash triage (qa_engineer). Low: mini player overlaps page header.
+- Harness gotcha: the artifact zip CONTAINS androidApp-full-debug.apk, so unzip before `adb install`.
