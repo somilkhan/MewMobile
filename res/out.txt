@@ -1,33 +1,17 @@
-D=
-/tmp/w/cmd/cmd.sh: line 6: (+)/2: arithmetic syntax error: operand expected (error token is ")/2")
-tapx 'Library' at 540 2216
-shot 28_library
-text="Library"
-content-desc="Show vertical grid"
-content-desc="Open calendar"
-content-desc="Downloads"
-text="Mew Library"
-text="Downloaded"
-text="Cloud"
-text="Plan to Watch"
-content-desc="Focker In-Law"
-text="Focker In-Law"
-text="Unknown"
-content-desc="Pride and Prejudice"
-text="Pride and Prejudice"
-text="Unknown"
-text="Recently Added"
-content-desc="Home"
-content-desc="Search"
-content-desc="Library"
-content-desc="SportsHub"
-content-desc="Profile"
-tapx 'Search' at 358 2216
-tq 'Search' at 975 191
+tapx 'Search' at 539 2207
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+AttributeError: 'NoneType' object has no attribute 'group'
 rowcard 
+shot d_ani3
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+AttributeError: 'NoneType' object has no attribute 'group'
 NOTFOUND 'Play'
+== Animal / MoviesDrive · CloudStream:
+ERROR 0 s
+shot p_ani3
 ERROR 0 s
 ERROR 0 s
-shot 29_cs_plays
 FATAL=0
 EXIT=0
