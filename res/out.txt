@@ -1,16 +1,21 @@
-Physical size: 1080x2400
-start Close mini player [949,1986][1012,2049]
-shot 15_mini_drag_top
-after_drag_top Close mini player [949,723][1012,786]
-shot 16_mini_mid
-mid Close mini player [949,1241][1012,1304]
-shot 17_mini_rot_land
-land Close mini player [949,1241][1012,1304]
-shot 18_mini_rot_back
-portrait_back Close mini player [949,1241][1012,1304]
-NOTFOUND 'Open full screen player'
+tapx 'No' at 350 1324
+pre Close mini player [949,1241][1012,1304]
 shot 19_expanded
+  mCurrentFocus=Window{ab4cfc6 u0 com.mew.mobile.debug/com.nuvio.app.launcher.AppIconDefault}
+content-desc="Close player"
+text="Playback error"
 shot 20_reminimised
-/sdcard/f1.png: 1 file pulled, 0 skipped. 166.5 MB/s (1456422 bytes in 0.008s)
+reminimised Close mini player [949,1986][1012,2049]
+tapx 'View Details' at 540 1356
+shot 21_details_with_mini
+details Close mini player [949,1986][1012,2049]
+bounds="[58,175][111,228]"
+shot 22_profile_with_mini
+profile Close mini player [949,1986][1012,2049]
+NOTFOUND 'Playback'
+shot 23_playback_with_mini
+playback Close mini player [949,1986][1012,2049]
+shot 24_playback_drag_top
+playback_top Close mini player [949,723][1012,786]
 0
 EXIT=1
