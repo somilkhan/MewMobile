@@ -1,0 +1,300 @@
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{43f8648 com.google.android.tag/10083} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{da64ce1 com.google.android.overlay.permissioncontroller/10033} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{2417a06 com.google.android.partnersetup/10125} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{fb2f8c7 com.google.android.apps.wallpaper.nexus/10143} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{7eabef4 com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{9d9d61d com.google.android.nearby.halfsheet/10175} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{86b3092 com.android.theme.font.notoserifsource/10066} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{15c5a63 com.google.android.safetycenter.resources/10183} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{36ed660 com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{9c2b719 com.android.internal.systemui.navbar.transparent/10026} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{207c3de com.google.android.connectivity.resources/10174} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{6b039bf com.android.providers.contacts.auto_generated_rro_product__/10016} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{35af88c com.google.android.feedback/10165} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{dbeabd5 com.google.android.printservice.recommendation/10110} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{d371fe5 com.google.android.calendar/10140} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{e483fea com.google.android.documentsui/10098} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{138b2db com.android.systemui.emulation.pixel_3a_xl/10018} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{c051178 com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{44b3051 com.android.systemui.emulation.pixel_7_pro/10057} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{c6270b6 com.android.systemui.emulation.pixel_8_pro/10002} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{705a1b7 com.google.mainline.telemetry/10151} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{f35cd24 com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{c41808d com.android.providers.partnerbookmarks/10101} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{71ce242 com.android.wallpaper.livepicker/10090} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{548a253 com.android.providers.telephony.auto_generated_rro_product__/10065} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{949790 com.android.phone.auto_generated_rro_vendor__/10078} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{ed29889 com.google.mainline.adservices/10136} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{d1ae08e com.android.imsserviceentitlement/10117} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{b110af com.google.android.healthconnect.controller/10190} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{4d39cbc com.android.internal.emulation.pixel_2_xl/10013} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{d433445 com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{1e8779a com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{f8808cb com.android.internal.emulation.pixel_fold/10003} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{79bc8a8 com.android.bookmarkprovider/10114} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{e67cfc1 com.google.android.overlay.pixelconfigcommon/10011} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{3c67366 com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10053} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{98c66a7 com.android.systemui.emulation.pixel_3a/10010} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{438c754 com.android.systemui.emulation.pixel_4a/10025} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{7e0a6fd com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{2365ff2 com.android.systemui.emulation.pixel_7a/10014} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{98ec643 com.google.android.settings.intelligence/10118} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{e618f3c com.google.android.projection.gearhead/10123} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{d0504c0 com.google.android.uwb.resources/10172} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{d9674c5 com.android.cts.ctsshim/10181} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{f15b5f9 com.google.android.wifi.resources/10176} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{146893e com.google.android.wifi.dialog/10178} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{ccd839f com.google.android.apps.wallpaper/10161} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{d95acec com.google.android.odad/10121} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{df2b8b5 com.android.settings.auto_generated_rro_product__/10032} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{59dfb4a com.android.internal.systemui.navbar.gestural/10052} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{c10babb com.google.android.apps.youtube.music/10156} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{3a6abd8 com.android.bluetoothmidiservice/10106} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{7632b31 com.android.storagemanager.auto_generated_rro_product__/10023} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{5488216 com.google.android.cellbroadcastreceiver/10185} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{a864797 com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{ac6ad84 android.auto_generated_rro_product__/10069} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{78e496d com.android.internal.systemui.navbar.gestural_narrow_back/10051} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{942a9a2 com.google.android.inputmethod.latin/10142} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{65dc633 android.auto_generated_rro_vendor__/10076} BLOCKED
+12-31 10:56:31.240 I/AppsFilter(  551): interaction: PackageSetting{3887a5e com.mew.mobile.debug/10192} -> PackageSetting{6c31df0 com.google.android.apps.restore/10120} BLOCKED
+12-31 10:56:31.249 I/ew.mobile.debug(14798): Waiting for a blocking GC ClassLinker
+12-31 10:56:31.523 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:31.524 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:31.570 I/MewMobile(14798): cs-mainpage-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#VegaMovies sections=5 items=104
+12-31 10:56:31.672 I/resolv  (  361): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-31 10:56:31.672 I/resolv  (  361): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-31 10:56:31.672 I/resolv  (  361): res_nmkquery: (QUERY, IN, AAAA)
+12-31 10:56:31.676 I/resolv  (  361): res_nmkquery: (QUERY, IN, A)
+12-31 10:56:31.676 I/resolv  (  361): res_nmkquery: (QUERY, IN, AAAA)
+12-31 10:56:31.680 I/resolv  (  361): res_nmkquery: (QUERY, IN, A)
+12-31 10:56:31.688 I/resolv  (  361): res_nsend: used send_dg 95 terrno: 0
+12-31 10:56:31.688 I/resolv  (  361): doQuery: rcode=0, ancount=2, return value=95
+12-31 10:56:31.693 I/resolv  (  361): res_nsend: used send_dg 71 terrno: 0
+12-31 10:56:31.693 I/resolv  (  361): doQuery: rcode=0, ancount=2, return value=71
+12-31 10:56:31.693 I/resolv  (  361): res_nsend: used send_dg 100 terrno: 0
+12-31 10:56:31.693 I/resolv  (  361): doQuery: rcode=0, ancount=2, return value=100
+12-31 10:56:31.697 D/TrafficStats(14798): tagSocket(131) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:31.702 I/resolv  (  361): res_nsend: used send_dg 76 terrno: 0
+12-31 10:56:31.702 I/resolv  (  361): doQuery: rcode=0, ancount=2, return value=76
+12-31 10:56:31.703 D/TrafficStats(14798): tagSocket(172) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:31.713 D/TrafficStats(14798): tagSocket(131) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:31.718 D/TrafficStats(14798): tagSocket(171) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:31.722 D/TrafficStats(14798): tagSocket(172) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:31.728 D/TrafficStats(14798): tagSocket(172) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:31.942 W/ProcessStats(  551): Tracking association SourceState{e5f805f com.google.android.gms.persistent/10126 BFgs #12770} whose proc state 4 is better than process ProcessState{bbf7475 com.google.android.gms/10126 pkg=com.google.android.gms} proc state 8 (452 skipped)
+12-31 10:56:31.943 D/BtGatt.ScanManager(  886): uid 10126 isForeground true scanMode -1
+12-31 10:56:31.947 I/MewMobile(14798): cs-mainpage-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#MoviesDrive sections=6 items=145
+12-31 10:56:31.987 I/ew.mobile.debug(14798): Background concurrent copying GC freed 577965(18MB) AllocSpace objects, 73(4416KB) LOS objects, 35% free, 43MB/67MB, paused 1.488ms,133us total 1.733s
+12-31 10:56:31.987 I/ew.mobile.debug(14798): WaitForGcToComplete blocked ClassLinker on Background for 738.581ms
+12-31 10:56:31.991 I/CloudStreamDex(14798): [CS-DYN] plugin-load-start id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmod
+12-31 10:56:31.992 I/MewMobile(14798): CloudStream plugin-load-start id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmod
+12-31 10:56:32.018 I/resolv  (  361): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-31 10:56:32.019 I/resolv  (  361): res_nmkquery: (QUERY, IN, AAAA)
+12-31 10:56:32.019 I/resolv  (  361): resolv_cache_lookup: FOUND IN CACHE entry=0x7a8c1d057ab0
+12-31 10:56:32.019 I/resolv  (  361): doQuery: rcode=0, ancount=4, return value=155
+12-31 10:56:32.020 I/resolv  (  361): res_nmkquery: (QUERY, IN, A)
+12-31 10:56:32.021 I/resolv  (  361): resolv_cache_lookup: FOUND IN CACHE entry=0x7a8b4d054330
+12-31 10:56:32.021 I/resolv  (  361): doQuery: rcode=0, ancount=4, return value=107
+12-31 10:56:32.026 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:32.026 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:32.033 D/TrafficStats(14798): tagSocket(155) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:32.042 D/TrafficStats(14798): tagSocket(155) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:32.124 W/ew.mobile.debug(14798): Long monitor contention with owner DefaultDispatcher-worker-11 (15010) at com.fasterxml.jackson.databind.JsonDeserializer com.fasterxml.jackson.databind.deser.DeserializerCache._createAndCacheValueDeserializer(com.fasterxml.jackson.databind.Deserializatio
+12-31 10:56:32.124 I/dvm_lock_sample(14798): [com.mew.mobile.debug,0,DefaultDispatcher-worker-10,129,DeserializerCache.java,228,com.fasterxml.jackson.databind.JsonDeserializer com.fasterxml.jackson.databind.deser.DeserializerCache._createAndCacheValueDeserializer(com.fasterxml.jackson.databind.Deser
+12-31 10:56:32.196 I/PluginInstance(14798): Adding Moviesmod (https://moviesmod.ceo) MainAPI
+12-31 10:56:32.227 I/PluginInstance(14798): Adding TopMovies (https://moviesleech.club) MainAPI
+12-31 10:56:32.229 I/PluginInstance(14798): Adding Driveseed (https://driveseed.*) ExtractorApi
+12-31 10:56:32.229 I/PluginInstance(14798): Adding Driveleech (https://driveleech.*) ExtractorApi
+12-31 10:56:32.229 I/MewMobile(14798): cs-provider-register plugin=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmod count=2
+12-31 10:56:32.229 I/MewMobile(14798): CloudStream plugin-load-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmod providers=2
+12-31 10:56:32.231 I/CloudStreamDex(14798): Loaded Moviesmod: 2 provider(s), 2 extractor(s)
+12-31 10:56:32.231 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:32.231 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:32.233 I/MewMobile(14798): cs-discovery-timeout-config provider=Moviesmod hintMs=null effectiveMs=30000
+12-31 10:56:32.233 I/MewMobile(14798): cs-discovery-timeout-config provider=TopMovies hintMs=null effectiveMs=30000
+12-31 10:56:32.240 I/resolv  (  361): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-31 10:56:32.242 I/resolv  (  361): res_nmkquery: (QUERY, IN, AAAA)
+12-31 10:56:32.243 I/resolv  (  361): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-31 10:56:32.244 I/resolv  (  361): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-31 10:56:32.248 I/resolv  (  361): res_nmkquery: (QUERY, IN, AAAA)
+12-31 10:56:32.251 I/resolv  (  361): res_nmkquery: (QUERY, IN, AAAA)
+12-31 10:56:32.251 I/resolv  (  361): res_nmkquery: (QUERY, IN, A)
+12-31 10:56:32.252 I/resolv  (  361): res_nmkquery: (QUERY, IN, A)
+12-31 10:56:32.256 I/resolv  (  361): res_nmkquery: (QUERY, IN, A)
+12-31 10:56:32.256 I/resolv  (  361): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-31 10:56:32.263 I/resolv  (  361): res_nmkquery: (QUERY, IN, A)
+12-31 10:56:32.264 I/resolv  (  361): res_nmkquery: (QUERY, IN, AAAA)
+12-31 10:56:32.269 I/OpenGLRenderer(14798): Davey! duration=1650ms; Flags=0, FrameTimelineVsyncId=1529029, IntendedVsync=5714730006741, Vsync=5715213340055, InputEventId=0, HandleInputStart=5715214927775, AnimationStart=5715214931490, PerformTraversalsStart=5715434086962, DrawStart=5715434252559, Fr
+12-31 10:56:32.272 I/resolv  (  361): res_nsend: used send_dg 101 terrno: 0
+12-31 10:56:32.272 I/resolv  (  361): doQuery: rcode=3, ancount=0, return value=101
+12-31 10:56:32.273 I/resolv  (  361): res_nsend: used send_dg 101 terrno: 0
+12-31 10:56:32.273 I/resolv  (  361): resolv_cache_add: ALREADY IN CACHE (0x7a8b4d05d0f0) ? IGNORING ADD
+12-31 10:56:32.273 I/resolv  (  361): doQuery: rcode=3, ancount=0, return value=101
+12-31 10:56:32.278 I/resolv  (  361): res_nsend: used send_dg 101 terrno: 0
+12-31 10:56:32.279 I/resolv  (  361): res_nsend: used send_dg 101 terrno: 0
+12-31 10:56:32.279 I/resolv  (  361): doQuery: rcode=3, ancount=0, return value=101
+12-31 10:56:32.279 I/resolv  (  361): resolv_cache_add: ALREADY IN CACHE (0x7a8b4d05ebf0) ? IGNORING ADD
+12-31 10:56:32.279 I/resolv  (  361): doQuery: rcode=3, ancount=0, return value=101
+12-31 10:56:32.280 I/System.out(14798): Exception in NiceHttp: java.net.UnknownHostException Unable to resolve host "moviesleech.club": No address associated with hostname
+12-31 10:56:32.281 W/CloudStreamProvider(14798): CloudStream main page failed api=TopMovies request=Home
+12-31 10:56:32.282 I/System.out(14798): Exception in NiceHttp: java.net.UnknownHostException Unable to resolve host "moviesleech.club": No address associated with hostname
+12-31 10:56:32.283 W/CloudStreamProvider(14798): CloudStream main page failed api=TopMovies request=Latest Hindi Movies
+12-31 10:56:32.290 I/System.out(14798): Exception in NiceHttp: java.net.UnknownHostException Unable to resolve host "moviesleech.club": No address associated with hostname
+12-31 10:56:32.291 W/CloudStreamProvider(14798): CloudStream main page failed api=TopMovies request=Latest Web Series
+12-31 10:56:32.293 I/resolv  (  361): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-31 10:56:32.293 I/resolv  (  361): res_nsend: used send_dg 115 terrno: 0
+12-31 10:56:32.293 I/resolv  (  361): res_nsend: used send_dg 115 terrno: 0
+12-31 10:56:32.294 I/resolv  (  361): doQuery: rcode=0, ancount=3, return value=115
+12-31 10:56:32.294 I/resolv  (  361): res_nmkquery: (QUERY, IN, AAAA)
+12-31 10:56:32.294 I/resolv  (  361): resolv_cache_lookup: FOUND IN CACHE entry=0x7a8b4d054e70
+12-31 10:56:32.294 I/resolv  (  361): doQuery: rcode=0, ancount=3, return value=115
+12-31 10:56:32.294 I/resolv  (  361): res_nmkquery: (QUERY, IN, A)
+12-31 10:56:32.294 I/resolv  (  361): resolv_cache_lookup: Waiting for previous request
+12-31 10:56:32.294 I/resolv  (  361): resolv_cache_add: ALREADY IN CACHE (0x7a8b4d054e70) ? IGNORING ADD
+12-31 10:56:32.294 I/resolv  (  361): doQuery: rcode=0, ancount=3, return value=115
+12-31 10:56:32.307 I/resolv  (  361): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-31 10:56:32.308 I/resolv  (  361): res_nmkquery: (QUERY, IN, AAAA)
+12-31 10:56:32.308 I/resolv  (  361): resolv_cache_lookup: FOUND IN CACHE entry=0x7a8b4d054e70
+12-31 10:56:32.308 I/resolv  (  361): doQuery: rcode=0, ancount=3, return value=115
+12-31 10:56:32.311 I/resolv  (  361): res_nmkquery: (QUERY, IN, A)
+12-31 10:56:32.311 I/resolv  (  361): resolv_cache_lookup: Waiting for previous request
+12-31 10:56:32.336 D/EGL_emulation(14798): app_time_stats: avg=1228.40ms min=909.55ms max=1547.25ms count=2
+12-31 10:56:32.361 I/Choreographer(14798): Skipped 90 frames!  The application may be doing too much work on its main thread.
+12-31 10:56:32.486 I/OpenGLRenderer(14798): Davey! duration=5030ms; Flags=0, FrameTimelineVsyncId=1529050, IntendedVsync=5715346673383, Vsync=5718313339931, InputEventId=0, HandleInputStart=5718320513999, AnimationStart=5718320517825, PerformTraversalsStart=5718623789105, DrawStart=5718623989574, Fr
+12-31 10:56:32.493 D/ProfileInstaller(14798): Installing profile for com.mew.mobile.debug
+12-31 10:56:32.528 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:32.528 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:32.573 I/resolv  (  361): res_nsend: used send_dg 79 terrno: 0
+12-31 10:56:32.573 I/resolv  (  361): res_nsend: used send_dg 79 terrno: 0
+12-31 10:56:32.573 I/resolv  (  361): doQuery: rcode=0, ancount=3, return value=79
+12-31 10:56:32.573 I/resolv  (  361): resolv_cache_lookup: FOUND IN CACHE entry=0x7a8c4d051230
+12-31 10:56:32.573 I/resolv  (  361): doQuery: rcode=0, ancount=3, return value=79
+12-31 10:56:32.574 I/resolv  (  361): resolv_cache_add: ALREADY IN CACHE (0x7a8c4d051230) ? IGNORING ADD
+12-31 10:56:32.574 I/resolv  (  361): doQuery: rcode=0, ancount=3, return value=79
+12-31 10:56:32.575 D/TrafficStats(14798): tagSocket(160) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:32.577 I/resolv  (  361): resolv_cache_lookup: FOUND IN CACHE entry=0x7a8c4d051230
+12-31 10:56:32.577 I/resolv  (  361): doQuery: rcode=0, ancount=3, return value=79
+12-31 10:56:32.581 D/TrafficStats(14798): tagSocket(151) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:32.583 D/TrafficStats(14798): tagSocket(158) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:32.584 D/TrafficStats(14798): tagSocket(201) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:32.585 D/TrafficStats(14798): tagSocket(198) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:32.597 I/OpenGLRenderer(14798): Davey! duration=1113ms; Flags=0, FrameTimelineVsyncId=1529065, IntendedVsync=5718330006597, Vsync=5719130006565, InputEventId=0, HandleInputStart=5719131907985, AnimationStart=5719131911230, PerformTraversalsStart=5719195574690, DrawStart=5719195747788, Fr
+12-31 10:56:32.612 D/TrafficStats(14798): tagSocket(169) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:32.613 D/TrafficStats(14798): tagSocket(180) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:32.613 D/TrafficStats(14798): tagSocket(201) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:32.810 W/ssioncontroller( 1254): Reducing the number of considered missed Gc histogram windows from 117 to 100
+12-31 10:56:32.863 I/dvm_lock_sample(14798): [com.mew.mobile.debug,0,DefaultDispatcher-worker-13,66,DiskLruCache.kt,367,coil3.disk.DiskLruCache$Snapshot coil3.disk.DiskLruCache.get(java.lang.String),,0,null,13]
+12-31 10:56:32.894 I/dvm_lock_sample(14798): [com.mew.mobile.debug,0,DefaultDispatcher-worker-5,87,DiskLruCache.kt,367,coil3.disk.DiskLruCache$Snapshot coil3.disk.DiskLruCache.get(java.lang.String),,0,null,17]
+12-31 10:56:32.916 I/dvm_lock_sample(14798): [com.mew.mobile.debug,0,DefaultDispatcher-worker-15,100,DiskLruCache.kt,690,void coil3.disk.DiskLruCache$Snapshot.close(),,0,null,20]
+12-31 10:56:33.011 I/OpenGLRenderer(14798): Davey! duration=2055ms; Flags=0, FrameTimelineVsyncId=1529080, IntendedVsync=5719146673231, Vsync=5720646673171, InputEventId=0, HandleInputStart=5720650209832, AnimationStart=5720650212807, PerformTraversalsStart=5720710096660, DrawStart=5720710306263, Fr
+12-31 10:56:33.030 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:33.030 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:33.058 W/ActivityTaskManager(  551): Launch timeout has expired, giving up wake lock!
+12-31 10:56:33.440 D/EGL_emulation(14798): app_time_stats: avg=220.88ms min=111.32ms max=346.58ms count=5
+12-31 10:56:33.706 I/logd    (    0): start watching /data/system/packages.list ...
+12-31 10:56:33.709 I/logd    (    0): ReadPackageList, total packages: 200
+12-31 10:56:33.506 I/commit_sys_config_file(  551): [package,56]
+12-31 10:56:33.513 I/commit_sys_config_file(  551): [package-user-0,7]
+12-31 10:56:33.515 I/am_pss  (  551): [14798,10192,com.mew.mobile.debug,391242752,375578624,0,529367040,0,2,10]
+12-31 10:56:33.535 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:33.542 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:34.077 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:34.077 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:34.191 I/MewMobile(14798): cs-mainpage-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmod sections=4 items=87
+12-31 10:56:34.496 D/EGL_emulation(14798): app_time_stats: avg=131.85ms min=94.94ms max=246.42ms count=8
+12-31 10:56:34.581 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:34.584 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:34.955 I/resolv  (  361): GetAddrInfoHandler::run: {101 101 101 983141 10192 0}
+12-31 10:56:34.958 I/resolv  (  361): res_nmkquery: (QUERY, IN, AAAA)
+12-31 10:56:34.958 I/resolv  (  361): resolv_cache_lookup: FOUND IN CACHE entry=0x7a8b4d057c90
+12-31 10:56:34.958 I/resolv  (  361): doQuery: rcode=0, ancount=2, return value=95
+12-31 10:56:34.959 I/resolv  (  361): res_nmkquery: (QUERY, IN, A)
+12-31 10:56:34.959 I/resolv  (  361): resolv_cache_lookup: FOUND IN CACHE entry=0x7a8c4d050b30
+12-31 10:56:34.959 I/resolv  (  361): doQuery: rcode=0, ancount=2, return value=71
+12-31 10:56:34.974 D/TrafficStats(14798): tagSocket(168) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:34.984 D/TrafficStats(14798): tagSocket(168) with statsTag=0xffffffff, statsUid=-1
+12-31 10:56:35.088 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:35.092 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:35.120 I/ew.mobile.debug(14798): NativeAlloc concurrent copying GC freed 595719(27MB) AllocSpace objects, 124(12MB) LOS objects, 27% free, 62MB/86MB, paused 231us,130us total 1.939s
+12-31 10:56:35.269 I/keystore2(  179): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-31 10:56:35.547 I/MewMobile(14798): cs-mainpage-success id=https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStream sections=39 items=1384
+12-31 10:56:35.556 D/HomeRepo(14798): Home publish: addonSectionKeys=[] cloudSectionKeys=[cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:0:Home, cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:1:Bollywood Movies, cloudstream:4a3712d75677a3f2
+12-31 10:56:35.595 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:35.595 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:35.601 D/EGL_emulation(14798): app_time_stats: avg=183.11ms min=108.82ms max=535.89ms count=6
+12-31 10:56:36.097 I/MewMobile(14798): CloudStream native-repository-registry-count count=1
+12-31 10:56:36.097 D/CloudStreamDex(14798): [CS-DYN] native repository registry count=1
+12-31 10:56:37.561 D/EGL_emulation(14798): app_time_stats: avg=979.76ms min=80.40ms max=1879.11ms count=2
+12-31 10:56:37.719 I/ActivityManager(  551): Waited long enough for: ServiceRecord{dae579c u0 com.google.android.gms/.statementservice.OperationService}
+12-31 10:56:38.512 D/BoundBrokerSvc( 9446): onUnbind: Intent { act=com.google.android.gms.feedback.internal.IFeedbackService dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsBoundBrokerService }
+12-31 10:56:39.677 I/am_pss  (  551): [30537,10134,com.google.android.webview:webview_service,8070144,3395584,462848,103866368,0,19,2]
+12-31 10:56:40.086 D/StatusBarIconController(  770): ignoring old pipeline callback because the new wifi icon is enabled
+12-31 10:56:40.237 D/AT      (  492): AT< +CSQ: 2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,25,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647
+12-31 10:56:40.237 E/CellSignalStrengthLte(  949): convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-31 10:56:40.239 D/StatusBarIconController(  770): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-31 10:56:42.851 D/ActivityManager(  551): freezing 1254 com.google.android.permissioncontroller
+12-31 10:56:42.851 I/am_freeze(  551): [1254,com.google.android.permissioncontroller]
+12-31 10:56:42.862 I/am_compact(  551): [1254,com.google.android.permissioncontroller,ANON,120128,71024,48084,4440,-5784,0,-5784,5784,10,FULL,4567361,905,19,41332,-88]
+12-31 10:56:43.593 D/EGL_emulation(14798): app_time_stats: avg=6032.53ms min=6032.53ms max=6032.53ms count=1
+12-31 10:56:49.704 D/ActivityManager(  551): freezing 11936 com.google.process.gservices
+12-31 10:56:49.705 I/am_freeze(  551): [11936,com.google.process.gservices]
+12-31 10:56:49.705 D/ActivityManager(  551): freezing 2759 com.google.android.gms.unstable
+12-31 10:56:49.705 I/am_freeze(  551): [2759,com.google.android.gms.unstable]
+12-31 10:56:49.705 D/ActivityManager(  551): freezing 32352 com.google.android.gms.ui
+12-31 10:56:49.705 I/am_freeze(  551): [32352,com.google.android.gms.ui]
+12-31 10:56:50.237 D/AT      (  492): AT< +CSQ: 2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,24,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647
+12-31 10:56:50.237 E/CellSignalStrengthLte(  949): convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-31 10:56:50.239 D/StatusBarIconController(  770): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-31 10:56:52.724 I/am_pss  (  551): [14798,10192,com.mew.mobile.debug,392038400,375889920,0,530587648,0,2,7]
+12-31 10:56:52.729 I/am_pss  (  551): [1629,10132,com.google.android.googlequicksearchbox:search,135930880,95719424,0,325169152,0,10,5]
+12-31 10:56:53.443 D/ActivityManager(  551): freezing 9446 com.google.android.gms
+12-31 10:56:53.444 I/am_freeze(  551): [9446,com.google.android.gms]
+12-31 10:56:53.467 I/am_compact(  551): [9446,com.google.android.gms,ANON,185672,125672,57792,5836,-13028,0,-13028,13028,24,FULL,5705549,905,19,39580,-2288]
+12-31 10:57:00.002 I/AiAiEcho( 1504): Predicting[0]: 
+12-31 10:57:00.002 I/AiAiEcho( 1504): EchoTargets: 
+12-31 10:57:00.002 I/AiAiEcho( 1504): Filtered by AiAi flag check: 
+12-31 10:57:00.002 I/AiAiEcho( 1504): Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-31 10:57:00.002 I/AiAiEcho( 1504): #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-31 10:57:00.013 W/PageIndicator(  770): Total number of pages invalid: 0. Assuming 1 page.
+12-31 10:57:00.015 D/EGL_emulation(  770): app_time_stats: avg=22532.96ms min=2.57ms max=45063.34ms count=2
+12-31 10:57:00.237 D/AT      (  492): AT< +CSQ: 2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,22,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647
+12-31 10:57:00.237 E/CellSignalStrengthLte(  949): convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-31 10:57:00.238 D/StatusBarIconController(  770): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-31 10:57:02.727 D/ActivityManager(  551): freezing 1461 com.google.android.apps.wellbeing
+12-31 10:57:02.727 I/am_freeze(  551): [1461,com.google.android.apps.wellbeing]
+12-31 10:57:02.727 D/ActivityManager(  551): freezing 24967 com.android.keychain
+12-31 10:57:02.727 I/am_freeze(  551): [24967,com.android.keychain]
+12-31 10:57:02.727 D/ActivityManager(  551): freezing 975 com.android.settings
+12-31 10:57:02.727 I/am_freeze(  551): [975,com.android.settings]
+12-31 10:57:02.753 I/am_compact(  551): [1461,com.google.android.apps.wellbeing,ANON,140096,76636,61892,3832,-17364,0,-17364,17364,25,FULL,4814181,915,19,41868,-5160]
+12-31 10:57:10.237 D/AT      (  492): AT< +CSQ: 2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,21,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647
+12-31 10:57:10.237 E/CellSignalStrengthLte(  949): convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-31 10:57:10.238 D/StatusBarIconController(  770): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-31 10:57:14.694 W/BatteryExternalStatsWorker(  551): error reading Bluetooth stats: 11
+12-31 10:57:20.113 W/healthd (    0): battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-31 10:57:20.237 D/AT      (  492): AT< +CSQ: 2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,20,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647
+12-31 10:57:20.237 E/CellSignalStrengthLte(  949): convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-31 10:57:20.238 D/StatusBarIconController(  770): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-31 10:57:29.510 I/am_uid_idle(  551): 10119
+12-31 10:57:30.180 D/WifiNl80211Manager(  551): Scan result ready event
+12-31 10:57:30.180 D/WifiNative(  551): Scan result ready event
+12-31 10:57:30.237 D/AT      (  492): AT< +CSQ: 2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,18,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647
+12-31 10:57:30.237 E/CellSignalStrengthLte(  949): convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-31 10:57:30.238 D/StatusBarIconController(  770): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-31 10:57:32.802 I/am_uid_idle(  551): 10184
+12-31 10:57:38.518 I/CastDatabase( 1179): Saving the database
+12-31 10:57:38.519 E/SQLiteCastStore( 1179): Skip saving CastDeviceInfo: "N11e" (__cast_nearby___V_3cf05305-026f-4e44-9ae5-429a636f53e3)
+12-31 10:57:38.519 I/SQLiteCastStore( 1179): [CastNetworkInfo] saved: 0, skipped: 0, [CastDeviceInfo]: saved 0, skipped 1, [Paired Guest Mode DeviceInfo] saved: 0, skipped: 0. [ProbedNetworks]: saved 0, skipped: 0, [ProbedSocketAddress]: saved 0, skipped: 0, [Network-Device pairs]: saved: 0
+12-31 10:57:40.237 D/AT      (  492): AT< +CSQ: 2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,17,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647
+12-31 10:57:40.237 E/CellSignalStrengthLte(  949): convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-31 10:57:40.239 D/StatusBarIconController(  770): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-31 10:57:40.245 D/EGL_emulation(  770): app_time_stats: avg=40230.02ms min=40230.02ms max=40230.02ms count=1
+12-31 10:57:50.237 D/AT      (  492): AT< +CSQ: 2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,16,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647,2147483647
+12-31 10:57:50.237 E/CellSignalStrengthLte(  949): convertRssiAsuToDBm: invalid RSSI in ASU=2147483647
+12-31 10:57:50.238 D/StatusBarIconController(  770): ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-31 10:57:57.356 W/BpBinder(15143): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other in
+12-31 10:57:57.356 W/ProcessState(15143): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-31 10:57:57.367 I/hwservicemanager(  156): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-31 10:57:57.367 I/Gralloc4(15143): mapper 4.x is not supported
+12-31 10:57:57.570 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
