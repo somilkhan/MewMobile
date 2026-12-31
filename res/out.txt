@@ -1,32 +1,67 @@
-tapx 'Expand preview' at 933 1000
-shot 05_hero_large
-tapx 'Compare with default' at 807 1429
-shot 05_hero_compare
-NOTFOUND 'Compare with default'
-tapx 'Original banner' at 652 2109
-shot 06_pick1_t0
-shot 06_pick1_t05
-shot 06_pick1_t15
-tapx 'Poster art' at 904 2122
-shot 06_pick2_t0
-shot 06_pick2_t05
-shot 06_pick2_t15
+tapx 'Reset this page' at 228 2395
 content-desc="Previous style"
 content-desc="Poster art, 4 of 13, Changed from default"
 text="Poster art"
 content-desc="Showcase, 5 of 13"
 text="Showcase"
 content-desc="Cinematic, 6 of 13"
-text="Cinematic"
-content-desc="Next style"
-text="Poster-framed pages."
-text="Reset this page"
-content-desc="Back"
-text="Hero banner"
-NOTFOUND 'Mew banner'
-NOTFOUND 'Original banner'
-tapx 'Poster art' at 326 2109
-/sdcard/rec.mp4: 1 file pulled, 0 skipped. 67.6 MB/s (248854 bytes in 0.004s)
--rw-r--r-- 1 runner runner 248854 Dec 31 02:10 /tmp/w/out/studio_settings/06_switch_recording.mp4
-NOTFOUND 'Mew banner'
+NOTFOUND 'Typography'
+shot 07_typography
+text="Classic detail header"
+content-desc="New setting"
+text="Rows &amp; cards"
+text="Choose poster cards, row layouts and the Home quick bu
+text="Navigation"
+text="Restyle the floating navigation pill."
+text="Metadata line"
+text="How year, runtime, rating and genres are laid out."
+text="Motion"
+text="How Mew moves: speed, transitions and haptics."
+shot 07_typography_2
+NOTFOUND 'Effects'
+shot 07_effects
+text="Playback"
+text="Player, subtitles, and auto-play"
+text="Downloads"
+text="Manage your downloaded movies and episodes."
+text="Integrations"
+text="Manage available integrations"
+text="Tracking"
+text="Connect tracking providers and choose which one powers
+text="Notifications"
+text="Manage episode release alerts and send a test notifica
+shot 07_effects_2
+text="Continue Watching"
+content-desc="Breaking Bad"
+text="S2 E2"
+text="Breaking Bad"
+text="Grilled"
+text="39m left"
+content-desc="Interstellar"
+text="Interstellar"
+text="Home"
+content-desc="View All"
+content-desc="Avengers: Doomsday (2026) Dual Audio {Hindi-En
+text="Avengers: Doomsday (2026) Dual Audio {Hindi-English} M
+content-desc="King (2026) Hindi Movie 480p | 720p | 1080p HD
+text="King (2026) Hindi Movie 480p | 720p | 1080p HDTC"
+content-desc="Dune: Part Three (2026) Dual Audio [Hindi-Engl
+text="Dune: Part Three (2026) Dual Audio [Hindi-English] Mov
+text="Bollywood Movies"
+content-desc="View All"
+content-desc="Adhure Hum Adhure Tum (2026) Hindi Movie 480p 
+text="Adhure Hum Adhure Tum (2026) Hindi Movie 480p | 720p |
+content-desc="Sahan (2026) Hindi Movie 480p | 720p | 1080p W
+text="Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ES
+content-desc="Prahaar: The Untold Story of Ujjwal Nikam (202
+text="Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi
+text="Hollywood Movies"
+content-desc="Your Mother Your Mother Your Mother (2026) Dua
+content-desc="The Night Mother Returns Home (2026) Dual Audi
+content-desc="Kill Me Again (2025) Dual Audio {Hindi-English
+content-desc="CloudStream extensions. Home source: All exten
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+content-desc="Profile"
 EXIT=0
