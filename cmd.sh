@@ -1,8 +1,4 @@
 source /tmp/w/cmd/lib.sh
-tapx "Search" 0; sleep 3
-search "Interstellar"; sleep 5
-waitfor "Interstellar (2014)" 60; grep -o 'text="Interstellar[^"]*"' u.xml | head -3
-tap "Interstellar (2014)"; waitfor 'text="Play"' 60
-adb logcat -c; t0=$(date +%s); tapx "Play"
-for i in $(seq 1 22); do sleep 9; s=$(( $(date +%s)-t0 )); echo "t=${s}s $(mp) | $(adb exec-out uiautomator dump /dev/tty 2>/dev/null | grep -o 'trying [^\"]*\|Source failed[^\"]*\|Playback error' | head -2 | tr '\n' ' ')"; [ $((i%3)) = 0 ] && shot /tmp/w/out/cs3v/bf_$i; done
-diag "NuvioPlayerDiag.*(prepare begin|error attempt|firstFrame|READY|mpv_error)|MewSourceFailover|cs-load-links-result" 60
+adb shell settings put secure immersive_mode_confirmations confirmed
+tapx "Got it"; sleep 1
+adb logcat -d -v time | grep -a "02:5[23]:" | awk '$2>="02:52:57" && $2<="02:53:18"' | grep -avE "\tat |Choreographer|OpenGLRenderer|EGL_emu|gralloc" | cut -c1-240 | grep -aiE "player|exo|media|failover|mew|codec|hls|timeout|first" | head -70
