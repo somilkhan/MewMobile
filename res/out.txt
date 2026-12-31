@@ -1,1 +1,35 @@
+name="night_mode_enabled_1"
+name="night_mode_button_enabled_1"
+name="last_video_zoom_1"
+    <int name="stream_auto_play_fallback_startup_timeout_seconds_1" value="30" />
+    <int name="stream_auto_play_fallback_startup_timeout_seconds_0" value="30" />
+tapx 'Search' at 425 2216
+tapx 'Search' at 975 191
+found 'Interstellar (2014)'
+tap 'Interstellar (2014)' at 207 920
+TIMEOUT 'text="Play"'
+content-desc="Interstellar"
+text="Interstellar"
+text="via Bollyflix · CloudStream"
+NOTFOUND 'Play'
+t=11s ERROR 0 s
+t=20s ERROR 0 s
+t=29s ERROR 0 s
+t=38s ERROR 0 s
+t=48s ERROR 0 s
+t=57s ERROR 0 s
+t=66s ERROR 0 s
+t=75s ERROR 0 s
+t=85s ERROR 0 s
+t=94s ERROR 0 s
+t=103s ERROR 0 s
+t=112s ERROR 0 s
+t=122s ERROR 0 s
+t=131s ERROR 0 s
+t=140s ERROR 0 s
+t=149s ERROR 0 s
+t=159s ERROR 0 s
+t=168s ERROR 0 s
+t=177s ERROR 0 s
+t=186s ERROR 0 s
 EXIT=0
