@@ -57,6 +57,9 @@ internal class TraktWatchedPageClient(
                     retryAfterHeader = retryAfter,
                     nowEpochMs = TraktPlatformClock.nowEpochMs(),
                     fallbackDelayMs = TRAKT_AUTOMATIC_REFRESH_INTERVAL_MS,
+                    // Mew hook: the sync is deferred, not slept on, so honour Trakt's full deadline
+                    // (420 account limits send ~15 min) instead of the 30 s in-line retry cap.
+                    maxDelayMs = TRAKT_ACTIVITY_MAX_RETRY_AFTER_MS,
                 )
                 throw TraktActivityRateLimit(response.status, delayMs.coerceAtLeast(TRAKT_ERROR_RETRY_INTERVAL_MS))
             }

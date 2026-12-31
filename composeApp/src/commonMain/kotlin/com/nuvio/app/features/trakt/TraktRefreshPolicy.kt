@@ -7,6 +7,7 @@ import kotlin.time.TimeSource
 
 internal const val TRAKT_AUTOMATIC_REFRESH_INTERVAL_MS = 5 * 60_000L
 internal const val TRAKT_ERROR_RETRY_INTERVAL_MS = 60_000L
+internal const val TRAKT_ACTIVITY_MAX_RETRY_AFTER_MS = 24 * 60 * 60_000L
 
 // Accessed under the sync repository's refresh gate. Profile reloads must keep server deadlines.
 internal class TraktActivityLimits(private val timeSource: TimeSource = TimeSource.Monotonic) {

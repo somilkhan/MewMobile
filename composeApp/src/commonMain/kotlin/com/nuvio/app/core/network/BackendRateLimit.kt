@@ -87,6 +87,8 @@ internal fun retryAfterDelayMillis(
     retryAfterHeader: String?,
     nowEpochMs: Long,
     fallbackDelayMs: Long = DefaultRetryDelayMs,
+    // Mew hook: callers that defer work (instead of sleeping in-line) may honour longer server delays.
+    maxDelayMs: Long = MaximumFallbackDelayMs,
 ): Long {
     val value = retryAfterHeader?.trim().orEmpty()
     val secondsDelay = value.toLongOrNull()
@@ -100,7 +102,7 @@ internal fun retryAfterDelayMillis(
         null
     }
     return (secondsDelay ?: dateDelay ?: fallbackDelayMs.coerceAtLeast(0L))
-        .coerceAtMost(MaximumFallbackDelayMs)
+        .coerceAtMost(maxDelayMs)
 }
 
 internal fun backendRetryDelayMillis(

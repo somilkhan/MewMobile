@@ -1,6 +1,5 @@
 package com.nuvio.app.features.trakt
 
-import kotlin.test.Ignore
 import com.nuvio.app.features.addons.RawHttpResponse
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
@@ -91,7 +90,6 @@ class TraktApiSyncRemoteTest {
         assertEquals("2026-12-09T09:10:19.000Z", activities.episodesPausedAt)
     }
 
-    @Ignore("Mew: expects a 900 s delay but the shared retryAfterDelayMillis clamps to 30 s (same upstream code); see docs/upstream/decisions.tsv.")
     @Test
     fun `activity limits return the full delay without retrying`() = runTest {
         suspend fun checkLimit(status: Int, header: String?, expectedMs: Long) {

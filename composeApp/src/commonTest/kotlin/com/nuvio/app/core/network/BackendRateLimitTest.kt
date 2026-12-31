@@ -18,6 +18,9 @@ class BackendRateLimitTest {
             ),
         )
         assertEquals(1_000L, retryAfterDelayMillis("invalid", nowEpochMs = 0L))
+        // Mew: in-line retries stay capped at 30 s unless the caller defers and raises the cap.
+        assertEquals(30_000L, retryAfterDelayMillis("900", nowEpochMs = 0L))
+        assertEquals(900_000L, retryAfterDelayMillis("900", nowEpochMs = 0L, maxDelayMs = 3_600_000L))
     }
 
     @Test
