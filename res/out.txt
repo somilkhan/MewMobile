@@ -1,33 +1,17 @@
-Success
-package:com.mew.mobile.debug
-    versionName=1.2.0
-shot 01_home_default
+FG-relaunch
+tapx 'Premiere' at 433 970
+shot 05_hub_Premiere
+{'hero': {'style': 'logo_collapse'}, 'cards': {'style': 'art_only'}, 'rows': {'style': 'centre_peek'}, 'details': {'hero': 'centred_logo', 'body': 'magazine'}, 'meta': {'layout': 'two_tier'}, 'motion': {'intensity': 'expressive'}, 'snapshots': [{'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}]}
+shot 05_home_Premiere
+FG-relaunch
+shot 06_home_Premiere_after_restart
+{'hero': {'style': 'logo_collapse'}, 'cards': {'style': 'art_only'}, 'rows': {'style': 'centre_peek'}, 'details': {'hero': 'centred_logo', 'body': 'magazine'}, 'meta': {'layout': 'two_tier'}, 'motion': {'intensity': 'expressive'}, 'snapshots': [{'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}]}
+tapx 'Reset look to default' at 408 1467
+shot 07_reset_dialog
+tapx 'Reset' at 815 1460
+AFTER-RESET
+{'snapshots': [{'id': 'snap-1798716714940', 'name': 'Before reset 2', 'createdAtMillis': 1798716714940, 'look': {'hero': {'style': 'logo_collapse'}, 'cards': {'style': 'art_only'}, 'rows': {'style': 'centre_peek'}, 'details': {'hero': 'centred_logo', 'body': 'magazine'}, 'meta': {'layout': 'two_tier'}, 'motion': {'intensity': 'expressive'}}, 'legacy': {'originalBanner': False, 'posterArtHero': False, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}, {'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}]}
+shot 08_home_after_reset_restart
 1
-shot 02_hub
-text="Your look"
-text="Default MewMobile look"
-text="Look, sources, presets and every Mew feature"
-text="Home hero"
-text="Presets"
-text="Default"
-text="Premiere"
-text="Glass"
-text="Midnight"
-text="Look &amp; style"
-text="3 new"
-text="Mark all seen"
-text="Hero banner"
-text="5 of 7 on"
-content-desc="New setting"
-text="Details page"
-text="Classic detail header"
-content-desc="New setting"
-text="Rows &amp; cards"
-text="Choose poster cards, row layouts and the Home quick button."
-shot 03_home_hero_PosterCard
-shot 03_home_hero_Carousel3D
-shot 03_home_hero_Cinematic
-tapx 'View Details' at 540 1356
-shot 04_details_PosterSplit
 0
 EXIT=1
