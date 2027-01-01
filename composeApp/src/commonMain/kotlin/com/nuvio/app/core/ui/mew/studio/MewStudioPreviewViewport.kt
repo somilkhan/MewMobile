@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -66,7 +67,15 @@ internal fun MewStudioPreviewViewport(
             Alignment.TopCenter, Alignment.TopStart, Alignment.TopEnd -> 0f
             else -> 0.5f
         }
-        CompositionLocalProvider(LocalMewStudioPreview provides true) {
+        // Render budget: children bound their image requests to what this viewport shows on screen.
+        val cumulative = LocalMewStudioPreviewScale.current * scale
+        val density = LocalDensity.current
+        val bound = with(density) { mewPreviewBound(virtualWidth.toPx(), virtualHeight.toPx(), cumulative) }
+        CompositionLocalProvider(
+            LocalMewStudioPreview provides true,
+            LocalMewStudioPreviewScale provides cumulative,
+            LocalMewStudioPreviewBound provides bound,
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()

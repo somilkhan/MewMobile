@@ -5,6 +5,7 @@ package com.nuvio.app.features.home
 // Corner radius is the existing poster card setting (no duplicate Studio knob).
 // Compat (IA §5.6): upstream landscape mode and "hide labels" are honoured by every style.
 
+import com.nuvio.app.core.ui.mewPreviewImageModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.background
@@ -228,7 +229,7 @@ private fun BoxScope.MewCardImage(item: MetaPreview, imageUrl: String?, fallback
             fallbackImageUrl = fallbackImageUrl?.takeIf { it.isNotBlank() && it != imageUrl },
         )
     }
-    AsyncImage(model = model, contentDescription = item.mewDisplayName, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+    AsyncImage(model = mewPreviewImageModel(model), contentDescription = item.mewDisplayName, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
 }
 
 internal fun MetaPreview.mewCardSubline(knobs: MewHomeCardKnobs): String? {

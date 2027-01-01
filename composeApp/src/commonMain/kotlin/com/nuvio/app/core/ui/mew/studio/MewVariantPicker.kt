@@ -39,12 +39,18 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -238,14 +244,28 @@ private fun <T> MewStyleTile(
             },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        // Render budget: a tile composes its live preview only while some of it is on screen. The tile body
+        // sits in one tall Studio page item, so without this every knob row below the fold composed a full
+        // hero per visible tile (LazyRow only limits the horizontal axis).
+        var onScreen by remember { mutableStateOf(false) }
         Box(
             modifier = Modifier
                 .size(shape.tileWidth, shape.tileHeight)
+                .onGloballyPositioned { onScreen = mewTileOnScreen(it.boundsInWindow()) }
                 .clip(corner)
                 .background(tokens.colors.surface)
                 .alpha(if (item.needs != null) 0.55f else 1f),
         ) {
             val scale = shape.tileWidth / shape.viewportWidth
+            // Render budget: the tile's content bounds its images to the tile's on-screen pixels.
+            val cumulative = LocalMewStudioPreviewScale.current * scale
+            val bound = with(LocalDensity.current) {
+                mewPreviewBound(shape.viewportWidth.toPx(), shape.viewportHeight.toPx(), cumulative)
+            }
+            if (onScreen) CompositionLocalProvider(
+                LocalMewStudioPreviewScale provides cumulative,
+                LocalMewStudioPreviewBound provides bound,
+            ) {
             Box(
                 modifier = Modifier
                     .wrapContentSize(align = Alignment.TopStart, unbounded = true)
@@ -258,6 +278,7 @@ private fun <T> MewStyleTile(
                     .clearAndSetSemantics { },
                 content = preview,
             )
+            }
             // Swallows touches so preview content never reacts; the Column handles selection.
             Box(Modifier.matchParentSize().mewSwallowTouches().clearAndSetSemantics { })
             // Ring drawn above the content (a border under scaled content can be painted over).
@@ -312,6 +333,9 @@ private fun <T> MewStyleTile(
         }
     }
 }
+
+/** True when a tile's window bounds (already clipped by every scrolling ancestor) are non-empty. */
+internal fun mewTileOnScreen(bounds: Rect): Boolean = bounds.width > 0f && bounds.height > 0f
 
 @Composable
 private fun <T> MewStyleRadioList(

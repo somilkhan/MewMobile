@@ -9,6 +9,7 @@ package com.nuvio.app.features.home
 // §15 negative tracking on display type; emil-design-eng "press feedback 0.97", "transform + opacity only";
 // mobile-android-design 48dp targets + content descriptions.
 
+import com.nuvio.app.core.ui.mewPreviewImageModel
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -131,7 +132,7 @@ internal fun MewDisplayTitleArt(
     val name = remember(item.name) { item.mewDisplayName }
     if (preferLogo && logo != null && !logoFailed) {
         AsyncImage(
-            model = logo,
+            model = mewPreviewImageModel(logo),
             contentDescription = name,
             contentScale = ContentScale.Fit,
             alignment = if (align == MewDisplayAlign.Center) Alignment.Center else Alignment.CenterStart,

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.mewPreviewImageModel
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -135,7 +136,7 @@ internal fun BoxScope.MewHeroBackdrop(
         }
     if (!imageUrl.isNullOrBlank()) {
         AsyncImage(
-            model = imageUrl,
+            model = mewPreviewImageModel(imageUrl),
             contentDescription = null,
             modifier = modifier.then(layer),
             contentScale = ContentScale.Crop,
@@ -190,7 +191,7 @@ internal fun MewHeroTitle(
     var logoFailed by remember(meta.id, logoUrl) { mutableStateOf(false) }
     if (logoUrl != null && !logoFailed) {
         AsyncImage(
-            model = logoUrl,
+            model = mewPreviewImageModel(logoUrl),
             contentDescription = stringResource(Res.string.detail_logo_content_description, title),
             modifier = modifier
                 .fillMaxWidth(logoWidthFraction)

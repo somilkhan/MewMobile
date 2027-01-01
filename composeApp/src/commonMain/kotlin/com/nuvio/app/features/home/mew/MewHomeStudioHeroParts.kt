@@ -4,6 +4,7 @@ package com.nuvio.app.features.home
 // metadata layouts (IA §5.4), CTA rows, page indicators and auto-advance.
 // Rules: pager offsets are read only inside graphicsLayer/layout/draw lambdas; no live blur.
 
+import com.nuvio.app.core.ui.mewPreviewImageModel
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.border
@@ -125,7 +126,7 @@ internal fun MewHeroArtwork(
         return
     }
     AsyncImage(
-        model = url,
+        model = mewPreviewImageModel(url),
         contentDescription = null,
         contentScale = contentScale,
         modifier = modifier,
@@ -147,7 +148,7 @@ internal fun MewHeroTitle(
     val logo = item.logo?.takeIf(String::isNotBlank)
     if (title == MewTitleDisplay.LogoWhenAvailable && logo != null) {
         AsyncImage(
-            model = logo,
+            model = mewPreviewImageModel(logo),
             contentDescription = item.name,
             contentScale = ContentScale.Fit,
             alignment = logoAlignment,

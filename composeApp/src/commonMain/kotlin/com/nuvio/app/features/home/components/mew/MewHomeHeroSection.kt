@@ -3,6 +3,7 @@ package com.nuvio.app.features.home.components
 // Mew-only hero (poster art, streaming showcase, glass rail, CTA buttons).
 // Upstream HomeHeroSection.kt is kept verbatim; HomeScreen picks this via a `// Mew hook`.
 
+import com.nuvio.app.core.ui.mewPreviewImageModel
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloatAsState
@@ -534,10 +535,12 @@ internal fun MewHomeHeroSection(
                                 ?: MetaDetailsRepository.peek(type = layerItem.type, id = layerItem.id)
                             AsyncImage(
                                 onError = HighResArtwork::onLoadError,
-                                model = layerItem.heroArtworkUrl(
-                                    source = currentArtworkSource,
-                                    detailMeta = layerDetailMeta,
-                                    allowPreviewFallback = true,
+                                model = mewPreviewImageModel(
+                                    layerItem.heroArtworkUrl(
+                                        source = currentArtworkSource,
+                                        detailMeta = layerDetailMeta,
+                                        allowPreviewFallback = true,
+                                    ),
                                 ),
                                 contentDescription = layerItem.name,
                                 modifier = Modifier
@@ -1059,7 +1062,7 @@ private fun StreamingShowcaseHeroPage(
     ) {
         AsyncImage(
             onError = HighResArtwork::onLoadError,
-            model = artworkUrl,
+            model = mewPreviewImageModel(artworkUrl),
             contentDescription = title,
             modifier = Modifier
                 .fillMaxSize()
@@ -1187,7 +1190,7 @@ private fun StreamingShowcaseHeroPage(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     AsyncImage(
-                        model = logoUrl,
+                        model = mewPreviewImageModel(logoUrl),
                         contentDescription = null,
                         modifier = Modifier
                             .matchParentSize()
@@ -1201,7 +1204,7 @@ private fun StreamingShowcaseHeroPage(
                         colorFilter = ColorFilter.tint(Color.White),
                     )
                     AsyncImage(
-                        model = logoUrl,
+                        model = mewPreviewImageModel(logoUrl),
                         contentDescription = title,
                         modifier = Modifier.matchParentSize(),
                         alignment = Alignment.CenterStart,
@@ -2077,7 +2080,7 @@ private fun PosterArtHeroPage(
     ) {
         AsyncImage(
             onError = HighResArtwork::onLoadError,
-            model = artworkUrl,
+            model = mewPreviewImageModel(artworkUrl),
             contentDescription = title,
             modifier = Modifier
                 .fillMaxSize()
@@ -2152,7 +2155,7 @@ private fun PosterArtHeroPage(
         ) {
             if (logoUrl != null && !logoLoadError) {
                 AsyncImage(
-                    model = logoUrl,
+                    model = mewPreviewImageModel(logoUrl),
                     contentDescription = title,
                     modifier = Modifier
                         .fillMaxWidth(if (layout.isTablet) 0.58f else 0.86f)
@@ -2275,7 +2278,7 @@ private fun PosterHeroMotionPreviewLayer(
     ) {
         AsyncImage(
             onError = HighResArtwork::onLoadError,
-            model = previewImageUrl,
+            model = mewPreviewImageModel(previewImageUrl),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxSize()
@@ -2544,7 +2547,7 @@ private fun HeroContentBlock(
             )
             if (logoUrl != null && !logoLoadError) {
                 AsyncImage(
-                    model = logoUrl,
+                    model = mewPreviewImageModel(logoUrl),
                     contentDescription = item.name,
                     modifier = Modifier
                         .fillMaxWidth(layout.logoWidthFraction)

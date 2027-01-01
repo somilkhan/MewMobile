@@ -367,7 +367,8 @@ private fun MewDefaultHeroTile(style: MewHeroStyle, items: List<MetaPreview>) {
 /**
  * Press-and-hold compare: while the finger rests on the live preview (after a short hold, so taps and
  * swipes never flash), the user's Default hero crossfades in over the Mew hero. Release to return.
- * The Default layer is composed only after the first hold, and then kept so later holds are instant.
+ * The Default layer is composed only while a hold shows it (and during its fade out); artwork stays in
+ * Coil's memory cache, so later holds are still instant.
  */
 @Composable
 private fun MewHeroCompareOverlay(
@@ -410,7 +411,9 @@ private fun MewHeroCompareOverlay(
             },
     ) {
         content()
-        if (armed) {
+        // Compose the Default layer only while it is (becoming) visible: an alpha-0 hero would still
+        // hold its artwork and pager pages (Studio preview render budget).
+        if (armed && (comparing || defaultAlpha > 0f)) {
             Box(Modifier.matchParentSize().graphicsLayer { alpha = defaultAlpha }) {
                 MewStudioPreviewViewport(Modifier.matchParentSize()) { MewDefaultHeroTile(defaultTile, defaultItems) }
             }

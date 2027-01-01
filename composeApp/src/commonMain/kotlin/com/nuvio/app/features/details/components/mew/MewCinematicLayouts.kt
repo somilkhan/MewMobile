@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.mewPreviewImageModel
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -133,7 +134,7 @@ internal fun BoxScope.MewCinematicBandOverlay(meta: MetaDetails, isTablet: Boole
         )
         MewCinematicLayout.LogoSpotlight -> MewSpotlightLogo(meta, isTablet, look)
         MewCinematicLayout.PosterInset -> AsyncImage(
-            model = meta.poster,
+            model = mewPreviewImageModel(meta.poster),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
@@ -170,7 +171,7 @@ private fun BoxScope.MewSpotlightLogo(meta: MetaDetails, isTablet: Boolean, look
         ),
     )
     AsyncImage(
-        model = meta.logo,
+        model = mewPreviewImageModel(meta.logo),
         contentDescription = stringResource(Res.string.detail_logo_content_description, meta.name),
         contentScale = ContentScale.Fit,
         modifier = Modifier

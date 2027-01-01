@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.mewPreviewImageModel
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -66,7 +67,7 @@ internal fun MewDetailHeroColorField(args: MewDetailHeroArgs) {
             val poster = args.meta.poster
             if (!poster.isNullOrBlank()) {
                 AsyncImage(
-                    model = poster,
+                    model = mewPreviewImageModel(poster),
                     contentDescription = null,
                     modifier = Modifier
                         .width(if (args.isTablet) 132.dp else 104.dp)

@@ -75,6 +75,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.nuvio.app.core.ui.LocalMewStudioPreview
+import com.nuvio.app.core.ui.mewPagerBeyondCount
 import com.nuvio.app.core.ui.rememberArtworkDominantColor
 import com.nuvio.app.features.settings.MewHeroCta
 import com.nuvio.app.features.settings.MewHeroPageIndicator
@@ -214,7 +216,8 @@ private fun HeroIndicator(pagerState: PagerState, knobs: MewHomeHeroKnobs, modif
 /**
  * Pinned art stack: the settled page is drawn opaque underneath and its neighbours on top with an
  * opacity that follows the pager, so swiping reads as a true crossfade (never a dark dip) with a small
- * parallax drift. Only the current page ±1 are composed; each image keeps its key (no reloads).
+ * parallax drift. Only the current page ±1 are composed (the current page only in a Studio preview);
+ * each image keeps its key (no reloads).
  */
 @Composable
 private fun BoxScope.HeroArtStack(
@@ -228,13 +231,9 @@ private fun BoxScope.HeroArtStack(
 ) {
     val motion = currentMewHomeMotion()
     val base = pagerState.currentPage.coerceIn(0, items.lastIndex)
-    val order = remember(base, items.size) {
-        buildList {
-            add(base)
-            if (base - 1 >= 0) add(base - 1)
-            if (base + 1 <= items.lastIndex) add(base + 1)
-        }
-    }
+    // Studio previews never swipe, so the neighbour layers would stay at alpha 0: don't compose them.
+    val preview = LocalMewStudioPreview.current
+    val order = remember(base, items.size, preview) { mewHeroArtLayers(base, items.lastIndex, preview) }
     order.forEach { page ->
         key(items[page].stableKey()) {
             MewHeroArtwork(
@@ -314,7 +313,7 @@ private fun CinematicHero(
         }
         HorizontalPager(
             state = pagerState,
-            beyondViewportPageCount = 1,
+            beyondViewportPageCount = mewPagerBeyondCount(1),
             key = { items[it].stableKey() },
             modifier = Modifier.fillMaxSize(),
         ) { page ->
@@ -421,7 +420,7 @@ private fun FeatureCardHero(
                 state = pagerState,
                 contentPadding = PaddingValues(horizontal = sidePad),
                 pageSpacing = 12.dp,
-                beyondViewportPageCount = 1,
+                beyondViewportPageCount = mewPagerBeyondCount(1),
                 key = { items[it].stableKey() },
                 modifier = Modifier.fillMaxWidth().weight(1f),
             ) { page ->
@@ -546,7 +545,7 @@ private fun CarouselHero(
             HorizontalPager(
                 state = pagerState,
                 contentPadding = PaddingValues(horizontal = sidePad),
-                beyondViewportPageCount = 2,
+                beyondViewportPageCount = mewPagerBeyondCount(2),
                 key = { items[it].stableKey() },
                 modifier = Modifier.fillMaxWidth().weight(1f),
             ) { page ->
@@ -637,7 +636,7 @@ private fun FilmstripHero(
             }
             HorizontalPager(
                 state = pagerState,
-                beyondViewportPageCount = 1,
+                beyondViewportPageCount = mewPagerBeyondCount(1),
                 key = { items[it].stableKey() },
                 modifier = Modifier.fillMaxSize(),
             ) { page ->
@@ -708,6 +707,21 @@ private fun FilmstripHero(
                 }
             }
         }
+    }
+}
+
+/**
+ * Art layers of a cross-fading hero stack, settled page first (drawn opaque underneath). Real screens
+ * keep both neighbours composed so a swipe never reloads; a Studio preview composes the settled page only.
+ */
+internal fun mewHeroArtLayers(base: Int, lastIndex: Int, preview: Boolean): List<Int> {
+    if (lastIndex < 0) return emptyList()
+    val settled = base.coerceIn(0, lastIndex)
+    if (preview) return listOf(settled)
+    return buildList {
+        add(settled)
+        if (settled - 1 >= 0) add(settled - 1)
+        if (settled + 1 <= lastIndex) add(settled + 1)
     }
 }
 

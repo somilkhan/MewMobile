@@ -1,5 +1,7 @@
 package com.nuvio.app.features.details.components
 
+import com.nuvio.app.core.ui.mewPreviewImageModel
+import com.nuvio.app.core.ui.mewPagerBeyondCount
 import org.jetbrains.compose.resources.stringResource
 import nuvio.composeapp.generated.resources.mew_details_gallery_counter_a11y
 import nuvio.composeapp.generated.resources.mew_details_gallery_counter
@@ -65,10 +67,10 @@ internal fun MewDetailHeroGallery(args: MewDetailHeroArgs) {
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
-                beyondViewportPageCount = 1,
+                beyondViewportPageCount = mewPagerBeyondCount(1),
             ) { page ->
                 AsyncImage(
-                    model = images[page],
+                    model = mewPreviewImageModel(images[page]),
                     contentDescription = null,
                     modifier = Modifier
                         .fillMaxSize()
