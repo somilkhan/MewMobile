@@ -1,76 +1,98 @@
 W=1080 H=2400 dens=Physical density: 420
-== a11y dev=phone size=1080x2400 dens=420 commit=0bbac105b apk_run=53190088064 versionName=1.2.0 lastUpdateTime=2027-01-0120:12:26  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 9.7 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 63.6 MB/s (3965 bytes in 0.000s)
+== a11y dev=phone size=1080x2400 dens=420 commit=43eae108a apk_run=53194731154 versionName=1.2.0 lastUpdateTime=2027-01-0121:10:15  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 7.6 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 45.8 MB/s (3964 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 PREFS before_migration {"hero": "split_spotlight", "details": "color_field", "nav": "minimal_underline", "cards": null, "ui": {"migrationLevel": 1}}
-shot mig_home (1782439B)
-NOTFOUND 'Profile'
-NOTFOUND 'Mew Studio'
-WRONG-SCREEN mig_hub missing /Mew Studio/
-PREFS after_migration {"hero": "split_spotlight", "details": "color_field", "nav": "minimal_underline", "cards": null, "ui": {"migrationLevel": 1}}
-shot mig_home_restart (1684493B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 23.3 MB/s (3957 bytes in 0.000s)
+shot mig_home (2033259B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 36.3 MB/s (3954 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-NOTFOUND 'Profile'
-NOTFOUND 'Mew Studio'
-NOTFOUND 'Hero banner'
-NX=
-shot persist_pick (2947109B)
-PREFS before_restart {"hero": "classic", "details": "color_field", "nav": "minimal_underline", "cards": null, "ui": {"migrationLevel": 1}}
-PREFS after_restart {"hero": "classic", "details": "color_field", "nav": "minimal_underline", "cards": null, "ui": {"migrationLevel": 1}}
-shot persist_home_restart (2923935B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 66.2 MB/s (3947 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 75.3 MB/s (3947 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 66.2 MB/s (3947 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot font130_default (2879379B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 49.7 MB/s (3947 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot font130_marquee (2233672B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 51.5 MB/s (3949 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot font130_filmstrip (2187142B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 37.8 MB/s (3945 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-homecard y=953 tap=1223
-shot font130_details_cinematic (24953B)
-shot font130_details_cinematic_2 (25517B)
+PREFS before_studio {"hero": "split_spotlight", "details": "color_field", "nav": "classic", "cards": null, "ui": {"migrationLevel": 1}}
 tq 'Profile' at 904 2216
-tq 'Mew Studio' at 327 1805
-shot font130_hub (487724B)
-shot font130_hub_2 (221030B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 40.0 MB/s (3943 bytes in 0.000s)
+tq 'Mew Studio' at 327 2132
+shot mig_hub (390462B)
+PREFS after_studio {"hero": "peek_carousel", "details": "poster_split", "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+/tmp/es.xml: 1 file pushed, 0 skipped. 54.0 MB/s (3896 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+homecard y=1716 tap=1986
+WRONG-SCREEN mig_details missing /Play|Resume/
+/tmp/es.xml: 1 file pushed, 0 skipped. 37.1 MB/s (3886 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+tq 'Profile' at 904 2216
+tq 'Mew Studio' at 327 1983
+tq 'Hero banner' at 330 1410
+PREFS before_pick {"hero": "marquee", "details": "classic", "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+shot persist_pick (803395B)
+PREFS before_restart {"hero": "peek_carousel", "details": null, "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+PREFS after_restart {"hero": "peek_carousel", "details": null, "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+shot persist_home_restart (2136161B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 32.6 MB/s (3883 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 8.9 MB/s (3883 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 35.5 MB/s (3883 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot font130_default (856498B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 54.0 MB/s (3883 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot font130_marquee (1984159B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 57.3 MB/s (3885 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot font130_filmstrip (2109887B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 35.9 MB/s (3944 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 53.1 MB/s (3943 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+homecard y=-1 tap=269
+shot font130_details_cinematic (2460192B)
+shot font130_details_cinematic_2 (2457232B)
+tq 'Profile' at 904 2216
+tq 'Mew Studio' at 327 1620
+shot font130_hub (518562B)
+shot font130_hub_2 (245229B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 29.9 MB/s (3941 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 53.8 MB/s (3942 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
-SUMMARY FAIL chunk=a11y dev=phone commit=0bbac105b apk_run=53190088064 shots=30 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
+SUMMARY FAIL chunk=a11y dev=phone commit=43eae108a apk_run=53194731154 shots=30 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
 EXIT=0
