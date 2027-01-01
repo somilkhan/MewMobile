@@ -1539,7 +1539,7 @@ fun HomeScreen(
                             }
                         }
 
-                        MewHomeRowOrder.firstCatalogKey = keyedEnabledHomeItems.firstOrNull { !it.value.isCollection && sectionsMap[it.value.key]?.items?.isNotEmpty() == true }?.value?.key // Mew hook
+                        MewHomeRowOrder.firstCatalogKey = mewFirstRenderedCatalogKey(keyedEnabledHomeItems.filter { !it.value.isCollection && sectionsMap[it.value.key]?.items?.isNotEmpty() == true }.map { it.value.key }, orphanCloudStreamSections.map { it.value.key }) // Mew hook
                         keyedEnabledHomeItems.forEach { keyedSettingsItem ->
                             val settingsItem = keyedSettingsItem.value
                             if (settingsItem.isCollection) {
