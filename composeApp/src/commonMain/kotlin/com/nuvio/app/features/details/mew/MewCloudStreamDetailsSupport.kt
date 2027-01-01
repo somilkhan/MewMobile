@@ -12,6 +12,7 @@ import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.features.cloudstream.toMetaDetails
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 
 private val cloudStreamDetailsLog = Logger.withTag("CloudStreamDetails")
 
@@ -106,11 +107,16 @@ internal suspend fun awaitLateCloudStreamAddonMeta(shown: MetaDetails): MetaDeta
 internal suspend fun fetchLightweightCloudStreamMeta(type: String, id: String): MetaLookupOutcome? {
     val route = parseCloudStreamRouteId(id) ?: return null
     if (!isCloudStreamRouteAllowed(id)) return MetaLookupOutcome.Unavailable
-    return loadCloudStreamMetaDetails(route, type, id).fold(
-        onSuccess = { meta -> MetaLookupOutcome.Loaded(meta) },
-        onFailure = { MetaLookupOutcome.Failed },
-    )
+    val meta = loadCloudStreamMetaDetails(route, type, id).getOrNull() ?: return MetaLookupOutcome.Failed
+    // Opt-in add-on metadata: the Home hero keeps the first lightweight meta it gets per
+    // item, so a slow add-on must not leave it on the raw CloudStream name/artwork. Wait
+    // (bounded) for the in-flight enrichment; OFF or already-enriched returns at once.
+    val late = withTimeoutOrNull(LIGHTWEIGHT_ADDON_META_WAIT_MS) { awaitLateCloudStreamAddonMeta(meta) }
+    return MetaLookupOutcome.Loaded(late ?: meta)
 }
+
+/** Extra wait for add-on metadata in lightweight lookups (hero allows 25 s per item). */
+internal const val LIGHTWEIGHT_ADDON_META_WAIT_MS = 12_000L
 
 private fun cloudStreamProviderDisplayName(providerId: String): String {
     val pluginName = CloudStreamRepository.uiState.value.plugins
