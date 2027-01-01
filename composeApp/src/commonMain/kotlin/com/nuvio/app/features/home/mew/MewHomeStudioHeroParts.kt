@@ -155,7 +155,7 @@ internal fun MewHeroTitle(
         )
     } else {
         Text(
-            text = item.name,
+            text = item.mewDisplayName,
             style = textStyle.copy(fontWeight = FontWeight.Bold),
             color = color,
             maxLines = 2,
