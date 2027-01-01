@@ -1,0 +1,8 @@
+== details dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
+HERO(dump <=3s after shot) tm_series_classic [Breaking Bad 1080x1436] | [Breaking Bad logo 592x210] | [Back 53x53]
+HERO(dump <=3s after shot) tm_series_cinematic [Breaking Bad 1080x1436] | [Breaking Bad logo 592x210] | [Back 53x53]
+HERO(dump <=3s after shot) tm_series_poster_split [Breaking Bad logo 585x147] | 2008–2013 · TV-MA · IMDb 9.0 | Drama · Crime | Play | [Add to library 246x148] | My List | [Mark as watched 246x148] | Watched | [Download 247x148] | Download | [Open in external player 247x148] | External | [Back 53x53]
+HERO(dump <=3s after shot) tm_series_immersive_sheet [Back 53x53]
+HERO(dump <=3s after shot) tm_series_magazine Breaking Bad | 2008–2013 · SERIES · IMDB 9.0 | [Back 53x53]
+FATAL=0
+SUMMARY shots=67 zero_byte=0 failed=0 wrong_screen=4 anr_dismissed=0
