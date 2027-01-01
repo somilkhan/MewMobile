@@ -8,7 +8,7 @@ for m in re.finditer(r'<node [^>]*>',s):
   if k in t or k in d:
     x1,y1,x2,y2=map(int,re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups()); print((x1+x2)//2,(y1+y2)//2); break
 P
-); [ -n "$b" ] && { echo "tap '$1' at $b"; adb shell input tap $b; } || echo "NOTFOUND '$1'"; }
+); [ -n "$b" ] && { echo "tap '$1' at $b"; adb shell input tap $b; } || { echo "NOTFOUND '$1'"; MISS=$((MISS+1)); }; }
 texts(){ dump; grep -o 'text="[^"]*"\|content-desc="[^"]*"' u.xml | grep -v '""' | head -${1:-40}; }
 shot(){ adb exec-out screencap -p > "$1.png"; }
 tapx(){ dump; b=$(python3 - "$1" "${2:-0}" <<'P'
@@ -21,7 +21,7 @@ for n in re.findall(r'<node [^>]*>',s):
       a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
     c+=1
 P
-); [ -n "$b" ] && { echo "tapx '$1' at $b"; adb shell input tap $b; } || echo "NOTFOUND '$1'"; }
+); [ -n "$b" ] && { echo "tapx '$1' at $b"; adb shell input tap $b; } || { echo "NOTFOUND '$1'"; MISS=$((MISS+1)); }; }
 # wait up to $2 s for text/desc containing $1
 waitfor(){ for i in $(seq 1 $(( ${2:-30}/3 ))); do dump; grep -q -- "$1" u.xml && { echo "found '$1'"; return 0; }; sleep 3; done; echo "TIMEOUT '$1'"; return 1; }
 # type a fresh query in the Search screen's field

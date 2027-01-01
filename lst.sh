@@ -33,7 +33,7 @@ for n in re.findall(r'<node [^>]*>',s):
     a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); y=(a[1]+a[3])//2
     if y>int(sys.argv[2]) and y<2150: print((a[0]+a[2])//2,y); break
 P
-); [ -n "$b" ] && { echo "tapy '$1' at $b"; adb shell input tap $b; } || echo "NOTFOUND '$1'"; }
+); [ -n "$b" ] && { echo "tapy '$1' at $b"; adb shell input tap $b; } || { echo "NOTFOUND '$1'"; MISS=$((MISS+1)); }; }
 near(){ python3 -c "
 import re;s=open('u.xml').read()
 ns=re.findall(r'<node [^>]*>',s)

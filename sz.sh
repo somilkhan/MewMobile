@@ -12,7 +12,7 @@ for n in re.findall(r'<node [^>]*>',s):
     a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); y=(a[1]+a[3])//2
     if y>int(sys.argv[2]): print((a[0]+a[2])//2,y); break
 P
-); [ -n "$b" ] && { echo "tq '$1' at $b"; adb shell input tap $b; } || echo "NOTFOUND '$1'"; }
+); [ -n "$b" ] && { echo "tq '$1' at $b"; adb shell input tap $b; } || { echo "NOTFOUND '$1'"; MISS=$((MISS+1)); }; }
 findup(){ for i in $(seq 1 ${2:-8}); do dump; grep -q "$1" u.xml && return 0; up; done; return 1; }
 toprof(){ fg; for k in 1 2 3 4; do dump; grep -q 'content-desc="Profile"' u.xml && break; adb shell input keyevent 4; sleep 1.5; done; tq "Profile"; sleep 3; }
 tostudio(){ toprof; findup 'text="Mew Studio"' 10; tq "Mew Studio"; sleep 4; }
