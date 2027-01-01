@@ -145,3 +145,11 @@ Evidence: ci/emu-out3 `job3_1.1.0/`. Installed over existing data (versionName 1
 | Seek | NOT RE-VERIFIED in Job 3 (22 s promo clip ends before controls dump; harness flake). Job 2 seek PASS | 17_seek_*.png |
 | FATAL EXCEPTION | 0 | logs |
 Provider-side: MovieBlast mbfiles 500, MoviesDrive r2 401/500, pixeldrain 403/500, CineStream promo clip only.
+
+## Lead takeover #5 — 2027-01-01 (premium design direction)
+- PR #103 `integrate/mew-studio-v2` fast-forwarded to ebf4775ed (polish: mini player header overlap, no mini player for failed/sourceless sessions, hero indicator/CTA overlap, Spotlight tablet band, metadata preview parity). QA polish3 evidence: ci/emu-out3 qa_20270101/polish3/ (03_error → 04_after_back: no black mini card; 21–24 Home vs Studio preview chip parity; 26 default unchanged). FATAL=0.
+- PR #104 `upstream/sync-20270101` QA t4 (qa_20270101/pr104/): streams list, filters sheet, Smart Streams efficiency/max ranking, play best, CS autoplay, seek drag 0→14 s with thumbnail preview (MovieBox promo clip, provider-side), My teams, home. FATAL=0. Merge-ready after #103.
+- `validate_pr_body` = upstream PR-template policy; fails on all Mew PRs; not a code signal.
+- Design diagnosis (owner dissatisfied with Studio design quality): Default Nuvio hero = benchmark (logo art, long scrim, small chips, single CTA). Mew heroes render raw CloudStream release names, ignore logo art, boxed cards, hard bands. "Home source" chip overlaps content.
+- Active: /root/design_engineer on `design/premium-heroes` (draft PR → integrate/mew-studio-v2): title cleaner, shared hero content, curated ≤4 Mew heroes with value migration, Home-source chip fix, motion, Studio compare-with-Default. Independent design review on real APK screenshots before acceptance.
+- Release order unchanged: #103 (+design PR if approved) → #104 → 1.3.0 release PR → owner approval → publish.
