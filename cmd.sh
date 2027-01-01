@@ -1,4 +1,4 @@
-ODIR=design_20270101/heroes/phone; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
+ODIR=design_20270101/heroes/flow; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
 revive
 adb shell am force-stop $P; if adb shell pm list packages | grep -q $P; then inst 53061547460; else inst 53061547460; restore; fi
 geom
@@ -12,12 +12,11 @@ for n in re.findall(r'<node [^>]*>',s):
 P
 ); echo "HOLD at $1 $2"; [ -n "$1" ] && { adb shell input swipe $1 $2 $1 $2 4000 & sleep 1.6; s $3; wait; sleep 1; s ${3}_released; }; }
 ph(){ p=$1; shift; hh "$@"; s ${p}; lst 25 | grep -v "''" | head -25; }
-ph p_00_default hero.style=classic
-for h in marquee split_spotlight peek_carousel filmstrip; do ph p_$h hero.style=$h; sleep 7; s p_${h}_b; done
-hh hero.style=marquee; up; s p_marquee_scroll1; up; s p_marquee_scroll2; dn
-ph p_editorial_migrated hero.style=editorial; pp
-ph p_mosaic_migrated hero.style=mosaic
-ph p_reduced_marquee hero.style=marquee motion.intensity=reduced; sleep 8; s p_reduced_marquee_8s
-setp motion.intensity=classic hero.style=classic >/dev/null 2>&1
+hh hero.style=marquee; dump; grep -q 'text="View Details"' u.xml && tapx "View Details" || tapx "Details"; waitfor 'CloudStream\|Movie Details\|Series Details\|Cast' 40 >/dev/null; sleep 5; s p_details_from_cinematic; adb shell input keyevent 4; sleep 2
+hh hero.style=marquee; tap "Home source"; sleep 4; s p_source_sheet; lst 30; adb shell input keyevent 4; sleep 2
+hh hero.style=split_spotlight; spage "Home hero"; sleep 4; s p_studio_hero_page; hold x x p_studio_compare; lst 30
+tapx "Cinematic" >/dev/null || tap "Cinematic"; sleep 3; s p_studio_pick_cinematic; pp
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
+adb shell am force-stop $P; launch 4; waitfor "Home source" 50 >/dev/null; sleep 9; dn; s p_after_restart_cinematic; pp
 echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION")
 adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40
