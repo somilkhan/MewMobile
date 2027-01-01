@@ -1,0 +1,17 @@
+20:11:13 apk 53191984909 in_progress/
+20:12:14 apk 53191984909 in_progress/
+20:13:14 apk 53191984909 in_progress/
+20:14:14 apk 53191984909 in_progress/
+20:15:15 apk 53191984909 in_progress/
+20:16:15 apk 53191984909 in_progress/
+20:17:15 apk 53191984909 in_progress/
+20:18:15 apk 53191984909 in_progress/
+20:19:16 apk 53191984909 in_progress/
+20:20:16 apk 53191984909 in_progress/
+20:21:16 apk 53191984909 in_progress/
+20:22:16 apk 53191984909 in_progress/
+20:23:17 apk 53191984909 in_progress/
+20:24:17 apk 53191984909 in_progress/
+20:25:17 apk 53191984909 completed/success
+20:25:17 start meta_off 
+SUMMARY FAIL chunk=meta_off dev=phone commit=81f6828ca apk_run=53191984909 shots=11 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
