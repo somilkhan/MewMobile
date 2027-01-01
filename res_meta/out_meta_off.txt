@@ -1,51 +1,49 @@
 RELAUNCH emulator on -gpu guest
-REVIVE gpu=guest mem=4096 20:25:24
-BOOTED 20:26:10
+REVIVE gpu=guest mem=4096 20:50:43
+BOOTED 20:51:30
 W=1080 H=2400 dens=Physical density: 420
 art=18422823939
 total 270204
-drwxr-xr-x  2 runner runner      4096 Jan  1 20:26 .
-drwxrwxrwt 15 root   root        4096 Jan  1 20:26 ..
+drwxr-xr-x  2 runner runner      4096 Jan  1 20:51 .
+drwxrwxrwt 15 root   root        4096 Jan  1 20:51 ..
 -rw-r--r--  1 runner runner 276679345 Jan  1 20:24 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
-/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 23.1 MB/s (1002324 bytes in 0.041s)
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 12.5 MB/s (1002324 bytes in 0.077s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 restored uid=10192
-== meta_off dev=phone size=1080x2400 dens=420 commit=81f6828ca apk_run=53191984909 versionName=1.2.0 lastUpdateTime=2027-01-0120:26:24  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 8.1 MB/s (579 bytes in 0.000s)
-/tmp/mf.xml: 1 file pushed, 0 skipped. 1.9 MB/s (137 bytes in 0.000s)
+== meta_off dev=phone size=1080x2400 dens=420 commit=81f6828ca apk_run=53191984909 versionName=1.2.0 lastUpdateTime=2027-01-0120:51:53  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 10.7 MB/s (579 bytes in 0.000s)
+/tmp/mf.xml: 1 file pushed, 0 skipped. 1.5 MB/s (137 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 PREFS mew_cs_addon_metadata_enabled" value="false" 
-grep: u.xml: No such file or directory
 FG-relaunch
 tq 'Profile' at 904 2216
+tq 'Content &amp; Discovery' at 407 1468
 NOTFOUND 'CloudStream'
 WRONG-SCREEN settings_toggle_off missing /Use add-on metadata for CloudStream titles/
-shot hero_off_t0 (2314295B)
-shot hero_off_t35 (2983497B)
-shot hero_off_p1 (2307807B)
-shot hero_off_p2 (2314253B)
-shot hero_off_p3 (3332843B)
-homecard y=-1 tap=269
-shot det_off (2388532B)
+shot hero_off_t0 (2803557B)
+shot hero_off_t35 (2868403B)
+shot hero_off_p1 (2868403B)
+shot hero_off_p2 (2183973B)
+shot hero_off_p3 (2886378B)
+shot heroopen_movie_off_hero (901631B)
+tq 'View Details' at 540 1097
+shot det_off (318338B)
 SRC det_off: 
-shot det_off_2 (2889301B)
-tapx 'Search' at 388 2237
-rowcard 
-shot series_off (2026634B)
+shot det_off_2 (203278B)
+shot heroopen_series_off_hero (2988620B)
+tq 'View Details' at 540 1356
+shot series_off (2091778B)
 SRC series_off: 
-shot series_off_eps (2419358B)
-shot herotap_off_before (2373677B)
-shot herotap_off_details (2053527B)
-SRC herotap_off: 
+shot series_off_eps (1219199B)
 FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
-SUMMARY FAIL chunk=meta_off dev=phone commit=81f6828ca apk_run=53191984909 shots=11 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
+SUMMARY FAIL chunk=meta_off dev=phone commit=81f6828ca apk_run=53191984909 shots=13 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
 EXIT=0

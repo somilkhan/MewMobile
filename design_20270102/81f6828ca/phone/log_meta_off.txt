@@ -1,29 +1,30 @@
-== meta_off dev=phone size=1080x2400 dens=420 commit=81f6828ca apk_run=53191984909 versionName=1.2.0 lastUpdateTime=2027-01-0120:26:24  gpu=-gpu guest
+== meta_off dev=phone size=1080x2400 dens=420 commit=81f6828ca apk_run=53191984909 versionName=1.2.0 lastUpdateTime=2027-01-0120:51:53  gpu=-gpu guest
 PREFS mew_cs_addon_metadata_enabled" value="false" 
-HERO(dump <=3s after shot) hero_off_t0 [Sacred Jewel (Season 1) 2026 [Hindi – Korean] (S01 Ep08 Added) Korean Drama 480p 720p 108 | Sacred Jewel (Season 1) 2026 [Hindi – Korean] (S01 Ep08 Added) Korean Drama 480p 720p 1080 | Series | 2026 | 1 season | [IMDb 79x42] | 7.3
-HERO(dump <=3s after shot) hero_off_t35 [Rugrats 1080x1620] | [Rugrats 591x227] | Series | Animation | 2021 | 3 seasons | [IMDb 79x42] | 6.9
-HERO(dump <=3s after shot) hero_off_p1 [Sacred Jewel (Season 1) 2026 [Hindi – Korean] (S01 Ep08 Added) Korean Drama 480p 720p 108 | Sacred Jewel (Season 1) 2026 [Hindi – Korean] (S01 Ep08 Added) Korean Drama 480p 720p 1080 | Series | 2026 | 1 season | [IMDb 79x42] | 7.3
-HERO(dump <=3s after shot) hero_off_p2 [Sacred Jewel (Season 1) 2026 [Hindi – Korean] (S01 Ep08 Added) Korean Drama 480p 720p 108 | Sacred Jewel (Season 1) 2026 [Hindi – Korean] (S01 Ep08 Added) Korean Drama 480p 720p 1080 | Series | 2026 | 1 season | [IMDb 79x42] | 7.3
-HERO(dump <=3s after shot) hero_off_p3 [Dark (Season 2) 2017 [Hindi – English] (S02 Ep08 Added) NETFLIX Series 480p 720p 1080p 21 | Dark (Season 2) 2017 [Hindi – English] (S02 Ep08 Added) NETFLIX Series 480p 720p 1080p 216 | Series | 2017 | 1 season | [IMDb 79x42] | 8.7
-HERO(dump <=3s after shot) det_off [Chor Nikal Ke Bhaga 2 (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub 108 | Chor Nikal Ke Bhaga 2 (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub | Movie | View Details | Continue Watching | [Breaking Bad 649x367] | S2 E2 | Breaking Bad | Grilled | 39m left | [Interstellar 347x367] | Interstellar
+HERO(dump <=3s after shot) hero_off_t0 [The Chosen 1080x1620] | [The Chosen 591x227] | Series | Drama | 2019 | 7 seasons | [IMDb 79x42] | 8.9
+HERO(dump <=3s after shot) hero_off_t35 [The Good Fight 1080x1620] | [The Good Fight 591x227] | Series | Drama | 2017 | 6 seasons | [IMDb 79x42] | 7.5
+HERO(dump <=3s after shot) hero_off_p1 [The Chosen 1080x1620] | [The Chosen 591x227] | Series | Drama | 2019 | 7 seasons | [IMDb 79x42] | 8.9
+HERO(dump <=3s after shot) hero_off_p2 [The Chosen 1080x1620] | [The Chosen 591x227] | Series | Drama | 2019 | 7 seasons | [IMDb 79x42] | 8.9
+HERO(dump <=3s after shot) hero_off_p3 [Ganesh: Dust to Stardust (2026) Hindi Movie 480p | 720p | 1080p HDTC 1080x1620] | Ganesh: Dust to Stardust (2026) Hindi Movie 480p | 720p | 1080p HDTC | Movie
+HERO(dump <=3s after shot) heroopen_movie_off [Power of Paanch (2025) Season 1 [Hindi DD 5.1] Hotstar Series WEB Series – 480p | 720p |  | Power of Paanch (2025) Season 1 [Hindi DD 5.1] Hotstar Series WEB Series – 480p | 720p | 1 | Series | 1 season | View Details
+HERO(dump <=3s after shot) det_off [Power Of Paanch (2025) Season 1 [Hindi DD 5.1] Hotstar Series WEB Series - 480p | 720p |  | Power Of Paanch (2025) Season 1 [Hindi DD 5.1] Hotstar Series WEB Series - 480p | 720p | 1 | [Back 53x53]
+VIA det_off text="via VegaMovies · CloudStream"
 SRC det_off: 
-HERO(dump <=3s after shot) series_off Discover | [Search 63x63] | CloudStream | Bollyflix | All Genres | [Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub 310x61] | Sahan (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ESub | [Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL E | Prahaar: The Untold Story of Ujjwal Nikam (2026) Hindi Movie 480p | 720p | 1080p WEB-DL ES | [Nayyi Navelli (2026) Hindi Movie 480p | 720p | 1080p | 1080p HQ | 2160p HEVC WEB-DL ESub  | Nayyi Navelli (2026) Hindi Movie 480p | 720p | 1080p | 1080p HQ | 2160p HEVC WEB-DL ESub | [Maarrich (2022) Hindi Movie 480p | 720p | 1080p WEB-DL ESub 310x456] | Maarrich (2022) Hindi Movie 480p | 720p | 1080p WEB-DL ESub | [King (2026) Hindi Movie 480p | 720p | 1080p HDTC 311x457] | King (2026) Hindi Movie 480p | 720p | 1080p HDTC | [Udta Teer (2026) Hindi Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub 311x457] | Udta Teer (2026) Hindi Movie 480p | 720p | 1080p | 2160p (10bit) WEB-DL ESub
+HERO(dump <=3s after shot) heroopen_series_off [Zom 100: Bucket List of the Dead 1080x1620] | [Zom 100: Bucket List of the Dead 591x227] | Series | Animation | 2023 | 1 season | [IMDb 79x42] | 7.4
+HERO(dump <=3s after shot) series_off [Ramam Raghavam 1080x1436] | Ramam Raghavam | [Back 53x53]
+VIA series_off text="via VegaMovies · CloudStream"
 SRC series_off: 
-HEROTAP off -> CloudStream details
-HERO(dump <=3s after shot) herotap_off [Disclosure Day 1080x1620] | [Disclosure Day 591x227] | Movie | Action | 2026 | [IMDb 79x42] | 6.3
-SRC herotap_off: 
 cslog off:
-01-01 20:36:28.963 D/AndroidRuntime( 9133): Calling main entry com.android.commands.uiautomator.Launcher
-01-01 20:36:30.026 D/AndroidRuntime( 9133): Shutting down VM
-01-01 20:36:30.898 D/AndroidRuntime( 9152): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-01-01 20:36:30.901 I/AndroidRuntime( 9152): Using default boot image
-01-01 20:36:30.901 I/AndroidRuntime( 9152): Leaving lock profiling enabled
-01-01 20:36:30.963 D/AndroidRuntime( 9152): Calling main entry com.android.commands.uiautomator.Launcher
-01-01 20:36:32.030 D/AndroidRuntime( 9152): Shutting down VM
-01-01 20:36:36.290 D/AndroidRuntime( 9175): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
-01-01 20:36:36.293 I/AndroidRuntime( 9175): Using default boot image
-01-01 20:36:36.293 I/AndroidRuntime( 9175): Leaving lock profiling enabled
-01-01 20:36:36.357 D/AndroidRuntime( 9175): Calling main entry com.android.commands.uiautomator.Launcher
-01-01 20:36:37.427 D/AndroidRuntime( 9175): Shutting down VM
+01-01 21:01:29.052 D/AndroidRuntime( 8926): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 21:01:30.116 D/AndroidRuntime( 8926): Shutting down VM
+01-01 21:01:33.874 D/AndroidRuntime( 8950): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 21:01:33.879 I/AndroidRuntime( 8950): Using default boot image
+01-01 21:01:33.879 I/AndroidRuntime( 8950): Leaving lock profiling enabled
+01-01 21:01:33.957 D/AndroidRuntime( 8950): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 21:01:35.017 D/AndroidRuntime( 8950): Shutting down VM
+01-01 21:01:38.694 D/AndroidRuntime( 8973): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 21:01:38.698 I/AndroidRuntime( 8973): Using default boot image
+01-01 21:01:38.698 I/AndroidRuntime( 8973): Leaving lock profiling enabled
+01-01 21:01:38.782 D/AndroidRuntime( 8973): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 21:01:39.839 D/AndroidRuntime( 8973): Shutting down VM
 FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
-SUMMARY FAIL chunk=meta_off dev=phone commit=81f6828ca apk_run=53191984909 shots=11 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
+SUMMARY FAIL chunk=meta_off dev=phone commit=81f6828ca apk_run=53191984909 shots=13 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
