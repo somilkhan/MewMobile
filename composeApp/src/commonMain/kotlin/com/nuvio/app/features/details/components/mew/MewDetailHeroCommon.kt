@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -123,6 +124,9 @@ internal fun BoxScope.MewHeroBackdrop(
     )
     val layer = Modifier
         .fillMaxSize()
+        // The 1.04 over-scale and parallax must never paint past the band: an unclipped sliver of image
+        // showed as a bright edge under the cover lines (Magazine, v4 screenshots).
+        .clipToBounds()
         .heroStretchZoom(args.stretchPx)
         .graphicsLayer {
             translationY = args.scrollOffsetPx() * parallax
