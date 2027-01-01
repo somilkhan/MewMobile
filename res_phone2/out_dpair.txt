@@ -1,0 +1,62 @@
+W=1080 H=2400 dens=Physical density: 420
+== dpair dev=phone size=1080x2400 dens=420 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:54  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 6.3 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 51.1 MB/s (4034 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 43.4 MB/s (4033 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 55.9 MB/s (4033 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.5 MB/s (4033 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot pair_default_p1 (3065238B)
+shot pair_default_p2 (3148185B)
+shot pair_default_p3 (2029778B)
+shot pair_default_p4 (1658511B)
+shot pair_default_p5 (2647306B)
+shot pair_default_p6 (3148185B)
+shot pair_default_p7 (2029778B)
+shot pair_default_p8 (1658511B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 56.7 MB/s (4032 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 48.6 MB/s (4032 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot pair_original_p1 (2183762B)
+shot pair_original_p2 (2424721B)
+shot pair_original_p3 (2562182B)
+shot pair_original_p4 (2582535B)
+shot pair_original_p5 (2702694B)
+shot pair_original_p6 (2646911B)
+shot pair_original_p7 (2162620B)
+shot pair_original_p8 (2441202B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 58.2 MB/s (4033 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 54.2 MB/s (4033 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PASS chunk=dpair dev=phone commit=75e79eaa4 apk_run=53210502292 shots=47 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+EXIT=0
