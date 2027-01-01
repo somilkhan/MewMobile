@@ -22,12 +22,12 @@ legacy(){ case $1 in
   poster_art) sete originalNuvioHeroBannerEnabled=false posterArtHeroEnabled=true streamingShowcaseHeroEnabled=false >/dev/null;;
   showcase) sete originalNuvioHeroBannerEnabled=false posterArtHeroEnabled=false streamingShowcaseHeroEnabled=true >/dev/null;; esac
   setp hero.style=classic >/dev/null; }
-# cold start to Home with settle seconds $1
+# cold start to Home, settle $1 s; Home restores its scroll offset so scroll to top (dn), then close any player that a drag opened
 # close a player / mini player left from an earlier session (never shoot over one)
 unplayer(){ dump; if grep -qE 'content-desc="(Close player|Player buttons|Lock player)"' u.xml; then echo "PLAYER-open -> back" | tee -a $L; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dump; fi
   grep -q 'content-desc="Close mini player"' u.xml && { echo "MINI-close" | tee -a $L; tapx "Close mini player" >/dev/null; sleep 1.5; }; }
-# cold start to Home with settle seconds $1 (no scroll gesture: a drag on the hero/CW row can open details or play)
-home0(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; unplayer; }
+# cold start to Home, settle $1 s; Home restores its scroll offset so scroll to top (dn), then close any player that a drag opened
+home0(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; dn; sleep ${1:-8}; anr; unplayer; dn; sleep 1; }
 # hero text (meta rows) for the log: every text node in the top 55% of the screen
 herotxt(){ dump; python3 - "$1" $H <<'P' >> $L
 import re,sys,html
