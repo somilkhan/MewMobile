@@ -1,0 +1,57 @@
+# design_20270102 device-pass helpers (studio_engineer). Usage in cmd.sh:
+#   COMMIT=<sha9> RUN=<apk run> DEV=phone|small|tablet CH=<chunk>; source /tmp/w/cmd/plib.sh; <chunk body>; finish
+ODIR=design_20270102/$COMMIT/$DEV
+source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh; source /tmp/w/cmd/elib.sh; source /tmp/w/cmd/hlib.sh
+L=$O/log_$CH.txt
+rev guest 4096
+adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1; adb shell settings put global window_animation_scale 1
+case $DEV in phone) WS=1080x2400; DN=420;; small) WS=720x1280; DN=320;; tablet) WS=1600x2560; DN=320;; esac
+adb shell wm size $WS; adb shell wm density $DN; sleep 2; geom
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1
+cur=$(adb shell dumpsys package $P | grep -m1 lastUpdateTime | tr -d ' \r'); [ -f /tmp/inst_$RUN ] || { inst $RUN; touch /tmp/inst_$RUN; }
+echo "== $CH dev=$DEV size=$WS dens=$DN commit=$COMMIT apk_run=$RUN $(ver | tr '\n' ' ') gpu=$(ps -o args= -p $(pgrep -f qemu-system | head -1) | grep -o -- '-gpu [a-z_]*')" | tee -a $L
+sethero true >/dev/null
+adb logcat -c; logstart $CH
+sete(){ KEY=enhanced_settings_payload_1 setp "$@"; }
+# legacy (Default-path) hero tiles; studio styles go through hero.style
+legacy(){ case $1 in
+  default) sete originalNuvioHeroBannerEnabled=false posterArtHeroEnabled=false streamingShowcaseHeroEnabled=false >/dev/null;;
+  original) sete originalNuvioHeroBannerEnabled=true posterArtHeroEnabled=false streamingShowcaseHeroEnabled=false >/dev/null;;
+  poster_art) sete originalNuvioHeroBannerEnabled=false posterArtHeroEnabled=true streamingShowcaseHeroEnabled=false >/dev/null;;
+  showcase) sete originalNuvioHeroBannerEnabled=false posterArtHeroEnabled=false streamingShowcaseHeroEnabled=true >/dev/null;; esac
+  setp hero.style=classic >/dev/null; }
+# cold start to Home with settle seconds $1
+home0(){ launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; dn; sleep 2; }
+# hero text (meta rows) for the log: every text node in the top 55% of the screen
+herotxt(){ dump; python3 - "$1" $H <<'P' >> $L
+import re,sys,html
+s=open('u.xml').read(); H=int(sys.argv[2]); out=[]
+for n in re.findall(r'<node [^>]*>',s):
+  t=html.unescape(re.search(r' text="([^"]*)"',n).group(1)); d=html.unescape(re.search(r'content-desc="([^"]*)"',n).group(1))
+  y=int(re.search(r'bounds="\[\d+,(\d+)\]',n).group(1))
+  if (t or d) and y<H*0.55: out.append(t or '['+d+']')
+print('HERO',sys.argv[1],' | '.join(x.replace('\n',' ')[:90] for x in out[:24]))
+P
+}
+# shoot N hero pages (swipe left between pages), logging the hero text of each
+heropages(){ local k; for k in $(seq 1 ${2:-3}); do herotxt ${1}_p$k; s ${1}_p$k; adb shell input swipe $((W*85/100)) $((H*28/100)) $((W*12/100)) $((H*28/100)) 250; sleep 3; done; }
+# fling to the end of Home (last row above the pill)
+toend(){ local k; for k in $(seq 1 14); do adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*15/100)) 120; sleep 0.4; done; sleep 3; }
+# first card below the first row header ("Home" CloudStream row)
+homecard(){ dump; y=$(python3 -c "
+import re;s=open('u.xml').read()
+ys=[int(m.group(2)) for m in re.finditer(r'text=\"Home\"[^>]*bounds=\"\[(\d+),(\d+)',s) if 150<int(m.group(2))<$H*0.8]
+print(min(ys) if ys else $H//2)"); echo "homecard y=$((y+W/5))"; adb shell input tap $((W/6)) $((y+W/5)); }
+tmdb(){ adb shell am start -a android.intent.action.VIEW -d "nuvio://tmdb/$1" $P >/dev/null; sleep 14; anr; }
+# compare control on Studio pages (held + released)
+cmp(){ dump; set -- $1 $(python3 - <<'P'
+import re
+s=open('u.xml').read()
+for n in re.findall(r'<node [^>]*>',s):
+  d=re.search(r'content-desc="([^"]*)"',n).group(1)
+  if d.startswith('Live preview') or d.startswith('Hold to compare'):
+    a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+P
+); [ -n "$3" ] && hold $1 $2 $3 || echo "NO-COMPARE-CONTROL $1"; }
+anim0(){ for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k ${1:-0}; done; }
+finish(){ anim0 1; logstop $CH; echo "FATAL=$(grep -c 'FATAL EXCEPTION' $O/logcat_$CH.txt)" | tee -a $L; grep -A8 'FATAL EXCEPTION' $O/logcat_$CH.txt | head -30; summary | tee -a $L; find $O -name '*.png' -size 0 -delete; }
