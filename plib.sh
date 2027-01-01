@@ -11,6 +11,8 @@ case $DEV in phone) WS=1080x2400; DN=420;; small) WS=720x1280; DN=320;; tablet) 
 adb shell wm size $WS; adb shell wm density $DN; sleep 2; geom
 adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1
 cur=$(adb shell dumpsys package $P | grep -m1 lastUpdateTime | tr -d ' \r'); [ -f /tmp/inst_$RUN ] || { inst $RUN; touch /tmp/inst_$RUN; }
+# fresh emulator (relaunched job): restore the test profile (CloudStream repos, Continue Watching, library) once
+[ -f /tmp/restored ] || { restore; touch /tmp/restored; }
 echo "== $CH dev=$DEV size=$WS dens=$DN commit=$COMMIT apk_run=$RUN $(ver | tr '\n' ' ') gpu=$(ps -o args= -p $(pgrep -f qemu-system | head -1) | grep -o -- '-gpu [a-z_]*')" | tee -a $L
 sethero true >/dev/null
 adb logcat -c; logstart $CH
