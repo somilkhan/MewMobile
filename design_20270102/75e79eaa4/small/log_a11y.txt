@@ -1,0 +1,19 @@
+== a11y dev=small size=720x1280 dens=320 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:31  gpu=-gpu guest
+PREFS before_migration {"hero": "split_spotlight", "details": "color_field", "nav": "minimal_underline", "cards": null, "ui": {"migrationLevel": 1}}
+HERO(dump <=3s after shot) mig_home [Bosch 169x362] | [The Orville 150x362] | [Ramabanam 285x428] | Ramabanam | [CloudStream extensions. Home source: All extensions 293x96]
+content-desc="Search"
+content-desc="Library"
+content-desc="Profile"
+A11Y profile tab labelled
+PREFS before_studio {"hero": "split_spotlight", "details": "color_field", "nav": "classic", "cards": null, "ui": {"migrationLevel": 1}}
+PREFS after_studio {"hero": "peek_carousel", "details": "poster_split", "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+PREFS before_pick {"hero": "marquee", "details": "classic", "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+picked: 
+PREFS before_restart {"hero": "marquee", "details": "classic", "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+PREFS after_restart {"hero": "marquee", "details": "classic", "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+HERO(dump <=3s after shot) persist_home_restart [Bosch 720x645] | Bosch | 2015 · Series · Mystery · TV-MA · IMDb 7.9 | [Open details for Bosch 296x96] | View Details | [Add Bosch to library 96x96] | [Show featured title 1 16x48] | [Show featured title 2 16x48] | [Show featured title 3 64x48] | [Show featured title 4 16x48] | [Show featured title 5 16x48] | [Show featured title 6 16x48] | [Show featured title 7 16x48] | [Show featured title 8 16x48] | Continue Watching | [CloudStream extensions. Home source: All extensions 293x96]
+HERO(dump <=3s after shot) font130_default [Takkar (2023) UNCUT WEB-DL [Hindi (DD2.0) & Tamil] 480p | 720p | 1080p | 2160p 4K SDR [x2 | Takkar (2023) UNCUT WEB-DL [Hindi (DD2.0) & Tamil] 480p | 720p | 1080p | 2160p 4K SDR [x26 | Movie | 2023 | [IMDb 60x32] | 5.4 | [Overview: Gunz, a youngster has the urge to mint money stumble upon a filthy rich girl Lu | OVERVIEW
+HERO(dump <=3s after shot) font130_marquee [Bosch 720x645] | Bosch | 2015 · Series · Mystery · TV-MA · IMDb 7.9 | [Open details for Bosch 296x96] | View Details | [Add Bosch to library 96x96] | [Show featured title 1 16x48] | [Show featured title 2 16x48] | [Show featured title 3 64x48] | [Show featured title 4 16x48] | [Show featured title 5 16x48] | [Show featured title 6 16x48] | [Show featured title 7 16x48] | [Show featured title 8 16x48] | Continue Watching | [CloudStream extensions. Home source: All extensions 293x96]
+HERO(dump <=3s after shot) font130_filmstrip [Bosch 720x740] | Bosch | 2015 · Series · Mystery · TV-MA · IMDb 7.9 | [Open details for Bosch 296x96] | View Details | [Add Bosch to library 96x96] | [CloudStream extensions. Home source: All extensions 293x96]
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PARTIAL chunk=a11y dev=small commit=75e79eaa4 apk_run=53210502292 shots=31 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=2
