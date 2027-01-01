@@ -1,5 +1,8 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.features.addons.AddonManifest
+import com.nuvio.app.features.addons.AddonResource
+import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.cloudstream.CloudStreamEpisode
 import com.nuvio.app.features.cloudstream.CloudStreamLoadItem
 import com.nuvio.app.features.cloudstream.CloudStreamTvType
@@ -10,6 +13,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -239,5 +243,167 @@ class MewCloudStreamAddonMetadataTest {
     fun metadataSourceLineIsLocalized() {
         assertEquals("Metadata: Cinemeta", CloudStreamHubCopy.forLanguage(AppLanguage.ENGLISH).addonMetadataSource("Cinemeta"))
         assertEquals("Meta veri: Cinemeta", CloudStreamHubCopy.forLanguage(AppLanguage.TURKISH).addonMetadataSource("Cinemeta"))
+    }
+
+    // --- add-on priority, fallbacks, mismatches (cs3-addon-metadata verification) ---
+
+    private fun addon(name: String, enabled: Boolean = true, types: List<String> = listOf("movie", "series"), prefixes: List<String> = listOf("tt")) =
+        ManagedAddon(
+            manifestUrl = "https://$name.example/manifest.json",
+            enabled = enabled,
+            manifest = AddonManifest(
+                id = "org.$name",
+                name = name,
+                description = "",
+                version = "1.0.0",
+                resources = listOf(AddonResource("meta", types, prefixes)),
+                types = types,
+                transportUrl = "https://$name.example/manifest.json",
+            ),
+        )
+
+    @Test
+    fun multipleAddonsFollowUserOrderAndSkipDisabled() = runTest {
+        val addons = listOf(
+            addon("Disabled", enabled = false),
+            addon("MoviesOnly", types = listOf("movie")),
+            addon("TmdbOnly", prefixes = listOf("tmdb:")),
+            addon("First"),
+            addon("Second"),
+            ManagedAddon(manifestUrl = "https://pending.example/manifest.json", isRefreshing = true),
+        )
+        val ordered = orderedCloudStreamMetaAddons(addons, "series", "tt1234567")
+        assertEquals(listOf("First", "Second"), ordered.map { it.name })
+        assertEquals(listOf("TmdbOnly"), orderedCloudStreamMetaAddons(addons, "series", "tmdb:9876").map { it.name })
+
+        val asked = mutableListOf<String>()
+        val sources = ordered.map { manifest ->
+            MewMetaAddonSource(manifest.name) { asked += manifest.name; addonMeta.copy(name = "${manifest.name} title") }
+        }
+        val result = firstCloudStreamAddonMeta(sources, perSourceTimeoutMs = 1_000)
+        assertEquals("First", result?.sourceName)
+        assertEquals("First title", result?.meta?.name)
+        assertEquals(listOf("First"), asked) // lower-priority add-on is never asked
+    }
+
+    @Test
+    fun failingHigherPriorityAddonFallsToNextInOrder() = runTest {
+        val asked = mutableListOf<String>()
+        val sources = listOf(
+            MewMetaAddonSource("Throws") { asked += "Throws"; error("500") },
+            MewMetaAddonSource("Slow") { asked += "Slow"; delay(10_000); addonMeta },
+            MewMetaAddonSource("Empty") { asked += "Empty"; addonMeta.copy(name = " ") },
+            MewMetaAddonSource("Null") { asked += "Null"; null },
+            MewMetaAddonSource("Good") { asked += "Good"; addonMeta },
+            MewMetaAddonSource("Never") { asked += "Never"; addonMeta },
+        )
+        val result = firstCloudStreamAddonMeta(sources, perSourceTimeoutMs = 1_000)
+        assertEquals("Good", result?.sourceName)
+        assertEquals(listOf("Throws", "Slow", "Empty", "Null", "Good"), asked)
+        assertNull(firstCloudStreamAddonMeta(sources.take(4), perSourceTimeoutMs = 1_000))
+    }
+
+    @Test
+    fun addonChainTriesImdbThenTmdbIdThenTmdbFallback() = runTest {
+        val asked = mutableListOf<String>()
+        var tmdbCalled = false
+        val result = resolveCloudStreamMetaChain(
+            externalId = MewCloudStreamExternalId(imdbId = "tt1234567", tmdbId = 9876),
+            fromAddons = { id -> asked += id; null },
+            fromTmdb = { tmdbCalled = true; MewSourcedMeta(addonMeta, "TMDB") },
+        )
+        assertEquals(listOf("tt1234567", "tmdb:9876"), asked)
+        assertTrue(tmdbCalled)
+        assertEquals("TMDB", result?.sourceName)
+
+        // An add-on answer wins; TMDB is not consulted.
+        tmdbCalled = false
+        val fromAddon = resolveCloudStreamMetaChain(
+            externalId = MewCloudStreamExternalId(imdbId = "tt1234567", tmdbId = null),
+            fromAddons = { MewSourcedMeta(addonMeta, "Cinemeta") },
+            fromTmdb = { tmdbCalled = true; MewSourcedMeta(addonMeta, "TMDB") },
+        )
+        assertEquals("Cinemeta", fromAddon?.sourceName)
+        assertFalse(tmdbCalled)
+    }
+
+    @Test
+    fun failedAddonsAndFailedTmdbKeepCloudStreamData() = runTest {
+        val item = seriesItem(imdbId = "tt1234567")
+        val csMeta = item.toMetaDetails(routeId)
+        val result = resolver { _, id ->
+            resolveCloudStreamMetaChain(
+                externalId = id,
+                fromAddons = { firstCloudStreamAddonMeta(listOf(MewMetaAddonSource("Down") { error("down") }), 1_000) },
+                fromTmdb = { error("tmdb down") },
+            )
+        }.enrich(item, csMeta)
+        assertSame(csMeta, result.meta)
+        assertNull(result.sourceName)
+    }
+
+    @Test
+    fun missingIdsAndNoYearNeverSearchOrGuess() = runTest {
+        val item = CloudStreamLoadItem(providerId, "https://provider.example/m/9", "Some Movie WEB-DL", CloudStreamTvType.Movie)
+        val csMeta = item.toMetaDetails()
+        var searched = false
+        var fetched = false
+        val result = resolver(search = { _, _, _ -> searched = true; emptyList() }) { _, _ ->
+            fetched = true
+            MewSourcedMeta(addonMeta, "Cinemeta")
+        }.enrich(item, csMeta)
+        assertFalse(searched)
+        assertFalse(fetched)
+        assertSame(csMeta, result.meta)
+    }
+
+    @Test
+    fun mismatchedTitleOrYearKeepsCloudStreamData() = runTest {
+        val item = seriesItem() // cleaned "The Example Show", year 2021, no ids
+        val csMeta = item.toMetaDetails(routeId)
+        listOf(
+            listOf(MewTmdbCandidate(1, "The Example Show", "The Example Show", 2022)), // year off by one
+            listOf(MewTmdbCandidate(2, "Example Show", null, 2021)), // title differs
+            listOf(MewTmdbCandidate(3, "The Example Show", null, null)), // no year on candidate
+        ).forEach { candidates ->
+            var fetched = false
+            val result = resolver(search = { _, _, _ -> candidates }) { _, _ ->
+                fetched = true
+                MewSourcedMeta(addonMeta, "Cinemeta")
+            }.enrich(item, csMeta)
+            assertFalse(fetched, "no fetch for $candidates")
+            assertSame(csMeta, result.meta)
+            assertNull(result.sourceName)
+        }
+    }
+
+    @Test
+    fun episodeTitlesOnlyOverlaidOnExactSeasonAndEpisode() {
+        val csMeta = seriesItem(imdbId = "tt1234567").toMetaDetails(routeId)
+        val mismatched = addonMeta.copy(
+            videos = listOf(
+                MetaVideo("a", "Wrong season", season = 2, episode = 1, thumbnail = "https://addon.example/s2e1.jpg"),
+                MetaVideo("b", "Wrong episode", season = 1, episode = 3),
+                MetaVideo("c", "No numbers"),
+                MetaVideo("d", "Season only", season = 1),
+            ),
+        )
+        val merged = mergeCloudStreamMetaWithAddon(csMeta, mismatched)
+        assertEquals(csMeta.videos, merged.videos) // titles, thumbnails, ids all unchanged
+        assertEquals("The Example Show", merged.name) // presentation still swapped
+    }
+
+    @Test
+    fun settingOffNeverCallsAnySource() = runTest {
+        val item = seriesItem(imdbId = "tt1234567")
+        val csMeta = item.toMetaDetails(routeId)
+        var called = false
+        val r = resolver(enabled = false, search = { _, _, _ -> called = true; emptyList() }, tmdbToImdb = { _, _ -> called = true; null }) { _, _ ->
+            called = true
+            MewSourcedMeta(addonMeta, "Cinemeta")
+        }
+        assertSame(csMeta, r.enrich(item, csMeta).meta)
+        assertNull(r.fetchPresentation("The Example Show", 2021, "series", "tt1234567", null))
+        assertFalse(called)
     }
 }

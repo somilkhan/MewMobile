@@ -31,10 +31,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.addons.AddonManifest
 import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.buildAddonResourceUrl
 import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.addons.fetchAddonResponseText
+import com.nuvio.app.features.addons.hasPendingEnabledManifests
 import com.nuvio.app.features.addons.httpGetText
 import com.nuvio.app.features.addons.supportsResource
 import com.nuvio.app.features.cloud.parseCloudTitleCached
@@ -61,6 +64,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -249,6 +253,65 @@ internal fun mergeCloudStreamMetaWithAddon(cloudStream: MetaDetails, addon: Meta
     )
 }
 
+/** One meta add-on in the user's add-on order; [fetch] returns its parsed meta. */
+internal class MewMetaAddonSource(
+    val name: String,
+    val fetch: suspend () -> MetaDetails?,
+)
+
+/**
+ * Enabled add-ons that serve `meta` for [type]/[id], in the user's add-on list order
+ * (the same priority MetaDetailsRepository uses). Disabled or manifest-less add-ons
+ * are skipped.
+ */
+internal fun orderedCloudStreamMetaAddons(addons: List<ManagedAddon>, type: String, id: String): List<AddonManifest> =
+    addons.enabledAddons()
+        .mapNotNull { it.manifest }
+        .filter { it.supportsResource("meta", type, id) }
+
+/**
+ * The first add-on (in priority order) that returns a named meta. A failing, timing
+ * out or empty add-on is skipped and the next one is asked; null when none answered.
+ */
+internal suspend fun firstCloudStreamAddonMeta(
+    sources: List<MewMetaAddonSource>,
+    perSourceTimeoutMs: Long,
+): MewSourcedMeta? {
+    for (source in sources) {
+        val meta = try {
+            withTimeoutOrNull(perSourceTimeoutMs) { source.fetch() }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            cloudStreamAddonMetaLog.w { "CS add-on meta failed source=${source.name} errorClass=${error::class.simpleName}" }
+            null
+        }
+        if (meta != null && meta.name.isNotBlank()) return MewSourcedMeta(meta = meta, sourceName = source.name)
+    }
+    return null
+}
+
+/**
+ * Source chain for one title: add-ons by IMDb id, then add-ons by `tmdb:<id>`, then
+ * TMDB itself. A TMDB failure returns null (the caller keeps CloudStream data).
+ */
+internal suspend fun resolveCloudStreamMetaChain(
+    externalId: MewCloudStreamExternalId,
+    fromAddons: suspend (id: String) -> MewSourcedMeta?,
+    fromTmdb: suspend () -> MewSourcedMeta?,
+): MewSourcedMeta? {
+    externalId.imdbId?.let { imdb -> fromAddons(imdb)?.let { return it } }
+    externalId.tmdbId?.let { tmdb -> fromAddons("tmdb:$tmdb")?.let { return it } }
+    return try {
+        fromTmdb()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Throwable) {
+        cloudStreamAddonMetaLog.w { "CS TMDB meta failed errorClass=${error::class.simpleName}" }
+        null
+    }
+}
+
 // ---------------------------------------------------------------------------------
 // Resolver (dependencies injected for tests)
 // ---------------------------------------------------------------------------------
@@ -352,6 +415,7 @@ internal object MewCloudStreamAddonMetadata {
     internal const val FIRST_PAINT_BUDGET_MS = 3_500L
     private const val ADDON_META_TIMEOUT_MS = 5_000L
     private const val TMDB_META_TIMEOUT_MS = 5_000L
+    private const val ADDON_READY_TIMEOUT_MS = 5_000L
     private const val MAX_CACHED = 40
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -464,36 +528,31 @@ internal object MewCloudStreamAddonMetadata {
 
     // --- production sources -------------------------------------------------------
 
-    private suspend fun fetchFromAddonsThenTmdb(type: String, externalId: MewCloudStreamExternalId): MewSourcedMeta? {
-        externalId.imdbId?.let { imdb -> fetchFromAddons(type, imdb)?.let { return it } }
-        externalId.tmdbId?.let { tmdb -> fetchFromAddons(type, "tmdb:$tmdb")?.let { return it } }
-        return fetchFromTmdb(type, externalId)
-    }
+    private suspend fun fetchFromAddonsThenTmdb(type: String, externalId: MewCloudStreamExternalId): MewSourcedMeta? =
+        resolveCloudStreamMetaChain(
+            externalId = externalId,
+            fromAddons = { id -> fetchFromAddons(type, id) },
+            fromTmdb = { fetchFromTmdb(type, externalId) },
+        )
 
     private suspend fun fetchFromAddons(type: String, id: String): MewSourcedMeta? {
         AddonRepository.initialize()
-        val manifests = AddonRepository.uiState.value.addons
-            .enabledAddons()
-            .mapNotNull { it.manifest }
-            .filter { it.supportsResource("meta", type, id) }
-        for (manifest in manifests) {
-            val url = buildAddonResourceUrl(manifestUrl = manifest.transportUrl, resource = "meta", type = type, id = id)
-            val meta = try {
-                withTimeoutOrNull(ADDON_META_TIMEOUT_MS) {
-                    val payload = fetchAddonResponseText(url)
-                    withContext(Dispatchers.Default) { MetaDetailsParser.parse(payload) }
-                }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                cloudStreamAddonMetaLog.w { "CS add-on meta failed source=${manifest.name} errorClass=${error::class.simpleName}" }
-                null
+        // Same readiness rule as MetaDetailsRepository: on a cold start manifests may
+        // still be refreshing; wait (bounded) so priority add-ons are not skipped.
+        val state = withTimeoutOrNull(ADDON_READY_TIMEOUT_MS) {
+            AddonRepository.uiState.first { state ->
+                orderedCloudStreamMetaAddons(state.addons, type, id).isNotEmpty() ||
+                    !state.addons.hasPendingEnabledManifests()
             }
-            if (meta != null && meta.name.isNotBlank()) {
-                return MewSourcedMeta(meta = meta, sourceName = manifest.name.ifBlank { "Add-on" })
+        } ?: AddonRepository.uiState.value
+        val sources = orderedCloudStreamMetaAddons(state.addons, type, id).map { manifest ->
+            MewMetaAddonSource(name = manifest.name.ifBlank { "Add-on" }) {
+                val url = buildAddonResourceUrl(manifestUrl = manifest.transportUrl, resource = "meta", type = type, id = id)
+                val payload = fetchAddonResponseText(url)
+                withContext(Dispatchers.Default) { MetaDetailsParser.parse(payload) }
             }
         }
-        return null
+        return firstCloudStreamAddonMeta(sources, ADDON_META_TIMEOUT_MS)
     }
 
     private suspend fun fetchFromTmdb(type: String, externalId: MewCloudStreamExternalId): MewSourcedMeta? {
