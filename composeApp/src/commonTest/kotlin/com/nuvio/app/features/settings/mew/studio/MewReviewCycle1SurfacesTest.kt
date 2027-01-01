@@ -82,7 +82,8 @@ class MewReviewCycle1SurfacesTest {
     fun minimalPresetNoLongerPicksARemovedNav() {
         MewStudioPreset.entries.forEach { preset ->
             val applied = preset.applyTo(MewStudioSettings())
-            assertTrue(applied.nav.style == MewNavStyle.Classic || applied.nav.style in MEW_STUDIO_NAV_STYLES, preset.name)
+            assertTrue(applied.nav.style == MewNavStyle.Classic || applied.nav.style.canonical() in MEW_STUDIO_NAV_STYLES, preset.name)
+            assertTrue(applied.nav.style != MewNavStyle.MinimalUnderline, preset.name)
             // Presets may keep premium-pass stored ids (e.g. centred_logo); what renders is canonical().
             assertTrue(applied.details.hero.canonical() in MEW_STUDIO_DETAILS_HEROES, preset.name)
             assertTrue(applied.details.hero != MewDetailsHeroStyle.ColorField, preset.name)
