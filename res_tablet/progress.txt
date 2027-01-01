@@ -39,3 +39,5 @@ SUMMARY PASS chunk=heroes2 dev=tablet commit=43eae108a apk_run=53194731154 shots
 SUMMARY PASS chunk=heroes3 dev=tablet commit=43eae108a apk_run=53194731154 shots=54 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
 21:47:18 start facts 
 SUMMARY PASS chunk=facts dev=tablet commit=43eae108a apk_run=53194731154 shots=58 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
+21:51:44 start fs 
+SUMMARY FAIL chunk=fs dev=tablet commit=43eae108a apk_run=53194731154 shots=67 zero_byte=0 failed=0 wrong_screen=3 anr=0 app_fatal=0 tool_fatal=0
