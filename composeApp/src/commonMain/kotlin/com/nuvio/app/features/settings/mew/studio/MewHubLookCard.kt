@@ -82,7 +82,7 @@ internal fun MewHubLookCard(isTablet: Boolean, onPageChange: (SettingsPage) -> U
     }
     val changedNames = changedAreas.map { stringResource(it.titleRes) }.distinct()
 
-    com.nuvio.app.features.settings.mew.MewHubSection(title = stringResource(Res.string.mew_hub_your_look), isTablet = isTablet) {
+    com.nuvio.app.features.settings.MewHubSection(title = stringResource(Res.string.mew_hub_your_look), isTablet = isTablet) {
         SettingsGroup(isTablet = isTablet) {
             Column(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
                 Row(
