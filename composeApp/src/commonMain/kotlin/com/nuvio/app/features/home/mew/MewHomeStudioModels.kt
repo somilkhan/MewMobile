@@ -43,7 +43,6 @@ internal val MewHeroStyle.isStudioHero: Boolean
  */
 internal val MEW_STUDIO_HERO_STYLES: List<MewHeroStyle> = listOf(
     MewHeroStyle.Marquee,        // Cinematic: full-bleed key art fading into the page, start-aligned logo + CTA
-    MewHeroStyle.SplitSpotlight, // Feature card: floating rounded tile, its colour glowing into the page
     MewHeroStyle.PeekCarousel,   // 3D carousel: cover-flow posters over a dimmed crossfading stage
     MewHeroStyle.Filmstrip,      // Filmstrip: full-bleed art with a thumbnail strip selector
 )
@@ -136,7 +135,6 @@ internal fun MewHomeHeroKnobs.resolvedMetaLayout(variant: MewHeroStyle): MewMeta
 internal fun MewHeroStyle.viewportFraction(height: MewHeroHeight): Float {
     val base = when (canonical()) {
         MewHeroStyle.Marquee -> 0.72f
-        MewHeroStyle.SplitSpotlight -> 0.70f
         MewHeroStyle.PeekCarousel -> 0.74f
         MewHeroStyle.Filmstrip -> 0.70f
         else -> 0.82f
@@ -158,10 +156,14 @@ internal fun mewHomeHeroHeightDp(
     viewportHeightDp: Float,
     maxWidthDp: Float,
 ): Float {
+    // Design review cycle 1: on short viewports (< 700dp, e.g. 360×640) Cinematic must not push Continue
+    // Watching below the fold: min(0.62 × viewport height, width × 9/16 + 120dp).
+    if (variant.canonical() == MewHeroStyle.Marquee && height == MewHeroHeight.VariantDefault && viewportHeightDp < 700f) {
+        return minOf(viewportHeightDp * 0.62f, maxWidthDp * 9f / 16f + 120f)
+    }
     val raw = viewportHeightDp * variant.viewportFraction(height)
     val min = when (variant.canonical()) {
         MewHeroStyle.PeekCarousel -> 460f
-        MewHeroStyle.SplitSpotlight -> 480f
         MewHeroStyle.Filmstrip -> 440f
         else -> 420f
     }

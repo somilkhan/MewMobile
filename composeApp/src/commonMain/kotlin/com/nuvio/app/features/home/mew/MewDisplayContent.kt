@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -64,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -125,6 +127,8 @@ internal fun MewDisplayTitleArt(
     textStyle: TextStyle = MaterialTheme.typography.displaySmall,
     color: Color = Color.White,
     maxLines: Int = 2,
+    textWeight: FontWeight = FontWeight.Black,
+    letterSpacing: TextUnit = (-0.5).sp,
 ) {
     val logo = item.logo?.takeIf(String::isNotBlank)
     var logoFailed by remember(logo) { mutableStateOf(false) }
@@ -146,7 +150,7 @@ internal fun MewDisplayTitleArt(
         Text(
             text = name,
             // Display sizes want tight leading and negative tracking (apple-design §15).
-            style = textStyle.copy(fontWeight = FontWeight.Black, letterSpacing = (-0.5).sp, lineHeight = textStyle.fontSize * 1.08f),
+            style = textStyle.copy(fontWeight = textWeight, letterSpacing = letterSpacing, lineHeight = textStyle.fontSize * 1.08f),
             color = color,
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
@@ -191,13 +195,14 @@ internal fun MewDisplayCtaCluster(
         MewPressable(
             onClick = { actions.onItemClick?.invoke(item) },
             label = detailsLabel,
-            modifier = Modifier.heightIn(min = 48.dp).clip(CircleShape).background(ink.copy(alpha = 0.92f)),
+            // Exactly 48dp tall on every size class (design review: the tablet CTA read as 28dp).
+            modifier = Modifier.height(48.dp).clip(CircleShape).background(ink.copy(alpha = 0.92f)),
         ) {
             Text(
                 text = stringResource(Res.string.home_view_details),
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp),
                 color = onInk,
-                modifier = Modifier.padding(horizontal = 28.dp, vertical = 14.dp),
+                modifier = Modifier.padding(horizontal = 28.dp),
             )
         }
         val onSave = actions.onSaveClick

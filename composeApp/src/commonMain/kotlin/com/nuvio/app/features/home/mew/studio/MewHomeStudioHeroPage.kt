@@ -48,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.ui.MewPickerItem
 import com.nuvio.app.core.ui.MewPickerTileShape
 import com.nuvio.app.core.ui.MewStudioPreviewViewport
@@ -311,8 +312,8 @@ internal fun MewStudioMetaHomePreview(resolved: MewStudioResolved, modifier: Mod
         if (tile.isStudioHero) {
             val knobs = resolved.mewHeroKnobs()
             if (knobs.meta == MewMetaLayout.Classic) {
-                // Same rows the Studio hero draws when the layout is left on Classic (Default's rows).
-                MewDisplayMeta(item, MewDisplayAlign.Start)
+                // Same fact row the Studio hero draws when the layout is left on Classic.
+                MewHeroFactRow(item)
             } else {
                 MewHeroMetadata(item, knobs.resolvedMetaLayout(tile), color = tokens.colors.textSecondary)
             }
@@ -389,7 +390,8 @@ private fun MewHeroCompareOverlay(
     var armed by remember { mutableStateOf(false) }
     val defaultAlpha by animateFloatAsState(
         targetValue = if (comparing) 1f else 0f,
-        animationSpec = motion.tweenMs(180),
+        // Review cycle 1: crossfade ≤ 150ms.
+        animationSpec = motion.tweenMs(150),
         label = "mewHeroCompare",
     )
     val compareHint = stringResource(Res.string.mew_studio_hero_compare_hint)
@@ -428,6 +430,7 @@ private fun MewHeroCompareOverlay(
                 MewStudioPreviewViewport(Modifier.matchParentSize()) { MewDefaultHeroTile(defaultTile, defaultItems) }
             }
         }
+        // While held, a 12sp "Default" badge sits top-start over the Default hero; released, the hint returns.
         MewComparePill(
             text = if (comparing) stringResource(Res.string.mew_studio_hero_compare_default) else compareHint,
             modifier = Modifier.align(if (comparing) Alignment.TopStart else Alignment.BottomCenter).padding(10.dp),
@@ -441,7 +444,7 @@ private const val MewHeroCompareHoldMs = 220L
 private fun MewComparePill(text: String, modifier: Modifier) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelMedium,
+        style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
         color = Color.White,
         modifier = modifier
             .clip(RoundedCornerShape(50))

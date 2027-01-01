@@ -1615,8 +1615,9 @@ fun HomeScreen(
         }
 
         MewHomeStudioQuickButtonSlot(homeListState, homeUiState.sections, onPosterClick) // Mew hook
+        if (mewStudioHeroPicked) com.nuvio.app.core.ui.MewStatusBarScrim(com.nuvio.app.core.ui.rememberMewStatusScrimVisible(homeListState).value, Modifier.align(Alignment.TopCenter)) // Mew hook: status-bar scrim (review X4)
         if (showCloudStreamFab && mewStudioHeroPicked) { // Mew hook: Studio hero → header-lane source button
-            MewStudioHomeSourceChip(homeListState, cloudStreamPickerSelection.label, cloudStreamPickerSelection.checkedProviderId == null, runnableCloudStreamProviders.isNotEmpty(), homeUiState.isLoading && runnableCloudStreamProviders.isNotEmpty(), cloudStreamUpdateCount, { cloudStreamSheetOpen = true }, Modifier.align(Alignment.TopEnd))
+            MewStudioHomeSourceChip(homeListState, cloudStreamPickerSelection.label, cloudStreamPickerSelection.checkedProviderId == null, runnableCloudStreamProviders.isNotEmpty(), homeUiState.isLoading && runnableCloudStreamProviders.isNotEmpty(), cloudStreamUpdateCount, { cloudStreamSheetOpen = true }, Modifier.align(Alignment.TopStart))
         } else if (showCloudStreamFab) {
             // Floating CloudStream FAB, bottom-end above the native bottom navigation.
             // It collapses to its icon while Home scrolls down and expands again on

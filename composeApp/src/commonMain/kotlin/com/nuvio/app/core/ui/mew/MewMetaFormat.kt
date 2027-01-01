@@ -70,6 +70,27 @@ internal object MewMetaFormat {
         return yearRegex.find(text)?.value ?: text
     }
 
+    private val yearRangeRegex = Regex("(\\d{4})\\s*[-–—]\\s*(?:(\\d{4})|[\\s\\-–—]*$)")
+
+    /**
+     * Year or year range with an en dash and no spaces (design review X3): "2008–2013", an open-ended run
+     * as "2019–", a single year or a date as "2019". Never leaves a dangling separator ("2015 - -" → "2015–").
+     */
+    fun yearRange(release: String?): String? {
+        val text = release?.trim()?.takeIf(String::isNotEmpty) ?: return null
+        val range = yearRangeRegex.find(text)
+        if (range != null) {
+            val start = range.groupValues[1]
+            val end = range.groupValues[2].takeIf(String::isNotEmpty)
+            return when {
+                end == null -> "$start–"
+                end == start -> start
+                else -> "$start–$end"
+            }
+        }
+        return yearRegex.find(text)?.value
+    }
+
     /** Positive IMDb-style score as "7.8", or null. */
     fun score(raw: String?): String? = raw?.trim()?.toDoubleOrNull()?.takeIf { it > 0.0 }?.let(::oneDecimal)
 

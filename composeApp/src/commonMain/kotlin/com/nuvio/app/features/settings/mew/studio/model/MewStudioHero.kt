@@ -24,7 +24,7 @@ internal enum class MewHeroStyle(override val id: String) : MewStableEnum {
     Showcase("showcase"),
     /** HH-05 */
     PeekCarousel("peek_carousel"),
-    /** HH-06 */
+    /** HH-06 Feature card, removed in review cycle 1: [canonical] maps it to [PeekCarousel]. Id kept for old blobs. */
     SplitSpotlight("split_spotlight"),
     /** HH-07 Logo stage */
     LogoStage("logo_stage"),
@@ -55,6 +55,9 @@ internal fun MewHeroStyle.canonical(): MewHeroStyle = when (this) {
     MewHeroStyle.BannerStrip,  // Banner strip: cramped boxed card → Cinematic
     -> MewHeroStyle.Marquee
     MewHeroStyle.Mosaic -> MewHeroStyle.Filmstrip // static collage → the other multi-item look
+    // Design review cycle 1 (REMOVE): Feature card was the 3D carousel with the controls drawn over the
+    // poster's own title. Stored `split_spotlight` renders as `peek_carousel` and is written back as that on the next save.
+    MewHeroStyle.SplitSpotlight -> MewHeroStyle.PeekCarousel
     else -> this
 }
 
