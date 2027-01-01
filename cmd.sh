@@ -1,4 +1,4 @@
-ODIR=design_20270101/heroes/sizes; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
+ODIR=design_20270101/heroes/flow; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
 revive
 adb shell am force-stop $P; if adb shell pm list packages | grep -q $P; then inst 53072283275; else inst 53072283275; restore; fi
 geom
@@ -16,8 +16,10 @@ P
 ); echo "HOLD at $1 $2"; [ -n "$1" ] && { adb shell input swipe $1 $2 $1 $2 4000 & sleep 1.6; s $3; wait; sleep 1; s ${3}_released; }; }
 unplayer(){ dump; if grep -q "Finding stream source\|Buffering\|Viewing full screen\|Got it" u.xml; then echo PLAYER-open; tapx "Got it" >/dev/null 2>&1; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3; dump; grep -q "Home source" u.xml || { launch 4; sleep 6; }; dn; fi; }
 ph(){ p=$1; shift; hh "$@"; noanr; unplayer; adb shell cmd statusbar collapse; sleep 3; s ${p}; }
-adb shell wm size 720x1280; adb shell wm density 320; sleep 2; geom
-for h in classic marquee split_spotlight peek_carousel filmstrip; do ph sm_$h hero.style=$h; done
-adb shell wm size reset; adb shell wm density reset; geom
-setp hero.style=classic >/dev/null 2>&1
+hh hero.style=split_spotlight; noanr; unplayer; s p_feature_card; sleep 7; s p_feature_card_b
+spage "Hero banner"; sleep 3; texts 30; dump; grep -q 'text="Home hero"' u.xml && { tapx "Home hero"; sleep 4; }; s p_studio_hero_page; texts 30
+hold x x p_studio_compare
+dump; grep -q 'text="Cinematic"' u.xml || { adb shell input swipe 540 1800 540 1100 400; sleep 2; }; tapx "Cinematic"; sleep 3; s p_studio_pick_cinematic; pp
+adb shell am force-stop $P; launch 4; waitfor "Home source" 50 >/dev/null; sleep 9; noanr; unplayer; dn; s p_after_restart_cinematic; pp
 echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION")
+adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -30
