@@ -21,7 +21,9 @@ ensure_emulator(){
   adb get-state >/dev/null 2>&1 && return 0
   pgrep -f qemu-system >/dev/null && { timeout 120 adb wait-for-device; return 0; }
   echo "emulator gone, relaunching $(date)" >> /tmp/emu-restarts.log
-  nohup $ANDROID_HOME/emulator/emulator -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 > /tmp/emulator.log 2>&1 &
+  # Optional overrides from the command branch: gpu (e.g. guest), mem (MB).
+  G=$(cat /tmp/w/cmd/gpu 2>/dev/null || echo swiftshader_indirect); M=$(cat /tmp/w/cmd/mem 2>/dev/null || echo 4096)
+  nohup $ANDROID_HOME/emulator/emulator -avd test -no-window -gpu $G -noaudio -no-boot-anim -no-snapshot -memory $M -cores 4 > /tmp/emulator.log 2>&1 &
   timeout 300 adb wait-for-device
   until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do sleep 3; done
   adb root || true; sleep 3; adb wait-for-device
@@ -44,3 +46,4 @@ done
 # restart 2026-12-31T08:24:51Z
 # restart 2026-12-31T21:51:08Z
 # restart 2027-01-01T00:23:48Z
+# restart 2027-01-01T10:50:00Z
