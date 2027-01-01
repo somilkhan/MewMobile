@@ -25,3 +25,5 @@ SUMMARY PASS chunk=dpair dev=phone commit=75e79eaa4 apk_run=53210502292 shots=47
 SUMMARY PASS chunk=cards dev=phone commit=75e79eaa4 apk_run=53210502292 shots=62 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 23:27:22 start rows 
 SUMMARY PASS chunk=rows dev=phone commit=75e79eaa4 apk_run=53210502292 shots=86 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+23:42:51 start details 
+SUMMARY FAIL chunk=details dev=phone commit=75e79eaa4 apk_run=53210502292 shots=127 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=0
