@@ -1,25 +1,24 @@
-W=1080 H=2400 dens=Physical density: 420
-art=18370618208
-total 271252
-drwxr-xr-x  2 runner runner      4096 Jan  1 00:56 .
-drwxrwxrwt 15 root   root        4096 Jan  1 00:56 ..
--rw-r--r--  1 runner runner 277750727 Jan  1 00:53 androidApp-full-debug.apk
+art=18370298904
+total 271236
+drwxr-xr-x  2 runner runner      4096 Jan  1 01:12 .
+drwxrwxrwt 15 root   root        4096 Jan  1 01:12 ..
+-rw-r--r--  1 runner runner 277736919 Jan  1 00:38 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
-/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 552.1 MB/s (1002324 bytes in 0.002s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-restored uid=10192
-NOTFOUND 'Open details for'
-shot det_classic
-shot det_classic_scroll
-NOTFOUND 'Open details for'
-shot det_poster_split
-shot det_poster_split_scroll
-NOTFOUND 'Open details for'
-shot det_immersive_sheet
-shot det_immersive_sheet_scroll
+W=1080 H=2400 dens=Physical density: 420
+shot p_00_default
+shot p_marquee
+shot p_marquee_b
+shot p_split_spotlight
+shot p_split_spotlight_b
+shot p_peek_carousel
+shot p_peek_carousel_b
+shot p_filmstrip
+shot p_filmstrip_b
+shot p_marquee_scroll1
+shot p_marquee_scroll2
+shot p_editorial_migrated
+{'snapshots': [{'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}], 'details': {'hero': 'color_field'}, 'hero': {'style': 'editorial'}}
+shot p_mosaic_migrated
 EXIT=124
