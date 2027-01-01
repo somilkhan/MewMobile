@@ -67,6 +67,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.features.details.MetaScreenSettingsRepository
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
@@ -2503,11 +2504,18 @@ private fun HeroContentBlock(
         NuvioHeroDisplayMode.Balanced -> if (compactMetadata) 0.12f else 0.16f
         NuvioHeroDisplayMode.InfoRich -> 0.18f
     }
-    val ratings = remember(showRatings, detailMeta?.externalRatings, fallbackImdbRating, layout.isTablet) {
+    val metaScreenSettings by remember {
+        MetaScreenSettingsRepository.ensureLoaded()
+        MetaScreenSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    // IMDb lives in the meta rows (like upstream) unless MDBList ratings fill the rail; never both.
+    val metaRowsShowImdb = !originalNuvioHeroBannerEnabled && metaScreenSettings.showOverallRatings &&
+        (!showRatings || detailMeta?.externalRatings.isNullOrEmpty())
+    val ratings = remember(showRatings, detailMeta?.externalRatings, fallbackImdbRating, layout.isTablet, metaRowsShowImdb) {
         if (showRatings) {
             buildStreamingShowcaseRatings(
                 externalRatings = detailMeta?.externalRatings.orEmpty(),
-                fallbackImdbRating = fallbackImdbRating,
+                fallbackImdbRating = fallbackImdbRating.takeUnless { metaRowsShowImdb },
                 maxItems = if (layout.isTablet) 8 else 6,
             )
         } else {
@@ -2598,12 +2606,32 @@ private fun HeroContentBlock(
                 )
             }
         } else {
-            HeroMetaGlassRail(
-                items = heroMetaItems,
-                layout = layout,
-                heroDisplayMode = heroDisplayMode,
-                compact = compactMetadata,
+            // Owner parity (2027-01): the Default banner uses upstream's HomeHeroMetaRows (type · genre ·
+            // runtime · year, then [age | status] · IMDb · language) on the enriched hero item. Mew-only
+            // extras (second genre, season count) stay behind Compact hero metadata = off.
+            HomeHeroMetaRows(
+                item = mewDefaultHeroRowsItem(item, detailMeta, displayType, displayGenres, displayRelease, rawImdbRating),
+                isTablet = layout.isTablet,
+                showImdbRating = metaRowsShowImdb,
+                showMdbListRatings = false,
             )
+            val extras = mewDefaultHeroExtras(
+                compactMetadata = compactMetadata,
+                genres = displayGenres,
+                seasonCountLabel = seasonCountLabel,
+            )
+            if (extras.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = extras.joinToString(" · "),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
+                    textAlign = if (layout.isTablet) TextAlign.Start else TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
 
         if (!showRatingsAboveMetadata && ratings.isNotEmpty()) {
@@ -3062,6 +3090,59 @@ private fun heroTypeLabel(type: String): String =
 
 private fun heroReleaseYearLabel(raw: String): String =
     extractReleaseYearForDisplay(raw)?.toString() ?: raw
+
+/** The enriched hero item as HomeHeroMetaRows reads it: details fill gaps, the year is normalised. */
+internal fun mewDefaultHeroRowsItem(
+    item: MetaPreview,
+    detailMeta: MetaDetails?,
+    displayType: String,
+    displayGenres: List<String>,
+    displayRelease: String?,
+    rawImdbRating: String?,
+): MetaPreview {
+    val status = item.status?.takeIf { it.isNotBlank() } ?: detailMeta?.status?.takeIf { it.isNotBlank() }
+    return item.copy(
+        type = displayType,
+        genres = displayGenres.ifEmpty { item.genres },
+        releaseInfo = mewHeroReleaseLabel(displayRelease, status, detailMeta?.lastAirDate),
+        imdbRating = rawImdbRating,
+        runtime = item.runtime?.takeIf { it.isNotBlank() } ?: detailMeta?.runtime,
+        status = status,
+        ageRating = item.ageRating?.takeIf { it.isNotBlank() } ?: detailMeta?.ageRating?.takeIf { it.isNotBlank() },
+        language = item.language?.takeIf { it.isNotBlank() } ?: detailMeta?.language?.takeIf { it.isNotBlank() },
+    )
+}
+
+/** Mew-only extras under the upstream rows: only when Compact hero metadata is off. */
+internal fun mewDefaultHeroExtras(
+    compactMetadata: Boolean,
+    genres: List<String>,
+    seasonCountLabel: String?,
+): List<String> = if (compactMetadata) {
+    emptyList()
+} else {
+    listOfNotNull(genres.getOrNull(1), seasonCountLabel)
+}
+
+private val mewHeroYearRange = Regex("""^\s*(\d{4})\s*[-–—]\s*(\d{4})?\s*[-–—]*\s*$""")
+private val mewEndedStatuses = setOf("ended", "canceled", "cancelled", "finished", "completed")
+
+/**
+ * Hero year (design review X3 + owner parity): "2008–2013" with an en dash for a finished run, the start
+ * year alone for a running show ("2026", never a dangling "2026-"), and anything else (single year, date)
+ * unchanged so HomeHeroMetaRows formats it like upstream.
+ */
+internal fun mewHeroReleaseLabel(raw: String?, status: String?, lastAirDate: String?): String? {
+    val text = raw?.trim()?.takeIf(String::isNotEmpty) ?: return null
+    val ended = status?.trim()?.lowercase() in mewEndedStatuses
+    val endFromDetails = lastAirDate?.let(::extractReleaseYearForDisplay)?.toString()
+    val range = mewHeroYearRange.find(text)
+    val start = range?.groupValues?.get(1)
+        ?: text.takeIf { ended && endFromDetails != null }?.let(::extractReleaseYearForDisplay)?.toString()
+        ?: return text
+    val end = range?.groupValues?.get(2)?.takeIf(String::isNotEmpty) ?: endFromDetails?.takeIf { ended }
+    return if (end == null || end == start) start else "$start–$end"
+}
 
 private fun posterHeroTrailerPreviewImageUrl(detailMeta: MetaDetails?): String? =
     detailMeta

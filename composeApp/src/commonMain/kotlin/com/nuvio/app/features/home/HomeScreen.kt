@@ -1319,12 +1319,12 @@ fun HomeScreen(
                                     heroStyle = homeSettingsUiState.heroStyle,
                                 )
 
-                                mewStudioHeroPicked && homeUiState.heroItems.isNotEmpty() -> MewHomeStudioHeroSlot(homeUiState.heroItems, maxHeight, homeListState, homeSettingsUiState.heroAutoScrollEnabled, onPosterClick) // Mew hook
+                                mewStudioHeroPicked && homeUiState.heroItems.isNotEmpty() -> MewHomeStudioHeroSlot(homeHeroState.items, maxHeight, homeListState, homeSettingsUiState.heroAutoScrollEnabled, onPosterClick) // Mew hook
 
                                 // Mew hook: Mew hero (hero refresh haptics/pull progress from 9033
                                 // are not ported; refreshPullProgress stays 0f)
                                 homeUiState.heroItems.isNotEmpty() -> MewHomeHeroSection(
-                                    items = homeUiState.heroItems,
+                                    items = homeHeroState.items, // Mew hook: enriched (age rating, status, language)
                                     modifier = Modifier,
                                     viewportHeight = maxHeight,
                                     mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
