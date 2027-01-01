@@ -96,6 +96,14 @@ internal object MewHomeRowOrder {
     var firstCatalogKey by mutableStateOf<String?>(null)
 }
 
+/**
+ * The first catalog row Home renders: settings-backed rows come first, then CloudStream shelves that
+ * have no settings item (HomeScreen renders those orphans after the settings loop). On a CloudStream-only
+ * Home every shelf is an orphan, so "Top 10 on the first row" never matched any row before this fallback.
+ */
+internal fun mewFirstRenderedCatalogKey(settingsKeysWithItems: List<String>, orphanKeys: List<String>): String? =
+    settingsKeysWithItems.firstOrNull() ?: orphanKeys.firstOrNull()
+
 /** True when nothing on the rows/cards pages (or card/carousel motion) differs from Classic. */
 internal fun MewRowsStudio.isClassicChrome(): Boolean =
     titleLines == MewCardTitleLines.One && showYear == null && !seeAllEndCard &&
