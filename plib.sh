@@ -2,8 +2,10 @@
 #   COMMIT=<sha9> RUN=<apk run> DEV=phone|small|tablet CH=<chunk>; source /tmp/w/cmd/plib.sh; <chunk body>; finish
 ODIR=design_20270102/$COMMIT/$DEV
 source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh; source /tmp/w/cmd/elib.sh; source /tmp/w/cmd/hlib.sh
-L=$O/log_$CH.txt
+L=$O/log_$CH.txt; : > $L; : > $O/logcat_$CH.txt
 rev guest 4096
+# harness hardening: the pass must run on -gpu guest (swiftshader_indirect segfaults the host, repro 3)
+ps -o args= -p $(pgrep -f qemu-system | head -1) | grep -q -- '-gpu guest' || { echo "RELAUNCH emulator on -gpu guest"; adb emu kill >/dev/null 2>&1; sleep 4; pkill -9 -f qemu-system; sleep 3; rev guest 4096; }
 adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1; adb shell settings put global window_animation_scale 1
 case $DEV in phone) WS=1080x2400; DN=420;; small) WS=720x1280; DN=320;; tablet) WS=1600x2560; DN=320;; esac
 adb shell wm size $WS; adb shell wm density $DN; sleep 2; geom
@@ -21,7 +23,11 @@ legacy(){ case $1 in
   showcase) sete originalNuvioHeroBannerEnabled=false posterArtHeroEnabled=false streamingShowcaseHeroEnabled=true >/dev/null;; esac
   setp hero.style=classic >/dev/null; }
 # cold start to Home with settle seconds $1
-home0(){ launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; dn; sleep 2; }
+# close a player / mini player left from an earlier session (never shoot over one)
+unplayer(){ dump; if grep -qE 'content-desc="(Close player|Player buttons|Lock player)"' u.xml; then echo "PLAYER-open -> back" | tee -a $L; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dump; fi
+  grep -q 'content-desc="Close mini player"' u.xml && { echo "MINI-close" | tee -a $L; tapx "Close mini player" >/dev/null; sleep 1.5; }; }
+# cold start to Home with settle seconds $1 (no scroll gesture: a drag on the hero/CW row can open details or play)
+home0(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; unplayer; }
 # hero text (meta rows) for the log: every text node in the top 55% of the screen
 herotxt(){ dump; python3 - "$1" $H <<'P' >> $L
 import re,sys,html
@@ -30,11 +36,11 @@ for n in re.findall(r'<node [^>]*>',s):
   t=html.unescape(re.search(r' text="([^"]*)"',n).group(1)); d=html.unescape(re.search(r'content-desc="([^"]*)"',n).group(1))
   y=int(re.search(r'bounds="\[\d+,(\d+)\]',n).group(1))
   if (t or d) and y<H*0.55: out.append(t or '['+d+']')
-print('HERO',sys.argv[1],' | '.join(x.replace('\n',' ')[:90] for x in out[:24]))
+print('HERO(dump <=3s after shot)',sys.argv[1],' | '.join(x.replace('\n',' ')[:90] for x in out[:24]))
 P
 }
 # shoot N hero pages (swipe left between pages), logging the hero text of each
-heropages(){ local k; for k in $(seq 1 ${2:-3}); do herotxt ${1}_p$k; s ${1}_p$k; adb shell input swipe $((W*85/100)) $((H*28/100)) $((W*12/100)) $((H*28/100)) 250; sleep 3; done; }
+heropages(){ local k; for k in $(seq 1 ${2:-3}); do s ${1}_p$k; herotxt ${1}_p$k; adb shell input swipe $((W*85/100)) $((H*28/100)) $((W*12/100)) $((H*28/100)) 250; sleep 3; done; }
 # fling to the end of Home (last row above the pill)
 toend(){ local k; for k in $(seq 1 14); do adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*15/100)) 120; sleep 0.4; done; sleep 3; }
 # first card below the first row header ("Home" CloudStream row)
