@@ -1,0 +1,95 @@
+RELAUNCH emulator on -gpu guest
+REVIVE gpu=guest mem=4096 20:11:37
+BOOTED 20:12:23
+W=1600 H=2560 dens=Override density: 320
+art=18422803378
+total 271280
+drwxr-xr-x  2 runner runner      4096 Jan  1 20:12 .
+drwxrwxrwt 15 root   root        4096 Jan  1 20:12 ..
+-rw-r--r--  1 runner runner 277782463 Jan  1 20:09 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 12.9 MB/s (1002324 bytes in 0.074s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restored uid=10192
+== studio dev=tablet size=1600x2560 dens=320 commit=0bbac105b apk_run=53190088064 versionName=1.2.0 lastUpdateTime=2027-01-0120:12:39  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 11.3 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 70.6 MB/s (3887 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 52.2 MB/s (3887 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 57.5 MB/s (3887 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 53.3 MB/s (3887 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+tq 'Profile' at 1305 2480
+tq 'System' at 195 1004
+tq 'Mew Studio' at 880 934
+shot hub_1 (362773B)
+shot hub_2 (352883B)
+shot hub_3 (352883B)
+shot hub_end (352883B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 56.8 MB/s (3831 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+tq 'Profile' at 1305 2480
+tq 'System' at 195 1004
+tq 'Mew Studio' at 880 934
+tq 'Details page' at 883 1534
+shot studio_details_0 (840190B)
+shot studio_details_cmp_split_off (840190B)
+shot studio_details_cmp_split_on (1035579B)
+shot studio_details_cmp_split_off2 (840190B)
+NX=1472 1421
+shot studio_details_s1 (840190B)
+shot studio_details_s2 (840190B)
+shot studio_details_s3 (840190B)
+shot studio_details_s4 (840190B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 35.6 MB/s (3888 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+tq 'Profile' at 1305 2480
+tq 'System' at 195 1004
+tq 'Mew Studio' at 880 934
+tq 'Hero banner' at 883 1385
+shot studio_hero_0 (623871B)
+shot studio_hero_cmp_held (623871B)
+shot studio_hero_cmp_released (623871B)
+shot studio_hero_cmp_split_off (623871B)
+shot studio_hero_cmp_split_on (816541B)
+shot studio_hero_cmp_split_off2 (623871B)
+NX=1472 1369
+shot studio_hero_pick1 (631484B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 51.8 MB/s (3887 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 48.8 MB/s (3887 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PASS chunk=studio dev=tablet commit=0bbac105b apk_run=53190088064 shots=19 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
+EXIT=0
