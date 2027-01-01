@@ -78,7 +78,7 @@ internal enum class MewStudioPreset(
     }),
     Minimal(Res.string.mew_studio_preset_minimal, Res.string.mew_studio_preset_minimal_desc, {
         it.copy(
-            hero = it.hero.copy(style = MewHeroStyle.SplitSpotlight),
+            hero = it.hero.copy(style = MewHeroStyle.PeekCarousel),
             cards = it.cards.copy(style = MewCardStyle.ArtOnly),
             nav = it.nav.copy(style = MewNavStyle.MinimalUnderline),
             details = it.details.copy(hero = MewDetailsHeroStyle.CompactBanner),
