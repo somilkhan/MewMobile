@@ -1,0 +1,26 @@
+== meta_play3 dev=phone size=1080x2400 dens=420 commit=81f6828ca apk_run=53191984909 versionName=1.2.0 lastUpdateTime=2027-01-0122:28:06  gpu=-gpu guest
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+HERO(dump <=3s after shot) heroopen_play_on [Chor Nikal Ke Bhaga 2 (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub 108 | Chor Nikal Ke Bhaga 2 (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub | Movie
+HERO(dump <=3s after shot) mp_details [Back 53x53]
+SRC mp_details: text="Metadata: TMDB"
+PLAYBTN 'Play'
+play state: PLAYING 33 s
+01-01 22:30:53.472 I/MewMobile( 4855): cs-load-links-result provider=BollyFlix completed=true returned=true links=23 subtitles=0
+01-01 22:30:53.832 I/NuvioPlayerDiag( 4855): prepare begin attempt=1 source=scheme=https,host=pub-49f4091b21ee4b6d885e500f445ad11b.r2.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+01-01 22:30:57.467 I/MewMobile( 4855): cs-load-links-result provider=Rogmovies completed=true returned=true links=0 subtitles=0
+01-01 22:30:59.306 I/MewMobile( 4855): cs-load-links-result provider=MoviesDrive completed=true returned=true links=8 subtitles=0
+01-01 22:31:01.393 E/NuvioPlayerDiag( 4855): error attempt=1 elapsedMs=7560 code=ERROR_CODE_DECODING_FAILED cause=MediaCodecVideoDecoderException positionMs=0 bufferedMs=0 durationMs=6770688 message=MediaCodecVideoRenderer error, index=0, format=Format(1, null
+01-01 22:31:01.877 I/NuvioPlayerDiag( 4855): prepare begin attempt=2 source=scheme=https,host=pub-49f4091b21ee4b6d885e500f445ad11b.r2.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+01-01 22:31:08.098 E/NuvioPlayerDiag( 4855): error attempt=2 elapsedMs=6201 code=ERROR_CODE_DECODING_FAILED cause=MediaCodecVideoDecoderException positionMs=0 bufferedMs=0 durationMs=6770688 message=MediaCodecVideoRenderer error, index=1, format=Format(1, null
+01-01 22:31:11.121 I/NuvioPlayerDiag( 4855): prepare begin attempt=1 source=scheme=https,host=pub-6d2dee2b83a9443887fea02f2b9ff50f.r2.dev,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+01-01 22:31:19.141 I/NuvioPlayerDiag( 4855): state=READY attempt=1 elapsedMs=8020 positionMs=0 bufferedMs=37355 durationMs=6770688 playWhenReady=true terminalError=none
+01-01 22:31:26.564 I/MewMobile( 4855): cs-load-links-result provider=Rogmovies completed=true returned=true links=0 subtitles=0
+after seek to 50%: PLAYING 67 s
+MINI/HDR 'View Details' '' [416,1332][665,1381]
+MINI/HDR '' 'Pause' [818,609][881,672]
+MINI/HDR '' 'Close mini player' [949,609][1012,672]
+BACK-NAV reached Home
+PLAYCHECK 2 playing-lines
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY FAIL chunk=meta_play3 dev=phone commit=81f6828ca apk_run=53191984909 shots=41 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=1

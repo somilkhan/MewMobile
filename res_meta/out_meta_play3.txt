@@ -1,0 +1,54 @@
+RELAUNCH emulator on -gpu guest
+REVIVE gpu=guest mem=4096 22:27:11
+BOOTED 22:27:51
+W=1080 H=2400 dens=Physical density: 420
+art=18422823939
+total 270204
+drwxr-xr-x  2 runner runner      4096 Jan  1 22:27 .
+drwxrwxrwt 15 root   root        4096 Jan  1 22:27 ..
+-rw-r--r--  1 runner runner 276679345 Jan  1 20:24 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 9.8 MB/s (1002324 bytes in 0.098s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restored uid=10192
+== meta_play3 dev=phone size=1080x2400 dens=420 commit=81f6828ca apk_run=53191984909 versionName=1.2.0 lastUpdateTime=2027-01-0122:28:06  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 15.3 MB/s (579 bytes in 0.000s)
+/tmp/mf.xml: 1 file pushed, 0 skipped. 1.4 MB/s (136 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+/tmp/es.xml: 1 file pushed, 0 skipped. 42.9 MB/s (3771 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot heroopen_play_on_hero (2263996B)
+tq 'View Details' at 540 1356
+WRONG-SCREEN mp_details missing /text="(Play|Resume|Watch now|Sources)/
+SRC mp_details: text="Metadata: TMDB"
+shot mp_details_src (1784645B)
+tq 'Play' at 574 1614
+shot mp_picker (2051402B)
+shot mp_playing (2029002B)
+shot mp_after_seek (1460409B)
+NOTFOUND 'Sources'
+shot mp_sources (1142111B)
+shot mp_back (2448749B)
+shot mp_back_home (2522811B)
+/tmp/mf.xml: 1 file pushed, 0 skipped. 2.8 MB/s (137 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/data/data/com.mew.mobile.debug/cache/nuvio_file_cache/mew/cloudstream_hero_metadata.json
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY FAIL chunk=meta_play3 dev=phone commit=81f6828ca apk_run=53191984909 shots=41 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=1
+EXIT=0
