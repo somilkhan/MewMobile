@@ -1,0 +1,19 @@
+== a11y dev=phone size=1080x2400 dens=420 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:02:07  gpu=-gpu guest
+PREFS before_migration {"hero": "split_spotlight", "details": "color_field", "nav": "minimal_underline", "cards": null, "ui": {"migrationLevel": 1}}
+HERO(dump <=3s after shot) mig_home [Bosch 162x709] | [The Orville 162x709] | [MTV Roadies 562x843] | [CloudStream extensions. Home source: All extensions 385x126]
+content-desc="Search"
+content-desc="Library"
+content-desc="Profile"
+A11Y profile tab labelled
+PREFS before_studio {"hero": "split_spotlight", "details": "color_field", "nav": "classic", "cards": null, "ui": {"migrationLevel": 1}}
+PREFS after_studio {"hero": "peek_carousel", "details": "poster_split", "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+PREFS before_pick {"hero": "marquee", "details": "classic", "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+picked: content-desc="Filmstrip, 8 of 8"
+PREFS before_restart {"hero": "peek_carousel", "details": null, "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+PREFS after_restart {"hero": "peek_carousel", "details": null, "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
+HERO(dump <=3s after shot) persist_home_restart [The Orville 162x709] | [The Sheep Detectives 162x709] | [Motor City 562x843] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) font130_default [Motor City (2026) Dual Audio (English-Hindi) BluRay ESubs 480p [340MB] || 720p [930MB] || | Motor City (2026) Dual Audio (English-Hindi) BluRay ESubs 480p [340MB] || 720p [930MB] ||  | Movie | 2026 | [IMDb 79x42] | 5.7 | [Overview: In 1970s Detroit, John Miller falls in love with the girlfriend of a local gang | OVERVIEW | In 1970s Detroit, John Miller falls in love with the girlfriend of a local gangster. To ge
+HERO(dump <=3s after shot) font130_marquee [Police Complaint 1080x1728] | Movie · IMDb 6.2 | [Open details for Police Complaint 384x126] | [Add Police Complaint to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) font130_filmstrip [Hello Mini 1080x1474] | 2019 · Series · Thriller · IMDb 7.7 | [CloudStream extensions. Home source: All extensions 385x126]
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PARTIAL chunk=a11y dev=phone commit=75e79eaa4 apk_run=53210502292 shots=31 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=1
