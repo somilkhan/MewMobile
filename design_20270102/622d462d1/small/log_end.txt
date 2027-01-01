@@ -1,0 +1,5 @@
+== end dev=small size=720x1280 dens=320 commit=622d462d1 apk_run=53151197274 versionName=1.2.0 lastUpdateTime=2027-01-0114:45:43  gpu=-gpu guest
+SETP {"hero": {"style": "classic"}, "cards": {"style": "classic"}, "nav": {"style": "classic"}, "rows": {"style": "wall", "topTen": "first_row"}} {"hero": "classic"}
+TOEND drags=80
+FATAL=0
+SUMMARY shots=15 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
