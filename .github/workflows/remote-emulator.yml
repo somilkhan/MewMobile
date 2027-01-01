@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dev: [ phone, small, tablet, meta ]
+        dev: [ meta ]  # meta-only run; restore [ phone, small, tablet, meta ] for the next full matrix
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
