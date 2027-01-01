@@ -34,3 +34,10 @@ Web-oriented skills (frontend-design, impeccable, ui-ux-pro-max) are used for de
 | caveman | juliusbrussee/caveman | Terse output to save tokens/credits |
 
 Also: improve-ui (ibelick, via `npx ui-skills get improve-ui`) — read-only UI audit → plans; resolving-merge-conflicts (mattpocock, restored from repo history daa01d8^) — upstream/branch merges.
+
+## Added 2027-01-01 (design review; see SKILLS_AUDIT.md)
+| Skill | Source | Use it for |
+|---|---|---|
+| compose-animations | chrisbanes/skills @4eb304e | Correct Compose animation API choice, AnimatedContent identity |
+| compose-component-design | chrisbanes/skills @4eb304e | Slot/modifier API for shared MewDisplay* components |
+| roborazzi | takahirom/roborazzi @1695987 | Emulator-free screenshot goldens (Default-unchanged, sizes, themes). Do not enable roborazzi-ai. |
