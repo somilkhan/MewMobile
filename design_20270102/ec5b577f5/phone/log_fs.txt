@@ -1,0 +1,11 @@
+== fs dev=phone size=1080x2400 dens=420 commit=ec5b577f5 apk_run=53162026269 versionName=1.2.0 lastUpdateTime=2027-01-0116:22:05  gpu=-gpu guest
+HERO(dump <=3s after shot) a0_filmstrip_0s [Avengers: Doomsday 1080x1474] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) a0_filmstrip_8s [Avengers: Doomsday 1080x1474] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_marquee_f1 [Haiwaan 1080x1728] | [Open details for Haiwaan 384x126] | View Details | [Add Haiwaan to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_marquee_f2 [Signal 1080x1728] | [Open details for Signal 384x126] | View Details | [Add Signal to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_marquee_f3 [Ghost Soldier 1080x1728] | [Open details for Ghost Soldier 384x126] | View Details | [Add Ghost Soldier to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_editorial_f1 [Vimal Khanna 1080x1728] | [Open details for Vimal Khanna 384x126] | View Details | [Add Vimal Khanna to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_editorial_f2 [Sacred Jewel 1080x1728] | [Open details for Sacred Jewel 384x126] | View Details | [Add Sacred Jewel to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_editorial_f3 [Multiplicity 1080x1728] | [Open details for Multiplicity 384x126] | View Details | [Add Multiplicity to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+FATAL=0
+SUMMARY shots=56 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
