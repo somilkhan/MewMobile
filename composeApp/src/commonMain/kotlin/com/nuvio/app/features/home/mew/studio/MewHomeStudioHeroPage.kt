@@ -389,8 +389,11 @@ private fun MewHeroCompareOverlay(
     val scope = rememberCoroutineScope()
     var comparing by remember { mutableStateOf(false) }
     var armed by remember { mutableStateOf(false) }
+    // The pinned frame's hold (its touch shields sit above this overlay's own detector) counts too.
+    val frameHeld by com.nuvio.app.core.ui.LocalMewStudioPreviewHeld.current
+    val showDefault = comparing || frameHeld
     val defaultAlpha by animateFloatAsState(
-        targetValue = if (comparing) 1f else 0f,
+        targetValue = if (showDefault) 1f else 0f,
         // Review cycle 1: crossfade ≤ 150ms.
         animationSpec = motion.tweenMs(150),
         label = "mewHeroCompare",
@@ -428,15 +431,15 @@ private fun MewHeroCompareOverlay(
         content()
         // Compose the Default layer only while it is (becoming) visible: an alpha-0 hero would still
         // hold its artwork and pager pages (Studio preview render budget).
-        if (armed && (comparing || defaultAlpha > 0f)) {
+        if ((armed || frameHeld) && (showDefault || defaultAlpha > 0f)) {
             Box(Modifier.matchParentSize().graphicsLayer { alpha = defaultAlpha }) {
                 MewStudioPreviewViewport(Modifier.matchParentSize()) { MewDefaultHeroTile(defaultTile, defaultItems) }
             }
         }
         // While held, a 12sp "Default" badge sits top-start over the Default hero; released, the hint returns.
         MewComparePill(
-            text = if (comparing) stringResource(Res.string.mew_studio_hero_compare_default) else compareHint,
-            modifier = Modifier.align(if (comparing) Alignment.TopStart else Alignment.BottomCenter).padding(10.dp),
+            text = if (showDefault) stringResource(Res.string.mew_studio_hero_compare_default) else compareHint,
+            modifier = Modifier.align(if (showDefault) Alignment.TopStart else Alignment.BottomCenter).padding(10.dp),
         )
     }
 }
