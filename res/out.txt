@@ -1,84 +1,20 @@
 art=18374929360
 total 271236
-drwxr-xr-x  2 runner runner      4096 Jan  1 02:42 .
-drwxrwxrwt 15 root   root        4096 Jan  1 02:42 ..
+drwxr-xr-x  2 runner runner      4096 Jan  1 02:51 .
+drwxrwxrwt 15 root   root        4096 Jan  1 02:51 ..
 -rw-r--r--  1 runner runner 277737007 Jan  1 02:22 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
 W=1080 H=2400 dens=Physical density: 420
 heroEnabled&quot;:true
-/tmp/cs.xml: 1 file pushed, 0 skipped. 8.7 MB/s (579 bytes in 0.000s)
-tapx 'View Details' at 246 1528
-shot p_details_from_cinematic
-tap 'Home source' at 996 202
-shot p_source_sheet
-'' 'Close sheet' [0,0][1080,179]
-'Browse source' '' [79,267][415,322]
-'Active · All extensions' '' [79,322][447,365]
-'' 'Filters and advanced options' [813,285][876,348]
-'' 'Close' [939,285][1002,348]
-'Home source' '' [116,464][343,507]
-'Extensions' '' [447,464][633,507]
-'Repositories' '' [744,464][958,507]
-'All' '' [110,633][152,676]
-'Movies' '' [252,633][376,676]
-'5' '' [392,637][415,673]
-'TV shows' '' [510,633][675,676]
-'5' '' [691,637][714,673]
-'Anime' '' [809,633][916,676]
-'5' '' [932,637][955,673]
-'Asian drama' '' [1050,633][1054,676]
-'All extensions' '' [268,790][547,839]
-'Active on Home' '' [268,844][516,886]
-'Megix Repo(Hindi &amp; English) (5)' '' [79,980][1012,1023]
-'Bollyflix' '' [268,1096][427,1145]
-'Tap to show on Home' '' [268,1150][609,1192]
-'' 'Bollyflix enabled' [838,1102][975,1186]
-'CineStream' '' [268,1312][506,1361]
-'Tap to show on Home' '' [268,1366][609,1408]
-'' 'CineStream enabled' [838,1318][975,1402]
-'MoviesDrive' '' [268,1528][518,1577]
-'Tap to show on Home' '' [268,1582][609,1624]
-'' 'MoviesDrive enabled' [838,1534][975,1618]
-'Moviesmod' '' [268,1744][503,1793]
-'Tap to show on Home' '' [268,1798][609,1840]
-PAGE-NOT-OPEN Home hero
-shot p_studio_hero_page
-HOLD at  
-'Your look' '' [105,297][261,333]
-'2 areas changed from default' '' [362,496][954,545]
-'Look, sources, presets and every Mew feature' '' [362,561][996,657]
-'Home hero' '' [362,684][549,727]
-'Presets' '' [84,853][214,896]
-'Default' '' [126,949][252,992]
-'Premiere' '' [357,949][510,992]
-'Glass' '' [615,949][710,992]
-'Midnight' '' [815,949][968,992]
-'Look &amp; style' '' [105,1162][311,1198]
-'3 new' '' [581,1162][680,1198]
-'Mark all seen' '' [712,1118][975,1244]
-'Hero banner' '' [216,1307][445,1353]
-'5 of 7 on' '' [216,1358][362,1401]
-'' 'New setting' [868,1328][975,1380]
-'Details page' '' [216,1477][447,1523]
-'Classic detail header' '' [216,1528][569,1571]
-'' 'New setting' [868,1498][975,1550]
-'Rows &amp; cards' '' [216,1646][467,1692]
-'Choose poster cards, row layouts and the Home quick button.' '' [216,1697][964,1793]
-'Navigation' '' [216,1869][414,1915]
-'Restyle the floating navigation pill.' '' [216,1920][797,1963]
-'Metadata line' '' [216,2038][470,2084]
-'How year, runtime, rating and genres are laid out.' '' [216,2089][964,2132]
-'Motion' '' [216,2260][349,2306]
-'How Mew moves: speed, transitions and haptics.' '' [216,2311][964,2400]
-'' 'Back' [74,160][137,223]
-'Mew Studio' '' [189,133][1038,249]
-'' 'Home' [85,2132][267,2300]
-'' 'Search' [267,2132][449,2300]
-shot p_studio_pick_cinematic
-{'snapshots': [{'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}], 'details': {'hero': 'poster_split'}, 'hero': {'style': 'split_spotlight'}, 'motion': {'intensity': 'classic'}}
-shot p_after_restart_cinematic
-{'snapshots': [{'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}], 'details': {'hero': 'poster_split'}, 'hero': {'style': 'split_spotlight'}, 'motion': {'intensity': 'classic'}}
+/tmp/cs.xml: 1 file pushed, 0 skipped. 6.5 MB/s (579 bytes in 0.000s)
+W=720 H=1280 dens=Override density: 320
+shot sm_classic
+shot sm_marquee
+shot sm_split_spotlight
+shot sm_peek_carousel
+shot sm_filmstrip
+W=1080 H=2400 dens=Physical density: 420
 FATAL=0
 EXIT=0
