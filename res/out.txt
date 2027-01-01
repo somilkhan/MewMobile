@@ -1,104 +1,28 @@
-art=18374929360
-total 271236
-drwxr-xr-x  2 runner runner      4096 Jan  1 03:11 .
-drwxrwxrwt 15 root   root        4096 Jan  1 03:11 ..
--rw-r--r--  1 runner runner 277737007 Jan  1 02:22 androidApp-full-debug.apk
+art=18378085792
+total 271240
+drwxr-xr-x  2 runner runner      4096 Jan  1 03:27 .
+drwxrwxrwt 15 root   root        4096 Jan  1 03:27 ..
+-rw-r--r--  1 runner runner 277738023 Jan  1 03:13 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
 W=1080 H=2400 dens=Physical density: 420
 heroEnabled&quot;:true
-/tmp/cs.xml: 1 file pushed, 0 skipped. 9.3 MB/s (579 bytes in 0.000s)
-shot p_feature_card
-shot p_feature_card_b
-PAGE-NOT-OPEN Hero banner
-text="Your look"
-text="2 areas changed from default"
-text="Look, sources, presets and every Mew feature"
-text="Home hero"
-text="Presets"
-text="Default"
-text="Premiere"
-text="Glass"
-text="Midnight"
-text="Look &amp; style"
-text="3 new"
-text="Mark all seen"
-text="Hero banner"
-text="5 of 7 on"
-content-desc="New setting"
-text="Details page"
-text="Classic detail header"
-content-desc="New setting"
-text="Rows &amp; cards"
-text="Choose poster cards, row layouts and the Home quick button."
-text="Navigation"
-text="Restyle the floating navigation pill."
-text="Metadata line"
-text="How year, runtime, rating and genres are laid out."
-text="Motion"
-text="How Mew moves: speed, transitions and haptics."
-content-desc="Back"
-text="Mew Studio"
-content-desc="Home"
-content-desc="Search"
-tapx 'Home hero' at 455 705
-adb: device 'emulator-5554' not found
-NOTFOUND 'Home hero'
-error: device 'emulator-5554' not found
-shot p_studio_hero_page
-text="Your look"
-text="2 areas changed from default"
-text="Look, sources, presets and every Mew feature"
-text="Home hero"
-text="Presets"
-text="Default"
-text="Premiere"
-text="Glass"
-text="Midnight"
-text="Look &amp; style"
-text="3 new"
-text="Mark all seen"
-text="Hero banner"
-text="5 of 7 on"
-content-desc="New setting"
-text="Details page"
-text="Classic detail header"
-content-desc="New setting"
-text="Rows &amp; cards"
-text="Choose poster cards, row layouts and the Home quick button."
-text="Navigation"
-text="Restyle the floating navigation pill."
-text="Metadata line"
-text="How year, runtime, rating and genres are laid out."
-text="Motion"
-text="How Mew moves: speed, transitions and haptics."
-content-desc="Back"
-text="Mew Studio"
-content-desc="Home"
-content-desc="Search"
-HOLD at  
-adb: device 'emulator-5554' not found
-NOTFOUND 'Cinematic, '
-error: device 'emulator-5554' not found
-shot p_studio_pick_cinematic
-adb: device 'emulator-5554' not found
-Traceback (most recent call last):
-  File "<string>", line 3, in <module>
-    s=html.unescape(sys.stdin.read().split('">',1)[1]); d=json.loads(s); print({k:v for k,v in d.items() if k not in ('presets','ui')})
-                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
-IndexError: list index out of range
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot p_after_restart_cinematic
-adb: device 'emulator-5554' not found
-Traceback (most recent call last):
-  File "<string>", line 3, in <module>
-    s=html.unescape(sys.stdin.read().split('">',1)[1]); d=json.loads(s); print({k:v for k,v in d.items() if k not in ('presets','ui')})
-                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
-IndexError: list index out of range
-- waiting for device -
-EXIT=124
+/tmp/cs.xml: 1 file pushed, 0 skipped. 8.2 MB/s (579 bytes in 0.000s)
+shot p_00_default
+shot p_marquee
+shot p_marquee_b
+shot p_split_spotlight
+shot p_split_spotlight_b
+shot p_peek_carousel
+shot p_peek_carousel_b
+shot p_filmstrip
+shot p_filmstrip_b
+shot p_filmstrip_scroll1
+shot p_filmstrip_scroll2
+shot p_editorial_migrated
+{'snapshots': [{'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}], 'details': {'hero': 'poster_split'}, 'hero': {'style': 'editorial'}, 'motion': {'intensity': 'classic'}}
+shot p_reduced_marquee
+shot p_reduced_marquee_8s
+FATAL=0
+EXIT=0
