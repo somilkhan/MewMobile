@@ -1,60 +1,41 @@
-W=720 H=1280 dens=Override density: 320
-art=18374518056
-total 271252
-drwxr-xr-x  2 runner runner      4096 Jan  1 04:34 .
-drwxrwxrwt 15 root   root        4096 Jan  1 04:34 ..
--rw-r--r--  1 runner runner 277753799 Jan  1 02:17 androidApp-full-debug.apk
+art=18382003576
+total 271240
+drwxr-xr-x  2 runner runner      4096 Jan  1 04:58 .
+drwxrwxrwt 15 root   root        4096 Jan  1 04:58 ..
+-rw-r--r--  1 runner runner 277738883 Jan  1 04:57 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
-    versionName=1.2.0
-    lastUpdateTime=2027-01-01 04:34:37
-    versionName=1.2.0
-/tmp/es.xml: 1 file pushed, 0 skipped. 44.0 MB/s (3955 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot cs_poster_split
-shot cs_poster_split_2
-shot tm_poster_split
-/tmp/es.xml: 1 file pushed, 0 skipped. 48.3 MB/s (3958 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot cs_immersive_sheet
-shot cs_immersive_sheet_2
-shot tm_immersive_sheet
-/tmp/es.xml: 1 file pushed, 0 skipped. 44.1 MB/s (3954 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot cs_color_field
-shot cs_color_field_2
-shot tm_color_field
-/tmp/es.xml: 1 file pushed, 0 skipped. 51.1 MB/s (3951 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot cs_magazine
-shot cs_magazine_2
-shot tm_magazine
-/tmp/es.xml: 1 file pushed, 0 skipped. 40.2 MB/s (3950 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot card_meta_line
-shot card_caption_overlay
-shot card_backdrop_title
-shot card_art_only
-/tmp/es.xml: 1 file pushed, 0 skipped. 70.1 MB/s (4008 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-FATAL=0
-EXIT=0
+W=720 H=1280 dens=Override density: 320
+heroEnabled&quot;:true
+/tmp/cs.xml: 1 file pushed, 0 skipped. 10.9 MB/s (579 bytes in 0.000s)
+ANIM=0.0 1 1
+W=720 H=1280 dens=Override density: 320
+tq 'Profile' at 597 1140
+tq 'Mew Studio' at 248 862
+tq 'Hero banner' at 251 982
+error: device offline
+shot sm_studio_hero_page
+HOLD at  
+STATE=error: device offline
+adb: device offline
+adb: device offline
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+W= H= dens=
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+shot p_split_spotlight
+error: device 'emulator-5554' not found
+shot p_split_spotlight_b
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+shot p_after_restart_feature_card
+- waiting for device -
+EXIT=124
