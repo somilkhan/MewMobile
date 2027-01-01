@@ -1,26 +1,26 @@
 art=18378085792
 total 271240
-drwxr-xr-x  2 runner runner      4096 Jan  1 03:57 .
-drwxrwxrwt 15 root   root        4096 Jan  1 03:57 ..
+drwxr-xr-x  2 runner runner      4096 Jan  1 04:13 .
+drwxrwxrwt 15 root   root        4096 Jan  1 04:13 ..
 -rw-r--r--  1 runner runner 277738023 Jan  1 03:13 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
 W=1080 H=2400 dens=Physical density: 420
 heroEnabled&quot;:true
-/tmp/cs.xml: 1 file pushed, 0 skipped. 7.0 MB/s (579 bytes in 0.000s)
+/tmp/cs.xml: 1 file pushed, 0 skipped. 8.9 MB/s (579 bytes in 0.000s)
 ANIM=0.0 1 1
-PAGE-NOT-OPEN Hero banner
-error: device 'emulator-5554' not found
-shot p_studio_hero_page
-adb: device 'emulator-5554' not found
+W=720 H=1280 dens=Override density: 320
+shot sm_classic
+shot sm_marquee
+shot sm_split_spotlight
+shot sm_peek_carousel
+shot sm_filmstrip
+shot sm_filmstrip_b
+PAGE-OPEN Hero banner
+shot sm_studio_hero_page
 HOLD at  
-STATE=error: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot p_after_restart_cinematic
-- waiting for device -
-EXIT=124
+STATE=device
+W=1080 H=2400 dens=Physical density: 420
+FATAL=0
+EXIT=0
