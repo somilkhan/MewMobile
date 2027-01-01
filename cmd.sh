@@ -1,7 +1,10 @@
-ODIR=design_20270101/heroes/flow; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
+ODIR=design_20270101/heroes/phone; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
 revive
 adb shell am force-stop $P; if adb shell pm list packages | grep -q $P; then inst 53061547460; else inst 53061547460; restore; fi
 geom
+sethero true
+noanr(){ dump; grep -q "isn't responding" u.xml && { echo ANR-dialog; tapx "Wait"; sleep 1; }; }
+adb shell am force-stop com.google.android.apps.nexuslauncher; sleep 2; noanr
 hold(){ dump; set -- $(python3 - <<'P'
 import re
 s=open('u.xml').read()
@@ -11,12 +14,12 @@ for n in re.findall(r'<node [^>]*>',s):
     a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 P
 ); echo "HOLD at $1 $2"; [ -n "$1" ] && { adb shell input swipe $1 $2 $1 $2 4000 & sleep 1.6; s $3; wait; sleep 1; s ${3}_released; }; }
-ph(){ p=$1; shift; hh "$@"; s ${p}; lst 25 | grep -v "''" | head -25; }
-hh hero.style=marquee; dump; grep -q 'text="View Details"' u.xml && tapx "View Details" || tapx "Details"; waitfor 'CloudStream\|Movie Details\|Series Details\|Cast' 40 >/dev/null; sleep 5; s p_details_from_cinematic; adb shell input keyevent 4; sleep 2
-hh hero.style=marquee; tap "Home source"; sleep 4; s p_source_sheet; lst 30; adb shell input keyevent 4; sleep 2
-hh hero.style=split_spotlight; spage "Home hero"; sleep 4; s p_studio_hero_page; hold x x p_studio_compare; lst 30
-tapx "Cinematic" >/dev/null || tap "Cinematic"; sleep 3; s p_studio_pick_cinematic; pp
-adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
-adb shell am force-stop $P; launch 4; waitfor "Home source" 50 >/dev/null; sleep 9; dn; s p_after_restart_cinematic; pp
+ph(){ p=$1; shift; hh "$@"; noanr; s ${p}; }
+ph p_00_default hero.style=classic
+for h in marquee split_spotlight peek_carousel filmstrip; do ph p_$h hero.style=$h; sleep 7; s p_${h}_b; done
+up; s p_filmstrip_scroll1; up; s p_filmstrip_scroll2
+ph p_editorial_migrated hero.style=editorial; pp
+ph p_reduced_marquee hero.style=marquee motion.intensity=reduced; sleep 8; s p_reduced_marquee_8s
+setp motion.intensity=classic hero.style=classic >/dev/null 2>&1
 echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION")
-adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40
+adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -30
