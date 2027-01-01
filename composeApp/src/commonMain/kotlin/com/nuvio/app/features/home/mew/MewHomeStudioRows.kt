@@ -197,8 +197,16 @@ internal fun MewHomeStudioCatalogRow(
             style == MewRowStyle.TwoRowGrid -> TwoRowGrid(capped, sectionPadding, gap, card)
             style == MewRowStyle.Wall -> WallRow(capped, sectionPadding, gap, card)
             style == MewRowStyle.ExpandOnTap -> ExpandOnTapRow(capped, rowState, sectionPadding, gap, endCard, onPosterClick, card)
-            else -> MewLazyRow(rowState, sectionPadding, gap, endCard) {
-                itemsIndexed(capped, key = { _, item -> item.stableKey() }) { _, item -> card(item, Modifier, null) }
+            else -> {
+                // Peek rule: cards are sized so the last visible one shows ~15% (reviewer brief 12–20%).
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                val viewport = with(density) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.toDp() }
+                val fit = remember(viewport, sectionPadding, gap) { { base: Dp -> mewPeekFit(base, viewport, sectionPadding, gap) } }
+                androidx.compose.runtime.CompositionLocalProvider(LocalMewRowPeekFit provides fit) {
+                    MewLazyRow(rowState, sectionPadding, gap, endCard) {
+                        itemsIndexed(capped, key = { _, item -> item.stableKey() }) { _, item -> card(item, Modifier, null) }
+                    }
+                }
             }
         }
     }
@@ -495,4 +503,20 @@ private fun ExpandOnTapRow(
             }
         }
     }
+}
+
+
+/** Width adjustment supplied by a standard row so its cards land on an N + 0.15 peek; null = no adjustment. */
+internal val LocalMewRowPeekFit = androidx.compose.runtime.staticCompositionLocalOf<((Dp) -> Dp)?> { null }
+
+/**
+ * Nearest card width to [base] for which `n` whole cards plus a 15% slice of the next one fill the
+ * viewport (start padding only; the trailing padding scrolls). Never shrinks or grows by more than one card.
+ */
+internal fun mewPeekFit(base: Dp, viewport: Dp, sectionPadding: Dp, gap: Dp): Dp {
+    if (viewport <= 0.dp || base <= 0.dp) return base
+    val avail = viewport - sectionPadding
+    val n = kotlin.math.round((avail + gap) / (base + gap) - 0.15f).coerceAtLeast(1f)
+    val fitted = (avail - gap * n) / (n + 0.15f)
+    return if (fitted > 0.dp) fitted else base
 }

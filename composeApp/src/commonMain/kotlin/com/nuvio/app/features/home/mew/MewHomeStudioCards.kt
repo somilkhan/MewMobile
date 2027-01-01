@@ -80,7 +80,7 @@ internal fun MewHomeStudioPosterCard(
     val width = when (style) {
         MewCardStyle.BackdropTitle -> NuvioPosterShape.Landscape.cardWidth(upstreamStyle.widthDp).coerceAtLeast(220.dp)
         else -> shape.cardWidth(upstreamStyle.widthDp)
-    }
+    }.let { base -> LocalMewRowPeekFit.current?.invoke(base) ?: base }
     val radius = upstreamStyle.cornerRadiusDp.dp
     val cardShape = RoundedCornerShape(radius)
     val tokens = MaterialTheme.nuvio

@@ -52,7 +52,7 @@ internal fun MewDetailHeroColorField(args: MewDetailHeroArgs) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(field)
+            .background(Brush.verticalGradient(listOf(field, lerp(field, background, 0.18f))))
             .padding(top = mewHeroChromeTop() + 8.dp)
             .padding(horizontal = args.horizontalPadding)
             .padding(bottom = 20.dp * args.look.heroHeight.factor),
@@ -104,8 +104,8 @@ internal fun MewDetailHeroColorField(args: MewDetailHeroArgs) {
     Box(
         Modifier
             .fillMaxWidth()
-            .height(32.dp)
-            .background(Brush.verticalGradient(listOf(field, background))),
+            .height(72.dp)
+            .background(Brush.verticalGradient(listOf(lerp(field, background, 0.18f), background))),
     )
     }
 }

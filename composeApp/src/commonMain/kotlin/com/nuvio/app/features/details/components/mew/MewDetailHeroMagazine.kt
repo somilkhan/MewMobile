@@ -28,7 +28,8 @@ import androidx.compose.ui.unit.sp
 import com.nuvio.app.features.details.factor
 
 /**
- * DH-09 Magazine: an editorial cover. The portrait poster fills the width as the cover image, a serif
+ * DH-09 Magazine: an editorial cover. The textless backdrop (poster only as a fallback, since posters carry
+ * their own title art and would double the masthead) is cropped to a tall cover, a serif
  * masthead (the title, always text) sits over its top, and an accent "kicker" line (year · genres)
  * plus the metadata run along the bottom like cover lines. No backdrop band, no logo.
  */
@@ -43,7 +44,7 @@ internal fun MewDetailHeroMagazine(args: MewDetailHeroArgs) {
     ) {
         val coverHeight = (maxWidth * 1.32f * args.look.heroHeight.factor).coerceAtMost(args.viewportHeight * 0.86f)
         Box(Modifier.fillMaxWidth().height(coverHeight)) {
-            MewHeroBackdrop(args = args, parallax = 0.35f, imageUrl = args.meta.poster ?: args.meta.background)
+            MewHeroBackdrop(args = args, parallax = 0.35f, imageUrl = args.meta.background ?: args.meta.poster)
             // Top and bottom inks so the masthead and cover lines always read.
             Box(
                 Modifier.fillMaxSize().background(

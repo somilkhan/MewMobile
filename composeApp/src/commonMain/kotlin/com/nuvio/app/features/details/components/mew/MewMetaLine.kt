@@ -142,9 +142,10 @@ internal fun MewMetaLine(
 
     when (style) {
         MewMetaLayout.Classic, MewMetaLayout.DotLine -> {
+            // Each fact is kept whole (no-break spaces), so a wrap never splits "IMDb 9.0" or "2008 - 2013".
             val line = MewMetaFormat.join(
-                mewMetaPrimaryParts(facts, seasonsLabel, episodesLabel) +
-                    listOfNotNull(facts.age, imdbLabel) + genres,
+                (mewMetaPrimaryParts(facts, seasonsLabel, episodesLabel) +
+                    listOfNotNull(facts.age, imdbLabel) + genres).map { it.replace(' ', '\u00A0') },
                 look.metaSeparator,
             )
             Text(
