@@ -1,10 +1,10 @@
 == rows dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
-TOEND drags=24
-TOEND drags=24
-TOEND drags=24
-TOEND drags=24
-TOEND drags=7
+TOEND drags=40
+TOEND drags=40
+TOEND drags=40
+TOEND drags=40
+TOEND drags=40
 SETP {"hero": {"style": "classic"}, "cards": {"style": "classic"}, "nav": {"style": "classic"}, "rows": {"style": "classic", "topTen": "first_row"}} {}
-TOEND drags=12
+TOEND drags=40
 FATAL=0
-SUMMARY shots=38 zero_byte=0 failed=0 wrong_screen=2 anr_dismissed=0
+SUMMARY shots=53 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
