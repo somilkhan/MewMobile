@@ -1,26 +1,59 @@
-art=18382003576
-total 271240
-drwxr-xr-x  2 runner runner      4096 Jan  1 05:14 .
-drwxrwxrwt 15 root   root        4096 Jan  1 05:14 ..
--rw-r--r--  1 runner runner 277738883 Jan  1 04:57 androidApp-full-debug.apk
+W=720 H=1280 dens=Override density: 320
+art=18382677442
+total 271256
+drwxr-xr-x  2 runner runner      4096 Jan  1 05:30 .
+drwxrwxrwt 15 root   root        4096 Jan  1 05:30 ..
+-rw-r--r--  1 runner runner 277756439 Jan  1 05:04 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
-W=720 H=1280 dens=Override density: 320
-heroEnabled&quot;:true
-/tmp/cs.xml: 1 file pushed, 0 skipped. 7.1 MB/s (579 bytes in 0.000s)
-ANIM=0.0 1 1
-HOSTMEM
-               total        used        free      shared  buff/cache   available
-Mem:           15982        5655        4305          50        6415       10326
-Swap:           3071           0        3071
-4
-W=720 H=1280 dens=Override density: 320
-tq 'Profile' at 597 1140
-tq 'Mew Studio' at 248 1205
-tq 'Hero banner' at 251 982
-error: device offline
-shot sm_studio_hero_page
-HOLD at  
-STATE=error: device offline
-EXIT=124
+    versionName=1.2.0
+    lastUpdateTime=2027-01-01 05:30:23
+    versionName=1.2.0
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.3 MB/s (4008 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot cs_classic
+shot cs_classic_2
+shot tm_classic
+/tmp/es.xml: 1 file pushed, 0 skipped. 48.7 MB/s (4013 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot cs_poster_split
+shot cs_poster_split_2
+shot tm_poster_split
+/tmp/es.xml: 1 file pushed, 0 skipped. 40.0 MB/s (4016 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot cs_immersive_sheet
+shot cs_immersive_sheet_2
+shot tm_immersive_sheet
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.7 MB/s (4012 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot cs_color_field
+shot cs_color_field_2
+shot tm_color_field
+/tmp/es.xml: 1 file pushed, 0 skipped. 44.2 MB/s (4009 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot cs_magazine
+shot cs_magazine_2
+shot tm_magazine
+/tmp/es.xml: 1 file pushed, 0 skipped. 54.8 MB/s (4008 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+FATAL=0
+EXIT=0
