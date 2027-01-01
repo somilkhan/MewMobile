@@ -1,15 +1,23 @@
-ODIR=design_20270101/surfaces/v1; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
-revive; geom
-had=$(adb shell pm list packages | grep -c $P); inst 53063140442; [ "$had" = 0 ] && restore
-dd(){ hs details.hero=$1 >/dev/null; dump; if grep -q 'text="View Details"' u.xml; then tapx "View Details"; else tapx "Open details for" 0; fi; waitfor 'CloudStream\|Movie Details\|Series Details\|Cast\|Play' 40 >/dev/null; sleep 5; s det_$1; up; up; sleep 1; s det_$1_scroll; }
-for h in classic poster_split immersive_sheet color_field magazine; do dd $h; done
-setp details.hero=poster_split >/dev/null; launch 4; waitfor "Home source" 45 >/dev/null; sleep 6; openinc; s cs_poster_split; dump; grep -o 'text="via [^"]*"' u.xml
-setp details.hero=magazine >/dev/null; launch 4; waitfor "Home source" 45 >/dev/null; sleep 6; openinc; s cs_magazine
-setp details.hero=classic >/dev/null
-for c in meta_line caption_overlay backdrop_title art_only; do hs cards.style=$c >/dev/null; up; up; sleep 2; s card_$c; done
-setp cards.style=classic >/dev/null
-for n in expanding_label split_search minimal_underline; do hs nav.style=$n >/dev/null; sleep 2; s nav_$n; tq "Search"; sleep 2; s nav_${n}_search; done
-setp nav.style=classic details.hero=poster_split >/dev/null; launch 4; waitfor "Home source" 45 >/dev/null; sleep 5
-tostudio; s hub_top; findup 'text="Details page"\|text="Details"' 4; s hub_details_row; dump; grep -o 'text="[^"]*"' u.xml | head -60
-setp details.hero=classic >/dev/null
-echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION"); adb logcat -d | grep -A8 "FATAL EXCEPTION" | head -30
+ODIR=design_20270101/heroes/phone; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
+revive
+adb shell am force-stop $P; if adb shell pm list packages | grep -q $P; then inst 53061547460; else inst 53061547460; restore; fi
+geom
+hold(){ dump; set -- $(python3 - <<'P'
+import re
+s=open('u.xml').read()
+for n in re.findall(r'<node [^>]*>',s):
+  d=re.search(r'content-desc="([^"]*)"',n).group(1)
+  if d.startswith('Live preview'):
+    a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+P
+); echo "HOLD at $1 $2"; [ -n "$1" ] && { adb shell input swipe $1 $2 $1 $2 4000 & sleep 1.6; s $3; wait; sleep 1; s ${3}_released; }; }
+ph(){ p=$1; shift; hh "$@"; s ${p}; lst 25 | grep -v "''" | head -25; }
+ph p_00_default hero.style=classic
+for h in marquee split_spotlight peek_carousel filmstrip; do ph p_$h hero.style=$h; sleep 7; s p_${h}_b; done
+hh hero.style=marquee; up; s p_marquee_scroll1; up; s p_marquee_scroll2; dn
+ph p_editorial_migrated hero.style=editorial; pp
+ph p_mosaic_migrated hero.style=mosaic
+ph p_reduced_marquee hero.style=marquee motion.intensity=reduced; sleep 8; s p_reduced_marquee_8s
+setp motion.intensity=classic hero.style=classic >/dev/null 2>&1
+echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION")
+adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -40
