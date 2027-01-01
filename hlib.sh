@@ -3,7 +3,7 @@
 ANRS=0
 anr(){ local k; for k in 1 2 3; do adb shell uiautomator dump /sdcard/h.xml >/dev/null 2>&1; adb shell cat /sdcard/h.xml > h.xml 2>/dev/null
   if grep -qE "isn.t responding|keeps stopping|has stopped" h.xml; then ANRS=$((ANRS+1)); echo "ANR-DIALOG dismissed ($ANRS)";
-    b=$(grep -oE 'text="(Wait|Close app|OK)"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' h.xml | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ')
+    b=$( { grep -oE 'text="Wait"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' h.xml; grep -oE 'text="OK"[^>]*bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' h.xml; } | head -1 | grep -oE '[0-9]+' | tail -4 | tr '\n' ' ')
     set -- $b; [ -n "$4" ] && adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )) || adb shell input keyevent 4; sleep 2; else return 0; fi; done; }
 # s NAME: screencap, check size (>20 KB PNG), retry once, fail loudly (no 0-byte files left behind)
 s(){ local f=$O/$1.png n; for n in 1 2; do adb exec-out screencap -p > $f 2>/dev/null; sz=$(stat -c %s $f 2>/dev/null || echo 0)
