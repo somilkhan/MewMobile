@@ -1,46 +1,36 @@
 W=1600 H=2560 dens=Override density: 320
-== heroes dev=tablet size=1600x2560 dens=320 commit=622d462d1 apk_run=53151197274 versionName=1.2.0 lastUpdateTime=2027-01-0114:45:43  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 6.9 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 38.1 MB/s (4093 bytes in 0.000s)
+== details dev=tablet size=1600x2560 dens=320 commit=622d462d1 apk_run=53151197274 versionName=1.2.0 lastUpdateTime=2027-01-0114:45:43  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 8.8 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 44.9 MB/s (4093 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 53.3 MB/s (4093 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 55.8 MB/s (4093 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 56.4 MB/s (4093 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 50.6 MB/s (4093 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot default_home (4325972B)
-shot default_p1 (4325972B)
-shot default_p2 (5261692B)
-shot default_p3 (4486248B)
-shot default_p4 (4499011B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 13.5 MB/s (4092 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 34.9 MB/s (4092 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-shot original_upstream_p1 (4737222B)
-shot original_upstream_p2 (4740666B)
-shot original_upstream_p3 (4740666B)
-shot original_upstream_p4 (4740666B)
 /tmp/es.xml: 1 file pushed, 0 skipped. 51.9 MB/s (4093 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 53.2 MB/s (4092 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 58.8 MB/s (4092 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+homecard y=1353 tap=1753
+WRONG-SCREEN cs_classic missing /CloudStream/
+shot cs_classic_2 (28101B)
+shot tm_series_classic (3421696B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 32.9 MB/s (4094 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
@@ -50,53 +40,74 @@ SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 35.9 MB/s (4094 bytes in 0.000s)
+homecard y=1223 tap=1623
+shot cs_cinematic (1734524B)
+shot cs_cinematic_2 (1734524B)
+shot tm_series_cinematic (2788209B)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+AttributeError: 'NoneType' object has no attribute 'group'
+shot tm_movie_cinematic (2526435B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 37.2 MB/s (4096 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot default_full_meta_p1 (4747543B)
-shot default_full_meta_p2 (4323768B)
-shot default_full_meta_p3 (5273342B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 38.9 MB/s (4093 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 45.0 MB/s (4097 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 44.8 MB/s (4092 bytes in 0.000s)
+homecard y=1223 tap=1623
+shot cs_poster_split (1405272B)
+shot cs_poster_split_2 (1405272B)
+shot tm_series_poster_split (2468778B)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+AttributeError: 'NoneType' object has no attribute 'group'
+shot tm_movie_poster_split (2432033B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 60.1 MB/s (4100 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.3 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.9 MB/s (4100 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot poster_art_p1 (2943550B)
-shot poster_art_p2 (3785705B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 31.0 MB/s (4092 bytes in 0.000s)
+homecard y=1223 tap=1623
+shot cs_immersive_sheet (4200155B)
+shot cs_immersive_sheet_2 (3958412B)
+shot tm_series_immersive_sheet (3340228B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 51.0 MB/s (4093 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 50.7 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.0 MB/s (4093 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot showcase_p1 (4495441B)
-shot showcase_p2 (4374727B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 29.2 MB/s (4093 bytes in 0.000s)
+homecard y=1223 tap=1623
+shot cs_magazine (3924301B)
+shot cs_magazine_2 (3569399B)
+shot tm_series_magazine (3072542B)
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+AttributeError: 'NoneType' object has no attribute 'group'
+shot tm_movie_magazine (3127119B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 41.9 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 17.8 MB/s (4093 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 45.1 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 FATAL=0
-SUMMARY shots=16 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
+SUMMARY shots=33 zero_byte=0 failed=0 wrong_screen=1 anr_dismissed=0
 EXIT=0

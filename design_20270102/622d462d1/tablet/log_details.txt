@@ -1,0 +1,12 @@
+== details dev=tablet size=1600x2560 dens=320 commit=622d462d1 apk_run=53151197274 versionName=1.2.0 lastUpdateTime=2027-01-0114:45:43  gpu=-gpu guest
+HERO(dump <=3s after shot) tm_series_classic [Back 40x40]
+TOTOP-unsure y=803
+HERO(dump <=3s after shot) tm_series_cinematic [Breaking Bad 1600x768] | [AMC 260x76] | Breaking Bad | 2008 - 2013 | TV-MA | IMDb 9.0 | [Cinematic header content 40x40] | [Back 40x40]
+TOTOP-unsure y=803
+HERO(dump <=3s after shot) tm_series_poster_split [Breaking Bad logo 1026x112] | 2008–2013 · TV-MA · IMDb 9.0 | Drama · Crime | Play | [Add to library 368x112] | My List | [Mark as watched 368x112] | Watched | [Download 368x112] | Download | [Open in external player 368x112] | External | Walter White, a New Mexico chemistry teacher, is diagnosed with Stage III cancer and given | [Back 40x40]
+TOTOP-unsure y=803
+HERO(dump <=3s after shot) tm_series_immersive_sheet [Back 40x40]
+TOTOP-unsure y=803
+HERO(dump <=3s after shot) tm_series_magazine Breaking Bad | [Back 40x40]
+FATAL=0
+SUMMARY shots=33 zero_byte=0 failed=0 wrong_screen=1 anr_dismissed=0
