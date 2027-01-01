@@ -78,3 +78,5 @@ P
 ); [ -n "$3" ] && hold $1 $2 $3 || echo "NO-COMPARE-CONTROL $1"; }
 anim0(){ for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k ${1:-0}; done; }
 finish(){ anim0 1; logstop $CH; echo "FATAL=$(grep -c 'FATAL EXCEPTION' $O/logcat_$CH.txt)" | tee -a $L; grep -A8 'FATAL EXCEPTION' $O/logcat_$CH.txt | head -30; summary | tee -a $L; find $O -name '*.png' -size 0 -delete; }
+# Tablet Settings is a two-pane list; Mew Studio sits under System (622d462d1 tablet studio: NOTFOUND 'Mew Studio')
+tostudio(){ toprof; [ "$DEV" = tablet ] && { tq "System"; sleep 2; }; findup 'text="Mew Studio"' 10; tq "Mew Studio"; sleep 4; }
