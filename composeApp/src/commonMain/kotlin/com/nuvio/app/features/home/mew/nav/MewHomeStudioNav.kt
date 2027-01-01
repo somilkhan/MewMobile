@@ -257,8 +257,18 @@ private fun NavSlot(item: FloatingNavigationItem, modifier: Modifier, showLabel:
         contentAlignment = Alignment.Center,
     ) {
         if (custom != null) {
-            // Profile switcher keeps its own click/long-press handling and popup.
-            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { custom(item.onClick, tint) }
+            // Profile switcher keeps its own click/long-press handling and popup. Its avatar has no text, so
+            // the slot carries the tab label for TalkBack (a11y chunk 43eae108a: Expanding label exposed
+            // content-desc "Search" and "Library" but nothing for Profile).
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .semantics(mergeDescendants = true) {
+                        selected = item.selected
+                        contentDescription = item.label
+                    },
+                contentAlignment = Alignment.Center,
+            ) { custom(item.onClick, tint) }
             return@Box
         }
         Column(
