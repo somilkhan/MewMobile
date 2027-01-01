@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -136,22 +137,25 @@ internal fun MewHubLookCard(isTablet: Boolean, onPageChange: (SettingsPage) -> U
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        Text(
-                            text = stringResource(Res.string.settings_nuvio_enhanced_description),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = tokens.colors.textMuted,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis,
-                        )
                         if (hero != null) {
-                            Text(
-                                text = stringResource(hero.titleRes),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = tokens.colors.accent,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
+                            // ec5b577f5 hub_1: the generic description line made this card read as four unrelated
+                            // lines and the hero link was a text-height target. Status, changed areas, then one
+                            // >=48dp action that opens the hero page.
+                            Box(
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { onPageChange(hero.page) },
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                Text(
+                                    text = stringResource(hero.titleRes) + "  ›",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = tokens.colors.accent,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
                     }
                 }
