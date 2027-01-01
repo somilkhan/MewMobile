@@ -1,6 +1,6 @@
 # design_20270102 helpers (studio_engineer). Source after qlib.sh/lst.sh/sz.sh.
 # rev GPU MEM: (re)launch the AVD with the given GPU mode / RAM if adb has no device.
-rev(){ local g=${1:-swiftshader_indirect} m=${2:-4096}; adb get-state >/dev/null 2>&1 && return 0; echo "REVIVE gpu=$g mem=$m $(date +%T)"; pkill -9 -f qemu-system; sleep 3
+rev(){ local g=${1:-guest} m=${2:-4096}; adb get-state >/dev/null 2>&1 && return 0; echo "REVIVE gpu=$g mem=$m $(date +%T)"; pkill -9 -f qemu-system; sleep 3
   nohup $ANDROID_HOME/emulator/emulator -avd test -no-window -gpu $g -noaudio -no-boot-anim -no-snapshot -memory $m -cores 4 > /tmp/emulator.log 2>&1 &
   timeout 300 adb wait-for-device; for i in $(seq 1 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 3; done
   adb root >/dev/null; sleep 3; adb wait-for-device; adb shell settings put secure immersive_mode_confirmations confirmed; sleep 15; echo "BOOTED $(date +%T)"; }
