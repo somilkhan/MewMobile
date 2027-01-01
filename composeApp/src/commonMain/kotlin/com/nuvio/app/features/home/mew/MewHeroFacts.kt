@@ -10,6 +10,8 @@ package com.nuvio.app.features.home
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -20,7 +22,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.CancellationException
 import com.nuvio.app.core.ui.MewMetaFormat
+import com.nuvio.app.core.ui.LocalMewStudioPreview
+import com.nuvio.app.features.details.MetaDetails
+import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.media_movie
@@ -75,6 +81,42 @@ internal fun rememberMewHeroKinds(items: List<MetaPreview>): Map<String, MewHero
     }
 }
 
+/** What the fact row prints: the preview's own values first, the loaded details fill the gaps (like Default). */
+internal data class MewHeroFactInput(
+    val release: String?,
+    val genres: List<String>,
+    val imdb: String?,
+    val detailsType: String?,
+)
+
+internal fun mewHeroFactInput(item: MetaPreview, details: MetaDetails?): MewHeroFactInput = MewHeroFactInput(
+    release = item.releaseInfo?.takeIf(String::isNotBlank) ?: details?.releaseInfo?.takeIf(String::isNotBlank) ?: item.rawReleaseDate,
+    genres = item.genres.ifEmpty { details?.genres.orEmpty() },
+    imdb = item.imdbRating?.takeIf(String::isNotBlank) ?: details?.imdbRating,
+    detailsType = details?.type,
+)
+
+/**
+ * Details for one hero item, fetched the way Default's meta rows fetch them (cached peek, then one fetch).
+ * CloudStream list previews carry no genres, rating or trusted type, so without this every Mew hero fact
+ * row was empty on a CloudStream Home. Studio previews never fetch.
+ */
+@Composable
+internal fun rememberMewHeroDetails(item: MetaPreview): MetaDetails? {
+    val preview = LocalMewStudioPreview.current
+    val state = remember(item.type, item.id) { mutableStateOf(MetaDetailsRepository.peek(item.type, item.id)) }
+    LaunchedEffect(item.type, item.id, preview) {
+        if (preview || state.value != null) return@LaunchedEffect
+        state.value = try {
+            MetaDetailsRepository.fetch(item.type, item.id)
+        } catch (error: Throwable) {
+            if (error is CancellationException) throw error
+            null
+        }
+    }
+    return state.value
+}
+
 /** The single Mew hero fact row. */
 @Composable
 internal fun MewHeroFactRow(
@@ -83,16 +125,18 @@ internal fun MewHeroFactRow(
     centered: Boolean = false,
     ink: Color = MaterialTheme.colorScheme.onBackground,
 ) {
-    val kind = LocalMewHeroKinds.current[item.stableKey()]
+    val details = rememberMewHeroDetails(item)
+    val facts = remember(item, details) { mewHeroFactInput(item, details) }
+    val kind = mewHeroKindOf(facts.detailsType)
+        ?: LocalMewHeroKinds.current[item.stableKey()]
         ?: mewHeroKind(item.type, null, mewPreviewTypeTrusted(item.id))
     val kindLabel = when (kind) {
         MewHeroKind.Movie -> stringResource(Res.string.media_movie)
         MewHeroKind.Series -> stringResource(Res.string.media_series)
         null -> null
     }
-    val release = item.releaseInfo ?: item.rawReleaseDate
-    val line = remember(release, kindLabel, item.genres, item.imdbRating) {
-        mewHeroFactLine(mewHeroFactParts(release, kindLabel, item.genres, item.imdbRating))
+    val line = remember(facts, kindLabel) {
+        mewHeroFactLine(mewHeroFactParts(facts.release, kindLabel, facts.genres, facts.imdb))
     }
     if (line.isEmpty()) return
     Text(

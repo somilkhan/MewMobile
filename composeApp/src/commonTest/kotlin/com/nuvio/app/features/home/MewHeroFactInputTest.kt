@@ -1,0 +1,55 @@
+package com.nuvio.app.features.home
+
+import com.nuvio.app.features.cloudstream.cloudStreamRouteId
+import com.nuvio.app.features.details.MetaDetails
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+/**
+ * Device pass c740972fe (ci/emu-out3 design_20270102/c740972fe/phone, a0_filmstrip_*, hero_*): every Mew hero
+ * fact row was empty on a CloudStream Home because list previews carry no genres, rating or trusted type.
+ * The row now fills the gaps from the item's details, the way Default's meta rows do.
+ */
+class MewHeroFactInputTest {
+    private val csId = cloudStreamRouteId("MoviesDrive", "https://example.org/dune-part-two")
+    private val bare = MetaPreview(id = csId, type = "movie", name = "Dune: Part Two (2024) Dual Audio 1080p")
+    private val details = MetaDetails(
+        id = csId,
+        type = "movie",
+        name = "Dune: Part Two",
+        releaseInfo = "2024",
+        imdbRating = "8.5",
+        genres = listOf("Science Fiction", "Adventure"),
+    )
+
+    @Test
+    fun bareCloudStreamPreviewFillsFactsFromDetails() {
+        val input = mewHeroFactInput(bare, details)
+        assertEquals("2024", input.release)
+        assertEquals(listOf("Science Fiction", "Adventure"), input.genres)
+        assertEquals("8.5", input.imdb)
+        val kind = mewHeroKindOf(input.detailsType) ?: mewHeroKind(bare.type, null, mewPreviewTypeTrusted(bare.id))
+        assertEquals(MewHeroKind.Movie, kind) // details type wins over the untrusted list type
+        assertEquals(
+            "2024 · Movie · Science Fiction · IMDb 8.5",
+            mewHeroFactLine(mewHeroFactParts(input.release, "Movie", input.genres, input.imdb)),
+        )
+    }
+
+    @Test
+    fun previewValuesWinOverDetails() {
+        val rich = bare.copy(releaseInfo = "2023", genres = listOf("Drama"), imdbRating = "7.0")
+        val input = mewHeroFactInput(rich, details)
+        assertEquals("2023", input.release)
+        assertEquals(listOf("Drama"), input.genres)
+        assertEquals("7.0", input.imdb)
+    }
+
+    @Test
+    fun withoutDetailsTheRowStaysEmptyAndNeverGuessesMovie() {
+        val input = mewHeroFactInput(bare, null)
+        val kind = mewHeroKindOf(input.detailsType) ?: mewHeroKind(bare.type, null, mewPreviewTypeTrusted(bare.id))
+        assertEquals(null, kind)
+        assertEquals("", mewHeroFactLine(mewHeroFactParts(input.release, null, input.genres, input.imdb)))
+    }
+}
