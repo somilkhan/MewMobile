@@ -1,2 +1,2 @@
-# idle: waiting for the surfaces APK (run 53128144169); repro 3 script kept as cmd_repro3.sh
-echo idle
+# device pass phone / heroes (attempt 1) on surfaces c740972fe, stable-key APK run 53131039320
+COMMIT=c740972fe RUN=53131039320 DEV=phone CH=heroes; source /tmp/w/cmd/plib.sh; source /tmp/w/cmd/pass/heroes.sh; finish
