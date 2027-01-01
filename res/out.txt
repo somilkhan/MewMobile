@@ -1,22 +1,55 @@
 art=18370298904
 total 271236
-drwxr-xr-x  2 runner runner      4096 Jan  1 01:27 .
-drwxrwxrwt 15 root   root        4096 Jan  1 01:27 ..
+drwxr-xr-x  2 runner runner      4096 Jan  1 01:42 .
+drwxrwxrwt 15 root   root        4096 Jan  1 01:42 ..
 -rw-r--r--  1 runner runner 277736919 Jan  1 00:38 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
 W=1080 H=2400 dens=Physical density: 420
-NOTFOUND 'Details'
-shot p_details_from_cinematic
-NOTFOUND 'Home source'
-shot p_source_sheet
-"Pixel Launcher isn't responding" '' [133,1068][947,1131]
-'Close app' '' [70,1170][1010,1296]
-'Wait' '' [70,1296][1010,1422]
-FG-relaunch
-FG-relaunch
-FG-relaunch
-FG-relaunch
-FG-relaunch
-EXIT=124
+heroEnabled&quot;:true
+/tmp/cs.xml: 1 file pushed, 0 skipped. 7.1 MB/s (579 bytes in 0.000s)
+shot p_00_default
+shot p_marquee
+shot p_marquee_b
+shot p_split_spotlight
+shot p_split_spotlight_b
+shot p_peek_carousel
+shot p_peek_carousel_b
+shot p_filmstrip
+shot p_filmstrip_b
+shot p_filmstrip_scroll1
+shot p_filmstrip_scroll2
+shot p_editorial_migrated
+{'snapshots': [{'id': 'snap-1798683271503', 'name': 'Before reset 1', 'createdAtMillis': 1798683271503, 'legacy': {'originalBanner': False, 'posterArtHero': True, 'showcaseHero': False, 'heroDisplayMode': 'Balanced', 'cinematicDetailHeader': False}}], 'details': {'hero': 'color_field'}, 'hero': {'style': 'editorial'}, 'motion': {'intensity': 'reduced'}}
+shot p_reduced_marquee
+shot p_reduced_marquee_8s
+FATAL=2
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: FATAL EXCEPTION: main
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: Process: com.mew.mobile.debug, PID: 28724
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: java.lang.ExceptionInInitializerError
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: 	at com.nuvio.app.features.home.MewDisplayTitleKt.getMewDisplayName(MewDisplayTitle.kt:108)
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: 	at com.nuvio.app.features.home.MewDisplayContentKt.MewDisplayTitleArt-tHh8NkM(MewDisplayContent.kt:131)
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: 	at com.nuvio.app.features.home.MewHomeStudioHeroKt.HeroTitle-fjfubs0(MewHomeStudioHero.kt:161)
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: 	at com.nuvio.app.features.home.MewHomeStudioHeroKt.CinematicHero_jIwJxvA$lambda$2$2(MewHomeStudioHero.kt:338)
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: 	at com.nuvio.app.features.home.MewHomeStudioHeroKt.$r8$lambda$rcOwkusD0dF6O1P9n3MaoknbQXA(Unknown Source:0)
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: 	at com.nuvio.app.features.home.MewHomeStudioHeroKt$$ExternalSyntheticLambda24.invoke(D8$$SyntheticClass:0)
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: 	at androidx.compose.runtime.internal.ComposableLambdaImpl.invoke(ComposableLambda.kt:143)
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: 	at androidx.compose.runtime.internal.ComposableLambdaImpl.invoke(ComposableLambda.kt:52)
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: 	at androidx.compose.foundation.pager.PagerLazyLayoutItemProvider.Item$lambda$0(LazyLayoutPager.kt:207)
+01-01 01:45:04.377 28724 28724 E AndroidRuntime: 	at androidx.compose.foundation.pager.PagerLazyLayoutItemProvider$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+--
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: FATAL EXCEPTION: main
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: Process: com.mew.mobile.debug, PID: 31612
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: java.lang.ExceptionInInitializerError
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: 	at com.nuvio.app.features.home.MewDisplayTitleKt.getMewDisplayName(MewDisplayTitle.kt:108)
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: 	at com.nuvio.app.features.home.MewDisplayContentKt.MewDisplayTitleArt-tHh8NkM(MewDisplayContent.kt:131)
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: 	at com.nuvio.app.features.home.MewHomeStudioHeroKt.HeroTitle-fjfubs0(MewHomeStudioHero.kt:161)
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: 	at com.nuvio.app.features.home.MewHomeStudioHeroKt.CinematicHero_jIwJxvA$lambda$2$2(MewHomeStudioHero.kt:338)
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: 	at com.nuvio.app.features.home.MewHomeStudioHeroKt.$r8$lambda$rcOwkusD0dF6O1P9n3MaoknbQXA(Unknown Source:0)
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: 	at com.nuvio.app.features.home.MewHomeStudioHeroKt$$ExternalSyntheticLambda24.invoke(D8$$SyntheticClass:0)
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: 	at androidx.compose.runtime.internal.ComposableLambdaImpl.invoke(ComposableLambda.kt:143)
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: 	at androidx.compose.runtime.internal.ComposableLambdaImpl.invoke(ComposableLambda.kt:52)
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: 	at androidx.compose.foundation.pager.PagerLazyLayoutItemProvider.Item$lambda$0(LazyLayoutPager.kt:207)
+01-01 01:52:36.216 31612 31612 E AndroidRuntime: 	at androidx.compose.foundation.pager.PagerLazyLayoutItemProvider$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+EXIT=0
