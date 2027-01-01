@@ -76,3 +76,4 @@ SUMMARY PASS chunk=heroes3 dev=phone commit=75e79eaa4 apk_run=53210502292 shots=
 SUMMARY PASS chunk=facts dev=phone commit=75e79eaa4 apk_run=53210502292 shots=102 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 23:47:42 start end 
 SUMMARY PASS chunk=end dev=phone commit=75e79eaa4 apk_run=53210502292 shots=117 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+23:50:26 MATRIX-DONE phone
