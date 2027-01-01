@@ -380,6 +380,9 @@ internal object MewDetailsStudioLookPage : MewStudioCategoryPage {
     override fun Content(scope: MewStudioPageScope) {
         val s = scope.stored.details
         val hero = mewEffectiveDetailsHero(s.hero, scope.legacy)
+        val previewItem = rememberMewStudioPreviewItem()
+        val heroTile: (@Composable androidx.compose.foundation.layout.BoxScope.(MewDetailsHeroStyle) -> Unit)? =
+            if (previewItem == null) null else { style -> MewDetailsHeroPreview(style, previewItem) }
         SettingsSection(title = stringResource(Res.string.mew_studio_dh_style), isTablet = scope.isTablet) {
             SettingsGroup(isTablet = scope.isTablet) {
                 MewStylePicker(
@@ -388,7 +391,10 @@ internal object MewDetailsStudioLookPage : MewStudioCategoryPage {
                     },
                     selected = hero,
                     onSelect = { mewSelectDetailsHero(it, scope::update) },
-                    asList = true,
+                    // Tiles render the real hero composable on a real Home title (list when no title yet
+                    // or TalkBack / "list pickers" is on).
+                    asList = scope.pickerAsList || previewItem == null,
+                    tile = heroTile,
                 )
             }
         }

@@ -58,12 +58,18 @@ internal fun MetaPreview.mewStudioPreviewMeta(): MetaDetails = MetaDetails(
 
 @Composable
 internal fun rememberMewStudioPreviewMeta(): MetaDetails? {
+    val item = rememberMewStudioPreviewItem()
+    return remember(item) { item?.mewStudioPreviewMeta() }
+}
+
+/** The real Home title every details preview and picker tile renders (banner art preferred). */
+@Composable
+internal fun rememberMewStudioPreviewItem(): MetaPreview? {
     val state by HomeRepository.uiState.collectAsState()
     return remember(state.heroItems, state.sections) {
-        (state.heroItems.firstOrNull { !it.banner.isNullOrBlank() }
+        state.heroItems.firstOrNull { !it.banner.isNullOrBlank() }
             ?: state.sections.firstNotNullOfOrNull { section -> section.items.firstOrNull { !it.banner.isNullOrBlank() } }
-            ?: state.heroItems.firstOrNull())
-            ?.mewStudioPreviewMeta()
+            ?: state.heroItems.firstOrNull()
     }
 }
 
@@ -139,6 +145,7 @@ internal fun MewStudioDetailsPreview(resolved: MewStudioResolved, modifier: Modi
                             onTrailerReady = {}, onTrailerFinished = {}, backgroundColor = background,
                         ),
                     )
+                    MewPreviewDetailActions(meta)
                 } else {
                     MewStudioDetailsBodySample(meta, render)
                 }
@@ -160,7 +167,7 @@ private fun BoxScope.MewStudioDetailsDefaultFrame(meta: MetaDetails) {
                 ),
             )
             Text(
-                text = meta.name,
+                text = com.nuvio.app.features.home.MewDisplayTitle.clean(meta.name),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 2,
@@ -291,6 +298,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MewDetailsHeroPreview(
                 MewDetailsLivePreview(state = rememberMewLivePreviewState(), modifier = Modifier.fillMaxSize())
             } else {
                 CompositionLocalProvider(LocalMewDetailsRender provides render) {
+                    Column(Modifier.fillMaxSize()) {
                     MewDetailHero(
                         hero,
                         MewDetailHeroArgs(
@@ -303,8 +311,25 @@ internal fun androidx.compose.foundation.layout.BoxScope.MewDetailsHeroPreview(
                             onTrailerReady = {}, onTrailerFinished = {}, backgroundColor = background,
                         ),
                     )
+                    MewPreviewDetailActions(meta)
+                    }
                 }
             }
         }
+    }
+}
+
+/** The same action block the real page renders under every Mew hero, so preview == real. */
+@Composable
+private fun MewPreviewDetailActions(meta: MetaDetails) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+        com.nuvio.app.features.details.components.MewDetailActionsSlot(
+            metaId = meta.id, playLabel = org.jetbrains.compose.resources.stringResource(nuvio.composeapp.generated.resources.Res.string.detail_btn_play), playEnabled = true,
+            isSaved = false, isWatched = false, shuffleEnabled = false,
+            onPlayClick = {}, onPlayLongClick = null, onShuffleClick = null,
+            onWatchedClick = {}, onSaveClick = {}, onSaveLongClick = null,
+            onDownloadClick = {}, onPlayFromStartClick = null,
+            onPlayExternallyClick = null, onRateClick = null,
+        )
     }
 }
