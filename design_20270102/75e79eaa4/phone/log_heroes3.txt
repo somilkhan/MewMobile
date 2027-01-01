@@ -1,0 +1,7 @@
+== heroes3 dev=phone size=1080x2400 dens=420 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:02:07  gpu=-gpu guest
+HERO(dump <=3s after shot) hero_logo_stage [Widow's Bay 1080x1728] | 2026 · Series · Drama · TV-MA · IMDb 7.9 | [Open details for Widow's Bay 384x126] | [Add Widow's Bay to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_mosaic [Ramabanam 1080x1474] | 2023 · Movie · IMDb 4.2 | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_logo_collapse [Bosch 1080x1728] | 2015 · Series · Mystery · TV-MA · IMDb 7.9 | [Open details for Bosch 384x126] | [Add Bosch to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_banner_strip [Blockhead 1080x1728] | 2026 · Movie · IMDb 6.1 | [Open details for Blockhead 384x126] | [Add Blockhead to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PASS chunk=heroes3 dev=phone commit=75e79eaa4 apk_run=53210502292 shots=98 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
