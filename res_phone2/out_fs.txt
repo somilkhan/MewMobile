@@ -1,0 +1,68 @@
+RELAUNCH emulator on -gpu guest
+REVIVE gpu=guest mem=4096 23:00:49
+BOOTED 23:01:35
+W=1080 H=2400 dens=Physical density: 420
+art=18430952280
+total 271288
+drwxr-xr-x  2 runner runner      4096 Jan  1 23:01 .
+drwxrwxrwt 15 root   root        4096 Jan  1 23:01 ..
+-rw-r--r--  1 runner runner 277786939 Jan  1 22:59 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 23.8 MB/s (1002324 bytes in 0.040s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restored uid=10192
+== fs dev=phone size=1080x2400 dens=420 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:54  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 7.4 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 45.2 MB/s (3771 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 42.8 MB/s (3828 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 42.2 MB/s (3830 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot a0_filmstrip_0s (2488210B)
+shot a0_filmstrip_8s (2488115B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.8 MB/s (3828 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_marquee_f1 (2360527B)
+shot hero_marquee_f2 (2400751B)
+shot hero_marquee_f3 (1448754B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 31.1 MB/s (3830 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot hero_editorial_f1 (2488593B)
+shot hero_editorial_f2 (2360542B)
+shot hero_editorial_f3 (2602269B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 40.4 MB/s (3828 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 41.8 MB/s (3942 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+homecard y=-1 tap=269
+shot card_to_details_x10_done (2055604B)
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PASS chunk=fs dev=phone commit=75e79eaa4 apk_run=53210502292 shots=12 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+EXIT=0

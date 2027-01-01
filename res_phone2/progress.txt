@@ -1,0 +1,21 @@
+22:42:37 apk 53210502292 in_progress/
+22:43:37 apk 53210502292 in_progress/
+22:44:37 apk 53210502292 in_progress/
+22:45:37 apk 53210502292 in_progress/
+22:46:38 apk 53210502292 in_progress/
+22:47:38 apk 53210502292 in_progress/
+22:48:38 apk 53210502292 in_progress/
+22:49:39 apk 53210502292 in_progress/
+22:50:39 apk 53210502292 in_progress/
+22:51:39 apk 53210502292 in_progress/
+22:52:39 apk 53210502292 in_progress/
+22:53:40 apk 53210502292 in_progress/
+22:54:40 apk 53210502292 in_progress/
+22:55:40 apk 53210502292 in_progress/
+22:56:41 apk 53210502292 in_progress/
+22:57:41 apk 53210502292 in_progress/
+22:58:41 apk 53210502292 in_progress/
+22:59:41 apk 53210502292 in_progress/
+23:00:42 apk 53210502292 completed/success
+23:00:42 start fs 
+SUMMARY PASS chunk=fs dev=phone commit=75e79eaa4 apk_run=53210502292 shots=12 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
