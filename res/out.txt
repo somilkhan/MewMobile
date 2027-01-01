@@ -1,25 +1,25 @@
 W=1080 H=2400 dens=Physical density: 420
-art=
-gh: Not Found (HTTP 404)
-[/tmp/a.zip]
-  End-of-central-directory signature not found.  Either this file is not
-  a zipfile, or it constitutes one disk of a multi-part archive.  In the
-  latter case the central directory and zipfile comment will be found on
-  the last disk(s) of this archive.
-unzip:  cannot find zipfile directory in one of /tmp/a.zip or
-        /tmp/a.zip.zip, and cannot find /tmp/a.zip.ZIP, period.
-ls: cannot access '/tmp/apk': No such file or directory
-ls: cannot access '/tmp/apk/*.apk': No such file or directory
+art=18370618208
+total 271252
+drwxr-xr-x  2 runner runner      4096 Jan  1 00:56 .
+drwxrwxrwt 15 root   root        4096 Jan  1 00:56 ..
+-rw-r--r--  1 runner runner 277750727 Jan  1 00:53 androidApp-full-debug.apk
 Performing Streamed Install
-adb: filename doesn't end .apk or .apex: -g
-/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 61.7 MB/s (1002324 bytes in 0.015s)
-/system/bin/sh: cd: /data/data/com.mew.mobile.debug: No such file or directory
-chown: /data/data/com.mew.mobile.debug: No such file or directory
-restored uid=
+Success
+package:com.mew.mobile.debug
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 552.1 MB/s (1002324 bytes in 0.002s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restored uid=10192
+NOTFOUND 'Open details for'
+shot det_classic
+shot det_classic_scroll
 NOTFOUND 'Open details for'
 shot det_poster_split
+shot det_poster_split_scroll
 NOTFOUND 'Open details for'
 shot det_immersive_sheet
-NOTFOUND 'Open details for'
-shot det_gallery
+shot det_immersive_sheet_scroll
 EXIT=124
