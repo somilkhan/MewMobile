@@ -56,10 +56,15 @@ heropages(){ local k; for k in $(seq 1 ${2:-3}); do s ${1}_p$k; herotxt ${1}_p$k
 # stop when two consecutive dumps are identical
 toend(){ local k a b=""; for k in $(seq 1 ${1:-40}); do vdrag $((H*88/100)) $((H*12/100)) 300; sleep 0.6; [ $((k%${2:-4})) -ne 0 ] && continue; dump; a=$(md5sum < u.xml); [ "$a" = "$b" ] && break; b=$a; done; sleep 2; echo "TOEND drags=$k" >> $L; }
 # first card below the first row header ("Home" CloudStream row)
-homecard(){ dump; y=$(python3 -c "
+homecard_y(){ dump; python3 -c "
 import re;s=open('u.xml').read()
 ys=[int(m.group(2)) for m in re.finditer(r'text=\"Home\"[^>]*bounds=\"\[(\d+),(\d+)',s) if 150<int(m.group(2))<$H*0.8]
-print(min(ys) if ys else $H//2)"); echo "homecard y=$((y+W/5))"; adb shell input tap $((W/6)) $((y+W/5)); }
+print(min(ys) if ys else -1)"; }
+# tap the first poster of the first CloudStream "... · Home" shelf; bring the header to ~35% of H first so the
+# poster is never under the nav pill (c740972fe phone: y=2071 put the tap on the nav bar)
+homecard(){ local k y; for k in 1 2 3; do y=$(homecard_y); [ "$y" -gt 0 ] && [ "$y" -lt $((H*55/100)) ] && break
+  [ "$y" -gt 0 ] && vdrag $y $((H*35/100)) 600 || vdrag $((H*70/100)) $((H*40/100)) 500; sleep 2; done
+  echo "homecard y=$y tap=$((y+W/4))"; adb shell input tap $((W/6)) $((y+W/4)); }
 tmdb(){ adb shell am start -a android.intent.action.VIEW -d "nuvio://tmdb/$1" $P >/dev/null; sleep 14; anr; }
 # compare control on Studio pages (held + released)
 cmp(){ dump; set -- $1 $(python3 - <<'P'
