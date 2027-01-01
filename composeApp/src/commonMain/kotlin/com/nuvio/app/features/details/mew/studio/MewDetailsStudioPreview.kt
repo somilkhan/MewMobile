@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import com.nuvio.app.features.home.MewHeroArtwork
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,9 +25,7 @@ import com.nuvio.app.features.details.components.MewDetailHero
 import com.nuvio.app.features.details.components.MewDetailHeroArgs
 import com.nuvio.app.features.home.HomeRepository
 import com.nuvio.app.features.home.MetaPreview
-import com.nuvio.app.features.settings.MewDetailsLivePreview
 import com.nuvio.app.features.settings.MewStudioResolved
-import com.nuvio.app.features.settings.rememberMewLivePreviewState
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.mew_studio_details_preview_empty
@@ -113,7 +108,7 @@ internal fun rememberMewStudioDetailsRender(resolved: MewStudioResolved, meta: M
 
 /**
  * Pinned preview for the details pages. Mew heroes render through [MewDetailHero] in a 360×640 screen;
- * Classic / Cinematic fall back to the existing details live preview (it already draws both upstream heroes).
+ * Classic / Cinematic render the real upstream hero ([MewStudioUpstreamDetailsFrame]).
  */
 @Composable
 internal fun MewStudioDetailsPreview(resolved: MewStudioResolved, modifier: Modifier, showBody: Boolean) {
@@ -125,8 +120,9 @@ internal fun MewStudioDetailsPreview(resolved: MewStudioResolved, modifier: Modi
     val render = rememberMewStudioDetailsRender(resolved, meta)
     val hero = render.hero
     if (hero == null && !showBody) {
-        // Default (upstream) details hero: real artwork + title, like the picker tiles.
-        MewStudioPreviewViewport(modifier) { MewStudioDetailsDefaultFrame(meta) }
+        // Classic / Cinematic: the real upstream hero + action row (device pass 622d462d1 showed the old
+        // approximation frame unchanged after picking Cinematic, so preview != real screen).
+        MewStudioPreviewViewport(modifier) { MewStudioUpstreamDetailsFrame(meta, resolved.legacy.cinematicDetailHeaderEnabled) }
         return
     }
     val background = MaterialTheme.colorScheme.background
@@ -155,35 +151,31 @@ internal fun MewStudioDetailsPreview(resolved: MewStudioResolved, modifier: Modi
     }
 }
 
-/** Default details look: full-width backdrop fading into the page, title below. Deterministic. */
+/**
+ * Classic / Cinematic details hero exactly as MetaDetailsScreen renders it on a phone: upstream DetailHero or
+ * CinematicDetailHeader, then upstream DetailActions with the user's icon-row setting. Static: no trailer, no scroll.
+ */
 @Composable
-private fun BoxScope.MewStudioDetailsDefaultFrame(meta: MetaDetails) {
+private fun MewStudioUpstreamDetailsFrame(meta: MetaDetails, cinematic: Boolean) {
+    val screen by MetaScreenSettingsRepository.uiState.collectAsState()
     val background = MaterialTheme.colorScheme.background
     Column(Modifier.fillMaxSize().background(background)) {
-        Box(Modifier.fillMaxWidth().height(380.dp)) {
-            MewHeroArtwork(url = meta.background ?: meta.poster, modifier = Modifier.fillMaxSize())
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(0.45f to Color.Transparent, 1f to background),
-                ),
+        if (cinematic) {
+            com.nuvio.app.features.details.components.CinematicDetailHeader(
+                meta = meta, isTablet = false, contentMaxWidth = 360.dp,
+                scrollOffsetProvider = { 0f }, stretchPx = { 0f }, onHeightChanged = {},
+                onBackdropLoaded = { _, _ -> }, onCompanyClick = null,
             )
-            Text(
-                text = com.nuvio.app.features.home.MewDisplayTitle.clean(meta.name),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 16.dp, vertical = 12.dp),
-            )
+        } else {
+            com.nuvio.app.features.details.components.DetailHero(meta = meta, contentMaxWidth = 360.dp)
         }
-        meta.description?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 16.dp),
+        Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+            com.nuvio.app.features.details.components.DetailActions(
+                playLabel = stringResource(Res.string.action_play), playEnabled = true,
+                isSaved = false, isWatched = false, isTablet = false, shuffleEnabled = false,
+                onPlayClick = {}, onPlayLongClick = null, onShuffleClick = null,
+                onWatchedClick = {}, onSaveClick = {}, onSaveLongClick = null, onDownloadClick = {},
+                iconActionRow = screen.iconActionRow,
             )
         }
     }
@@ -276,7 +268,7 @@ internal fun MewStudioMetaPreview(resolved: MewStudioResolved, modifier: Modifie
 
 /**
  * v2 picker-thumbnail entry point: the real details hero for [style] and [item] at the caller's fixed
- * viewport, with motion frozen and no trailer. Classic / Cinematic fall back to the live preview.
+ * viewport, with motion frozen and no trailer. Classic / Cinematic render the real upstream hero.
  */
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.MewDetailsHeroPreview(
@@ -296,7 +288,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MewDetailsHeroPreview(
     CompositionLocalProvider(com.nuvio.app.core.ui.LocalMewStudio provides resolved) {
         Box(modifier.matchParentSize().background(background)) {
             if (hero == null) {
-                MewDetailsLivePreview(state = rememberMewLivePreviewState(), modifier = Modifier.fillMaxSize())
+                MewStudioUpstreamDetailsFrame(meta, cinematic = style == com.nuvio.app.features.settings.MewDetailsHeroStyle.Cinematic)
             } else {
                 CompositionLocalProvider(LocalMewDetailsRender provides render) {
                     Column(Modifier.fillMaxSize()) {
