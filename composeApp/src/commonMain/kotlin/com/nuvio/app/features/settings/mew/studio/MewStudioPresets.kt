@@ -48,7 +48,7 @@ internal enum class MewStudioPreset(
     Classic(Res.string.mew_studio_preset_classic, Res.string.mew_studio_preset_classic_desc, { it }),
     Premiere(Res.string.mew_studio_preset_premiere, Res.string.mew_studio_preset_premiere_desc, {
         it.copy(
-            hero = it.hero.copy(style = MewHeroStyle.LogoCollapse),
+            hero = it.hero.copy(style = MewHeroStyle.Marquee),
             cards = it.cards.copy(style = MewCardStyle.ArtOnly),
             rows = it.rows.copy(style = MewRowStyle.CentrePeek),
             details = it.details.copy(hero = MewDetailsHeroStyle.CentredLogo, body = MewDetailsBodyStyle.Magazine),
@@ -88,7 +88,7 @@ internal enum class MewStudioPreset(
     }),
     Gallery(Res.string.mew_studio_preset_gallery, Res.string.mew_studio_preset_gallery_desc, {
         it.copy(
-            hero = it.hero.copy(style = MewHeroStyle.Mosaic),
+            hero = it.hero.copy(style = MewHeroStyle.Filmstrip),
             cards = it.cards.copy(style = MewCardStyle.CaptionOverlay),
             rows = it.rows.copy(style = MewRowStyle.Wall),
             details = it.details.copy(hero = MewDetailsHeroStyle.Gallery),

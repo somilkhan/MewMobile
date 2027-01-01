@@ -4,11 +4,11 @@
     <string name="mew_v2_hh_off">Off</string>
     <string name="mew_v2_hh_off_desc">No hero. Home opens straight on your rows.</string>
     <string name="mew_v2_hh_cinematic">Cinematic</string>
-    <string name="mew_v2_hh_cinematic_desc">Full-bleed backdrop with the title logo; the logo shrinks away as you scroll.</string>
-    <string name="mew_v2_hh_poster_card">Poster card</string>
-    <string name="mew_v2_hh_poster_card_desc">Backdrop band with a raised info card and the poster overlapping its edge.</string>
+    <string name="mew_v2_hh_cinematic_desc">Full-bleed key art fading into the page, with the title logo and one clear action.</string>
+    <string name="mew_v2_hh_poster_card">Feature card</string>
+    <string name="mew_v2_hh_poster_card_desc">A floating artwork card whose colour glows into the page; neighbours peek at the edges.</string>
     <string name="mew_v2_hh_carousel3d">3D carousel</string>
-    <string name="mew_v2_hh_carousel3d_desc">Posters on a cover-flow ring; neighbours tilt away, the caption sits centred below.</string>
+    <string name="mew_v2_hh_carousel3d_desc">Posters on a cover-flow ring over the dimmed backdrop; the title sits centred below.</string>
     <string name="mew_v2_hh_spotlight">Spotlight</string>
     <string name="mew_v2_hh_spotlight_desc">Type first: a huge title on a colour wash, with a slim artwork ribbon.</string>
     <string name="mew_v2_hh_billboard">Billboard</string>
@@ -35,4 +35,6 @@
 
     <string name="mew_v2_dh_magazine">Magazine</string>
     <string name="mew_v2_dh_magazine_desc">The poster as a magazine cover with a serif masthead and cover lines.</string>
+    <string name="mew_studio_hero_compare_hint">Hold to compare with Default</string>
+    <string name="mew_studio_hero_compare_default">Default</string>
 </resources>

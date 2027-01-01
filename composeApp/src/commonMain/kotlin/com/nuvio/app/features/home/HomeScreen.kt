@@ -1615,7 +1615,9 @@ fun HomeScreen(
         }
 
         MewHomeStudioQuickButtonSlot(homeListState, homeUiState.sections, onPosterClick) // Mew hook
-        if (showCloudStreamFab) {
+        if (showCloudStreamFab && mewStudioHeroPicked) { // Mew hook: Studio hero → header-lane source button
+            MewStudioHomeSourceChip(homeListState, cloudStreamPickerSelection.label, cloudStreamPickerSelection.checkedProviderId == null, runnableCloudStreamProviders.isNotEmpty(), homeUiState.isLoading && runnableCloudStreamProviders.isNotEmpty(), cloudStreamUpdateCount, { cloudStreamSheetOpen = true }, Modifier.align(Alignment.TopEnd))
+        } else if (showCloudStreamFab) {
             // Floating CloudStream FAB, bottom-end above the native bottom navigation.
             // It collapses to its icon while Home scrolls down and expands again on
             // the way up (nextCloudStreamFabScrollState), staying tappable throughout.

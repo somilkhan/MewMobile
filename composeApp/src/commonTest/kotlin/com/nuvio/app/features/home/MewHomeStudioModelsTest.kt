@@ -42,34 +42,39 @@ class MewHomeStudioModelsTest {
 
     @Test
     fun studioVariantListsAreUniqueAndAtLeastFive() {
-        listOf(MEW_STUDIO_HERO_STYLES, MEW_STUDIO_CARD_STYLES, MEW_STUDIO_NAV_STYLES).forEach { list ->
+        listOf(MEW_STUDIO_CARD_STYLES, MEW_STUDIO_NAV_STYLES).forEach { list ->
             assertEquals(list.size, list.toSet().size)
             assertTrue(list.size >= 5)
         }
+        // Premium pass: the hero lineup is curated to at most four distinct compositions.
+        assertEquals(MEW_STUDIO_HERO_STYLES.size, MEW_STUDIO_HERO_STYLES.toSet().size)
+        assertTrue(MEW_STUDIO_HERO_STYLES.size in 2..4)
         assertFalse(MewHeroStyle.Classic in MEW_STUDIO_HERO_STYLES)
         assertFalse(MewCardStyle.Classic in MEW_STUDIO_CARD_STYLES)
         assertFalse(MewNavStyle.Classic in MEW_STUDIO_NAV_STYLES)
         assertTrue(MewRowStyle.entries.count { it != MewRowStyle.Classic } >= 5)
         // Legacy-mapped hero tiles render through the existing Mew hero, not the Studio hero.
         assertFalse(MewHeroStyle.OriginalBanner.isStudioHero)
-        assertTrue(MewHeroStyle.LogoStage.isStudioHero)
+        assertTrue(MewHeroStyle.LogoStage.isStudioHero) // retired, still renders (as Cinematic)
     }
 
     @Test
     fun compactVariantsCapMetadataToOneLine() {
         val knobs = MewHomeHeroKnobs(meta = MewMetaLayout.TwoTier)
         assertEquals(MewMetaLayout.Minimal, knobs.resolvedMetaLayout(MewHeroStyle.PeekCarousel))
-        assertEquals(MewMetaLayout.Minimal, knobs.resolvedMetaLayout(MewHeroStyle.Mosaic))
         assertEquals(MewMetaLayout.TwoTier, knobs.resolvedMetaLayout(MewHeroStyle.Marquee))
-        assertEquals(MewMetaLayout.DotLine, MewHomeHeroKnobs().resolvedMetaLayout(MewHeroStyle.Marquee))
+        // Classic = Default's metadata rows on every hero (premium pass).
+        assertEquals(MewMetaLayout.Classic, MewHomeHeroKnobs().resolvedMetaLayout(MewHeroStyle.Marquee))
+        assertEquals(MewMetaLayout.Classic, MewHomeHeroKnobs().resolvedMetaLayout(MewHeroStyle.PeekCarousel))
     }
 
     @Test
     fun indicatorAndCtaFollowVariantUnlessOverridden() {
-        assertEquals(MewHeroPageIndicator.Counter, MewHomeHeroKnobs().resolvedIndicator(MewHeroStyle.Editorial))
+        assertEquals(MewHeroPageIndicator.Dots, MewHomeHeroKnobs().resolvedIndicator(MewHeroStyle.Marquee))
+        assertEquals(MewHeroPageIndicator.None, MewHomeHeroKnobs().resolvedIndicator(MewHeroStyle.Filmstrip))
         assertEquals(MewHeroPageIndicator.None, MewHomeHeroKnobs(indicator = MewHeroPageIndicator.None).resolvedIndicator(MewHeroStyle.Marquee))
-        assertEquals(MewHeroCta.PlayOnly, MewHomeHeroKnobs().resolvedCta(MewHeroStyle.Mosaic))
-        assertEquals(MewHeroCta.IconButtons, MewHomeHeroKnobs(cta = MewHeroCta.IconButtons).resolvedCta(MewHeroStyle.Mosaic))
+        assertEquals(MewHeroCta.PlayAndInfo, MewHomeHeroKnobs().resolvedCta(MewHeroStyle.Filmstrip))
+        assertEquals(MewHeroCta.IconButtons, MewHomeHeroKnobs(cta = MewHeroCta.IconButtons).resolvedCta(MewHeroStyle.Filmstrip))
     }
 
     @Test
@@ -78,7 +83,7 @@ class MewHomeStudioModelsTest {
         val short = mewHomeHeroHeightDp(MewHeroStyle.Marquee, MewHeroHeight.Short, 800f, 400f)
         val tall = mewHomeHeroHeightDp(MewHeroStyle.Marquee, MewHeroHeight.Tall, 800f, 400f)
         assertTrue(short < normal && normal < tall)
-        assertTrue(mewHomeHeroHeightDp(MewHeroStyle.Mosaic, MewHeroHeight.Short, 300f, 400f) >= 300f)
+        assertTrue(mewHomeHeroHeightDp(MewHeroStyle.Filmstrip, MewHeroHeight.Short, 300f, 400f) >= 440f)
     }
 
     @Test

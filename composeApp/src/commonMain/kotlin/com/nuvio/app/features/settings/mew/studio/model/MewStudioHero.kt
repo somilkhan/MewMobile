@@ -48,7 +48,13 @@ internal enum class MewHeroStyle(override val id: String) : MewStableEnum {
  * so no blob rewrite is needed (persisted ids stay stable).
  */
 internal fun MewHeroStyle.canonical(): MewHeroStyle = when (this) {
-    MewHeroStyle.LogoCollapse -> MewHeroStyle.Marquee
+    // Premium pass: retired compositions render their nearest kept style (ids stay decodable).
+    MewHeroStyle.LogoCollapse, // merged into Cinematic in v2
+    MewHeroStyle.Editorial,    // Spotlight: text-forward colour wash → Cinematic
+    MewHeroStyle.LogoStage,    // Billboard: duplicated Cinematic, hid the CTA behind a tap → Cinematic
+    MewHeroStyle.BannerStrip,  // Banner strip: cramped boxed card → Cinematic
+    -> MewHeroStyle.Marquee
+    MewHeroStyle.Mosaic -> MewHeroStyle.Filmstrip // static collage → the other multi-item look
     else -> this
 }
 

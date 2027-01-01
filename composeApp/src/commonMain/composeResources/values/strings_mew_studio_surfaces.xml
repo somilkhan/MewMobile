@@ -49,7 +49,7 @@
     <string name="mew_studio_hh_logo_stage">Logo stage</string>
     <string name="mew_studio_hh_logo_stage_desc">Just the logo; tap it to reveal details and actions.</string>
     <string name="mew_studio_hh_filmstrip">Filmstrip</string>
-    <string name="mew_studio_hh_filmstrip_desc">A thumbnail strip that doubles as the pager.</string>
+    <string name="mew_studio_hh_filmstrip_desc">Full-bleed key art with a thumbnail strip to jump between titles.</string>
     <string name="mew_studio_hh_mosaic">Mosaic</string>
     <string name="mew_studio_hh_mosaic_desc">One large and two small tiles, no auto-advance.</string>
     <string name="mew_studio_hh_marquee">Marquee</string>

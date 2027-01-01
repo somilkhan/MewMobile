@@ -28,7 +28,7 @@ class MewStudioV2DesignsTest {
     fun mewStyleWinsOverUpstreamHeroSwitch() {
         assertEquals(MewHeroSelection.Mew(MewHeroStyle.PeekCarousel), resolveMewHeroSelection(MewHeroStyle.PeekCarousel, upstreamHeroEnabled = false))
         assertEquals(MewHeroSelection.Mew(MewHeroStyle.PeekCarousel), resolveMewHeroSelection(MewHeroStyle.PeekCarousel, upstreamHeroEnabled = true))
-        assertTrue(mewHeroItemsNeeded(MewHeroStyle.BannerStrip, upstreamHeroEnabled = false))
+        assertTrue(mewHeroItemsNeeded(MewHeroStyle.BannerStrip, upstreamHeroEnabled = false)) // retired id still needs items
     }
 
     @Test
@@ -47,6 +47,17 @@ class MewStudioV2DesignsTest {
     @Test
     fun mergedHeroIdsMigrateToTheirSuccessor() {
         assertEquals(MewHeroStyle.Marquee, MewHeroStyle.LogoCollapse.canonical())
+        // Premium pass retirements: each maps to the nearest kept composition, never to Default/Off.
+        assertEquals(MewHeroStyle.Marquee, MewHeroStyle.Editorial.canonical())
+        assertEquals(MewHeroStyle.Marquee, MewHeroStyle.LogoStage.canonical())
+        assertEquals(MewHeroStyle.Marquee, MewHeroStyle.BannerStrip.canonical())
+        assertEquals(MewHeroStyle.Filmstrip, MewHeroStyle.Mosaic.canonical())
+        for (retired in listOf(MewHeroStyle.LogoCollapse, MewHeroStyle.Editorial, MewHeroStyle.LogoStage, MewHeroStyle.BannerStrip, MewHeroStyle.Mosaic)) {
+            assertTrue(retired.isStudioHero)
+            assertFalse(retired in MEW_STUDIO_HERO_STYLES)
+            assertTrue(retired.canonical() in MEW_STUDIO_HERO_STYLES)
+            assertEquals(MewHeroSelection.Mew(retired.canonical()), resolveMewHeroSelection(retired, upstreamHeroEnabled = true))
+        }
         assertEquals(MewHeroSelection.Mew(MewHeroStyle.Marquee), resolveMewHeroSelection(MewHeroStyle.LogoCollapse, false))
         assertTrue(MewHeroStyle.LogoCollapse.isStudioHero)
         assertFalse(MewHeroStyle.LogoCollapse in MEW_STUDIO_HERO_STYLES)
@@ -77,20 +88,19 @@ class MewStudioV2DesignsTest {
     }
 
     @Test
-    fun bannerStripIsCompact() {
-        val strip = mewHomeHeroHeightDp(MewHeroStyle.BannerStrip, MewHeroHeight.VariantDefault, 800f, 400f)
-        val cinematic = mewHomeHeroHeightDp(MewHeroStyle.Marquee, MewHeroHeight.VariantDefault, 800f, 400f)
-        assertTrue(strip < cinematic * 0.5f)
-        assertTrue(mewHomeHeroHeightDp(MewHeroStyle.BannerStrip, MewHeroHeight.Short, 600f, 360f) >= 210f)
-        assertTrue(MewHeroStyle.BannerStrip.pages)
-        assertFalse(MewHeroStyle.Mosaic.pages)
+    fun everyHeroPagesAndTabletsStayNearDefaultProportions() {
+        assertTrue(MEW_STUDIO_HERO_STYLES.all { it.pages })
+        assertTrue(MewHeroStyle.Mosaic.pages) // retired Mosaic renders as Filmstrip, which pages
+        for (style in MEW_STUDIO_HERO_STYLES) {
+            assertTrue(mewHomeHeroHeightDp(style, MewHeroHeight.Tall, 1280f, 800f) <= MEW_HERO_TABLET_MAX_HEIGHT_DP)
+        }
     }
 
     // ------------------------------------------------------------ canonical variant lists
 
     @Test
     fun canonicalListsAreDistinctAndAtLeastFive() {
-        assertTrue(MEW_STUDIO_HERO_STYLES.size >= 5)
+        assertTrue(MEW_STUDIO_HERO_STYLES.size in 2..4)
         assertTrue(MEW_STUDIO_CARD_STYLES.size >= 5)
         assertTrue(MEW_STUDIO_NAV_STYLES.size >= 5)
         assertTrue(MewDetailsHeroStyle.entries.count { it != MewDetailsHeroStyle.Classic } >= 5)

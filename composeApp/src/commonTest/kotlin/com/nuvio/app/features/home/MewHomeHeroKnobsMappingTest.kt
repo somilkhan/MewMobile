@@ -38,30 +38,18 @@ class MewHomeHeroKnobsMappingTest {
     }
 
     @Test
-    fun spotlightKeepsRoomForCopyAboveCtaSlotAndRibbonOnSmallPhones() {
-        // 360x640 phone, Short height: status bar 24 + top 28 + CTA slot 56 + ribbon 88 + bottom 16 + 2 gaps.
-        val height = mewHomeHeroHeightDp(MewHeroStyle.Editorial, MewHeroHeight.Short, 640f, 360f)
-        val fixed = 24f + 28f + 56f + 88f + 16f + 2 * 12f
-        assertTrue(height - fixed >= 96f, "copy block too small: ${height - fixed}dp")
-    }
-
-    @Test
-    fun spotlightHeightIsCappedOnTabletsSoNoEmptyBand() {
-        // 1600x2560 @ d320 = 800x1280dp tablet (QA tab_02): was 820dp with a ~600dp empty band.
+    fun heroHeightsAreCappedOnTabletsSoNoWallOfArt() {
+        // 800x1280dp tablet: art-led heroes stay near Default's proportions.
         listOf(MewHeroHeight.Short, MewHeroHeight.VariantDefault, MewHeroHeight.Tall).forEach { h ->
-            assertTrue(mewHomeHeroHeightDp(MewHeroStyle.Editorial, h, 1280f, 800f) <= MEW_SPOTLIGHT_MAX_HEIGHT_DP)
+            assertTrue(mewHomeHeroHeightDp(MewHeroStyle.Marquee, h, 1280f, 800f) <= MEW_HERO_TABLET_MAX_HEIGHT_DP)
         }
-        // Art-led heroes keep their old cap.
-        assertEquals(820f, mewHomeHeroHeightDp(MewHeroStyle.Marquee, MewHeroHeight.VariantDefault, 1280f, 800f))
-        // Phones are unchanged.
-        assertEquals(640f * 0.64f, mewHomeHeroHeightDp(MewHeroStyle.Editorial, MewHeroHeight.VariantDefault, 640f, 360f))
-    }
-
-    @Test
-    fun spotlightRibbonScalesWithWidth() {
-        assertEquals(88f, mewSpotlightRibbonHeightDp(360f))
-        assertEquals(176f, mewSpotlightRibbonHeightDp(800f))
-        assertEquals(176f, mewSpotlightRibbonHeightDp(1400f))
+        // Phones use the viewport fraction.
+        assertEquals(780f * 0.72f, mewHomeHeroHeightDp(MewHeroStyle.Marquee, MewHeroHeight.VariantDefault, 780f, 360f))
+        // A retired id takes its successor's height (no reserved-space jump after migration).
+        assertEquals(
+            mewHomeHeroHeightDp(MewHeroStyle.Marquee, MewHeroHeight.VariantDefault, 780f, 360f),
+            mewHomeHeroHeightDp(MewHeroStyle.Editorial, MewHeroHeight.VariantDefault, 780f, 360f),
+        )
     }
 
     @Test

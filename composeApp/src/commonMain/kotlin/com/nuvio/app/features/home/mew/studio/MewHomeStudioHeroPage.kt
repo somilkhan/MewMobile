@@ -1,5 +1,17 @@
 package com.nuvio.app.features.home
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +60,7 @@ import com.nuvio.app.features.settings.MewHeroHeight
 import com.nuvio.app.features.settings.MewHeroItemsCount
 import com.nuvio.app.features.settings.MewHeroPageIndicator
 import com.nuvio.app.features.settings.MewHeroStyle
+import com.nuvio.app.features.settings.MewMetaLayout
 import com.nuvio.app.features.settings.MewHeroLivePreview
 import com.nuvio.app.features.settings.MewKnobColumn
 import com.nuvio.app.features.settings.MewSettingsSection
@@ -294,7 +307,13 @@ internal fun MewStudioMetaHomePreview(resolved: MewStudioResolved, modifier: Mod
             color = tokens.colors.textMuted,
         )
         if (tile.isStudioHero) {
-            MewHeroMetadata(item, resolved.mewHeroKnobs().resolvedMetaLayout(tile), color = tokens.colors.textSecondary)
+            val knobs = resolved.mewHeroKnobs()
+            if (knobs.meta == MewMetaLayout.Classic) {
+                // Same rows the Studio hero draws when the layout is left on Classic (Default's rows).
+                MewDisplayMeta(item, MewDisplayAlign.Start)
+            } else {
+                MewHeroMetadata(item, knobs.resolvedMetaLayout(tile), color = tokens.colors.textSecondary)
+            }
         } else {
             Text(
                 text = stringResource(Res.string.mew_studio_meta_classic_note),
@@ -319,10 +338,103 @@ internal fun BoxScope.MewStudioHeroTile(style: MewHeroStyle, knobs: MewHomeHeroK
             actions = MewPreviewHeroActions,
             autoScrollEnabled = false,
         )
+    } else if (items.isNotEmpty()) {
+        // Default / legacy tiles render the real Default hero (same composable Home uses), so the
+        // picker and the compare overlay show exactly what Home shows for that look.
+        MewDefaultHeroTile(style, items)
     } else {
-        val url = items.firstOrNull()?.let { if (style == MewHeroStyle.PosterArt) it.mewPosterUrl() else it.mewBackdropUrl() }
-        MewHeroArtwork(url = url, modifier = Modifier.fillMaxSize())
+        MewHeroArtwork(url = null, modifier = Modifier.fillMaxSize())
     }
+}
+
+/** The Default (upstream Mew banner) hero for a legacy tile, static: no auto-scroll, no video, no actions. */
+@Composable
+private fun MewDefaultHeroTile(style: MewHeroStyle, items: List<MetaPreview>) {
+    com.nuvio.app.features.home.components.MewHomeHeroSection(
+        items = items,
+        modifier = Modifier.fillMaxWidth(),
+        viewportHeight = 640.dp,
+        autoScrollEnabled = false,
+        motionPreviewEnabled = false,
+        posterArtHeroEnabled = style == MewHeroStyle.PosterArt,
+        streamingShowcaseHeroEnabled = style == MewHeroStyle.Showcase,
+        streamingShowcaseVideoPreviewEnabled = false,
+        streamingShowcaseVideoPreviewSoundEnabled = false,
+        originalNuvioHeroBannerEnabled = style == MewHeroStyle.OriginalBanner,
+    )
+}
+
+/**
+ * Press-and-hold compare: while the finger rests on the live preview (after a short hold, so taps and
+ * swipes never flash), the user's Default hero crossfades in over the Mew hero. Release to return.
+ * The Default layer is composed only after the first hold, and then kept so later holds are instant.
+ */
+@Composable
+private fun MewHeroCompareOverlay(
+    enabled: Boolean,
+    defaultTile: MewHeroStyle,
+    defaultItems: List<MetaPreview>,
+    modifier: Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    if (!enabled) {
+        Box(modifier) { content() }
+        return
+    }
+    val motion = com.nuvio.app.features.home.currentMewHomeMotion()
+    val scope = rememberCoroutineScope()
+    var comparing by remember { mutableStateOf(false) }
+    var armed by remember { mutableStateOf(false) }
+    val defaultAlpha by animateFloatAsState(
+        targetValue = if (comparing) 1f else 0f,
+        animationSpec = motion.tweenMs(180),
+        label = "mewHeroCompare",
+    )
+    val compareHint = stringResource(Res.string.mew_studio_hero_compare_hint)
+    Box(
+        modifier
+            .semantics { contentDescription = compareHint }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onPress = {
+                        val hold = scope.launch {
+                            delay(MewHeroCompareHoldMs)
+                            armed = true
+                            comparing = true
+                        }
+                        tryAwaitRelease()
+                        hold.cancel()
+                        comparing = false
+                    },
+                )
+            },
+    ) {
+        content()
+        if (armed) {
+            Box(Modifier.matchParentSize().graphicsLayer { alpha = defaultAlpha }) {
+                MewStudioPreviewViewport(Modifier.matchParentSize()) { MewDefaultHeroTile(defaultTile, defaultItems) }
+            }
+        }
+        MewComparePill(
+            text = if (comparing) stringResource(Res.string.mew_studio_hero_compare_default) else compareHint,
+            modifier = Modifier.align(if (comparing) Alignment.TopStart else Alignment.BottomCenter).padding(10.dp),
+        )
+    }
+}
+
+private const val MewHeroCompareHoldMs = 220L
+
+@Composable
+private fun MewComparePill(text: String, modifier: Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = Color.White,
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(Color.Black.copy(alpha = 0.58f))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    )
 }
 
 /** "Off" tile: an empty home top with the first rows pulled up (no hero). */
@@ -394,7 +506,16 @@ internal object MewHomeStudioHeroPage : MewStudioCategoryPage {
         // follows the metadata settings exactly like Home; legacy tiles keep the Classic preview.
         val items = if (tile.isStudioHero) sampleItems else homeItems
         if (tile == MewHeroStyle.Classic || items.isNotEmpty()) {
-            MewStudioPreviewViewport(modifier) { MewStudioHeroTile(tile, resolved.mewHeroKnobs(), items) }
+            // Hold the live preview to compare with the user's Default hero (same composable as Home).
+            val defaultTile = mewEffectiveHeroStyle(MewHeroStyle.Classic, resolved.legacy)
+            MewHeroCompareOverlay(
+                enabled = tile.isStudioHero && homeItems.isNotEmpty(),
+                defaultTile = defaultTile,
+                defaultItems = homeItems,
+                modifier = modifier,
+            ) {
+                MewStudioPreviewViewport(Modifier.matchParentSize()) { MewStudioHeroTile(tile, resolved.mewHeroKnobs(), items) }
+            }
         } else {
             MewHeroLivePreview(state = rememberMewLivePreviewState(), modifier = modifier)
         }

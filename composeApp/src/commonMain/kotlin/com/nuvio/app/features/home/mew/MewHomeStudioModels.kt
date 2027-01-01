@@ -36,16 +36,16 @@ import com.nuvio.app.features.settings.MewTopTen
 internal val MewHeroStyle.isStudioHero: Boolean
     get() = isMewStudioStyle
 
-/** Canonical, picker-visible Mew hero styles; each is a different composition (v2). */
+/**
+ * Canonical, picker-visible Mew hero styles (premium pass: at most four distinct compositions). Retired
+ * styles (Editorial, LogoStage, BannerStrip, Mosaic, LogoCollapse) still decode and map to the nearest
+ * kept style via [canonical], so stored settings and backups keep working.
+ */
 internal val MEW_STUDIO_HERO_STYLES: List<MewHeroStyle> = listOf(
-    MewHeroStyle.Marquee,        // Cinematic: full-bleed backdrop + logo that collapses on scroll
-    MewHeroStyle.SplitSpotlight, // Poster card: backdrop band + elevated info card with overlapping poster
-    MewHeroStyle.PeekCarousel,   // 3D carousel: cover-flow portrait posters, centred caption
-    MewHeroStyle.Editorial,      // Spotlight: text-forward, giant type on a colour wash, art ribbon
-    MewHeroStyle.LogoStage,      // Billboard: Ken Burns backdrop, centred logo, letterbox, tap to reveal
-    MewHeroStyle.BannerStrip,    // Banner strip: short row of wide banners, rows visible immediately
-    MewHeroStyle.Filmstrip,      // Filmstrip: backdrop with a thumbnail strip selector
-    MewHeroStyle.Mosaic,         // Mosaic: static collage grid
+    MewHeroStyle.Marquee,        // Cinematic: full-bleed key art fading into the page, start-aligned logo + CTA
+    MewHeroStyle.SplitSpotlight, // Feature card: floating rounded tile, its colour glowing into the page
+    MewHeroStyle.PeekCarousel,   // 3D carousel: cover-flow posters over a dimmed crossfading stage
+    MewHeroStyle.Filmstrip,      // Filmstrip: full-bleed art with a thumbnail strip selector
 )
 
 /** Legacy-mapped tiles (HH-01..04): selecting one writes the legacy switch. */
@@ -54,7 +54,7 @@ internal val MewHeroStyle.isLegacyHero: Boolean
         this == MewHeroStyle.PosterArt || this == MewHeroStyle.Showcase
 
 /** Variants that page through items (and therefore use auto-advance + an indicator). */
-internal val MewHeroStyle.pages: Boolean get() = isStudioHero && canonical() != MewHeroStyle.Mosaic
+internal val MewHeroStyle.pages: Boolean get() = isStudioHero
 
 internal const val MEW_HOME_HERO_DEFAULT_INTERVAL_MS = 5_500L
 
@@ -102,29 +102,17 @@ internal fun mewHomeHeroKnobsOf(
     meta = if (meta.scope == com.nuvio.app.features.settings.MewMetaScope.DetailsOnly) MewMetaLayout.Classic else meta.layout,
 )
 
-/** Indicator each variant uses when the knob is left on "Variant default". */
+/** Indicator each variant uses when the knob is left on "Variant default" (Default's dots; the filmstrip is its own selector). */
 internal fun MewHeroStyle.defaultIndicator(): MewHeroPageIndicator = when (canonical()) {
-    MewHeroStyle.Marquee, MewHeroStyle.BannerStrip -> MewHeroPageIndicator.Bars
-    MewHeroStyle.Editorial, MewHeroStyle.SplitSpotlight -> MewHeroPageIndicator.Counter
-    MewHeroStyle.Filmstrip, MewHeroStyle.Mosaic -> MewHeroPageIndicator.None
+    MewHeroStyle.Filmstrip -> MewHeroPageIndicator.None
     else -> MewHeroPageIndicator.Dots
 }
 
-/** Metadata layout each variant uses when the meta layout is Classic (IA §5.4 compat). */
-internal fun MewHeroStyle.defaultMetaLayout(): MewMetaLayout = when (canonical()) {
-    MewHeroStyle.Marquee -> MewMetaLayout.DotLine
-    MewHeroStyle.Editorial -> MewMetaLayout.TwoTier
-    MewHeroStyle.PeekCarousel, MewHeroStyle.Mosaic, MewHeroStyle.Filmstrip, MewHeroStyle.BannerStrip -> MewMetaLayout.Minimal
-    MewHeroStyle.SplitSpotlight -> MewMetaLayout.IconRail
-    MewHeroStyle.LogoStage -> MewMetaLayout.ChipRow
-    else -> MewMetaLayout.DotLine
-}
+/** Metadata layout each variant uses when the meta layout is Classic: Default's rows everywhere (premium pass). */
+internal fun MewHeroStyle.defaultMetaLayout(): MewMetaLayout = MewMetaLayout.Classic
 
-/** CTA each variant uses when the CTA knob is on "Variant default". */
-internal fun MewHeroStyle.defaultCta(): MewHeroCta = when (canonical()) {
-    MewHeroStyle.Mosaic, MewHeroStyle.Filmstrip -> MewHeroCta.PlayOnly
-    else -> MewHeroCta.PlayAndInfo
-}
+/** CTA each variant uses when the CTA knob is on "Variant default" (rendered as the one-CTA cluster). */
+internal fun MewHeroStyle.defaultCta(): MewHeroCta = MewHeroCta.PlayAndInfo
 
 internal fun MewHomeHeroKnobs.resolvedIndicator(variant: MewHeroStyle): MewHeroPageIndicator =
     if (indicator == MewHeroPageIndicator.VariantDefault) variant.defaultIndicator() else indicator
@@ -135,8 +123,8 @@ internal fun MewHomeHeroKnobs.resolvedCta(variant: MewHeroStyle): MewHeroCta =
 /** Space-constrained variants cap the meta layout to one line (Peek/Mosaic → Minimal). */
 internal fun MewHomeHeroKnobs.resolvedMetaLayout(variant: MewHeroStyle): MewMetaLayout {
     val requested = if (meta == MewMetaLayout.Classic) variant.defaultMetaLayout() else meta
-    val compact = variant == MewHeroStyle.PeekCarousel || variant == MewHeroStyle.Mosaic || variant == MewHeroStyle.BannerStrip
-    return if (compact && requested != MewMetaLayout.Minimal && requested != MewMetaLayout.DotLine) {
+    val compact = variant.canonical() == MewHeroStyle.PeekCarousel
+    return if (compact && requested != MewMetaLayout.Classic && requested != MewMetaLayout.Minimal && requested != MewMetaLayout.DotLine) {
         MewMetaLayout.Minimal
     } else {
         requested
@@ -146,14 +134,10 @@ internal fun MewHomeHeroKnobs.resolvedMetaLayout(variant: MewHeroStyle): MewMeta
 /** Fraction of the viewport the hero takes, before min/max clamps. */
 internal fun MewHeroStyle.viewportFraction(height: MewHeroHeight): Float {
     val base = when (canonical()) {
-        MewHeroStyle.Marquee, MewHeroStyle.LogoCollapse -> 0.74f
-        MewHeroStyle.LogoStage -> 0.70f
-        MewHeroStyle.Editorial -> 0.64f
+        MewHeroStyle.Marquee -> 0.72f
+        MewHeroStyle.SplitSpotlight -> 0.70f
         MewHeroStyle.PeekCarousel -> 0.74f
-        MewHeroStyle.Filmstrip -> 0.66f
-        MewHeroStyle.Mosaic -> 0.52f
-        MewHeroStyle.SplitSpotlight -> 0.62f
-        MewHeroStyle.BannerStrip -> 0.32f
+        MewHeroStyle.Filmstrip -> 0.70f
         else -> 0.82f
     }
     return when (height) {
@@ -163,6 +147,10 @@ internal fun MewHeroStyle.viewportFraction(height: MewHeroHeight): Float {
     }
 }
 
+/** Tablets keep the hero near Default's proportions instead of a wall of art. */
+internal const val MEW_HERO_TABLET_MIN_WIDTH_DP = 600f
+internal const val MEW_HERO_TABLET_MAX_HEIGHT_DP = 640f
+
 internal fun mewHomeHeroHeightDp(
     variant: MewHeroStyle,
     height: MewHeroHeight,
@@ -171,33 +159,19 @@ internal fun mewHomeHeroHeightDp(
 ): Float {
     val raw = viewportHeightDp * variant.viewportFraction(height)
     val min = when (variant.canonical()) {
-        MewHeroStyle.BannerStrip -> 210f
-        MewHeroStyle.Mosaic -> 300f
-        MewHeroStyle.PeekCarousel, MewHeroStyle.SplitSpotlight -> 420f
-        else -> 340f
+        MewHeroStyle.PeekCarousel -> 460f
+        MewHeroStyle.SplitSpotlight -> 480f
+        MewHeroStyle.Filmstrip -> 440f
+        else -> 420f
     }
-    val cap = if (variant.canonical() == MewHeroStyle.Editorial) MEW_SPOTLIGHT_MAX_HEIGHT_DP else 820f
-    val max = (maxWidthDp * 1.9f).coerceAtLeast(min + 1f).coerceAtMost(cap)
+    val cap = if (maxWidthDp >= MEW_HERO_TABLET_MIN_WIDTH_DP) MEW_HERO_TABLET_MAX_HEIGHT_DP else 820f
+    val max = (maxWidthDp * 1.9f).coerceAtMost(cap).coerceAtLeast(min + 1f)
     return raw.coerceIn(min, max)
 }
-
-/**
- * Spotlight is text-forward: past ~600dp the copy block can't use the height and it turned into an
- * empty gradient band on tablets (QA tab_02), so its height is capped lower than the art-led heroes.
- */
-internal const val MEW_SPOTLIGHT_MAX_HEIGHT_DP = 600f
-
-/** Below this width Spotlight caps the title at two lines so the overview keeps room. */
-internal const val MEW_SPOTLIGHT_NARROW_DP = 400f
-
-/** Spotlight art ribbon: 88dp on phones, growing with the width up to 176dp on tablets. */
-internal fun mewSpotlightRibbonHeightDp(maxWidthDp: Float): Float = (maxWidthDp * 0.22f).coerceIn(88f, 176f)
 
 internal fun <T> List<T>.mewHeroLimited(count: MewHeroItemsCount): List<T> =
     count.limit?.let { take(it) } ?: this
 
-/** Mosaic shows a static grid; 1 + 4 tiles. */
-internal const val MEW_HOME_MOSAIC_TILES = 5
 
 // ---------------------------------------------------------------- Metadata (shared formatter)
 
