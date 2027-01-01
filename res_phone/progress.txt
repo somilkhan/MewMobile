@@ -7,3 +7,25 @@ SUMMARY PASS chunk=studio dev=phone commit=0bbac105b apk_run=53190088064 shots=1
 SUMMARY FAIL chunk=a11y dev=phone commit=0bbac105b apk_run=53190088064 shots=30 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
 20:41:14 start heroes 
 SUMMARY PASS chunk=heroes dev=phone commit=0bbac105b apk_run=53190088064 shots=46 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
+20:50:46 apk 53194731154 in_progress/
+20:51:47 apk 53194731154 in_progress/
+20:52:47 apk 53194731154 in_progress/
+20:53:47 apk 53194731154 in_progress/
+20:54:48 apk 53194731154 in_progress/
+20:55:48 apk 53194731154 in_progress/
+20:56:49 apk 53194731154 in_progress/
+20:57:49 apk 53194731154 in_progress/
+20:58:50 apk 53194731154 in_progress/
+20:59:50 apk 53194731154 in_progress/
+21:00:51 apk 53194731154 in_progress/
+21:01:51 apk 53194731154 in_progress/
+21:02:52 apk 53194731154 in_progress/
+21:03:52 apk 53194731154 in_progress/
+21:04:53 apk 53194731154 in_progress/
+21:05:53 apk 53194731154 in_progress/
+21:06:53 apk 53194731154 in_progress/
+21:07:54 apk 53194731154 in_progress/
+21:08:54 apk 53194731154 in_progress/
+21:09:55 apk 53194731154 completed/success
+21:09:55 start studio KEEPGPU=swiftshader_indirect DEVDIR=phone_swiftshader
+SUMMARY FAIL chunk=studio dev=phone commit=43eae108a apk_run=53194731154 shots=12 zero_byte=0 failed=2 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
