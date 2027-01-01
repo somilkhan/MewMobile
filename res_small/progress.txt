@@ -27,3 +27,5 @@ SUMMARY PASS chunk=heroes dev=small commit=0bbac105b apk_run=53190088064 shots=4
 21:09:27 apk 53194731154 completed/success
 21:09:27 start studio 
 SUMMARY PASS chunk=studio dev=small commit=43eae108a apk_run=53194731154 shots=19 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
+21:19:50 start a11y 
+SUMMARY FAIL chunk=a11y dev=small commit=43eae108a apk_run=53194731154 shots=30 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
