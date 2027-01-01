@@ -1,11 +1,25 @@
 W=1080 H=2400 dens=Physical density: 420
-NOTFOUND 'Open details for'
-shot det_classic
-shot det_classic_scroll
+art=
+gh: Not Found (HTTP 404)
+[/tmp/a.zip]
+  End-of-central-directory signature not found.  Either this file is not
+  a zipfile, or it constitutes one disk of a multi-part archive.  In the
+  latter case the central directory and zipfile comment will be found on
+  the last disk(s) of this archive.
+unzip:  cannot find zipfile directory in one of /tmp/a.zip or
+        /tmp/a.zip.zip, and cannot find /tmp/a.zip.ZIP, period.
+ls: cannot access '/tmp/apk': No such file or directory
+ls: cannot access '/tmp/apk/*.apk': No such file or directory
+Performing Streamed Install
+adb: filename doesn't end .apk or .apex: -g
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 61.7 MB/s (1002324 bytes in 0.015s)
+/system/bin/sh: cd: /data/data/com.mew.mobile.debug: No such file or directory
+chown: /data/data/com.mew.mobile.debug: No such file or directory
+restored uid=
 NOTFOUND 'Open details for'
 shot det_poster_split
-shot det_poster_split_scroll
 NOTFOUND 'Open details for'
 shot det_immersive_sheet
-shot det_immersive_sheet_scroll
+NOTFOUND 'Open details for'
+shot det_gallery
 EXIT=124
