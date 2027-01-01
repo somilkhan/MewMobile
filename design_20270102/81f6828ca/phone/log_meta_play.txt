@@ -1,0 +1,38 @@
+== meta_play dev=phone size=1080x2400 dens=420 commit=81f6828ca apk_run=53191984909 versionName=1.2.0 lastUpdateTime=2027-01-0121:10:24  gpu=-gpu guest
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+SRC mp_details: 
+play state: ERROR 0 s
+after seek to 50%: ERROR 0 s
+'Search' '' [42,138][912,254]
+'' 'Search' [944,160][1007,223]
+'Dune Par' '' [42,281][1038,428]
+'' 'Clear search' [944,324][1007,387]
+'' 'Dune: Part Three' [42,465][373,516]
+'Dune: Part Three' '' [42,532][325,575]
+'' 'Dune: Part Two' [399,465][730,516]
+'Dune: Part Two' '' [399,532][656,575]
+'' 'Transport of a Turret by a Team of 60 Horses' [756,465][1080,516]
+'Transport of a Turret by a Team of 60 Horses' '' [756,532][1080,575]
+'MoviesDrive · CloudStream' '' [42,670][933,725]
+'' 'Dune: Part Three (2026) HDTC [Hindi (CLEAN)] 480p | 720p | 1080p [x264/ESubs] | ' [42,765][373,1255]
+'Dune: Part Three (2026) HDTC [Hindi (CLEAN)] 480p | 720p | 1080p [x264/ESubs] | Full Movie' '' [42,1271][373,1314]
+'' 'Dune: Part Three (2026) HDTC [English (Clean)] 480p | 720p | 1080p [x264/ESubs] ' [399,765][730,1255]
+'Dune: Part Three (2026) HDTC [English (Clean)] 480p | 720p | 1080p [x264/ESubs] | Full Movie' '' [399,1271][730,1314]
+'' 'Download Dune: Part Two (2024) AMZN WEB-DL Dual Audio {Hindi Dubbed (ORG 5.1) + ' [756,765][1080,1255]
+'Download Dune: Part Two (2024) AMZN WEB-DL Dual Audio {Hindi Dubbed (ORG 5.1) + English} 480p [590MB] | 720p [' '' [756,1271][1080,1314]
+'VegaMovies · CloudStream' '' [42,1409][933,1464]
+'' 'Well Done C.A. Sahab! (2025) WEB-DL {Hindi DD2.0} Full Movie 480p [400MB] | 720p' [42,1504][373,1994]
+'Well Done C.A. Sahab! (2025) WEB-DL {Hindi DD2.0} Full Movie 480p [400MB] | 720p [930MB] | 1080p [1.9GB]' '' [42,2010][373,2053]
+'' 'Dude (2025) Dual Audio [Hindi + Tamil] WeB-DL 480p [500MB] | 720p [1.4GB] | 1080' [399,1504][730,1994]
+'Dude (2025) Dual Audio [Hindi + Tamil] WeB-DL 480p [500MB] | 720p [1.4GB] | 1080p [3.7GB]' '' [399,2010][730,2053]
+'' 'Pune Highway (2025) Hindi DD5.1 AMZN WEB-DL 480p [350MB] | 720p [970MB] | 1080p ' [756,1504][1080,1994]
+'Pune Highway (2025) Hindi DD5.1 AMZN WEB-DL 480p [350MB] | 720p [970MB] | 1080p [2.4GB]' '' [756,2010][1080,2053]
+'' 'Home' [163,2174][313,2300]
+'' 'Search' [313,2174][464,2300]
+'' 'Library' [464,2174][615,2300]
+'' 'SportsHub' [615,2174][766,2300]
+'' 'Profile' [766,2174][917,2300]
+BACK-NAV not at Home
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PASS chunk=meta_play dev=phone commit=81f6828ca apk_run=53191984909 shots=32 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
