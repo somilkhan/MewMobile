@@ -23,10 +23,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 import com.nuvio.app.core.ui.MewMetaFormat
 import com.nuvio.app.core.ui.LocalMewStudioPreview
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MetaDetailsRepository
+import com.nuvio.app.features.details.MetaLookupOutcome
 import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.features.home.components.mewHeroReleaseLabel
 import nuvio.composeapp.generated.resources.Res
@@ -121,18 +123,39 @@ internal fun mewHeroFactInput(item: MetaPreview, details: MetaDetails?): MewHero
 @Composable
 internal fun rememberMewHeroDetails(item: MetaPreview): MetaDetails? {
     val preview = LocalMewStudioPreview.current
-    val state = remember(item.type, item.id) { mutableStateOf(MetaDetailsRepository.peek(item.type, item.id)) }
-    LaunchedEffect(item.type, item.id, preview) {
+    val key = "${item.type}:${item.id}"
+    val state = remember(key) { mutableStateOf(MewHeroDetailsCache[key] ?: MetaDetailsRepository.peek(item.type, item.id)) }
+    LaunchedEffect(key, preview) {
         if (preview || state.value != null) return@LaunchedEffect
-        state.value = try {
-            MetaDetailsRepository.fetch(item.type, item.id)
-        } catch (error: Throwable) {
-            if (error is CancellationException) throw error
-            null
-        }
+        val timeoutMs = if (parseCloudStreamRouteId(item.id) != null) MEW_HERO_CLOUDSTREAM_DETAILS_TIMEOUT_MS else MEW_HERO_DETAILS_TIMEOUT_MS
+        state.value = mewHeroDetailsLookup(
+            lightweight = { withTimeoutOrNull(timeoutMs) { MetaDetailsRepository.fetchLightweight(item.type, item.id) } },
+            full = { MetaDetailsRepository.fetch(item.type, item.id) },
+        )?.also { MewHeroDetailsCache[key] = it }
     }
     return state.value
 }
+
+/**
+ * Same lookup as Default's hero meta (`fetchLightweight`, which serves CloudStream routes through the
+ * provider's load()), then the full fetch as a fallback. `fetch` alone returns null for CloudStream ids,
+ * so on a CloudStream Home the Mew fact row stayed empty while Default showed Series · 2017 · IMDb 8.7
+ * (43eae108a facts chunk, all devices, 76 s).
+ */
+internal suspend fun mewHeroDetailsLookup(
+    lightweight: suspend () -> MetaLookupOutcome?,
+    full: suspend () -> MetaDetails?,
+): MetaDetails? = try {
+    (lightweight() as? MetaLookupOutcome.Loaded)?.meta ?: full()
+} catch (error: Throwable) {
+    if (error is CancellationException) throw error
+    null
+}
+
+/** Hero details already looked up this session, so paging back to an item never refetches. */
+private val MewHeroDetailsCache = mutableMapOf<String, MetaDetails>()
+private const val MEW_HERO_DETAILS_TIMEOUT_MS = 7_000L
+private const val MEW_HERO_CLOUDSTREAM_DETAILS_TIMEOUT_MS = 25_000L
 
 /** The single Mew hero fact row. */
 @Composable
