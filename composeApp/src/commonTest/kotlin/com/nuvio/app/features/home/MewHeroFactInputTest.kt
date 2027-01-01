@@ -52,4 +52,18 @@ class MewHeroFactInputTest {
         assertEquals(null, kind)
         assertEquals("", mewHeroFactLine(mewHeroFactParts(input.release, null, input.genres, input.imdb)))
     }
+
+    @Test
+    fun mewHeroesCarryDefaultsAgeRatingLanguageAndYearRules() {
+        val ongoing = details.copy(type = "series", releaseInfo = "2026-", status = "Returning Series", ageRating = "TV-MA", language = "en")
+        val input = mewHeroFactInput(bare, ongoing)
+        assertEquals("2026", mewHeroFactParts(input.release, "Series", input.genres, input.imdb, input.age, input.language).first())
+        assertEquals(
+            "2026 · Series · Science Fiction · TV-MA · IMDb 8.5 · EN",
+            mewHeroFactLine(mewHeroFactParts(input.release, "Series", input.genres, input.imdb, input.age, input.language)),
+        )
+        val ended = details.copy(type = "series", releaseInfo = "2008", status = "Ended", lastAirDate = "2013-09-29")
+        assertEquals("2008–2013", mewHeroFactParts(mewHeroFactInput(bare, ended).release, null, emptyList(), null).first())
+        assertEquals("2019", mewHeroFactParts("2019-", null, emptyList(), null).first())
+    }
 }
