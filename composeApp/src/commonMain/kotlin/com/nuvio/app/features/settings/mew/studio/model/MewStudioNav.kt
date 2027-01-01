@@ -18,7 +18,7 @@ internal enum class MewNavStyle(override val id: String) : MewStableEnum {
     SplitSearch("split_search"),
     /** NV-02 v2: compact icon-only dock that hugs its icons */
     IconDock("icon_dock"),
-    /** NV-03 v2 "Docked bar": full-width bar on the bottom edge with a top accent line */
+    /** NV-03 v2 "Docked bar" (removed in review cycle 1: renders as [ExpandingLabel]; kept for stored values) */
     MinimalUnderline("minimal_underline"),
     /** NV-04 */
     Orb("orb"),
@@ -38,6 +38,8 @@ internal fun MewNavStyle.canonical(): MewNavStyle = when (this) {
     // hid the tabs behind extra taps on phones. Their stored ids render as the closest kept style.
     MewNavStyle.IconDock -> MewNavStyle.ExpandingLabel
     MewNavStyle.SideRail, MewNavStyle.Orb -> MewNavStyle.SplitSearch
+    // Design review cycle 1: the Docked bar / Minimal underline is removed; it renders as Expanding label.
+    MewNavStyle.MinimalUnderline -> MewNavStyle.ExpandingLabel
     else -> this
 }
 

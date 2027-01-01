@@ -1715,6 +1715,7 @@ fun MetaDetailsScreen(
                                 }
                             }
                         }
+                        if (mewDetails.hero != null) com.nuvio.app.core.ui.MewStatusBarScrim(com.nuvio.app.core.ui.rememberMewStatusScrimVisible(listState).value, Modifier.align(Alignment.TopCenter)) // Mew hook: status-bar scrim (review X4)
 
                         DetailHeaderOverlay(
                             meta = meta,

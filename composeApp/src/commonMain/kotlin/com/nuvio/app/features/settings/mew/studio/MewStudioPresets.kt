@@ -80,7 +80,7 @@ internal enum class MewStudioPreset(
         it.copy(
             hero = it.hero.copy(style = MewHeroStyle.PeekCarousel),
             cards = it.cards.copy(style = MewCardStyle.ArtOnly),
-            nav = it.nav.copy(style = MewNavStyle.MinimalUnderline),
+            nav = it.nav.copy(style = MewNavStyle.ExpandingLabel),
             details = it.details.copy(hero = MewDetailsHeroStyle.CompactBanner),
             meta = it.meta.copy(layout = MewMetaLayout.Minimal),
             motion = it.motion.copy(intensity = MewMotionIntensity.Reduced),

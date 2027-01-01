@@ -93,7 +93,8 @@ internal fun MewDetailHero(style: MewDetailsHeroStyle, args: MewDetailHeroArgs) 
         MewDetailsHeroStyle.CentredLogo -> MewDetailHeroCentered(args)
         MewDetailsHeroStyle.Gallery -> MewDetailHeroGallery(args)
         MewDetailsHeroStyle.FixedBackdrop -> MewDetailHeroFixedBackdrop(args)
-        MewDetailsHeroStyle.ColorField -> MewDetailHeroColorField(args)
+        // Removed in review cycle 1: Poster split owns the colour field as its no-backdrop band.
+        MewDetailsHeroStyle.ColorField -> MewDetailHeroPosterSplit(args)
         MewDetailsHeroStyle.Magazine -> MewDetailHeroMagazine(args)
     }
 }
@@ -184,6 +185,7 @@ internal fun MewHeroTitle(
     logoWidthFraction: Float = 0.7f,
     centered: Boolean = false,
     maxLogoWidth: Dp = 420.dp,
+    fontWeight: FontWeight = FontWeight.Bold,
 ) {
     val logoUrl = meta.logo?.takeIf { preferLogo && it.isNotBlank() }
     // Never print raw provider release names ("King (2026) Hindi 480p | 720p").
@@ -206,7 +208,7 @@ internal fun MewHeroTitle(
             text = title,
             modifier = modifier,
             style = textStyle,
-            fontWeight = FontWeight.Bold,
+            fontWeight = fontWeight,
             color = color,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

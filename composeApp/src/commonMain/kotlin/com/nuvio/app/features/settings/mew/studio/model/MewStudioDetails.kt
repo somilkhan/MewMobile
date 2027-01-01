@@ -28,7 +28,7 @@ internal enum class MewDetailsHeroStyle(override val id: String) : MewStableEnum
     Gallery("gallery"),
     /** DH-07 */
     FixedBackdrop("fixed_backdrop"),
-    /** DH-08 */
+    /** DH-08 (removed in review cycle 1: renders as [PosterSplit]; kept for stored values) */
     ColorField("color_field"),
     /** DH-09 Magazine: poster as a cover with a serif masthead and cover lines */
     Magazine("magazine"),
@@ -44,6 +44,9 @@ internal fun MewDetailsHeroStyle.canonical(): MewDetailsHeroStyle = when (this) 
     MewDetailsHeroStyle.CompactBanner -> MewDetailsHeroStyle.PosterSplit
     MewDetailsHeroStyle.CentredLogo -> MewDetailsHeroStyle.Classic
     MewDetailsHeroStyle.Gallery, MewDetailsHeroStyle.FixedBackdrop -> MewDetailsHeroStyle.ImmersiveSheet
+    // Design review cycle 1: Color field was Poster split with a flat tint; it is now Poster split's
+    // no-backdrop band. Stored `color_field` keeps decoding and renders as Poster split.
+    MewDetailsHeroStyle.ColorField -> MewDetailsHeroStyle.PosterSplit
     else -> this
 }
 
@@ -53,7 +56,6 @@ internal val MEW_STUDIO_DETAILS_HEROES: List<MewDetailsHeroStyle> = listOf(
     MewDetailsHeroStyle.Cinematic,
     MewDetailsHeroStyle.PosterSplit,
     MewDetailsHeroStyle.ImmersiveSheet,
-    MewDetailsHeroStyle.ColorField,
     MewDetailsHeroStyle.Magazine,
 )
 

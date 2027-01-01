@@ -25,7 +25,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.heroStretchHeight
 import com.nuvio.app.features.details.factor
@@ -33,6 +35,7 @@ import com.nuvio.app.features.details.factor
 /**
  * DH-02 Poster split: a short backdrop band, the 2:3 poster lifted over its lower edge on the start side,
  * and the title + metadata beside it. The poster is the M7 Poster-morph target ([MewDetailHeroArgs.posterModifier]).
+ * Without a backdrop the band is the poster's colour field ([MewColorFieldBand]); stored `color_field` lands here.
  */
 @Composable
 internal fun MewDetailHeroPosterSplit(args: MewDetailHeroArgs) {
@@ -54,7 +57,13 @@ internal fun MewDetailHeroPosterSplit(args: MewDetailHeroArgs) {
                 .heroStretchHeight(bandHeight, args.stretchPx)
                 .graphicsLayer { clip = true },
         ) {
-            MewHeroBackdrop(args = args, parallax = 0.4f)
+            val backdrop = args.meta.background?.takeIf(String::isNotBlank)
+            if (backdrop != null) {
+                MewHeroBackdrop(args = args, parallax = 0.4f, imageUrl = backdrop)
+            } else {
+                // No backdrop: the poster's colour field (formerly the separate Color field hero).
+                MewColorFieldBand(args)
+            }
             Box(
                 Modifier
                     .matchParentSize()
@@ -110,11 +119,13 @@ internal fun MewDetailHeroPosterSplit(args: MewDetailHeroArgs) {
                         .padding(bottom = 2.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    // Review cycle 1: title 24sp SemiBold beside the poster, facts row 13sp.
                     MewHeroTitle(
                         meta = args.meta,
                         preferLogo = args.look.heroPreferLogo,
                         color = onBackground,
-                        textStyle = if (args.isTablet) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
+                        textStyle = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp, lineHeight = 30.sp),
+                        fontWeight = FontWeight.SemiBold,
                         maxLogoHeight = 56.dp,
                         logoWidthFraction = 0.9f,
                     )
@@ -123,6 +134,7 @@ internal fun MewDetailHeroPosterSplit(args: MewDetailHeroArgs) {
                         facts = facts.copy(genres = emptyList()),
                         look = args.look,
                         contentColor = onBackground,
+                        fontSize = 13.sp,
                     )
                     if (args.look.heroShowGenres) {
                         MewGenreLine(facts.genres, MaterialTheme.colorScheme.onSurfaceVariant)

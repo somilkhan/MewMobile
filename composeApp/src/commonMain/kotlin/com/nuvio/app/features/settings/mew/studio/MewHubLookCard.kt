@@ -33,6 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import com.nuvio.app.core.ui.LocalMewStudio
 import com.nuvio.app.core.ui.nuvio
 import nuvio.composeapp.generated.resources.*
@@ -44,6 +47,9 @@ import org.jetbrains.compose.resources.stringResource
  * right now (Default / preset / saved look / N areas changed) and one-tap presets. Fixed height so nothing
  * below it jumps when the look changes; the thumbnail cross-fades only when its look actually changes.
  */
+/** Hub hero tile: the Home hero region of the 360×640 preview (360×420dp). */
+internal const val MewHubHeroTileAspect: Float = 360f / 420f
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MewHubLookCard(isTablet: Boolean, onPageChange: (SettingsPage) -> Unit) {
@@ -70,7 +76,13 @@ internal fun MewHubLookCard(isTablet: Boolean, onPageChange: (SettingsPage) -> U
     val presetTitles = MewStudioPreset.entries.associateWith { stringResource(it.titleRes) }
     val horizontal = if (isTablet) 20.dp else 16.dp
 
-    SettingsSection(title = stringResource(Res.string.mew_hub_your_look), isTablet = isTablet) {
+    // Review cycle 1: every changed area by name, not just "N areas changed".
+    val changedAreas = remember(stored) {
+        MewStudioCategories.all.filter { it.lookKeys.isNotEmpty() && MewStudioLookOps.changedKeys(stored, it.lookKeys).isNotEmpty() }
+    }
+    val changedNames = changedAreas.map { stringResource(it.titleRes) }.distinct()
+
+    com.nuvio.app.features.settings.mew.MewHubSection(title = stringResource(Res.string.mew_hub_your_look), isTablet = isTablet) {
         SettingsGroup(isTablet = isTablet) {
             Column(Modifier.fillMaxWidth().padding(vertical = 16.dp)) {
                 Row(
@@ -81,18 +93,24 @@ internal fun MewHubLookCard(isTablet: Boolean, onPageChange: (SettingsPage) -> U
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (hero != null) {
+                        // Review cycle 1: the tile shows the hero only (its own aspect), cropped from the top
+                        // of the 9:16 Home preview instead of a shrunken full screen.
                         Box(
                             Modifier
                                 .fillMaxHeight()
-                                .aspectRatio(9f / 16f)
+                                .aspectRatio(MewHubHeroTileAspect)
+                                .clip(RoundedCornerShape(12.dp))
                                 .clickable(onClickLabel = stringResource(hero.titleRes)) { onPageChange(hero.page) },
                         ) {
                             MewStudioPreviewFrame(
                                 category = hero,
                                 shown = resolved,
                                 label = null,
-                                modifier = Modifier.fillMaxSize(),
-                                corner = 12.dp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .wrapContentHeight(Alignment.Top, unbounded = true)
+                                    .aspectRatio(9f / 16f),
+                                corner = 0.dp,
                             )
                         }
                         Spacer(Modifier.width(16.dp))
@@ -109,6 +127,15 @@ internal fun MewHubLookCard(isTablet: Boolean, onPageChange: (SettingsPage) -> U
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        if (preset == null && saved == null && changedNames.isNotEmpty()) {
+                            Text(
+                                text = changedNames.joinToString(" · "),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = tokens.colors.textPrimary.copy(alpha = 0.86f),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
                         Text(
                             text = stringResource(Res.string.settings_nuvio_enhanced_description),
                             style = MaterialTheme.typography.bodyMedium,

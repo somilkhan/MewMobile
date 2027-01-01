@@ -234,7 +234,6 @@ private val heroesWithMetaLine = setOf(
     MewDetailsHeroStyle.PosterSplit,
     MewDetailsHeroStyle.CentredLogo,
     MewDetailsHeroStyle.FixedBackdrop,
-    MewDetailsHeroStyle.ColorField,
     MewDetailsHeroStyle.ImmersiveSheet,
     MewDetailsHeroStyle.Magazine,
 )
@@ -272,7 +271,8 @@ internal fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsCo
         adjustments += MewDetailsAdjustment.FixedBackdropYieldsToBackground
     }
     if (hero in heroesNeedingBackdrop && !context.hasBackdrop) {
-        hero = MewDetailsHeroStyle.ColorField
+        // Poster split draws the poster's colour field when there is no backdrop (review cycle 1).
+        hero = MewDetailsHeroStyle.PosterSplit
         adjustments += MewDetailsAdjustment.HeroNeedsBackdrop
     }
     val mewHero = hero.takeUnless { it == MewDetailsHeroStyle.Classic }

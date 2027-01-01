@@ -61,6 +61,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.BoxWithConstraints
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.mew_studio_changed
 import nuvio.composeapp.generated.resources.mew_studio_classic
@@ -156,13 +158,18 @@ private fun <T> MewStyleCarousel(
                     Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(Res.string.mew_studio_picker_previous))
                 }
             }
+            BoxWithConstraints(Modifier.weight(1f)) {
+            val rowPadding = if (mini) 16.dp else 4.dp
+            val rowGap = if (mini) 10.dp else 12.dp
+            // Review cycle 1: full tiles are ≥140dp wide and show 2.2 per row (the 0.2 peek says "scroll").
+            val tileWidth = if (mini) shape.tileWidth else mewPickerTileWidth(maxWidth, rowPadding, rowGap)
             LazyRow(
                 state = listState,
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxWidth()
                     .selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(if (mini) 10.dp else 12.dp),
-                contentPadding = PaddingValues(horizontal = if (mini) 16.dp else 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(rowGap),
+                contentPadding = PaddingValues(horizontal = rowPadding),
             ) {
                 itemsIndexed(items, key = { _, item -> item.value.toString() }) { index, item ->
                     MewStyleTile(
@@ -171,6 +178,7 @@ private fun <T> MewStyleCarousel(
                         count = items.size,
                         selected = item.value == selected,
                         shape = shape,
+                        tileWidth = tileWidth,
                         onClick = { onSelect(item.value) },
                     ) {
                         val boxScope = this
@@ -182,6 +190,7 @@ private fun <T> MewStyleCarousel(
                         }
                     }
                 }
+            }
             }
             if (!mini) {
                 IconButton(
@@ -214,9 +223,11 @@ private fun <T> MewStyleTile(
     count: Int,
     selected: Boolean,
     shape: MewPickerTileShape,
+    tileWidth: Dp,
     onClick: () -> Unit,
     preview: @Composable BoxScope.() -> Unit,
 ) {
+    val tileHeight = shape.tileHeight * (tileWidth / shape.tileWidth)
     val tokens = MaterialTheme.nuvio
     val corner = RoundedCornerShape(if (shape.isMini) 10.dp else 14.dp)
     val ringColor by animateColorAsState(
@@ -236,7 +247,7 @@ private fun <T> MewStyleTile(
     }.joinToString(", ")
     Column(
         modifier = Modifier
-            .width(shape.tileWidth)
+            .width(tileWidth)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .semantics(mergeDescendants = true) {
                 contentDescription = spoken
@@ -250,13 +261,13 @@ private fun <T> MewStyleTile(
         var onScreen by remember { mutableStateOf(false) }
         Box(
             modifier = Modifier
-                .size(shape.tileWidth, shape.tileHeight)
+                .size(tileWidth, tileHeight)
                 .onGloballyPositioned { onScreen = mewTileOnScreen(it.boundsInWindow()) }
                 .clip(corner)
                 .background(tokens.colors.surface)
                 .alpha(if (item.needs != null) 0.55f else 1f),
         ) {
-            val scale = shape.tileWidth / shape.viewportWidth
+            val scale = tileWidth / shape.viewportWidth
             // Render budget: the tile's content bounds its images to the tile's on-screen pixels.
             val cumulative = LocalMewStudioPreviewScale.current * scale
             val bound = with(LocalDensity.current) {
@@ -312,7 +323,7 @@ private fun <T> MewStyleTile(
         }
         Text(
             text = item.label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (shape.isMini) 12.sp else 13.sp),
             color = if (selected) tokens.colors.textPrimary else tokens.colors.textMuted,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
             textAlign = TextAlign.Center,
@@ -335,6 +346,12 @@ private fun <T> MewStyleTile(
 }
 
 /** True when a tile's window bounds (already clipped by every scrolling ancestor) are non-empty. */
+/** Full picker tile width: 2.2 tiles per row in [available], never below 140dp. */
+internal fun mewPickerTileWidth(available: Dp, rowPadding: Dp, gap: Dp): Dp =
+    ((available - rowPadding * 2 - gap * 2) / 2.2f).coerceAtLeast(MewPickerMinTileWidth)
+
+internal val MewPickerMinTileWidth: Dp = 140.dp
+
 internal fun mewTileOnScreen(bounds: Rect): Boolean = bounds.width > 0f && bounds.height > 0f
 
 @Composable

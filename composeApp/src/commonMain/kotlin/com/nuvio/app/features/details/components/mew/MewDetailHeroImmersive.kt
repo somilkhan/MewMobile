@@ -19,6 +19,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.heroStretchHeight
 import com.nuvio.app.features.details.factor
@@ -29,10 +33,21 @@ import com.nuvio.app.features.details.factor
  * Scope note: the two-detent sheet behaviour of the spec needs a list fling hook in the screen; this
  * variant ships the full-bleed stage with a scroll cue instead (reported to root).
  */
+/**
+ * Review cycle 1: the stage leaves exactly the Play button (56dp), the action row (64dp) and their 16dp gaps
+ * plus the navigation inset visible on first paint: `viewport − (56 + 16 + 64 + 16) − nav inset`, never below
+ * 280dp. The Hero height knob can only shrink it (factor capped at 1).
+ */
+internal fun mewImmersiveStageHeight(viewport: Dp, navInset: Dp, factor: Float): Dp =
+    ((viewport - MewImmersiveReserve - navInset) * factor.coerceIn(0f, 1f)).coerceAtLeast(MewImmersiveMinStage)
+
+internal val MewImmersiveReserve: Dp = 56.dp + 16.dp + 64.dp + 16.dp
+internal val MewImmersiveMinStage: Dp = 280.dp
+
 @Composable
 internal fun MewDetailHeroImmersive(args: MewDetailHeroArgs) {
-    val stageHeight = ((args.viewportHeight - 120.dp) * args.look.heroHeight.factor.coerceAtMost(1f))
-        .coerceAtLeast(420.dp)
+    val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val stageHeight = mewImmersiveStageHeight(args.viewportHeight, navInset, args.look.heroHeight.factor)
     val background = args.backgroundColor
     val onBackground = MaterialTheme.colorScheme.onBackground
     val facts = rememberMewHeroFacts(args)
@@ -63,7 +78,8 @@ internal fun MewDetailHeroImmersive(args: MewDetailHeroArgs) {
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
                 .padding(horizontal = args.horizontalPadding)
-                .padding(bottom = 8.dp)
+                // Scroll chevron sits 12dp above the Play button that follows the stage.
+                .padding(bottom = 12.dp)
                 .widthIn(max = args.contentMaxWidth)
                 .graphicsLayer {
                     alpha = 1f - (args.scrollOffsetPx() / fadePx).coerceIn(0f, 1f)
@@ -91,7 +107,7 @@ internal fun MewDetailHeroImmersive(args: MewDetailHeroArgs) {
                 imageVector = Icons.Rounded.KeyboardArrowDown,
                 contentDescription = null,
                 tint = onBackground.copy(alpha = 0.6f),
-                modifier = Modifier.align(Alignment.CenterHorizontally).size(28.dp),
+                modifier = Modifier.align(Alignment.CenterHorizontally).size(24.dp),
             )
         }
     }

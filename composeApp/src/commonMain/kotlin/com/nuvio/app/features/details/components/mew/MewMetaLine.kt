@@ -68,7 +68,8 @@ internal fun mewMetaFacts(
 ): MewMetaFacts {
     val isSeriesLike = meta.mewIsSeriesLike()
     return MewMetaFacts(
-        release = formatMetaReleaseLineForDetails(meta),
+        // Review X3: ranges use an en dash without spaces ("2008–2013"), never "2008 - 2013".
+        release = formatMetaReleaseLineForDetails(meta)?.let(MewMetaFormat::normalizeYearRange),
         runtime = formatRuntimeForDisplay(meta.runtime)?.let { MewRuntime(it, null) },
         seasons = if (isSeriesLike) {
             meta.videos.mapNotNull { it.season?.takeIf { s -> s > 0 } }.distinct().size.takeIf { it > 0 }
@@ -127,6 +128,7 @@ internal fun MewMetaLine(
     contentColor: Color = MaterialTheme.colorScheme.onBackground,
     includeGenres: Boolean = true,
     centered: Boolean = false,
+    fontSize: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified,
 ) {
     if (facts.isEmpty) return
     val seasonsLabel = facts.seasons?.let { stringResource(Res.string.details_total_seasons, it) }
@@ -134,7 +136,7 @@ internal fun MewMetaLine(
     val imdbLabel = facts.imdb?.let { stringResource(Res.string.mew_details_imdb_score, it) }
     val baseStyle = MaterialTheme.typography.bodyMedium.let {
         if (look.metaTabularNumbers) it.copy(fontFeatureSettings = "tnum") else it
-    }
+    }.let { if (fontSize != androidx.compose.ui.unit.TextUnit.Unspecified) it.copy(fontSize = fontSize) else it }
     val muted = contentColor.copy(alpha = 0.74f)
     val horizontal = if (centered) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp)
     val genres = if (includeGenres) facts.genres else emptyList()
@@ -142,7 +144,7 @@ internal fun MewMetaLine(
 
     when (style) {
         MewMetaLayout.Classic, MewMetaLayout.DotLine -> {
-            // Each fact is kept whole (no-break spaces), so a wrap never splits "IMDb 9.0" or "2008 - 2013".
+            // Each fact is kept whole (no-break spaces), so a wrap never splits "IMDb 9.0" or "2008–2013".
             val line = MewMetaFormat.join(
                 (mewMetaPrimaryParts(facts, seasonsLabel, episodesLabel) +
                     listOfNotNull(facts.age, imdbLabel) + genres).map { it.replace(' ', '\u00A0') },
@@ -290,7 +292,7 @@ private fun MewIconFact(
     }
 }
 
-/** Genre line for heroes (DK-04): `Drama | Thriller`. */
+/** Genre line for heroes (DK-04): `Drama · Thriller` (review X3: "·" everywhere, same style as the fact row). */
 @Composable
 internal fun MewGenreLine(
     genres: List<String>,
@@ -300,7 +302,7 @@ internal fun MewGenreLine(
 ) {
     if (genres.isEmpty()) return
     Text(
-        text = genres.joinToString("  |  "),
+        text = genres.joinToString(" · "),
         modifier = if (centered) modifier.fillMaxWidth() else modifier,
         style = MaterialTheme.typography.labelLarge,
         color = color,

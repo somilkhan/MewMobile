@@ -49,6 +49,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.core.diagnostics.CrashDiagnostics
@@ -445,6 +458,42 @@ internal object MewHubNotice {
 internal fun mewHubStudioPages(): List<SettingsPage> =
     MewStudioCategories.all.filter(MewStudioAvailability::isPageAvailable).map { it.page }
 
+/** Floating nav pill height the hub reserves under its last group. */
+internal val MewHubPillHeight: Dp = 64.dp
+
+internal fun mewHubBottomClearance(navInset: Dp): Dp = MewHubPillHeight + 16.dp + navInset
+
+/** Hub section: Mew header (14sp SemiBold, 90% white) on the card's 16dp (tablet 20dp) inset. */
+@Composable
+internal fun MewHubSection(
+    title: String,
+    isTablet: Boolean,
+    actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
+) {
+    androidx.compose.foundation.layout.Column {
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .padding(horizontal = if (isTablet) 20.dp else 16.dp),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = title,
+                modifier = Modifier.semantics { heading() },
+                style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, lineHeight = 20.sp),
+                fontWeight = FontWeight.SemiBold,
+                color = Color.White.copy(alpha = 0.9f),
+            )
+            androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+        }
+        Spacer(Modifier.height(if (isTablet) 12.dp else 8.dp))
+        content()
+    }
+}
+
 /** Hub as keyed lazy items: notice, "Your look" card, then one item per group. */
 internal fun LazyListScope.mewSettingsHubItems(
     isTablet: Boolean,
@@ -469,6 +518,10 @@ internal fun LazyListScope.mewSettingsHubItems(
                 onMarkAllSeen = onMarkAllSeen,
             )
         }
+    }
+    // Review cycle 1: the last group scrolls clear of the floating pill (pill + 16dp + nav inset).
+    item(key = "mew_hub_bottom_clearance") {
+        Spacer(Modifier.height(mewHubBottomClearance(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())))
     }
 }
 
@@ -495,31 +548,23 @@ private fun MewHubGroupItem(
         ?: return
     var confirmReset by remember { mutableStateOf(false) }
 
-    SettingsSection(
+    // Review cycle 1: one "New" marker per row only (no "3 new" count, no changed dot); header 14sp
+    // SemiBold at 90% white on the 16dp card inset; "Mark all seen" is a 14sp text button.
+    MewHubSection(
         title = stringResource(group.id.titleRes),
         isTablet = isTablet,
         actions = {
-            if (group.newCount > 0) {
-                Text(
-                    text = pluralStringResource(
-                        Res.plurals.mew_settings_new_feature_count,
-                        group.newCount,
-                        group.newCount,
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.nuvio.colors.accent,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
             if (groupId == MewHubGroupId.Look && settings.hasNewFeatures) {
-                if (group.newCount > 0) androidx.compose.foundation.layout.Spacer(Modifier.size(12.dp))
-                NuvioActionLabel(
-                    text = stringResource(Res.string.nuvio_enhanced_mark_all_seen),
-                    modifier = Modifier
-                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                        .wrapContentHeight(Alignment.CenterVertically),
+                TextButton(
                     onClick = onMarkAllSeen,
-                )
+                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.nuvio_enhanced_mark_all_seen),
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+                        color = MaterialTheme.nuvio.colors.accent,
+                    )
+                }
             }
         },
     ) {
@@ -590,8 +635,6 @@ private fun MewHubEntryRow(
                 MewStudioSettingsRepository.ensureLoaded()
                 MewStudioSettingsRepository.uiState
             }.collectAsStateWithLifecycle()
-            val changed = hosted != null && hosted.lookKeys.isNotEmpty() &&
-                MewStudioLookOps.changedKeys(studio, hosted.lookKeys).isNotEmpty()
             val studioSummary = hosted?.summary(resolved)
             SettingsNavigationRow(
                 title = stringResource(entry.section.page.titleRes),
@@ -601,11 +644,7 @@ private fun MewHubEntryRow(
                 icon = entry.section.icon,
                 isTablet = isTablet,
                 highlighted = entry.newCount > 0,
-                trailingContent = if (changed) {
-                    { MewHubChangedDot() }
-                } else {
-                    null
-                },
+                trailingContent = null,
                 onClick = { onPageChange(entry.section.page) },
             )
         }
@@ -616,19 +655,13 @@ private fun MewHubEntryRow(
                 MewStudioSettingsRepository.ensureLoaded()
                 MewStudioSettingsRepository.uiState
             }.collectAsStateWithLifecycle()
-            val changed = category != null && category.lookKeys.isNotEmpty() &&
-                MewStudioLookOps.changedKeys(studio, category.lookKeys).isNotEmpty()
             SettingsNavigationRow(
                 title = category?.let { stringResource(it.titleRes) } ?: stringResource(entry.page.titleRes),
                 description = category?.let { it.summary(resolved) ?: stringResource(it.descriptionRes) },
                 icon = category?.icon ?: Icons.Rounded.Palette,
                 isTablet = isTablet,
                 highlighted = entry.newCount > 0,
-                trailingContent = if (changed) {
-                    { MewHubChangedDot() }
-                } else {
-                    null
-                },
+                trailingContent = null,
                 onClick = { onPageChange(entry.page) },
             )
         }
@@ -666,16 +699,6 @@ private fun MewHubEntryRow(
             )
         }
     }
-}
-
-@Composable
-private fun MewHubChangedDot() {
-    val accent = MaterialTheme.nuvio.colors.accent
-    androidx.compose.foundation.layout.Box(
-        modifier = Modifier
-            .size(8.dp)
-            .background(accent, CircleShape),
-    )
 }
 
 @Composable

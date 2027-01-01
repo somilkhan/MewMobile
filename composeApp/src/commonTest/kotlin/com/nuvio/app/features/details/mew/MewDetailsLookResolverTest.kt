@@ -46,9 +46,9 @@ class MewDetailsLookResolverTest {
     }
 
     @Test
-    fun heroWithoutBackdropFallsBackToColorField() {
+    fun heroWithoutBackdropFallsBackToPosterSplitColourField() {
         val r = resolveMewDetailsRender(MewDetailsLook(hero = MewDetailsHeroStyle.PosterSplit), phone.copy(hasBackdrop = false))
-        assertEquals(MewDetailsHeroStyle.ColorField, r.hero)
+        assertEquals(MewDetailsHeroStyle.PosterSplit, r.hero)
         assertTrue(r.heroOwnsMeta)
     }
 

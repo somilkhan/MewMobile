@@ -73,6 +73,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.ui.FloatingNavigationItem
 import com.nuvio.app.core.ui.LocalMewStudio
 import com.nuvio.app.core.ui.MewNavPillBehavior
@@ -98,6 +99,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val NavBarHeight = 60.dp
 private val NavOrbSize = 56.dp
+internal val MewSplitNavOrbGap = 8.dp
 
 /** Detached items for the split variants. Search is matched by its upstream drawable, profile by its custom content. */
 internal fun List<FloatingNavigationItem>.mewSearchIndex(): Int = indexOfFirst { it.drawable == Res.drawable.sidebar_search }
@@ -284,7 +286,11 @@ private fun NavSlot(item: FloatingNavigationItem, modifier: Modifier, showLabel:
             if (showLabel) {
                 Text(
                     item.label,
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (item.selected) FontWeight.SemiBold else FontWeight.Normal),
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        lineHeight = 14.sp,
+                        fontWeight = if (item.selected) FontWeight.SemiBold else FontWeight.Medium,
+                    ),
                     color = tint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -489,9 +495,10 @@ private fun SplitNav(items: List<FloatingNavigationItem>, detachedIndex: Int, mo
         return
     }
     val rest = items.filterIndexed { index, _ -> index != detachedIndex }
-    Row(modifier.widthIn(max = 480.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    // Review cycle 1: an 11sp Medium label under every tab icon (items ≥ 48×48dp), search orb 56dp, 8dp gap.
+    Row(modifier.widthIn(max = 480.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(MewSplitNavOrbGap), verticalAlignment = Alignment.CenterVertically) {
         if (detachedFirst) DetachedOrb(detached)
-        NavPill(rest, Modifier.weight(1f), showLabels = false, indicator = NavIndicator.Thumb)
+        NavPill(rest, Modifier.weight(1f), showLabels = true, indicator = NavIndicator.Thumb)
         if (!detachedFirst) DetachedOrb(detached)
     }
 }

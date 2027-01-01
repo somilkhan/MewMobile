@@ -110,7 +110,15 @@ internal object MewStudioLooks {
  */
 internal object MewStudioMigrations {
     const val UNIFIED_HUB: Int = 1
-    const val CURRENT: Int = UNIFIED_HUB
+
+    /**
+     * Level 2 (design review cycle 1): removed styles are rewritten to their successor so the stored look
+     * says what the screen shows: hero Feature card (`split_spotlight`) → 3D carousel, details Color field →
+     * Poster split (which now owns the colour field as its no-backdrop band), nav Docked bar / Minimal
+     * underline → Expanding label. Reading old ids keeps working through `canonical()` either way.
+     */
+    const val REVIEW_CYCLE_1: Int = 2
+    const val CURRENT: Int = REVIEW_CYCLE_1
 
     fun migrate(settings: MewStudioSettings, legacy: NuvioEnhancedSettingsUiState): MewStudioSettings {
         var next = settings
@@ -118,10 +126,27 @@ internal object MewStudioMigrations {
             val size = if (!legacy.livePreviewEnabled) MewPreviewSize.Collapsed else next.ui.previewSize
             next = next.copy(ui = next.ui.copy(previewSize = size, migrationLevel = UNIFIED_HUB))
         }
+        if (next.ui.migrationLevel < REVIEW_CYCLE_1) {
+            next = migrateReviewCycle1(next).let { it.copy(ui = it.ui.copy(migrationLevel = REVIEW_CYCLE_1)) }
+        }
         return next
     }
 
     fun needsMigration(settings: MewStudioSettings): Boolean = settings.ui.migrationLevel < CURRENT
+
+    fun migrateReviewCycle1(settings: MewStudioSettings): MewStudioSettings {
+        var next = settings
+        if (next.hero.style == MewHeroStyle.SplitSpotlight) {
+            next = next.copy(hero = next.hero.copy(style = MewHeroStyle.PeekCarousel))
+        }
+        if (next.details.hero == MewDetailsHeroStyle.ColorField) {
+            next = next.copy(details = next.details.copy(hero = MewDetailsHeroStyle.PosterSplit))
+        }
+        if (next.nav.style == MewNavStyle.MinimalUnderline) {
+            next = next.copy(nav = next.nav.copy(style = MewNavStyle.ExpandingLabel))
+        }
+        return next
+    }
 }
 
 private fun mewNowMillis(): Long = runCatching { GMTDate().timestamp }.getOrDefault(0L)

@@ -26,6 +26,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -105,27 +108,30 @@ internal fun MewHomeStudioPosterCard(
                 MewCardProgress(item)
             }
         }
-        // Art only: no visible labels; the title stays available to TalkBack via the image description.
-        MewCardStyle.ArtOnly -> Box(modifier.width(width)) {
+        // Art only: no visible labels; the card node carries the sanitised title for TalkBack (review R: the
+        // uiautomator dump must show it on the card, not only on a nested image).
+        MewCardStyle.ArtOnly -> Box(
+            modifier.width(width).semantics(mergeDescendants = true) { contentDescription = item.mewDisplayName },
+        ) {
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
                 MewCardProgress(item)
             }
         }
-        // HC-07 Backdrop: wide 16:9 backdrop, logo (or title) on a left scrim; uses the landscape art
-        // whatever the poster-shape setting is.
+        // HC-07 Backdrop: wide 16:9 backdrop, logo (or title) at the bottom-left over a 0→80% black gradient on
+        // the lower half (no flat dim); title 14sp SemiBold, 12dp inset, 12dp corners (review cycle 1).
         MewCardStyle.BackdropTitle -> Box(modifier.width(width)) {
             val wide = item.mewLandscapeUrl() ?: imageUrl
-            MewCardArt(item, wide, fallbackImageUrl, NuvioPosterShape.Landscape, cardShape, onClick, onLongClick, radius) {
+            MewCardArt(item, wide, fallbackImageUrl, NuvioPosterShape.Landscape, BackdropCardShape, onClick, onLongClick, MewBackdropCardRadius) {
                 Box(Modifier.matchParentSize().background(BackdropScrim))
                 if (!hideLabels) {
-                    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(0.72f).padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(0.78f).padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         MewHeroTitle(
                             item,
                             com.nuvio.app.features.settings.MewTitleDisplay.LogoWhenAvailable,
                             maxLogoHeight = 34.dp,
                             maxLogoWidth = 140.dp,
-                            textStyle = MaterialTheme.typography.titleSmall,
+                            textStyle = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold),
                         )
                         if (subline != null) Text(subline, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.78f), maxLines = 1)
                     }
@@ -134,34 +140,39 @@ internal fun MewHomeStudioPosterCard(
                 MewCardProgress(item)
             }
         }
-        // HC-06 Meta line: title plus a single shared-formatter metadata line under the art.
+        // HC-06 Meta line: title, then `2026 · IMDb 6.5` 12sp at 60% white, 2dp under the title (review cycle 1).
         MewCardStyle.MetaLine -> Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
                 MewCardProgress(item)
             }
             if (!hideLabels) {
-                Text(item.mewDisplayName, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = tokens.colors.textPrimary, maxLines = knobs.titleLines, overflow = TextOverflow.Ellipsis)
-                val tokensLine = item.mewMetaTokens(maxGenres = 1).filter {
-                    when (it.kind) {
-                        MewMetaToken.Kind.Year -> knobs.showYear
-                        MewMetaToken.Kind.Rating -> knobs.showRating
-                        MewMetaToken.Kind.Runtime, MewMetaToken.Kind.Seasons -> true
-                        else -> false
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(item.mewDisplayName, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = tokens.colors.textPrimary, maxLines = knobs.titleLines, overflow = TextOverflow.Ellipsis)
+                    val line = mewMetaLineCardLine(item.mewMetaTokens(maxGenres = 0), knobs.showYear, knobs.showRating)
+                    if (line.isNotEmpty()) {
+                        Text(line, style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 16.sp), color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                }
-                    .map { it.displayLabel() }
-                if (tokensLine.isNotEmpty()) {
-                    Text(MewMetaFormat.join(tokensLine.take(3), MewMetaSeparator.Dot), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
     }
 }
 
-private val BackdropScrim = Brush.horizontalGradient(
-    0f to Color.Black.copy(alpha = 0.78f),
-    0.7f to Color.Transparent,
+/** Meta line card second line: year then IMDb score, "·" separated (`2026 · IMDb 6.5`). */
+internal fun mewMetaLineCardLine(tokens: List<MewMetaToken>, showYear: Boolean, showRating: Boolean): String {
+    val year = tokens.firstOrNull { it.kind == MewMetaToken.Kind.Year }?.label?.takeIf { showYear }
+    val rating = tokens.firstOrNull { it.kind == MewMetaToken.Kind.Rating }?.label?.takeIf { showRating }?.let { "IMDb $it" }
+    return MewMetaFormat.join(listOf(year, rating), MewMetaSeparator.Dot)
+}
+
+internal val MewBackdropCardRadius = 12.dp
+private val BackdropCardShape = RoundedCornerShape(MewBackdropCardRadius)
+
+private val BackdropScrim = Brush.verticalGradient(
+    0f to Color.Transparent,
+    0.5f to Color.Transparent,
+    1f to Color.Black.copy(alpha = 0.8f),
 )
 
 // Long soft scrim (starts at 35 %) so the caption reads without a visible band edge.

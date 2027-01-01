@@ -91,6 +91,9 @@ internal object MewMetaFormat {
         return yearRegex.find(text)?.value
     }
 
+    /** A details release line with its range normalised by [yearRange]; text without a year stays as is. */
+    fun normalizeYearRange(release: String): String = yearRange(release) ?: release
+
     /** Positive IMDb-style score as "7.8", or null. */
     fun score(raw: String?): String? = raw?.trim()?.toDoubleOrNull()?.takeIf { it > 0.0 }?.let(::oneDecimal)
 

@@ -275,7 +275,7 @@ internal val MEW_STUDIO_NAV_STYLES: List<MewNavStyle> = listOf(
     // Premium pass: Icon dock, Side rail and Orb are retired through [MewNavStyle.canonical].
     MewNavStyle.ExpandingLabel,   // Expanding: icons, selected grows into icon + label
     MewNavStyle.SplitSearch,      // Split: tab pill + detached search orb
-    MewNavStyle.MinimalUnderline, // Docked bar: full-width bar on the bottom edge
+    // Review cycle 1: Docked bar (Minimal underline) removed; stored ids render as Expanding label.
 )
 
 /** Nav styles rendered by the Studio nav (canonical or merged). */
