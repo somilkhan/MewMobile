@@ -14,6 +14,7 @@ to commit messages, `docs/upstream-merges/` or a `notes/` branch. Last updated: 
 | `integrate/ai-engineering` | AI-engineering environment + upstream tooling | `AGENTS.md`, pointer files, `.agents/`, `docs/{adr,agents,architecture,upstream}`, `specs/`, `scripts/upstream/`, `scripts/check_repo_hygiene.py`, `upstream-sync.yml`, `repo-hygiene.yml` | Ready for review |
 | `upstream/sync-20261230` | Upstream cherry-picks (11 bug fixes) on `enhanced`; record in `docs/upstream-merges/upstream-sync-20261230.md` there | upstream-owned files only | Ready for review; not merged. Only CI failure is the pre-existing `CloudStreamMatchTest` also red on `enhanced` |
 | `upstream/verify-20261230` | CI-only: `upstream/sync-20261230` merged into `integrate/cloudstream-repair` @ `ef3b7140e` | none | Never merge; delete after review |
+| `feature/cs3-addon-metadata` | CloudStream metadata engineer: opt-in add-on metadata for CS3 details + Home hero (PR #108, issue #107) | `*/mew/MewCloudStreamAddonMetadata*`, `home/mew/MewCloudStreamHeroMetadata.kt`, the add-on metadata toggle in `plugins/CloudStreamSettingsSection.kt` | Draft PR; host tests + APK in CI, device test pending |
 | `notes/cloudstream-repair` | Transient repair logs/screenshots | `RECORD.md`, `reviews/` | Never merge |
 
 Protected/active CloudStream globs for upstream evaluation: `scripts/upstream/areas.json` (`protected`).

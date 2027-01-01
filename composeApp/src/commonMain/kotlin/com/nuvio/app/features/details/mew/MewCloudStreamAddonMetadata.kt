@@ -44,6 +44,7 @@ import com.nuvio.app.features.cloudstream.CloudStreamRouteData
 import com.nuvio.app.features.cloudstream.normalizeCloudStreamExternalId
 import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.features.cloudstream.toMetaDetails
+import com.nuvio.app.features.home.rememberCloudStreamHomeCopy
 import com.nuvio.app.features.tmdb.TmdbMetadataService
 import com.nuvio.app.features.tmdb.TmdbService
 import com.nuvio.app.features.tmdb.TmdbSettingsRepository
@@ -571,8 +572,9 @@ internal fun MewCloudStreamMetadataSourceLine(meta: MetaDetails, modifier: Modif
     val sources by MewCloudStreamAddonMetadata.sources.collectAsStateWithLifecycle()
     if (!enabled) return
     val source = sources[meta.id] ?: return
+    val copy = rememberCloudStreamHomeCopy()
     Text(
-        text = "Metadata: $source",
+        text = copy.addonMetadataSource(source),
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.nuvio.colors.textSecondary,
         modifier = modifier

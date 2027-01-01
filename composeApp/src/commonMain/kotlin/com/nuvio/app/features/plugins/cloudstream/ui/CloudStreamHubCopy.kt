@@ -44,6 +44,8 @@ internal class CloudStreamHubCopy private constructor(
     } else {
         "Shows names, artwork and plots from your meta add-ons or TMDB; playback and episodes stay on CloudStream."
     }
+    fun addonMetadataSource(source: String): String =
+        if (turkish) "Meta veri: $source" else "Metadata: $source"
     val hideNsfwTitle: String = if (turkish) "NSFW eklentileri gizle" else "Hide NSFW extensions"
     val hideNsfwDescription: String = if (turkish) {
         "Yetişkin (NSFW) içerik sunan eklentileri listelerden gizler ve kurulu olanları Ana Sayfa, arama ve kaynaklardan uzak tutar. Bu profil için kaydedilir."

@@ -13,6 +13,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubCopy
+import com.nuvio.app.features.settings.AppLanguage
 
 class MewCloudStreamAddonMetadataTest {
     private val providerId = "https://example.com/repo.json#MoviesDrive"
@@ -231,5 +233,11 @@ class MewCloudStreamAddonMetadataTest {
         assertEquals(MewCloudStreamExternalId(null, 278), cloudStreamExternalIdOf("null", "278"))
         assertNull(cloudStreamExternalIdOf("", "abc"))
         assertEquals("tmdb:278", cloudStreamExternalIdOf(null, "tmdb:278")?.lookupId)
+    }
+
+    @Test
+    fun metadataSourceLineIsLocalized() {
+        assertEquals("Metadata: Cinemeta", CloudStreamHubCopy.forLanguage(AppLanguage.ENGLISH).addonMetadataSource("Cinemeta"))
+        assertEquals("Meta veri: Cinemeta", CloudStreamHubCopy.forLanguage(AppLanguage.TURKISH).addonMetadataSource("Cinemeta"))
     }
 }
