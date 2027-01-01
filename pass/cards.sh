@@ -9,7 +9,7 @@ for n in re.findall(r'<node [^>]*>',s):
   if d and H*0.2<y<H*0.85: print('  desc:',d[:120])
 P
   cp u.xml $O/card_art_only_uidump.xml; }
-  [ $c = meta_line ] && { toend; s card_meta_line_end; }; done
+  [ $c = meta_line ] && { toend; sv card_meta_line_end "Home source"; }; done
 setp nav.style=expanding_label >/dev/null; home0 5; sv nav_expanding_home "Home source"
 anim0 0; tq "Search" $((H*80/100)); sleep 1.5; s nav_expanding_search_a0; tq "Library" $((H*80/100)); sleep 1.5; s nav_expanding_library_a0; tq "Home" $((H*80/100)); sleep 1.5; s nav_expanding_home_a0; anim0 1
 setp nav.style=split_search >/dev/null; home0 5; sv nav_split_search "Home source"

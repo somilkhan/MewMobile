@@ -10,4 +10,4 @@ for kv in sys.argv[2:]:
 enc=html.escape(json.dumps(d,separators=(',',':')),quote=True)
 if m: s=s[:m.start(2)]+enc+s[m.end(2):]
 else: s=s.replace('</map>','    <string name="mew_studio_payload_1">'+enc+'</string>\n</map>')
-open(f,'w').write(s); print(json.dumps({k:d.get(k) for k in ('hero','cards','nav')})[:300], json.dumps(d.get('details',{}))[:120])
+open(f,'w').write(s); print(json.dumps({k:d.get(k) for k in ('hero','cards','nav','rows')})[:400], json.dumps(d.get('details',{}))[:120])

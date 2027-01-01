@@ -22,16 +22,15 @@ legacy(){ case $1 in
   poster_art) sete originalNuvioHeroBannerEnabled=false posterArtHeroEnabled=true streamingShowcaseHeroEnabled=false >/dev/null;;
   showcase) sete originalNuvioHeroBannerEnabled=false posterArtHeroEnabled=false streamingShowcaseHeroEnabled=true >/dev/null;; esac
   setp hero.style=classic >/dev/null; }
-# cold start to Home, settle $1 s; Home restores its scroll offset so scroll to top (dn), then close any player that a drag opened
 # close a player / mini player left from an earlier session (never shoot over one)
 unplayer(){ dump; if grep -qE 'content-desc="(Close player|Player buttons|Lock player)"' u.xml; then echo "PLAYER-open -> back" | tee -a $L; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dump; fi
   grep -q 'content-desc="Close mini player"' u.xml && { echo "MINI-close" | tee -a $L; tapx "Close mini player" >/dev/null; sleep 1.5; }; }
-# cold start to Home, settle $1 s; Home restores its scroll offset so scroll to top (dn), then close any player that a drag opened
+# cold start to Home, settle $1 s; Home restores its scroll offset so scroll to top with slow drags (totop), then close any player left open
 # scroll Home to the top without dragging on the hero: stop as soon as "Continue Watching" sits in the lower half (hero above it)
 totop(){ local k y; for k in 1 2 3 4 5 6; do dump; y=$(python3 -c "
 import re,sys
 s=open('u.xml').read(); m=re.search(r'text=\"Continue Watching\"[^>]*bounds=\"\[\d+,(\d+)\]',s); print(m.group(1) if m else -1)"); [ "$y" -gt $((H*35/100)) ] && return 0
-  adb shell input swipe $((W/2)) $((H*45/100)) $((W/2)) $((H*95/100)) 350; sleep 1; done; echo "TOTOP-unsure y=$y" >> $L; }
+  adb shell input swipe $((W/2)) $((H*45/100)) $((W/2)) $((H*95/100)) 600; sleep 1; done; echo "TOTOP-unsure y=$y" >> $L; }
 home0(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; unplayer; totop; sleep 1; }
 # hero text (meta rows) for the log: every text node in the top 55% of the screen
 herotxt(){ dump; python3 - "$1" $H <<'P' >> $L
@@ -46,9 +45,11 @@ print('HERO(dump <=3s after shot)',sys.argv[1],' | '.join(x.replace('\n',' ')[:9
 P
 }
 # shoot N hero pages (swipe left between pages), logging the hero text of each
-heropages(){ local k; for k in $(seq 1 ${2:-3}); do s ${1}_p$k; herotxt ${1}_p$k; adb shell input swipe $((W*85/100)) $((H*28/100)) $((W*12/100)) $((H*28/100)) 250; sleep 3; done; }
+heropages(){ local k; for k in $(seq 1 ${2:-3}); do s ${1}_p$k; herotxt ${1}_p$k; adb shell input swipe $((W*85/100)) $((H*28/100)) $((W*12/100)) $((H*28/100)) 500; sleep 3; done; }
 # fling to the end of Home (last row above the pill)
-toend(){ local k; for k in $(seq 1 14); do adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*15/100)) 120; sleep 0.4; done; sleep 3; }
+# scroll to the end of Home with slow drags (fast <=200ms swipes register as taps on this emulator and opened details/player);
+# stop when two consecutive dumps are identical
+toend(){ local k a b=""; for k in $(seq 1 24); do adb shell input swipe $((W/2)) $((H*80/100)) $((W/2)) $((H*25/100)) 700; sleep 0.8; [ $k -lt 6 ] && continue; dump; a=$(md5sum < u.xml); [ "$a" = "$b" ] && break; b=$a; done; sleep 2; echo "TOEND drags=$k" >> $L; }
 # first card below the first row header ("Home" CloudStream row)
 homecard(){ dump; y=$(python3 -c "
 import re;s=open('u.xml').read()
