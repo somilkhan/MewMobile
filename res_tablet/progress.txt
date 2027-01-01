@@ -49,3 +49,23 @@ SUMMARY PASS chunk=cards dev=tablet commit=43eae108a apk_run=53194731154 shots=9
 SUMMARY PASS chunk=rows dev=tablet commit=43eae108a apk_run=53194731154 shots=110 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
 22:26:52 start details 
 SUMMARY FAIL chunk=details dev=tablet commit=43eae108a apk_run=53194731154 shots=124 zero_byte=0 failed=0 wrong_screen=4 anr=0 app_fatal=0 tool_fatal=0
+22:43:08 apk 53210502292 in_progress/
+22:44:08 apk 53210502292 in_progress/
+22:45:09 apk 53210502292 in_progress/
+22:46:09 apk 53210502292 in_progress/
+22:47:10 apk 53210502292 in_progress/
+22:48:10 apk 53210502292 in_progress/
+22:49:10 apk 53210502292 in_progress/
+22:50:11 apk 53210502292 in_progress/
+22:51:11 apk 53210502292 in_progress/
+22:52:11 apk 53210502292 in_progress/
+22:53:12 apk 53210502292 in_progress/
+22:54:12 apk 53210502292 in_progress/
+22:55:13 apk 53210502292 in_progress/
+22:56:13 apk 53210502292 in_progress/
+22:57:14 apk 53210502292 in_progress/
+22:58:14 apk 53210502292 in_progress/
+22:59:14 apk 53210502292 in_progress/
+23:00:15 apk 53210502292 completed/success
+23:00:15 start studio 
+SUMMARY PASS chunk=studio dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=19 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0

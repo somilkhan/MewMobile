@@ -1,39 +1,39 @@
 RELAUNCH emulator on -gpu guest
-REVIVE gpu=guest mem=4096 21:09:50
-BOOTED 21:10:35
+REVIVE gpu=guest mem=4096 23:00:22
+BOOTED 23:01:08
 W=1600 H=2560 dens=Override density: 320
-art=18426335068
-total 271284
-drwxr-xr-x  2 runner runner      4096 Jan  1 21:10 .
-drwxrwxrwt 15 root   root        4096 Jan  1 21:10 ..
--rw-r--r--  1 runner runner 277785131 Jan  1 21:09 androidApp-full-debug.apk
+art=18430952280
+total 271288
+drwxr-xr-x  2 runner runner      4096 Jan  1 23:01 .
+drwxrwxrwt 15 root   root        4096 Jan  1 23:01 ..
+-rw-r--r--  1 runner runner 277786939 Jan  1 22:59 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
-/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 10.2 MB/s (1002324 bytes in 0.094s)
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 5.8 MB/s (1002324 bytes in 0.164s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 restored uid=10192
-== studio dev=tablet size=1600x2560 dens=320 commit=43eae108a apk_run=53194731154 versionName=1.2.0 lastUpdateTime=2027-01-0121:10:57  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 7.6 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 39.1 MB/s (3887 bytes in 0.000s)
+== studio dev=tablet size=1600x2560 dens=320 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:32  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 11.0 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 50.4 MB/s (3887 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 34.0 MB/s (3887 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 40.5 MB/s (3887 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 45.7 MB/s (3887 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 44.8 MB/s (3887 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 34.6 MB/s (3887 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 41.6 MB/s (3887 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
@@ -41,11 +41,11 @@ SELinux: Loaded file context from:
 tq 'Profile' at 1305 2480
 tq 'System' at 195 1004
 tq 'Mew Studio' at 880 934
-shot hub_1 (362609B)
-shot hub_2 (352664B)
-shot hub_3 (352664B)
-shot hub_end (352664B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 42.9 MB/s (3831 bytes in 0.000s)
+shot hub_1 (396646B)
+shot hub_2 (386736B)
+shot hub_3 (386736B)
+shot hub_end (386736B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 36.4 MB/s (3831 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
@@ -54,15 +54,15 @@ tq 'Profile' at 1305 2480
 tq 'System' at 195 1004
 tq 'Mew Studio' at 880 934
 tq 'Details page' at 883 1534
-shot studio_details_0 (839989B)
-shot studio_details_cmp_split_off (839989B)
-shot studio_details_cmp_split_on (1035316B)
-shot studio_details_cmp_split_off2 (839989B)
-shot studio_details_s1 (857057B)
-shot studio_details_s2 (750499B)
-shot studio_details_s3 (725563B)
-shot studio_details_s4 (834451B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 52.7 MB/s (3827 bytes in 0.000s)
+shot studio_details_0 (737095B)
+shot studio_details_cmp_split_off (737095B)
+shot studio_details_cmp_split_on (908758B)
+shot studio_details_cmp_split_off2 (737095B)
+shot studio_details_s1 (752822B)
+shot studio_details_s2 (657232B)
+shot studio_details_s3 (619651B)
+shot studio_details_s4 (728194B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 31.2 MB/s (3827 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
@@ -71,24 +71,24 @@ tq 'Profile' at 1305 2480
 tq 'System' at 195 1004
 tq 'Mew Studio' at 880 934
 tq 'Hero banner' at 883 1385
-shot studio_hero_0 (576440B)
-shot studio_hero_cmp_held (592048B)
-shot studio_hero_cmp_released (576440B)
-shot studio_hero_cmp_split_off (576440B)
-shot studio_hero_cmp_split_on (744942B)
-shot studio_hero_cmp_split_off2 (576284B)
+shot studio_hero_0 (603074B)
+shot studio_hero_cmp_held (619960B)
+shot studio_hero_cmp_released (603074B)
+shot studio_hero_cmp_split_off (603074B)
+shot studio_hero_cmp_split_on (728665B)
+shot studio_hero_cmp_split_off2 (603391B)
 NX=1472 1369
-shot studio_hero_pick1 (593854B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 30.1 MB/s (3886 bytes in 0.000s)
+shot studio_hero_pick1 (619459B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 30.7 MB/s (3886 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 43.9 MB/s (3886 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 28.9 MB/s (3886 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
-SUMMARY PASS chunk=studio dev=tablet commit=43eae108a apk_run=53194731154 shots=19 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
+SUMMARY PASS chunk=studio dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=19 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 EXIT=0
