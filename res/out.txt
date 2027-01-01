@@ -1,47 +1,45 @@
 W=1080 H=2400 dens=Physical density: 420
-== heroes2 dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 8.6 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.5 MB/s (4033 bytes in 0.000s)
+== heroes3 dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 9.1 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 33.8 MB/s (4033 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 40.5 MB/s (4033 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 41.6 MB/s (4033 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 48.9 MB/s (4039 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 50.1 MB/s (4036 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot a0_peek_carousel_0s (2234050B)
-shot a0_peek_carousel_8s (2234049B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 32.4 MB/s (4035 bytes in 0.000s)
+shot hero_logo_stage (1680380B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 57.5 MB/s (4032 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-WRONG-SCREEN a0_filmstrip_0s missing /Home source/
-WRONG-SCREEN a0_filmstrip_8s missing /Home source/
-/tmp/es.xml: 1 file pushed, 0 skipped. 36.6 MB/s (4033 bytes in 0.000s)
+shot hero_mosaic (1889048B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 36.7 MB/s (4039 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot hero_marquee (1738812B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.8 MB/s (4035 bytes in 0.000s)
+shot hero_logo_collapse (1681259B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 30.8 MB/s (4038 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot hero_editorial (2018895B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 18.5 MB/s (4033 bytes in 0.000s)
+shot hero_banner_strip (1643080B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 44.3 MB/s (4033 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 FATAL=0
-SUMMARY shots=25 zero_byte=0 failed=0 wrong_screen=2 anr_dismissed=0
+SUMMARY shots=26 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
 EXIT=0
