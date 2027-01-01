@@ -1,0 +1,37 @@
+== meta_play2 dev=phone size=1080x2400 dens=420 commit=81f6828ca apk_run=53191984909 versionName=1.2.0 lastUpdateTime=2027-01-0122:13:14  gpu=-gpu guest
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+HERO(dump <=3s after shot) heroopen_play_on [Chor Nikal Ke Bhaga 2 (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub 108 | Chor Nikal Ke Bhaga 2 (2026) Hindi Movie 480p | 720p | 1080p | 2160p HEVC WEB-DL ESub | Movie
+HERO(dump <=3s after shot) mp_details [Back 53x53]
+SRC mp_details: text="Metadata: TMDB"
+PLAYBTN 'Play'
+play state: ERROR 0 s
+01-01 22:16:11.477 I/MewMobile( 7179): cs-load-links-result provider=BollyFlix completed=true returned=true links=0 subtitles=0
+01-01 22:16:16.078 I/MewMobile( 7179): cs-load-links-result provider=BollyFlix completed=true returned=true links=0 subtitles=0
+01-01 22:16:24.193 I/MewMobile( 7179): cs-load-links-result provider=MoviesDrive completed=true returned=true links=5 subtitles=0
+01-01 22:16:26.643 I/MewMobile( 7179): cs-load-links-result provider=Rogmovies completed=true returned=true links=0 subtitles=0
+after seek to 50%: ERROR 0 s
+'' 'Chor Nikal Ke Bhaga 2' [81,143][999,353]
+'' 'Refresh streams' [69,426][122,479]
+'All' '' [217,431][263,474]
+'Bollyflix · CS3' '' [358,431][593,474]
+'CineStream · CS3' '' [688,431][992,474]
+'' 'More sources' [1009,429][1056,476]
+'Play best for this device' '' [196,587][615,640]
+'1080p · H.264 · Instant · 5.5 GB' '' [196,640][708,676]
+'Best match' '' [184,773][378,816]
+'Filters' '' [780,773][886,816]
+'28 OF 28 STREAMS · BEST MATCH FIRST' '' [32,883][630,925]
+'&#120288;&#120316;&#120323;&#120310;&#120306;&#120320;&#120279;&#120319;&#120310;&#120323;&#120306; [&#120283;' '' [69,1010][798,1165]
+'Best match' '' [840,1059][990,1117]
+'&#120293;&#120316;&#120308;&#120288;&#120316;&#120323;&#120310;&#120306;&#120320; [&#120282;&#120316;&#120307;' '' [69,1265][1011,1420]
+'&#120294;&#120312;&#120326;&#120314;&#120316;&#120323;&#120310;&#120306;&#120320; [&#120283;&#120322;&#120303;' '' [69,1520][1011,1675]
+'&#120294;&#120312;&#120326;&#120314;&#120316;&#120323;&#120310;&#120306;&#120320; [&#120283;&#120322;&#120303;' '' [69,1775][1011,1930]
+'&#120279;&#120322;&#120305;&#120306;&#120307;&#120310;&#120313;&#120314;&#120320; [&#120282;&#120316;&#120307;' '' [69,2030][1011,2185]
+'&#120279;&#120322;&#120305;&#120306;&#120307;&#120310;&#120313;&#120314;&#120320; [&#120283;&#120322;&#120303;' '' [69,2285][1011,2400]
+'' 'Back' [58,175][111,228]
+MINI/HDR 'View Details' '' [416,1332][665,1381]
+BACK-NAV reached Home
+PLAYCHECK 0 playing-lines
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY FAIL chunk=meta_play2 dev=phone commit=81f6828ca apk_run=53191984909 shots=40 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=1

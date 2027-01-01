@@ -26,3 +26,5 @@ SUMMARY PASS chunk=meta_play dev=phone commit=81f6828ca apk_run=53191984909 shot
 22:07:35 apk 53191984909 completed/success
 22:07:35 start meta_set 
 SUMMARY PASS chunk=meta_set dev=phone commit=81f6828ca apk_run=53191984909 shots=38 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+22:12:35 start meta_play2 
+SUMMARY FAIL chunk=meta_play2 dev=phone commit=81f6828ca apk_run=53191984909 shots=40 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=1
