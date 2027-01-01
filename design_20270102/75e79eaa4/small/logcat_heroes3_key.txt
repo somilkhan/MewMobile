@@ -1,0 +1,60 @@
+01-01 23:56:26.465 D/nativeloader(27582): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:56:26.491 D/AndroidRuntime(27582): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:56:27.585 D/AndroidRuntime(27582): Shutting down VM
+01-01 23:56:28.478 D/AndroidRuntime(27602): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:56:28.481 I/AndroidRuntime(27602): Using default boot image
+01-01 23:56:28.481 I/AndroidRuntime(27602): Leaving lock profiling enabled
+01-01 23:56:28.531 D/nativeloader(27602): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:56:28.556 D/AndroidRuntime(27602): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:56:29.624 D/AndroidRuntime(27602): Shutting down VM
+01-01 23:56:30.512 D/AndroidRuntime(27621): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:56:30.516 I/AndroidRuntime(27621): Using default boot image
+01-01 23:56:30.516 I/AndroidRuntime(27621): Leaving lock profiling enabled
+01-01 23:56:30.564 D/nativeloader(27621): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:56:30.590 D/AndroidRuntime(27621): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:56:31.657 D/AndroidRuntime(27621): Shutting down VM
+01-01 23:56:32.755 D/EGL_emulation(26934): app_time_stats: avg=103918.32ms min=103918.32ms max=103918.32ms count=1
+01-01 23:56:34.145 D/AndroidRuntime(27648): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:56:34.149 I/AndroidRuntime(27648): Using default boot image
+01-01 23:56:34.149 I/AndroidRuntime(27648): Leaving lock profiling enabled
+01-01 23:56:34.199 D/nativeloader(27648): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:56:34.225 D/AndroidRuntime(27648): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:56:35.373 D/AndroidRuntime(27648): Shutting down VM
+01-01 23:56:35.664 D/EGL_emulation(26934): app_time_stats: avg=419.93ms min=107.80ms max=1818.43ms count=6
+01-01 23:56:36.779 D/EGL_emulation(26934): app_time_stats: avg=228.36ms min=58.92ms max=592.86ms count=4
+01-01 23:56:38.135 D/AndroidRuntime(27672): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:56:38.138 I/AndroidRuntime(27672): Using default boot image
+01-01 23:56:38.138 I/AndroidRuntime(27672): Leaving lock profiling enabled
+01-01 23:56:38.185 D/nativeloader(27672): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:56:38.210 D/AndroidRuntime(27672): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:56:39.290 D/EGL_emulation(26934): app_time_stats: avg=565.74ms min=64.00ms max=2019.88ms count=4
+01-01 23:56:40.410 D/EGL_emulation(26934): app_time_stats: avg=193.92ms min=97.60ms max=268.93ms count=5
+01-01 23:56:40.529 D/AndroidRuntime(27672): Shutting down VM
+01-01 23:56:42.871 D/AndroidRuntime(27696): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:56:42.874 I/AndroidRuntime(27696): Using default boot image
+01-01 23:56:42.874 I/AndroidRuntime(27696): Leaving lock profiling enabled
+01-01 23:56:42.923 D/nativeloader(27696): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:56:42.948 D/AndroidRuntime(27696): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:56:44.056 D/AndroidRuntime(27696): Shutting down VM
+01-01 23:56:45.976 D/AndroidRuntime(27715): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:56:45.979 I/AndroidRuntime(27715): Using default boot image
+01-01 23:56:45.979 I/AndroidRuntime(27715): Leaving lock profiling enabled
+01-01 23:56:46.028 D/nativeloader(27715): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:56:46.053 D/AndroidRuntime(27715): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:56:46.420 D/EGL_emulation(26934): app_time_stats: avg=1949.79ms min=146.81ms max=5010.28ms count=3
+01-01 23:56:47.412 D/AndroidRuntime(27715): Shutting down VM
+01-01 23:56:47.633 D/EGL_emulation(26934): app_time_stats: avg=148.83ms min=69.60ms max=285.02ms count=5
+01-01 23:56:48.325 D/AndroidRuntime(27748): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:56:48.328 I/AndroidRuntime(27748): Using default boot image
+01-01 23:56:48.328 I/AndroidRuntime(27748): Leaving lock profiling enabled
+01-01 23:56:48.380 D/nativeloader(27748): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:56:48.411 D/AndroidRuntime(27748): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:56:49.455 D/EGL_emulation(26934): app_time_stats: avg=428.38ms min=57.38ms max=1304.33ms count=4
+01-01 23:56:49.696 D/AndroidRuntime(27748): Shutting down VM
+01-01 23:56:51.110 D/AndroidRuntime(27775): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:56:51.114 I/AndroidRuntime(27775): Using default boot image
+01-01 23:56:51.114 I/AndroidRuntime(27775): Leaving lock profiling enabled
+01-01 23:56:51.165 D/nativeloader(27775): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:56:51.191 D/AndroidRuntime(27775): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:56:52.296 D/AndroidRuntime(27775): Shutting down VM
+01-01 23:56:53.333 E/OpenGLRenderer(  958): Unable to match the desired swap behavior.
