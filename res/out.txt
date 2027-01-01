@@ -1,25 +1,54 @@
-art=18382003576
-total 271240
-drwxr-xr-x  2 runner runner      4096 Jan  1 05:44 .
-drwxrwxrwt 15 root   root        4096 Jan  1 05:44 ..
--rw-r--r--  1 runner runner 277738883 Jan  1 04:57 androidApp-full-debug.apk
+W=720 H=1280 dens=Override density: 320
+art=18382677442
+total 271256
+drwxr-xr-x  2 runner runner      4096 Jan  1 05:49 .
+drwxrwxrwt 15 root   root        4096 Jan  1 05:49 ..
+-rw-r--r--  1 runner runner 277756439 Jan  1 05:04 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
-W=720 H=1280 dens=Override density: 320
-heroEnabled&quot;:true
-/tmp/cs.xml: 1 file pushed, 0 skipped. 3.9 MB/s (579 bytes in 0.000s)
-ANIM=0.0 1 1
-W=720 H=1280 dens=Override density: 320
+    versionName=1.2.0
+    lastUpdateTime=2027-01-01 05:49:33
+    versionName=1.2.0
+shot card_meta_line
+error: device 'emulator-5554' not found
+shot card_caption_overlay
+REVIVE
+restarting adbd as root
+shot card_backdrop_title
+shot card_art_only
+/tmp/es.xml: 1 file pushed, 0 skipped. 46.8 MB/s (4008 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot nav_expanding_label
+shot nav_split_search
+shot nav_minimal_underline
+/tmp/es.xml: 1 file pushed, 0 skipped. 45.1 MB/s (4069 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
 tq 'Profile' at 597 1140
-tq 'Mew Studio' at 248 991
-tq 'Hero banner' at 251 982
-error: device offline
-shot sm_studio_hero_page
-HOLD at  
-STATE=error: device offline
-adb: device offline
-adb: device offline
-adb: device offline
-adb: device offline
-EXIT=1
+tq 'Mew Studio' at 248 1209
+shot hub_1
+error: device 'emulator-5554' not found
+shot hub_2
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+shot hub_3
+/tmp/w/cmd/cmd.sh: line 19: 33831 Segmentation fault         (core dumped) nohup $ANDROID_HOME/emulator/emulator -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 > /tmp/emulator.log 2>&1
+NOTFOUND 'Details'
+error: device 'emulator-5554' not found
+shot page_details_1
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+shot page_details_2
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+shot page_details_3
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+EXIT=124
