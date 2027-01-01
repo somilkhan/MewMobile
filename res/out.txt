@@ -1,61 +1,48 @@
 W=1080 H=2400 dens=Physical density: 420
-== studio dev=phone size=1080x2400 dens=420 commit=ec5b577f5 apk_run=53162026269 versionName=1.2.0 lastUpdateTime=2027-01-0116:22:05  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 5.7 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 53.0 MB/s (4098 bytes in 0.000s)
+== play dev=phone size=1080x2400 dens=420 commit=ec5b577f5 apk_run=53162026269 versionName=1.2.0 lastUpdateTime=2027-01-0116:22:05  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 6.9 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 36.5 MB/s (3945 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 42.5 MB/s (4098 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 43.6 MB/s (3946 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 35.6 MB/s (4098 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 52.1 MB/s (3946 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 31.3 MB/s (4098 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 49.8 MB/s (3946 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-tq 'Profile' at 904 2216
-tq 'Mew Studio' at 327 2385
-shot hub_1 (498155B)
-shot hub_2 (214725B)
-shot hub_3 (214887B)
-shot hub_end (183660B)
-tq 'Profile' at 904 2216
-tq 'Mew Studio' at 327 1825
-tq 'Details page' at 331 1580
-shot studio_details_0 (830384B)
-NX=975 1553
-shot studio_details_s1 (731126B)
-shot studio_details_s2 (759229B)
-shot studio_details_s3 (889256B)
-shot studio_details_s4 (892797B)
-shot studio_details_cmp_held (893154B)
-shot studio_details_cmp_released (893154B)
-tq 'Profile' at 904 2216
-tq 'Mew Studio' at 327 1898
-tq 'Hero banner' at 330 1410
-shot studio_hero_0 (1015023B)
-NX=975 1491
-shot studio_hero_pick1 (1221303B)
-shot studio_hero_cmp_held (1221303B)
-shot studio_hero_cmp_released (1221303B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 31.0 MB/s (3888 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 35.4 MB/s (3888 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-FATAL=0
-SUMMARY shots=114 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
+tapx 'Search' at 358 2216
+tq 'Search' at 975 191
+shot pb_search (1209370B)
+rowcard 207 908 Dune:_Part_Three
+shot pb_details (1430658B)
+tq 'Play' at 574 1614
+shot pb_playing (1930414B)
+shot pb_after_seek (1565150B)
+NOTFOUND 'Sources'
+shot pb_sources (1528950B)
+shot pb_back_from_player (1787334B)
+shot pb_back2 (1291296B)
+shot pb_back3 (2733161B)
+FATAL=1
+01-01 18:26:13.615 E/AndroidRuntime(27368): FATAL EXCEPTION: main
+01-01 18:26:13.615 E/AndroidRuntime(27368): PID: 27368
+01-01 18:26:13.615 E/AndroidRuntime(27368): java.lang.NullPointerException: Attempt to invoke virtual method 'java.lang.CharSequence android.view.accessibility.AccessibilityNodeInfo.getContentDescription()' on a null object reference
+01-01 18:26:13.615 E/AndroidRuntime(27368): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.childNafCheck(AccessibilityNodeInfoDumper.java:296)
+01-01 18:26:13.615 E/AndroidRuntime(27368): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.nafCheck(AccessibilityNodeInfoDumper.java:276)
+01-01 18:26:13.615 E/AndroidRuntime(27368): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:200)
+01-01 18:26:13.615 E/AndroidRuntime(27368): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+01-01 18:26:13.615 E/AndroidRuntime(27368): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+01-01 18:26:13.615 E/AndroidRuntime(27368): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
+SUMMARY shots=122 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
 EXIT=0

@@ -1,0 +1,19 @@
+== play dev=phone size=1080x2400 dens=420 commit=ec5b577f5 apk_run=53162026269 versionName=1.2.0 lastUpdateTime=2027-01-0116:22:05  gpu=-gpu guest
+play state: BUFFERING 0 s
+01-01 18:25:12.061 I/NuvioPlayerDiag(25362): prepare begin attempt=1 source=scheme=https,host=transfer.it,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+01-01 18:25:15.175 E/NuvioPlayerDiag(25362): error attempt=1 elapsedMs=3113 code=ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED cause=UnrecognizedInputFormatException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source 
+01-01 18:25:28.741 E/NuvioPlayerDiag(25362): mpv_error attempt=2 fileError=unrecognized file format
+01-01 18:25:28.839 I/MewSourceFailover(25362): Source failed before the first frame, trying CineStream (2/5)
+01-01 18:25:30.354 I/NuvioPlayerDiag(25362): prepare begin attempt=1 source=scheme=https,host=transfer.it,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+01-01 18:25:31.213 E/NuvioPlayerDiag(25362): error attempt=1 elapsedMs=855 code=ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED cause=UnrecognizedInputFormatException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source e
+seekbar 
+after seek to 50%: PLAYING 11 s
+MINI/HDR '' 'Back' [58,175][111,228]
+MINI/HDR '' 'Pause' [818,1986][881,2049]
+MINI/HDR '' 'Close mini player' [949,1986][1012,2049]
+state: PLAYING 75 s
+MINI/HDR '' 'Pause' [818,1986][881,2049]
+MINI/HDR '' 'Close mini player' [949,1986][1012,2049]
+BACK-NAV reached Home
+FATAL=1
+SUMMARY shots=122 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
