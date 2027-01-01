@@ -37,3 +37,5 @@ SUMMARY FAIL chunk=a11y dev=phone commit=43eae108a apk_run=53194731154 shots=30 
 SUMMARY PASS chunk=heroes dev=phone commit=43eae108a apk_run=53194731154 shots=46 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
 21:59:31 start heroes2 
 SUMMARY PASS chunk=heroes2 dev=phone commit=43eae108a apk_run=53194731154 shots=50 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
+22:08:02 start heroes3 
+SUMMARY PASS chunk=heroes3 dev=phone commit=43eae108a apk_run=53194731154 shots=54 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
