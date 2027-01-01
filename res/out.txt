@@ -1,17 +1,11 @@
-tapx 'Search' at 539 2207
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-AttributeError: 'NoneType' object has no attribute 'group'
-rowcard 
-shot d_ani3
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-AttributeError: 'NoneType' object has no attribute 'group'
-NOTFOUND 'Play'
-== Animal / MoviesDrive · CloudStream:
-ERROR 0 s
-shot p_ani3
-ERROR 0 s
-ERROR 0 s
-FATAL=0
-EXIT=0
+W=1080 H=2400 dens=Physical density: 420
+NOTFOUND 'Open details for'
+shot det_classic
+shot det_classic_scroll
+NOTFOUND 'Open details for'
+shot det_poster_split
+shot det_poster_split_scroll
+NOTFOUND 'Open details for'
+shot det_immersive_sheet
+shot det_immersive_sheet_scroll
+EXIT=124
