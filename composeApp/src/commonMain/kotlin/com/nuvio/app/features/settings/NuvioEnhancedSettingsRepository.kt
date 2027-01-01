@@ -32,7 +32,7 @@ internal data class NuvioEnhancedSettingsUiState(
     val compactHeroMetadata: Boolean = true,
     val showHeroRatings: Boolean = true,
     val ratingsAboveMetadata: Boolean = false,
-    val showHeroOverview: Boolean = false,
+    val showHeroOverview: Boolean = true, // Mew hook: overview on by default, like the upstream hero
     val showHeroDetailsButton: Boolean = true,
     val originalNuvioHeroBannerEnabled: Boolean = false,
     val heroRefreshHapticsEnabled: Boolean = true,
@@ -186,7 +186,7 @@ private data class StoredNuvioEnhancedSettings(
     val compactHeroMetadata: Boolean = true,
     val showHeroRatings: Boolean = true,
     val ratingsAboveMetadata: Boolean = false,
-    val showHeroOverview: Boolean = false,
+    val showHeroOverview: Boolean = true, // Mew hook: overview on by default, like the upstream hero
     val showHeroDetailsButton: Boolean = true,
     val originalNuvioHeroBannerEnabled: Boolean = false,
     val heroRefreshHapticsEnabled: Boolean = true,
@@ -241,7 +241,7 @@ internal object NuvioEnhancedSettingsRepository {
                     if (normalized.heroOverviewUserConfigured) {
                         normalized
                     } else {
-                        normalized.copy(showHeroOverview = false)
+                        normalized.copy(showHeroOverview = true) // Mew hook: untouched setting follows the new default
                     }
                 }
         } else {
