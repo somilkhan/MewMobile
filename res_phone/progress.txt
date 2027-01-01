@@ -72,3 +72,5 @@ SUMMARY PASS chunk=heroes dev=phone commit=75e79eaa4 apk_run=53210502292 shots=7
 SUMMARY PASS chunk=heroes2 dev=phone commit=75e79eaa4 apk_run=53210502292 shots=94 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 23:37:01 start heroes3 
 SUMMARY PASS chunk=heroes3 dev=phone commit=75e79eaa4 apk_run=53210502292 shots=98 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+23:40:07 start facts 
+SUMMARY PASS chunk=facts dev=phone commit=75e79eaa4 apk_run=53210502292 shots=102 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
