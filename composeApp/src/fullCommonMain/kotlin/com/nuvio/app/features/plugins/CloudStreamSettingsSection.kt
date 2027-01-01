@@ -5,29 +5,7 @@ package com.nuvio.app.features.plugins
 // renders, routed through the Settings pages so repository/extension taps open the
 // detail pages and the system back button returns to the hub.
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nuvio.app.core.ui.nuvio
-import com.nuvio.app.features.details.MewCloudStreamAddonMetadataSettings
-import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubCard
-import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubCopy
-import com.nuvio.app.features.plugins.cloudstream.ui.CloudStreamHubHorizontalPadding
-import com.nuvio.app.features.plugins.cloudstream.ui.cloudStreamSwitchColors
 import com.nuvio.app.features.plugins.cloudstream.CloudStreamHubRoute
 import com.nuvio.app.features.plugins.cloudstream.ui.cloudStreamHubItems
 import com.nuvio.app.features.settings.CloudStreamSettingsContentParams
@@ -75,9 +53,7 @@ internal fun LazyListScope.cloudStreamSettingsItems(
         item(key = "cloudstream_tutorial_hook") {
             MewTutorialCloudStreamHook() // Mew hook
         }
-        item(key = CLOUDSTREAM_ADDON_METADATA_TOGGLE_KEY) {
-            CloudStreamAddonMetadataToggle(copy = params.model.copy)
-        }
+        item(key = CLOUDSTREAM_ADDON_METADATA_TOGGLE_KEY) { CloudStreamAddonMetadataToggle(copy = params.model.copy) } // Mew hook
     }
     cloudStreamHubItems(
         model = params.model,
@@ -85,36 +61,4 @@ internal fun LazyListScope.cloudStreamSettingsItems(
         route = route,
         includeTabs = true,
     )
-}
-
-internal const val CLOUDSTREAM_ADDON_METADATA_TOGGLE_KEY = "cs_hub_addon_metadata"
-internal const val CLOUDSTREAM_ADDON_METADATA_TOGGLE_TAG = "cloudstream_addon_metadata_toggle"
-
-/** Mew: opt-in add-on metadata for CloudStream titles (default OFF, persisted). */
-@Composable
-private fun CloudStreamAddonMetadataToggle(copy: CloudStreamHubCopy) {
-    val enabled by remember {
-        MewCloudStreamAddonMetadataSettings.ensureLoaded()
-        MewCloudStreamAddonMetadataSettings.enabled
-    }.collectAsStateWithLifecycle()
-    CloudStreamHubCard(modifier = Modifier.padding(horizontal = CloudStreamHubHorizontalPadding)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(copy.addonMetadataTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                Text(
-                    copy.addonMetadataDescription,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.nuvio.colors.textSecondary,
-                )
-            }
-            Switch(
-                colors = cloudStreamSwitchColors(),
-                checked = enabled,
-                onCheckedChange = MewCloudStreamAddonMetadataSettings::setEnabled,
-                modifier = Modifier
-                    .testTag(CLOUDSTREAM_ADDON_METADATA_TOGGLE_TAG)
-                    .semantics { contentDescription = copy.addonMetadataTitle },
-            )
-        }
-    }
 }

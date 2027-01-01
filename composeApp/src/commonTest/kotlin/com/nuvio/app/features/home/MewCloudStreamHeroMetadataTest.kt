@@ -1,6 +1,7 @@
 package com.nuvio.app.features.home
 
 import com.nuvio.app.features.cloudstream.cloudStreamRouteId
+import com.nuvio.app.features.details.MetaDetails
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -95,5 +96,44 @@ class MewCloudStreamHeroMetadataTest {
         val enricher = enricher(enabled = true) { item -> seen += item.id; null }
         enricher.enrich(listOf(addonItem, csItem, csItem))
         assertEquals(listOf(csId), seen)
+    }
+
+    // Accessibility during the extension -> add-on swap. The hero reads its announced
+    // title/contentDescription from MetaPreview.name and keys pages by stableKey().
+
+    @Test
+    fun swapKeepsStableKeySoAccessibilityNodeIsUpdatedInPlace() = runTest {
+        val items = listOf(csItem, addonItem)
+        val enricher = enricher(enabled = true) { item -> if (item.id == csId) presentation else null }
+        val before = enricher.apply(items)
+        enricher.enrich(items)
+        val after = enricher.apply(items)
+        assertEquals(before.map { it.stableKey() }, after.map { it.stableKey() })
+        assertEquals("Oppenheimer.2023.1080p.WEB-DL", before.first().name)
+        assertEquals("Oppenheimer", after.first().name)
+        assertEquals("The story of J. Robert Oppenheimer.", after.first().description)
+    }
+
+    @Test
+    fun swapAnnouncesOnceAndRepeatedPublishesDoNotChangeTitleAgain() = runTest {
+        val items = listOf(csItem)
+        var updates = 0
+        var calls = 0
+        val enricher = enricher(enabled = true) { calls += 1; presentation }
+        enricher.enrich(items) { updates += 1 }
+        val first = enricher.apply(items)
+        enricher.enrich(items) { updates += 1 }
+        enricher.enrich(first) { updates += 1 }
+        assertEquals(1, updates)
+        assertEquals(1, calls)
+        assertEquals(first, enricher.apply(items))
+    }
+
+    @Test
+    fun blankAddonTitleKeepsExtensionTitleForAccessibility() {
+        val blank = MetaDetails(id = "tt1", type = "movie", name = "  ").toHeroPresentation(source = "Cinemeta", savedAtMs = 0L)
+        val hero = applyCloudStreamHeroPresentations(listOf(csItem), mapOf(csId to blank), enabled = true).single()
+        assertEquals("Oppenheimer.2023.1080p.WEB-DL", hero.name)
+        assertEquals(csId, hero.id)
     }
 }
