@@ -1,68 +1,71 @@
 W=1080 H=2400 dens=Physical density: 420
-== rows dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 6.0 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.9 MB/s (4033 bytes in 0.000s)
+== cards dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 9.7 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 43.6 MB/s (4033 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 49.0 MB/s (4033 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 38.4 MB/s (4033 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 32.2 MB/s (4033 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 27.5 MB/s (4033 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 40.0 MB/s (4041 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 42.6 MB/s (4041 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_spotlight_first (1976938B)
-shot row_spotlight_first_end (1650670B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 48.9 MB/s (4037 bytes in 0.000s)
+shot card_caption_overlay (2253686B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 46.5 MB/s (4035 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_centre_peek (1648299B)
-shot row_centre_peek_end (1811390B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 23.8 MB/s (4038 bytes in 0.000s)
+shot card_meta_line (1896913B)
+shot card_meta_line_end (2100979B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 59.4 MB/s (4034 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_two_row_grid (2546379B)
-shot row_two_row_grid_end (2738750B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 57.3 MB/s (4039 bytes in 0.000s)
+shot card_art_only (2569624B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 57.6 MB/s (4033 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_expand_on_tap (2363146B)
-shot row_expand_on_tap_end (2192393B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 34.8 MB/s (4030 bytes in 0.000s)
+shot card_classic (2513911B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 42.1 MB/s (4041 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-WRONG-SCREEN row_wall missing /Home source/
-WRONG-SCREEN row_wall_end missing /Home source/
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.5 MB/s (4039 bytes in 0.000s)
+shot nav_expanding_home (2385434B)
+tq 'Search' at 469 2222
+shot nav_expanding_search_a0 (2423550B)
+tq 'Library' at 608 2222
+shot nav_expanding_library_a0 (338753B)
+tq 'Home' at 211 2222
+shot nav_expanding_home_a0 (2419347B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 31.1 MB/s (4038 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_top10 (1180269B)
-shot row_top10_end (1232156B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 55.1 MB/s (4033 bytes in 0.000s)
+shot nav_split_search (2453177B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 54.1 MB/s (4033 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
+homecard y=1654
+shot card_to_details_done (24429B)
 FATAL=0
-SUMMARY shots=38 zero_byte=0 failed=0 wrong_screen=2 anr_dismissed=0
+SUMMARY shots=53 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
 EXIT=0

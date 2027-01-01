@@ -1,0 +1,11 @@
+== cards dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
+TOEND drags=24
+== Art only card contentDescription (uiautomator):
+  desc: IMDb
+  desc: Overview: A school trip to Tokyo Tower turns into a battle for another world when Hikaru, Umi, and Fuu are summoned to C
+  desc: Breaking Bad
+  desc: Interstellar
+  desc: See all in Home
+  desc: CloudStream extensions. Home source: All extensions
+FATAL=0
+SUMMARY shots=53 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
