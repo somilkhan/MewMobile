@@ -64,6 +64,9 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -165,7 +168,12 @@ private fun HeroTitle(
         preferLogo = knobs.title == MewTitleDisplay.LogoWhenAvailable,
         logoWidthFraction = logoWidthFraction,
         maxLogoHeight = maxLogoHeight,
-        textStyle = textStyle,
+        // Light ink over art gets a soft shadow so it holds on busy or bright artwork (brief R7).
+        textStyle = if (color.luminance() > 0.5f) {
+            textStyle.copy(shadow = Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 2f), 14f))
+        } else {
+            textStyle
+        },
         color = color,
         maxLines = maxLines,
     )
@@ -265,18 +273,19 @@ private fun Modifier.heroFade(background: Color, startWash: Boolean): Modifier =
     drawContent()
     drawRect(
         Brush.verticalGradient(
+            // Legibility from a scrim, not boxes: ~0 → 85 % over the bottom ~45 % (brief §4).
             0f to background.copy(alpha = 0.02f),
-            0.35f to background.copy(alpha = 0.12f),
-            0.62f to background.copy(alpha = 0.34f),
-            0.84f to background.copy(alpha = 0.78f),
+            0.40f to background.copy(alpha = 0.10f),
+            0.58f to background.copy(alpha = 0.42f),
+            0.78f to background.copy(alpha = 0.85f),
             1f to background,
         ),
     )
     if (startWash) {
         drawRect(
             Brush.horizontalGradient(
-                0f to background.copy(alpha = 0.50f),
-                0.55f to background.copy(alpha = 0.10f),
+                0f to background.copy(alpha = 0.60f),
+                0.55f to background.copy(alpha = 0.14f),
                 0.85f to Color.Transparent,
             ),
         )
@@ -551,7 +560,8 @@ private fun CarouselHero(
                 modifier = Modifier.fillMaxWidth().weight(1f),
             ) { page ->
                 val item = items[page]
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                // Centre poster always draws above its neighbours (they tuck behind it, never over it).
+                Box(Modifier.fillMaxSize().zIndex(if (page == pagerState.currentPage) 1f else 0f), contentAlignment = Alignment.Center) {
                     Box(
                         Modifier
                             .fillMaxHeight()

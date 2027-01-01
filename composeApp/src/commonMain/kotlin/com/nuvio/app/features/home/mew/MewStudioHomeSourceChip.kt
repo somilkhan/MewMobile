@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -62,7 +63,12 @@ internal fun MewStudioHomeSourceChip(
     val copy = rememberCloudStreamHomeCopy()
     val label = if (isAllExtensions) copy.allExtensions else selectionLabel
     val description = if (hasSources) copy.fabContentDescription(label) else copy.fabSetupContentDescription
-    val heroOnScreen by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
+    // Lives in the hero's header lane only: it leaves before any row can scroll under it, so it never
+    // shares a region with content cards or the nav pill (brief §6/§15: one glass object per region).
+    val hideAfterPx = with(LocalDensity.current) { 200.dp.toPx() }
+    val heroOnScreen by remember(listState, hideAfterPx) {
+        derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < hideAfterPx }
+    }
     val motion = currentMewHomeMotion()
     AnimatedVisibility(
         visible = heroOnScreen,
