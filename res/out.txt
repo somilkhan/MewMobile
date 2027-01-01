@@ -1,20 +1,102 @@
 art=18374929360
 total 271236
-drwxr-xr-x  2 runner runner      4096 Jan  1 02:51 .
-drwxrwxrwt 15 root   root        4096 Jan  1 02:51 ..
+drwxr-xr-x  2 runner runner      4096 Jan  1 02:54 .
+drwxrwxrwt 15 root   root        4096 Jan  1 02:54 ..
 -rw-r--r--  1 runner runner 277737007 Jan  1 02:22 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
 W=1080 H=2400 dens=Physical density: 420
 heroEnabled&quot;:true
-/tmp/cs.xml: 1 file pushed, 0 skipped. 6.5 MB/s (579 bytes in 0.000s)
-W=720 H=1280 dens=Override density: 320
-shot sm_classic
-shot sm_marquee
-shot sm_split_spotlight
-shot sm_peek_carousel
-shot sm_filmstrip
-W=1080 H=2400 dens=Physical density: 420
-FATAL=0
-EXIT=0
+/tmp/cs.xml: 1 file pushed, 0 skipped. 10.5 MB/s (579 bytes in 0.000s)
+PLAYER-open
+shot p_feature_card
+shot p_feature_card_b
+PAGE-OPEN Hero banner
+content-desc="Previous style"
+content-desc="Feature card, 7 of 9, Changed from default"
+text="Feature card"
+content-desc="3D carousel, 8 of 9"
+text="3D carousel"
+content-desc="Filmstrip, 9 of 9"
+text="Filmstrip"
+text="A floating artwork card whose colour glows into the page; neighbours peek at the edges."
+text="Hero height"
+text="These apply to the Studio hero styles."
+text="Style default"
+text="Short"
+text="Tall"
+text="Page indicator"
+text="Style default"
+text="Dots"
+text="Bars with progress"
+content-desc="Back"
+text="Hero banner"
+content-desc="Live preview. Feature card"
+text="Feature card"
+content-desc="Compare with default"
+content-desc="Expand preview"
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+content-desc="SportsHub"
+content-desc="Profile"
+text="Breaking Bad"
+text="S2 E2 · Grilled"
+shot p_studio_hero_page
+content-desc="Previous style"
+content-desc="Feature card, 7 of 9, Changed from default"
+text="Feature card"
+content-desc="3D carousel, 8 of 9"
+text="3D carousel"
+content-desc="Filmstrip, 9 of 9"
+text="Filmstrip"
+text="A floating artwork card whose colour glows into the page; neighbours peek at the edges."
+text="Hero height"
+text="These apply to the Studio hero styles."
+text="Style default"
+text="Short"
+text="Tall"
+text="Page indicator"
+text="Style default"
+text="Dots"
+text="Bars with progress"
+content-desc="Back"
+text="Hero banner"
+content-desc="Live preview. Feature card"
+text="Feature card"
+content-desc="Compare with default"
+content-desc="Expand preview"
+content-desc="Home"
+content-desc="Search"
+content-desc="Library"
+content-desc="SportsHub"
+content-desc="Profile"
+text="Breaking Bad"
+text="S2 E2 · Grilled"
+HOLD at 540 611
+shot 
+shot _released
+NOTFOUND 'Cinematic'
+error: device 'emulator-5554' not found
+shot p_studio_pick_cinematic
+adb: device 'emulator-5554' not found
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    s=html.unescape(sys.stdin.read().split('">',1)[1]); d=json.loads(s); print({k:v for k,v in d.items() if k not in ('presets','ui')})
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+adb: device 'emulator-5554' not found
+error: device 'emulator-5554' not found
+shot p_after_restart_cinematic
+adb: device 'emulator-5554' not found
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    s=html.unescape(sys.stdin.read().split('">',1)[1]); d=json.loads(s); print({k:v for k,v in d.items() if k not in ('presets','ui')})
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+- waiting for device -
+EXIT=124
