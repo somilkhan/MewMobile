@@ -341,6 +341,16 @@ internal fun MetaPreview.mewBackdropCarriesTitle(): Boolean =
     banner.isNullOrBlank() && landscapePoster.isNullOrBlank() && !poster.isNullOrBlank()
 
 /**
+ * X5 holds only while the cropped poster still shows its printed title: a portrait hero close to 2:3 keeps it
+ * (phone 1080×1394 crops ~13% of the height). A wide hero (tablet 1600×760, landscape) shows a middle band of
+ * the poster with no title, so the hero must draw its own (device pass 622d462d1 tablet hero_marquee).
+ */
+internal fun mewPosterTitleSurvivesCrop(widthDp: Float, heightDp: Float): Boolean =
+    heightDp > 0f && widthDp / heightDp <= MewPosterTitleMaxAspect
+
+private const val MewPosterTitleMaxAspect = 0.8f
+
+/**
  * Title for the full-bleed heroes: logo fitted to 70% of the width × 22% of the hero height, or SemiBold
  * display text (size class, max 2 lines, −0.5% tracking), or nothing when the art carries the title.
  */
@@ -355,7 +365,7 @@ private fun FullBleedTitle(
     val mode = mewHeroTitleMode(
         hasLogo = !item.logo.isNullOrBlank(),
         preferLogo = knobs.title == MewTitleDisplay.LogoWhenAvailable,
-        artCarriesTitle = item.mewBackdropCarriesTitle(),
+        artCarriesTitle = item.mewBackdropCarriesTitle() && mewPosterTitleSurvivesCrop(widthDp, heroHeight.value),
     )
     if (mode == MewHeroTitleMode.None) return
     val size = mewHeroTitleSp(widthDp).sp

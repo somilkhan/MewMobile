@@ -95,6 +95,15 @@ class MewReviewCycle1HeroTest {
         assertFalse(posterOnly.copy(banner = "b.jpg").mewBackdropCarriesTitle())
     }
 
+    @Test
+    fun widePosterCropDrawsItsOwnTitle() {
+        // Phone marquee 1080×1394 px @420 = 411×531 dp: the poster title survives the crop, X5 applies.
+        assertTrue(mewPosterTitleSurvivesCrop(411f, 531f))
+        // Tablet marquee 1600×760 px @320 = 800×380 dp: a middle band of the poster, no printed title visible.
+        assertFalse(mewPosterTitleSurvivesCrop(800f, 380f))
+        assertFalse(mewPosterTitleSurvivesCrop(411f, 0f))
+    }
+
     // ------------------------------------------------------------ Marquee sizing
 
     @Test
