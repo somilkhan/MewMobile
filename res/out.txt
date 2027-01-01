@@ -1,60 +1,60 @@
 W=1080 H=2400 dens=Physical density: 420
 == rows dev=phone size=1080x2400 dens=420 commit=ec5b577f5 apk_run=53162026269 versionName=1.2.0 lastUpdateTime=2027-01-0116:22:05  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 6.8 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 35.4 MB/s (4033 bytes in 0.000s)
+/tmp/cs.xml: 1 file pushed, 0 skipped. 5.2 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 41.3 MB/s (4039 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.2 MB/s (4033 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 37.5 MB/s (4039 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 41.1 MB/s (4033 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 37.3 MB/s (4039 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 31.9 MB/s (4041 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 59.9 MB/s (4041 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_spotlight_first (2413580B)
-shot row_spotlight_first_end (2053003B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 40.8 MB/s (4037 bytes in 0.000s)
+shot row_spotlight_first (1877114B)
+shot row_spotlight_first_end (2056815B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 43.9 MB/s (4037 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_centre_peek (2106558B)
-shot row_centre_peek_end (2062989B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 41.9 MB/s (4038 bytes in 0.000s)
+shot row_centre_peek (2597082B)
+shot row_centre_peek_end (2097092B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 58.0 MB/s (4038 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_two_row_grid (2034183B)
-shot row_two_row_grid_end (2166243B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 39.8 MB/s (4039 bytes in 0.000s)
+shot row_two_row_grid (3452863B)
+shot row_two_row_grid_end (2315122B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 35.7 MB/s (4039 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_expand_on_tap (1681854B)
-shot row_expand_on_tap_end (2500321B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 49.4 MB/s (4030 bytes in 0.000s)
+shot row_expand_on_tap (2527794B)
+shot row_expand_on_tap_end (2646855B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 44.9 MB/s (4030 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_wall (2919852B)
-shot row_wall_end (2194867B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 30.0 MB/s (4039 bytes in 0.000s)
+shot row_wall (1881312B)
+shot row_wall_end (1895039B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 33.4 MB/s (4039 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_top10 (2168599B)
+shot row_top10 (2104780B)
 EXIT=124
