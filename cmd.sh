@@ -1,2 +1,2 @@
-# device pass phone / studio (attempt 1) on surfaces 622d462d1, stable-key APK run 53151197274
-COMMIT=622d462d1 RUN=53151197274 DEV=phone CH=studio; source /tmp/w/cmd/plib.sh; source /tmp/w/cmd/pass/studio.sh; finish
+# device pass phone / heroes2 (attempt 1) on surfaces 622d462d1, stable-key APK run 53151197274
+COMMIT=622d462d1 RUN=53151197274 DEV=phone CH=heroes2; source /tmp/w/cmd/plib.sh; source /tmp/w/cmd/pass/heroes2.sh; finish
