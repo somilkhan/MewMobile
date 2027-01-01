@@ -1,41 +1,26 @@
 art=18382003576
 total 271240
-drwxr-xr-x  2 runner runner      4096 Jan  1 04:58 .
-drwxrwxrwt 15 root   root        4096 Jan  1 04:58 ..
+drwxr-xr-x  2 runner runner      4096 Jan  1 05:14 .
+drwxrwxrwt 15 root   root        4096 Jan  1 05:14 ..
 -rw-r--r--  1 runner runner 277738883 Jan  1 04:57 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
 W=720 H=1280 dens=Override density: 320
 heroEnabled&quot;:true
-/tmp/cs.xml: 1 file pushed, 0 skipped. 10.9 MB/s (579 bytes in 0.000s)
+/tmp/cs.xml: 1 file pushed, 0 skipped. 7.1 MB/s (579 bytes in 0.000s)
 ANIM=0.0 1 1
+HOSTMEM
+               total        used        free      shared  buff/cache   available
+Mem:           15982        5655        4305          50        6415       10326
+Swap:           3071           0        3071
+4
 W=720 H=1280 dens=Override density: 320
 tq 'Profile' at 597 1140
-tq 'Mew Studio' at 248 862
+tq 'Mew Studio' at 248 1205
 tq 'Hero banner' at 251 982
 error: device offline
 shot sm_studio_hero_page
 HOLD at  
 STATE=error: device offline
-adb: device offline
-adb: device offline
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-W= H= dens=
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot p_split_spotlight
-error: device 'emulator-5554' not found
-shot p_split_spotlight_b
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot p_after_restart_feature_card
-- waiting for device -
 EXIT=124
