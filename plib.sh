@@ -40,7 +40,8 @@ s=open('u.xml').read(); H=int(sys.argv[2]); out=[]
 for n in re.findall(r'<node [^>]*>',s):
   t=html.unescape(re.search(r' text="([^"]*)"',n).group(1)); d=html.unescape(re.search(r'content-desc="([^"]*)"',n).group(1))
   y=int(re.search(r'bounds="\[\d+,(\d+)\]',n).group(1))
-  if (t or d) and y<H*0.55: out.append(t or '['+d+']')
+  b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n); wh='%dx%d'%(int(b.group(3))-int(b.group(1)),int(b.group(4))-int(b.group(2)))
+  if (t or d) and y<H*0.55: out.append(t or '['+d+' '+wh+']')
 print('HERO(dump <=3s after shot)',sys.argv[1],' | '.join(x.replace('\n',' ')[:90] for x in out[:24]))
 P
 }
