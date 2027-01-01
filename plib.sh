@@ -33,10 +33,10 @@ up(){ vdrag $((H*3/4)) $((H/3)) 400; sleep 1.2; }
 unplayer(){ dump; if grep -qE 'content-desc="(Close player|Player buttons|Lock player)"' u.xml; then echo "PLAYER-open -> back" | tee -a $L; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dump; fi
   grep -q 'content-desc="Close mini player"' u.xml && { echo "MINI-close" | tee -a $L; tapx "Close mini player" >/dev/null; sleep 1.5; }; }
 # cold start to Home, settle $1 s; Home restores its scroll offset so scroll to top with slow drags (totop), then close any player left open
-# scroll Home to the top without dragging on the hero: stop as soon as "Continue Watching" sits in the lower half (hero above it)
-totop(){ local k y py=; for k in 1 2 3 4 5 6; do dump; y=$(python3 -c "
+# scroll Home to the top with gutter drags; stop when "Continue Watching" no longer moves between two drags (ec5b577f5 phone: the 35%-of-H rule stopped ~400 px short on Original)
+totop(){ local k y py=; for k in 1 2 3 4 5 6 7 8; do dump; y=$(python3 -c "
 import re,sys
-s=open('u.xml').read(); m=re.search(r'text=\"Continue Watching\"[^>]*bounds=\"\[\d+,(\d+)\]',s); print(m.group(1) if m else -1)"); [ "$y" -gt $((H*35/100)) ] && return 0; [ "$y" = "${py:-x}" ] && return 0; py=$y
+s=open('u.xml').read(); m=re.search(r'text=\"Continue Watching\"[^>]*bounds=\"\[\d+,(\d+)\]',s); print(m.group(1) if m else -1)"); [ "$y" -gt 0 ] && [ "$y" = "${py:-x}" ] && return 0; py=$y
   vdrag $((H*30/100)) $((H*95/100)) 400; sleep 1; done; echo "TOTOP-unsure y=$y" >> $L; }
 home0(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; unplayer; totop; sleep 1; }
 # hero text (meta rows) for the log: every text node in the top 55% of the screen
