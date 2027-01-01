@@ -37,6 +37,13 @@ internal class CloudStreamHubCopy private constructor(
     } else {
         "When enabled, Mew checks for newer compatible versions on Home startup, at most once every six hours per active profile."
     }
+    val addonMetadataTitle: String =
+        if (turkish) "CloudStream başlıklarında eklenti meta verisini kullan" else "Use add-on metadata for CloudStream titles"
+    val addonMetadataDescription: String = if (turkish) {
+        "Ad, afiş, logo ve özet meta eklentilerinizden veya TMDB'den gelir; oynatma ve bölümler CloudStream'de kalır."
+    } else {
+        "Shows names, artwork and plots from your meta add-ons or TMDB; playback and episodes stay on CloudStream."
+    }
     val hideNsfwTitle: String = if (turkish) "NSFW eklentileri gizle" else "Hide NSFW extensions"
     val hideNsfwDescription: String = if (turkish) {
         "Yetişkin (NSFW) içerik sunan eklentileri listelerden gizler ve kurulu olanları Ana Sayfa, arama ve kaynaklardan uzak tutar. Bu profil için kaydedilir."

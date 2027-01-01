@@ -453,10 +453,13 @@ object HomeRepository {
 
         _uiState.value = HomeUiState(
             isLoading = isLoading,
-            heroItems = heroItems,
+            heroItems = mewCloudStreamHeroItems(heroItems), // Mew hook
             sections = sections,
             errorMessage = if (sections.isEmpty()) lastErrorMessage else null,
         )
+        mewRequestCloudStreamHeroMetadata(heroItems) { // Mew hook: swap in add-on hero metadata
+            _uiState.update { state -> state.copy(heroItems = mewCloudStreamHeroItems(state.heroItems)) }
+        }
     }
 
     private fun isHeroResolutionPending(isLoading: Boolean): Boolean {

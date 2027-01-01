@@ -1,0 +1,99 @@
+package com.nuvio.app.features.home
+
+import com.nuvio.app.features.cloudstream.cloudStreamRouteId
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+
+class MewCloudStreamHeroMetadataTest {
+    private val csId = cloudStreamRouteId("https://example.com/repo.json#CineStream", "https://provider.example/m/1")
+    private val csItem = MetaPreview(
+        id = csId,
+        type = "movie",
+        name = "Oppenheimer.2023.1080p.WEB-DL",
+        poster = "https://provider.example/p.jpg",
+        posterShape = PosterShape.Poster,
+        releaseInfo = "2023",
+    )
+    private val addonItem = MetaPreview(id = "tt0111161", type = "movie", name = "The Shawshank Redemption")
+    private val presentation = MewHeroPresentation(
+        name = "Oppenheimer",
+        logo = "https://addon.example/logo.png",
+        poster = "https://addon.example/poster.jpg",
+        background = "https://addon.example/bg.jpg",
+        description = "The story of J. Robert Oppenheimer.",
+        releaseInfo = "2023",
+        genres = listOf("Drama", "History"),
+        imdbRating = "8.3",
+        source = "Cinemeta",
+    )
+
+    private fun enricher(enabled: Boolean, resolve: suspend (MetaPreview) -> MewHeroPresentation?) =
+        MewCloudStreamHeroEnricher(isEnabled = { enabled }, resolve = resolve, nowMs = { 1_000L })
+
+    @Test
+    fun toggleOffKeepsHeroListUnchanged() = runTest {
+        val items = listOf(csItem, addonItem)
+        var calls = 0
+        val enricher = enricher(enabled = false) { calls += 1; presentation }
+        assertEquals(0, enricher.enrich(items))
+        assertSame(items, enricher.apply(items))
+        assertEquals(0, calls)
+        assertSame(items, applyCloudStreamHeroPresentations(items, mapOf(csId to presentation), enabled = false))
+        // Persisted default is OFF: the HomeRepository hooks are no-ops.
+        assertSame(items, mewCloudStreamHeroItems(items))
+    }
+
+    @Test
+    fun matchEnrichesWithSameRouteId() = runTest {
+        val items = listOf(csItem, addonItem)
+        var updates = 0
+        val enricher = enricher(enabled = true) { item -> if (item.id == csId) presentation else null }
+        assertSame(items, enricher.apply(items)) // first paint: nothing cached yet
+        assertEquals(1, enricher.enrich(items) { updates += 1 })
+        assertEquals(1, updates)
+
+        val enriched = enricher.apply(items)
+        val hero = enriched.first()
+        assertEquals(csId, hero.id)
+        assertEquals("movie", hero.type)
+        assertEquals(PosterShape.Poster, hero.posterShape)
+        assertEquals("Oppenheimer", hero.name)
+        assertEquals("https://addon.example/logo.png", hero.logo)
+        assertEquals("https://addon.example/bg.jpg", hero.banner)
+        assertEquals("https://addon.example/poster.jpg", hero.poster)
+        assertEquals("The story of J. Robert Oppenheimer.", hero.description)
+        assertEquals(listOf("Drama", "History"), hero.genres)
+        assertEquals("8.3", hero.imdbRating)
+        assertSame(addonItem, enriched[1]) // non-CloudStream items untouched
+        assertEquals(enriched, enricher.apply(enriched)) // idempotent on republish
+    }
+
+    @Test
+    fun noMatchKeepsHeroListAndIsNotRetriedImmediately() = runTest {
+        val items = listOf(csItem)
+        var calls = 0
+        val enricher = enricher(enabled = true) { calls += 1; null }
+        assertEquals(0, enricher.enrich(items))
+        assertSame(items, enricher.apply(items))
+        assertEquals(0, enricher.enrich(items))
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun failingLookupKeepsHeroList() = runTest {
+        val items = listOf(csItem)
+        val enricher = enricher(enabled = true) { error("provider down") }
+        assertEquals(0, enricher.enrich(items))
+        assertSame(items, enricher.apply(items))
+    }
+
+    @Test
+    fun onlyCloudStreamItemsAreLookedUp() = runTest {
+        val seen = mutableListOf<String>()
+        val enricher = enricher(enabled = true) { item -> seen += item.id; null }
+        enricher.enrich(listOf(addonItem, csItem, csItem))
+        assertEquals(listOf(csId), seen)
+    }
+}

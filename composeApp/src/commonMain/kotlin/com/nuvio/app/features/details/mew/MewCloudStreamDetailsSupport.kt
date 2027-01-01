@@ -67,8 +67,30 @@ internal suspend fun loadCloudStreamMetaDetails(
             "producedType=${meta.type} producedIdLength=${meta.id.length} idsMatch=${meta.id == requestedRouteId} " +
             "playbackDataKind=${cloudStreamRouteDataKind(item.data)} playbackDataLength=${item.data.length}"
     }
-    return Result.success(meta)
+    // Opt-in add-on presentation (MewCloudStreamAddonMetadata.kt). OFF returns `meta`
+    // untouched; ON never fails the load: any add-on problem keeps the CloudStream meta.
+    val presented = try {
+        MewCloudStreamAddonMetadata.enrichForDetails(item, meta)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        meta
+    }
+    return Result.success(presented)
 }
+
+/**
+ * Add-on metadata that arrived after the details page already painted [shown], or null.
+ * Called by MetaDetailsRepository's CloudStream branch to swap presentation in place.
+ */
+internal suspend fun awaitLateCloudStreamAddonMeta(shown: MetaDetails): MetaDetails? =
+    try {
+        MewCloudStreamAddonMetadata.awaitLate(shown)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Throwable) {
+        null
+    }
 
 /**
  * Lightweight meta lookup for a CloudStream route (Home hero, player/stream logo).
