@@ -150,14 +150,8 @@ class MewCloudStreamAddonMetadataTest {
         assertNull(pickConfidentTmdbMatch("Spider Man", 2021, listOf(exact)))
         val twin = MewTmdbCandidate(11, "Spider-Man - No Way Home", null, 2021)
         assertNull(pickConfidentTmdbMatch("Spider Man No Way Home", 2021, listOf(exact, twin)))
-        assertEquals(
-            exact.copy(title = "Localized"),
-            pickConfidentTmdbMatch(
-                "Spider-Man: No Way Home",
-                2021,
-                listOf(exact.copy(title = "Localized", originalTitle = "Spider-Man: No Way Home")),
-            ),
-        )
+        val localized = exact.copy(title = "Localized", originalTitle = "Spider-Man: No Way Home")
+        assertEquals(localized, pickConfidentTmdbMatch("Spider-Man: No Way Home", 2021, listOf(localized)))
     }
 
     @Test
