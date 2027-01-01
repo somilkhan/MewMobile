@@ -9,6 +9,13 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -97,3 +104,48 @@ internal fun Modifier.mewSwallowTouches(): Modifier = pointerInput(Unit) {
         }
     }
 }
+
+/**
+ * True while the user presses and holds a pinned Studio preview frame (after [MewPreviewHoldMs]).
+ *
+ * The preview content sits under touch shields ([mewSwallowTouches]), so a compare gesture inside the
+ * preview never received the press: ec5b577f5 / 0bbac105b device passes shot held == released on the
+ * Hero banner page. The frame (an ancestor of the shield, so it always sees the pointer) detects the hold
+ * and previews read this to show their "compare with Default" state.
+ */
+internal val LocalMewStudioPreviewHeld = compositionLocalOf<State<Boolean>> { mutableStateOf(false) }
+
+internal const val MewPreviewHoldMs: Long = 220L
+
+/**
+ * Sets [held] while a press rests on this element longer than [holdMs] without moving past touch slop;
+ * clears it on release. Observes on the Initial pass and never consumes, so taps, scrolls and the
+ * children's own handling are unchanged.
+ */
+internal fun Modifier.mewPreviewHold(held: MutableState<Boolean>, holdMs: Long = MewPreviewHoldMs): Modifier =
+    pointerInput(held, holdMs) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val endedEarly = withTimeoutOrNull(holdMs) {
+                var gone = false
+                while (!gone) {
+                    val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
+                    gone = change == null || !change.pressed ||
+                        (change.position - down.position).getDistance() > viewConfiguration.touchSlop
+                }
+                true
+            }
+            if (endedEarly == null) {
+                held.value = true
+                try {
+                    var pressed = true
+                    while (pressed) {
+                        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id }
+                        pressed = change != null && change.pressed
+                    }
+                } finally {
+                    held.value = false
+                }
+            }
+        }
+    }
