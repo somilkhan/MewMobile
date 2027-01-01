@@ -1,0 +1,127 @@
+10:33:37 host_avail=9888MB qemu_rss=5159MB app=
+10:33:40 host_avail=9886MB qemu_rss=5159MB app= Graphics: 0 0| TOTAL PSS: 235731 TOTAL RSS: 350780 TOTAL SWAP (KB): 0|
+10:33:44 host_avail=9860MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 269227 TOTAL RSS: 388272 TOTAL SWAP (KB): 0|
+10:33:47 host_avail=9860MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 307975 TOTAL RSS: 442756 TOTAL SWAP (KB): 0|
+10:33:55 host_avail=9860MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 356139 TOTAL RSS: 489812 TOTAL SWAP (KB): 0|
+10:33:58 host_avail=9874MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 358123 TOTAL RSS: 491976 TOTAL SWAP (KB): 0|
+10:34:01 host_avail=9872MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 347090 TOTAL RSS: 481076 TOTAL SWAP (KB): 0|
+10:34:04 host_avail=9873MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 347039 TOTAL RSS: 480932 TOTAL SWAP (KB): 0|
+10:34:08 host_avail=9872MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 347211 TOTAL RSS: 481144 TOTAL SWAP (KB): 0|
+10:34:11 host_avail=9872MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 346884 TOTAL RSS: 480940 TOTAL SWAP (KB): 0|
+10:34:14 host_avail=9872MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 347203 TOTAL RSS: 481144 TOTAL SWAP (KB): 0|
+10:34:17 host_avail=9874MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 347167 TOTAL RSS: 481112 TOTAL SWAP (KB): 0|
+10:34:20 host_avail=9874MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 346861 TOTAL RSS: 480928 TOTAL SWAP (KB): 0|
+10:34:23 host_avail=9874MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 333375 TOTAL RSS: 467328 TOTAL SWAP (KB): 0|
+10:34:27 host_avail=9873MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 333280 TOTAL RSS: 467368 TOTAL SWAP (KB): 0|
+10:34:30 host_avail=9873MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 333213 TOTAL RSS: 467192 TOTAL SWAP (KB): 0|
+10:34:33 host_avail=9872MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 333419 TOTAL RSS: 467416 TOTAL SWAP (KB): 0|
+10:34:36 host_avail=9872MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 333123 TOTAL RSS: 467240 TOTAL SWAP (KB): 0|
+10:34:39 host_avail=9872MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 333419 TOTAL RSS: 467424 TOTAL SWAP (KB): 0|
+10:34:42 host_avail=9872MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 333423 TOTAL RSS: 467432 TOTAL SWAP (KB): 0|
+10:34:46 host_avail=9871MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 333129 TOTAL RSS: 467028 TOTAL SWAP (KB): 0|
+10:34:49 host_avail=9867MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 332334 TOTAL RSS: 466116 TOTAL SWAP (KB): 0|
+10:34:52 host_avail=9867MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 331790 TOTAL RSS: 465708 TOTAL SWAP (KB): 0|
+10:34:55 host_avail=9866MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 299942 TOTAL RSS: 433728 TOTAL SWAP (KB): 0|
+10:34:58 host_avail=9867MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286752 TOTAL RSS: 420552 TOTAL SWAP (KB): 0|
+10:35:01 host_avail=9866MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286463 TOTAL RSS: 420408 TOTAL SWAP (KB): 0|
+10:35:05 host_avail=9867MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286564 TOTAL RSS: 420388 TOTAL SWAP (KB): 0|
+10:35:08 host_avail=9864MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286561 TOTAL RSS: 420392 TOTAL SWAP (KB): 0|
+10:35:11 host_avail=9864MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286290 TOTAL RSS: 420180 TOTAL SWAP (KB): 0|
+10:35:14 host_avail=9864MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286548 TOTAL RSS: 420376 TOTAL SWAP (KB): 0|
+10:35:17 host_avail=9864MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286436 TOTAL RSS: 420400 TOTAL SWAP (KB): 0|
+10:35:20 host_avail=9865MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286352 TOTAL RSS: 420188 TOTAL SWAP (KB): 0|
+10:35:24 host_avail=9864MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286548 TOTAL RSS: 420388 TOTAL SWAP (KB): 0|
+10:35:27 host_avail=9863MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286336 TOTAL RSS: 420176 TOTAL SWAP (KB): 0|
+10:35:30 host_avail=9863MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286332 TOTAL RSS: 420172 TOTAL SWAP (KB): 0|
+10:35:33 host_avail=9863MB qemu_rss=5172MB app= Graphics: 0 0| TOTAL PSS: 286336 TOTAL RSS: 420176 TOTAL SWAP (KB): 0|
+10:35:36 host_avail=9864MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 286407 TOTAL RSS: 420380 TOTAL SWAP (KB): 0|
+10:35:39 host_avail=9864MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 291043 TOTAL RSS: 425320 TOTAL SWAP (KB): 0|
+10:35:43 host_avail=9864MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 289766 TOTAL RSS: 424220 TOTAL SWAP (KB): 0|
+10:35:46 host_avail=9863MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 290448 TOTAL RSS: 424952 TOTAL SWAP (KB): 0|
+10:35:49 host_avail=9863MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 289790 TOTAL RSS: 424168 TOTAL SWAP (KB): 0|
+10:35:52 host_avail=9863MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 289910 TOTAL RSS: 424288 TOTAL SWAP (KB): 0|
+10:35:55 host_avail=9863MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 286542 TOTAL RSS: 421048 TOTAL SWAP (KB): 0|
+10:35:59 host_avail=9862MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 300250 TOTAL RSS: 434628 TOTAL SWAP (KB): 0|
+10:36:02 host_avail=9862MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 298034 TOTAL RSS: 432412 TOTAL SWAP (KB): 0|
+10:36:05 host_avail=9862MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 297833 TOTAL RSS: 432336 TOTAL SWAP (KB): 0|
+10:36:08 host_avail=9862MB qemu_rss=5173MB app= Graphics: 0 0| TOTAL PSS: 298310 TOTAL RSS: 432820 TOTAL SWAP (KB): 0|
+10:36:11 host_avail=9873MB qemu_rss=5193MB app=
+10:36:19 host_avail=9796MB qemu_rss=5255MB app=
+10:36:27 host_avail=9812MB qemu_rss=5257MB app=
+10:36:36 host_avail=9815MB qemu_rss=5257MB app=
+10:36:44 host_avail=9802MB qemu_rss=5257MB app=
+10:36:52 host_avail=9802MB qemu_rss=5257MB app=
+10:36:58 host_avail=15004MB qemu_rss=MB app=
+10:37:01 host_avail=15003MB qemu_rss=MB app=
+10:37:04 host_avail=15004MB qemu_rss=MB app=
+10:37:07 host_avail=15005MB qemu_rss=MB app=
+10:37:10 host_avail=14611MB qemu_rss=482MB app=
+10:37:13 host_avail=14574MB qemu_rss=522MB app=
+10:37:16 host_avail=14473MB qemu_rss=643MB app=
+10:37:19 host_avail=14263MB qemu_rss=877MB app=
+10:37:22 host_avail=13880MB qemu_rss=1259MB app=
+10:37:25 host_avail=13506MB qemu_rss=1628MB app=
+10:37:29 host_avail=13072MB qemu_rss=2061MB app=
+10:37:32 host_avail=12807MB qemu_rss=2333MB app=
+10:37:35 host_avail=11994MB qemu_rss=3133MB app=
+10:37:38 host_avail=11678MB qemu_rss=3406MB app=
+10:37:42 host_avail=11487MB qemu_rss=3611MB app=
+10:37:45 host_avail=11209MB qemu_rss=3893MB app= Graphics: 0 0| TOTAL PSS: 78622 TOTAL RSS: 160956 TOTAL SWAP (KB): 0|
+10:37:48 host_avail=10829MB qemu_rss=4267MB app= Graphics: 0 0| TOTAL PSS: 190223 TOTAL RSS: 283600 TOTAL SWAP (KB): 0|
+10:37:51 host_avail=10790MB qemu_rss=4313MB app= Graphics: 0 0| TOTAL PSS: 190604 TOTAL RSS: 284140 TOTAL SWAP (KB): 0|
+10:37:55 host_avail=10746MB qemu_rss=4345MB app= Graphics: 0 0| TOTAL PSS: 196147 TOTAL RSS: 297872 TOTAL SWAP (KB): 0|
+10:37:59 host_avail=10709MB qemu_rss=4385MB app= Graphics: 0 0| TOTAL PSS: 234837 TOTAL RSS: 350192 TOTAL SWAP (KB): 0|
+10:38:02 host_avail=10588MB qemu_rss=4512MB app= Graphics: 0 0| TOTAL PSS: 267526 TOTAL RSS: 385972 TOTAL SWAP (KB): 0|
+10:38:06 host_avail=10557MB qemu_rss=4539MB app=
+10:38:14 host_avail=10529MB qemu_rss=4564MB app= Graphics: 0 0| TOTAL PSS: 373302 TOTAL RSS: 500272 TOTAL SWAP (KB): 0|
+10:38:17 host_avail=10527MB qemu_rss=4565MB app= Graphics: 0 0| TOTAL PSS: 349682 TOTAL RSS: 476700 TOTAL SWAP (KB): 0|
+10:38:20 host_avail=10524MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 349007 TOTAL RSS: 476140 TOTAL SWAP (KB): 0|
+10:38:24 host_avail=10523MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 349324 TOTAL RSS: 476356 TOTAL SWAP (KB): 0|
+10:38:27 host_avail=10522MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 344432 TOTAL RSS: 471628 TOTAL SWAP (KB): 0|
+10:38:30 host_avail=10523MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 344417 TOTAL RSS: 471456 TOTAL SWAP (KB): 0|
+10:38:33 host_avail=10521MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 344600 TOTAL RSS: 471644 TOTAL SWAP (KB): 0|
+10:38:36 host_avail=10523MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 338402 TOTAL RSS: 471424 TOTAL SWAP (KB): 0|
+10:38:40 host_avail=10523MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 338712 TOTAL RSS: 471612 TOTAL SWAP (KB): 0|
+10:38:43 host_avail=10524MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 338570 TOTAL RSS: 471632 TOTAL SWAP (KB): 0|
+10:38:46 host_avail=10525MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 338503 TOTAL RSS: 471444 TOTAL SWAP (KB): 0|
+10:38:49 host_avail=10522MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 338707 TOTAL RSS: 471652 TOTAL SWAP (KB): 0|
+10:38:52 host_avail=10523MB qemu_rss=4567MB app= Graphics: 0 0| TOTAL PSS: 338389 TOTAL RSS: 471480 TOTAL SWAP (KB): 0|
+10:38:56 host_avail=10525MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 338676 TOTAL RSS: 471640 TOTAL SWAP (KB): 0|
+10:38:59 host_avail=10527MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 338724 TOTAL RSS: 471692 TOTAL SWAP (KB): 0|
+10:39:02 host_avail=10516MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 338322 TOTAL RSS: 471288 TOTAL SWAP (KB): 0|
+10:39:05 host_avail=10525MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 337796 TOTAL RSS: 470628 TOTAL SWAP (KB): 0|
+10:39:08 host_avail=10526MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 331966 TOTAL RSS: 464952 TOTAL SWAP (KB): 0|
+10:39:11 host_avail=10526MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 305383 TOTAL RSS: 438216 TOTAL SWAP (KB): 0|
+10:39:14 host_avail=10524MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291583 TOTAL RSS: 424420 TOTAL SWAP (KB): 0|
+10:39:18 host_avail=10524MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291241 TOTAL RSS: 424216 TOTAL SWAP (KB): 0|
+10:39:21 host_avail=10523MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291559 TOTAL RSS: 424400 TOTAL SWAP (KB): 0|
+10:39:24 host_avail=10523MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291567 TOTAL RSS: 424412 TOTAL SWAP (KB): 0|
+10:39:27 host_avail=10525MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291257 TOTAL RSS: 424236 TOTAL SWAP (KB): 0|
+10:39:30 host_avail=10524MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291575 TOTAL RSS: 424424 TOTAL SWAP (KB): 0|
+10:39:33 host_avail=10523MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291436 TOTAL RSS: 424440 TOTAL SWAP (KB): 0|
+10:39:37 host_avail=10523MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291359 TOTAL RSS: 424212 TOTAL SWAP (KB): 0|
+10:39:40 host_avail=10522MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291591 TOTAL RSS: 424472 TOTAL SWAP (KB): 0|
+10:39:43 host_avail=10524MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291272 TOTAL RSS: 424288 TOTAL SWAP (KB): 0|
+10:39:46 host_avail=10524MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291595 TOTAL RSS: 424480 TOTAL SWAP (KB): 0|
+10:39:49 host_avail=10522MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291407 TOTAL RSS: 424292 TOTAL SWAP (KB): 0|
+10:39:52 host_avail=10522MB qemu_rss=4568MB app= Graphics: 0 0| TOTAL PSS: 291396 TOTAL RSS: 424284 TOTAL SWAP (KB): 0|
+10:39:55 host_avail=10518MB qemu_rss=4572MB app= Graphics: 0 0| TOTAL PSS: 291394 TOTAL RSS: 424284 TOTAL SWAP (KB): 0|
+10:39:59 host_avail=10518MB qemu_rss=4572MB app= Graphics: 0 0| TOTAL PSS: 291451 TOTAL RSS: 424476 TOTAL SWAP (KB): 0|
+10:40:02 host_avail=10507MB qemu_rss=4595MB app= Graphics: 0 0| TOTAL PSS: 292450 TOTAL RSS: 425908 TOTAL SWAP (KB): 0|
+10:40:05 host_avail=10502MB qemu_rss=4595MB app= Graphics: 0 0| TOTAL PSS: 291582 TOTAL RSS: 425060 TOTAL SWAP (KB): 0|
+10:40:09 host_avail=10490MB qemu_rss=4601MB app= Graphics: 0 0| TOTAL PSS: 295211 TOTAL RSS: 428892 TOTAL SWAP (KB): 0|
+10:40:12 host_avail=10490MB qemu_rss=4602MB app= Graphics: 0 0| TOTAL PSS: 294128 TOTAL RSS: 427792 TOTAL SWAP (KB): 0|
+10:40:15 host_avail=10490MB qemu_rss=4602MB app= Graphics: 0 0| TOTAL PSS: 294434 TOTAL RSS: 428100 TOTAL SWAP (KB): 0|
+10:40:18 host_avail=10490MB qemu_rss=4602MB app= Graphics: 0 0| TOTAL PSS: 294452 TOTAL RSS: 428132 TOTAL SWAP (KB): 0|
+10:40:21 host_avail=10479MB qemu_rss=4616MB app= Graphics: 0 0| TOTAL PSS: 302318 TOTAL RSS: 435844 TOTAL SWAP (KB): 0|
+10:40:24 host_avail=10478MB qemu_rss=4616MB app= Graphics: 0 0| TOTAL PSS: 299394 TOTAL RSS: 432920 TOTAL SWAP (KB): 0|
+10:40:28 host_avail=10478MB qemu_rss=4616MB app= Graphics: 0 0| TOTAL PSS: 299984 TOTAL RSS: 433660 TOTAL SWAP (KB): 0|
+10:40:31 host_avail=10475MB qemu_rss=4616MB app= Graphics: 0 0| TOTAL PSS: 304835 TOTAL RSS: 438780 TOTAL SWAP (KB): 0|
+10:40:34 host_avail=10462MB qemu_rss=4637MB app= Graphics: 0 0| TOTAL PSS: 315303 TOTAL RSS: 449572 TOTAL SWAP (KB): 0|
+10:40:37 host_avail=10433MB qemu_rss=4661MB app= Graphics: 0 0| TOTAL PSS: 325311 TOTAL RSS: 459952 TOTAL SWAP (KB): 0|
+10:40:40 host_avail=10431MB qemu_rss=4661MB app= Graphics: 0 0| TOTAL PSS: 326915 TOTAL RSS: 461708 TOTAL SWAP (KB): 0|
+10:40:44 host_avail=10433MB qemu_rss=4661MB app= Graphics: 0 0| TOTAL PSS: 322807 TOTAL RSS: 457596 TOTAL SWAP (KB): 0|
+10:40:47 host_avail=10433MB qemu_rss=4661MB app= Graphics: 0 0| TOTAL PSS: 322679 TOTAL RSS: 457468 TOTAL SWAP (KB): 0|
+10:40:50 host_avail=10432MB qemu_rss=4662MB app= Graphics: 0 0| TOTAL PSS: 322835 TOTAL RSS: 457640 TOTAL SWAP (KB): 0|
+10:40:53 host_avail=10429MB qemu_rss=4662MB app= Graphics: 0 0| TOTAL PSS: 321683 TOTAL RSS: 456496 TOTAL SWAP (KB): 0|
+10:40:57 host_avail=10427MB qemu_rss=4663MB app= Graphics: 0 0| TOTAL PSS: 321667 TOTAL RSS: 456488 TOTAL SWAP (KB): 0|
