@@ -54,7 +54,7 @@ heropages(){ local k; for k in $(seq 1 ${2:-3}); do s ${1}_p$k; herotxt ${1}_p$k
 # fling to the end of Home (last row above the pill)
 # scroll to the end of Home with slow drags (fast <=200ms swipes register as taps on this emulator and opened details/player);
 # stop when two consecutive dumps are identical
-toend(){ local k a b=""; for k in $(seq 1 40); do vdrag $((H*88/100)) $((H*12/100)) 300; sleep 0.6; [ $((k%4)) -ne 0 ] && continue; dump; a=$(md5sum < u.xml); [ "$a" = "$b" ] && break; b=$a; done; sleep 2; echo "TOEND drags=$k" >> $L; }
+toend(){ local k a b=""; for k in $(seq 1 ${1:-40}); do vdrag $((H*88/100)) $((H*12/100)) 300; sleep 0.6; [ $((k%${2:-4})) -ne 0 ] && continue; dump; a=$(md5sum < u.xml); [ "$a" = "$b" ] && break; b=$a; done; sleep 2; echo "TOEND drags=$k" >> $L; }
 # first card below the first row header ("Home" CloudStream row)
 homecard(){ dump; y=$(python3 -c "
 import re;s=open('u.xml').read()
