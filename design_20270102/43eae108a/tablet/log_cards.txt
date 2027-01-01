@@ -1,0 +1,51 @@
+== cards dev=tablet size=1600x2560 dens=320 commit=43eae108a apk_run=53194731154 versionName=1.2.0 lastUpdateTime=2027-01-0121:10:57  gpu=-gpu guest
+TOEND drags=32
+== Art only card contentDescription (uiautomator):
+  desc: See all in Home
+  desc: Avengers: Doomsday
+  desc: Avengers: Doomsday
+  desc: King
+  desc: King
+  desc: Dune: Part Three
+  desc: Dune: Part Three
+  desc: Naruto: Shippuden
+  desc: Naruto: Shippuden
+  desc: Bleach
+  desc: Bleach
+  desc: Cosmic Samson
+  desc: Cosmic Samson
+  desc: Brother
+  desc: Brother
+  desc: See all in Bollywood Movies
+  desc: Adhure Hum Adhure Tum
+  desc: Adhure Hum Adhure Tum
+  desc: Sahan
+  desc: Sahan
+  desc: Prahaar: The Untold Story of Ujjwal Nikam
+  desc: Prahaar: The Untold Story of Ujjwal Nikam
+  desc: Nayyi Navelli
+  desc: Nayyi Navelli
+  desc: Maarrich
+  desc: Maarrich
+  desc: King
+  desc: King
+  desc: Udta Teer
+  desc: Udta Teer
+  desc: See all in Hollywood Movies
+  desc: Your Mother Your Mother Your Mother
+  desc: Your Mother Your Mother Your Mother
+  desc: The Night Mother Returns Home
+  desc: The Night Mother Returns Home
+  desc: Kill Me Again
+  desc: Kill Me Again
+  desc: Avengers: Doomsday
+  desc: Avengers: Doomsday
+  desc: Infiltrate
+  desc: Infiltrate
+  desc: How to Rob a Bank
+  desc: How to Rob a Bank
+  desc: How to Make a Killing
+  desc: How to Make a Killing
+  desc: See all in Anime
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PASS chunk=cards dev=tablet commit=43eae108a apk_run=53194731154 shots=98 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
