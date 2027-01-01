@@ -1,0 +1,60 @@
+01-01 23:36:32.632 D/AndroidRuntime(21785): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:36:32.635 I/AndroidRuntime(21785): Using default boot image
+01-01 23:36:32.636 I/AndroidRuntime(21785): Leaving lock profiling enabled
+01-01 23:36:32.688 D/nativeloader(21785): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:36:32.712 D/AndroidRuntime(21785): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:36:33.816 D/AndroidRuntime(21785): Shutting down VM
+01-01 23:36:34.242 D/EGL_emulation(21455): app_time_stats: avg=1863.68ms min=496.76ms max=3230.60ms count=2
+01-01 23:36:35.359 D/EGL_emulation(21455): app_time_stats: avg=226.71ms min=52.11ms max=587.71ms count=4
+01-01 23:36:36.356 D/AndroidRuntime(21815): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:36:36.367 I/AndroidRuntime(21815): Using default boot image
+01-01 23:36:36.367 I/AndroidRuntime(21815): Leaving lock profiling enabled
+01-01 23:36:36.368 D/EGL_emulation(21455): app_time_stats: avg=78.57ms min=56.90ms max=110.28ms count=4
+01-01 23:36:36.441 D/nativeloader(21815): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:36:36.491 D/AndroidRuntime(21815): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:36:37.665 D/AndroidRuntime(21815): Shutting down VM
+01-01 23:36:37.995 D/EGL_emulation(21455): app_time_stats: avg=813.01ms min=361.54ms max=1264.48ms count=2
+01-01 23:36:39.046 D/EGL_emulation(21455): app_time_stats: avg=188.74ms min=39.84ms max=412.91ms count=4
+01-01 23:36:40.179 D/EGL_emulation(21455): app_time_stats: avg=197.84ms min=43.45ms max=304.10ms count=5
+01-01 23:36:40.600 D/AndroidRuntime(21841): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:36:40.609 I/AndroidRuntime(21841): Using default boot image
+01-01 23:36:40.609 I/AndroidRuntime(21841): Leaving lock profiling enabled
+01-01 23:36:40.693 D/nativeloader(21841): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:36:40.716 D/AndroidRuntime(21841): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:36:41.349 D/EGL_emulation(21455): app_time_stats: avg=486.12ms min=240.09ms max=732.15ms count=2
+01-01 23:36:42.442 D/EGL_emulation(21455): app_time_stats: avg=184.90ms min=46.63ms max=312.39ms count=4
+01-01 23:36:42.570 D/AndroidRuntime(21841): Shutting down VM
+01-01 23:36:42.672 I/OpenGLRenderer(21455): Davey! duration=895ms; Flags=0, FrameTimelineVsyncId=729290, IntendedVsync=2137045592967, Vsync=2137495592895, InputEventId=0, HandleInputStart=2137505538857, AnimationStart=2137505541410, PerformTraversalsStart=2137537942975, DrawStart=2137538048343, FrameDeadline=2137845592841, FrameInterval=2137502196163, FrameStartTime=16666664, SyncQueued=2137560030046, SyncStart=2137744225063, IssueDrawCommandsStart=2137744581648, SwapBuffers=2137860204897, FrameCompleted=2138125219410, DequeueBufferDuration=553623, QueueBufferDuration=102835, GpuCompleted=2138125219410, SwapBuffersCompleted=2137863368720, DisplayPresentTime=1771067573514934417, CommandSubmissionCompleted=2137860204897, 
+01-01 23:36:42.729 I/OpenGLRenderer(21455): Davey! duration=812ms; Flags=0, FrameTimelineVsyncId=729320, IntendedVsync=2137512248574, Vsync=2137778915230, InputEventId=0, HandleInputStart=2137791505702, AnimationStart=2137791508205, PerformTraversalsStart=2137791509971, DrawStart=2137791743014, FrameDeadline=2138145592793, FrameInterval=2137783003978, FrameStartTime=16666666, SyncQueued=2137792290721, SyncStart=2137863432670, IssueDrawCommandsStart=2137863595865, SwapBuffers=2138124329778, FrameCompleted=2138395803538, DequeueBufferDuration=229886992, QueueBufferDuration=166427, GpuCompleted=2138395803538, SwapBuffersCompleted=2138355218210, DisplayPresentTime=1796119228700104938, CommandSubmissionCompleted=2138124329778, 
+01-01 23:36:43.488 D/EGL_emulation(21455): app_time_stats: avg=816.58ms min=816.58ms max=816.58ms count=1
+01-01 23:36:44.940 D/AndroidRuntime(21865): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:36:44.943 I/AndroidRuntime(21865): Using default boot image
+01-01 23:36:44.943 I/AndroidRuntime(21865): Leaving lock profiling enabled
+01-01 23:36:44.994 D/nativeloader(21865): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:36:45.016 D/AndroidRuntime(21865): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:36:46.092 D/AndroidRuntime(21865): Shutting down VM
+01-01 23:36:47.991 D/AndroidRuntime(21884): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:36:47.994 I/AndroidRuntime(21884): Using default boot image
+01-01 23:36:47.994 I/AndroidRuntime(21884): Leaving lock profiling enabled
+01-01 23:36:48.045 D/nativeloader(21884): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:36:48.068 D/AndroidRuntime(21884): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:36:48.665 D/EGL_emulation(21455): app_time_stats: avg=5176.31ms min=5176.31ms max=5176.31ms count=1
+01-01 23:36:49.749 I/OpenGLRenderer(21455): Davey! duration=717ms; Flags=0, FrameTimelineVsyncId=732147, IntendedVsync=2144362248300, Vsync=2144762248284, InputEventId=0, HandleInputStart=2144772613281, AnimationStart=2144772614976, PerformTraversalsStart=2144787038032, DrawStart=2144787152874, FrameDeadline=2145112248270, FrameInterval=2144772515940, FrameStartTime=16666666, SyncQueued=2144798983743, SyncStart=2145033155588, IssueDrawCommandsStart=2145033392963, SwapBuffers=2145090700834, FrameCompleted=2145314298779, DequeueBufferDuration=182388776, QueueBufferDuration=252340, GpuCompleted=2145314298779, SwapBuffersCompleted=2145274092551, DisplayPresentTime=1924473772320037552, CommandSubmissionCompleted=2145090700834, 
+01-01 23:36:49.755 D/EGL_emulation(21455): app_time_stats: avg=120.33ms min=36.18ms max=221.91ms count=4
+01-01 23:36:49.819 D/AndroidRuntime(21884): Shutting down VM
+01-01 23:36:50.787 D/AndroidRuntime(21917): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:36:50.790 I/AndroidRuntime(21917): Using default boot image
+01-01 23:36:50.790 I/AndroidRuntime(21917): Leaving lock profiling enabled
+01-01 23:36:50.841 D/nativeloader(21917): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:36:50.864 D/AndroidRuntime(21917): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:36:51.424 D/EGL_emulation(21455): app_time_stats: avg=1666.00ms min=1666.00ms max=1666.00ms count=1
+01-01 23:36:51.943 D/AndroidRuntime(21917): Shutting down VM
+01-01 23:36:52.598 D/EGL_emulation( 4301): app_time_stats: avg=52565.22ms min=52565.22ms max=52565.22ms count=1
+01-01 23:36:53.986 D/AndroidRuntime(21940): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 23:36:53.989 I/AndroidRuntime(21940): Using default boot image
+01-01 23:36:53.989 I/AndroidRuntime(21940): Leaving lock profiling enabled
+01-01 23:36:54.043 D/nativeloader(21940): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-01 23:36:54.067 D/AndroidRuntime(21940): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 23:36:55.139 D/AndroidRuntime(21940): Shutting down VM
+01-01 23:36:55.946 D/EGL_emulation(21455): app_time_stats: avg=4522.23ms min=4522.23ms max=4522.23ms count=1
+01-01 23:36:56.312 E/OpenGLRenderer(  948): Unable to match the desired swap behavior.
