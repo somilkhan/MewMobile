@@ -11,20 +11,21 @@ import re
 s=open('u.xml').read()
 for n in re.findall(r'<node [^>]*>',s):
   d=re.search(r'content-desc="([^"]*)"',n).group(1)
-  if d.startswith('Live preview'):
+  if d.startswith('Live preview') or d.startswith('Hold to compare'):
     a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 P
 ); echo "HOLD at $1 $2"; [ -n "$1" ] && { adb shell input swipe $1 $2 $1 $2 4000 & sleep 1.6; s $hn; wait; sleep 1; s ${hn}_released; }; }
 unplayer(){ dump; mp=$(grep -o 'text="S2 E2 · Grilled"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' u.xml | grep -o "\]\[[0-9]*,[0-9]*" | grep -o "[0-9]*$"); [ -n "$mp" ] && { echo MINIPLAYER-close; adb shell input tap $((W*91/100)) $((mp-20)); sleep 2; dump; }; if grep -q "Finding stream source\|Buffering\|Viewing full screen\|Got it" u.xml; then echo PLAYER-open; tapx "Got it" >/dev/null 2>&1; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3; dump; grep -q "Home source" u.xml || { launch 4; sleep 6; }; dn; fi; }
 ph(){ p=$1; shift; hh "$@"; noanr; unplayer; adb shell cmd statusbar collapse; sleep 3; s ${p}; }
-ODIR=design_20270101/heroes/sizes; O=/tmp/w/out/$ODIR; mkdir -p $O
-adb shell wm size 720x1280; adb shell wm density 320; sleep 2; geom
-for h in classic marquee split_spotlight peek_carousel filmstrip; do ph sm_$h hero.style=$h; done
-sleep 7; s sm_filmstrip_b
 ODIR=design_20270101/heroes/flow; O=/tmp/w/out/$ODIR; mkdir -p $O
+adb shell wm size 720x1280; adb shell wm density 320; sleep 2; geom
 hh hero.style=marquee; noanr; unplayer
-spage "Hero banner"; sleep 4; noanr; s sm_studio_hero_page
+tostudio; findup 'text="Hero banner"' 8; tq "Hero banner"; sleep 5; noanr; s sm_studio_hero_page
 hold x x sm_studio_compare
 echo STATE=$(adb get-state 2>&1)
+ODIR=design_20270101/heroes/sizes; O=/tmp/w/out/$ODIR; mkdir -p $O
+adb shell wm size 1600x2560; adb shell wm density 320; sleep 2; geom
+for h in classic marquee split_spotlight peek_carousel filmstrip; do ph tab_$h hero.style=$h; done
 adb shell wm size reset; adb shell wm density reset; geom
+setp hero.style=classic >/dev/null 2>&1
 echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION")
