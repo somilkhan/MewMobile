@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home.components
 
+import com.nuvio.app.features.cloudstream.cloudStreamRouteId
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.settings.NuvioEnhancedSettingsRepository
@@ -88,5 +89,34 @@ class MewDefaultHeroMetaRowsTest {
             ),
         )
         assertFalse(NuvioEnhancedSettingsRepository.uiState.value.showHeroOverview)
+    }
+
+    // ec5b577f5 phone default_full_meta_p1: "Sacred Jewel (Season 1)" read "Movie" (CloudStream list type)
+    // until its details arrived, then "Series" (default_p4).
+    private val sacredJewelId = cloudStreamRouteId("Bollyflix", "https://example.invalid/sacred-jewel-season-1")
+
+    @Test
+    fun cloudStreamListTypeIsNeverPrintedBeforeDetails() {
+        assertEquals("", mewTrustedHeroType("movie", sacredJewelId, null))
+        assertEquals("", mewTrustedHeroType("movie", sacredJewelId, "  "))
+        assertEquals("series", mewTrustedHeroType("movie", sacredJewelId, "series"))
+    }
+
+    @Test
+    fun trustedListTypeAndDetailsTypeStillShow() {
+        assertEquals("series", mewTrustedHeroType("series", "tt0000001", null))
+        assertEquals("movie", mewTrustedHeroType("movie", "tt0000002", null))
+        assertEquals("series", mewTrustedHeroType("movie", "tt0000003", "series"))
+    }
+
+    @Test
+    fun untypedFactsDropTheTypeAndKeepKnownFacts() {
+        val rows = mewDefaultHeroRowsItem(
+            MetaPreview(id = sacredJewelId, type = "movie", name = "Sacred Jewel", releaseInfo = "2026-", imdbRating = "7.3"),
+            null, "", emptyList(), "2026-", "7.3",
+        )
+        assertEquals(listOf("2026", "IMDb 7.3"), mewUntypedHeroFacts(rows, showImdb = true))
+        assertEquals(listOf("2026"), mewUntypedHeroFacts(rows, showImdb = false))
+        assertTrue(mewUntypedHeroFacts(rows, showImdb = true).none { it.equals("Movie", ignoreCase = true) })
     }
 }

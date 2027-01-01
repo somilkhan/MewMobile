@@ -897,7 +897,7 @@ private fun StreamingShowcaseHeroPage(
     var logoLoadError by remember(item.type, item.id, logoUrl) {
         mutableStateOf(false)
     }
-    val displayType = detailMeta?.type?.takeIf { it.isNotBlank() } ?: item.type
+    val displayType = mewTrustedHeroType(item.type, item.id, detailMeta?.type)
     val displayGenres = detailMeta?.genres
         .orEmpty()
         .map(String::trim)
@@ -1990,7 +1990,7 @@ private fun PosterArtHeroPage(
     var logoLoadError by remember(item.type, item.id, logoUrl) {
         mutableStateOf(false)
     }
-    val displayType = detailMeta?.type?.takeIf { it.isNotBlank() } ?: item.type
+    val displayType = mewTrustedHeroType(item.type, item.id, detailMeta?.type)
     val displayGenres = detailMeta?.genres
         .orEmpty()
         .map(String::trim)
@@ -2445,7 +2445,7 @@ private fun HeroContentBlock(
     var logoLoadError by remember(item.type, item.id, logoUrl) {
         mutableStateOf(false)
     }
-    val displayType = detailMeta?.type?.takeIf { it.isNotBlank() } ?: item.type
+    val displayType = mewTrustedHeroType(item.type, item.id, detailMeta?.type)
     val detailGenres = detailMeta?.genres
         .orEmpty()
         .map(String::trim)
@@ -2480,7 +2480,7 @@ private fun HeroContentBlock(
         NuvioHeroDisplayMode.InfoRich -> 5
     }
     val heroMetaItems = buildList {
-        add(HeroMetaItem(text = displayTypeLabel, emphasized = true))
+        displayTypeLabel.takeIf { it.isNotBlank() }?.let { add(HeroMetaItem(text = it, emphasized = true)) }
         displayGenres.forEach { genre ->
             add(HeroMetaItem(text = genre))
         }
@@ -2609,12 +2609,31 @@ private fun HeroContentBlock(
             // Owner parity (2027-01): the Default banner uses upstream's HomeHeroMetaRows (type · genre ·
             // runtime · year, then [age | status] · IMDb · language) on the enriched hero item. Mew-only
             // extras (second genre, season count) stay behind Compact hero metadata = off.
-            HomeHeroMetaRows(
-                item = mewDefaultHeroRowsItem(item, detailMeta, displayType, displayGenres, displayRelease, rawImdbRating),
-                isTablet = layout.isTablet,
-                showImdbRating = metaRowsShowImdb,
-                showMdbListRatings = false,
-            )
+            val rowsItem = mewDefaultHeroRowsItem(item, detailMeta, displayType, displayGenres, displayRelease, rawImdbRating)
+            if (displayType.isNotBlank()) {
+                HomeHeroMetaRows(
+                    item = rowsItem,
+                    isTablet = layout.isTablet,
+                    showImdbRating = metaRowsShowImdb,
+                    showMdbListRatings = false,
+                )
+            } else {
+                // Type not known yet (CloudStream item before its details load): upstream's rows always lead
+                // with the type, so print the known facts without it instead of guessing "Movie".
+                val facts = mewUntypedHeroFacts(rowsItem, showImdb = metaRowsShowImdb)
+                if (facts.isNotEmpty()) {
+                    Text(
+                        text = facts.joinToString(" · "),
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = if (layout.isTablet) TextAlign.Start else TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
             val extras = mewDefaultHeroExtras(
                 compactMetadata = compactMetadata,
                 genres = displayGenres,
@@ -3090,6 +3109,24 @@ private fun heroTypeLabel(type: String): String =
 
 private fun heroReleaseYearLabel(raw: String): String =
     extractReleaseYearForDisplay(raw)?.toString() ?: raw
+
+/**
+ * Type the hero may print: the loaded details type wins; the list type only when its source is trusted.
+ * CloudStream providers tag most main-page items "movie" (Sacred Jewel (Season 1) read "Movie" until
+ * its details arrived, ec5b577f5 phone default_full_meta_p1), so a CloudStream item with no details yet
+ * gets no type label (blank) instead of a wrong one.
+ */
+internal fun mewTrustedHeroType(itemType: String, itemId: String, detailsType: String?): String =
+    detailsType?.trim()?.takeIf(String::isNotEmpty)
+        ?: itemType.takeIf { parseCloudStreamRouteId(itemId) == null }
+        ?: ""
+
+/** Facts for a hero whose type is unknown: genre · year · IMDb, none guessed. */
+internal fun mewUntypedHeroFacts(rowsItem: MetaPreview, showImdb: Boolean): List<String> = listOfNotNull(
+    rowsItem.genres.firstOrNull()?.trim()?.takeIf(String::isNotEmpty),
+    rowsItem.releaseInfo?.trim()?.takeIf(String::isNotEmpty),
+    rowsItem.imdbRating?.takeIf { showImdb }?.let(::formatHeroImdbRating)?.takeIf(String::isNotBlank)?.let { "IMDb $it" },
+)
 
 /** The enriched hero item as HomeHeroMetaRows reads it: details fill gaps, the year is normalised. */
 internal fun mewDefaultHeroRowsItem(

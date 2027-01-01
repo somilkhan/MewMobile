@@ -28,6 +28,7 @@ import com.nuvio.app.core.ui.LocalMewStudioPreview
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
+import com.nuvio.app.features.home.components.mewHeroReleaseLabel
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.media_movie
 import nuvio.composeapp.generated.resources.media_series
@@ -52,17 +53,25 @@ internal fun mewHeroKind(previewType: String?, detailsType: String?, previewType
 /** CloudStream list items carry the provider's list type, which is often a blanket "movie". */
 internal fun mewPreviewTypeTrusted(id: String): Boolean = parseCloudStreamRouteId(id) == null
 
-/** Fact tokens in review order: year (range with an en dash), type, first genre, IMDb score. */
+/**
+ * Fact tokens in review order: year (range with an en dash), type, first genre, age rating, IMDb score,
+ * language. Same facts as Default's rows (owner parity 2027-01); an ongoing run prints its start year
+ * ("2026", not "2026–"), an ended one its range ("2008–2013").
+ */
 internal fun mewHeroFactParts(
     release: String?,
     kindLabel: String?,
     genres: List<String>,
     imdb: String?,
+    age: String? = null,
+    language: String? = null,
 ): List<String> = listOfNotNull(
-    MewMetaFormat.yearRange(release),
+    MewMetaFormat.yearRange(release)?.trimEnd('–')?.takeIf(String::isNotEmpty),
     kindLabel?.trim()?.takeIf(String::isNotEmpty),
     MewMetaFormat.genres(genres, 1).firstOrNull(),
+    age?.trim()?.takeIf(String::isNotEmpty),
     MewMetaFormat.score(imdb)?.let { "IMDb $it" },
+    language?.trim()?.takeIf(String::isNotEmpty)?.uppercase(),
 )
 
 internal fun mewHeroFactLine(parts: List<String>): String = parts.joinToString(" · ")
@@ -87,13 +96,21 @@ internal data class MewHeroFactInput(
     val genres: List<String>,
     val imdb: String?,
     val detailsType: String?,
+    val age: String? = null,
+    val language: String? = null,
 )
 
 internal fun mewHeroFactInput(item: MetaPreview, details: MetaDetails?): MewHeroFactInput = MewHeroFactInput(
-    release = item.releaseInfo?.takeIf(String::isNotBlank) ?: details?.releaseInfo?.takeIf(String::isNotBlank) ?: item.rawReleaseDate,
+    release = mewHeroReleaseLabel(
+        raw = item.releaseInfo?.takeIf(String::isNotBlank) ?: details?.releaseInfo?.takeIf(String::isNotBlank) ?: item.rawReleaseDate,
+        status = details?.status,
+        lastAirDate = details?.lastAirDate,
+    ),
     genres = item.genres.ifEmpty { details?.genres.orEmpty() },
     imdb = item.imdbRating?.takeIf(String::isNotBlank) ?: details?.imdbRating,
     detailsType = details?.type,
+    age = item.ageRating?.takeIf(String::isNotBlank) ?: details?.ageRating,
+    language = item.language?.takeIf(String::isNotBlank) ?: details?.language,
 )
 
 /**
@@ -136,7 +153,7 @@ internal fun MewHeroFactRow(
         null -> null
     }
     val line = remember(facts, kindLabel) {
-        mewHeroFactLine(mewHeroFactParts(facts.release, kindLabel, facts.genres, facts.imdb))
+        mewHeroFactLine(mewHeroFactParts(facts.release, kindLabel, facts.genres, facts.imdb, facts.age, facts.language))
     }
     if (line.isEmpty()) return
     Text(
