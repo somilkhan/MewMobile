@@ -36,7 +36,7 @@ unplayer(){ dump; if grep -qE 'content-desc="(Close player|Player buttons|Lock p
 # scroll Home to the top with gutter drags; stop when "Continue Watching" no longer moves between two drags (ec5b577f5 phone: the 35%-of-H rule stopped ~400 px short on Original)
 totop(){ local k y py=; for k in 1 2 3 4 5 6 7 8; do dump; y=$(python3 -c "
 import re,sys
-s=open('u.xml').read(); m=re.search(r'text=\"Continue Watching\"[^>]*bounds=\"\[\d+,(\d+)\]',s); print(m.group(1) if m else -1)"); [ "$y" -gt 0 ] && [ "$y" = "${py:-x}" ] && return 0; py=$y
+s=open('u.xml').read(); m=re.search(r'text=\"Continue Watching\"[^>]*bounds=\"\[\d+,(\d+)\]',s); print(m.group(1) if m else -1)"); [ $k -ge 3 ] && [ "$y" -gt 0 ] && [ "$y" = "${py:-x}" ] && return 0; py=$y
   vdrag $((H*30/100)) $((H*95/100)) 400; sleep 1; done; echo "TOTOP-unsure y=$y" >> $L; }
 home0(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; unplayer; totop; sleep 1; }
 # hero text (meta rows) for the log: every text node in the top 55% of the screen
