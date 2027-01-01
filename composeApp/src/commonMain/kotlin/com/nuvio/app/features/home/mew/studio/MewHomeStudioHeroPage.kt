@@ -1,9 +1,11 @@
 package com.nuvio.app.features.home
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -395,18 +397,29 @@ private fun MewHeroCompareOverlay(
         modifier
             .semantics { contentDescription = compareHint }
             .pointerInput(Unit) {
-                detectTapGestures(
-                    onPress = {
-                        val hold = scope.launch {
-                            delay(MewHeroCompareHoldMs)
-                            armed = true
-                            comparing = true
+                // Initial pass: the hero inside the preview is clickable and would consume the press
+                // before a normal tap detector saw it. A drag before the hold threshold cancels (pager
+                // swipes never flash Default); once comparing, the gesture is ours until release.
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    val hold = scope.launch {
+                        delay(MewHeroCompareHoldMs)
+                        armed = true
+                        comparing = true
+                    }
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if (!change.pressed) break
+                        if (comparing) {
+                            event.changes.forEach { it.consume() }
+                        } else if ((change.position - down.position).getDistance() > viewConfiguration.touchSlop) {
+                            break
                         }
-                        tryAwaitRelease()
-                        hold.cancel()
-                        comparing = false
-                    },
-                )
+                    }
+                    hold.cancel()
+                    comparing = false
+                }
             },
     ) {
         content()
