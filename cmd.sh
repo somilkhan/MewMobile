@@ -17,10 +17,11 @@ P
 ); echo "HOLD at $1 $2"; [ -n "$1" ] && { adb shell input swipe $1 $2 $1 $2 4000 & sleep 1.6; s $hn; wait; sleep 1; s ${hn}_released; }; }
 unplayer(){ dump; mp=$(grep -o 'text="S2 E2 · Grilled"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' u.xml | grep -o "\]\[[0-9]*,[0-9]*" | grep -o "[0-9]*$"); [ -n "$mp" ] && { echo MINIPLAYER-close; adb shell input tap $((W*91/100)) $((mp-20)); sleep 2; dump; }; if grep -q "Finding stream source\|Buffering\|Viewing full screen\|Got it" u.xml; then echo PLAYER-open; tapx "Got it" >/dev/null 2>&1; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3; dump; grep -q "Home source" u.xml || { launch 4; sleep 6; }; dn; fi; }
 ph(){ p=$1; shift; hh "$@"; noanr; unplayer; adb shell cmd statusbar collapse; sleep 3; s ${p}; }
-hh hero.style=split_spotlight; noanr; unplayer; s p_feature_card; sleep 7; s p_feature_card_b
-spage "Hero banner"; sleep 3; texts 30; dump; grep -q 'text="Home hero"' u.xml && { tapx "Home hero"; sleep 4; }; s p_studio_hero_page; texts 30
-unplayer; hold x x p_studio_compare
-dump; grep -q 'text="Cinematic"' u.xml || { adb shell input swipe 540 1800 540 1100 400; sleep 2; }; tap "Cinematic, "; sleep 3; s p_studio_pick_cinematic; pp
-adb shell am force-stop $P; launch 4; waitfor "Home source" 50 >/dev/null; sleep 9; noanr; unplayer; dn; s p_after_restart_cinematic; pp
+ODIR=design_20270101/heroes/flow; O=/tmp/w/out/$ODIR; mkdir -p $O
+hh hero.style=marquee; noanr; unplayer
+spage "Hero banner"; sleep 4; noanr; s p_studio_hero_page
+adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|Graphics|Native Heap" | head -4
+hold x x p_studio_compare
+echo STATE=$(adb get-state 2>&1)
+adb shell am force-stop $P; launch 4; waitfor "Home source" 50 >/dev/null; sleep 9; noanr; unplayer; dn; s p_after_restart_cinematic
 echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION")
-adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -30
