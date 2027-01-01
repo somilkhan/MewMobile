@@ -43,3 +43,24 @@ SUMMARY PASS chunk=heroes3 dev=phone commit=43eae108a apk_run=53194731154 shots=
 SUMMARY PASS chunk=facts dev=phone commit=43eae108a apk_run=53194731154 shots=58 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
 22:25:06 start fs 
 SUMMARY PASS chunk=fs dev=phone commit=43eae108a apk_run=53194731154 shots=70 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
+22:42:46 apk 53210502292 in_progress/
+22:43:47 apk 53210502292 in_progress/
+22:44:47 apk 53210502292 in_progress/
+22:45:47 apk 53210502292 in_progress/
+22:46:48 apk 53210502292 in_progress/
+22:47:48 apk 53210502292 in_progress/
+22:48:48 apk 53210502292 in_progress/
+22:49:49 apk 53210502292 in_progress/
+22:50:49 apk 53210502292 in_progress/
+22:51:49 apk 53210502292 in_progress/
+22:52:50 apk 53210502292 in_progress/
+22:53:50 apk 53210502292 in_progress/
+22:54:50 apk 53210502292 in_progress/
+22:55:51 apk 53210502292 in_progress/
+22:56:51 apk 53210502292 in_progress/
+22:57:51 apk 53210502292 in_progress/
+22:58:52 apk 53210502292 in_progress/
+22:59:52 apk 53210502292 in_progress/
+23:00:52 apk 53210502292 completed/success
+23:00:52 start studio 
+SUMMARY PASS chunk=studio dev=phone commit=75e79eaa4 apk_run=53210502292 shots=19 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
