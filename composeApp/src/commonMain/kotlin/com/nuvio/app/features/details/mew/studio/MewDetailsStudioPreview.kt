@@ -324,7 +324,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.MewDetailsHeroPreview(
 private fun MewPreviewDetailActions(meta: MetaDetails) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         com.nuvio.app.features.details.components.MewDetailActionsSlot(
-            metaId = meta.id, playLabel = org.jetbrains.compose.resources.stringResource(nuvio.composeapp.generated.resources.Res.string.detail_btn_play), playEnabled = true,
+            metaId = meta.id, playLabel = org.jetbrains.compose.resources.stringResource(nuvio.composeapp.generated.resources.Res.string.action_play), playEnabled = true,
             isSaved = false, isWatched = false, shuffleEnabled = false,
             onPlayClick = {}, onPlayLongClick = null, onShuffleClick = null,
             onWatchedClick = {}, onSaveClick = {}, onSaveLongClick = null,
