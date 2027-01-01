@@ -1,9 +1,11 @@
 == heroes2 dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
-HERO(dump <=3s after shot) a0_peek_carousel_0s [Digger] | [Digger logo] | [Back]
-HERO(dump <=3s after shot) a0_peek_carousel_8s [Digger] | [Digger logo] | [Back]
-HERO(dump <=3s after shot) a0_filmstrip_0s [Modern Missamma] | [CloudStream extensions. Home source: All extensions]
-HERO(dump <=3s after shot) a0_filmstrip_8s [Modern Missamma] | [CloudStream extensions. Home source: All extensions]
-HERO(dump <=3s after shot) hero_marquee [Modern Missamma] | Modern Missamma | [Back]
-HERO(dump <=3s after shot) hero_editorial [The Hunger Games: Sunrise on the Reaping logo] | [Back]
-HERO(dump <=3s after shot) hero_logo_stage [Dune: Part Two] | [Dune: Part Two logo] | [Back]
-HERO(dump <=3s after shot) hero_mosaic [Doctor Who] | [Doctor Who logo] | [Back]
+TOTOP-unsure y=1019
+HERO(dump <=3s after shot) a0_peek_carousel_0s [Modern Missamma] | [Verity] | [The Hunger Games: Sunrise on the Reaping] | The Hunger Games: Sunrise on the Reaping | [Open details for The Hunger Games: Sunrise on the Reaping] | View Details | [Add The Hunger Games: Sunrise on the Reaping to library] | [Show featured title 1] | [Show featured title 2] | [Show featured title 3] | [Show featured title 4] | [Show featured title 5] | [Show featured title 6] | [Show featured title 7] | [Show featured title 8] | Continue Watching | [CloudStream extensions. Home source: All extensions]
+HERO(dump <=3s after shot) a0_peek_carousel_8s [Modern Missamma] | [Verity] | [The Hunger Games: Sunrise on the Reaping] | The Hunger Games: Sunrise on the Reaping | [Open details for The Hunger Games: Sunrise on the Reaping] | View Details | [Add The Hunger Games: Sunrise on the Reaping to library] | [Show featured title 1] | [Show featured title 2] | [Show featured title 3] | [Show featured title 4] | [Show featured title 5] | [Show featured title 6] | [Show featured title 7] | [Show featured title 8] | Continue Watching | [CloudStream extensions. Home source: All extensions]
+TOTOP-unsure y=1007
+HERO(dump <=3s after shot) a0_filmstrip_0s [Panchayat] | [Open details for Panchayat] | View Details | [Add Panchayat to library] | [Show featured title 1, Panchayat] | [Show featured title 2, My Little Old Boy] | [Show featured title 3, The Hunger Games: Sunrise on the Reaping] | [Show featured title 4, The Summer I Turned Pretty] | Continue Watching | [Breaking Bad] | [Interstellar]
+HERO(dump <=3s after shot) a0_filmstrip_8s [Panchayat] | [Open details for Panchayat] | View Details | [Add Panchayat to library] | [Show featured title 1, Panchayat] | [Show featured title 2, My Little Old Boy] | [Show featured title 3, The Hunger Games: Sunrise on the Reaping] | [Show featured title 4, The Summer I Turned Pretty] | Continue Watching | [Breaking Bad] | [Interstellar]
+HERO(dump <=3s after shot) hero_marquee [Verity] | [Open details for Verity] | View Details | [Add Verity to library] | [Show featured title 1] | [Show featured title 2] | [Show featured title 3] | [Show featured title 4] | [Show featured title 5] | [Show featured title 6] | [Show featured title 7] | [Show featured title 8] | [CloudStream extensions. Home source: All extensions]
+HERO(dump <=3s after shot) hero_editorial [Verity] | [Open details for Verity] | View Details | [Add Verity to library] | [Show featured title 1] | [Show featured title 2] | [Show featured title 3] | [Show featured title 4] | [Show featured title 5] | [Show featured title 6] | [Show featured title 7] | [Show featured title 8] | [CloudStream extensions. Home source: All extensions]
+FATAL=0
+SUMMARY shots=25 zero_byte=0 failed=0 wrong_screen=2 anr_dismissed=0
