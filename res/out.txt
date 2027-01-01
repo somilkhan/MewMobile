@@ -1,29 +1,120 @@
-W=720 H=1280 dens=Override density: 320
-== end dev=small size=720x1280 dens=320 commit=622d462d1 apk_run=53151197274 versionName=1.2.0 lastUpdateTime=2027-01-0114:45:43  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 5.5 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 45.4 MB/s (4095 bytes in 0.000s)
+RELAUNCH emulator on -gpu guest
+REVIVE gpu=guest mem=4096 16:20:51
+BOOTED 16:21:38
+W=1080 H=2400 dens=Physical density: 420
+art=18411627721
+total 271280
+drwxr-xr-x  2 runner runner      4096 Jan  1 16:21 .
+drwxrwxrwt 15 root   root        4096 Jan  1 16:21 ..
+-rw-r--r--  1 runner runner 277780611 Jan  1 16:13 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 13.4 MB/s (1002324 bytes in 0.071s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.0 MB/s (4095 bytes in 0.000s)
+restored uid=10192
+== heroes dev=phone size=1080x2400 dens=420 commit=ec5b577f5 apk_run=53162026269 versionName=1.2.0 lastUpdateTime=2027-01-0116:22:05  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 5.8 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 53.1 MB/s (3977 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 55.1 MB/s (4095 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 37.4 MB/s (3976 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_top10_wall (872648B)
-shot row_wall_last (774131B)
-shot row_wall_last_b (774131B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 33.1 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 41.5 MB/s (3976 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 40.2 MB/s (4033 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+grep: u.xml: No such file or directory
+shot default_home (2262916B)
+shot default_p1 (3580295B)
+shot default_p2 (3065243B)
+shot default_p3 (1962889B)
+shot default_p4 (2426668B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 41.4 MB/s (4032 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 29.2 MB/s (4032 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot original_upstream_p1 (1654045B)
+shot original_upstream_p2 (2394356B)
+shot original_upstream_p3 (2405787B)
+shot original_upstream_p4 (2846155B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 35.5 MB/s (4033 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 45.1 MB/s (4033 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 49.0 MB/s (4034 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot default_full_meta_p1 (2396841B)
+shot default_full_meta_p2 (1408729B)
+shot default_full_meta_p3 (2434322B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 42.5 MB/s (4033 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 55.4 MB/s (4032 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.5 MB/s (4032 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot poster_art_p1 (2292867B)
+shot poster_art_p2 (1849257B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 18.5 MB/s (4032 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 45.0 MB/s (4032 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot showcase_p1 (2282200B)
+shot showcase_p2 (2282369B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 36.6 MB/s (4033 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 30.8 MB/s (4033 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 FATAL=0
-SUMMARY shots=15 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
+SUMMARY shots=16 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
 EXIT=0
