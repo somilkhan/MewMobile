@@ -27,7 +27,12 @@ legacy(){ case $1 in
 unplayer(){ dump; if grep -qE 'content-desc="(Close player|Player buttons|Lock player)"' u.xml; then echo "PLAYER-open -> back" | tee -a $L; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dump; fi
   grep -q 'content-desc="Close mini player"' u.xml && { echo "MINI-close" | tee -a $L; tapx "Close mini player" >/dev/null; sleep 1.5; }; }
 # cold start to Home, settle $1 s; Home restores its scroll offset so scroll to top (dn), then close any player that a drag opened
-home0(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; dn; sleep ${1:-8}; anr; unplayer; dn; sleep 1; }
+# scroll Home to the top without dragging on the hero: stop as soon as "Continue Watching" sits in the lower half (hero above it)
+totop(){ local k y; for k in 1 2 3 4 5 6; do dump; y=$(python3 -c "
+import re,sys
+s=open('u.xml').read(); m=re.search(r'text=\"Continue Watching\"[^>]*bounds=\"\[\d+,(\d+)\]',s); print(m.group(1) if m else -1)"); [ "$y" -gt $((H/2)) ] && return 0
+  adb shell input swipe $((W/2)) $((H*45/100)) $((W/2)) $((H*95/100)) 350; sleep 1; done; echo "TOTOP-unsure y=$y" >> $L; }
+home0(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; unplayer; totop; sleep 1; }
 # hero text (meta rows) for the log: every text node in the top 55% of the screen
 herotxt(){ dump; python3 - "$1" $H <<'P' >> $L
 import re,sys,html
