@@ -1,6 +1,6 @@
 # Cards (Art only contentDescription via uiautomator), Expanding label nav + tab switch at animator 0, card->details transition
 setp hero.style=classic rows.style=classic rows.topTen=off nav.style=classic >/dev/null; legacy default
-for c in caption_overlay meta_line art_only classic; do setp cards.style=$c >/dev/null; home0 5; up; sv card_$c "Home source"
+for c in caption_overlay meta_line art_only classic; do setp cards.style=$c >/dev/null; home0 5; up; y=$(homecard_y); [ "$y" -gt 0 ] && vdrag $y $((H*22/100)) 600; sleep 2; sv card_$c "Home source"
   [ $c = art_only ] && { echo "== Art only card contentDescription (uiautomator):" >> $L; dump; python3 - $H <<'P' >> $L
 import re,sys,html
 s=open('u.xml').read(); H=int(sys.argv[1])

@@ -1,11 +1,11 @@
 # design_20270102 device-pass helpers (studio_engineer). Usage in cmd.sh:
 #   COMMIT=<sha9> RUN=<apk run> DEV=phone|small|tablet CH=<chunk>; source /tmp/w/cmd/plib.sh; <chunk body>; finish
-ODIR=design_20270102/$COMMIT/$DEV
+ODIR=design_20270102/$COMMIT/${DEVDIR:-$DEV}
 source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh; source /tmp/w/cmd/elib.sh; source /tmp/w/cmd/hlib.sh
 L=$O/log_$CH.txt; : > $L; : > $O/logcat_$CH.txt
-rev guest 4096
+rev ${KEEPGPU:-guest} 4096
 # harness hardening: the pass must run on -gpu guest (swiftshader_indirect segfaults the host, repro 3)
-ps -o args= -p $(pgrep -f qemu-system | head -1) | grep -q -- '-gpu guest' || { echo "RELAUNCH emulator on -gpu guest"; adb emu kill >/dev/null 2>&1; sleep 4; pkill -9 -f qemu-system; sleep 3; rev guest 4096; }
+[ -n "$KEEPGPU" ] || ps -o args= -p $(pgrep -f qemu-system | head -1) | grep -q -- '-gpu guest' || { echo "RELAUNCH emulator on -gpu guest"; adb emu kill >/dev/null 2>&1; sleep 4; pkill -9 -f qemu-system; sleep 3; rev guest 4096; }
 adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1; adb shell settings put global window_animation_scale 1
 case $DEV in phone) WS=1080x2400; DN=420;; small) WS=720x1280; DN=320;; tablet) WS=1600x2560; DN=320;; esac
 adb shell wm size $WS; adb shell wm density $DN; sleep 2; geom
@@ -79,6 +79,27 @@ for n in re.findall(r'<node [^>]*>',s):
 P
 ); [ -n "$3" ] && hold $1 $2 $3 || echo "NO-COMPARE-CONTROL $1"; }
 anim0(){ for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $k ${1:-0}; done; }
-finish(){ anim0 1; logstop $CH; echo "FATAL=$(grep -c 'FATAL EXCEPTION' $O/logcat_$CH.txt)" | tee -a $L; grep -A8 'FATAL EXCEPTION' $O/logcat_$CH.txt | head -30; summary | tee -a $L; find $O -name '*.png' -size 0 -delete; }
+# FATAL counts only crashes of the app process: ec5b577f5 phone/log_play FATAL=1 was pid 27368
+# com.android.commands.uiautomator.Launcher (NPE in AccessibilityNodeInfoDumper during a dump), not the app
+fatals(){ python3 - $O/logcat_$CH.txt $P <<'Q'
+import re,sys
+s=open(sys.argv[1],errors='replace').read().splitlines(); app=tool=0
+for i,l in enumerate(s):
+  if 'FATAL EXCEPTION' in l:
+    blk=' '.join(s[i:i+4]); m=re.search(r'Process: ([\w.:]+)',blk)
+    if m and m.group(1).split(':')[0]==sys.argv[2]: app+=1
+    else: tool+=1
+print(app,tool)
+Q
+}
+finish(){ anim0 1; adb shell settings put system font_scale 1.0; logstop $CH; set -- $(fatals); APPFATAL=${1:-0}; TOOLFATAL=${2:-0}
+  echo "FATAL app=$APPFATAL other=$TOOLFATAL (other = non-app processes, e.g. uiautomator)" | tee -a $L; grep -A8 'FATAL EXCEPTION' $O/logcat_$CH.txt | head -30; summary | tee -a $L; find $O -name '*.png' -size 0 -delete; }
 # Tablet Settings is a two-pane list; Mew Studio sits under System (622d462d1 tablet studio: NOTFOUND 'Mew Studio')
 tostudio(){ toprof; [ "$DEV" = tablet ] && { tq "System"; sleep 2; }; findup 'text="Mew Studio"' 10; tq "Mew Studio"; sleep 4; }
+# getp: log the stored Studio look (hero/details/nav style, migration level) straight from shared_prefs
+getp(){ adb shell cat $F | python3 -c "
+import sys,re,json,html
+s=sys.stdin.read(); m=re.search(r'<string name=\"mew_studio_payload_1\">(.*?)</string>',s,re.S); d=json.loads(html.unescape(m.group(1))) if m else {}
+print('PREFS $1', json.dumps({'hero':d.get('hero',{}).get('style'),'details':d.get('details',{}).get('hero'),'nav':d.get('nav',{}).get('style'),'cards':d.get('cards',{}).get('style'),'ui':d.get('ui',{})})[:300])" | tee -a $L; }
+# split compare on Studio pages (Details has a Compare-with-default toggle, not a hold): shot off, on, off
+split(){ s ${1}_split_off; dump; grep -q 'content-desc="Compare with default"' u.xml && { tapx "Compare with default" >/dev/null; sleep 2.5; s ${1}_split_on; tapx "Stop comparing" >/dev/null; sleep 2; s ${1}_split_off2; } || echo "NO-SPLIT-CONTROL $1" | tee -a $L; }
