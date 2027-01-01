@@ -2,8 +2,12 @@ package com.nuvio.app.features.home
 
 import com.nuvio.app.features.cloudstream.cloudStreamRouteId
 import com.nuvio.app.features.details.MetaDetails
+import com.nuvio.app.features.details.MetaLookupOutcome
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 /**
  * Device pass c740972fe (ci/emu-out3 design_20270102/c740972fe/phone, a0_filmstrip_*, hero_*): every Mew hero
@@ -65,5 +69,18 @@ class MewHeroFactInputTest {
         val ended = details.copy(type = "series", releaseInfo = "2008", status = "Ended", lastAirDate = "2013-09-29")
         assertEquals("2008–2013", mewHeroFactParts(mewHeroFactInput(bare, ended).release, null, emptyList(), null).first())
         assertEquals("2019", mewHeroFactParts("2019-", null, emptyList(), null).first())
+    }
+
+    /** 43eae108a facts chunk: Default showed Series · 2017 · IMDb 8.7, the Mew row nothing (fetch() is null for CloudStream). */
+    @Test
+    fun mewHeroDetailsUseTheLightweightLookupFirstLikeDefault() = runTest {
+        var fullCalls = 0
+        val viaLightweight = mewHeroDetailsLookup(lightweight = { MetaLookupOutcome.Loaded(details) }, full = { fullCalls++; null })
+        assertSame(details, viaLightweight)
+        assertEquals(0, fullCalls)
+        assertSame(details, mewHeroDetailsLookup(lightweight = { MetaLookupOutcome.Unavailable }, full = { details }))
+        assertSame(details, mewHeroDetailsLookup(lightweight = { null }, full = { details }))
+        assertNull(mewHeroDetailsLookup(lightweight = { error("network") }, full = { details }))
+        assertEquals("2024", mewHeroFactInput(bare, viaLightweight).release)
     }
 }
