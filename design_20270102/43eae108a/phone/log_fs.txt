@@ -1,0 +1,11 @@
+== fs dev=phone size=1080x2400 dens=420 commit=43eae108a apk_run=53194731154 versionName=1.2.0 lastUpdateTime=2027-01-0121:10:15  gpu=-gpu guest
+HERO(dump <=3s after shot) a0_filmstrip_0s [Panchayat 1080x1474] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) a0_filmstrip_8s [Panchayat 1080x1474] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_marquee_f1 [Panchayat 1080x1728] | [Open details for Panchayat 384x126] | View Details | [Add Panchayat to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_marquee_f2 [Dark 1080x1728] | [Open details for Dark 384x126] | View Details | [Add Dark to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_marquee_f3 [Avengers: Doomsday 1080x1728] | [Open details for Avengers: Doomsday 384x126] | View Details | [Add Avengers: Doomsday to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_editorial_f1 [Sacred Jewel 1080x1728] | [Open details for Sacred Jewel 384x126] | View Details | [Add Sacred Jewel to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_editorial_f2 [Panchayat 1080x1728] | [Open details for Panchayat 384x126] | View Details | [Add Panchayat to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_editorial_f3 [Avengers: Doomsday 1080x1728] | [Open details for Avengers: Doomsday 384x126] | View Details | [Add Avengers: Doomsday to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PASS chunk=fs dev=phone commit=43eae108a apk_run=53194731154 shots=70 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
