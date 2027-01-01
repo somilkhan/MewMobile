@@ -210,12 +210,11 @@ internal fun MewMetaLayout.effectiveFor(item: MetaPreview): MewMetaLayout =
 
 /** Canonical card styles the Studio card renders (v2: each a different composition). */
 internal val MEW_STUDIO_CARD_STYLES: List<MewCardStyle> = listOf(
+    // Premium pass: four compositions that each change how a row reads. Glass, Info card and
+    // Progress are retired through [MewCardStyle.canonical] (stored ids still render safely).
     MewCardStyle.MetaLine,       // Title under: poster with title + one meta line beneath
-    MewCardStyle.CaptionOverlay, // Overlay: title on a scrim inside the poster
-    MewCardStyle.Ambient,        // Glass: rounded art, frosted inset caption, colour glow
+    MewCardStyle.CaptionOverlay, // Overlay: title on a long soft scrim inside the poster
     MewCardStyle.BackdropTitle,  // Backdrop: wide 16:9 art with logo/title
-    MewCardStyle.Progress,       // Progress: wide art led by a thick progress bar + time left
-    MewCardStyle.InfoCard,       // Info card: poster + synopsis side by side
     MewCardStyle.ArtOnly,        // Art only: clean poster, no labels
 )
 
@@ -270,12 +269,10 @@ internal const val MEW_HOME_WALL_ITEMS = 6
 
 /** Canonical nav styles (v2: each a different composition). */
 internal val MEW_STUDIO_NAV_STYLES: List<MewNavStyle> = listOf(
-    MewNavStyle.SplitSearch,      // Split: tab pill + detached search orb
+    // Premium pass: Icon dock, Side rail and Orb are retired through [MewNavStyle.canonical].
     MewNavStyle.ExpandingLabel,   // Expanding: icons, selected grows into icon + label
-    MewNavStyle.IconDock,         // Icon dock: compact centred icon-only dock
+    MewNavStyle.SplitSearch,      // Split: tab pill + detached search orb
     MewNavStyle.MinimalUnderline, // Docked bar: full-width bar on the bottom edge
-    MewNavStyle.SideRail,         // Side rail: vertical floating rail in the corner
-    MewNavStyle.Orb,              // Orb: one button that opens a list menu
 )
 
 /** Nav styles rendered by the Studio nav (canonical or merged). */

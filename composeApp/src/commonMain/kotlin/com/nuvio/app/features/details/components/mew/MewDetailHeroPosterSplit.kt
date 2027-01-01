@@ -1,6 +1,7 @@
 package com.nuvio.app.features.details.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -59,9 +59,10 @@ internal fun MewDetailHeroPosterSplit(args: MewDetailHeroArgs) {
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
-                            0f to Color.Black.copy(alpha = 0.30f),
-                            0.35f to Color.Transparent,
-                            0.70f to background.copy(alpha = 0.35f),
+                            0f to Color.Black.copy(alpha = 0.34f),
+                            0.32f to Color.Transparent,
+                            0.55f to background.copy(alpha = 0.25f),
+                            0.82f to background.copy(alpha = 0.82f),
                             1f to background,
                         ),
                     ),
@@ -95,8 +96,9 @@ internal fun MewDetailHeroPosterSplit(args: MewDetailHeroArgs) {
                             .width(posterWidth)
                             .aspectRatio(2f / 3f)
                             .then(args.posterModifier)
-                            .shadow(12.dp, RoundedCornerShape(12.dp), clip = false)
+                            // No shadow on dark: a 1 px 8 % hairline separates poster from band instead.
                             .clip(RoundedCornerShape(12.dp))
+                            .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                         contentScale = ContentScale.Crop,
                     )

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.features.settings.canonical
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -128,7 +129,7 @@ internal fun mewDetailsLookFrom(studio: MewStudioResolved): MewDetailsLook {
     // MK-01: a Home-only metadata layout leaves details on today's line.
     val metaApplies = meta.scope != MewMetaScope.HomeOnly
     val look = MewDetailsLook(
-        hero = details.hero,
+        hero = details.hero.canonical(),
         cinematicLayout = details.cinematicLayout,
         cinematicHeight = details.cinematicKnobs.bandHeight,
         cinematicFade = details.cinematicKnobs.bottomFade,
@@ -243,7 +244,8 @@ internal fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsCo
     val adjustments = mutableSetOf<MewDetailsAdjustment>()
 
     // DH-01 Cinematic is the legacy `cinematicDetailHeaderEnabled` switch, rendered by upstream.
-    var hero: MewDetailsHeroStyle = look.hero.takeUnless { it == MewDetailsHeroStyle.Cinematic } ?: MewDetailsHeroStyle.Classic
+    // Retired heroes (premium surfaces audit) resolve to their kept equivalent here too.
+    var hero: MewDetailsHeroStyle = look.hero.canonical().takeUnless { it == MewDetailsHeroStyle.Cinematic } ?: MewDetailsHeroStyle.Classic
     if (hero != MewDetailsHeroStyle.Classic && context.cinematicHeaderEnabled) {
         // The Cinematic header stays the legacy switch (source of truth). Picking a Mew hero on the page
         // turns it off; if both are on (e.g. restored backup) Cinematic wins and the page says why.
@@ -251,7 +253,7 @@ internal fun resolveMewDetailsRender(look: MewDetailsLook, context: MewDetailsCo
         adjustments += MewDetailsAdjustment.MewHeroYieldsToCinematic
     }
     if (hero == MewDetailsHeroStyle.ImmersiveSheet && context.tabLayout) {
-        hero = MewDetailsHeroStyle.CompactBanner
+        hero = MewDetailsHeroStyle.PosterSplit
         adjustments += MewDetailsAdjustment.ImmersiveWithTabs
     }
     if (context.isTabletLayout && context.isLandscape &&

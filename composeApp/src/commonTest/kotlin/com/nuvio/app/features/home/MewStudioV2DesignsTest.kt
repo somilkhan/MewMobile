@@ -9,6 +9,7 @@ import com.nuvio.app.features.settings.MewHeroSelectionWrite
 import com.nuvio.app.features.settings.MewHeroStyle
 import com.nuvio.app.features.settings.MewNavStyle
 import com.nuvio.app.features.settings.canonical
+import com.nuvio.app.features.settings.MEW_STUDIO_DETAILS_HEROES
 import com.nuvio.app.features.settings.isMewStudioStyle
 import com.nuvio.app.features.settings.mewHeroItemsNeeded
 import com.nuvio.app.features.settings.resolveMewHeroSelection
@@ -101,9 +102,24 @@ class MewStudioV2DesignsTest {
     @Test
     fun canonicalListsAreDistinctAndAtLeastFive() {
         assertTrue(MEW_STUDIO_HERO_STYLES.size in 2..4)
-        assertTrue(MEW_STUDIO_CARD_STYLES.size >= 5)
-        assertTrue(MEW_STUDIO_NAV_STYLES.size >= 5)
-        assertTrue(MewDetailsHeroStyle.entries.count { it != MewDetailsHeroStyle.Classic } >= 5)
+        // Premium surfaces pass: few exceptional variants over many similar ones.
+        assertTrue(MEW_STUDIO_CARD_STYLES.size in 3..5)
+        assertTrue(MEW_STUDIO_NAV_STYLES.size in 2..4)
+        assertTrue(MEW_STUDIO_DETAILS_HEROES.all { it.canonical() == it })
+        assertEquals(MewCardStyle.CaptionOverlay, MewCardStyle.Ambient.canonical())
+        assertEquals(MewCardStyle.BackdropTitle, MewCardStyle.InfoCard.canonical())
+        assertEquals(MewCardStyle.BackdropTitle, MewCardStyle.Progress.canonical())
+        assertEquals(MewNavStyle.ExpandingLabel, MewNavStyle.IconDock.canonical())
+        assertEquals(MewNavStyle.SplitSearch, MewNavStyle.SideRail.canonical())
+        assertEquals(MewNavStyle.SplitSearch, MewNavStyle.Orb.canonical())
+        assertEquals(MewDetailsHeroStyle.PosterSplit, MewDetailsHeroStyle.CompactBanner.canonical())
+        assertEquals(MewDetailsHeroStyle.Classic, MewDetailsHeroStyle.CentredLogo.canonical())
+        assertEquals(MewDetailsHeroStyle.ImmersiveSheet, MewDetailsHeroStyle.Gallery.canonical())
+        assertEquals(MewDetailsHeroStyle.ImmersiveSheet, MewDetailsHeroStyle.FixedBackdrop.canonical())
+        // Every stored id still resolves to an offered style.
+        MewCardStyle.entries.forEach { assertTrue(it.canonical() == MewCardStyle.Classic || it.canonical() in MEW_STUDIO_CARD_STYLES) }
+        MewNavStyle.entries.forEach { assertTrue(it.canonical() == MewNavStyle.Classic || it.canonical() in MEW_STUDIO_NAV_STYLES) }
+        MewDetailsHeroStyle.entries.forEach { assertTrue(it.canonical() in MEW_STUDIO_DETAILS_HEROES) }
         // No merged (non-canonical) id is offered in a picker list.
         assertTrue(MEW_STUDIO_HERO_STYLES.all { it.canonical() == it })
         assertTrue(MEW_STUDIO_CARD_STYLES.all { it.canonical() == it })

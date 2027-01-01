@@ -44,7 +44,7 @@ class MewHomeStudioModelsTest {
     fun studioVariantListsAreUniqueAndAtLeastFive() {
         listOf(MEW_STUDIO_CARD_STYLES, MEW_STUDIO_NAV_STYLES).forEach { list ->
             assertEquals(list.size, list.toSet().size)
-            assertTrue(list.size >= 5)
+            assertTrue(list.size >= 3)
         }
         // Premium pass: the hero lineup is curated to at most four distinct compositions.
         assertEquals(MEW_STUDIO_HERO_STYLES.size, MEW_STUDIO_HERO_STYLES.toSet().size)

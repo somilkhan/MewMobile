@@ -35,6 +35,28 @@ internal enum class MewDetailsHeroStyle(override val id: String) : MewStableEnum
     ;
 }
 
+/**
+ * Premium surfaces (2027-01): heroes that read as copies of another style render as that style.
+ * Compact banner ≈ Poster split without the poster; Centred logo ≈ Classic (already centred);
+ * Gallery and Fixed backdrop looked like Immersive once static. Stored ids are kept.
+ */
+internal fun MewDetailsHeroStyle.canonical(): MewDetailsHeroStyle = when (this) {
+    MewDetailsHeroStyle.CompactBanner -> MewDetailsHeroStyle.PosterSplit
+    MewDetailsHeroStyle.CentredLogo -> MewDetailsHeroStyle.Classic
+    MewDetailsHeroStyle.Gallery, MewDetailsHeroStyle.FixedBackdrop -> MewDetailsHeroStyle.ImmersiveSheet
+    else -> this
+}
+
+/** Details heroes offered in Studio, in picker order. */
+internal val MEW_STUDIO_DETAILS_HEROES: List<MewDetailsHeroStyle> = listOf(
+    MewDetailsHeroStyle.Classic,
+    MewDetailsHeroStyle.Cinematic,
+    MewDetailsHeroStyle.PosterSplit,
+    MewDetailsHeroStyle.ImmersiveSheet,
+    MewDetailsHeroStyle.ColorField,
+    MewDetailsHeroStyle.Magazine,
+)
+
 internal object MewDetailsHeroStyleSerializer : MewLenientEnumSerializer<MewDetailsHeroStyle>(
     "MewDetailsHeroStyle", { MewDetailsHeroStyle.entries }, { MewDetailsHeroStyle.Classic },
 )

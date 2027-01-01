@@ -7,6 +7,12 @@ package com.nuvio.app.features.home
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -379,36 +385,66 @@ private fun ExpandingLabelNav(items: List<FloatingNavigationItem>, modifier: Mod
             .clip(CircleShape)
             .background(navSurfaceColor())
             .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.08f), CircleShape)
-            .padding(horizontal = 6.dp)
-            .then(if (motion.reduced) Modifier else Modifier.animateContentSize(motion.spring(MewSpringToken.Snappy))),
+            .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         items.forEach { item ->
-            val custom = item.content
-            if (custom != null || !item.selected) {
+            if (item.content != null) {
                 Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { NavSlot(item, Modifier, showLabel = false, disc = false) }
             } else {
-                Row(
-                    Modifier
-                        .height(46.dp)
-                        .clip(CircleShape)
-                        .background(tokens.colors.accent)
-                        .clickable(role = Role.Tab, onClick = item.onClick)
-                        .semantics(mergeDescendants = true) { selected = true; contentDescription = item.label }
-                        .padding(horizontal = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    NavItemIcon(item, tokens.colors.onAccent, size = 22.dp)
-                    Text(
-                        item.label,
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                        color = tokens.colors.onAccent,
-                        maxLines = 1,
-                    )
-                }
+                ExpandingSlot(item, reduced = motion.reduced)
             }
+        }
+    }
+}
+
+/**
+ * One slot of the Expanding label pill. A single [updateTransition] drives the capsule tint, icon tint
+ * and the label's [AnimatedVisibility] together, so selection reads as one object transforming
+ * (spring 0.9 / 700, no overshoot). Active state is a quiet 12 % capsule, not a neon accent fill.
+ * Reduced motion: ≤150 ms fades, no width travel.
+ */
+@OptIn(androidx.compose.animation.ExperimentalAnimationApi::class)
+@Composable
+private fun ExpandingSlot(item: FloatingNavigationItem, reduced: Boolean) {
+    val tokens = MaterialTheme.nuvio
+    val transition = updateTransition(targetState = item.selected, label = "mewNavSlot")
+    val capsule by transition.animateColor(
+        transitionSpec = { if (reduced) tween(150) else spring(dampingRatio = 1f, stiffness = 700f) },
+        label = "capsule",
+    ) { on -> if (on) tokens.colors.textPrimary.copy(alpha = 0.12f) else Color.Transparent }
+    val ink by transition.animateColor(
+        transitionSpec = { if (reduced) tween(150) else spring(dampingRatio = 1f, stiffness = 700f) },
+        label = "ink",
+    ) { on -> if (on) tokens.colors.textPrimary else tokens.colors.textSecondary }
+    Row(
+        Modifier
+            .height(46.dp)
+            .widthIn(min = 48.dp)
+            .clip(CircleShape)
+            .background(capsule)
+            .clickable(role = Role.Tab, onClick = item.onClick)
+            .semantics(mergeDescendants = true) { selected = item.selected; contentDescription = item.label }
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        NavItemIcon(item, ink, size = 22.dp)
+        transition.AnimatedVisibility(
+            visible = { it },
+            enter = if (reduced) fadeIn(tween(150)) else
+                expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f), expandFrom = Alignment.Start) + fadeIn(tween(160, delayMillis = 40)),
+            exit = if (reduced) fadeOut(tween(120)) else
+                shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f), shrinkTowards = Alignment.Start) + fadeOut(tween(90)),
+        ) {
+            Text(
+                item.label,
+                modifier = Modifier.padding(start = 8.dp),
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = ink,
+                maxLines = 1,
+            )
         }
     }
 }

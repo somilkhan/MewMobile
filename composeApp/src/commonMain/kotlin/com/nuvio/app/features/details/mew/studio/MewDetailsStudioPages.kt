@@ -19,6 +19,8 @@ import com.nuvio.app.features.settings.MewDetailsActions
 import com.nuvio.app.features.settings.MewDetailsBodyStyle
 import com.nuvio.app.features.settings.MewDetailsHeroHeight
 import com.nuvio.app.features.settings.MewDetailsHeroStyle
+import com.nuvio.app.features.settings.MEW_STUDIO_DETAILS_HEROES
+import com.nuvio.app.features.settings.canonical
 import com.nuvio.app.features.settings.MewEnumKnob
 import com.nuvio.app.features.settings.MewKnobColumn
 import com.nuvio.app.features.settings.MewLogoSize
@@ -318,7 +320,7 @@ internal object MewDetailsStudioMetaPage : MewStudioCategoryPage {
 internal fun mewEffectiveDetailsHero(stored: MewDetailsHeroStyle, legacy: NuvioEnhancedSettingsUiState): MewDetailsHeroStyle = when {
     legacy.cinematicDetailHeaderEnabled -> MewDetailsHeroStyle.Cinematic
     stored == MewDetailsHeroStyle.Cinematic -> MewDetailsHeroStyle.Classic
-    else -> stored
+    else -> stored.canonical()
 }
 
 internal fun mewSelectDetailsHero(style: MewDetailsHeroStyle, update: ((MewStudioSettings) -> MewStudioSettings) -> Unit) {
@@ -363,7 +365,6 @@ internal object MewDetailsStudioLookPage : MewStudioCategoryPage {
                 if (hero != MewDetailsHeroStyle.Classic) add(stringResource(hero.studioLabel))
                 if (hero == MewDetailsHeroStyle.Cinematic && s.cinematicLayout != d.cinematicLayout) add(stringResource(s.cinematicLayout.studioLabel))
                 if (s.body != d.body) add(stringResource(s.body.studioLabel))
-                if (s.heroKnobs.actions != d.heroKnobs.actions) add(stringResource(s.heroKnobs.actions.label))
             },
         )
     }
@@ -382,7 +383,7 @@ internal object MewDetailsStudioLookPage : MewStudioCategoryPage {
         SettingsSection(title = stringResource(Res.string.mew_studio_dh_style), isTablet = scope.isTablet) {
             SettingsGroup(isTablet = scope.isTablet) {
                 MewStylePicker(
-                    items = MewDetailsHeroStyle.entries.map {
+                    items = MEW_STUDIO_DETAILS_HEROES.map {
                         MewPickerItem(it, stringResource(it.studioLabel), stringResource(it.studioDescription), isClassic = it == MewDetailsHeroStyle.Classic)
                     },
                     selected = hero,

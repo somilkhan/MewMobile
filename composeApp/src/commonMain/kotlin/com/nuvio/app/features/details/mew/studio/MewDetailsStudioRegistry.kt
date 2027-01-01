@@ -14,7 +14,7 @@ internal object MewDetailsStudioRegistry {
      */
     val consumedOptions: Set<String> = setOf(
         "MT-00", "MK-01", "MK-03", "MK-04", "MK-05",
-        "DH-00", "DK-01", "DK-02", "DK-03", "DK-04", "DK-05", "CH-00", "CK-02", "CK-03", "CK-04",
+        "DH-00", /* DK-01 hidden: no consumer; Mew heroes share MewDetailActions */ "DK-02", "DK-03", "DK-04", "DK-05", "CH-00", "CK-02", "CK-03", "CK-04",
         "DB-00", "BK-01", "BK-02", "BK-03", "BK-04",
         "MO-07", // MewDetailsEntranceMotion (hero + sections)
     )

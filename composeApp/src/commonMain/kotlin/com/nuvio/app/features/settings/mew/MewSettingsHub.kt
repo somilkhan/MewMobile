@@ -581,16 +581,34 @@ private fun MewHubEntryRow(
     onAction: (MewHubAction) -> Unit,
 ) {
     when (entry) {
-        is MewHubEntry.SectionEntry -> SettingsNavigationRow(
-            title = stringResource(entry.section.page.titleRes),
-            description = entry.summary?.let { summary ->
-                stringResource(summary.textRes, *summary.args.toTypedArray())
-            } ?: entry.section.descriptionRes?.let { stringResource(it) },
-            icon = entry.section.icon,
-            isTablet = isTablet,
-            highlighted = entry.newCount > 0,
-            onClick = { onPageChange(entry.section.page) },
-        )
+        is MewHubEntry.SectionEntry -> {
+            // Hero / Details host a Studio page: its summary (e.g. "Poster split") wins over the legacy
+            // one, so a preset or hero pick is reflected here instead of "Classic detail header".
+            val hosted = remember(entry.section.page) { MewStudioCategories.forPage(entry.section.page) }
+            val resolved = com.nuvio.app.core.ui.LocalMewStudio.current
+            val studio by remember {
+                MewStudioSettingsRepository.ensureLoaded()
+                MewStudioSettingsRepository.uiState
+            }.collectAsStateWithLifecycle()
+            val changed = hosted != null && hosted.lookKeys.isNotEmpty() &&
+                MewStudioLookOps.changedKeys(studio, hosted.lookKeys).isNotEmpty()
+            val studioSummary = hosted?.summary(resolved)
+            SettingsNavigationRow(
+                title = stringResource(entry.section.page.titleRes),
+                description = studioSummary ?: entry.summary?.let { summary ->
+                    stringResource(summary.textRes, *summary.args.toTypedArray())
+                } ?: entry.section.descriptionRes?.let { stringResource(it) },
+                icon = entry.section.icon,
+                isTablet = isTablet,
+                highlighted = entry.newCount > 0,
+                trailingContent = if (changed) {
+                    { MewHubChangedDot() }
+                } else {
+                    null
+                },
+                onClick = { onPageChange(entry.section.page) },
+            )
+        }
         is MewHubEntry.StudioEntry -> {
             val category = remember(entry.page) { MewStudioCategories.all.firstOrNull { it.page == entry.page } }
             val resolved = com.nuvio.app.core.ui.LocalMewStudio.current

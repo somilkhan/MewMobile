@@ -4169,4 +4169,9 @@
     <string name="mew_cs_picker_clear_search">Clear search</string>
     <string name="mew_cs_home_empty_title">No shelves from this extension</string>
     <string name="mew_cs_home_empty_message">%1$s returned no shelves. Try another extension or retry.</string>
+    <string name="mew_da_list">My List</string>
+    <string name="mew_da_watched">Watched</string>
+    <string name="mew_da_restart">Restart</string>
+    <string name="mew_da_rate">Rate</string>
+    <string name="mew_da_external">External</string>
 </resources>

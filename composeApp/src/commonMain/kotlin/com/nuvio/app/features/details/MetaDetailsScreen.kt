@@ -1380,6 +1380,7 @@ fun MetaDetailsScreen(
                             CompositionLocalProvider(
                                 LocalLiquidGlassBackdrop provides if (cinematicGlassEnabled) cinematicArtworkBackdrop else null,
                                 LocalMewDetailsRender provides mewDetails.render, // Mew hook
+                                com.nuvio.app.features.details.components.LocalMewDetailsProvenance provides cloudStreamProviderName, // Mew hook
                             ) {
                                 if (useTabletLayout && !cinematicDetailHeaderEnabled) {
                                     Box(
@@ -1520,7 +1521,7 @@ fun MetaDetailsScreen(
                                         }
                                     }
 
-                                    if (cloudStreamProviderName != null) {
+                                    if (cloudStreamProviderName != null && mewDetails.hero == null) { // Mew hook: Mew actions print provenance under Play
                                         item(key = "detail-cloudstream-attribution") {
                                             Row(
                                                 modifier = Modifier
@@ -2888,7 +2889,14 @@ private fun ConfiguredMetaSections(
     fun RenderSection(key: MetaScreenSectionKey, showHeader: Boolean = true) {
         when (key) {
             MetaScreenSectionKey.ACTIONS -> {
-                DetailActions(
+                if (!com.nuvio.app.features.details.components.MewDetailActionsSlot( // Mew hook
+                    metaId = meta.id, playLabel = playButtonLabel, playEnabled = isPrimaryPlayEnabled,
+                    isSaved = isSaved, isWatched = isWatched, shuffleEnabled = shuffleEnabled,
+                    onPlayClick = onPrimaryPlayClick, onPlayLongClick = if (showManualPlayOption) onPrimaryPlayLongClick else null,
+                    onShuffleClick = onShuffleClick, onWatchedClick = onWatchedClick, onSaveClick = onSaveClick,
+                    onSaveLongClick = onSaveLongClick, onDownloadClick = onDownloadClick,
+                    onPlayFromStartClick = onPlayFromStartClick, onPlayExternallyClick = onPlayExternallyClick, onRateClick = onRateClick,
+                )) DetailActions(
                     playLabel = playButtonLabel,
                     playEnabled = isPrimaryPlayEnabled,
                     isSaved = isSaved,

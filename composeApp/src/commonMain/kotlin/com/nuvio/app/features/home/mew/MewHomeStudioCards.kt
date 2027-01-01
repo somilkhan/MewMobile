@@ -78,8 +78,7 @@ internal fun MewHomeStudioPosterCard(
     val upstreamStyle = rememberPosterCardStyleUiState()
     val hideLabels = upstreamStyle.hideLabelsEnabled
     val width = when (style) {
-        MewCardStyle.InfoCard -> 280.dp
-        MewCardStyle.BackdropTitle, MewCardStyle.Progress -> NuvioPosterShape.Landscape.cardWidth(upstreamStyle.widthDp).coerceAtLeast(220.dp)
+        MewCardStyle.BackdropTitle -> NuvioPosterShape.Landscape.cardWidth(upstreamStyle.widthDp).coerceAtLeast(220.dp)
         else -> shape.cardWidth(upstreamStyle.widthDp)
     }
     val radius = upstreamStyle.cornerRadiusDp.dp
@@ -90,34 +89,14 @@ internal fun MewHomeStudioPosterCard(
     when (style) {
         MewCardStyle.Classic -> Unit
         MewCardStyle.CaptionStrip -> Unit // canonical() maps it to MetaLine
-        MewCardStyle.InfoCard -> Row(
-            modifier = modifier
-                .width(width)
-                .height(132.dp)
-                .clip(cardShape)
-                .background(tokens.colors.surfaceCard)
-                .mewCardPress(radius)
-                .posterCardClickable(onClick, onLongClick, zoomImageUrl = imageUrl, zoomCornerRadius = radius),
-        ) {
-            Box(Modifier.fillMaxHeight().aspectRatio(NuvioPosterShape.Poster.nuvioAspectRatio)) {
-                MewCardImage(item, item.mewPosterUrl() ?: imageUrl, fallbackImageUrl)
-                NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
-                MewCardProgress(item)
-            }
-            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(item.name, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = tokens.colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (subline != null) Text(subline, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
-                item.description?.takeIf(String::isNotBlank)?.let {
-                    Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
+        // Retired in the premium-surfaces audit; canonical() maps stored values to kept styles.
+        MewCardStyle.InfoCard, MewCardStyle.Ambient, MewCardStyle.Progress -> Unit
         MewCardStyle.CaptionOverlay -> Box(modifier.width(width)) {
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
                 if (!hideLabels) {
                     Box(Modifier.matchParentSize().background(CaptionScrim))
                     Column(Modifier.align(Alignment.BottomStart).padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(item.name, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(item.mewDisplayName, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         if (subline != null) Text(subline, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f), maxLines = 1)
                     }
                 }
@@ -130,41 +109,6 @@ internal fun MewHomeStudioPosterCard(
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
                 NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
                 MewCardProgress(item)
-            }
-        }
-        // HC-05 Glass: generously rounded art, a frosted caption panel inset over the bottom edge, and
-        // a soft colour glow taken from the artwork (glow off in Lite).
-        MewCardStyle.Ambient -> Box(modifier.width(width)) {
-            val lite = com.nuvio.app.core.ui.LocalMewStudio.current.motion.lite
-            val glow = rememberArtworkDominantColor(imageUrl, enabled = !lite) ?: tokens.colors.accent
-            val glassShape = RoundedCornerShape(maxOf(radius, 18.dp))
-            MewCardArt(
-                item, imageUrl, fallbackImageUrl, shape, glassShape, onClick, onLongClick, maxOf(radius, 18.dp),
-                artModifier = if (lite) Modifier else Modifier.graphicsLayer {
-                    shadowElevation = 16.dp.toPx()
-                    ambientShadowColor = glow
-                    spotShadowColor = glow
-                    this.shape = glassShape
-                },
-            ) {
-                NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
-                if (!hideLabels) {
-                    Column(
-                        Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .padding(6.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(Color.Black.copy(alpha = 0.46f))
-                            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 8.dp, vertical = 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(1.dp),
-                    ) {
-                        Text(item.name, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (subline != null) Text(subline, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f), maxLines = 1)
-                    }
-                }
-                MewCardProgress(item, Alignment.TopCenter)
             }
         }
         // HC-07 Backdrop: wide 16:9 backdrop, logo (or title) on a left scrim; uses the landscape art
@@ -189,34 +133,6 @@ internal fun MewHomeStudioPosterCard(
                 MewCardProgress(item)
             }
         }
-        // HC-08 Progress: wide art with a play glyph, then a thick progress track and "time left" under it.
-        MewCardStyle.Progress -> Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val wide = item.mewLandscapeUrl() ?: imageUrl
-            val progress = rememberMewCardProgress(item.id, force = true)
-            MewCardArt(item, wide, fallbackImageUrl, NuvioPosterShape.Landscape, cardShape, onClick, onLongClick, radius) {
-                Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.18f)))
-                Box(
-                    Modifier.align(Alignment.Center).size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.Black.copy(alpha = 0.55f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    androidx.compose.material3.Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
-                }
-                NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
-            }
-            Box(
-                Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(tokens.colors.textPrimary.copy(alpha = 0.14f)),
-            ) {
-                val f = progress?.fraction ?: if (isWatched) 1f else 0f
-                if (f > 0f) Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(tokens.colors.accent))
-            }
-            if (!hideLabels) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(item.name, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = tokens.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    val right = progress?.leftLabel() ?: subline
-                    if (right != null) Text(right, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
-                }
-            }
-        }
         // HC-06 Meta line: title plus a single shared-formatter metadata line under the art.
         MewCardStyle.MetaLine -> Column(modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
@@ -224,7 +140,7 @@ internal fun MewHomeStudioPosterCard(
                 MewCardProgress(item)
             }
             if (!hideLabels) {
-                Text(item.name, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = tokens.colors.textPrimary, maxLines = knobs.titleLines, overflow = TextOverflow.Ellipsis)
+                Text(item.mewDisplayName, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = tokens.colors.textPrimary, maxLines = knobs.titleLines, overflow = TextOverflow.Ellipsis)
                 val tokensLine = item.mewMetaTokens(maxGenres = 1).filter {
                     when (it.kind) {
                         MewMetaToken.Kind.Year -> knobs.showYear
@@ -247,17 +163,19 @@ private val BackdropScrim = Brush.horizontalGradient(
     0.7f to Color.Transparent,
 )
 
+// Long soft scrim (starts at 35 %) so the caption reads without a visible band edge.
 private val CaptionScrim = Brush.verticalGradient(
     0f to Color.Transparent,
-    0.5f to Color.Transparent,
-    1f to Color.Black.copy(alpha = 0.85f),
+    0.35f to Color.Transparent,
+    0.7f to Color.Black.copy(alpha = 0.45f),
+    1f to Color.Black.copy(alpha = 0.88f),
 )
 
 @Composable
 private fun MewCardBelowLabels(item: MetaPreview, subline: String?, hideLabels: Boolean, titleLines: Int = 1) {
     if (hideLabels) return
     val tokens = MaterialTheme.nuvio
-    Text(item.name, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
+    Text(item.mewDisplayName, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, maxLines = titleLines, overflow = TextOverflow.Ellipsis)
     if (subline != null) Text(subline, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
 }
 
@@ -294,7 +212,7 @@ private fun MewCardArt(
 private fun BoxScope.MewCardImage(item: MetaPreview, imageUrl: String?, fallbackImageUrl: String?) {
     if (imageUrl == null) {
         Text(
-            item.name,
+            item.mewDisplayName,
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.nuvio.colors.textMuted,
             maxLines = 3,
@@ -310,7 +228,7 @@ private fun BoxScope.MewCardImage(item: MetaPreview, imageUrl: String?, fallback
             fallbackImageUrl = fallbackImageUrl?.takeIf { it.isNotBlank() && it != imageUrl },
         )
     }
-    AsyncImage(model = model, contentDescription = item.name, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+    AsyncImage(model = model, contentDescription = item.mewDisplayName, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
 }
 
 internal fun MetaPreview.mewCardSubline(knobs: MewHomeCardKnobs): String? {

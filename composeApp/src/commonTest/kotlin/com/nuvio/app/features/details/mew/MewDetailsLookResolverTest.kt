@@ -31,9 +31,9 @@ class MewDetailsLookResolverTest {
     }
 
     @Test
-    fun immersiveWithTabsBecomesCompact() {
+    fun immersiveWithTabsBecomesPosterSplit() {
         val r = resolveMewDetailsRender(MewDetailsLook(hero = MewDetailsHeroStyle.ImmersiveSheet), phone.copy(tabLayout = true))
-        assertEquals(MewDetailsHeroStyle.CompactBanner, r.hero)
+        assertEquals(MewDetailsHeroStyle.PosterSplit, r.hero)
     }
 
     @Test
@@ -47,7 +47,7 @@ class MewDetailsLookResolverTest {
 
     @Test
     fun heroWithoutBackdropFallsBackToColorField() {
-        val r = resolveMewDetailsRender(MewDetailsLook(hero = MewDetailsHeroStyle.CentredLogo), phone.copy(hasBackdrop = false))
+        val r = resolveMewDetailsRender(MewDetailsLook(hero = MewDetailsHeroStyle.PosterSplit), phone.copy(hasBackdrop = false))
         assertEquals(MewDetailsHeroStyle.ColorField, r.hero)
         assertTrue(r.heroOwnsMeta)
     }
@@ -79,12 +79,11 @@ class MewDetailsLookResolverTest {
     }
 
     @Test
-    fun fixedBackdropYieldsToUpstreamCinematicBackground() {
+    fun retiredFixedBackdropResolvesToImmersiveSheet() {
         val r = resolveMewDetailsRender(
             MewDetailsLook(hero = MewDetailsHeroStyle.FixedBackdrop),
             phone.copy(cinematicBackground = true),
         )
-        assertEquals(MewDetailsHeroStyle.CentredLogo, r.hero)
-        assertTrue(MewDetailsAdjustment.FixedBackdropYieldsToBackground in r.adjustments)
+        assertEquals(MewDetailsHeroStyle.ImmersiveSheet, r.hero)
     }
 }

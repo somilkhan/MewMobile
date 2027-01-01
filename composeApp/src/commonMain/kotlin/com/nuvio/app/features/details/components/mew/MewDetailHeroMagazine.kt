@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import com.nuvio.app.features.home.MewDisplayTitle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -48,7 +50,11 @@ internal fun MewDetailHeroMagazine(args: MewDetailHeroArgs) {
                     Brush.verticalGradient(
                         0f to Color.Black.copy(alpha = 0.72f),
                         0.28f to Color.Transparent,
-                        0.6f to Color.Transparent,
+                        0.48f to Color.Transparent,
+                        // Long soft fade: the cover is fully page colour before the cover lines end,
+                        // so the action block below never sits on a visible band edge.
+                        0.72f to args.backgroundColor.copy(alpha = 0.62f),
+                        0.9f to args.backgroundColor,
                         1f to args.backgroundColor,
                     ),
                 ),
@@ -59,13 +65,17 @@ internal fun MewDetailHeroMagazine(args: MewDetailHeroArgs) {
                     .padding(top = mewHeroChromeTop())
                     .padding(horizontal = args.horizontalPadding),
             ) {
+                val masthead = remember(args.meta.name) { MewDisplayTitle.clean(args.meta.name).uppercase() }
+                // Long titles step down a size instead of ellipsising the masthead.
+                val long = masthead.length > 16
                 Text(
-                    text = args.meta.name.uppercase(),
+                    text = masthead,
                     style = MaterialTheme.typography.displayMedium.copy(
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-1).sp,
-                        lineHeight = 46.sp,
+                        fontSize = if (long) 34.sp else 45.sp,
+                        lineHeight = if (long) 38.sp else 48.sp,
                     ),
                     color = Color.White,
                     maxLines = 2,

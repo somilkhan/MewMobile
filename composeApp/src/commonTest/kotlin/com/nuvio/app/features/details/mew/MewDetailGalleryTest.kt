@@ -24,10 +24,8 @@ class MewDetailGalleryTest {
     }
 
     @Test
-    fun fewerThanTwoImagesFallsBackToClassic() {
+    fun retiredGalleryResolvesToImmersiveSheet() {
         val r = resolveMewDetailsRender(MewDetailsLook(hero = MewDetailsHeroStyle.Gallery), ctx.copy(galleryImageCount = 1))
-        assertNull(r.hero)
-        val ok = resolveMewDetailsRender(MewDetailsLook(hero = MewDetailsHeroStyle.Gallery), ctx.copy(galleryImageCount = 2))
-        assertEquals(MewDetailsHeroStyle.Gallery, ok.hero)
+        assertEquals(MewDetailsHeroStyle.ImmersiveSheet, r.hero)
     }
 }

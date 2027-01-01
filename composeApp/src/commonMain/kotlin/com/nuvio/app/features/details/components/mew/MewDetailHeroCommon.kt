@@ -44,6 +44,7 @@ import com.nuvio.app.features.settings.MewDetailsHeroStyle
 import com.nuvio.app.features.details.MewDetailsLook
 import com.nuvio.app.features.settings.MewMetaLayout
 import com.nuvio.app.features.player.MiniPlayerController
+import com.nuvio.app.features.home.MewDisplayTitle
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.detail_logo_content_description
 import org.jetbrains.compose.resources.stringResource
@@ -180,11 +181,13 @@ internal fun MewHeroTitle(
     maxLogoWidth: Dp = 420.dp,
 ) {
     val logoUrl = meta.logo?.takeIf { preferLogo && it.isNotBlank() }
+    // Never print raw provider release names ("King (2026) Hindi 480p | 720p").
+    val title = remember(meta.name) { MewDisplayTitle.clean(meta.name) }
     var logoFailed by remember(meta.id, logoUrl) { mutableStateOf(false) }
     if (logoUrl != null && !logoFailed) {
         AsyncImage(
             model = logoUrl,
-            contentDescription = stringResource(Res.string.detail_logo_content_description, meta.name),
+            contentDescription = stringResource(Res.string.detail_logo_content_description, title),
             modifier = modifier
                 .fillMaxWidth(logoWidthFraction)
                 .widthIn(max = maxLogoWidth)
@@ -195,12 +198,12 @@ internal fun MewHeroTitle(
         )
     } else {
         Text(
-            text = meta.name,
+            text = title,
             modifier = modifier,
             style = textStyle,
             fontWeight = FontWeight.Bold,
             color = color,
-            maxLines = 3,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (centered) TextAlign.Center else TextAlign.Start,
         )

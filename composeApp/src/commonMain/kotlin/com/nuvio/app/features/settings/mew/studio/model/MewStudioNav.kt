@@ -34,6 +34,10 @@ internal enum class MewNavStyle(override val id: String) : MewStableEnum {
 /** v2: trivially-different nav styles render as their canonical sibling. */
 internal fun MewNavStyle.canonical(): MewNavStyle = when (this) {
     MewNavStyle.ProfileEnd -> MewNavStyle.SplitSearch
+    // Premium surfaces (2027-01): Icon dock was Expanding label without the label; Side rail and Orb
+    // hid the tabs behind extra taps on phones. Their stored ids render as the closest kept style.
+    MewNavStyle.IconDock -> MewNavStyle.ExpandingLabel
+    MewNavStyle.SideRail, MewNavStyle.Orb -> MewNavStyle.SplitSearch
     else -> this
 }
 
