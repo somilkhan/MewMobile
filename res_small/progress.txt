@@ -1,3 +1,5 @@
 20:12:07 apk 53190088064 completed/success
 20:12:07 start studio 
 SUMMARY FAIL chunk=studio dev=small commit=0bbac105b apk_run=53190088064 shots=15 zero_byte=0 failed=0 wrong_screen=2 anr=0 app_fatal=0 tool_fatal=0
+20:21:41 start a11y 
+SUMMARY FAIL chunk=a11y dev=small commit=0bbac105b apk_run=53190088064 shots=25 zero_byte=0 failed=0 wrong_screen=2 anr=0 app_fatal=0 tool_fatal=0
