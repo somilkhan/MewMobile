@@ -1,54 +1,63 @@
+emulator cmdline: -gpu swiftshader_indirect
 W=720 H=1280 dens=Override density: 320
-art=18382677442
+art=18385366981
 total 271256
-drwxr-xr-x  2 runner runner      4096 Jan  1 05:49 .
-drwxrwxrwt 15 root   root        4096 Jan  1 05:49 ..
--rw-r--r--  1 runner runner 277756439 Jan  1 05:04 androidApp-full-debug.apk
+drwxr-xr-x  2 runner runner      4096 Jan  1 10:31 .
+drwxrwxrwt 15 root   root        4096 Jan  1 10:31 ..
+-rw-r--r--  1 runner runner 277756451 Jan  1 06:07 androidApp-full-debug.apk
 Performing Streamed Install
 Success
 package:com.mew.mobile.debug
-    versionName=1.2.0
-    lastUpdateTime=2027-01-01 05:49:33
-    versionName=1.2.0
-shot card_meta_line
-error: device 'emulator-5554' not found
-shot card_caption_overlay
-REVIVE
-restarting adbd as root
-shot card_backdrop_title
-shot card_art_only
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.8 MB/s (4008 bytes in 0.000s)
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 30.6 MB/s (1002324 bytes in 0.031s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot nav_expanding_label
-shot nav_split_search
-shot nav_minimal_underline
-/tmp/es.xml: 1 file pushed, 0 skipped. 45.1 MB/s (4069 bytes in 0.000s)
+restored uid=10192
+versionName=1.2.0
+lastUpdateTime=2027-01-0110:31:19
+heroEnabled&quot;:true
+/tmp/cs.xml: 1 file pushed, 0 skipped. 9.1 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 51.6 MB/s (3828 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
+shot A_swiftshader_home
 tq 'Profile' at 597 1140
-tq 'Mew Studio' at 248 1209
-shot hub_1
-error: device 'emulator-5554' not found
-shot hub_2
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot hub_3
-/tmp/w/cmd/cmd.sh: line 19: 33831 Segmentation fault         (core dumped) nohup $ANDROID_HOME/emulator/emulator -avd test -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 4096 -cores 4 > /tmp/emulator.log 2>&1
-NOTFOUND 'Details'
-error: device 'emulator-5554' not found
-shot page_details_1
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot page_details_2
-adb: device 'emulator-5554' not found
-error: device 'emulator-5554' not found
-shot page_details_3
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-adb: device 'emulator-5554' not found
-EXIT=124
+tq 'Mew Studio' at 248 1268
+shot A_swiftshader_hub
+-- A_swiftshader hub meminfo
+  Native Heap    86161    86132        0        0    89272   100944    91176     5962
+         Native Heap:    86132                          89272
+            Graphics:        0                              0
+           TOTAL PSS:   353649            TOTAL RSS:   488780      TOTAL SWAP (KB):        0
+tq 'Hero banner' at 251 982
+A_swiftshader hero page tapped 10:32:39
+shot A_swiftshader_hero_page
+-- A_swiftshader hero meminfo
+  Native Heap    85821    85792        0        0    88932   102736    93474     5392
+         Native Heap:    85792                          88932
+            Graphics:        0                              0
+           TOTAL PSS:   353983            TOTAL RSS:   489632      TOTAL SWAP (KB):        0
+Total frames rendered: 107
+Janky frames: 107 (100.00%)
+Janky frames (legacy): 105 (98.13%)
+Total CPU memory usage:
+    Texture: 77.44 KB (1 entry)
+  Other:
+    Other: 40.05 KB (1 entry)
+    Buffer Object: 2.50 KB (4 entries)
+    Texture: 10.10 MB (47 entries)
+    Texture: 13.56 MB (13 entries)
+    Buffer Object: 174.03 KB (6 entries)
+Total GPU memory usage:
+Total ViewRootImpl   : 1
+Total attached Views : 13
+Total RenderNode     : 21.80 kB (used) / 61.80 kB (capacity)
+shot A_swiftshader_hero_page_scrolled
+FATAL=0
+               total        used        free      shared  buff/cache   available
+Mem:           15983        6084         298          47        9992        9898
+Swap:           3071           0        3071
+EXIT=0
