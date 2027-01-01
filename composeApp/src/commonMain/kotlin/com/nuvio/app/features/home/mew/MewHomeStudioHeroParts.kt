@@ -513,12 +513,13 @@ internal fun MewHeroAutoAdvance(pagerState: PagerState, intervalMs: Long?, enabl
     val dragged by pagerState.interactionSource.collectIsDraggedAsState()
     val motion = currentMewHomeMotion()
     LaunchedEffect(pagerState, intervalMs, enabled, dragged, pagerState.pageCount, motion.reduced) {
-        if (!enabled || intervalMs == null || dragged || pagerState.pageCount <= 1) return@LaunchedEffect
+        // Reduced motion: no auto-advance at all (HIG "make motion optional"; brief §9).
+        if (!enabled || intervalMs == null || dragged || motion.reduced || pagerState.pageCount <= 1) return@LaunchedEffect
         while (isActive) {
             delay(intervalMs)
             if (pagerState.isScrollInProgress) continue
             val next = (pagerState.currentPage + 1) % pagerState.pageCount
-            if (motion.reduced) pagerState.scrollToPage(next) else pagerState.animateScrollToPage(next)
+            pagerState.animateScrollToPage(next)
         }
     }
 }

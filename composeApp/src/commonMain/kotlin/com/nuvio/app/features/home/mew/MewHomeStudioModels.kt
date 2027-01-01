@@ -56,7 +56,8 @@ internal val MewHeroStyle.isLegacyHero: Boolean
 /** Variants that page through items (and therefore use auto-advance + an indicator). */
 internal val MewHeroStyle.pages: Boolean get() = isStudioHero
 
-internal const val MEW_HOME_HERO_DEFAULT_INTERVAL_MS = 5_500L
+/** Studio heroes advance no faster than every 6.5 s (research brief §10: ≥ 6 s, pause on touch). */
+internal const val MEW_HOME_HERO_DEFAULT_INTERVAL_MS = 6_500L
 
 internal val MewHeroAutoAdvance.intervalMs: Long
     get() = when (this) {

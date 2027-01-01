@@ -72,7 +72,7 @@
     <string name="mew_studio_hk_title">Title display</string>
     <string name="mew_studio_hk_auto">Auto-advance interval</string>
     <string name="mew_studio_hk_auto_desc">Turning auto-advance on or off stays in your Home settings.</string>
-    <string name="mew_studio_hk_auto_classic">Classic (5.5 s)</string>
+    <string name="mew_studio_hk_auto_classic">Classic (6.5 s)</string>
     <string name="mew_studio_hk_8s">8 s</string>
     <string name="mew_studio_hk_12s">12 s</string>
     <string name="mew_studio_hk_items">Hero items</string>
