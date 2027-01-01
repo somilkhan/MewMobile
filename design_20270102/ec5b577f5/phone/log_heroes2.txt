@@ -1,0 +1,7 @@
+== heroes2 dev=phone size=1080x2400 dens=420 commit=ec5b577f5 apk_run=53162026269 versionName=1.2.0 lastUpdateTime=2027-01-0116:22:05  gpu=-gpu guest
+HERO(dump <=3s after shot) a0_peek_carousel_0s [Avengers: Doomsday 182x709] | [Haiwaan 182x709] | [Chor Nikal Ke Bhaga 2 562x843] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) a0_peek_carousel_8s [Avengers: Doomsday 182x709] | [Haiwaan 182x709] | [Chor Nikal Ke Bhaga 2 562x843] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_marquee [Rugrats 1080x1728] | [Open details for Rugrats 384x126] | View Details | [Add Rugrats to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+HERO(dump <=3s after shot) hero_editorial [Signal 1080x1728] | [Open details for Signal 384x126] | View Details | [Add Signal to library 126x126] | [CloudStream extensions. Home source: All extensions 385x126]
+FATAL=0
+SUMMARY shots=36 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
