@@ -1,83 +1,44 @@
 W=1080 H=2400 dens=Physical density: 420
-== details dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 7.1 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 39.2 MB/s (4033 bytes in 0.000s)
+== studio dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 7.5 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 22.8 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 42.1 MB/s (4033 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 39.7 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 41.3 MB/s (4033 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 51.4 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 38.8 MB/s (4092 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-homecard y=2067
-WRONG-SCREEN cs_classic missing /CloudStream/
-shot cs_classic_2 (23173B)
-shot tm_series_classic (1823097B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 40.9 MB/s (4094 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-homecard y=1416
-shot cs_cinematic (2849047B)
-shot cs_cinematic_2 (2585565B)
-shot tm_series_cinematic (1823044B)
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-AttributeError: 'NoneType' object has no attribute 'group'
-shot tm_movie_cinematic (1846051B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 52.0 MB/s (4097 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-homecard y=1848
-WRONG-SCREEN cs_poster_split missing /CloudStream/
-shot cs_poster_split_2 (23583B)
-shot tm_series_poster_split (1637179B)
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-AttributeError: 'NoneType' object has no attribute 'group'
-shot tm_movie_poster_split (1624391B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 27.1 MB/s (4100 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-homecard y=1911
-WRONG-SCREEN cs_immersive_sheet missing /CloudStream/
-shot cs_immersive_sheet_2 (23333B)
-shot tm_series_immersive_sheet (2027276B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 53.9 MB/s (4093 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
-homecard y=2071
-WRONG-SCREEN cs_magazine missing /CloudStream/
-shot cs_magazine_2 (23564B)
-shot tm_series_magazine (1716386B)
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-AttributeError: 'NoneType' object has no attribute 'group'
-shot tm_movie_magazine (1754024B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 45.4 MB/s (4092 bytes in 0.000s)
-SELinux: Loaded file context from:
-		/system/etc/selinux/plat_file_contexts
-		/system_ext/etc/selinux/system_ext_file_contexts
-		/vendor/etc/selinux/vendor_file_contexts
+tq 'Profile' at 904 2216
+tq 'Mew Studio' at 327 1975
+shot hub_1 (437188B)
+shot hub_2 (223560B)
+shot hub_3 (214210B)
+shot hub_end (183272B)
+NOTFOUND 'Details'
+WRONG-SCREEN studio_details_0 missing /Next style/
+NO-COMPARE-CONTROL studio_details_cmp
+NX=
+shot studio_details_s1 (183204B)
+shot studio_details_s2 (183204B)
+shot studio_details_s3 (183078B)
+shot studio_details_s4 (183078B)
+shot studio_details_s5 (183078B)
+shot studio_details_s6 (183078B)
+shot studio_details_s7 (183078B)
+shot studio_details_s8 (183078B)
+shot studio_details_s9 (183078B)
+shot studio_details_s10 (183078B)
+NOTFOUND 'Hero banner'
+WRONG-SCREEN studio_hero_0 missing /Next style/
+NO-COMPARE-CONTROL studio_hero_cmp
 FATAL=0
-SUMMARY shots=67 zero_byte=0 failed=0 wrong_screen=4 anr_dismissed=0
+SUMMARY shots=81 zero_byte=0 failed=0 wrong_screen=2 anr_dismissed=0
 EXIT=0

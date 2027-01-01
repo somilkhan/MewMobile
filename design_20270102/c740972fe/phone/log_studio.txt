@@ -1,0 +1,14 @@
+== studio dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
+TOEND drags=8
+details pick 1: 
+details pick 2: 
+details pick 3: 
+details pick 4: 
+details pick 5: 
+details pick 6: 
+details pick 7: 
+details pick 8: 
+details pick 9: 
+details pick 10: 
+FATAL=0
+SUMMARY shots=81 zero_byte=0 failed=0 wrong_screen=2 anr_dismissed=0
