@@ -96,7 +96,7 @@ class MewHomeStudioModelsTest {
 
     @Test
     fun autoAdvanceIntervals() {
-        assertEquals(5_500L, MewHeroAutoAdvance.Classic.intervalMs)
+        assertEquals(6_500L, MewHeroAutoAdvance.Classic.intervalMs)
         assertTrue(MewHeroAutoAdvance.Seconds12.intervalMs > MewHeroAutoAdvance.Seconds8.intervalMs)
     }
 

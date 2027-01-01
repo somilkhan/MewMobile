@@ -74,7 +74,7 @@ internal object MewDisplayTitle {
     private fun String.isWeakTag(): Boolean = lowercase().trim('.', '-', ',') in WEAK_TAGS
 
     private val SITE_PREFIX = Regex("""^\s*(www\.)?[\w-]+\.(com|net|org|in|to|me|cc|co|io|tv|xyz|pro|site)\s*[-–|:]+\s*""", RegexOption.IGNORE_CASE)
-    private val LEADING_BRACKETS = Regex("""^\s*(\[[^\]]*]\s*|\{[^}]*}\s*)+""")
+    private val LEADING_BRACKETS = Regex("""^\s*(\[[^\]]*\]\s*|\{[^\}]*\}\s*)+""")  // literal ] and } escaped: Android ICU rejects bare }
     private val WHITESPACE = Regex("""\s+""")
     // "(2023)", "(2019 - 2024)", "(2023 Hindi…" (truncated), "(Season 1-5)", "(S01)", "(Complete Series)"
     private val YEAR_OR_SEASON_GROUP = Regex("""\(\s*((19|20)\d{2}\b|season\b|seasons\b|s\d{1,2}\b|complete\b|series\b|tv series\b)""", RegexOption.IGNORE_CASE)
