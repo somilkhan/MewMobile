@@ -63,6 +63,8 @@ import com.nuvio.app.core.ui.MewStudioActionRow
 import com.nuvio.app.core.ui.MewStudioSwitchRow
 import com.nuvio.app.core.ui.NuvioScreenHeader
 import com.nuvio.app.core.ui.mewSwallowTouches
+import com.nuvio.app.core.ui.mewPreviewHold
+import com.nuvio.app.core.ui.LocalMewStudioPreviewHeld
 import com.nuvio.app.core.ui.nuvio
 import kotlinx.coroutines.delay
 import kotlinx.serialization.json.JsonObject
@@ -391,6 +393,8 @@ internal fun MewStudioPreviewFrame(
     val aspect = category.previewAspect
     val staticShown = remember(shown) { shown.forStaticPreview() }
     val instant = shown.motion.isOff
+    // Press-and-hold compare is detected here, above the touch shields (see LocalMewStudioPreviewHeld).
+    val held = remember { mutableStateOf(false) }
     val frameModifier = if (aspect != null) {
         modifier.fillMaxHeight().aspectRatio(aspect, matchHeightConstraintsFirst = true)
     } else {
@@ -401,7 +405,8 @@ internal fun MewStudioPreviewFrame(
             .clip(shape)
             .background(tokens.colors.surface)
             .border(1.dp, tokens.colors.borderSubtle, shape)
-            .clearAndSetSemantics { },
+            .clearAndSetSemantics { }
+            .mewPreviewHold(held),
     ) {
         AnimatedContent(
             targetState = staticShown,
@@ -417,7 +422,11 @@ internal fun MewStudioPreviewFrame(
             modifier = Modifier.fillMaxSize(),
             label = "mewStudioPreviewFrame",
         ) { target ->
-            CompositionLocalProvider(LocalMewStudio provides target, LocalMewStudioPreview provides true) {
+            CompositionLocalProvider(
+                LocalMewStudio provides target,
+                LocalMewStudioPreview provides true,
+                LocalMewStudioPreviewHeld provides held,
+            ) {
                 // Render on a phone-width virtual canvas with the frame's own aspect, then scale down, so
                 // fixed-dp renderers (legacy live previews) look like the real screen instead of clipping.
                 BoxWithConstraints(Modifier.fillMaxSize()) {
