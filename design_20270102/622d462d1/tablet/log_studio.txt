@@ -1,0 +1,8 @@
+== studio dev=tablet size=1600x2560 dens=320 commit=622d462d1 apk_run=53151197274 versionName=1.2.0 lastUpdateTime=2027-01-0114:45:43  gpu=-gpu guest
+TOEND drags=8
+details pick 1: 
+details pick 2: 
+details pick 3: 
+details pick 4: 
+FATAL=0
+SUMMARY shots=45 zero_byte=0 failed=0 wrong_screen=3 anr_dismissed=0

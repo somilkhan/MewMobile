@@ -1,40 +1,62 @@
 W=1600 H=2560 dens=Override density: 320
-== heroes2 dev=tablet size=1600x2560 dens=320 commit=622d462d1 apk_run=53151197274 versionName=1.2.0 lastUpdateTime=2027-01-0114:45:43  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 7.2 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 40.3 MB/s (4092 bytes in 0.000s)
+== studio dev=tablet size=1600x2560 dens=320 commit=622d462d1 apk_run=53151197274 versionName=1.2.0 lastUpdateTime=2027-01-0114:45:43  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 10.3 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 38.4 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 35.8 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 43.3 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 44.8 MB/s (4098 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 58.0 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot a0_peek_carousel_0s (4127575B)
-shot a0_peek_carousel_8s (4127325B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 47.1 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 50.7 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot hero_marquee (3993170B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 16.4 MB/s (4094 bytes in 0.000s)
+tq 'Profile' at 1305 2480
+NOTFOUND 'Mew Studio'
+WRONG-SCREEN hub_1 missing /Mew Studio/
+shot hub_2 (116127B)
+shot hub_3 (116127B)
+shot hub_end (115645B)
+tq 'Profile' at 1305 2480
+NOTFOUND 'Mew Studio'
+NOTFOUND 'Details page'
+WRONG-SCREEN studio_details_0 missing /Next style/
+NX=
+shot studio_details_s1 (116184B)
+shot studio_details_s2 (116184B)
+shot studio_details_s3 (116150B)
+shot studio_details_s4 (116150B)
+NO-COMPARE-CONTROL studio_details_cmp
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+AttributeError: 'NoneType' object has no attribute 'group'
+NOTFOUND 'Profile'
+NOTFOUND 'Mew Studio'
+NOTFOUND 'Hero banner'
+WRONG-SCREEN studio_hero_0 missing /Next style/
+NX=
+shot studio_hero_pick1 (5473522B)
+NO-COMPARE-CONTROL studio_hero_cmp
+/tmp/es.xml: 1 file pushed, 0 skipped. 38.6 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot hero_editorial (4029890B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 59.2 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 56.7 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 FATAL=0
-SUMMARY shots=37 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
+SUMMARY shots=45 zero_byte=0 failed=0 wrong_screen=3 anr_dismissed=0
 EXIT=0
