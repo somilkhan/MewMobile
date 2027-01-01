@@ -11,7 +11,7 @@ s(){ local f=$O/$1.png n; for n in 1 2; do adb exec-out screencap -p > $f 2>/dev
   [ "$sz" -gt 15000 ] && [ "$(tail -c 8 $f | od -An -tx1 | tr -d ' \n')" = "49454e44ae426082" ] && { echo "shot $1 (${sz}B)"; return 0; }; echo "SHOT-RETRY $1 size=$sz"; sleep 2; done
   rm -f $f; echo "SHOT-FAILED $1 size=$sz"; SHOTFAIL=$((SHOTFAIL+1)); return 1; }
 # sv NAME PATTERN...: verify every grep -E PATTERN is in the UI dump before the shot, else log WRONG-SCREEN and skip it
-sv(){ local name=$1; shift; anr; dump; local p; for p in "$@"; do grep -qE "$p" u.xml || { echo "WRONG-SCREEN $name missing /$p/"; WRONG=$((WRONG+1)); return 1; }; done; s $name; }
+sv(){ local name=$1; shift; anr; dump; local p; for p in "$@"; do grep -qE "$p" u.xml || { echo "WRONG-SCREEN $name missing /$p/"; WRONG=$((WRONG+1)); cp u.xml $O/wrong_$name.xml 2>/dev/null; adb exec-out screencap -p > $O/wrong_$name.png 2>/dev/null; return 1; }; done; s $name; }
 # hold NAME X Y: press-and-hold compare via motionevent DOWN / shot / UP / shot
 hold(){ adb shell input motionevent DOWN $2 $3; sleep 1.2; s ${1}_held; adb shell input motionevent UP $2 $3; sleep 1.2; s ${1}_released; }
 # axdesc PATTERN: print content-desc of nodes matching (uiautomator dump), for semantics evidence
