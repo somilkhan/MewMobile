@@ -1,28 +1,27 @@
-ODIR=design_20270101/heroes/phone; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
-revive
-adb shell am force-stop $P; if adb shell pm list packages | grep -q $P; then inst 53089053459; else inst 53089053459; restore; fi
-geom
-sethero true
-echo ANIM=$(for k in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings get global $k; done | tr "\n" " "); adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1
-noanr(){ dump; grep -q "isn't responding" u.xml && { echo ANR-dialog; tapx "Wait"; sleep 1; }; }
-adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1; sleep 2; noanr
-hold(){ hn=$3; dump; set -- $(python3 - <<'P'
-import re
-s=open('u.xml').read()
-for n in re.findall(r'<node [^>]*>',s):
-  d=re.search(r'content-desc="([^"]*)"',n).group(1)
-  if d.startswith('Live preview') or d.startswith('Hold to compare'):
-    a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
-P
-); echo "HOLD at $1 $2"; [ -n "$1" ] && { adb shell input swipe $1 $2 $1 $2 4000 & sleep 1.6; s $hn; wait; sleep 1; s ${hn}_released; }; }
-unplayer(){ dump; mp=$(grep -o 'text="S2 E2 · Grilled"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' u.xml | grep -o "\]\[[0-9]*,[0-9]*" | grep -o "[0-9]*$"); [ -n "$mp" ] && { echo MINIPLAYER-close; adb shell input tap $((W*91/100)) $((mp-20)); sleep 2; dump; }; if grep -q "Finding stream source\|Buffering\|Viewing full screen\|Got it" u.xml; then echo PLAYER-open; tapx "Got it" >/dev/null 2>&1; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3; dump; grep -q "Home source" u.xml || { launch 4; sleep 6; }; dn; fi; }
-ph(){ p=$1; shift; hh "$@"; noanr; unplayer; adb shell cmd statusbar collapse; sleep 3; s ${p}; }
-ODIR=design_20270101/heroes/flow; O=/tmp/w/out/$ODIR; mkdir -p $O
-adb shell wm size 720x1280; adb shell wm density 320; sleep 2; geom
-hh hero.style=marquee; noanr; unplayer
-adb shell settings put global animator_duration_scale 0; adb shell settings put global transition_animation_scale 0
-tostudio; findup 'text="Hero banner"' 8; tq "Hero banner"; sleep 5; noanr; s sm_studio_hero_page
-hold x x sm_studio_compare
-echo STATE=$(adb get-state 2>&1)
-adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1
-adb shell wm size reset; adb shell wm density reset
+ODIR=design_20270101/surfaces/v4b; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
+revive; adb shell wm size 720x1280; adb shell wm density 320; sleep 3; geom
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1; adb shell input keyevent 4
+had=$(adb shell pm list packages | grep -c $P); inst 53090562308; [ "$had" = 0 ] && restore
+adb shell dumpsys package $P | grep -m2 "versionName\|lastUpdateTime"
+adb shell dumpsys package $P | grep -m1 versionName; adb logcat -c
+homecard(){ dump; y=$(python3 -c "
+import re;s=open('u.xml').read()
+ys=[int(m.group(2)) for m in re.finditer(r'text=\"Home\"[^>]*bounds=\"\[(\d+),(\d+)',s) if 180<int(m.group(2))<1000]
+print(min(ys) if ys else 600)"); adb shell input tap 140 $((y+250)); }
+anr(){ dump; grep -q "isn.t responding" u.xml && { tapx "Wait" >/dev/null; echo ANR-wait; }; }
+L=$O/lst.txt
+for c in meta_line caption_overlay backdrop_title art_only; do adb get-state >/dev/null 2>&1 || revive; hs cards.style=$c >/dev/null; anr; up; up; sleep 2; s card_$c; done
+setp cards.style=classic >/dev/null
+for n in expanding_label split_search minimal_underline; do adb get-state >/dev/null 2>&1 || revive; hs nav.style=$n >/dev/null; anr; up; sleep 2; s nav_$n; done
+# Studio hub with a non-default hero chosen, then page, then persistence after force-stop
+setp nav.style=classic details.hero=poster_split >/dev/null; launch 4; waitfor "Home source" 45 >/dev/null; sleep 5; anr
+tostudio; anr; s hub_1; echo "== hub" >>$L; lst 80 >>$L; up; s hub_2; lst 80 >>$L; up; s hub_3
+tq "Details" 200; sleep 4; anr; s page_details_1; echo "== details page" >>$L; lst 80 >>$L; up; s page_details_2; up; s page_details_3; lst 80 >>$L
+adb shell am force-stop $P; sleep 2; launch 4; waitfor "Home source" 45 >/dev/null; sleep 6; anr; tostudio; anr; s restart_hub_1
+homeagain(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 45 >/dev/null; sleep 6; anr; }
+homeagain; homecard; waitfor 'CloudStream' 40 >/dev/null; sleep 5; s restart_details_poster_split
+# reduced motion: system animator scale 0
+adb shell settings put global animator_duration_scale 0; homeagain; homecard; sleep 8; s rm_details; adb shell input keyevent 4; sleep 2; s rm_home
+adb shell settings put global animator_duration_scale 1
+setp details.hero=classic >/dev/null
+echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION"); adb logcat -d | grep -A8 "FATAL EXCEPTION" | head -30
