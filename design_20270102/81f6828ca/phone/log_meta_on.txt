@@ -1,0 +1,42 @@
+== meta_on dev=phone size=1080x2400 dens=420 commit=81f6828ca apk_run=53191984909 versionName=1.2.0 lastUpdateTime=2027-01-0121:01:55  gpu=-gpu guest
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+UI-TAP-FAILED -> prefs fallback
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+HERO(dump <=3s after shot) hero_on_t0 [Clayface 1080x1416] | [Clayface 591x227] | Movie | Horror | 2026 | [IMDb 79x42] | 7.7 | View Details
+HERO(dump <=3s after shot) hero_on_t35 [Home Alone 1080x1416] | [Home Alone 591x227] | Movie | Comedy | 1990 | [IMDb 79x42] | 7.5 | View Details
+HERO(dump <=3s after shot) hero_on_p1 [Clayface 1080x1416] | [Clayface 591x227] | Movie | Horror | 2026 | [IMDb 79x42] | 7.7 | View Details
+HERO(dump <=3s after shot) hero_on_p2 [One Year to Live, Buy a Man 1080x1416] | [One Year to Live, Buy a Man 591x227] | Movie | Romance | 2026 | [IMDb 79x42] | 6.7 | View Details
+HERO(dump <=3s after shot) hero_on_p3 [The Fall and Rise of Reggie Dinkins 1080x1416] | [The Fall and Rise of Reggie Dinkins 591x227] | Series | Comedy | 2026 | 2 seasons | [IMDb 79x42] | 5.4 | View Details
+HERO(dump <=3s after shot) heroopen_movie_on [Disclosure Day 1080x992] | [Disclosure Day 591x227] | Movie | Science Fiction | 2026 | [IMDb 79x42] | 7.3 | View Details | Continue Watching | [Breaking Bad 649x367] | 39m left | [Interstellar 347x367]
+HERO(dump <=3s after shot) det_on [JUJUTSU KAISEN 1080x1436] | [JUJUTSU KAISEN logo 592x210] | [Back 53x53]
+VIA det_on text="via CineStream · CloudStream"
+SRC det_on: text="Metadata: TMDB"
+HERO(dump <=3s after shot) heroopen_series_on [Panchayat 1080x1620] | [Panchayat 591x227] | Series | Comedy | 2020 | 1 season | [IMDb 79x42] | 8.2
+HERO(dump <=3s after shot) series_on [The Diplomat 1080x1436] | [The Diplomat logo 592x210] | [Back 53x53]
+VIA series_on text="via CineStream · CloudStream"
+SRC series_on: text="Metadata: TMDB"
+EPS on text="Play S1 E1"
+cslog on:
+01-01 21:09:59.780 D/AndroidRuntime(12744): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 21:09:59.784 I/AndroidRuntime(12744): Using default boot image
+01-01 21:09:59.784 I/AndroidRuntime(12744): Leaving lock profiling enabled
+01-01 21:09:59.857 D/AndroidRuntime(12744): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 21:10:00.915 D/AndroidRuntime(12744): Shutting down VM
+01-01 21:10:01.809 D/AndroidRuntime(12763): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 21:10:01.812 I/AndroidRuntime(12763): Using default boot image
+01-01 21:10:01.812 I/AndroidRuntime(12763): Leaving lock profiling enabled
+01-01 21:10:01.889 D/AndroidRuntime(12763): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 21:10:02.948 D/AndroidRuntime(12763): Shutting down VM
+01-01 21:10:03.844 D/AndroidRuntime(12782): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 21:10:03.848 I/AndroidRuntime(12782): Using default boot image
+01-01 21:10:03.848 I/AndroidRuntime(12782): Leaving lock profiling enabled
+01-01 21:10:03.925 D/AndroidRuntime(12782): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 21:10:04.985 D/AndroidRuntime(12782): Shutting down VM
+01-01 21:10:08.726 D/AndroidRuntime(12805): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-01 21:10:08.729 I/AndroidRuntime(12805): Using default boot image
+01-01 21:10:08.729 I/AndroidRuntime(12805): Leaving lock profiling enabled
+01-01 21:10:08.806 D/AndroidRuntime(12805): Calling main entry com.android.commands.uiautomator.Launcher
+01-01 21:10:09.863 D/AndroidRuntime(12805): Shutting down VM
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY FAIL chunk=meta_on dev=phone commit=81f6828ca apk_run=53191984909 shots=25 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
