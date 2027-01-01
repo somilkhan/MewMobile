@@ -45,3 +45,5 @@ SUMMARY FAIL chunk=fs dev=tablet commit=43eae108a apk_run=53194731154 shots=67 z
 SUMMARY PASS chunk=dpair dev=tablet commit=43eae108a apk_run=53194731154 shots=83 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
 22:02:23 start cards 
 SUMMARY PASS chunk=cards dev=tablet commit=43eae108a apk_run=53194731154 shots=98 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
+22:12:04 start rows 
+SUMMARY PASS chunk=rows dev=tablet commit=43eae108a apk_run=53194731154 shots=110 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
