@@ -1,7 +1,7 @@
 # MewMobile design review: verdicts (cycle 1, 2027-01-01)
 
 Reviewer: independent design reviewer. I did not build these designs.
-Rubric: `docs/design/mew-premium-research.md` (R1–R10). The design skills `apple-design`, `mobile-android-design` and `no-ai-slop` (tools/agent-skills) were applied as checks.
+Rubric: `docs/design/mew-premium-research.md` (R1–R10). Skills applied: see "Skills applied" below.
 Bar: if a design is not clearly at least as good as the Default (Mew banner hero, Classic details, Classic cards, Classic pill), it is not ACCEPT.
 
 ## Skills applied
