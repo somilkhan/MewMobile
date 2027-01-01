@@ -4,6 +4,9 @@
 source /tmp/w/cmd/matrix.env   # COMMIT, RUN, CHUNKS, optional SWIFT_CHUNK
 DEV=$MATRIX_DEV; RES=/tmp/w/out/res_$MATRIX_DEV; mkdir -p $RES
 # "meta" job: cs_metadata_engineer's three phone chunks on their own APK (feature/cs3-addon-metadata), on a 4th emulator
+# "phone2" job: a second phone emulator takes PHONE2_CHUNKS (1080x2400 chunks run ~2x slower than small/tablet)
+if [ "$MATRIX_DEV" = phone ] && [ -n "$PHONE_CHUNKS" ]; then CHUNKS=$PHONE_CHUNKS; fi
+if [ "$MATRIX_DEV" = phone2 ]; then DEV=phone; CHUNKS=$PHONE2_CHUNKS; SWIFT_CHUNK=; fi
 if [ "$MATRIX_DEV" = meta ]; then DEV=phone; COMMIT=$META_COMMIT; RUN=$META_RUN; CHUNKS=$META_CHUNKS; SWIFT_CHUNK=; fi
 # wait for the APK build to finish before the first install
 for i in $(seq 1 60); do c=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$RUN -q '.status+"/"+(.conclusion//"")'); echo "$(date -u +%T) apk $RUN $c" >> $RES/progress.txt; [ "${c%%/*}" = completed ] && break; sleep 60; done

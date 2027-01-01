@@ -21,3 +21,13 @@ summary(){ local z=$(find $O -name '*.png' -size 0 | wc -l) v=PASS; [ $((${SHOTF
   # a missed tap (NOTFOUND) means part of the flow did not run: never report a clean PASS over it
   [ $v = PASS ] && [ ${MISS:-0} -gt 0 ] && v=PARTIAL
   echo "SUMMARY $v chunk=$CH dev=$DEV commit=$COMMIT apk_run=$RUN shots=$(ls $O/*.png 2>/dev/null | wc -l) zero_byte=$z failed=${SHOTFAIL:-0} wrong_screen=${WRONG:-0} anr=$ANRS app_fatal=${APPFATAL:-0} tool_fatal=${TOOLFATAL:-0} not_found=${MISS:-0}"; }
+# tapd PREFIX: tap the first node whose content-desc starts with PREFIX (e.g. the hero's "Open details for …")
+tapd(){ dump; local b=$(python3 - "$1" <<'P'
+import re,sys
+s=open('u.xml').read()
+for n in re.findall(r'<node [^>]*>',s):
+  d=re.search(r'content-desc="([^"]*)"',n)
+  if d and d.group(1).startswith(sys.argv[1]):
+    a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+P
+); [ -n "$b" ] && { echo "tapd '$1' at $b"; adb shell input tap $b; } || { echo "NOTFOUND '$1'"; MISS=$((MISS+1)); }; }

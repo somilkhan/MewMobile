@@ -1,11 +1,11 @@
 # Removed-style migration, settings persistence after restart, 130% system font
 # 1) removed styles stored by an old build (migration level 1): Home renders the successors (canonical ids)
 setp hero.style=split_spotlight details.hero=color_field nav.style=minimal_underline ui.migrationLevel=1 >/dev/null; getp before_migration
-home0 6; sv mig_home "Home source"; herotxt mig_home; axdesc "(Search|Library|Profile)" 4 >> $L
+home0 6; sv mig_home "Home source"; herotxt mig_home; axdesc "(Search|Library|Profile)" 4 >> $L; grep -q "content-desc=\"Profile\"" u.xml && echo "A11Y profile tab labelled" >> $L || { echo "A11Y-FAIL profile tab has no content-desc"; WRONG=$((WRONG+1)); }
 # then the Studio rewrites the stored ids once it loads (nav reset to classic first: the migrated Expanding label pill
-# exposes Profile only as a content-desc, which tostudio's text match cannot tap; nav migration is host-tested)
+# exposes Profile only as a content-desc (75e79eaa4 adds it), which tostudio's text match cannot tap; nav migration is host-tested)
 setp nav.style=classic >/dev/null; getp before_studio; home0 3; tostudio; sleep 3; sv mig_hub "Mew Studio|Your look"; sleep 3; adb shell input keyevent 4; sleep 2; adb shell am force-stop $P; getp after_studio
-setp details.hero=color_field >/dev/null; home0 3; homecard; sleep 12; anr; sv mig_details "Play|Resume"
+setp details.hero=color_field >/dev/null; home0 3; tapd "Open details for"; sleep 12; anr; sv mig_details "Play|Resume"
 # 2) persistence: change the hero through the Studio UI (saved Cinematic -> Next style), restart, prefs + Home keep it
 setp hero.style=marquee details.hero=classic >/dev/null; home0 3; tostudio; findup 'text="Hero banner"' 6; tq "Hero banner" $((H/6)); sleep 4; getp before_pick; tapx "Next style" >/dev/null; sleep 3
 dump; echo "picked: $(grep -oE 'content-desc="[^"]*, [0-9]+ of [0-9]+"' u.xml | head -1)" >> $L; s persist_pick
