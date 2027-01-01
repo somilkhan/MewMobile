@@ -1,3 +1,5 @@
 20:11:30 apk 53190088064 completed/success
 20:11:30 start studio 
 SUMMARY PASS chunk=studio dev=tablet commit=0bbac105b apk_run=53190088064 shots=19 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
+20:18:47 start a11y 
+SUMMARY FAIL chunk=a11y dev=tablet commit=0bbac105b apk_run=53190088064 shots=30 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0
