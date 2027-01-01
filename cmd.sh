@@ -18,13 +18,17 @@ P
 unplayer(){ dump; mp=$(grep -o 'text="S2 E2 · Grilled"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' u.xml | grep -o "\]\[[0-9]*,[0-9]*" | grep -o "[0-9]*$"); [ -n "$mp" ] && { echo MINIPLAYER-close; adb shell input tap $((W*91/100)) $((mp-20)); sleep 2; dump; }; if grep -q "Finding stream source\|Buffering\|Viewing full screen\|Got it" u.xml; then echo PLAYER-open; tapx "Got it" >/dev/null 2>&1; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 3; dump; grep -q "Home source" u.xml || { launch 4; sleep 6; }; dn; fi; }
 ph(){ p=$1; shift; hh "$@"; noanr; unplayer; adb shell cmd statusbar collapse; sleep 3; s ${p}; }
 ODIR=design_20270101/heroes/flow; O=/tmp/w/out/$ODIR; mkdir -p $O
+echo HOSTMEM; free -m; nproc
+( while true; do echo "MEM $(date +%T) $(free -m | awk '/Mem/{print $3"/"$2" avail "$7}') qemu=$(pgrep -f qemu-system | head -1)"; sleep 5; done ) > /tmp/w/out/res/memwatch.txt 2>&1 &
+MW=$!
 adb shell wm size 720x1280; adb shell wm density 320; sleep 2; geom
 hh hero.style=marquee; noanr; unplayer
+adb logcat -c
 tostudio; findup 'text="Hero banner"' 8; tq "Hero banner"; sleep 5; noanr; s sm_studio_hero_page
 hold x x sm_studio_compare
 echo STATE=$(adb get-state 2>&1)
-adb shell wm size reset; adb shell wm density reset; sleep 2; geom
-ODIR=design_20270101/heroes/phone; O=/tmp/w/out/$ODIR; mkdir -p $O
-ph p_split_spotlight hero.style=split_spotlight; sleep 7; s p_split_spotlight_b
-adb shell am force-stop $P; launch 4; waitfor "Home source" 50 >/dev/null; sleep 9; noanr; unplayer; dn; s p_after_restart_feature_card
-echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION")
+adb logcat -d -t 300 > /tmp/w/out/res/logcat_tail.txt 2>&1
+kill $MW
+echo EMULOG; tail -40 /tmp/emulator.log 2>/dev/null; cat /tmp/emu-restarts.log 2>/dev/null | tail -5
+echo DMESG; sudo dmesg 2>/dev/null | grep -iE "oom|killed process|qemu" | tail -10
+adb get-state >/dev/null 2>&1 && { adb shell wm size reset; adb shell wm density reset; }
