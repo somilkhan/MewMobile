@@ -9,7 +9,7 @@ setmeta(){ adb shell am force-stop $P; printf '<?xml version="1.0" encoding="utf
   adb shell "cp /data/local/tmp/mf.xml $MF && chown $U:$U $MF && chmod 660 $MF && restorecon $MF"; adb shell "find /data/data/$P -name cloudstream_hero_metadata.json -delete" 2>/dev/null; metaprefs; }
 # Settings > Content & Discovery > CloudStream, scroll to the toggle, shoot; $2=tap turns it on via the UI
 # (v2: enhanced has no "CloudStream" row on the Profile root; meta_off 81f6828ca NOTFOUND 'CloudStream')
-settoggle(){ toprof; findup 'Content &amp; Discovery' 10; tq 'Content &amp; Discovery'; sleep 3; findup 'text="CloudStream"' 6; tq "CloudStream"; sleep 4
+settoggle(){ toprof; findup 'Content &amp; Discovery' 10; tq 'Content &amp; Discovery'; sleep 3; findup 'CloudStream / CS3' 6; tq "CloudStream / CS3"; sleep 4  # row label is compose_settings_page_cloudstream
   findup 'Use add-on metadata for CloudStream titles' 14; sv settings_toggle_$1 'Use add-on metadata for CloudStream titles'
   [ "$2" = tap ] && { tq "Use add-on metadata for CloudStream titles" || tap "Use add-on metadata"; sleep 2; metaprefs; s settings_toggle_after_tap
     adb shell cat $MF 2>/dev/null | grep -q 'value="true"' || { echo "UI-TAP-FAILED -> prefs fallback" | tee -a $L; setmeta true; }; }; }
