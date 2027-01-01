@@ -28,6 +28,15 @@ ensure_emulator(){
   until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do sleep 3; done
   adb root || true; sleep 3; adb wait-for-device
 }
+# Matrix mode: one job per device runs cmd/auto.sh (every chunk on matrix.env's APK) without polling.
+if [ -n "$MATRIX_DEV" ]; then
+  sha=$(git ls-remote "$REPO" refs/heads/${CMD_BRANCH} | cut -f1); last=$sha
+  rm -rf cmd && git clone -q --depth 1 -b ${CMD_BRANCH} "$REPO" cmd
+  ensure_emulator
+  [ -f cmd/auto.sh ] && MATRIX_DEV=$MATRIX_DEV OUT_BRANCH=$OUT_BRANCH bash cmd/auto.sh
+  # only the phone job stays on for ad-hoc commands afterwards
+  [ "$MATRIX_DEV" = phone ] || exit 0
+fi
 while [ $SECONDS -lt $end ]; do
   sha=$(git ls-remote "$REPO" refs/heads/${CMD_BRANCH} | cut -f1)
   if [ -n "$sha" ] && [ "$sha" != "$last" ]; then
@@ -48,3 +57,4 @@ done
 # restart 2027-01-01T00:23:48Z
 # restart 2027-01-01T10:50:00Z
 # restart 2027-01-01T16:17:37Z
+# restart 2027-01-01T19:55:00Z matrix phone/small/tablet

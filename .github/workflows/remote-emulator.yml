@@ -9,6 +9,10 @@ jobs:
   emulator:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        dev: [ phone, small, tablet, meta ]
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
@@ -36,5 +40,6 @@ jobs:
           script: bash ./run.sh
         env:
           GH_TOKEN: ${{ github.token }}
+          MATRIX_DEV: ${{ matrix.dev }}
           CMD_BRANCH: ci/emu-cmd3
           OUT_BRANCH: ci/emu-out3
