@@ -73,3 +73,5 @@ SUMMARY PASS chunk=studio dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=
 SUMMARY PASS chunk=a11y dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=31 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 23:20:40 start heroes 
 SUMMARY PASS chunk=heroes dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=47 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+23:28:49 start heroes2 
+SUMMARY FAIL chunk=heroes2 dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=50 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=0
