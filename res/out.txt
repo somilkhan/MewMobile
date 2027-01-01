@@ -1,44 +1,47 @@
 W=1080 H=2400 dens=Physical density: 420
-== studio dev=phone size=1080x2400 dens=420 commit=c740972fe apk_run=53131039320 versionName=1.2.0 lastUpdateTime=2027-01-0111:36:38  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 7.5 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 22.8 MB/s (4092 bytes in 0.000s)
+art=18407447664
+total 271280
+drwxr-xr-x  2 runner runner      4096 Jan  1 14:45 .
+drwxrwxrwt 15 root   root        4096 Jan  1 14:45 ..
+-rw-r--r--  1 runner runner 277778935 Jan  1 14:44 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+== play dev=phone size=1080x2400 dens=420 commit=622d462d1 apk_run=53151197274 versionName=1.2.0 lastUpdateTime=2027-01-0114:45:43  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 5.2 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 41.4 MB/s (3886 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 39.7 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 39.2 MB/s (3886 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 51.4 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 28.6 MB/s (3886 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-tq 'Profile' at 904 2216
-tq 'Mew Studio' at 327 1975
-shot hub_1 (437188B)
-shot hub_2 (223560B)
-shot hub_3 (214210B)
-shot hub_end (183272B)
-NOTFOUND 'Details'
-WRONG-SCREEN studio_details_0 missing /Next style/
-NO-COMPARE-CONTROL studio_details_cmp
-NX=
-shot studio_details_s1 (183204B)
-shot studio_details_s2 (183204B)
-shot studio_details_s3 (183078B)
-shot studio_details_s4 (183078B)
-shot studio_details_s5 (183078B)
-shot studio_details_s6 (183078B)
-shot studio_details_s7 (183078B)
-shot studio_details_s8 (183078B)
-shot studio_details_s9 (183078B)
-shot studio_details_s10 (183078B)
-NOTFOUND 'Hero banner'
-WRONG-SCREEN studio_hero_0 missing /Next style/
-NO-COMPARE-CONTROL studio_hero_cmp
+/tmp/es.xml: 1 file pushed, 0 skipped. 40.7 MB/s (3886 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+tapx 'Search' at 358 2216
+tq 'Search' at 975 191
+shot pb_search (2045101B)
+rowcard 207 1010 Dune
+shot pb_details (1326496B)
+tq 'Play' at 574 1614
+shot pb_playing (1830897B)
+shot pb_after_seek (613873B)
+NOTFOUND 'Sources'
+shot pb_sources (366177B)
+shot pb_back_from_player (393732B)
+shot pb_back2 (393732B)
+shot pb_back3 (393732B)
 FATAL=0
-SUMMARY shots=81 zero_byte=0 failed=0 wrong_screen=2 anr_dismissed=0
+SUMMARY shots=8 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
 EXIT=0

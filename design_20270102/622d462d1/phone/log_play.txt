@@ -1,0 +1,17 @@
+== play dev=phone size=1080x2400 dens=420 commit=622d462d1 apk_run=53151197274 versionName=1.2.0 lastUpdateTime=2027-01-0114:45:43  gpu=-gpu guest
+play state: BUFFERING 0 s
+01-01 14:48:12.407 I/NuvioPlayerDiag( 6324): prepare begin attempt=1 source=scheme=https,host=linkmove.spacemb.site,port=-1,loopback=false audioSource=false mime=auto startPositionMs=0
+01-01 14:48:16.560 E/NuvioPlayerDiag( 6324): error attempt=1 elapsedMs=4151 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+01-01 14:48:17.674 I/MewSourceFailover( 6324): Source failed before the first frame, trying MoviesDrive (3/5)
+01-01 14:48:19.883 I/NuvioPlayerDiag( 6324): prepare begin attempt=1 source=scheme=https,host=index.fileshubcdn.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+01-01 14:48:30.663 E/NuvioPlayerDiag( 6324): error attempt=1 elapsedMs=10775 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Inval
+01-01 14:48:31.652 I/MewSourceFailover( 6324): Source failed before the first frame, trying MoviesDrive (4/5)
+seekbar 
+after seek to 50%: BUFFERING 0 s
+"Mew Debug isn't responding" '' [630,376][1897,439]
+'Close app' '' [567,478][1960,604]
+'Wait' '' [567,604][1960,730]
+state: STOPPED 22 s
+BACK-NAV not at Home
+FATAL=0
+SUMMARY shots=8 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
