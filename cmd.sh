@@ -1,25 +1,17 @@
-ODIR=design_20270101/heroes/phone; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
-revive
-adb shell am force-stop $P; if adb shell pm list packages | grep -q $P; then inst 53061547460; else inst 53061547460; restore; fi
-geom
-sethero true
-noanr(){ dump; grep -q "isn't responding" u.xml && { echo ANR-dialog; tapx "Wait"; sleep 1; }; }
-adb shell am force-stop com.google.android.apps.nexuslauncher; sleep 2; noanr
-hold(){ dump; set -- $(python3 - <<'P'
-import re
-s=open('u.xml').read()
-for n in re.findall(r'<node [^>]*>',s):
-  d=re.search(r'content-desc="([^"]*)"',n).group(1)
-  if d.startswith('Live preview'):
-    a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
-P
-); echo "HOLD at $1 $2"; [ -n "$1" ] && { adb shell input swipe $1 $2 $1 $2 4000 & sleep 1.6; s $3; wait; sleep 1; s ${3}_released; }; }
-ph(){ p=$1; shift; hh "$@"; noanr; s ${p}; }
-ph p_00_default hero.style=classic
-for h in marquee split_spotlight peek_carousel filmstrip; do ph p_$h hero.style=$h; sleep 7; s p_${h}_b; done
-up; s p_filmstrip_scroll1; up; s p_filmstrip_scroll2
-ph p_editorial_migrated hero.style=editorial; pp
-ph p_reduced_marquee hero.style=marquee motion.intensity=reduced; sleep 8; s p_reduced_marquee_8s
-setp motion.intensity=classic hero.style=classic >/dev/null 2>&1
-echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION")
-adb logcat -d | grep -A12 "FATAL EXCEPTION" | head -30
+ODIR=design_20270101/surfaces/v2; source /tmp/w/cmd/qlib.sh; source /tmp/w/cmd/lst.sh; source /tmp/w/cmd/sz.sh
+revive; geom
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/null 2>&1; adb shell input keyevent 4
+had=$(adb shell pm list packages | grep -c $P); inst 53072710884; [ "$had" = 0 ] && restore
+adb shell dumpsys package $P | grep -m1 versionName; adb logcat -c
+homecard(){ dump; y=$(python3 -c "
+import re;s=open('u.xml').read()
+ys=[int(m.group(2)) for m in re.finditer(r'text=\"Home\"[^>]*bounds=\"\[(\d+),(\d+)',s) if 250<int(m.group(2))<1700]
+print(min(ys) if ys else 600)"); adb shell input tap 200 $((y+330)); }
+anr(){ dump; grep -q "isn.t responding" u.xml && { tapx "Wait" >/dev/null; echo ANR-wait; }; }
+for h in classic poster_split immersive_sheet color_field magazine; do
+  setp details.hero=$h >/dev/null; launch 4; waitfor "Home source" 45 >/dev/null; sleep 6; anr; homecard
+  waitfor 'CloudStream' 40 >/dev/null; sleep 5; anr; s cs_$h; up; sleep 1; s cs_${h}_2
+  adb shell am start -a android.intent.action.VIEW -d "nuvio://details/series/tt0903747" $P >/dev/null; sleep 14; anr; s tm_$h
+done
+setp details.hero=classic >/dev/null
+echo FATAL=$(adb logcat -d | grep -c "FATAL EXCEPTION"); adb logcat -d | grep -A8 "FATAL EXCEPTION" | head -30
