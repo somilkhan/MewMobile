@@ -1,0 +1,8 @@
+== cards dev=phone size=1080x2400 dens=420 commit=ec5b577f5 apk_run=53162026269 versionName=1.2.0 lastUpdateTime=2027-01-0116:22:05  gpu=-gpu guest
+TOEND drags=40
+== Art only card contentDescription (uiautomator):
+  desc: Breaking Bad
+  desc: Interstellar
+  desc: CloudStream extensions. Home source: All extensions
+FATAL=0
+SUMMARY shots=71 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
