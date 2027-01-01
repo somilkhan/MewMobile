@@ -81,3 +81,5 @@ SUMMARY PASS chunk=heroes3 dev=tablet commit=75e79eaa4 apk_run=53210502292 shots
 SUMMARY PASS chunk=facts dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=58 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 23:41:13 start fs 
 SUMMARY PASS chunk=fs dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=70 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+23:46:49 start dpair 
+SUMMARY PASS chunk=dpair dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=86 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
