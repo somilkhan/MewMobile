@@ -1615,9 +1615,23 @@ fun HomeScreen(
         }
 
         MewHomeStudioQuickButtonSlot(homeListState, homeUiState.sections, onPosterClick) // Mew hook
-        if (mewStudioHeroPicked) com.nuvio.app.core.ui.MewStatusBarScrim(com.nuvio.app.core.ui.rememberMewStatusScrimVisible(homeListState).value, Modifier.align(Alignment.TopCenter)) // Mew hook: status-bar scrim (review X4)
+        val mewRowSurfaces = mewHomeRowSurfacesActive() // Mew hook
+        if (mewStudioHeroPicked || mewRowSurfaces) com.nuvio.app.core.ui.MewStatusBarScrim(com.nuvio.app.core.ui.rememberMewStatusScrimVisible(homeListState).value, Modifier.align(Alignment.TopCenter)) // Mew hook: status-bar scrim (review X4, cycle 2: also with Mew rows)
         if (showCloudStreamFab && mewStudioHeroPicked) { // Mew hook: Studio hero → header-lane source button
             MewStudioHomeSourceChip(homeListState, cloudStreamPickerSelection.label, cloudStreamPickerSelection.checkedProviderId == null, runnableCloudStreamProviders.isNotEmpty(), homeUiState.isLoading && runnableCloudStreamProviders.isNotEmpty(), cloudStreamUpdateCount, { cloudStreamSheetOpen = true }, Modifier.align(Alignment.TopStart))
+        } else if (showCloudStreamFab && mewRowSurfaces) { // Mew hook: cycle 2 X6, floating FAB leaves on scroll-down
+            MewHidingHomeFab(cloudStreamFabScroll.visible, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = nativeBottomNavigationOverlayHeight + 16.dp)) {
+                CloudStreamHomeFab(
+                    selectionLabel = cloudStreamPickerSelection.label,
+                    isAllExtensions = cloudStreamPickerSelection.checkedProviderId == null,
+                    hasSources = runnableCloudStreamProviders.isNotEmpty(),
+                    expanded = true,
+                    isLoading = homeUiState.isLoading && runnableCloudStreamProviders.isNotEmpty(),
+                    updateCount = cloudStreamUpdateCount,
+                    onClick = { cloudStreamSheetOpen = true },
+                    copy = rememberCloudStreamHomeCopy(),
+                )
+            }
         } else if (showCloudStreamFab) {
             // Floating CloudStream FAB, bottom-end above the native bottom navigation.
             // It collapses to its icon while Home scrolls down and expands again on

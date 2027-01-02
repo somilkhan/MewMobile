@@ -91,6 +91,20 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 
+/**
+ * True when a Mew row/card treatment is active on Home (review cycle 2: the X4 status-bar scrim and the
+ * floating-source rule apply whenever a Mew hero OR row style is active, not only with a Mew hero).
+ */
+@Composable
+internal fun mewHomeRowSurfacesActive(): Boolean {
+    val studio = LocalMewStudio.current
+    return studio.rows.style != MewRowStyle.Classic ||
+        studio.rows.topTen != com.nuvio.app.features.settings.MewTopTen.Off ||
+        studio.cards.style.canonical() != MewCardStyle.Classic
+}
+
+private val mewTopTenLog = co.touchlab.kermit.Logger.withTag("MewTopTen")
+
 /** Key of the first rendered catalog row on Home (RK-01 "first row"); set by a one-line HomeScreen hook. */
 internal object MewHomeRowOrder {
     var firstCatalogKey by mutableStateOf<String?>(null)
@@ -142,6 +156,16 @@ internal fun MewHomeStudioCatalogRow(
     val topTen = rows.topTenFor(section.key, isFirstRow = MewHomeRowOrder.firstCatalogKey == section.key)
     val classic = style == MewRowStyle.Classic && !topTen && cardStyle == MewCardStyle.Classic &&
         rows.isClassicChrome() && variants.cardPress == MewCardPress.Classic && variants.carousel == MewCarouselSnap.Classic
+    if (rows.topTen != com.nuvio.app.features.settings.MewTopTen.Off) {
+        // Top 10 NOT EVIDENCED on 75e79eaa4 (no numerals on any row): log which row the rule picks, so the
+        // device pass proves the match (or shows the key mismatch) instead of guessing (systematic-debugging).
+        androidx.compose.runtime.LaunchedEffect(section.key, topTen, MewHomeRowOrder.firstCatalogKey) {
+            mewTopTenLog.i {
+                "row key=${section.key} title=\"${section.title}\" first=${MewHomeRowOrder.firstCatalogKey} " +
+                    "mode=${rows.topTen.id} ranked=$topTen looksRanked=${section.mewLooksRanked()}"
+            }
+        }
+    }
     if (classic || entries.isEmpty()) return false
 
     val posterStyle = rememberPosterCardStyleUiState()
@@ -293,23 +317,30 @@ private fun MewRowHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            text = title,
-            style = textStyle,
-            color = tokens.colors.textPrimary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-        )
-        if (style == MewRowHeaderStyle.CompactWithCount && count > 0) {
+        // Review cycle 2: the title's width = row width − See-all − 16dp, one line. It was split 50/50 with a
+        // weighted spacer and ellipsized at ~45% ("CineTmdb · Top …") with free space before "See all".
+        Row(
+            Modifier.weight(1f).padding(end = MewRowHeaderSeeAllGap - 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Text(
-                text = pluralStringResource(Res.plurals.mew_home_row_count, count, count),
-                style = MaterialTheme.typography.labelMedium,
-                color = tokens.colors.textMuted,
+                text = title,
+                style = textStyle,
+                color = tokens.colors.textPrimary,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false).semantics { heading() },
             )
+            if (style == MewRowHeaderStyle.CompactWithCount && count > 0) {
+                Text(
+                    text = pluralStringResource(Res.plurals.mew_home_row_count, count, count),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = tokens.colors.textMuted,
+                    maxLines = 1,
+                )
+            }
         }
-        Box(Modifier.weight(1f))
         if (onViewAllClick != null) {
             val label = stringResource(Res.string.mew_home_see_all_title, title)
             Box(
@@ -391,6 +422,13 @@ private fun SpotlightTile(item: MetaPreview, onPosterClick: ((MetaPreview) -> Un
 
 // ---------------------------------------------------------------- Centre peek
 
+/**
+ * Centre peek (review cycle 2 REDESIGN): the focused card snaps to the row centre.
+ * contentPadding = (row width − card width) / 2 so the first and last cards can centre; the centred card is
+ * 1.0 scale / 100% alpha and its neighbours 0.92 / 70% ([mewCentrePeekScale], [mewCentrePeekAlpha]).
+ * The snap settles with the spatial-default spring (damping 0.9, stiffness 700); reduced motion keeps the
+ * same target with a critically damped spring (no overshoot) and the static scale/alpha hierarchy.
+ */
 @Composable
 private fun CentrePeekRow(
     entries: List<MetaPreview>,
@@ -399,34 +437,73 @@ private fun CentrePeekRow(
     card: MewRowCard,
 ) {
     val motion = currentMewHomeMotion()
-    LazyRow(
-        state = rowState,
-        contentPadding = PaddingValues(horizontal = sectionPadding * 2),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        flingBehavior = rememberMewCarouselFling(rowState)
-            ?: androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior(rowState),
-    ) {
-        itemsIndexed(entries, key = { _, item -> item.stableKey() }) { index, item ->
-            card(
-                item,
-                Modifier.graphicsLayer {
-                    // Scale/dim by distance from the viewport centre; read layoutInfo in the layer only.
-                    val info = rowState.layoutInfo
-                    val itemInfo = info.visibleItemsInfo.firstOrNull { it.index == index }
-                    if (itemInfo != null && !motion.reduced) {
-                        val centre = (info.viewportStartOffset + info.viewportEndOffset) / 2f
-                        val itemCentre = itemInfo.offset + itemInfo.size / 2f
-                        val d = (abs(centre - itemCentre) / (info.viewportEndOffset - info.viewportStartOffset).coerceAtLeast(1)).coerceIn(0f, 0.5f) * 2f
-                        val s = lerp(1f, 0.86f, d)
-                        scaleX = s; scaleY = s
-                        alpha = lerp(1f, 0.6f, d)
-                    }
-                },
-                null,
+    val posterStyle = rememberPosterCardStyleUiState()
+    val shape = if (posterStyle.catalogLandscapeModeEnabled) NuvioPosterShape.Landscape else NuvioPosterShape.Poster
+    val cardWidth = shape.cardWidth(posterStyle.widthDp)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val sidePadding = mewCentrePeekPadding(maxWidth, cardWidth)
+        val provider = remember(rowState) {
+            androidx.compose.foundation.gestures.snapping.SnapLayoutInfoProvider(
+                rowState,
+                androidx.compose.foundation.gestures.snapping.SnapPosition.Center,
             )
+        }
+        val decay = androidx.compose.animation.rememberSplineBasedDecay<Float>()
+        val fling = remember(provider, decay, motion.reduced) {
+            androidx.compose.foundation.gestures.snapping.snapFlingBehavior(
+                snapLayoutInfoProvider = provider,
+                decayAnimationSpec = decay,
+                snapAnimationSpec = androidx.compose.animation.core.spring(
+                    dampingRatio = if (motion.reduced) 1f else MEW_CENTRE_PEEK_DAMPING,
+                    stiffness = MEW_CENTRE_PEEK_STIFFNESS,
+                ),
+            )
+        }
+        // Every card in this row is exactly [cardWidth] so the centring padding is exact.
+        androidx.compose.runtime.CompositionLocalProvider(LocalMewRowPeekFit provides { _: Dp -> cardWidth }) {
+            LazyRow(
+                state = rowState,
+                contentPadding = PaddingValues(horizontal = sidePadding),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                flingBehavior = fling,
+            ) {
+                itemsIndexed(entries, key = { _, item -> item.stableKey() }) { index, item ->
+                    card(
+                        item,
+                        Modifier.graphicsLayer {
+                            // Read layoutInfo in the layer only (no recomposition per scroll frame).
+                            val info = rowState.layoutInfo
+                            val itemInfo = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return@graphicsLayer
+                            val centre = (info.viewportStartOffset + info.viewportEndOffset) / 2f
+                            val itemCentre = itemInfo.offset + itemInfo.size / 2f
+                            val step = (itemInfo.size + 8.dp.toPx()).coerceAtLeast(1f)
+                            val d = abs(centre - itemCentre) / step
+                            val s = mewCentrePeekScale(d)
+                            scaleX = s; scaleY = s
+                            alpha = mewCentrePeekAlpha(d)
+                        },
+                        null,
+                    )
+                }
+            }
         }
     }
 }
+
+/** Gap between the row title and "See all" (row arrangement 8dp + 8dp end padding). */
+internal val MewRowHeaderSeeAllGap = 16.dp
+
+internal const val MEW_CENTRE_PEEK_DAMPING = 0.9f
+internal const val MEW_CENTRE_PEEK_STIFFNESS = 700f
+
+/** Start/end padding that lets the first/last card sit in the centre of a [rowWidth] row. */
+internal fun mewCentrePeekPadding(rowWidth: Dp, cardWidth: Dp): Dp = ((rowWidth - cardWidth) / 2).coerceAtLeast(0.dp)
+
+/** Scale by distance from centre in card steps: 1.0 centred, 0.92 one card away (and beyond). */
+internal fun mewCentrePeekScale(distanceInCards: Float): Float = lerp(1f, 0.92f, distanceInCards.coerceIn(0f, 1f))
+
+/** Alpha by distance from centre in card steps: 100% centred, 70% one card away (and beyond). */
+internal fun mewCentrePeekAlpha(distanceInCards: Float): Float = lerp(1f, 0.70f, distanceInCards.coerceIn(0f, 1f))
 
 // ---------------------------------------------------------------- Two-row grid
 

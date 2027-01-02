@@ -128,3 +128,20 @@ internal fun MewStudioHomeSourceChip(
         }
     }
 }
+
+/**
+ * Floating Home-source FAB while a Mew row/card style is active (design review cycle 2, X6): the icon-only
+ * circle it collapsed to on scroll covered poster art and titles (phone/row_two_row_grid_end). It now leaves
+ * entirely while Home scrolls down and comes back, expanded, on scroll-up ([visible] = the upstream
+ * scroll-direction state). Reduced motion: fade only.
+ */
+@Composable
+internal fun MewHidingHomeFab(visible: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val motion = currentMewHomeMotion()
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(motion.tweenMs(200)),
+        exit = fadeOut(motion.tweenMs(160)),
+        modifier = modifier,
+    ) { content() }
+}
