@@ -33,3 +33,25 @@ SUMMARY FAIL chunk=meta_play2 dev=phone commit=81f6828ca apk_run=53191984909 sho
 22:27:04 start meta_play3 
 SUMMARY FAIL chunk=meta_play3 dev=phone commit=81f6828ca apk_run=53191984909 shots=41 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=1
 22:34:43 MATRIX-DONE meta
+02:57:12 apk 53238465521 in_progress/
+02:58:12 apk 53238465521 in_progress/
+02:59:13 apk 53238465521 in_progress/
+03:00:13 apk 53238465521 in_progress/
+03:01:13 apk 53238465521 in_progress/
+03:02:13 apk 53238465521 in_progress/
+03:03:14 apk 53238465521 in_progress/
+03:04:14 apk 53238465521 in_progress/
+03:05:14 apk 53238465521 in_progress/
+03:06:15 apk 53238465521 in_progress/
+03:07:15 apk 53238465521 in_progress/
+03:08:15 apk 53238465521 in_progress/
+03:09:15 apk 53238465521 in_progress/
+03:10:16 apk 53238465521 in_progress/
+03:11:16 apk 53238465521 in_progress/
+03:12:16 apk 53238465521 in_progress/
+03:13:16 apk 53238465521 in_progress/
+03:14:17 apk 53238465521 in_progress/
+03:15:17 apk 53238465521 in_progress/
+03:16:17 apk 53238465521 completed/success
+03:16:17 start meta_row2 
+SUMMARY PASS chunk=meta_row2 dev=phone commit=fa9e6ffff apk_run=53238465521 shots=4 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
