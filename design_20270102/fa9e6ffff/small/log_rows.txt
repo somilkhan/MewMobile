@@ -1,0 +1,26 @@
+== rows dev=small size=720x1280 dens=320 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:17:18  gpu=-gpu guest
+TOEND drags=40
+FAB-HIDDEN row_spotlight_first_end_scrolldown
+FAB-VISIBLE row_spotlight_first_scrollup
+TOEND drags=40
+FAB-HIDDEN row_centre_peek_end_scrolldown
+FAB-VISIBLE row_centre_peek_scrollup
+TOEND drags=40
+FAB-HIDDEN row_two_row_grid_end_scrolldown
+FAB-VISIBLE row_two_row_grid_scrollup
+TOEND drags=40
+FAB-HIDDEN row_wall_end_scrolldown
+FAB-VISIBLE row_wall_scrollup
+homecard2 tap 158 767 Avengers:_Doomsday_(2026)_Dual_Audio_{Hindi-Englis
+homecard2 tap 158 762 Avengers:_Doomsday_(2026)_Dual_Audio_{Hindi-Englis
+SETP {"hero": {"style": "classic"}, "cards": {"style": "classic"}, "nav": {"style": "classic"}, "rows": {"style": "classic", "topTen": "first_row"}} {"hero": "classic"}
+TOPTEN 01-02 04:22:44.081 I/MewTopTen( 7918): row key=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:0:Home title="Home" first=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:0:Home mode=first_row ranked=true looksRanked=false
+TOPTEN 01-02 04:22:44.091 I/MewTopTen( 7918): row key=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:1:Bollywood Movies title="Bollywood Movies" first=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:0:Home mode=first_row ranked=false looksRanked=false
+TOPTEN 01-02 04:22:44.091 I/MewTopTen( 7918): row key=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:1:Bollywood Movies title="Bollywood Movies" first=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:0:Home mode=first_row ranked=false looksRanked=false
+TOPTEN 01-02 04:24:57.159 I/MewTopTen( 7918): row key=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:0:Home title="Home" first=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:0:Home mode=first_row ranked=true looksRanked=false
+TOPTEN 01-02 04:24:57.994 I/MewTopTen( 7918): row key=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:1:Bollywood Movies title="Bollywood Movies" first=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:0:Home mode=first_row ranked=false looksRanked=false
+TOPTEN 01-02 04:25:11.714 I/MewTopTen( 7918): row key=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:2:Hollywood Movies title="Hollywood Movies" first=cloudstream:4a3712d75677a3f2e16dad9028f23b1d23e530c2b16665f854e5cb1d125d07b3:0:Home mode=first_row ranked=false looksRanked=false
+TOPTEN-CHECK ranked row composed (ranked=true logged)
+TOEND drags=40
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PASS chunk=rows dev=small commit=fa9e6ffff apk_run=53238465521 shots=79 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
