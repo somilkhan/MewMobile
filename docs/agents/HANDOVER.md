@@ -11,7 +11,7 @@ to commit messages, `docs/upstream-merges/` or a `notes/` branch. Last updated: 
 | `integrate/mew-studio-v2` | #103 -> `enhanced` | Studio engineer: Studio v2 hub, previews, Default hero parity, compare hold | Draft. Head `4b0e285a7`; Mew CloudStream Build 53194659922 and PR Full Debug 53194659940 green |
 | `design/premium-heroes` | #105 -> #103 | Studio engineer: Home hero compositions, hero fact row | Draft. Head `27fa31d3d` (hero details use `fetchLightweight` first, like Default) |
 | `design/premium-surfaces` | #106 -> #105 | Studio engineer: details heroes, cards, rows, nav, Studio hub | Draft. Tested code head `75e79eaa4` (APK run 53210502292, host tests green); later commits are docs only |
-| `feature/cs3-addon-metadata` | #108 -> `enhanced` | CloudStream metadata engineer | Draft; not part of the design stack |
+| `feature/cs3-addon-metadata` | #108 -> `enhanced` | CloudStream metadata engineer: opt-in add-on metadata for CS3 details + Home hero (issue #107) | Draft. Head `9ec1bd1da` (code `8833c9700`), Mew CloudStream Build 53210682038 green; device evidence `ci/emu-out3` `design_20270102/81f6828ca/phone/` (meta_off/meta_on/meta_set/meta_play3); not part of the design stack |
 | `upstream/sync-20270101` | #104 -> `enhanced` | Upstream sync | Draft |
 | `ci/remote-emulator` | - | Emulator harness workflow (`run.sh`); a push starts a session | Matrix mode, jobs `[ phone, phone2, small, tablet ]` |
 | `ci/emu-cmd3` | - | Harness commands: `plib.sh`, `hlib.sh`, `pass/*.sh`, `auto.sh`, `matrix.env`, ad-hoc `cmd.sh` | Current |

@@ -2919,6 +2919,7 @@ private fun ConfiguredMetaSections(
                 )
             }
             MetaScreenSectionKey.OVERVIEW -> {
+                Column { // Mew hook: stacks the CloudStream metadata source line
                 DetailMetaInfo(
                     meta = meta,
                     showOverallRatings = settings.showOverallRatings,
@@ -2928,6 +2929,8 @@ private fun ConfiguredMetaSections(
                     showNuvioRead = showNuvioRead,
                     descriptionOnly = descriptionOnlyOverview,
                 )
+                MewCloudStreamMetadataSourceLine(meta = meta) // Mew hook
+                }
             }
             MetaScreenSectionKey.PRODUCTION -> {
                 if (hasProductionSection) {
