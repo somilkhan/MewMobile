@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        dev: [ phone, phone2, small, tablet ]
+        dev: [ phone, phone2, small, tablet, meta ]
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
