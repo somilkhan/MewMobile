@@ -33,21 +33,30 @@ up(){ vdrag $((H*3/4)) $((H/3)) 400; sleep 1.2; }
 unplayer(){ dump; if grep -qE 'content-desc="(Close player|Player buttons|Lock player)"' u.xml; then echo "PLAYER-open -> back" | tee -a $L; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dump; fi
   grep -q 'content-desc="Close mini player"' u.xml && { echo "MINI-close" | tee -a $L; tapx "Close mini player" >/dev/null; sleep 1.5; }; }
 # cold start to Home, settle $1 s; Home restores its scroll offset so scroll to top with slow drags (totop), then close any player left open
-# scroll Home to the top with gutter drags; stop when "Continue Watching" no longer moves between two drags (ec5b577f5 phone: the 35%-of-H rule stopped ~400 px short on Original)
-totop(){ local k y py=; for k in 1 2 3 4 5 6 7 8; do dump; y=$(python3 -c "
-import re,sys
-s=open('u.xml').read(); m=re.search(r'text=\"Continue Watching\"[^>]*bounds=\"\[\d+,(\d+)\]',s); print(m.group(1) if m else -1)"); [ $k -ge 3 ] && [ "$y" -gt 0 ] && [ "$y" = "${py:-x}" ] && return 0; py=$y
-  vdrag $((H*30/100)) $((H*95/100)) 400; sleep 1; dragguard totop; done; echo "TOTOP-unsure y=$y" >> $L; }
+# scroll Home to the top; stop when "Continue Watching" no longer moves between two drags. Drags start outside the
+# system back-gesture edge: on the non-clickable Continue Watching header text when it is on screen, else mid-width
+# (75e79eaa4 tablet heroes2: a start-gutter drag over the hero arrived as a click and opened details)
+cwpos(){ python3 - <<'P'
+import re
+s=open('u.xml').read(); m=re.search(r'text="Continue Watching"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',s)
+print(m.group(2),(int(m.group(1))+int(m.group(3)))//2,(int(m.group(2))+int(m.group(4)))//2 if m else '') if m else print(-1)
+P
+}
+totop(){ local k y py= cx cy sx sy ey; for k in 1 2 3 4 5 6 7 8; do dump; read y cx cy <<<"$(cwpos)"
+  [ $k -ge 3 ] && [ "$y" -gt 0 ] && [ "$y" = "${py:-x}" ] && return 0; py=$y
+  if [ -n "$cy" ] && [ "$cy" -gt $((H*15/100)) ] && [ "$cy" -lt $((H*70/100)) ]; then sx=$cx; sy=$cy; else sx=$((W/2)); sy=$((H*30/100)); fi
+  ey=$((sy+H*65/100)); [ $ey -gt $((H*95/100)) ] && ey=$((H*95/100))
+  adb shell input swipe $sx $sy $sx $ey 400; sleep 1; dragguard totop; done; echo "TOTOP-unsure y=$y" >> $L; }
 # 75e79eaa4 tablet heroes2: under a 1.5 s main-thread stall the first scroll drag over the hero opened the
 # hero's details (MetaDetailsRepo load 26 ms after the drag ended; Back-only loading screen). Record it
 # (dragtap_N.png, counted in not_found and drag_tap) and go back, so a drag-induced click never passes silently.
 DRAGTAP=0
 dragguard(){ dump; grep -q 'Home source' u.xml && return 0; grep -q 'content-desc="Back"' u.xml || return 0
-  DRAGTAP=$((DRAGTAP+1)); MISS=$((MISS+1)); echo "DRAG-TAP $1: a scroll drag left Home (details opened) #$DRAGTAP" | tee -a $L
+  DRAGTAP=$((DRAGTAP+1)); MISS=$((MISS+1)); DT_PENDING=1; echo "DRAG-TAP $1: a scroll drag left Home (details opened) #$DRAGTAP" | tee -a $L
   adb exec-out screencap -p > $O/dragtap_$DRAGTAP.png 2>/dev/null; cp u.xml $O/dragtap_$DRAGTAP.xml 2>/dev/null
   adb logcat -d -v time | grep -aE "MetaDetailsRepo.*load\(\) called|ShellBackPreview.*finish" | tail -3 >> $L
   adb shell input keyevent 4; sleep 3; }
-home0(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; unplayer; totop; sleep 1; }
+home0(){ DT_PENDING=; adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; unplayer; totop; sleep 1; }
 # hero text (meta rows) for the log: every text node in the top 55% of the screen
 herotxt(){ dump; python3 - "$1" $H <<'P' >> $L
 import re,sys,html
@@ -112,3 +121,8 @@ s=sys.stdin.read(); m=re.search(r'<string name=\"mew_studio_payload_1\">(.*?)</s
 print('PREFS $1', json.dumps({'hero':d.get('hero',{}).get('style'),'details':d.get('details',{}).get('hero'),'nav':d.get('nav',{}).get('style'),'cards':d.get('cards',{}).get('style'),'ui':d.get('ui',{})})[:300])" | tee -a $L; }
 # split compare on Studio pages (Details has a Compare-with-default toggle, not a hold): shot off, on, off
 split(){ s ${1}_split_off; dump; grep -q 'content-desc="Compare with default"' u.xml && { tapx "Compare with default" >/dev/null; sleep 2.5; s ${1}_split_on; tapx "Stop comparing" >/dev/null; sleep 2; s ${1}_split_off2; } || echo "NO-SPLIT-CONTROL $1" | tee -a $L; }
+
+# shots taken after a drag_tap (until the next home0 cold start) are listed in excluded_<chunk>.txt and are not
+# evidence; a drag_tap also counts in not_found, so the chunk is PARTIAL at best, never PASS
+eval "mew_orig_s() $(declare -f s | tail -n +2)"
+s(){ [ -n "$DT_PENDING" ] && echo "$1 (after drag_tap #$DRAGTAP)" >> $O/excluded_$CH.txt; mew_orig_s "$@"; }
