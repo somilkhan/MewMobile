@@ -1,5 +1,7 @@
 # MewMobile design review: verdicts (cycle 1, 2027-01-01)
 
+Cycle 2 verdicts: `VERDICTS_CYCLE2.md` (head 75e79eaa4, APK 53210502292).
+
 Reviewer: independent design reviewer. I did not build these designs.
 Rubric: `docs/design/mew-premium-research.md` (R1–R10). Skills applied: see "Skills applied" below.
 Bar: if a design is not clearly at least as good as the Default (Mew banner hero, Classic details, Classic cards, Classic pill), it is not ACCEPT.
