@@ -1,65 +1,62 @@
 W=720 H=1280 dens=Override density: 320
-== dpair dev=small size=720x1280 dens=320 commit=43eae108a apk_run=53194731154 versionName=1.2.0 lastUpdateTime=2027-01-0121:10:53  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 5.7 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 37.8 MB/s (4092 bytes in 0.000s)
+== dpair dev=small size=720x1280 dens=320 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:31  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 7.9 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 34.2 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 37.6 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 34.0 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 47.0 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 48.9 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 40.5 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 2.0 MB/s (4092 bytes in 0.002s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot pair_default_p1 (1182011B)
-shot pair_default_p2 (595933B)
-shot pair_default_p3 (1467546B)
-shot pair_default_p4 (1209609B)
-shot pair_default_p5 (858860B)
-shot pair_default_p6 (972692B)
-shot pair_default_p7 (878904B)
-shot pair_default_p8 (1467546B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 38.5 MB/s (4091 bytes in 0.000s)
+shot pair_default_p1 (739434B)
+shot pair_default_p2 (1034907B)
+shot pair_default_p3 (871559B)
+shot pair_default_p4 (807445B)
+shot pair_default_p5 (1069091B)
+shot pair_default_p6 (553285B)
+shot pair_default_p7 (866532B)
+shot pair_default_p8 (1034907B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 30.8 MB/s (4091 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 65.7 MB/s (4091 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 54.2 MB/s (4091 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot pair_original_p1 (567528B)
-shot pair_original_p2 (1310403B)
-shot pair_original_p3 (1132629B)
-shot pair_original_p4 (1250261B)
-shot pair_original_p5 (1114889B)
-shot pair_original_p6 (1151015B)
-shot pair_original_p7 (672400B)
-Traceback (most recent call last):
-  File "<stdin>", line 4, in <module>
-AttributeError: 'NoneType' object has no attribute 'group'
-shot pair_original_p8 (1083786B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 38.8 MB/s (4092 bytes in 0.000s)
+shot pair_original_p1 (1093555B)
+shot pair_original_p2 (1282391B)
+shot pair_original_p3 (539390B)
+shot pair_original_p4 (886499B)
+shot pair_original_p5 (1064225B)
+shot pair_original_p6 (1065254B)
+shot pair_original_p7 (888465B)
+shot pair_original_p8 (838053B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 27.9 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 38.6 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 28.0 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
-SUMMARY PASS chunk=dpair dev=small commit=43eae108a apk_run=53194731154 shots=86 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0
+SUMMARY PASS chunk=dpair dev=small commit=75e79eaa4 apk_run=53210502292 shots=87 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 EXIT=0
