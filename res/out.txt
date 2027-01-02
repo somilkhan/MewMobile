@@ -47,3 +47,4 @@ FATAL=1
 SUMMARY shots=122 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
 EXIT=0
 EXIT=0
+EXIT=0
