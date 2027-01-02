@@ -45,3 +45,51 @@ for n in re.findall(r'<node [^>]*>',s):
     a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2, d[:60].replace(' ','_')); break
 P
 ); set -- $b; [ -n "$2" ] && { echo "rowcard $1 $2 $3"; adb shell input tap $1 $2; } || { echo "NOTFOUND row '$1'"; MISS=$((MISS+1)); }; }
+
+# ---- cycle 3 (studio_engineer, VERDICTS_CYCLE2 harness list) ----
+# Home marker: with a Mew row style the floating Home-source FAB now leaves on scroll-down (cycle-2 X6 fix), so a
+# scrolled Home is recognised by the nav "Library" tab as well; every sv "Home source" check accepts either.
+HOMEMARK='Home source|content-desc="Library"|text="Library"'
+eval "mew_c3_sv() $(declare -f sv | tail -n +2)"
+sv(){ local a=("$1") p; shift; for p in "$@"; do [ "$p" = "Home source" ] && p=$HOMEMARK; a+=("$p"); done; mew_c3_sv "${a[@]}"; }
+# fabstate TAG: log whether the floating Home-source control is on screen (FAB-VISIBLE / FAB-HIDDEN)
+fabstate(){ dump; grep -q 'Home source' u.xml && echo "FAB-VISIBLE $1" >> $L || echo "FAB-HIDDEN $1" >> $L; }
+# tqc TEXT MINY: tap the first node whose text or content-desc CONTAINS TEXT with centre y > MINY and above the
+# bottom 12% (nav pill). small a11y 75e79eaa4: the hub row "Hero banner" is one merged node
+# ("Hero banner, 3D carousel, New") so the exact-match tq reported NOTFOUND and persist_pick never ran.
+tqc(){ dump; local b=$(python3 - "$1" "${2:-0}" $H <<'P'
+import re,sys,html
+s=open('u.xml').read(); k=sys.argv[1]; lo=int(sys.argv[2]); H=int(sys.argv[3])
+for n in re.findall(r'<node [^>]*>',s):
+  t=html.unescape(re.search(r' text="([^"]*)"',n).group(1)); d=html.unescape(re.search(r'content-desc="([^"]*)"',n).group(1))
+  if k in t or k in d:
+    a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); y=(a[1]+a[3])//2
+    if lo<y<H*0.88: print((a[0]+a[2])//2,y); break
+P
+); [ -n "$b" ] && { echo "tqc '$1' at $b"; adb shell input tap $b; } || { echo "NOTFOUND '$1'"; MISS=$((MISS+1)); }; }
+# homecard2: bring the first "Home" shelf header to ~35% of H, WAIT for the scroll to settle (a tap during the
+# fling only stops the fling: 75e79eaa4 card_to_details_* stayed on Home on every device), re-dump, then tap the
+# centre of the first card node under the header (a node with a content-desc, >=80px tall).
+homecard2(){ local k y b; for k in 1 2 3; do y=$(homecard_y); [ "$y" -gt 0 ] && [ "$y" -lt $((H*55/100)) ] && break
+  [ "$y" -gt 0 ] && vdrag $y $((H*35/100)) 600 || vdrag $((H*70/100)) $((H*40/100)) 500; sleep 2; done
+  sleep 3; dump; b=$(python3 - $H <<'P'
+import re,sys
+s=open('u.xml').read(); H=int(sys.argv[1]); hy=None
+for n in re.findall(r'<node [^>]*>',s):
+  t=re.search(r' text="([^"]*)"',n).group(1); d=re.search(r'content-desc="([^"]*)"',n).group(1)
+  a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1))))
+  if hy is None and t=='Home' and 150<a[1]<H*0.8: hy=a[3]; continue
+  if hy is not None and d and a[1]>=hy and a[3]-a[1]>=80 and a[3]<H*0.88 and 'Home source' not in d:
+    print((a[0]+a[2])//2,(a[1]+a[3])//2,d[:50].replace(' ','_')); break
+P
+); set -- $b; if [ -n "$2" ]; then echo "homecard2 tap $1 $2 $3" | tee -a $L; adb shell input tap $1 $2; else echo "homecard2 no card node -> fallback homecard" | tee -a $L; homecard; fi; }
+# ondetails: true when a details screen (Back button) is showing
+ondetails(){ dump; grep -q 'content-desc="Back"' u.xml; }
+# showctl used x=1200 (off screen on small 720px): tap the upper middle of the player instead
+showctl(){ local k; for k in 1 2 3 4; do dump; grep -q 'Playback position' u.xml && return 0; adb shell input tap $((W/2)) $((H/4)); sleep 1; done; }
+# MewTopTen kermit lines (row key/title/first row/mode/ranked) for the Top 10 check
+topten_log(){ adb logcat -d -v time | grep -a "MewTopTen" | tail -${1:-12} | sed "s/^/TOPTEN /" >> $L; }
+# tmdb deep link: wait (<= 45 s) for the details actions instead of a fixed 14 s (75e79eaa4 tablet tm_series_classic
+# and the font130 Cinematic details were still loading)
+tmdb(){ adb shell am start -a android.intent.action.VIEW -d "nuvio://tmdb/$1" $P >/dev/null; sleep 6; local k
+  for k in $(seq 1 13); do dump; grep -qE '(text|content-desc)="(Play|Resume|Watch now)' u.xml && break; sleep 3; done; sleep 3; anr; }

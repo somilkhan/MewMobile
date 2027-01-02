@@ -6,6 +6,6 @@ setp hero.style=classic >/dev/null
 # card -> details mid-transition: slow the animators 10x so a screencap (~1s) lands inside the shared transition
 setp cards.style=classic nav.style=classic >/dev/null; home0 5
 adb shell settings put global animator_duration_scale 10; adb shell settings put global transition_animation_scale 10
-homecard; for k in 1 2 3; do adb exec-out screencap -p > $O/card_to_details_x10_t$k.png; done
+homecard2; for k in 1 2 3; do adb exec-out screencap -p > $O/card_to_details_x10_t$k.png; done
 adb shell settings put global animator_duration_scale 1; adb shell settings put global transition_animation_scale 1; sleep 15; s card_to_details_x10_done
 for k in 1 2 3; do f=$O/card_to_details_x10_t$k.png; [ $(stat -c %s $f) -gt 15000 ] || { echo "SHOT-FAILED card_to_details_x10_t$k"; rm -f $f; }; done
