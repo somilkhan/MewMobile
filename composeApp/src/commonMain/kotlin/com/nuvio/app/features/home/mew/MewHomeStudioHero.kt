@@ -55,6 +55,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -328,12 +329,23 @@ internal fun mewHeroTitleSp(widthDp: Float): Float = when {
 internal enum class MewHeroTitleMode { Logo, Text, None }
 
 /**
- * Clearlogo first. Without a usable logo the text title is drawn only over textless art (a real backdrop);
- * when the hero falls back to the poster as its backdrop, the poster already prints the title.
+ * Title resolution (design review cycle 2, X7), in order:
+ * 1. Clearlogo (fitted to 70% of the width × 22% of the hero height) when the Studio title knob allows it.
+ * 2. Textless backdrop (a real banner / landscape art): the art has no painted title, so draw the text title.
+ * 3. Poster used as the backdrop (it prints its own title): suppress the text title ONLY when that painted
+ *    title is clear, i.e. above the scrim and above the fact row / CTA block ([paintedTitleClear]).
+ * 4. Otherwise always draw the text title. 75e79eaa4 phone hero_marquee / facts_marquee_6s / a0_filmstrip_0s
+ *    showed the old rule (suppress whenever the poster crop kept its title) leaving no readable title,
+ *    because the scrim, facts and CTA sat on the painted one.
  */
-internal fun mewHeroTitleMode(hasLogo: Boolean, preferLogo: Boolean, artCarriesTitle: Boolean): MewHeroTitleMode = when {
+internal fun mewHeroTitleMode(
+    hasLogo: Boolean,
+    preferLogo: Boolean,
+    artCarriesTitle: Boolean,
+    paintedTitleClear: Boolean = false,
+): MewHeroTitleMode = when {
     hasLogo && preferLogo -> MewHeroTitleMode.Logo
-    artCarriesTitle -> MewHeroTitleMode.None
+    artCarriesTitle && paintedTitleClear -> MewHeroTitleMode.None
     else -> MewHeroTitleMode.Text
 }
 
@@ -342,18 +354,47 @@ internal fun MetaPreview.mewBackdropCarriesTitle(): Boolean =
     banner.isNullOrBlank() && landscapePoster.isNullOrBlank() && !poster.isNullOrBlank()
 
 /**
- * X5 holds only while the cropped poster still shows its printed title: a portrait hero close to 2:3 keeps it
- * (phone 1080×1394 crops ~13% of the height). A wide hero (tablet 1600×760, landscape) shows a middle band of
- * the poster with no title, so the hero must draw its own (device pass 622d462d1 tablet hero_marquee).
+ * Where a poster prints its title: the bottom band of the 2:3 art (most key art), as fractions of the poster
+ * height. An assumption, not a measurement, so it errs towards drawing the text title.
  */
-internal fun mewPosterTitleSurvivesCrop(widthDp: Float, heightDp: Float): Boolean =
-    heightDp > 0f && widthDp / heightDp <= MewPosterTitleMaxAspect
+internal const val MewPosterTitleBandTop = 0.70f
+internal const val MewPosterTitleBandBottom = 0.95f
 
-private const val MewPosterTitleMaxAspect = 0.8f
+/** Scrim start: [heroFade] reaches 10% at 40% of the height and 42% at 58%. */
+internal const val MewHeroScrimStartFraction = 0.40f
+
+/**
+ * Vertical band (fractions of the hero height) that a Crop-scaled 2:3 poster's painted title occupies in a
+ * [widthDp] × [heightDp] hero. Null when the band is cropped away.
+ */
+internal fun mewPaintedTitleBand(widthDp: Float, heightDp: Float): ClosedFloatingPointRange<Float>? {
+    if (widthDp <= 0f || heightDp <= 0f) return null
+    val posterHeight = maxOf(heightDp, widthDp * 1.5f) // ContentScale.Crop fills both axes
+    val posterTop = (heightDp - posterHeight) / 2f
+    val top = (posterTop + posterHeight * MewPosterTitleBandTop) / heightDp
+    val bottom = (posterTop + posterHeight * MewPosterTitleBandBottom) / heightDp
+    if (bottom <= 0f || top >= 1f) return null
+    return top.coerceAtLeast(0f)..bottom.coerceAtMost(1f)
+}
+
+/**
+ * The painted title is clear only when its whole band ends above the scrim start and above the top of the
+ * copy block (fact row + CTA), so nothing covers it.
+ */
+internal fun mewPaintedTitleClear(widthDp: Float, heightDp: Float, copyTopFraction: Float): Boolean {
+    val band = mewPaintedTitleBand(widthDp, heightDp) ?: return false
+    return mewPaintedTitleClearForBand(band, copyTopFraction)
+}
+
+internal fun mewPaintedTitleClearForBand(band: ClosedFloatingPointRange<Float>, copyTopFraction: Float): Boolean =
+    band.endInclusive <= minOf(MewHeroScrimStartFraction, copyTopFraction)
+
+/** Facts + CTA block estimate for the full-bleed heroes (12 + 18 + 16 + 48dp + indicator lane). */
+private val MewHeroCopyBlockEstimate = 150.dp
 
 /**
  * Title for the full-bleed heroes: logo fitted to 70% of the width × 22% of the hero height, or SemiBold
- * display text (size class, max 2 lines, −0.5% tracking), or nothing when the art carries the title.
+ * display text (size class, max 2 lines, −0.5% tracking), or nothing when the art's own title is clear.
  */
 @Composable
 private fun FullBleedTitle(
@@ -363,10 +404,12 @@ private fun FullBleedTitle(
     widthDp: Float,
     modifier: Modifier = Modifier,
 ) {
+    val copyTop = ((heroHeight - MewHeroCopyBlockEstimate) / heroHeight).coerceIn(0f, 1f)
     val mode = mewHeroTitleMode(
         hasLogo = !item.logo.isNullOrBlank(),
         preferLogo = knobs.title == MewTitleDisplay.LogoWhenAvailable,
-        artCarriesTitle = item.mewBackdropCarriesTitle() && mewPosterTitleSurvivesCrop(widthDp, heroHeight.value),
+        artCarriesTitle = item.mewBackdropCarriesTitle(),
+        paintedTitleClear = mewPaintedTitleClear(widthDp, heroHeight.value, copyTop),
     )
     if (mode == MewHeroTitleMode.None) return
     val size = mewHeroTitleSp(widthDp).sp
@@ -395,6 +438,7 @@ private fun HeroCopyAtBaseline(
     title: @Composable () -> Unit,
     rest: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    anchorBottom: Boolean = false,
 ) {
     Layout(contents = listOf(title, rest), modifier = modifier) { (titleMeasurables, restMeasurables), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
@@ -406,7 +450,10 @@ private fun HeroCopyAtBaseline(
             ?.let { titleHeight - titles.last().height + it } ?: titleHeight
         val height = if (constraints.hasBoundedHeight) constraints.maxHeight else titleHeight + restHeight
         val maxTop = height - bottomReserve.roundToPx() - titleHeight - restHeight
-        val top = ((height * baselineFraction).roundToInt() - baseline).coerceAtMost(maxTop).coerceAtLeast(0)
+        // anchorBottom: the block's bottom sits exactly [bottomReserve] above the hero bottom (Cinematic: dots
+        // 16dp under the CTA, review cycle 2), otherwise the title baseline sits at [baselineFraction].
+        val top = (if (anchorBottom) maxTop else (height * baselineFraction).roundToInt() - baseline)
+            .coerceAtMost(maxTop).coerceAtLeast(0)
         layout(constraints.maxWidth, height) {
             var y = top
             titles.forEach { it.place(0, y); y += it.height }
@@ -461,7 +508,9 @@ private fun CinematicHero(
                 HeroCopyAtBaseline(
                     // Title baseline at 68% of the hero height (design review), copy block ≤ 480dp on tablets.
                     baselineFraction = 0.68f,
-                    bottomReserve = if (showDots) 48.dp else 24.dp,
+                    // Dots lane: 8dp bottom + 24dp dots row + 16dp gap = CTA bottom 48dp above the hero bottom.
+                    bottomReserve = if (showDots) MewCinematicDotsBottom + MewCinematicDotsLane + 16.dp else 24.dp,
+                    anchorBottom = showDots,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 24.dp)
@@ -510,10 +559,19 @@ private fun CinematicHero(
             }
         }
         if (showDots) {
-            HeroIndicator(pagerState, knobs, Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = 16.dp))
+            HeroIndicator(
+                pagerState,
+                knobs,
+                Modifier.align(Alignment.BottomStart).padding(start = 24.dp, bottom = MewCinematicDotsBottom)
+                    .heightIn(min = MewCinematicDotsLane),
+            )
         }
     }
 }
+
+/** Cinematic indicator lane (review cycle 2: dots 16dp under the CTA, no dead band). */
+internal val MewCinematicDotsBottom = 8.dp
+internal val MewCinematicDotsLane = 24.dp
 
 // ---------------------------------------------------------------- 3D carousel
 
@@ -591,7 +649,8 @@ private fun CarouselHero(
                                 .clickable(role = Role.Button) { actions.onItemClick?.invoke(item) }
                                 .semantics { contentDescription = item.mewDisplayName },
                         ) {
-                            MewHeroArtwork(item.mewPosterUrl(), Modifier.fillMaxSize())
+                            // Non-blocking review note (phone/mig_home): titled placeholder while the poster loads.
+                            MewTitledThumbnail(item.mewPosterUrl(), item.mewDisplayName, Modifier.fillMaxSize(), titleSp = 16f)
                         }
                     }
                 }
@@ -718,7 +777,9 @@ private fun FilmstripHero(
                         }
                         .semantics { contentDescription = "$label, ${item.mewDisplayName}" },
                 ) {
-                    MewHeroArtwork(item.mewLandscapeUrl(), Modifier.fillMaxSize())
+                    // Review cycle 2 (small/a0_filmstrip_0s slot 2): a thumbnail whose image is missing, loading or
+                    // failed shows a tinted placeholder with its 12sp title instead of an empty dark box.
+                    MewTitledThumbnail(item.mewLandscapeUrl(), item.mewDisplayName, Modifier.fillMaxSize())
                     Box(
                         Modifier.fillMaxSize().drawWithContent {
                             drawContent()
