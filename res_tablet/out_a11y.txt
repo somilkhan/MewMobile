@@ -1,32 +1,49 @@
+RELAUNCH emulator on -gpu guest
+REVIVE gpu=guest mem=4096 03:16:55
+BOOTED 03:17:42
 W=1600 H=2560 dens=Override density: 320
-== a11y dev=tablet size=1600x2560 dens=320 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:32  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 10.0 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 45.5 MB/s (3964 bytes in 0.000s)
+art=18442567156
+total 271484
+drwxr-xr-x  2 runner runner      4096 Jan  2 03:17 .
+drwxrwxrwt 15 root   root        4096 Jan  2 03:17 ..
+-rw-r--r--  1 runner runner 277990146 Jan  2 03:15 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 10.6 MB/s (1002324 bytes in 0.090s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-PREFS before_migration {"hero": "split_spotlight", "details": "color_field", "nav": "minimal_underline", "cards": null, "ui": {"migrationLevel": 1}}
-shot mig_home (4381261B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 33.8 MB/s (3954 bytes in 0.000s)
+restored uid=10192
+== a11y dev=tablet size=1600x2560 dens=320 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:18:04  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 9.8 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 44.7 MB/s (4031 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-PREFS before_studio {"hero": "split_spotlight", "details": "color_field", "nav": "classic", "cards": null, "ui": {"migrationLevel": 1}}
+PREFS before_migration {"hero": "split_spotlight", "details": "color_field", "nav": "minimal_underline", "cards": "caption_overlay", "ui": {"migrationLevel": 1}}
+shot mig_home (3428325B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 42.1 MB/s (4021 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+PREFS before_studio {"hero": "split_spotlight", "details": "color_field", "nav": "classic", "cards": "caption_overlay", "ui": {"migrationLevel": 1}}
 tq 'Profile' at 1305 2480
 tq 'System' at 195 1004
 tq 'Mew Studio' at 880 934
-shot mig_hub (424391B)
-PREFS after_studio {"hero": "peek_carousel", "details": "poster_split", "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
-/tmp/es.xml: 1 file pushed, 0 skipped. 51.9 MB/s (3896 bytes in 0.000s)
+shot mig_hub (408611B)
+PREFS after_studio {"hero": "peek_carousel", "details": "poster_split", "nav": null, "cards": "art_only", "ui": {"migrationLevel": 3}}
+/tmp/es.xml: 1 file pushed, 0 skipped. 60.1 MB/s (3956 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-tapd 'Open details for' at 740 1061
-shot mig_details (2044104B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 52.0 MB/s (3886 bytes in 0.000s)
+tapd 'Open details for' at 740 1051
+shot mig_details (1906752B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 57.4 MB/s (3945 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
@@ -34,68 +51,68 @@ SELinux: Loaded file context from:
 tq 'Profile' at 1305 2480
 tq 'System' at 195 1004
 tq 'Mew Studio' at 880 934
-tq 'Hero banner' at 883 1385
-PREFS before_pick {"hero": "marquee", "details": "classic", "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
-shot persist_pick (618787B)
-PREFS before_restart {"hero": "peek_carousel", "details": null, "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
-PREFS after_restart {"hero": "peek_carousel", "details": null, "nav": null, "cards": null, "ui": {"migrationLevel": 2}}
-shot persist_home_restart (4226479B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 40.5 MB/s (3883 bytes in 0.000s)
+tqc 'Hero banner' at 883 1385
+PREFS before_pick {"hero": "marquee", "details": "classic", "nav": null, "cards": "classic", "ui": {"migrationLevel": 3}}
+shot persist_pick (645983B)
+PREFS before_restart {"hero": "peek_carousel", "details": null, "nav": null, "cards": null, "ui": {"migrationLevel": 3}}
+PREFS after_restart {"hero": "peek_carousel", "details": null, "nav": null, "cards": null, "ui": {"migrationLevel": 3}}
+shot persist_home_restart (3520241B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 46.1 MB/s (3884 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 55.8 MB/s (3883 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 50.8 MB/s (3884 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 31.6 MB/s (3883 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 49.1 MB/s (3884 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot font130_default (4637609B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 48.5 MB/s (3883 bytes in 0.000s)
+shot font130_default (4795979B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 55.5 MB/s (3884 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot font130_marquee (3733109B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 35.2 MB/s (3885 bytes in 0.000s)
+shot font130_marquee (3188299B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.8 MB/s (3886 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot font130_filmstrip (2544055B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 54.3 MB/s (3944 bytes in 0.000s)
+shot font130_filmstrip (3813218B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 17.9 MB/s (3945 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.8 MB/s (3943 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 51.3 MB/s (3944 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-homecard y=1223 tap=1623
-shot font130_details_cinematic (27787B)
-shot font130_details_cinematic_2 (27173B)
+homecard2 tap 174 1482 Avengers:_Doomsday_(2026)_Dual_Audio_{Hindi-Englis
+shot font130_details_cinematic (1743640B)
+shot font130_details_cinematic_2 (1743640B)
 tq 'Profile' at 1305 2480
-tq 'System' at 195 1004
-tq 'Mew Studio' at 880 934
-shot font130_hub (395591B)
-shot font130_hub_2 (385440B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 43.8 MB/s (3941 bytes in 0.000s)
+tq 'System' at 212 1004
+tq 'Mew Studio' at 907 1050
+shot font130_hub (524856B)
+shot font130_hub_2 (513045B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 45.0 MB/s (3942 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 54.9 MB/s (3942 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 61.3 MB/s (3943 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
-SUMMARY PASS chunk=a11y dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=31 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+SUMMARY PASS chunk=a11y dev=tablet commit=fa9e6ffff apk_run=53238465521 shots=12 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
 EXIT=0

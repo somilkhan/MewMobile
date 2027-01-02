@@ -94,3 +94,25 @@ SUMMARY PARTIAL chunk=play dev=tablet commit=75e79eaa4 apk_run=53210502292 shots
 00:33:39 start end 
 SUMMARY PASS chunk=end dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=139 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 00:37:27 MATRIX-DONE tablet
+02:57:42 apk 53238465521 in_progress/
+02:58:42 apk 53238465521 in_progress/
+02:59:42 apk 53238465521 in_progress/
+03:00:43 apk 53238465521 in_progress/
+03:01:43 apk 53238465521 in_progress/
+03:02:43 apk 53238465521 in_progress/
+03:03:44 apk 53238465521 in_progress/
+03:04:44 apk 53238465521 in_progress/
+03:05:44 apk 53238465521 in_progress/
+03:06:45 apk 53238465521 in_progress/
+03:07:45 apk 53238465521 in_progress/
+03:08:45 apk 53238465521 in_progress/
+03:09:46 apk 53238465521 in_progress/
+03:10:46 apk 53238465521 in_progress/
+03:11:46 apk 53238465521 in_progress/
+03:12:47 apk 53238465521 in_progress/
+03:13:47 apk 53238465521 in_progress/
+03:14:48 apk 53238465521 in_progress/
+03:15:48 apk 53238465521 in_progress/
+03:16:48 apk 53238465521 completed/success
+03:16:48 start a11y 
+SUMMARY PASS chunk=a11y dev=tablet commit=fa9e6ffff apk_run=53238465521 shots=12 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
