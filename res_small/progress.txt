@@ -82,3 +82,5 @@ SUMMARY PASS chunk=cards dev=small commit=75e79eaa4 apk_run=53210502292 shots=10
 SUMMARY PASS chunk=rows dev=small commit=75e79eaa4 apk_run=53210502292 shots=114 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 00:38:09 start details 
 SUMMARY PASS chunk=details dev=small commit=75e79eaa4 apk_run=53210502292 shots=132 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+00:47:50 start play 
+SUMMARY PARTIAL chunk=play dev=small commit=75e79eaa4 apk_run=53210502292 shots=140 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=2

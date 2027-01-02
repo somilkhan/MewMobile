@@ -1,0 +1,30 @@
+== play dev=small size=720x1280 dens=320 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:31  gpu=-gpu guest
+play state: ERROR 0 s
+seekbar 
+after seek to 50%: ERROR 0 s
+'Search' '' [32,75][592,164]
+'' 'Search' [616,92][664,140]
+'Dune Part' '' [32,184][688,296]
+'' 'Clear search' [616,216][664,264]
+'Searching all providers' '' [32,332][327,360]
+'MoviesDrive · CloudStream' '' [32,411][608,453]
+'' 'Dune: Part Three (2026) HDTC [Hindi (CLEAN)] 480p | 720p | 1080p [x264/ESubs] | ' [32,484][284,857]
+'Dune: Part Three (2026) HDTC [Hindi (CLEAN)] 480p | 720p | 1080p [x264/ESubs] | Full Movie' '' [32,869][284,902]
+'' 'Dune: Part Three (2026) HDTC [English (Clean)] 480p | 720p | 1080p [x264/ESubs] ' [304,484][556,857]
+'Dune: Part Three (2026) HDTC [English (Clean)] 480p | 720p | 1080p [x264/ESubs] | Full Movie' '' [304,869][556,902]
+'' 'Download Dune: Part Two (2024) AMZN WEB-DL Dual Audio {Hindi Dubbed (ORG 5.1) + ' [576,484][720,857]
+'Download Dune: Part Two (2024) AMZN WEB-DL Dual Audio {Hindi Dubbed (ORG 5.1) + English} 480p [590MB] | 720p [' '' [576,869][720,902]
+'Bollyflix · CloudStream' '' [32,973][608,1015]
+'' 'Dune: Part Three (2026) Dual Audio [Hindi-English] Movie 480p | 720p | 1080p HDT' [32,1046][284,1280]
+'' 'Dune: Part Two (2024) Dual Audio {Hindi-English} Movie 480p | 720p | 1080p | 216' [304,1046][556,1280]
+'' 'The Last Exorcism Part II (2013) English Movie 480p | 720p | 1080p BluRay ESub' [576,1046][720,1280]
+'' 'Home' [64,1076][183,1204]
+'' 'Search' [183,1076][302,1204]
+'' 'Library' [302,1076][420,1204]
+'' 'SportsHub' [420,1076][538,1204]
+'' 'Profile' [538,1076][656,1204]
+state: ERROR 0 s
+MINI/HDR 'View Details' '' [265,860][456,898]
+BACK-NAV not at Home
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PARTIAL chunk=play dev=small commit=75e79eaa4 apk_run=53210502292 shots=140 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=2
