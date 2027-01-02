@@ -59,3 +59,4 @@ SUMMARY PASS chunk=rows dev=phone commit=fa9e6ffff apk_run=53238465521 shots=59 
 SUMMARY PASS chunk=details dev=phone commit=fa9e6ffff apk_run=53238465521 shots=117 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
 04:11:05 start play 
 SUMMARY PARTIAL chunk=play dev=phone commit=fa9e6ffff apk_run=53238465521 shots=132 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=1 drag_tap=0
+04:17:04 MATRIX-DONE phone2
