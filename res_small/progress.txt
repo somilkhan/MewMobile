@@ -129,6 +129,6 @@ SUMMARY PASS chunk=play dev=small commit=fa9e6ffff apk_run=53238465521 shots=105
 SUMMARY PASS chunk=r_a11y dev=small commit=fa9e6ffff apk_run=53238465521 shots=2 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
 06:03:05 start r_cards 
 SUMMARY FAIL chunk=r_cards dev=small commit=fa9e6ffff apk_run=53238465521 shots=7 zero_byte=0 failed=2 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
-06:07:13 start r_play 
-SUMMARY PARTIAL chunk=r_play dev=small commit=fa9e6ffff apk_run=53238465521 shots=14 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=2 drag_tap=0
-06:14:35 MATRIX-DONE small
+06:15:34 apk 53238465521 completed/success
+06:15:34 start r_cards2 
+SUMMARY PASS chunk=r_cards2 dev=small commit=fa9e6ffff apk_run=53238465521 shots=12 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
