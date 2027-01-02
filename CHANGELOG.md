@@ -25,15 +25,25 @@ Mew Studio v2, a repaired CloudStream pipeline with automatic source failover, o
 - Spotlight hero buttons no longer overlap the title and overview on small screens.
 - AV1 files tagged as Dolby Vision profile 8 play on ExoPlayer; fonts with unreadable file names import; ESPN scores load; seek-bar thumbnails are hidden on live games (upstream).
 
-<!-- release/1.3.0: premium hero/surface items from #105/#106 are added here only after the final
-     integrated-build emulator session confirms them (studio engineer's verified list). -->
+### Premium Studio looks
+
+- Home heroes: Cinematic, Filmstrip, Default hero with a seasons row, and Magazine on tablets; hero motion follows Reduce motion.
+- Poster cards: Meta line, Backdrop title, Art only (replaces Caption overlay), Centre peek and Expand on tap; Top 10 rows show rank numerals.
+- Rows and chrome: refreshed row headers, category chips that hide on scroll, and split labels in Search.
+- Details: CloudStream Classic, Poster split and hero editorial layouts on tablets and small screens; the picked layout is remembered.
+- Large text: Studio pages scale to 130% font size, with the largest sizes clamped so controls stay usable.
 
 ### Known issues
 
 - Some CloudStream providers fail on their own hosts (HTTP 401/403/500 from workers.dev, pixeldrain, MoviesBlast). Mew can't fix these and moves to the next source.
 - Some CloudStream details pages can take over a minute to load on slow providers.
 - The add-on metadata setting applies from the next Home refresh or details load, and it is global rather than per profile.
-- With TalkBack, the Home hero title can be read twice (background image and logo both carry it), with or without add-on metadata.
+- The Home hero can show the raw CloudStream name for a while after a cold start before the add-on title replaces it (about 1.5 minutes on the test emulator).
+- On small screens at 130% font size the floating navigation pill truncates its labels.
+- The Default hero can show raw CloudStream release names (present since 1.2.0), its year/date line can be inconsistent, and status and language are not shown.
+- Home has no status-bar scrim; the Cinematic hero can show a faint ghost of the painted title; on small screens the floating chip can cover the hero page dots.
+- The first CloudStream details load for a title shows a loading spinner until the provider answers.
+- Showcase layouts on tablets can truncate long titles (inherited from upstream).
 - iOS-only code paths are not compiled or tested by the Android CI for this release.
 
 ### Release
