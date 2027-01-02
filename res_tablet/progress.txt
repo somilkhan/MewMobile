@@ -128,3 +128,5 @@ SUMMARY PASS chunk=facts dev=tablet commit=fa9e6ffff apk_run=53238465521 shots=4
 SUMMARY PASS chunk=cards dev=tablet commit=fa9e6ffff apk_run=53238465521 shots=58 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
 04:17:23 start rows 
 SUMMARY PASS chunk=rows dev=tablet commit=fa9e6ffff apk_run=53238465521 shots=82 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
+04:46:38 start details 
+SUMMARY FAIL chunk=details dev=tablet commit=fa9e6ffff apk_run=53238465521 shots=100 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
