@@ -46,6 +46,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.media_movie
+import nuvio.composeapp.generated.resources.media_series
+import org.jetbrains.compose.resources.stringResource
 import coil3.compose.LocalPlatformContext
 import com.nuvio.app.core.format.extractReleaseYearForDisplay
 import com.nuvio.app.core.ui.MewMetaFormat
@@ -94,20 +98,8 @@ internal fun MewHomeStudioPosterCard(
         MewCardStyle.Classic -> Unit
         MewCardStyle.CaptionStrip -> Unit // canonical() maps it to MetaLine
         // Retired in the premium-surfaces audit; canonical() maps stored values to kept styles.
-        MewCardStyle.InfoCard, MewCardStyle.Ambient, MewCardStyle.Progress -> Unit
-        MewCardStyle.CaptionOverlay -> Box(modifier.width(width)) {
-            MewCardArt(item, imageUrl, fallbackImageUrl, shape, cardShape, onClick, onLongClick, radius) {
-                if (!hideLabels) {
-                    Box(Modifier.matchParentSize().background(CaptionScrim))
-                    Column(Modifier.align(Alignment.BottomStart).padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(item.mewDisplayName, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        if (subline != null) Text(subline, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.75f), maxLines = 1)
-                    }
-                }
-                NuvioPosterWatchedOverlay(isWatched = isWatched, isInLibrary = isInLibrary)
-                MewCardProgress(item)
-            }
-        }
+        // Cycle 2: Caption overlay and Glass (Ambient) repeated the poster's painted title -> Art only.
+        MewCardStyle.InfoCard, MewCardStyle.Ambient, MewCardStyle.Progress, MewCardStyle.CaptionOverlay -> Unit
         // Art only: no visible labels; the card node carries the sanitised title for TalkBack (review R: the
         // uiautomator dump must show it on the card, not only on a nested image).
         MewCardStyle.ArtOnly -> Box(
@@ -149,7 +141,15 @@ internal fun MewHomeStudioPosterCard(
             if (!hideLabels) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(item.mewDisplayName, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = tokens.colors.textPrimary, maxLines = knobs.titleLines, overflow = TextOverflow.Ellipsis)
-                    val line = mewMetaLineCardLine(item.mewMetaTokens(maxGenres = 0), knobs.showYear, knobs.showRating)
+                    val details = rememberMewCardDetails(item)
+                    val kindLabel = when (mewHeroKindOf(details?.type) ?: mewHeroKind(item.type, null, mewPreviewTypeTrusted(item.id))) {
+                        MewHeroKind.Movie -> stringResource(Res.string.media_movie)
+                        MewHeroKind.Series -> stringResource(Res.string.media_series)
+                        null -> null
+                    }
+                    val line = remember(item, details, kindLabel, knobs) {
+                        mewMetaLineCardLine(item, details, knobs.showYear, knobs.showRating, kindLabel)
+                    }
                     if (line.isNotEmpty()) {
                         Text(line, style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, lineHeight = 16.sp), color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -159,7 +159,36 @@ internal fun MewHomeStudioPosterCard(
     }
 }
 
-/** Meta line card second line: year then IMDb score, "·" separated (`2026 · IMDb 6.5`). */
+/**
+ * Meta line card second line (review cycle 2): year then IMDb score, "·" separated (`2026 · IMDb 6.5`).
+ * Year: preview release -> cached details release -> a 19xx/20xx year in the release name
+ * ("Dune: Part Two (2024) Dual Audio"). Score: preview -> cached details. Neither -> the type ("Series").
+ */
+internal fun mewMetaLineCardLine(
+    item: MetaPreview,
+    details: com.nuvio.app.features.details.MetaDetails?,
+    showYear: Boolean,
+    showRating: Boolean,
+    kindLabel: String?,
+): String {
+    val tokens = item.mewMetaTokens(maxGenres = 0)
+    val year = if (!showYear) null else
+        tokens.firstOrNull { it.kind == MewMetaToken.Kind.Year }?.label
+            ?: details?.releaseInfo?.let(::extractReleaseYearForDisplay)?.toString()
+            ?: mewYearInName(item.name)
+    val rating = if (!showRating) null else
+        (tokens.firstOrNull { it.kind == MewMetaToken.Kind.Rating }?.label ?: MewMetaFormat.score(details?.imdbRating))
+            ?.let { "IMDb $it" }
+    val line = MewMetaFormat.join(listOf(year, rating), MewMetaSeparator.Dot)
+    return line.ifEmpty { kindLabel.orEmpty() }
+}
+
+private val MewNameYear = Regex("""(?<!\d)(19[0-9]{2}|20[0-9]{2})(?!\d)""")
+
+/** A plausible release year printed in a release/file name, or null. */
+internal fun mewYearInName(name: String): String? = MewNameYear.find(name)?.value
+
+/** Meta line card second line from tokens only (kept for callers/tests without an item). */
 internal fun mewMetaLineCardLine(tokens: List<MewMetaToken>, showYear: Boolean, showRating: Boolean): String {
     val year = tokens.firstOrNull { it.kind == MewMetaToken.Kind.Year }?.label?.takeIf { showYear }
     val rating = tokens.firstOrNull { it.kind == MewMetaToken.Kind.Rating }?.label?.takeIf { showRating }?.let { "IMDb $it" }
@@ -173,14 +202,6 @@ private val BackdropScrim = Brush.verticalGradient(
     0f to Color.Transparent,
     0.5f to Color.Transparent,
     1f to Color.Black.copy(alpha = 0.8f),
-)
-
-// Long soft scrim (starts at 35 %) so the caption reads without a visible band edge.
-private val CaptionScrim = Brush.verticalGradient(
-    0f to Color.Transparent,
-    0.35f to Color.Transparent,
-    0.7f to Color.Black.copy(alpha = 0.45f),
-    1f to Color.Black.copy(alpha = 0.88f),
 )
 
 @Composable

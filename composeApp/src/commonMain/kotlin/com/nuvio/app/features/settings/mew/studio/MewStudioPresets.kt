@@ -89,7 +89,7 @@ internal enum class MewStudioPreset(
     Gallery(Res.string.mew_studio_preset_gallery, Res.string.mew_studio_preset_gallery_desc, {
         it.copy(
             hero = it.hero.copy(style = MewHeroStyle.Filmstrip),
-            cards = it.cards.copy(style = MewCardStyle.CaptionOverlay),
+            cards = it.cards.copy(style = MewCardStyle.ArtOnly),
             rows = it.rows.copy(style = MewRowStyle.Wall),
             details = it.details.copy(hero = MewDetailsHeroStyle.Gallery),
             meta = it.meta.copy(layout = MewMetaLayout.ChipRow),
@@ -99,7 +99,7 @@ internal enum class MewStudioPreset(
     Spotlight(Res.string.mew_studio_preset_spotlight, Res.string.mew_studio_preset_spotlight_desc, {
         it.copy(
             hero = it.hero.copy(style = MewHeroStyle.PeekCarousel),
-            cards = it.cards.copy(style = MewCardStyle.Ambient),
+            cards = it.cards.copy(style = MewCardStyle.ArtOnly),
             rows = it.rows.copy(style = MewRowStyle.SpotlightFirst, topTen = MewTopTen.FirstRow),
             details = it.details.copy(hero = MewDetailsHeroStyle.PosterSplit),
             motion = it.motion.copy(intensity = MewMotionIntensity.Expressive),

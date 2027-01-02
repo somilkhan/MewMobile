@@ -213,10 +213,9 @@ internal fun MewMetaLayout.effectiveFor(item: MetaPreview): MewMetaLayout =
 
 /** Canonical card styles the Studio card renders (v2: each a different composition). */
 internal val MEW_STUDIO_CARD_STYLES: List<MewCardStyle> = listOf(
-    // Premium pass: four compositions that each change how a row reads. Glass, Info card and
+    // Premium pass (cycle 2: Caption overlay removed): three compositions that each change how a row reads. Glass, Info card and
     // Progress are retired through [MewCardStyle.canonical] (stored ids still render safely).
     MewCardStyle.MetaLine,       // Title under: poster with title + one meta line beneath
-    MewCardStyle.CaptionOverlay, // Overlay: title on a long soft scrim inside the poster
     MewCardStyle.BackdropTitle,  // Backdrop: wide 16:9 art with logo/title
     MewCardStyle.ArtOnly,        // Art only: clean poster, no labels
 )

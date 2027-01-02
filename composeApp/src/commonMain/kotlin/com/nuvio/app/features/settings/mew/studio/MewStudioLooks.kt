@@ -118,7 +118,13 @@ internal object MewStudioMigrations {
      * underline → Expanding label. Reading old ids keeps working through `canonical()` either way.
      */
     const val REVIEW_CYCLE_1: Int = 2
-    const val CURRENT: Int = REVIEW_CYCLE_1
+
+    /**
+     * Level 3 (design review cycle 2): card Caption overlay and Glass (`caption_overlay`, `ambient`) are
+     * rewritten to Art only, matching [com.nuvio.app.features.settings.canonical].
+     */
+    const val REVIEW_CYCLE_2: Int = 3
+    const val CURRENT: Int = REVIEW_CYCLE_2
 
     fun migrate(settings: MewStudioSettings, legacy: NuvioEnhancedSettingsUiState): MewStudioSettings {
         var next = settings
@@ -128,6 +134,9 @@ internal object MewStudioMigrations {
         }
         if (next.ui.migrationLevel < REVIEW_CYCLE_1) {
             next = migrateReviewCycle1(next).let { it.copy(ui = it.ui.copy(migrationLevel = REVIEW_CYCLE_1)) }
+        }
+        if (next.ui.migrationLevel < REVIEW_CYCLE_2) {
+            next = migrateReviewCycle2(next).let { it.copy(ui = it.ui.copy(migrationLevel = REVIEW_CYCLE_2)) }
         }
         return next
     }
@@ -146,6 +155,12 @@ internal object MewStudioMigrations {
             next = next.copy(nav = next.nav.copy(style = MewNavStyle.ExpandingLabel))
         }
         return next
+    }
+
+    fun migrateReviewCycle2(settings: MewStudioSettings): MewStudioSettings {
+        val cards = settings.cards.style
+        if (cards != MewCardStyle.CaptionOverlay && cards != MewCardStyle.Ambient) return settings
+        return settings.copy(cards = settings.cards.copy(style = MewCardStyle.ArtOnly))
     }
 }
 

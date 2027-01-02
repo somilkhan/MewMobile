@@ -104,9 +104,11 @@ class MewStudioV2DesignsTest {
         assertTrue(MEW_STUDIO_HERO_STYLES.size in 2..4)
         // Premium surfaces pass: few exceptional variants over many similar ones.
         assertTrue(MEW_STUDIO_CARD_STYLES.size in 3..5)
+        assertFalse(MewCardStyle.CaptionOverlay in MEW_STUDIO_CARD_STYLES)
         assertTrue(MEW_STUDIO_NAV_STYLES.size in 2..4)
         assertTrue(MEW_STUDIO_DETAILS_HEROES.all { it.canonical() == it })
-        assertEquals(MewCardStyle.CaptionOverlay, MewCardStyle.Ambient.canonical())
+        assertEquals(MewCardStyle.ArtOnly, MewCardStyle.Ambient.canonical())
+        assertEquals(MewCardStyle.ArtOnly, MewCardStyle.CaptionOverlay.canonical())
         assertEquals(MewCardStyle.BackdropTitle, MewCardStyle.InfoCard.canonical())
         assertEquals(MewCardStyle.BackdropTitle, MewCardStyle.Progress.canonical())
         assertEquals(MewNavStyle.ExpandingLabel, MewNavStyle.IconDock.canonical())
