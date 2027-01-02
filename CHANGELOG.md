@@ -6,7 +6,7 @@ Mew Studio v2, a repaired CloudStream pipeline with automatic source failover, o
 
 ### Added
 
-- Mew Studio: one place to customise Mew. Choose a Home hero (Off, Default, or the Mew styles Cinematic, Poster card, 3D carousel, Spotlight, Billboard, Banner strip, Filmstrip and Mosaic), poster cards, the floating navigation pill, details layouts, rows, metadata, motion, typography and effects. Live previews, presets, saved looks and per-page reset. The default look is unchanged.
+- Mew Studio, a single settings page for Mew's look. You can pick the Home hero (Off, Default, or the Mew styles Cinematic, Poster card, 3D carousel, Spotlight, Billboard, Banner strip, Filmstrip and Mosaic) and set poster cards, the floating navigation pill, details layouts, rows, metadata, motion, typography and effects. It has presets and saved looks, and each page has a live preview and its own reset. The default look is unchanged.
 - Use add-on metadata for CloudStream titles (Settings > Content & Discovery > CloudStream / CS3, off by default, remembered after restart). When on, CloudStream details show the title, logo, description, genres and rating from your meta add-ons or TMDB with a "Metadata: <source>" line, and Home hero items use the add-on title and logo. Playback, the provider, the episode list and Continue Watching still come from CloudStream; episode titles are taken from the add-on only where season and episode numbers match.
 - Automatic source failover: when a link fails before the first frame, Mew tries the next source (up to 5) and then shows a Playback error screen with a Sources button instead of looping.
 - Smart Streams ranks by compression quality with Efficiency, Balanced and Maximum quality profiles (upstream).
@@ -30,7 +30,7 @@ Mew Studio v2, a repaired CloudStream pipeline with automatic source failover, o
 
 ### Known issues
 
-- Some CloudStream providers fail on their own hosts (HTTP 401/403/500 from workers.dev, pixeldrain, MoviesBlast). Mew moves to the next source; these are provider-side.
+- Some CloudStream providers fail on their own hosts (HTTP 401/403/500 from workers.dev, pixeldrain, MoviesBlast). Mew can't fix these and moves to the next source.
 - Some CloudStream details pages can take over a minute to load on slow providers.
 - The add-on metadata setting applies from the next Home refresh or details load, and it is global rather than per profile.
 - With TalkBack, the Home hero title can be read twice (background image and logo both carry it), with or without add-on metadata.
