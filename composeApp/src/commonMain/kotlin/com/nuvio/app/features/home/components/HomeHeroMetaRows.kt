@@ -42,6 +42,9 @@ internal fun HomeHeroMetaRows(
     showImdbRating: Boolean,
     showMdbListRatings: Boolean,
     ratingOrder: List<String> = emptyList(),
+    // Mew hook: one extra row-1 fact after the year (the Default Mew hero's season count), so it never
+    // needs a third low-contrast line. Null (upstream callers) keeps upstream's rows unchanged.
+    mewRowOneExtra: String? = null,
 ) {
     val type = item.type.trim().lowercase()
     val isSeries = type == "series" || type == "tv"
@@ -88,6 +91,10 @@ internal fun HomeHeroMetaRows(
                 HeroMetaText(text = it)
             }
             release?.let {
+                HeroMetaDot()
+                HeroMetaText(text = it)
+            }
+            mewRowOneExtra?.takeIf { it.isNotBlank() }?.let { // Mew hook
                 HeroMetaDot()
                 HeroMetaText(text = it)
             }

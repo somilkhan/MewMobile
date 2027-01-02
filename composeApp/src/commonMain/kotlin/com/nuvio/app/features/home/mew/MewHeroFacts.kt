@@ -7,6 +7,8 @@ package com.nuvio.app.features.home
 // type is not trustworthy (many providers tag every main-page item as a movie). An unknown type drops the
 // label instead of defaulting to "Movie".
 
+import com.nuvio.app.features.details.mew.mewCertificationOrNull
+import com.nuvio.app.features.details.mew.mewCleanGenres
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -108,10 +110,12 @@ internal fun mewHeroFactInput(item: MetaPreview, details: MetaDetails?): MewHero
         status = details?.status,
         lastAirDate = details?.lastAirDate,
     ),
-    genres = item.genres.ifEmpty { details?.genres.orEmpty() },
+    // X8/X9 (cycle 2), read-time layer of the sanitizer: parsers already clean new data, this also cleans
+    // cached/presented values (small/log_fs "2014 · Series · Comedy · Kitsu · IMDb 8.3").
+    genres = mewCleanGenres(item.genres).ifEmpty { mewCleanGenres(details?.genres.orEmpty()) },
     imdb = item.imdbRating?.takeIf(String::isNotBlank) ?: details?.imdbRating,
     detailsType = details?.type,
-    age = item.ageRating?.takeIf(String::isNotBlank) ?: details?.ageRating,
+    age = mewCertificationOrNull(item.ageRating) ?: mewCertificationOrNull(details?.ageRating),
     language = item.language?.takeIf(String::isNotBlank) ?: details?.language,
 )
 

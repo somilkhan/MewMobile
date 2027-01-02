@@ -133,6 +133,44 @@ internal fun MewHeroArtwork(
     )
 }
 
+/**
+ * Thumbnail/card art with a placeholder underneath: a tinted surface and the title (12sp by default), so a
+ * missing, loading or failed image never leaves an empty slot (review cycle 2; design-taste "remove empty
+ * slots"). The image draws over the placeholder once loaded.
+ */
+@Composable
+internal fun MewTitledThumbnail(
+    url: String?,
+    title: String,
+    modifier: Modifier = Modifier,
+    titleSp: Float = 12f,
+) {
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant)) {
+        androidx.compose.material3.Text(
+            text = title,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = titleSp.sp,
+                lineHeight = (titleSp * 1.33f).sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.align(Alignment.Center).padding(horizontal = 6.dp)
+                .clearAndSetSemantics {},
+        )
+        if (url != null) {
+            AsyncImage(
+                model = url,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+    }
+}
+
 @Composable
 internal fun MewHeroTitle(
     item: MetaPreview,
