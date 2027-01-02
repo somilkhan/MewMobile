@@ -76,3 +76,6 @@ SUMMARY PARTIAL chunk=r_meta_swap dev=phone commit=fa9e6ffff apk_run=53238465521
 06:50:33 start r_meta_miss 
 SUMMARY PARTIAL chunk=r_meta_miss dev=phone commit=fa9e6ffff apk_run=53238465521 shots=33 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=6 drag_tap=0
 06:59:01 MATRIX-DONE meta
+07:05:46 apk 53238465521 completed/success
+07:05:46 start r_meta_prio2 
+SUMMARY PARTIAL chunk=r_meta_prio2 dev=phone commit=fa9e6ffff apk_run=53238465521 shots=35 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=2 drag_tap=0
