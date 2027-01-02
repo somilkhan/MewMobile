@@ -1,40 +1,40 @@
 W=720 H=1280 dens=Override density: 320
-== heroes2 dev=small size=720x1280 dens=320 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:31  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 9.2 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 43.0 MB/s (4092 bytes in 0.000s)
+== heroes2 dev=small size=720x1280 dens=320 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:17:18  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 9.4 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 33.9 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.7 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 50.6 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 38.9 MB/s (4098 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 55.8 MB/s (4098 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot a0_peek_carousel_0s (870946B)
-shot a0_peek_carousel_8s (870946B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 36.4 MB/s (4092 bytes in 0.000s)
+shot a0_peek_carousel_0s (751538B)
+shot a0_peek_carousel_8s (751538B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 46.4 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot hero_marquee (876877B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 34.4 MB/s (4094 bytes in 0.000s)
+shot hero_marquee (870303B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 34.6 MB/s (4094 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot hero_editorial (877104B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 54.9 MB/s (4092 bytes in 0.000s)
+shot hero_editorial (896014B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.3 MB/s (4092 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
-SUMMARY PASS chunk=heroes2 dev=small commit=75e79eaa4 apk_run=53210502292 shots=51 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+SUMMARY PASS chunk=heroes2 dev=small commit=fa9e6ffff apk_run=53238465521 shots=32 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
 EXIT=0
