@@ -2,6 +2,7 @@ package com.nuvio.app.features.player
 
 import com.nuvio.app.features.streams.SmartStreamRanking
 import com.nuvio.app.features.streams.SmartStreamSettingsRepository
+import com.nuvio.app.features.streams.smartRuntimeSeconds
 import com.nuvio.app.features.streams.currentSmartDeviceProfile
 import co.touchlab.kermit.Logger
 import com.nuvio.app.features.addons.AddonRepository
@@ -30,6 +31,9 @@ private val log = Logger.withTag("PlayerSourceFallback")
 internal fun PlayerScreenRuntime.playReplacementSource(stream: StreamItem, url: String, videoId: String) {
     saveDirectStreamForReuse(stream, url, videoId, activeSeasonNumber, activeEpisodeNumber)
     if (activeSourceUrl == autoSelectedSourceUrl) autoSelectedSourceUrl = url
+    // Mew hook: an automatic replacement (link refresh, upstream fallback) of a source the Mew
+    // failover started continues its chain; else the chain reset and looped forever (device E2E).
+    if (activeSourceUrl == mewSourceFailover.lastStartedUrl) mewSourceFailover.lastStartedUrl = url
     continueFrom(sourceSwitchPositionMs(stream))
     flushWatchProgress()
     stopActiveP2pStream()
@@ -152,7 +156,7 @@ internal fun PlayerScreenRuntime.tryFallbackToNextSourceAfterError(message: Stri
                     triedKeys = sourceFallbackTriedKeys,
                     failedAddonId = failedAddonId,
                     failedInfoHash = failedInfoHash,
-                    isEpisode = season != null,
+                    runtimeSeconds = smartRuntimeSeconds(contentType ?: parentMetaType, parentMetaId, videoId, season, episode),
                 )
                 if (next == null) {
                     val searchDone = state.emptyStateReason != null || (!state.isAnyLoading && state.groups.isNotEmpty())
@@ -213,7 +217,7 @@ internal fun nextSourceFallbackCandidate(
         UsenetPlayback.autoPlayAddonNames(),
     debridEnabled: Boolean = DebridSettingsRepository.snapshot().canResolvePlayableLinks,
     activeResolverProviderId: String? = DebridSettingsRepository.snapshot().activeResolverProviderId,
-    isEpisode: Boolean = false,
+    runtimeSeconds: Int = SmartStreamRanking.runtimeSeconds(isEpisode = false),
 ): StreamItem? {
     val untried = streams.filterNot { stream ->
         val key = stream.playerSourceIdentityKey()
@@ -228,7 +232,7 @@ internal fun nextSourceFallbackCandidate(
             settings = smartSettings,
             device = currentSmartDeviceProfile(),
             debridEnabled = debridEnabled,
-            isEpisode = isEpisode,
+            runtimeSeconds = runtimeSeconds,
         ).ranked.firstOrNull()?.stream
     }
     return StreamAutoPlaySelector.evaluateAutoPlayStream(

@@ -396,13 +396,14 @@ object StreamsRepository {
             // re-evaluation right after it finishes is recognisable (the
             // binge exact-match check is allowed to run then, see below).
             var preferredGroupWasLoading = false
+            val smartRuntime = smartRuntimeSeconds(type, parentMetaId, videoId, season, episode)
             fun smartRanking(): SmartAutoPlayRanking? = smartDevice?.let { device ->
                 SmartStreamRanking.rankForAutoPlay(
                     streams = _uiState.value.groups.flatMap { it.streams },
                     settings = smartSettings,
                     device = device,
                     debridEnabled = debridSettings.canResolvePlayableLinks,
-                    isEpisode = season != null && episode != null,
+                    runtimeSeconds = smartRuntime,
                     preferredBingeGroup = persistedBingeGroup,
                     // Both ids: the group id covers per-provider groups, the
                     // provider id covers grouped streams (see compute()).

@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="mew_details_starring">Starring</string>
+    <string name="mew_details_directed_by">Directed by</string>
+    <string name="mew_details_written_by">Written by</string>
+    <string name="mew_details_loading">Loading details</string>
+    <string name="mew_details_gallery_counter">%1$d / %2$d</string>
+    <string name="mew_details_gallery_counter_a11y">Image %1$d of %2$d</string>
+    <string name="mew_details_imdb_score">IMDb %1$s</string>
+</resources>

@@ -1223,6 +1223,7 @@ private fun UpNextBadge(
     compact: Boolean,
     textSize: androidx.compose.ui.unit.TextUnit,
 ) {
+    if (!com.nuvio.app.features.home.mewReadyBadgeEnabled()) return // Mew hook
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(if (compact) 4.dp else 12.dp))

@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mew Studio shared strings (foundation). Say "Mew", never "Nuvio"/"Netflix"/"Apple". -->
+    <string name="mew_studio_title">Mew Studio</string>
+    <string name="mew_studio_classic">Default</string>
+    <string name="mew_studio_classic_badge">Default look</string>
+
+    <!-- Resolver adjustments -->
+    <string name="mew_studio_adjust_api31">Needs Android 12 or newer. Using Auto.</string>
+    <string name="mew_studio_adjust_auto_lite">Lite is on automatically (low memory or battery saver).</string>
+    <string name="mew_studio_adjust_lite">Paused while Lite performance is on.</string>
+    <string name="mew_studio_adjust_reduced_motion">Paused while motion is reduced.</string>
+    <string name="mew_studio_adjust_reduce_transparency">Reduce transparency is on, so a solid scrim is used.</string>
+    <string name="mew_studio_adjust_high_contrast">High-contrast text is on, so a scrim is always shown.</string>
+
+    <!-- Page scaffold -->
+    <string name="mew_studio_preview_label">Live preview</string>
+    <string name="mew_studio_preview_collapse">Collapse preview</string>
+    <string name="mew_studio_preview_expand">Expand preview</string>
+    <string name="mew_studio_preview_compare_hint">Hold to compare with Classic</string>
+    <string name="mew_studio_preview_comparing">Showing Classic</string>
+    <string name="mew_studio_preview_split">Compare with default</string>
+    <string name="mew_studio_preview_split_off">Stop comparing</string>
+    <string name="mew_studio_preview_yours">Yours</string>
+    <string name="mew_studio_reset_page">Reset this page</string>
+    <string name="mew_studio_reset_done">%1$s reset to default</string>
+    <string name="mew_studio_undo">Undo</string>
+    <string name="mew_studio_changed">Changed from default</string>
+    <string name="mew_studio_advanced_show">Show advanced options</string>
+    <string name="mew_studio_advanced_hide">Hide advanced options</string>
+    <string name="mew_studio_saved_on_device">Saved on this device. Included in Mew backups.</string>
+
+    <!-- Picker -->
+    <string name="mew_studio_picker_previous">Previous style</string>
+    <string name="mew_studio_picker_next">Next style</string>
+    <string name="mew_studio_picker_selected">Selected</string>
+    <string name="mew_studio_picker_position">%1$d of %2$d</string>
+    <string name="mew_studio_picker_show_list">Show as list</string>
+    <string name="mew_studio_picker_show_carousel">Show as carousel</string>
+    <string name="mew_studio_stepper_decrease">Decrease %1$s</string>
+    <string name="mew_studio_stepper_increase">Increase %1$s</string>
+    <!-- Category pages -->
+    <string name="mew_studio_page_rows">Rows &amp; cards</string>
+    <string name="mew_studio_page_nav">Navigation</string>
+    <string name="mew_studio_page_sheets">Sheets &amp; menus</string>
+    <string name="mew_studio_page_player_look">Player look</string>
+    <string name="mew_studio_page_search">Search</string>
+    <string name="mew_studio_page_typography">Typography &amp; density</string>
+    <string name="mew_studio_page_motion">Motion</string>
+    <string name="mew_studio_page_effects">Effects</string>
+    <string name="mew_studio_page_comfort">Comfort &amp; accessibility</string>
+    <string name="mew_studio_page_presets">Presets &amp; saved looks</string>
+    <!-- Category descriptions -->
+    <string name="mew_studio_page_typography_desc">Text size, spacing and display type on Mew surfaces.</string>
+    <string name="mew_studio_page_motion_desc">How Mew moves: speed, transitions and haptics.</string>
+    <string name="mew_studio_page_effects_desc">Vignette, scrims, glow and grain on artwork.</string>
+    <string name="mew_studio_page_comfort_desc">Calmer previews, solid surfaces and bigger targets.</string>
+
+    <!-- Typography & density -->
+    <string name="mew_studio_type_system_size">Respect system text size</string>
+    <string name="mew_studio_type_system_size_desc">Follows your device text size, up to 130%.</string>
+    <string name="mew_studio_type_density">Mew density</string>
+    <string name="mew_studio_type_density_desc">Spacing between Mew rows and sections.</string>
+    <string name="mew_studio_type_density_comfortable">Comfortable</string>
+    <string name="mew_studio_type_density_compact">Compact</string>
+    <string name="mew_studio_type_density_spacious">Spacious</string>
+    <string name="mew_studio_type_face">Display type</string>
+    <string name="mew_studio_type_face_desc">Used for Mew hero titles, eyebrows and numbers. Body text never changes.</string>
+    <string name="mew_studio_type_face_condensed">Condensed caps</string>
+    <string name="mew_studio_type_face_light">Light large</string>
+    <string name="mew_studio_type_face_serif">Serif display</string>
+    <string name="mew_studio_type_header_case">Section headers</string>
+    <string name="mew_studio_type_header_as_is">As written</string>
+    <string name="mew_studio_type_header_small_caps">Small caps</string>
+    <string name="mew_studio_type_tabular">Tabular numbers</string>
+    <string name="mew_studio_type_tabular_desc">Lines up years, runtimes and ratings in Mew metadata.</string>
+    <string name="mew_studio_type_overview">Overview length</string>
+    <string name="mew_studio_type_overview_desc">Lines of description before it is cut off.</string>
+    <string name="mew_studio_type_overview_lines">%1$d lines</string>
+
+    <!-- Effects -->
+    <string name="mew_studio_fx_vignette">Hero vignette</string>
+    <string name="mew_studio_fx_vignette_desc">Darkens the edges of hero artwork.</string>
+    <string name="mew_studio_fx_off">Off</string>
+    <string name="mew_studio_fx_soft">Soft</string>
+    <string name="mew_studio_fx_strong">Strong</string>
+    <string name="mew_studio_fx_grain">Film grain</string>
+    <string name="mew_studio_fx_grain_desc">A still grain texture over hero artwork. Off in Lite mode.</string>
+    <string name="mew_studio_fx_glow">Ambient glow</string>
+    <string name="mew_studio_fx_glow_desc">A soft glow in the artwork colour behind the details poster.</string>
+    <string name="mew_studio_fx_scrim">Text scrim</string>
+    <string name="mew_studio_fx_scrim_desc">The shade behind titles and buttons on artwork.</string>
+    <string name="mew_studio_fx_scrim_auto">Auto</string>
+    <string name="mew_studio_fx_scrim_always">Always</string>
+    <string name="mew_studio_fx_scrim_blur">Progressive blur</string>
+    <string name="mew_studio_fx_edge_fade">Row edge fade</string>
+    <string name="mew_studio_fx_edge_fade_desc">Fades cards out at the edges of Mew rows.</string>
+    <string name="mew_studio_fx_accent">Accent colour</string>
+    <string name="mew_studio_fx_accent_desc">Where Mew surfaces take their highlight colour from.</string>
+    <string name="mew_studio_fx_accent_theme">Theme</string>
+    <string name="mew_studio_fx_accent_artwork">Artwork</string>
+    <string name="mew_studio_fx_performance">Performance</string>
+    <string name="mew_studio_fx_performance_desc">Lite turns off costly effects. Auto uses Lite on low-memory devices and in battery saver.</string>
+    <string name="mew_studio_fx_performance_auto">Auto</string>
+    <string name="mew_studio_fx_performance_full">Full</string>
+    <string name="mew_studio_fx_performance_lite">Lite</string>
+
+    <!-- Comfort & accessibility -->
+    <string name="mew_studio_cf_no_autoplay">No autoplay video previews</string>
+    <string name="mew_studio_cf_no_autoplay_desc">Showcase, cinematic and row previews wait for a tap.</string>
+    <string name="mew_studio_cf_muted">Previews start muted</string>
+    <string name="mew_studio_cf_muted_desc">Video previews play without sound until you unmute.</string>
+    <string name="mew_studio_cf_transparency">Reduce transparency</string>
+    <string name="mew_studio_cf_transparency_desc">Mew bars, sheets and scrims use solid colours.</string>
+    <string name="mew_studio_cf_targets">Bigger touch targets</string>
+    <string name="mew_studio_cf_targets_desc">Mew buttons and rows grow to at least 56 dp.</string>
+    <string name="mew_studio_cf_contrast">High-contrast text on artwork</string>
+    <string name="mew_studio_cf_contrast_desc">Always adds a scrim so text stays readable.</string>
+    <string name="mew_studio_cf_follow_motion">Follow device motion settings</string>
+    <string name="mew_studio_cf_follow_motion_desc">Reduces Mew motion when your device asks for less. Removing animations always turns it off.</string>
+    <string name="mew_studio_cf_hold_confirm">Hold to confirm</string>
+    <string name="mew_studio_cf_hold_confirm_desc">Destructive Mew actions need a press and hold.</string>
+
+    <!-- Motion -->
+    <string name="mew_studio_mo_intensity">Motion</string>
+    <string name="mew_studio_mo_intensity_desc">Default keeps today's animations. Other levels apply to the Mew styles you pick.</string>
+    <string name="mew_studio_mo_off">Off</string>
+    <string name="mew_studio_mo_reduced">Reduced</string>
+    <string name="mew_studio_mo_standard">Standard</string>
+    <string name="mew_studio_mo_expressive">Expressive</string>
+    <string name="mew_studio_mo_nav_pill">Navigation bar on scroll</string>
+    <string name="mew_studio_mo_nav_pill_shrink">Shrink as you scroll</string>
+    <string name="mew_studio_mo_nav_pill_hide">Hide on scroll</string>
+    <string name="mew_studio_mo_nav_pill_orb">Minimize to orb</string>
+    <string name="mew_studio_mo_nav_pill_recede">Recede</string>
+    <string name="mew_studio_mo_nav_pill_pinned">Pinned</string>
+    <string name="mew_studio_mo_hero">Hero transition</string>
+    <string name="mew_studio_mo_hero_dissolve">Dissolve</string>
+    <string name="mew_studio_mo_hero_parallax">Parallax depth</string>
+    <string name="mew_studio_mo_hero_wipe">Wipe reveal</string>
+    <string name="mew_studio_mo_hero_stack">Depth stack</string>
+    <string name="mew_studio_mo_hero_kenburns">Ken Burns drift</string>
+    <string name="mew_studio_mo_card_press">Card press</string>
+    <string name="mew_studio_mo_card_sink">Sink</string>
+    <string name="mew_studio_mo_card_lift">Lift</string>
+    <string name="mew_studio_mo_card_tilt">Tilt</string>
+    <string name="mew_studio_mo_card_glow">Glow ring</string>
+    <string name="mew_studio_mo_card_dim">Dim</string>
+    <string name="mew_studio_mo_carousel">Row snapping</string>
+    <string name="mew_studio_mo_carousel_start">Snap to start</string>
+    <string name="mew_studio_mo_carousel_center">Centre and peek</string>
+    <string name="mew_studio_mo_carousel_paged">Paged</string>
+    <string name="mew_studio_mo_carousel_momentum">Momentum</string>
+    <string name="mew_studio_mo_sheet">Sheet entrance</string>
+    <string name="mew_studio_mo_sheet_spring">Spring</string>
+    <string name="mew_studio_mo_sheet_recede">Recede behind</string>
+    <string name="mew_studio_mo_sheet_anchored">Pop from button</string>
+    <string name="mew_studio_mo_sheet_fade">Fade and scale</string>
+    <string name="mew_studio_mo_details">Details entrance</string>
+    <string name="mew_studio_mo_details_morph">Poster morph</string>
+    <string name="mew_studio_mo_details_rise">Rise</string>
+    <string name="mew_studio_mo_details_curtain">Curtain</string>
+    <string name="mew_studio_mo_details_zoom">Zoom from card</string>
+    <string name="mew_studio_mo_details_fade">Fade</string>
+    <string name="mew_studio_mo_fab">Quick button expand</string>
+    <string name="mew_studio_mo_fab_dial">Speed dial</string>
+    <string name="mew_studio_mo_fab_radial">Radial arc</string>
+    <string name="mew_studio_mo_fab_panel">Morph to panel</string>
+    <string name="mew_studio_mo_fab_pill">Pill extend</string>
+    <string name="mew_studio_mo_state">Content changes</string>
+    <string name="mew_studio_mo_state_crossfade">Crossfade</string>
+    <string name="mew_studio_mo_state_slide">Slide and fade</string>
+    <string name="mew_studio_mo_state_blur">Blur crossfade</string>
+    <string name="mew_studio_mo_state_scale">Scale and fade</string>
+    <string name="mew_studio_mo_state_instant">Instant</string>
+    <string name="mew_studio_mo_skeleton">Loading placeholders</string>
+    <string name="mew_studio_mo_skeleton_pulse">Pulse</string>
+    <string name="mew_studio_mo_skeleton_wave">Wave</string>
+    <string name="mew_studio_mo_skeleton_glint">Glint</string>
+    <string name="mew_studio_mo_skeleton_static">Still</string>
+    <string name="mew_studio_mo_haptics">Haptics</string>
+    <string name="mew_studio_mo_haptics_subtle">Subtle</string>
+    <string name="mew_studio_mo_haptics_standard">Standard</string>
+    <string name="mew_studio_mo_haptics_rich">Rich</string>
+    <string name="mew_studio_mo_shared">Shared element transitions</string>
+    <string name="mew_studio_mo_shared_desc">Lets the poster travel into details when Poster morph is picked.</string>
+    <string name="mew_studio_mo_nav">Page transitions</string>
+    <string name="mew_studio_mo_nav_slide">Slide</string>
+    <string name="mew_studio_mo_nav_fade_through">Fade through</string>
+    <string name="mew_studio_mo_nav_axis">Depth</string>
+    <string name="mew_studio_mo_nav_lift">Float up</string>
+    <!-- Mew Enhanced copy fixes (rows on Mew pages; upstream strings untouched) -->
+    <string name="mew_ready_signals_title">Show resume signals</string>
+    <string name="mew_ready_signals_desc">Show the Concierge smart-resume pill and the "Next episode ready" eyebrow on Continue Watching.</string>
+</resources>

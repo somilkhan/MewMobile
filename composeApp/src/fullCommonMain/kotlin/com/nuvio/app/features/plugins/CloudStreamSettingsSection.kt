@@ -53,6 +53,7 @@ internal fun LazyListScope.cloudStreamSettingsItems(
         item(key = "cloudstream_tutorial_hook") {
             MewTutorialCloudStreamHook() // Mew hook
         }
+        item(key = CLOUDSTREAM_ADDON_METADATA_TOGGLE_KEY) { CloudStreamAddonMetadataToggle(copy = params.model.copy) } // Mew hook
     }
     cloudStreamHubItems(
         model = params.model,

@@ -214,8 +214,8 @@ internal fun mewSettingsSearchEntries(): List<SettingsSearchEntry> {
     addRow(
         page = SettingsPage.MewHome,
         key = "enhanced-ready-badge",
-        title = stringResource(Res.string.settings_continue_watching_ready_badge_title),
-        description = stringResource(Res.string.settings_continue_watching_ready_badge_description),
+        title = stringResource(Res.string.mew_ready_signals_title),
+        description = stringResource(Res.string.mew_ready_signals_desc),
         pageLabel = stringResource(SettingsPage.MewHome.titleRes),
         section = stringResource(Res.string.nuvio_enhanced_section_nuvio_experience),
         category = enhancedCategory,

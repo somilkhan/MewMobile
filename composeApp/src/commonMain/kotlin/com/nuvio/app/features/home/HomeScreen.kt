@@ -80,6 +80,13 @@ import com.nuvio.app.features.home.components.HomeSkeletonHero
 import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.features.home.components.HomeContinueWatchingSectionBottomPadding
 import com.nuvio.app.features.home.components.ContinueWatchingLayout
+import com.nuvio.app.features.livetv.LiveTvSportsActions
+import com.nuvio.app.features.livetv.LiveTvSportsHomePosition
+import com.nuvio.app.features.livetv.LiveTvSportsHomeRow
+import com.nuvio.app.features.livetv.LiveTvSportsHomeRowReserveHeight
+import com.nuvio.app.features.livetv.LiveTvSportsHomeSection
+import com.nuvio.app.features.livetv.LiveTvSportsHomeSheet
+import com.nuvio.app.features.livetv.rememberLiveTvSportsHomeRow
 import com.nuvio.app.features.simkl.SimklSyncRepository
 import com.nuvio.app.features.tracking.RewatchRunPosition
 import com.nuvio.app.features.tracking.TrackingSettingsRepository
@@ -157,6 +164,7 @@ fun HomeScreen(
     onFolderClick: ((collectionId: String, folderId: String) -> Unit)? = null,
     onCloudStreamSettingsClick: (() -> Unit)? = null,
     onInitialContentRendered: (() -> Unit)? = null,
+    sportsActions: LiveTvSportsActions = LiveTvSportsActions(),
 ) {
     LaunchedEffect(Unit) {
         AddonRepository.initialize()
@@ -195,6 +203,7 @@ fun HomeScreen(
     val homeListState = rememberLazyListState()
     val continueWatchingListState = rememberLazyListState()
     val upcomingListState = rememberLazyListState()
+    val sportsRow = rememberLiveTvSportsHomeRow(homeListState)
     ScreenActivityEffect(homeListState, continueWatchingListState, upcomingListState) { active ->
         if (!active) {
             homeListState.stopScroll(MutatePriority.PreventUserInput)
@@ -725,6 +734,8 @@ fun HomeScreen(
         )
     }
     val hasContinueWatchingRows = continueWatchingItems.isNotEmpty() || upcomingItems.isNotEmpty()
+    // Mew hook: opt-in Smart Shelf Composer (empty unless enabled in Mew Enhanced).
+    val mewSmartShelves = rememberMewHomeSmartShelves(nuvioEnhancedSettings, continueWatchingItems, homeUiState.sections)
 
     ScreenActivityEffect(activeProfileId, continueWatchingItems.isNotEmpty(), hasUserScrolledContinueWatching) { active ->
         if (!active) return@ScreenActivityEffect
@@ -1119,8 +1130,9 @@ fun HomeScreen(
         }
     }
     val hasRenderableHomeRows = homeUiState.sections.isNotEmpty() || hasRenderableCollectionRows
+    val mewHeroSelection = mewHomeHeroSelection(homeSettingsUiState.heroEnabled) // Mew hook
     val showHeroSlot = shouldShowHomeHeroSlot(
-        heroEnabled = homeSettingsUiState.heroEnabled,
+        heroEnabled = mewHeroSelection != com.nuvio.app.features.settings.MewHeroSelection.Off,
         hasHeroItems = homeUiState.heroItems.isNotEmpty(),
         isResolvingHeroSources = isResolvingHeroSources,
     )
@@ -1150,6 +1162,8 @@ fun HomeScreen(
         initialContentReported = true
         onInitialContentRendered?.invoke()
     }
+
+    LiveTvSportsHomeSheet(row = sportsRow, actions = sportsActions)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val homeSectionPadding = homeSectionHorizontalPaddingForWidth(maxWidth.value)
@@ -1221,6 +1235,7 @@ fun HomeScreen(
             continueWatchingLayout,
             posterCardStyle.widthDp,
             nativeBottomNavigationOverlayHeight,
+            sportsRow.isVisible,
         ) {
             if (
                 maxWidth.value < 600f &&
@@ -1232,6 +1247,8 @@ fun HomeScreen(
                     layout = continueWatchingLayout,
                     basePosterWidthDp = posterCardStyle.widthDp,
                 ) + nativeBottomNavigationOverlayHeight
+            } else if (maxWidth.value < 600f && sportsRow.isVisible) {
+                LiveTvSportsHomeRowReserveHeight + nativeBottomNavigationOverlayHeight
             } else {
                 null
             }
@@ -1239,8 +1256,11 @@ fun HomeScreen(
 
         // Mew hook: effective Mew hero style. Card style / hero trailers switch Home to the upstream
         // hero, and the classic banner ignores poster-art / showcase, so placeholders must match.
-        val useUpstreamHero = homeSettingsUiState.heroStyle == HomeHeroStyle.CARD ||
-            homeSettingsUiState.heroTrailerPlaybackEnabled
+        val mewStudioHeroPicked = mewHeroSelection is com.nuvio.app.features.settings.MewHeroSelection.Mew
+        val useUpstreamHero = !mewStudioHeroPicked && (
+            homeSettingsUiState.heroStyle == HomeHeroStyle.CARD ||
+                homeSettingsUiState.heroTrailerPlaybackEnabled
+            )
         val mewStyledHeroActive = !useUpstreamHero && !nuvioEnhancedSettings.originalNuvioHeroBannerEnabled
         val effectivePosterArtHero = mewStyledHeroActive && nuvioEnhancedSettings.posterArtHeroEnabled
         val effectiveStreamingShowcaseHero = mewStyledHeroActive &&
@@ -1313,10 +1333,12 @@ fun HomeScreen(
                                     heroStyle = homeSettingsUiState.heroStyle,
                                 )
 
+                                mewStudioHeroPicked && homeUiState.heroItems.isNotEmpty() -> MewHomeStudioHeroSlot(homeHeroState.items, maxHeight, homeListState, homeSettingsUiState.heroAutoScrollEnabled, onPosterClick) // Mew hook
+
                                 // Mew hook: Mew hero (hero refresh haptics/pull progress from 9033
                                 // are not ported; refreshPullProgress stays 0f)
                                 homeUiState.heroItems.isNotEmpty() -> MewHomeHeroSection(
-                                    items = homeUiState.heroItems,
+                                    items = homeHeroState.items, // Mew hook: enriched (age rating, status, language)
                                     modifier = Modifier,
                                     viewportHeight = maxHeight,
                                     mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
@@ -1375,6 +1397,7 @@ fun HomeScreen(
 
                 when {
                     isInitialHomeContentLoading -> {
+                        homeSportsSection(sportsRow, LiveTvSportsHomePosition.AboveContinueWatching, homeSectionPadding)
                         homeContinueWatchingSections(
                             preferences = continueWatchingPreferences,
                             continueWatchingItems = continueWatchingItems,
@@ -1388,6 +1411,7 @@ fun HomeScreen(
                             onItemLongPress = onContinueWatchingLongPress,
                         disintegrationRequest = continueWatchingDisintegrationRequest,
                         )
+                        homeSportsSection(sportsRow, LiveTvSportsHomePosition.BelowContinueWatching, homeSectionPadding)
                         items(3, contentType = { HOME_SKELETON_ROW_CONTENT_TYPE }) {
                             HomeSkeletonRow(
                                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -1400,6 +1424,7 @@ fun HomeScreen(
                     // providers mean a source exists even if its sections are empty.
                     showNoSources && homeUiState.sections.isEmpty() &&
                         runnableCloudStreamProviders.isEmpty() -> {
+                        homeSportsSection(sportsRow, LiveTvSportsHomePosition.AboveContinueWatching, homeSectionPadding)
                         homeContinueWatchingSections(
                             preferences = continueWatchingPreferences,
                             continueWatchingItems = continueWatchingItems,
@@ -1413,6 +1438,7 @@ fun HomeScreen(
                             onItemLongPress = onContinueWatchingLongPress,
                         disintegrationRequest = continueWatchingDisintegrationRequest,
                         )
+                        homeSportsSection(sportsRow, LiveTvSportsHomePosition.BelowContinueWatching, homeSectionPadding)
                         item {
                             when {
                                 networkStatusUiState.isOfflineLike && addonManifestErrorMessage != null -> {
@@ -1455,6 +1481,7 @@ fun HomeScreen(
                     homeUiState.sections.isEmpty() && homeUiState.heroItems.isEmpty() &&
                         (!continueWatchingPreferences.isVisible || !hasContinueWatchingRows) &&
                         !hasRenderableCollectionRows -> {
+                        homeSportsSection(sportsRow, sportsRow.position, homeSectionPadding)
                         item {
                             val loadFailed = !homeUiState.errorMessage.isNullOrBlank()
                             if (networkStatusUiState.isOfflineLike && loadFailed) {
@@ -1493,6 +1520,7 @@ fun HomeScreen(
                     }
 
                     else -> {
+                        homeSportsSection(sportsRow, LiveTvSportsHomePosition.AboveContinueWatching, homeSectionPadding)
                         homeContinueWatchingSections(
                             preferences = continueWatchingPreferences,
                             continueWatchingItems = continueWatchingItems,
@@ -1506,6 +1534,9 @@ fun HomeScreen(
                             onItemLongPress = onContinueWatchingLongPress,
                         disintegrationRequest = continueWatchingDisintegrationRequest,
                         )
+                        homeSportsSection(sportsRow, LiveTvSportsHomePosition.BelowContinueWatching, homeSectionPadding)
+                        // Mew hook: opt-in Smart Shelf Composer.
+                        mewHomeSmartShelves(mewSmartShelves, homeSectionPadding, onPosterClick)
 
                         if (showCloudStreamEmptyCard) {
                             item(key = "mew_cloudstream_empty_card") {
@@ -1529,6 +1560,7 @@ fun HomeScreen(
                             }
                         }
 
+                        MewHomeRowOrder.firstCatalogKey = mewFirstRenderedCatalogKey(keyedEnabledHomeItems.filter { !it.value.isCollection && sectionsMap[it.value.key]?.items?.isNotEmpty() == true }.map { it.value.key }, orphanCloudStreamSections.map { it.value.key }) // Mew hook
                         keyedEnabledHomeItems.forEach { keyedSettingsItem ->
                             val settingsItem = keyedSettingsItem.value
                             if (settingsItem.isCollection) {
@@ -1603,7 +1635,25 @@ fun HomeScreen(
             }
         }
 
-        if (showCloudStreamFab) {
+        MewHomeStudioQuickButtonSlot(homeListState, homeUiState.sections, onPosterClick) // Mew hook
+        val mewRowSurfaces = mewHomeRowSurfacesActive() // Mew hook
+        if (mewStudioHeroPicked || mewRowSurfaces) com.nuvio.app.core.ui.MewStatusBarScrim(com.nuvio.app.core.ui.rememberMewStatusScrimVisible(homeListState).value, Modifier.align(Alignment.TopCenter)) // Mew hook: status-bar scrim (review X4, cycle 2: also with Mew rows)
+        if (showCloudStreamFab && mewStudioHeroPicked) { // Mew hook: Studio hero → header-lane source button
+            MewStudioHomeSourceChip(homeListState, cloudStreamPickerSelection.label, cloudStreamPickerSelection.checkedProviderId == null, runnableCloudStreamProviders.isNotEmpty(), homeUiState.isLoading && runnableCloudStreamProviders.isNotEmpty(), cloudStreamUpdateCount, { cloudStreamSheetOpen = true }, Modifier.align(Alignment.TopStart))
+        } else if (showCloudStreamFab && mewRowSurfaces) { // Mew hook: cycle 2 X6, floating FAB leaves on scroll-down
+            MewHidingHomeFab(cloudStreamFabScroll.visible, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = nativeBottomNavigationOverlayHeight + 16.dp)) {
+                CloudStreamHomeFab(
+                    selectionLabel = cloudStreamPickerSelection.label,
+                    isAllExtensions = cloudStreamPickerSelection.checkedProviderId == null,
+                    hasSources = runnableCloudStreamProviders.isNotEmpty(),
+                    expanded = true,
+                    isLoading = homeUiState.isLoading && runnableCloudStreamProviders.isNotEmpty(),
+                    updateCount = cloudStreamUpdateCount,
+                    onClick = { cloudStreamSheetOpen = true },
+                    copy = rememberCloudStreamHomeCopy(),
+                )
+            }
+        } else if (showCloudStreamFab) {
             // Floating CloudStream FAB, bottom-end above the native bottom navigation.
             // It collapses to its icon while Home scrolls down and expands again on
             // the way up (nextCloudStreamFabScrollState), staying tappable throughout.
@@ -1630,6 +1680,17 @@ fun HomeScreen(
                 onOpenSettings = onCloudStreamSettingsClick,
             )
         }
+    }
+}
+
+private fun LazyListScope.homeSportsSection(row: LiveTvSportsHomeRow, position: LiveTvSportsHomePosition, sectionPadding: Dp) {
+    if (!row.isVisible || row.position != position) return
+    item(key = HOME_SPORTS_SECTION_KEY, contentType = HOME_SPORTS_SECTION_KEY) {
+        LiveTvSportsHomeSection(
+            row = row,
+            sectionPadding = sectionPadding,
+            modifier = Modifier.padding(bottom = HomeContinueWatchingSectionBottomPadding),
+        )
     }
 }
 
@@ -1691,6 +1752,7 @@ private fun LazyListScope.homeContinueWatchingSections(
 private const val HOME_CATALOG_PREVIEW_LIMIT = 18
 private const val HOME_CONTINUE_WATCHING_SECTION_KEY = "home_continue_watching"
 private const val HOME_UPCOMING_SECTION_KEY = "home_upcoming"
+private const val HOME_SPORTS_SECTION_KEY = "home_sports"
 
 private const val HOME_CATALOG_ROW_CONTENT_TYPE = "home_catalog_row"
 private const val HOME_COLLECTION_ROW_CONTENT_TYPE = "home_collection_row"

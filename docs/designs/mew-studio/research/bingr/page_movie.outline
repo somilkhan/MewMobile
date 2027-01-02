@@ -1,0 +1,345 @@
+  <body  .
+    <div  .
+    <div  .flex flex-col min-h-screen bg-black text-white overflow-x-clip
+      <aside  .group/sidebar hidden md:flex flex-col justify-center fixed left-0 top-0 bottom-0 z-50 w-[80px] hover:w-[240px] has-[:focus-visible]:w-[240px] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
+        <div  .absolute left-0 top-0 bottom-0 w-[200px] bg-[linear-gradient(to_right,rgba(0,0,0,0.8)_0%,rgba(0,0,0,0.66)_18%,rgba(0,0,0,0.46)_36%,rgba(0,0,0,0.27)_54%,rgba(0,0,0,0.13)_70%,rgba(0,0,0,0.05)_85%,transparent_100%)] pointer-events-none z-[-2]
+        <div  .absolute left-0 top-0 bottom-0 w-[350px] lg:w-[450px] bg-gradient-to-r from-black/95 via-black/70 to-transparent opacity-0 group-hover/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:opacity-100 transition-opacity duration-500 pointer-events-none z-[-1]
+        <div  .absolute top-8 left-0 w-[80px] flex justify-center z-[60]
+          <a aria-label=Bingr home href=/home .relative flex items-center justify-center transition-transform hover:scale-110
+          <img alt=Bingr Logo ph=None cls=object-contain drop-shadow-lg>
+        <nav aria-label=Main .flex flex-col gap-0.5 py-10 w-full z-10
+          <a style=--i:0 href=/home .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Home"
+          <a style=--i:1 href=/explore .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Search"
+          <a style=--i:2 href=/tv .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "TV"
+          <a style=--i:3 href=/anime .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Anime"
+          <a style=--i:4 href=/movies .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-100 scale-y-100
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-white scale-125
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Movies"
+          <a style=--i:5 href=/arena .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Arena"
+          <a style=--i:6 href=/live-tv .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Sparks"
+          <a style=--i:7 href=/categories .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Categories"
+          <a style=--i:8 href=/space .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-7 h-7 -ml-0.5 overflow-hidden text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+              <span  .flex w-full h-full items-center justify-center rounded-full bg-white/10 text-white border border-transparent group-hover:border-white/50 transition-all
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "My Space"
+      <div  .md:hidden
+      <div  .relative w-full h-[70vh] lg:h-[85vh] min-h-[500px]
+        <div style=visibility: visible; opacity: 1; .z-0 overflow-hidden pointer-events-none bg-black fixed inset-x-0 top-0 w-full h-[70vh] lg:h-[85vh] min-h-[500px]
+        <img alt=Avengers: Doomsday ph=None cls=w-full h-full object-cover object-center md:object-right-top opacity-90>
+          <div  .absolute inset-0 z-40 hidden md:block w-[65%] bg-gradient-to-r from-black via-black/50 to-transparent pointer-events-none transition-opacity duration-1000 opacity-100
+          <div  .absolute inset-x-0 top-[34%] bottom-0 z-[15] md:hidden pointer-events-none transition-[opacity,visibility] backdrop-blur-[26px] backdrop-saturate-[1.35] backdrop-brightness-[0.62] [mask-image:linear-gradient(to_bottom,transparent_0%,rgba(0,0,0,0.35)_14%,rgba(0
+          <div style=height: 280px; .absolute inset-x-0 -bottom-px z-20 h-[180px] sm:h-[280px] will-change-[height] bg-[linear-gradient(to_top,#000_0%,rgba(0,0,0,0.9)_18%,rgba(0,0,0,0.66)_38%,rgba(0,0,0,0.4)_58%,rgba(0,0,0,0.16)_80%,transparent_100%)]
+          <div style=opacity: 0; .absolute inset-0 z-30 bg-black opacity-0 will-change-[opacity]
+        <div  .absolute inset-0 z-10 flex flex-col justify-end px-4 pb-12 md:pl-[100px] lg:pl-[140px] md:pb-24 pointer-events-none
+          <div  .max-w-2xl pointer-events-auto
+            <div style=transition: transform 560ms cubic-bezier(0.32, 0.72, 0, 1), opacity 560ms cubic-bezier(0.32, 0.72, 0, 1); transform: none; .origin-bottom-left will-change-transform opacity-100
+            <img alt=Avengers: Doomsday ph=None cls=max-h-[50px] md:max-h-[120px] max-w-[70%] md:max-w-full w-auto object-contain object-left drop-shadow-2xl mb-4 md:mb-6>
+            <div style=transition: transform 560ms cubic-bezier(0.32, 0.72, 0, 1), opacity 560ms cubic-bezier(0.32, 0.72, 0, 1); transform: none; opacity: 1; .will-change-transform
+              <div  .flex items-center flex-wrap gap-y-1 text-[13px] md:text-[16px] font-medium tracking-[-0.005em] text-white/90 mb-2.5 md:mb-4
+                <span  .flex items-center text-white font-semibold
+                  <span  .tabular-nums
+                    "6.5"
+                  <span  .mx-1.5 md:mx-2 text-white/40
+                    "•"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 md:mx-2 text-white/40
+                  "•"
+                <span  .tabular-nums
+                  "PG-13"
+                <span  .mx-1.5 md:mx-2 text-white/40
+                  "•"
+                <span  .tabular-nums
+                  "2h 32m"
+              <p  .text-[13.5px] md:text-[16px] text-white/65 md:text-white/70 leading-[1.5] md:leading-relaxed mb-3.5 md:mb-6 line-clamp-3 md:line-clamp-4 max-w-xl
+                "Beloved heroes from three distinct universes are set on a deadly collision course and face an existe"
+              <div  .flex items-center flex-wrap gap-y-1 text-[12.5px] md:text-[15px] font-semibold text-white/85 md:text-white/90 mb-4 md:mb-6
+                <span  .flex items-center
+                  <a href=/discover/movie?genre=878 .-my-1.5 py-1.5 outline-none transition-colors duration-150 hover:text-white focus-visible:underline focus-visible:underline-offset-4 md:text-white/80
+                    "Science Fiction"
+                <span  .flex items-center
+                  <span  .mx-1.5 md:mx-2 text-white/30 font-normal
+                    "|"
+                  <a href=/discover/movie?genre=28 .-my-1.5 py-1.5 outline-none transition-colors duration-150 hover:text-white focus-visible:underline focus-visible:underline-offset-4 md:text-white/80
+                    "Action"
+                <span  .flex items-center
+                  <span  .mx-1.5 md:mx-2 text-white/30 font-normal
+                    "|"
+                  <a href=/discover/movie?genre=12 .-my-1.5 py-1.5 outline-none transition-colors duration-150 hover:text-white focus-visible:underline focus-visible:underline-offset-4 md:text-white/80
+                    "Adventure"
+            <div  .flex items-center gap-3 md:gap-4 mt-1 md:mt-6
+              <a aria-label=Watch Now Avengers: Doomsday href=/watch/movie/1003596 .relative w-12 h-12 md:w-14 md:h-14 shrink-0 rounded-full bg-[#f9f9f9] text-black flex items-center justify-center transition-all duration-300 hover:bg-white active:scale-95 hover:shadow-[0_0_20px_rgba(255,255,255,0.5)] focus-visible:outline-none focus-visible:
+              <div  .hidden md:flex flex-col mr-2
+                <span  .text-white font-bold text-[17px] tracking-tight
+                  "Watch Now"
+                <span  .text-white/50 text-[13px] font-medium tracking-wide uppercase
+                  "Movie"
+              <div  .relative
+                <button aria-label=Add to watchlist .flex items-center justify-center w-12 h-12 md:w-[50px] md:h-[50px] backdrop-blur-md border rounded-full transition-all duration-200 hover:scale-105 active:scale-95 outline-none focus-visible:ring-2 focus-visible:ring-white/60 bg-white/10 hover:bg-white/20 bord
+              <button aria-label=Download .flex items-center justify-center gap-1.5 shrink-0 transition-all duration-200 w-12 h-12 md:w-[50px] md:h-[50px] rounded-full bg-white/10 text-white border border-white/10 backdrop-blur-md hover:bg-white/20 hover:scale-105 active:scale-95
+        <div  .absolute right-6 bottom-12 md:right-12 md:bottom-24 z-[60] flex items-center gap-3
+          <button aria-label=Play trailer .w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white transition-all duration-300 hover:scale-110 disabled:opacity-0 disabled:pointer-events-none
+      <main  .relative z-10 px-4 md:pl-[100px] lg:pl-[140px] md:pr-12 pt-8 pb-32 overflow-hidden
+        <div  .w-full pb-4 lg:pb-20
+          <section  .mt-14
+            <h2  .text-xl md:text-2xl font-semibold tracking-tight text-white mb-5
+              "Actors"
+            <div style=margin-inline:-8px;--bleed:16px .group/row relative max-md:!mx-[calc(var(--bleed)*-1)]
+              <div role=group aria-label=Actors style=padding-inline:8px;scroll-padding-inline:8px .flex overflow-x-auto scroll-smooth no-scrollbar overscroll-x-contain gap-3 pb-1 max-md:!px-[var(--bleed)] max-md:![scroll-padding-inline:var(--bleed)]
+                <a href=/person/3223 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Robert Downey Jr. ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Robert Downey Jr."
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Victor von Doom"
+                <a href=/person/16828 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Chris Evans ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Chris Evans"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Steve Rogers"
+                <a href=/person/74568 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Chris Hemsworth ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Chris Hemsworth"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Thor"
+                <a href=/person/1253360 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Pedro Pascal ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Pedro Pascal"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Reed Richards / Mr. Fantastic"
+                <a href=/person/22226 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Paul Rudd ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Paul Rudd"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Scott Lang / Ant-Man"
+                <a href=/person/53650 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Anthony Mackie ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Anthony Mackie"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Sam Wilson / Captain America"
+                <a href=/person/1373737 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Florence Pugh ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Florence Pugh"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Yelena Belova"
+                <a href=/person/556356 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Vanessa Kirby ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Vanessa Kirby"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Sue Storm / Invisible Woman"
+                <a href=/person/21042 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Ebon Moss-Bachrach ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Ebon Moss-Bachrach"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Ben Grimm / The Thing"
+                <a href=/person/38673 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Channing Tatum ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Channing Tatum"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Remy LaBeau / Gambit"
+                <a href=/person/1489211 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Simu Liu ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Simu Liu"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Shang-Chi"
+                <a href=/person/11006 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=James Marsden ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "James Marsden"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Scott Summers / Cyclops"
+                <a href=/person/1597365 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Joseph Quinn ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Joseph Quinn"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Johnny Storm / Human Torch"
+                <a href=/person/60898 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Sebastian Stan ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Sebastian Stan"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Bucky Barnes / Winter Soldier"
+                <a href=/person/35029 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=David Harbour ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "David Harbour"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Alexei Shostakov / Red Guardian"
+                <a href=/person/1327 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Ian McKellen ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Ian McKellen"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Erik Lehnsherr / Magneto"
+                <a href=/person/2387 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Patrick Stewart ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Patrick Stewart"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Professor Charles Xavier / Professor X"
+                <a href=/person/986808 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Wyatt Russell ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Wyatt Russell"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "John Walker"
+                <a href=/person/39459 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Hayley Atwell ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Hayley Atwell"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Peggy Carter"
+                <a href=/person/91606 .group shrink-0 w-[112px] sm:w-[128px] md:w-[140px] outline-none
+                  <article  .
+                    <div  .relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-white/[0.06] bg-white/[0.04] transition-colors duration-200 group-hover:border-white/40 group-focus-visible:border-white/60
+                    <img alt=Tom Hiddleston ph=None cls=absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]>
+                    <div  .mt-2 min-w-0
+                      <p  .text-[13px] md:text-sm font-medium leading-tight text-white line-clamp-1 transition-colors group-hover:text-white/80
+                        "Tom Hiddleston"
+                      <p  .mt-0.5 text-xs leading-snug text-white/50 line-clamp-1
+                        "Loki"
+          <section  .mt-14 relative w-full min-h-[200px] md:min-h-[250px] rounded-2xl overflow-hidden flex flex-col justify-center group shadow-xl shadow-black/50
+          <img alt= ph=None cls=absolute inset-0 w-full h-full object-cover object-center opacity-80 group-hover:scale-[1.03] transition-transform duration-700 ease-out>
+            <div  .absolute inset-0 bg-gradient-to-r from-black/90 via-black/50 to-transparent
+            <div  .relative z-10 px-6 md:px-10 w-full max-w-3xl
+              <h2  .text-xl md:text-3xl font-bold tracking-tight text-white mb-3 md:mb-4 drop-shadow-md
+                "Part of the"
+                "The Avengers Collection"
+              <a href=/collection/86311 .inline-flex items-center justify-center bg-white/20 hover:bg-white/30 text-white font-medium py-2 px-4 md:px-6 rounded-lg w-max backdrop-blur-md transition-colors text-xs md:text-sm border border-white/10
+                "View The Collection"
+      <div style=animation:fx-dim 780ms linear forwards .pointer-events-none fixed inset-0 z-[80] bg-black/45
+      <canvas  .pointer-events-none fixed inset-0 z-[81] h-full w-full
+      <style  .
+        "@keyframes fx-dim{0%{opacity:0}8%,80%{opacity:1}to{opacity:0}}"
+      <footer  .site-footer w-full bg-black text-white/50 py-6 px-6 md:pl-[80px] lg:pl-[100px] mt-auto relative z-10
+        <div  .w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent mb-5
+        <div  .flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-12 pr-0 md:pr-14
+          <p  .text-[11px] leading-[1.7] text-white/40 max-w-xl
+            "Bingr does not host, upload, or store any files. Titles shown here are indexed automatically from pu"
+          <div  .shrink-0 md:text-right
+            <p  .text-[11px] text-white/40
+              "©"
+              "2026"
+              "Bingr"
+              "· v"
+              "2.0.0"
+            <nav aria-label=Legal .mt-1.5 flex flex-wrap gap-x-2.5 text-[11px] text-white/40 md:justify-end
+              <a href=/help .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Get help"
+              <a href=/legal/terms .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Terms"
+              <a href=/legal/privacy .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Privacy"
+              <a href=/legal/dmca .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "DMCA"
+              <a href=https://bingr.fans .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Official domains"
+              <a href=https://vidly.pro .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "API"
+        <button aria-label=Back to top .hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 w-9 h-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white/70 hover:text-white transition-colors duration-200
+      <button aria-label=Back to top .fixed bottom-24 right-4 z-[45] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#141419]/90 text-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.45)] outline-none will-change-[opacity,translate,scale] md:bottom-8 md:right-8 transitio
+      <button aria-label=Open chat .fixed bottom-[152px] right-4 z-[45] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#141419]/90 text-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.45)] outline-none md:bottom-[88px] md:right-8 transition-[opacity,transform,backgro
+    <div role=status .pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-[120] flex justify-center px-4 md:bottom-8
+    <div  .psb-track
+      <div style=height: 128.166px; transform: translateY(0px); .psb-thumb
+    <next-route-announcer style=position: absolute; .

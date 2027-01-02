@@ -3,6 +3,7 @@ package com.nuvio.app.features.home.components
 // Mew-only hero (poster art, streaming showcase, glass rail, CTA buttons).
 // Upstream HomeHeroSection.kt is kept verbatim; HomeScreen picks this via a `// Mew hook`.
 
+import com.nuvio.app.core.ui.mewPreviewImageModel
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloatAsState
@@ -55,7 +56,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +67,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.features.details.MetaScreenSettingsRepository
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.clip
@@ -76,6 +80,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -290,7 +296,8 @@ internal fun MewHomeHeroSection(
         val density = LocalDensity.current
         val heroWidthPx = with(density) { maxWidth.toPx() }.coerceAtLeast(1f)
         val heroHeightPx = with(density) { activeHeroHeight.toPx() }
-        val scrollOffsetPx by remember(listState, heroHeightPx) {
+        // Mew perf: scroll offset is only read inside draw-phase lambdas (motion AUDIT #2).
+        val scrollOffsetState = remember(listState, heroHeightPx) {
             derivedStateOf {
                 when {
                     listState == null -> 0f
@@ -299,8 +306,15 @@ internal fun MewHomeHeroSection(
                 }
             }
         }
-        val heroScrollScale = heroBackgroundScrollScale(scrollOffsetPx)
-        val heroScrollTranslationY = heroBackgroundScrollTranslationY(scrollOffsetPx)
+        val heroScrollScale: () -> Float = remember(scrollOffsetState) {
+            { heroBackgroundScrollScale(scrollOffsetState.value) }
+        }
+        val heroScrollTranslationY: () -> Float = remember(scrollOffsetState) {
+            { heroBackgroundScrollTranslationY(scrollOffsetState.value) }
+        }
+        val showcaseVideoPreviewActive by remember(scrollOffsetState, heroHeightPx) {
+            derivedStateOf { scrollOffsetState.value < heroHeightPx * 0.74f }
+        }
         val displayPage by remember(pagerState, items.size) {
             derivedStateOf {
                 val targetPage = if (pagerState.isScrollInProgress) {
@@ -311,31 +325,19 @@ internal fun MewHomeHeroSection(
                 targetPage.coerceIn(items.indices)
             }
         }
-        val visiblePages = listOf(
-            (pagerState.currentPage - 1).coerceIn(items.indices),
-            pagerState.currentPage.coerceIn(items.indices),
-            (pagerState.currentPage + 1).coerceIn(items.indices),
-        ).distinct()
-            .mapNotNull { index ->
-                val pageOffset = heroPageOffset(pagerState, index)
-                val visibility = (1f - abs(pageOffset)).coerceIn(0f, 1f)
-                if (visibility <= 0.001f) {
-                    null
-                } else {
-                    MewHeroPageLayer(
-                        page = index,
-                        visibility = visibility,
-                        offset = pageOffset,
-                    )
-                }
+        // Mew perf: the layer set only changes when a page crosses the visibility threshold; per-frame
+        // visibility/offset are read in graphicsLayer/placement lambdas (motion AUDIT #3).
+        val visiblePages by remember(pagerState, items.size) {
+            derivedStateOf {
+                listOf(
+                    (pagerState.currentPage - 1).coerceIn(items.indices),
+                    pagerState.currentPage.coerceIn(items.indices),
+                    (pagerState.currentPage + 1).coerceIn(items.indices),
+                ).distinct()
+                    .filter { index -> heroPageVisibility(pagerState, index) > 0.001f }
             }
-            .sortedBy(MewHeroPageLayer::visibility)
+        }
         val currentItem = items[displayPage]
-        val defaultActiveItem = visiblePages
-            .lastOrNull()
-            ?.page
-            ?.let(items::get)
-            ?: currentItem
         val currentItemKey = currentItem.stableKey()
         val currentVisibleDetailMeta = detailMetas[currentItemKey]
             ?: remember(itemKeys, metadataRefreshKey, currentItemKey) {
@@ -427,7 +429,8 @@ internal fun MewHomeHeroSection(
                 }
             }
         }
-        val cinematicPulse = if (motionPreviewEnabled) {
+        // Mew perf: keep the Ken Burns value as State and read it only in graphicsLayer (motion AUDIT #1).
+        val cinematicPulseState: State<Float> = if (motionPreviewEnabled) {
             val cinematicMotion = rememberInfiniteTransition(label = "heroCinematicMotion")
             cinematicMotion.animateFloat(
                 initialValue = 0f,
@@ -437,10 +440,11 @@ internal fun MewHomeHeroSection(
                     repeatMode = RepeatMode.Reverse,
                 ),
                 label = "heroCinematicPulse",
-            ).value
+            )
         } else {
-            0.5f
+            remember { mutableFloatStateOf(0.5f) }
         }
+        val cinematicPulse: () -> Float = remember(cinematicPulseState) { { cinematicPulseState.value } }
 
         Box(
             modifier = Modifier
@@ -500,7 +504,7 @@ internal fun MewHomeHeroSection(
                             stretchPx = stretchPx,
                             videoPreviewEnabled = streamingShowcaseVideoPreviewEnabled,
                             videoPreviewSoundEnabled = streamingShowcaseVideoPreviewSoundEnabled,
-                            videoPreviewActive = scrollOffsetPx < heroHeightPx * 0.74f,
+                            videoPreviewActive = showcaseVideoPreviewActive,
                             heroDisplayMode = effectiveHeroDisplayMode,
                             compactMetadata = compactMetadata,
                             ratingsAboveMetadata = ratingsAboveMetadata,
@@ -522,40 +526,46 @@ internal fun MewHomeHeroSection(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         val motionVisibility = if (motionPreviewEnabled) 1f else 0f
-                        val motionPulse = if (motionPreviewEnabled) cinematicPulse else 0.5f
-                        visiblePages.forEach { layer ->
-                            val layerItem = items[layer.page]
+                        val motionPulse = if (motionPreviewEnabled) cinematicPulse else HeroStaticMotionPulse
+                        // Mew fix: zIndex-ordered artwork layers live in their own Box so they stay under the gradients and title/CTA.
+                        Box(modifier = Modifier.fillMaxSize()) {
+                        visiblePages.forEach { layerPage ->
+                            val layerItem = items[layerPage]
                             val layerItemKey = layerItem.stableKey()
                             val layerDetailMeta = detailMetas[layerItemKey]
                                 ?: MetaDetailsRepository.peek(type = layerItem.type, id = layerItem.id)
                             AsyncImage(
                                 onError = HighResArtwork::onLoadError,
-                                model = layerItem.heroArtworkUrl(
-                                    source = currentArtworkSource,
-                                    detailMeta = layerDetailMeta,
-                                    allowPreviewFallback = true,
+                                model = mewPreviewImageModel(
+                                    layerItem.heroArtworkUrl(
+                                        source = currentArtworkSource,
+                                        detailMeta = layerDetailMeta,
+                                        allowPreviewFallback = true,
+                                    ),
                                 ),
-                                contentDescription = layerItem.name,
+                                contentDescription = null, // Mew a11y: backdrop is decorative; the title/logo node carries the name
                                 modifier = Modifier
                                     .fillMaxSize()
+                                    .heroPageLayerZIndex(pagerState, layerPage)
                                     .heroStretchZoom(stretchPx)
                                     .graphicsLayer {
-                                        alpha = layer.visibility
+                                        val layerOffset = heroPageOffset(pagerState, layerPage)
+                                        alpha = (1f - abs(layerOffset)).coerceIn(0f, 1f)
                                         translationX =
-                                            -layer.offset * heroWidthPx * HERO_BACKGROUND_PARALLAX +
-                                                ((motionPulse - 0.5f) *
+                                            -layerOffset * heroWidthPx * HERO_BACKGROUND_PARALLAX +
+                                                ((motionPulse() - 0.5f) *
                                                     HERO_CINEMATIC_PAN_PX *
                                                     motionVisibility)
                                         val cinematicScale =
-                                            1f + (HERO_CINEMATIC_SCALE * motionPulse * motionVisibility)
+                                            1f + (HERO_CINEMATIC_SCALE * motionPulse() * motionVisibility)
                                         val backgroundScale =
-                                            HERO_BACKGROUND_SCALE * heroScrollScale * cinematicScale
+                                            HERO_BACKGROUND_SCALE * heroScrollScale() * cinematicScale
                                         val refreshScaleX = homeHeroRefreshScaleX(heroRefreshProgress)
                                         val refreshScaleY = homeHeroRefreshScaleY(heroRefreshProgress)
                                         val verticalBleedPx =
                                             ((backgroundScale - 1f).coerceAtLeast(0f) * heroHeightPx) / 2f
                                         translationY =
-                                            heroScrollTranslationY.coerceIn(-verticalBleedPx, verticalBleedPx) +
+                                            heroScrollTranslationY().coerceIn(-verticalBleedPx, verticalBleedPx) +
                                                 homeHeroRefreshTranslationY(heroRefreshProgress)
                                         scaleX = backgroundScale * refreshScaleX
                                         scaleY = backgroundScale * refreshScaleY
@@ -564,6 +574,7 @@ internal fun MewHomeHeroSection(
                                 contentScale = ContentScale.Crop,
                             )
                         }
+                        } // own Box: layer zIndex must not lift artwork above the overlays/content
 
                         Box(
                             modifier = Modifier
@@ -607,17 +618,20 @@ internal fun MewHomeHeroSection(
                                     .widthIn(max = layout.contentMaxWidth),
                                 contentAlignment = if (layout.isTablet) Alignment.CenterStart else Alignment.Center,
                             ) {
-                                visiblePages.forEach { layer ->
-                                    val layerItem = items[layer.page]
+                                visiblePages.forEach { layerPage ->
+                                    val layerItem = items[layerPage]
                                     val layerItemKey = layerItem.stableKey()
                                     val layerDetailMeta = detailMetas[layerItemKey]
                                         ?: MetaDetailsRepository.peek(type = layerItem.type, id = layerItem.id)
                                     Box(
-                                        modifier = Modifier.graphicsLayer {
-                                            alpha = layer.visibility
-                                            translationX =
-                                                -layer.offset * heroWidthPx * HERO_CONTENT_PARALLAX
-                                        },
+                                        modifier = Modifier
+                                            .heroPageLayerZIndex(pagerState, layerPage)
+                                            .graphicsLayer {
+                                                val layerOffset = heroPageOffset(pagerState, layerPage)
+                                                alpha = (1f - abs(layerOffset)).coerceIn(0f, 1f)
+                                                translationX =
+                                                    -layerOffset * heroWidthPx * HERO_CONTENT_PARALLAX
+                                            },
                                     ) {
                                         HeroContentBlock(
                                             item = layerItem,
@@ -640,7 +654,14 @@ internal fun MewHomeHeroSection(
                                 HeroCtaButton(
                                     text = stringResource(Res.string.home_view_details),
                                     enabled = onItemClick != null,
-                                    onClick = { onItemClick?.invoke(defaultActiveItem) },
+                                    onClick = {
+                                        val activeItem = visiblePages
+                                            .sortedBy { page -> heroPageVisibility(pagerState, page) }
+                                            .lastOrNull()
+                                            ?.let(items::get)
+                                            ?: items[displayPage]
+                                        onItemClick?.invoke(activeItem)
+                                    },
                                 )
                             }
 
@@ -652,7 +673,7 @@ internal fun MewHomeHeroSection(
                                 ) {
                                     items.forEachIndexed { index, _ ->
                                         HeroPageIndicator(
-                                            activeFraction = heroPageVisibility(pagerState, index),
+                                            activeFraction = { heroPageVisibility(pagerState, index) },
                                             onClick = {
                                                 coroutineScope.launch {
                                                     pagerState.animateScrollToPage(index)
@@ -682,11 +703,21 @@ private data class PosterHeroRatingItem(
     val accent: Color,
 )
 
-private data class MewHeroPageLayer(
-    val page: Int,
-    val visibility: Float,
-    val offset: Float,
-)
+private val HeroStaticMotionPulse: () -> Float = { 0.5f }
+
+/**
+ * Orders cross-fading hero layers by their live visibility (most visible on top) in the placement
+ * phase, so a pager swipe never recomposes the hero.
+ */
+private fun Modifier.heroPageLayerZIndex(
+    pagerState: PagerState,
+    page: Int,
+): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints)
+    layout(placeable.width, placeable.height) {
+        placeable.place(0, 0, zIndex = heroPageVisibility(pagerState, page))
+    }
+}
 
 private fun heroPageOffset(
     pagerState: PagerState,
@@ -825,9 +856,9 @@ private fun StreamingShowcaseHeroPage(
     artworkUrl: String?,
     layout: HomeHeroLayout,
     motionPreviewEnabled: Boolean,
-    cinematicPulse: Float,
-    heroScrollScale: Float,
-    heroScrollTranslationY: Float,
+    cinematicPulse: () -> Float,
+    heroScrollScale: () -> Float,
+    heroScrollTranslationY: () -> Float,
     heroHeightPx: Float,
     refreshProgress: Float,
     stretchPx: () -> Float,
@@ -851,7 +882,7 @@ private fun StreamingShowcaseHeroPage(
     isSaved: Boolean,
 ) {
     val motionVisibility = if (motionPreviewEnabled) 1f else 0f
-    val motionPulse = if (motionPreviewEnabled) cinematicPulse else 0.5f
+    val motionPulse = if (motionPreviewEnabled) cinematicPulse else HeroStaticMotionPulse
     val preferOriginalTitle = shouldPreferOriginalTmdbHeroTitle()
     val title = selectHomeHeroDisplayTitle(
         itemTitle = item.name,
@@ -866,7 +897,7 @@ private fun StreamingShowcaseHeroPage(
     var logoLoadError by remember(item.type, item.id, logoUrl) {
         mutableStateOf(false)
     }
-    val displayType = detailMeta?.type?.takeIf { it.isNotBlank() } ?: item.type
+    val displayType = mewTrustedHeroType(item.type, item.id, detailMeta?.type)
     val displayGenres = detailMeta?.genres
         .orEmpty()
         .map(String::trim)
@@ -903,7 +934,7 @@ private fun StreamingShowcaseHeroPage(
     }
     val awardLabel = detailMeta?.awards?.trim()?.takeIf { it.isNotBlank() }
     val runtimeLabel = formatRuntimeForDisplay(detailMeta?.runtime)
-    val ageRatingLabel = detailMeta?.ageRating?.trim()?.takeIf { it.isNotBlank() }
+    val ageRatingLabel = com.nuvio.app.features.details.mew.mewCertificationOrNull(detailMeta?.ageRating) // X8
     val seasonCountLabel = heroSeasonCountLabel(detailMeta)
     val detailsAction = onItemClick ?: onPlayClick
     val videoPreviewSupported = AppFeaturePolicy.heroTrailerPlaybackSupported &&
@@ -1032,19 +1063,19 @@ private fun StreamingShowcaseHeroPage(
     ) {
         AsyncImage(
             onError = HighResArtwork::onLoadError,
-            model = artworkUrl,
-            contentDescription = title,
+            model = mewPreviewImageModel(artworkUrl),
+            contentDescription = null, // Mew a11y: backdrop is decorative; the title/logo node carries the name
             modifier = Modifier
                 .fillMaxSize()
                 .heroStretchZoom(stretchPx)
                 .graphicsLayer {
-                    translationX = ((motionPulse - 0.5f) * HERO_CINEMATIC_PAN_PX * motionVisibility)
-                    val cinematicScale = 1f + (HERO_CINEMATIC_SCALE * motionPulse * motionVisibility)
-                    val backgroundScale = 1.05f * heroScrollScale * cinematicScale
+                    translationX = ((motionPulse() - 0.5f) * HERO_CINEMATIC_PAN_PX * motionVisibility)
+                    val cinematicScale = 1f + (HERO_CINEMATIC_SCALE * motionPulse() * motionVisibility)
+                    val backgroundScale = 1.05f * heroScrollScale() * cinematicScale
                     val refreshScaleX = homeHeroRefreshScaleX(refreshProgress)
                     val refreshScaleY = homeHeroRefreshScaleY(refreshProgress)
                     val verticalBleedPx = ((backgroundScale - 1f).coerceAtLeast(0f) * heroHeightPx) / 2f
-                    translationY = heroScrollTranslationY.coerceIn(-verticalBleedPx, verticalBleedPx) +
+                    translationY = heroScrollTranslationY().coerceIn(-verticalBleedPx, verticalBleedPx) +
                         homeHeroRefreshTranslationY(refreshProgress)
                     scaleX = backgroundScale * refreshScaleX
                     scaleY = backgroundScale * refreshScaleY
@@ -1160,7 +1191,7 @@ private fun StreamingShowcaseHeroPage(
                     contentAlignment = Alignment.CenterStart,
                 ) {
                     AsyncImage(
-                        model = logoUrl,
+                        model = mewPreviewImageModel(logoUrl),
                         contentDescription = null,
                         modifier = Modifier
                             .matchParentSize()
@@ -1174,7 +1205,7 @@ private fun StreamingShowcaseHeroPage(
                         colorFilter = ColorFilter.tint(Color.White),
                     )
                     AsyncImage(
-                        model = logoUrl,
+                        model = mewPreviewImageModel(logoUrl),
                         contentDescription = title,
                         modifier = Modifier.matchParentSize(),
                         alignment = Alignment.CenterStart,
@@ -1926,9 +1957,9 @@ private fun PosterArtHeroPage(
     artworkUrl: String?,
     layout: HomeHeroLayout,
     motionPreviewEnabled: Boolean,
-    cinematicPulse: Float,
-    heroScrollScale: Float,
-    heroScrollTranslationY: Float,
+    cinematicPulse: () -> Float,
+    heroScrollScale: () -> Float,
+    heroScrollTranslationY: () -> Float,
     heroHeightPx: Float,
     refreshProgress: Float,
     stretchPx: () -> Float,
@@ -1944,7 +1975,7 @@ private fun PosterArtHeroPage(
     isSaved: Boolean,
 ) {
     val motionVisibility = if (motionPreviewEnabled) 1f else 0f
-    val motionPulse = if (motionPreviewEnabled) cinematicPulse else 0.5f
+    val motionPulse = if (motionPreviewEnabled) cinematicPulse else HeroStaticMotionPulse
     val preferOriginalTitle = shouldPreferOriginalTmdbHeroTitle()
     val title = selectHomeHeroDisplayTitle(
         itemTitle = item.name,
@@ -1959,7 +1990,7 @@ private fun PosterArtHeroPage(
     var logoLoadError by remember(item.type, item.id, logoUrl) {
         mutableStateOf(false)
     }
-    val displayType = detailMeta?.type?.takeIf { it.isNotBlank() } ?: item.type
+    val displayType = mewTrustedHeroType(item.type, item.id, detailMeta?.type)
     val displayGenres = detailMeta?.genres
         .orEmpty()
         .map(String::trim)
@@ -1972,7 +2003,7 @@ private fun PosterArtHeroPage(
         .take(1)
     val displayRelease = detailMeta?.releaseInfo?.takeIf { it.isNotBlank() } ?: item.releaseInfo
     val runtimeLabel = formatRuntimeForDisplay(detailMeta?.runtime)
-    val ageRatingLabel = detailMeta?.ageRating?.trim()?.takeIf { it.isNotBlank() }
+    val ageRatingLabel = com.nuvio.app.features.details.mew.mewCertificationOrNull(detailMeta?.ageRating) // X8
     val seasonCountLabel = heroSeasonCountLabel(detailMeta)
     val metadataLine = buildList {
         addAll(displayGenres)
@@ -2050,19 +2081,19 @@ private fun PosterArtHeroPage(
     ) {
         AsyncImage(
             onError = HighResArtwork::onLoadError,
-            model = artworkUrl,
-            contentDescription = title,
+            model = mewPreviewImageModel(artworkUrl),
+            contentDescription = null, // Mew a11y: backdrop is decorative; the title/logo node carries the name
             modifier = Modifier
                 .fillMaxSize()
                 .heroStretchZoom(stretchPx)
                 .graphicsLayer {
-                    translationX = ((motionPulse - 0.5f) * HERO_CINEMATIC_PAN_PX * motionVisibility)
-                    val cinematicScale = 1f + (HERO_CINEMATIC_SCALE * motionPulse * motionVisibility)
-                    val backgroundScale = 1.03f * heroScrollScale * cinematicScale
+                    translationX = ((motionPulse() - 0.5f) * HERO_CINEMATIC_PAN_PX * motionVisibility)
+                    val cinematicScale = 1f + (HERO_CINEMATIC_SCALE * motionPulse() * motionVisibility)
+                    val backgroundScale = 1.03f * heroScrollScale() * cinematicScale
                     val refreshScaleX = homeHeroRefreshScaleX(refreshProgress)
                     val refreshScaleY = homeHeroRefreshScaleY(refreshProgress)
                     val verticalBleedPx = ((backgroundScale - 1f).coerceAtLeast(0f) * heroHeightPx) / 2f
-                    translationY = heroScrollTranslationY.coerceIn(-verticalBleedPx, verticalBleedPx) +
+                    translationY = heroScrollTranslationY().coerceIn(-verticalBleedPx, verticalBleedPx) +
                         homeHeroRefreshTranslationY(refreshProgress)
                     scaleX = backgroundScale * refreshScaleX
                     scaleY = backgroundScale * refreshScaleY
@@ -2125,7 +2156,7 @@ private fun PosterArtHeroPage(
         ) {
             if (logoUrl != null && !logoLoadError) {
                 AsyncImage(
-                    model = logoUrl,
+                    model = mewPreviewImageModel(logoUrl),
                     contentDescription = title,
                     modifier = Modifier
                         .fillMaxWidth(if (layout.isTablet) 0.58f else 0.86f)
@@ -2235,7 +2266,7 @@ private fun PosterArtHeroPage(
 private fun PosterHeroMotionPreviewLayer(
     previewImageUrl: String?,
     alpha: Float,
-    motionPulse: Float,
+    motionPulse: () -> Float,
     refreshProgress: Float,
     stretchPx: () -> Float,
 ) {
@@ -2248,17 +2279,18 @@ private fun PosterHeroMotionPreviewLayer(
     ) {
         AsyncImage(
             onError = HighResArtwork::onLoadError,
-            model = previewImageUrl,
+            model = mewPreviewImageModel(previewImageUrl),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxSize()
                 .heroStretchZoom(stretchPx)
                 .graphicsLayer {
-                    val previewScale = 1.10f + (0.045f * motionPulse)
+                    val pulse = motionPulse()
+                    val previewScale = 1.10f + (0.045f * pulse)
                     scaleX = previewScale * homeHeroRefreshScaleX(refreshProgress)
                     scaleY = previewScale * homeHeroRefreshScaleY(refreshProgress)
-                    translationX = (0.5f - motionPulse) * 26f
-                    translationY = (motionPulse - 0.5f) * 18f +
+                    translationX = (0.5f - pulse) * 26f
+                    translationY = (pulse - 0.5f) * 18f +
                         homeHeroRefreshTranslationY(refreshProgress)
                     this.alpha = 0.38f
                 },
@@ -2413,7 +2445,7 @@ private fun HeroContentBlock(
     var logoLoadError by remember(item.type, item.id, logoUrl) {
         mutableStateOf(false)
     }
-    val displayType = detailMeta?.type?.takeIf { it.isNotBlank() } ?: item.type
+    val displayType = mewTrustedHeroType(item.type, item.id, detailMeta?.type)
     val detailGenres = detailMeta?.genres
         .orEmpty()
         .map(String::trim)
@@ -2448,7 +2480,7 @@ private fun HeroContentBlock(
         NuvioHeroDisplayMode.InfoRich -> 5
     }
     val heroMetaItems = buildList {
-        add(HeroMetaItem(text = displayTypeLabel, emphasized = true))
+        displayTypeLabel.takeIf { it.isNotBlank() }?.let { add(HeroMetaItem(text = it, emphasized = true)) }
         displayGenres.forEach { genre ->
             add(HeroMetaItem(text = genre))
         }
@@ -2472,11 +2504,18 @@ private fun HeroContentBlock(
         NuvioHeroDisplayMode.Balanced -> if (compactMetadata) 0.12f else 0.16f
         NuvioHeroDisplayMode.InfoRich -> 0.18f
     }
-    val ratings = remember(showRatings, detailMeta?.externalRatings, fallbackImdbRating, layout.isTablet) {
+    val metaScreenSettings by remember {
+        MetaScreenSettingsRepository.ensureLoaded()
+        MetaScreenSettingsRepository.uiState
+    }.collectAsStateWithLifecycle()
+    // IMDb lives in the meta rows (like upstream) unless MDBList ratings fill the rail; never both.
+    val metaRowsShowImdb = !originalNuvioHeroBannerEnabled && metaScreenSettings.showOverallRatings &&
+        (!showRatings || detailMeta?.externalRatings.isNullOrEmpty())
+    val ratings = remember(showRatings, detailMeta?.externalRatings, fallbackImdbRating, layout.isTablet, metaRowsShowImdb) {
         if (showRatings) {
             buildStreamingShowcaseRatings(
                 externalRatings = detailMeta?.externalRatings.orEmpty(),
-                fallbackImdbRating = fallbackImdbRating,
+                fallbackImdbRating = fallbackImdbRating.takeUnless { metaRowsShowImdb },
                 maxItems = if (layout.isTablet) 8 else 6,
             )
         } else {
@@ -2516,7 +2555,7 @@ private fun HeroContentBlock(
             )
             if (logoUrl != null && !logoLoadError) {
                 AsyncImage(
-                    model = logoUrl,
+                    model = mewPreviewImageModel(logoUrl),
                     contentDescription = item.name,
                     modifier = Modifier
                         .fillMaxWidth(layout.logoWidthFraction)
@@ -2567,12 +2606,35 @@ private fun HeroContentBlock(
                 )
             }
         } else {
-            HeroMetaGlassRail(
-                items = heroMetaItems,
-                layout = layout,
-                heroDisplayMode = heroDisplayMode,
-                compact = compactMetadata,
-            )
+            // Owner parity (2027-01): the Default banner uses upstream's HomeHeroMetaRows (type · genre ·
+            // runtime · year, then [age | status] · IMDb · language) on the enriched hero item. Mew-only
+            // extras (second genre, season count) stay behind Compact hero metadata = off.
+            val rowsItem = mewDefaultHeroRowsItem(item, detailMeta, displayType, displayGenres, displayRelease, rawImdbRating)
+            if (displayType.isNotBlank()) {
+                HomeHeroMetaRows(
+                    item = rowsItem,
+                    isTablet = layout.isTablet,
+                    showImdbRating = metaRowsShowImdb,
+                    showMdbListRatings = false,
+                    mewRowOneExtra = mewDefaultHeroRowOneSeasons(compactMetadata, seasonCountLabel),
+                )
+            } else {
+                // Type not known yet (CloudStream item before its details load): upstream's rows always lead
+                // with the type, so print the known facts without it instead of guessing "Movie".
+                val facts = mewUntypedHeroFacts(rowsItem, showImdb = metaRowsShowImdb)
+                if (facts.isNotEmpty()) {
+                    Text(
+                        text = facts.joinToString(" · "),
+                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = if (layout.isTablet) TextAlign.Start else TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
 
         if (!showRatingsAboveMetadata && ratings.isNotEmpty()) {
@@ -2856,27 +2918,78 @@ private suspend fun MetaDetails.withHeroMetadataFallback(item: MetaPreview): Met
         ?.toDoubleOrNull()
         ?.let { it > 0.0 } != true &&
         externalRatings.none { rating -> rating.source.equals(PROVIDER_IMDB, ignoreCase = true) && rating.value > 0.0 }
-    if (!needsOverview && !needsRating) return this
+    // Owner parity (review cycle 2): Default's second row is [age | STATUS] · IMDb · LANGUAGE, and an ended
+    // series prints "first–last". The add-on meta often lacks status/language/lastAirDate, so the TMDB
+    // enrichment fills them when TMDB "details" enrichment is on (the existing metadata setting).
+    val needsFacts = status.isNullOrBlank() || language.isNullOrBlank() ||
+        (lastAirDate.isNullOrBlank() && mewHeroKindIsSeries(type))
 
     TmdbSettingsRepository.ensureLoaded()
     val tmdbSettings = TmdbSettingsRepository.snapshot()
-    if (tmdbSettings.apiKey.isBlank()) return this
+    val fillFacts = needsFacts && tmdbSettings.useDetails
+    if (!needsOverview && !needsRating && !fillFacts) return this
+    if (tmdbSettings.apiKey.isBlank()) return also { it.logMissingHeroFacts(item, "no TMDB key") }
 
     val heroSettings = tmdbSettings.copy(
         enabled = true,
         useBasicInfo = true,
+        useDetails = fillFacts,
     )
 
-    return withTimeoutOrNull(HERO_TMDB_OVERVIEW_TIMEOUT_MS) {
+    val enriched = withTimeoutOrNull(HERO_TMDB_OVERVIEW_TIMEOUT_MS) {
         TmdbMetadataService.enrichMeta(
             meta = this@withHeroMetadataFallback,
             fallbackItemId = item.id,
             settings = heroSettings,
         )
-    }?.takeIf { enriched ->
-        (needsOverview && !enriched.description.isNullOrBlank()) ||
-            (needsRating && enriched.imdbRating?.toDoubleOrNull()?.let { it > 0.0 } == true)
-    } ?: this
+    } ?: return also { it.logMissingHeroFacts(item, "TMDB timeout or no match") }
+    return mewMergeHeroFallback(
+        base = this,
+        enriched = enriched,
+        needsOverview = needsOverview,
+        needsRating = needsRating,
+        fillFacts = fillFacts,
+    ).also { it.logMissingHeroFacts(item, "after TMDB") }
+}
+
+private val mewHeroFactsLog = co.touchlab.kermit.Logger.withTag("MewHeroFacts")
+
+/** One logcat line per hero item whose source has no status or language, so a missing fact is provable. */
+private fun MetaDetails.logMissingHeroFacts(item: MetaPreview, stage: String) {
+    if (!status.isNullOrBlank() && !language.isNullOrBlank()) return
+    val source = if (parseCloudStreamRouteId(item.id) != null) "cloudstream" else "addon"
+    mewHeroFactsLog.i {
+        "source lacks facts title=\"${item.name}\" source=$source stage=$stage " +
+            "status=${status ?: "missing"} language=${language ?: "missing"} lastAirDate=${lastAirDate ?: "missing"}"
+    }
+}
+
+private fun mewHeroKindIsSeries(type: String?): Boolean =
+    type?.trim()?.lowercase() in setOf("series", "tv", "show", "tvseries", "anime")
+
+/**
+ * The hero keeps its own values and takes from the TMDB enrichment only what it was missing: overview and
+ * IMDb score (as before), then status, language and last air date (owner parity).
+ */
+internal fun mewMergeHeroFallback(
+    base: MetaDetails,
+    enriched: MetaDetails,
+    needsOverview: Boolean,
+    needsRating: Boolean,
+    fillFacts: Boolean,
+): MetaDetails {
+    val enrichedRating = enriched.imdbRating?.takeIf { it.toDoubleOrNull()?.let { r -> r > 0.0 } == true }
+    return base.copy(
+        description = base.description.takeUnless { needsOverview }
+            ?: enriched.description?.takeIf(String::isNotBlank) ?: base.description,
+        imdbRating = base.imdbRating.takeUnless { needsRating } ?: enrichedRating ?: base.imdbRating,
+        status = base.status?.takeIf(String::isNotBlank)
+            ?: enriched.status?.takeIf { fillFacts && it.isNotBlank() },
+        language = base.language?.takeIf(String::isNotBlank)
+            ?: enriched.language?.takeIf { fillFacts && it.isNotBlank() },
+        lastAirDate = base.lastAirDate?.takeIf(String::isNotBlank)
+            ?: enriched.lastAirDate?.takeIf { fillFacts && it.isNotBlank() },
+    )
 }
 
 @Composable
@@ -2965,10 +3078,9 @@ private fun HeroCtaButton(
 
 @Composable
 private fun HeroPageIndicator(
-    activeFraction: Float,
+    activeFraction: () -> Float,
     onClick: () -> Unit,
 ) {
-    val progress = activeFraction.coerceIn(0f, 1f)
     val lineBrush = rememberAnimatedLineBrush()
     Box(
         modifier = Modifier
@@ -2979,28 +3091,42 @@ private fun HeroPageIndicator(
             .padding(horizontal = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
+    // Mew perf: width/fill follow the pager offset in the layout phase only (no recomposition per frame).
     Box(
         modifier = Modifier
-            .width(8.dp + (28.dp * progress))
-            .height(8.dp)
+            .layout { measurable, constraints ->
+                val progress = activeFraction().coerceIn(0f, 1f)
+                val width = (8.dp + (28.dp * progress)).roundToPx().coerceIn(constraints.minWidth, constraints.maxWidth)
+                val height = 8.dp.roundToPx().coerceIn(constraints.minHeight, constraints.maxHeight)
+                val placeable = measurable.measure(Constraints.fixed(width, height))
+                layout(width, height) { placeable.place(0, 0) }
+            }
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.26f)),
     ) {
-        if (progress > 0.02f) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(progress.coerceAtLeast(0.18f))
-                    .clip(CircleShape)
-                    .then(
-                        if (lineBrush != null) {
-                            Modifier.background(lineBrush)
-                        } else {
-                            Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.86f))
-                        },
-                    ),
-            )
-        }
+        Box(
+            modifier = Modifier
+                .layout { measurable, constraints ->
+                    val progress = activeFraction().coerceIn(0f, 1f)
+                    val width = if (progress > 0.02f) {
+                        (constraints.maxWidth * progress.coerceAtLeast(0.18f)).roundToInt()
+                            .coerceIn(constraints.minWidth, constraints.maxWidth)
+                    } else {
+                        0
+                    }
+                    val height = constraints.maxHeight
+                    val placeable = measurable.measure(Constraints.fixed(width, height))
+                    layout(width, height) { placeable.place(0, 0) }
+                }
+                .clip(CircleShape)
+                .then(
+                    if (lineBrush != null) {
+                        Modifier.background(lineBrush)
+                    } else {
+                        Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.86f))
+                    },
+                ),
+        )
     }
     }
 }
@@ -3018,6 +3144,76 @@ private fun heroTypeLabel(type: String): String =
 
 private fun heroReleaseYearLabel(raw: String): String =
     extractReleaseYearForDisplay(raw)?.toString() ?: raw
+
+/**
+ * Type the hero may print: the loaded details type wins; the list type only when its source is trusted.
+ * CloudStream providers tag most main-page items "movie" (Sacred Jewel (Season 1) read "Movie" until
+ * its details arrived, ec5b577f5 phone default_full_meta_p1), so a CloudStream item with no details yet
+ * gets no type label (blank) instead of a wrong one.
+ */
+internal fun mewTrustedHeroType(itemType: String, itemId: String, detailsType: String?): String =
+    detailsType?.trim()?.takeIf(String::isNotEmpty)
+        ?: itemType.takeIf { parseCloudStreamRouteId(itemId) == null }
+        ?: ""
+
+/** Facts for a hero whose type is unknown: genre · year · IMDb, none guessed. */
+internal fun mewUntypedHeroFacts(rowsItem: MetaPreview, showImdb: Boolean): List<String> = listOfNotNull(
+    rowsItem.genres.firstOrNull()?.trim()?.takeIf(String::isNotEmpty),
+    rowsItem.releaseInfo?.trim()?.takeIf(String::isNotEmpty),
+    rowsItem.imdbRating?.takeIf { showImdb }?.let(::formatHeroImdbRating)?.takeIf(String::isNotBlank)?.let { "IMDb $it" },
+)
+
+/** The enriched hero item as HomeHeroMetaRows reads it: details fill gaps, the year is normalised. */
+internal fun mewDefaultHeroRowsItem(
+    item: MetaPreview,
+    detailMeta: MetaDetails?,
+    displayType: String,
+    displayGenres: List<String>,
+    displayRelease: String?,
+    rawImdbRating: String?,
+): MetaPreview {
+    val status = item.status?.takeIf { it.isNotBlank() } ?: detailMeta?.status?.takeIf { it.isNotBlank() }
+    return item.copy(
+        type = displayType,
+        genres = com.nuvio.app.features.details.mew.mewCleanGenres(displayGenres.ifEmpty { item.genres }),
+        releaseInfo = mewHeroReleaseLabel(displayRelease, status, detailMeta?.lastAirDate),
+        imdbRating = rawImdbRating,
+        runtime = item.runtime?.takeIf { it.isNotBlank() } ?: detailMeta?.runtime,
+        status = status,
+        // X8: read-time guard as well, because #108's hero presentation and cached items carry raw values.
+        ageRating = com.nuvio.app.features.details.mew.mewCertificationOrNull(item.ageRating)
+            ?: com.nuvio.app.features.details.mew.mewCertificationOrNull(detailMeta?.ageRating),
+        language = item.language?.takeIf { it.isNotBlank() } ?: detailMeta?.language?.takeIf { it.isNotBlank() },
+    )
+}
+
+/**
+ * Season count for the Default hero (review cycle 2): it sits in row 1 after the year
+ * ("Series • Drama • 2016 • 2 seasons", as upstream Original does) instead of a third grey line that fell
+ * below 4.5:1 over bright art. Still controlled by Compact hero metadata: on = no season count.
+ */
+internal fun mewDefaultHeroRowOneSeasons(compactMetadata: Boolean, seasonCountLabel: String?): String? =
+    seasonCountLabel?.trim()?.takeIf { !compactMetadata && it.isNotEmpty() }
+
+private val mewHeroYearRange = Regex("""^\s*(\d{4})\s*[-–—]\s*(\d{4})?\s*[-–—]*\s*$""")
+private val mewEndedStatuses = setOf("ended", "canceled", "cancelled", "finished", "completed")
+
+/**
+ * Hero year (design review X3 + owner parity): "2008–2013" with an en dash for a finished run, the start
+ * year alone for a running show ("2026", never a dangling "2026-"), and anything else (single year, date)
+ * unchanged so HomeHeroMetaRows formats it like upstream.
+ */
+internal fun mewHeroReleaseLabel(raw: String?, status: String?, lastAirDate: String?): String? {
+    val text = raw?.trim()?.takeIf(String::isNotEmpty) ?: return null
+    val ended = status?.trim()?.lowercase() in mewEndedStatuses
+    val endFromDetails = lastAirDate?.let(::extractReleaseYearForDisplay)?.toString()
+    val range = mewHeroYearRange.find(text)
+    val start = range?.groupValues?.get(1)
+        ?: text.takeIf { ended && endFromDetails != null }?.let(::extractReleaseYearForDisplay)?.toString()
+        ?: return text
+    val end = range?.groupValues?.get(2)?.takeIf(String::isNotEmpty) ?: endFromDetails?.takeIf { ended }
+    return if (end == null || end == start) start else "$start–$end"
+}
 
 private fun posterHeroTrailerPreviewImageUrl(detailMeta: MetaDetails?): String? =
     detailMeta

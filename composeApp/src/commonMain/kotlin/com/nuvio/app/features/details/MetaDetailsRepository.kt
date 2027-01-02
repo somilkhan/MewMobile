@@ -128,6 +128,13 @@ object MetaDetailsRepository {
                         )
                     },
                 )
+                // Mew hook: opt-in add-on metadata that finished after first paint
+                // replaces the presentation in place (same id/videos; see MewCloudStreamAddonMetadata).
+                val shown = result.getOrNull() ?: return@launch
+                val late = awaitLateCloudStreamAddonMeta(shown) ?: return@launch
+                if (activeRequestKey == requestKey && _uiState.value.meta === shown) {
+                    _uiState.value = _uiState.value.copy(meta = late)
+                }
             }
             return
         }

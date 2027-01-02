@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home.components
 
+import com.nuvio.app.features.home.MewHomeStudioSkeletonRow
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
@@ -225,6 +226,7 @@ fun HomeSkeletonRow(
     modifier: Modifier = Modifier,
     horizontalPadding: Dp = 0.dp,
 ) {
+    if (MewHomeStudioSkeletonRow(modifier, horizontalPadding)) return // Mew hook
     val brush = rememberHomeSkeletonBrush()
     val posterCardStyle = rememberPosterCardStyleUiState()
     val skeletonWidth = if (posterCardStyle.catalogLandscapeModeEnabled) {

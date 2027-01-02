@@ -717,6 +717,8 @@ fun LibraryScreen(
             } else {
                 onPosterLongClick
             }
+            // Mew hook: opt-in Library Health / Release Radar digest (no-op unless enabled in Mew Enhanced).
+            val mewLibraryEnhancedContent = rememberLibraryEnhancedContent(uiState.items)
 
             val activeDownloadItemFor: ((LibraryItem) -> ActiveDownloadCard?)? =
                 if (sourceMode == LibraryViewMode.Downloaded) {
@@ -866,6 +868,10 @@ fun LibraryScreen(
                     }
 
                     else -> {
+                        // Mew hook: opt-in Library Health / Release Radar digest sections.
+                        if (sourceMode == LibraryViewMode.Saved) {
+                            libraryEnhancedSections(mewLibraryEnhancedContent, onPosterClick = effectivePosterClick)
+                        }
                         stickyHeader(
                             key = "library-saved-controls:${sourceMode}:${uiState.sourceMode}:" +
                                 "${displaySettings.layoutMode}:$effectiveSortOption",

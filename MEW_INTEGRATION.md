@@ -55,6 +55,8 @@ code-layout and branding rules that every merge must respect.
 | `search/mew/MewCloudStreamSearchSupport.kt` | CloudStream search sections, Discover providers and main pages, `CLOUDSTREAM_SEARCH_*` (from `SearchRepository.kt`) |
 | `catalog/mew/MewCloudStreamCatalogSupport.kt` | `CatalogTarget.CloudStream` paging and `selectCloudStreamCategoryItems` (from `CatalogRepository.kt`) |
 | `details/mew/MewCloudStreamDetailsSupport.kt` | CloudStream detail gate, timeout and provider load (from `MetaDetailsRepository.kt`) |
+| `details/mew/MewCloudStreamAddonMetadata.kt`, `MewCloudStreamAddonMetadataStorage.kt` (+ android/ios actuals) | Opt-in "Use add-on metadata for CloudStream titles": id resolution, confident TMDB match, add-on/TMDB fetch, merge, "Metadata: <add-on>" line, persisted toggle |
+| `home/mew/MewCloudStreamHeroMetadata.kt` | Same toggle for the Home hero: enriches CloudStream hero items in the data layer (memory + 12 h disk cache, 2 concurrent lookups) |
 
 CloudStream code lives in the `MewCloudStream*Support.kt` files above. The upstream
 files they came from (`StreamFetchSupport.kt`, `HomeRepository.kt`, `HomeModels.kt`,
@@ -63,6 +65,30 @@ files they came from (`StreamFetchSupport.kt`, `HomeRepository.kt`, `HomeModels.
 state that is owned by an upstream object (for example the selected Home provider in
 `HomeRepository`, `loadCloudStream` in `MetaDetailsRepository`, and the stored
 `cloudStreamProviderId` in `HomeCatalogSettingsRepository`) still lives in that file.
+
+### CloudStream add-on metadata (opt-in)
+
+Settings > CloudStream > "Use add-on metadata for CloudStream titles" (default **OFF**;
+with it off every code path returns the CloudStream data unchanged). When ON:
+
+1. **Id**: LoadResponse `imdbId`/`tmdbId`; otherwise a TMDB search by the cleaned title
+   (`cloud/CloudTitleParser.kt` cleaner) + year, accepted only for exactly one candidate
+   with an exact normalized title and the same year. No confident id = CloudStream data.
+2. **Meta**: enabled add-ons that support `meta` for that id, in add-on order (5 s each),
+   then TMDB (`TmdbMetadataService.fetchStandaloneMeta`, 5 s); 15 s total.
+3. **Merge** (`mergeCloudStreamMetaWithAddon`): add-on name, logo, poster, background,
+   description, year, genres, cast, rating, runtime, trailers. CloudStream keeps the
+   route id, type, videos (ids/playback data, so playback, failover, watch progress and
+   Continue Watching are unchanged), `imdbId` and links. Series episode titles/thumbnails
+   are overlaid only on an exact season+episode match.
+4. **Details**: waits up to 3.5 s, then paints CloudStream data and swaps the presentation
+   in when it arrives (`awaitLateCloudStreamAddonMeta`, one hook in the CloudStream branch
+   of `MetaDetailsRepository.load`). The overview shows "Metadata: <add-on>"
+   (`MewCloudStreamMetadataSourceLine`, one hook in `MetaDetailsScreen.kt`).
+5. **Home hero**: `HomeRepository.publishCurrentState` publishes hero items through
+   `mewCloudStreamHeroItems` (cached presentations only, synchronous) and then
+   `mewRequestCloudStreamHeroMetadata` resolves the rest in the background and swaps them
+   in. Hero composables are not touched; they already prefer `logo` when set.
 
 ### Hybrid files (expect conflicts here)
 

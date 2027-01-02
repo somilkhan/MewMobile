@@ -38,7 +38,7 @@ class SmartStreamRankingScopeTest {
             settings = SmartStreamSettings(),
             device = device,
             debridEnabled = false,
-            isEpisode = false,
+            runtimeSeconds = SmartStreamRanking.runtimeSeconds(isEpisode = false),
         )
 
         assertEquals("selected", result.best?.stream?.addonId)
@@ -55,7 +55,7 @@ class SmartStreamRankingScopeTest {
             settings = SmartStreamSettings(),
             device = device,
             debridEnabled = false,
-            isEpisode = false,
+            runtimeSeconds = SmartStreamRanking.runtimeSeconds(isEpisode = false),
         )
         assertEquals("cloudstream:other", unpinned.ranked.first().stream.addonId)
 
@@ -64,7 +64,7 @@ class SmartStreamRankingScopeTest {
             settings = SmartStreamSettings(),
             device = device,
             debridEnabled = false,
-            isEpisode = false,
+            runtimeSeconds = SmartStreamRanking.runtimeSeconds(isEpisode = false),
             preferredAddonIds = setOf("cloudstream:opened"),
         )
 
@@ -97,7 +97,7 @@ class SmartStreamRankingScopeTest {
             settings = SmartStreamSettings(),
             device = device,
             debridEnabled = false,
-            isEpisode = false,
+            runtimeSeconds = SmartStreamRanking.runtimeSeconds(isEpisode = false),
         )
         assertEquals("cloudstream:opened", pinned.best?.stream?.addonId)
 
@@ -111,7 +111,7 @@ class SmartStreamRankingScopeTest {
             settings = SmartStreamSettings(),
             device = device,
             debridEnabled = false,
-            isEpisode = false,
+            runtimeSeconds = SmartStreamRanking.runtimeSeconds(isEpisode = false),
         )
         assertEquals("cloudstream:other", unpinned.best?.stream?.addonId)
     }
@@ -126,7 +126,7 @@ class SmartStreamRankingScopeTest {
             settings = SmartStreamSettings(),
             device = device,
             debridEnabled = false,
-            isEpisode = false,
+            runtimeSeconds = SmartStreamRanking.runtimeSeconds(isEpisode = false),
         )
 
         assertNull(result.best)

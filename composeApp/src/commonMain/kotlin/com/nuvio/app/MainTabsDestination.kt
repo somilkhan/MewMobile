@@ -1,5 +1,8 @@
 package com.nuvio.app
 
+import com.nuvio.app.features.home.MewHomeStudioNavHook
+import com.nuvio.app.features.home.mewNavChromeSource
+import com.nuvio.app.features.home.mewNavPillBehavior
 import androidx.compose.runtime.collectAsState
 import com.nuvio.app.core.ui.NativeTabBridge
 import androidx.compose.foundation.layout.Box
@@ -163,6 +166,7 @@ internal fun MainTabsDestination(
                                 },
                             )
                             .then(if (tabsRouteActive && navBarStyleSetting == NavBarStyle.ADAPTIVE) Modifier.nestedScroll(navBarScrollState.nestedScrollConnection) else Modifier)
+                            .then(if (tabsRouteActive) Modifier.mewNavChromeSource() else Modifier) // Mew hook
                             .padding(innerPadding),
                     )
                 }
@@ -226,12 +230,13 @@ private fun MainFloatingNavigationBar(
     glassStyle: LiquidGlassStyle,
     defaultIconColorOverride: Color?,
 ) {
+    if (MewHomeStudioNavHook(items, modifier, contentPadding)) return // Mew hook
     val liquidGlassBarEffects by ThemeSettingsRepository.navBarLiquidGlassBarEffects.collectAsStateWithLifecycle()
     val liquidGlassSelectionEffects by ThemeSettingsRepository.navBarLiquidGlassSelectionEffects.collectAsStateWithLifecycle()
 
     FloatingNavigationBar(
         items = items,
-        modifier = modifier,
+        modifier = modifier.mewNavPillBehavior(), // Mew hook
         scrollState = scrollState,
         backdrop = backdrop,
         glassStyle = glassStyle,

@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -53,6 +52,8 @@ internal fun MewHeroLivePreview(
     state: MewLivePreviewState,
     modifier: Modifier = Modifier,
 ) {
+    // A Studio hero on Home: show that real hero so the preview follows the Studio metadata settings.
+    if (!state.upstreamHeroActive && com.nuvio.app.features.home.MewStudioHeroStagePreview(modifier)) return
     val enhanced = state.enhanced
     val mode = when {
         state.upstreamHeroActive -> HeroPreviewMode.UpstreamFallback
@@ -72,18 +73,9 @@ internal fun MewHeroLivePreview(
         !enhanced.originalNuvioHeroBannerEnabled &&
         enhanced.heroArtworkSource == NuvioHeroArtworkSource.Poster
 
-    val targetHeight = when (mode) {
-        HeroPreviewMode.StreamingShowcase -> 196.dp
-        HeroPreviewMode.PosterArt -> 224.dp
-        HeroPreviewMode.UpstreamFallback -> 188.dp
-        HeroPreviewMode.Default -> if (usePosterFraming) 216.dp else 196.dp
-    }
     val tokens = MaterialTheme.nuvio
-    val height by animateDpAsState(
-        targetValue = targetHeight,
-        animationSpec = tween(durationMillis = tokens.motion.normalMillis, easing = tokens.motion.standard),
-        label = "mew_hero_preview_height",
-    )
+    // One fixed height for every hero mode: switching modes must not resize the stage.
+    val height = 224.dp
 
     Box(
         modifier = modifier

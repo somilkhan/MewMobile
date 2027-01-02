@@ -24,6 +24,8 @@ surfaces ──► Home     commonMain/.../home/mew/MewCloudStreamHomeSupport.kt
              Search   commonMain/.../search/mew/MewCloudStreamSearchSupport.kt (Discover providers/main pages)
              Catalog  commonMain/.../catalog/mew/MewCloudStreamCatalogSupport.kt
              Details  commonMain/.../details/mew/MewCloudStreamDetailsSupport.kt  (load() → MetaDetails)
+             Metadata commonMain/.../details/mew/MewCloudStreamAddonMetadata.kt (opt-in: add-on/TMDB presentation over CS3 meta)
+                      commonMain/.../home/mew/MewCloudStreamHeroMetadata.kt     (same, Home hero items; cached)
              Streams  commonMain/.../streams/mew/MewCloudStreamFetchSupport.kt    (title match, episode map, loadLinks)
 convert  ──► CloudStreamNuvioAdapter (commonMain): CloudStream items → MetaPreview / MetaDetails / StreamItem
 play     ──► StreamDestination.kt, StreamLinkCacheRepository.kt (cached-link reuse incl. subtitles) → player

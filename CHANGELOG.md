@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.3.0 - Unreleased
+
+Mew Studio v2, a repaired CloudStream pipeline with automatic source failover, opt-in add-on metadata for CloudStream titles, and upstream NuvioMobile Enhanced 1.1.0 plus the fixes after it (synced to cb565881e). 1.2.0 was never published, so this release also includes everything in 1.2.0 below.
+
+### Added
+
+- Mew Studio, a single settings page for Mew's look. You can pick the Home hero (Off, Default, or the Mew styles Cinematic, Poster card, 3D carousel, Spotlight, Billboard, Banner strip, Filmstrip and Mosaic) and set poster cards, the floating navigation pill, details layouts, rows, metadata, motion, typography and effects. It has presets and saved looks, and each page has a live preview and its own reset. The default look is unchanged.
+- Use add-on metadata for CloudStream titles (Settings > Content & Discovery > CloudStream / CS3, off by default, remembered after restart). When on, CloudStream details show the title, logo, description, genres and rating from your meta add-ons or TMDB with a "Metadata: <source>" line, and Home hero items use the add-on title and logo. Playback, the provider, the episode list and Continue Watching still come from CloudStream; episode titles are taken from the add-on only where season and episode numbers match.
+- Automatic source failover: when a link fails before the first frame, Mew tries the next source (up to 5) and then shows a Playback error screen with a Sources button instead of looping.
+- Smart Streams ranks by compression quality with Efficiency, Balanced and Maximum quality profiles (upstream).
+- A person page lists credits by role; a My teams row for followed sports teams; Anime4K modes (upstream).
+
+### Changed
+
+- Mew Enhance and Mew Hub are merged into the single Mew Studio entry.
+- "Play best" follows the stream list order and stays on the opened CloudStream provider.
+
+### Fixed
+
+- CloudStream: strict title/season matching, details resolved before links, links published as they arrive, an All extensions Home source, readable subtitle labels ("OpenSubtitles · VTT · n"), no duplicate end time, sharp hero backdrops for CloudStream sources.
+- Source failover no longer bounces between two dead links when a link is refreshed.
+- The mini player returns to its bottom dock after landscape full screen instead of covering the page header.
+- Spotlight hero buttons no longer overlap the title and overview on small screens.
+- AV1 files tagged as Dolby Vision profile 8 play on ExoPlayer; fonts with unreadable file names import; ESPN scores load; seek-bar thumbnails are hidden on live games (upstream).
+
+### Premium Studio looks
+
+- Home heroes: Cinematic, Filmstrip, Default hero with a seasons row, and Magazine on tablets; hero motion follows Reduce motion.
+- Poster cards: Meta line, Backdrop title, Art only (replaces Caption overlay), Centre peek and Expand on tap; Top 10 rows show rank numerals.
+- Rows and chrome: refreshed row headers, category chips that hide on scroll, and split labels in Search.
+- Details: CloudStream Classic, Poster split and hero editorial layouts on tablets and small screens; the picked layout is remembered.
+- Large text: Studio pages scale to 130% font size, with the largest sizes clamped so controls stay usable.
+
+### Known issues
+
+- Some CloudStream providers fail on their own hosts (HTTP 401/403/500 from workers.dev, pixeldrain, MoviesBlast). Mew can't fix these and moves to the next source.
+- Some CloudStream details pages can take over a minute to load on slow providers.
+- The add-on metadata setting applies from the next Home refresh or details load, and it is global rather than per profile.
+- The Home hero can show the raw CloudStream name for a while after a cold start before the add-on title replaces it (about 1.5 minutes on the test emulator).
+- On small screens at 130% font size the floating navigation pill truncates its labels.
+- The Default hero can show raw CloudStream release names (present since 1.2.0), its year/date line can be inconsistent, and status and language are not shown.
+- Home has no status-bar scrim; the Cinematic hero can show a faint ghost of the painted title; on small screens the floating chip can cover the hero page dots.
+- The first CloudStream details load for a title shows a loading spinner until the provider answers.
+- Showcase layouts on tablets can truncate long titles (inherited from upstream).
+- iOS-only code paths are not compiled or tested by the Android CI for this release.
+
+### Release
+
+- Mew 1.3.0 (169).
+
 ## 1.2.0 - 2026-12-23
 
 Brings in 349 upstream commits (NuvioMobile Enhanced 1.1.0-beta.10 era) plus a hardening pass across CloudStream, security, settings and downloads.
