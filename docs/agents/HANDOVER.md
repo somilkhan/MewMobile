@@ -13,7 +13,7 @@ to commit messages, `docs/upstream-merges/` or a `notes/` branch. Last updated: 
 | `design/premium-surfaces` | #106 -> #105 | Studio engineer: details heroes, cards, rows, nav, Studio hub | Draft. Cycle-3 code head `d98c9a31e` (merge `375f1970a`, cards `ad77c828b`, details `02c797f0a`, nav `d9b0c6814`, rows `1746c2249`, compile fix `d98c9a31e`) |
 | `feature/cs3-addon-metadata` | #108 -> `enhanced` | CloudStream metadata engineer: opt-in add-on metadata for CS3 details + Home hero (issue #107) | Draft. Head `4ac94cf52` (hero presentation carries status/language/ageRating/lastAirDate for Default hero parity), Mew CloudStream Build 53233167810 green (attempt 2; attempt 1 = Robolectric artifact download IOException), PR Full Debug 53233167852 green; device evidence `ci/emu-out3` `design_20270102/81f6828ca/phone/` (meta_off/meta_on/meta_set/meta_play3); not part of the design stack |
 | `upstream/sync-20270101` | #104 -> `enhanced` | Upstream sync | Draft |
-| `release/1.3.0` | (draft PR -> `enhanced` only after /root says review + tests passed) | CloudStream metadata engineer = 1.3.0 release integrator. Owns only merge commits, `iosApp/Configuration/Version.xcconfig`, the `CHANGELOG.md` 1.3.0 section and this file on this branch | Integration branch, see "Release 1.3.0" below. No APK build until /root says go |
+| `release/1.3.0` | (draft PR -> `enhanced` only after /root says review + tests passed) | CloudStream metadata engineer = 1.3.0 release integrator. Owns only merge commits, `iosApp/Configuration/Version.xcconfig`, the `CHANGELOG.md` 1.3.0 section and this file on this branch | Integration branch, see "Release 1.3.0" below. Code head `ed0f8900f` (host tests 53237427842 green). No APK build until /root says go |
 | `ci/remote-emulator` | - | Emulator harness workflow (`run.sh`); a push starts a session | Matrix mode, jobs `[ phone, phone2, small, tablet ]` |
 | `ci/emu-cmd3` | - | Harness commands: `plib.sh`, `hlib.sh`, `pass/*.sh`, `auto.sh`, `matrix.env`, ad-hoc `cmd.sh` | Current |
 | `ci/emu-out3` | - | Harness output: `design_<date>/<commit>/<device>/`, verdicts in `res_<device>/progress.txt` | Never merge |
@@ -93,6 +93,10 @@ Nothing in this stack is merged; merging and releases are the maintainer's call.
   ~45 min. `meta_prio`/`meta_swap` start fixture add-ons (`pass/metafix.py`, port 8765 via `adb reverse`, meta proxied
   from Cinemeta). The test profile has no meta add-ons, so without fixtures details always say "Metadata: TMDB".
   Every chunk ends with `mclean` (toggle off, add-ons removed, hero auto-scroll on, Default hero).
+- Integration fix `ed0f8900f`: #108's hero presentation now passes ageRating/genres through #103's
+  `mewCertificationOrNull`/`mewCleanGenres` (one sanitizer; upstream `HomeHeroMetaRows` printed the raw value).
+  Host tests + compile green on `ed0f8900f`: Mew CloudStream Build 53237427842 (`build_apk=false`).
+- TalkBack double title stays in CHANGELOG Known issues until the session's hero dumps show one content-desc per title.
 - Next step: /root approves the single APK build of this head; the Studio engineer sets COMMIT/RUN/META_COMMIT/META_RUN
   in `ci/emu-cmd3` matrix.env and adds `meta` to the devices; CHANGELOG premium items come from that session.
 
