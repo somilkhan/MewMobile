@@ -7,7 +7,11 @@ DEV=$MATRIX_DEV; RES=/tmp/w/out/res_$MATRIX_DEV; mkdir -p $RES
 # "phone2" job: a second phone emulator takes PHONE2_CHUNKS (1080x2400 chunks run ~2x slower than small/tablet)
 if [ "$MATRIX_DEV" = phone ] && [ -n "$PHONE_CHUNKS" ]; then CHUNKS=$PHONE_CHUNKS; fi
 if [ "$MATRIX_DEV" = phone2 ]; then DEV=phone; CHUNKS=$PHONE2_CHUNKS; SWIFT_CHUNK=; fi
+# r3 retest (/root): per-device chunk lists and a separate output dir (<dev>_r3) so the run-53238513791 evidence stays
+if [ "$MATRIX_DEV" = small ] && [ -n "$SMALL_CHUNKS" ]; then CHUNKS=$SMALL_CHUNKS; fi
+if [ "$MATRIX_DEV" = tablet ] && [ -n "$TABLET_CHUNKS" ]; then CHUNKS=$TABLET_CHUNKS; fi
 if [ "$MATRIX_DEV" = meta ]; then DEV=phone; COMMIT=$META_COMMIT; RUN=$META_RUN; CHUNKS=$META_CHUNKS; SWIFT_CHUNK=; fi
+[ -n "$DEVSUFFIX" ] && export DEVDIR=${DEV}${DEVSUFFIX}
 # wait for the APK build to finish before the first install
 for i in $(seq 1 60); do c=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/$RUN -q '.status+"/"+(.conclusion//"")'); echo "$(date -u +%T) apk $RUN $c" >> $RES/progress.txt; [ "${c%%/*}" = completed ] && break; sleep 60; done
 push(){ cd /tmp/w/out; git add -A res_$MATRIX_DEV design_20270102 >/dev/null 2>&1; git commit -qm "out matrix $MATRIX_DEV $1 $COMMIT" || { cd /tmp/w; return 0; }
