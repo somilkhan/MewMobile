@@ -1,0 +1,25 @@
+ee12f3a HEAD@{0}: commit: out 824aa84563a1fb2f831faf7fc5b4fa7627fc65b0
+7de62f5 HEAD@{1}: reset: moving to FETCH_HEAD
+edb5f0b HEAD@{2}: commit: out fa3597d4e14cfbb455fc52aea748c9e10d84a3ca
+db83ede HEAD@{3}: commit: out matrix meta meta_row 8833c9700
+c8aa426 HEAD@{4}: commit: out matrix phone done 75e79eaa4
+d6fc783 HEAD@{5}: commit: out matrix phone end 75e79eaa4
+026f36b HEAD@{6}: pull -q --rebase -X theirs origin ci/emu-out3 (finish): returning to refs/heads/ci/emu-out3
+026f36b HEAD@{7}: pull -q --rebase -X theirs origin ci/emu-out3 (pick): out matrix phone facts 75e79eaa4
+1a510e3 HEAD@{8}: pull -q --rebase -X theirs origin ci/emu-out3 (start): checkout 1a510e36f09b7c26bb9cc38fe5e06fbbdcc400a8
+6e08c74 HEAD@{9}: commit: out matrix phone facts 75e79eaa4
+e4e1fdd HEAD@{10}: pull -q --rebase -X theirs origin ci/emu-out3 (finish): returning to refs/heads/ci/emu-out3
+e4e1fdd HEAD@{11}: pull -q --rebase -X theirs origin ci/emu-out3 (pick): out matrix phone heroes3 75e79eaa4
+found in edb5f0b6282bcd4092ccc513002c0a671631844f
+design_20270102/8833c9700/phone/hero_a11y_t0.png
+design_20270102/8833c9700/phone/hero_a11y_t35.png
+design_20270102/8833c9700/phone/log_meta_row.txt
+design_20270102/8833c9700/phone/logcat_meta_row.txt
+design_20270102/8833c9700/phone/logcat_meta_row_key.txt
+design_20270102/8833c9700/phone/out_meta_row.txt
+design_20270102/8833c9700/phone/row_after_desc_tap.png
+design_20270102/8833c9700/phone/row_after_title_tap.png
+design_20270102/8833c9700/phone/settings_toggle_row_off.png
+res/out_meta_row.txt
+/tmp/mr/res/out_meta_row.txt
+SUMMARY PARTIAL chunk=meta_row dev=phone commit=8833c9700 apk_run=53210682038 shots=5 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=2
