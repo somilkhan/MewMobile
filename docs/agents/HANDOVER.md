@@ -11,7 +11,7 @@ to commit messages, `docs/upstream-merges/` or a `notes/` branch. Last updated: 
 | `integrate/mew-studio-v2` | #103 -> `enhanced` | Studio engineer: Studio v2 hub, previews, Default hero parity, compare hold | Draft. Head `4b0e285a7`; Mew CloudStream Build 53194659922 and PR Full Debug 53194659940 green |
 | `design/premium-heroes` | #105 -> #103 | Studio engineer: Home hero compositions, hero fact row | Draft. Head `27fa31d3d` (hero details use `fetchLightweight` first, like Default) |
 | `design/premium-surfaces` | #106 -> #105 | Studio engineer: details heroes, cards, rows, nav, Studio hub | Draft. Tested code head `75e79eaa4` (APK run 53210502292, host tests green); later commits are docs only |
-| `feature/cs3-addon-metadata` | #108 -> `enhanced` | CloudStream metadata engineer: opt-in add-on metadata for CS3 details + Home hero (issue #107) | Draft. Head `9ec1bd1da` (code `8833c9700`), Mew CloudStream Build 53210682038 green; device evidence `ci/emu-out3` `design_20270102/81f6828ca/phone/` (meta_off/meta_on/meta_set/meta_play3); not part of the design stack |
+| `feature/cs3-addon-metadata` | #108 -> `enhanced` | CloudStream metadata engineer: opt-in add-on metadata for CS3 details + Home hero (issue #107) | Draft. Head `4ac94cf52` (hero presentation carries status/language/ageRating/lastAirDate for Default hero parity), Mew CloudStream Build 53233167810 green (attempt 2; attempt 1 = Robolectric artifact download IOException), PR Full Debug 53233167852 green; device evidence `ci/emu-out3` `design_20270102/81f6828ca/phone/` (meta_off/meta_on/meta_set/meta_play3); not part of the design stack |
 | `upstream/sync-20270101` | #104 -> `enhanced` | Upstream sync | Draft |
 | `release/1.3.0` | (draft PR -> `enhanced` only after /root says review + tests passed) | CloudStream metadata engineer = 1.3.0 release integrator. Owns only merge commits, `iosApp/Configuration/Version.xcconfig`, the `CHANGELOG.md` 1.3.0 section and this file on this branch | Integration branch, see "Release 1.3.0" below. No APK build until /root says go |
 | `ci/remote-emulator` | - | Emulator harness workflow (`run.sh`); a push starts a session | Matrix mode, jobs `[ phone, phone2, small, tablet ]` |
@@ -60,7 +60,7 @@ Output: `ci/emu-out3` `design_20270102/75e79eaa4/{phone,small,tablet}/`.
 
 - Cut from `enhanced` `4d7aa5583`; merge order with `--no-ff` `merge:` commits: #104 `upstream/sync-20270101` (`03d953dcf`)
   -> #106 `design/premium-surfaces` (`a05c3fd75`, contains #103 `4b0e285a7` and #105 `27fa31d3d`) -> #108
-  `feature/cs3-addon-metadata` (`9ec1bd1da`). Conflict resolutions are in the merge commit messages:
+  `feature/cs3-addon-metadata` (`9ec1bd1da`, re-merged at `4ac94cf52` in `234268d94`). Conflict resolutions are in the merge commit messages:
   `HomeScreen.kt` (kept #104 sports row, then #106 Smart Shelves hook) and this file (kept #106 table).
 - Version: `iosApp/Configuration/Version.xcconfig` is the only source (Android `versionName`/`versionCode` read it
   in `androidApp/build.gradle.kts`): 1.3.0 (169). `android-release.yml` needs a `## 1.3.0` CHANGELOG heading.
@@ -68,6 +68,12 @@ Output: `ci/emu-out3` `design_20270102/75e79eaa4/{phone,small,tablet}/`.
   Premium hero/surface CHANGELOG lines and the TalkBack double-title known issue are updated from the final session.
 - One APK build of the final head only (`gh workflow run mew-cloudstream-build.yml --ref release/1.3.0 -f build_apk=true`);
   pushes to `release/**` start no workflow. Meta chunks for the shared session: `ci/emu-cmd3` `pass/meta_*.sh`.
+- Meta chunks (`ci/emu-cmd3` @`1c2b1e314`): `meta_row2 meta_offon2 meta_swap meta_prio meta_miss meta_play3`, one phone job,
+  ~45 min. `meta_prio`/`meta_swap` start fixture add-ons (`pass/metafix.py`, port 8765 via `adb reverse`, meta proxied
+  from Cinemeta). The test profile has no meta add-ons, so without fixtures details always say "Metadata: TMDB".
+  Every chunk ends with `mclean` (toggle off, add-ons removed, hero auto-scroll on, Default hero).
+- Next step: re-merge #106 when the Studio engineer sends the cycle-3 head, drop the TalkBack known issue if
+  `fix/hero-backdrop-a11y` is in it, then give /root the final head for the single APK build.
 
 ## Known gaps
 
