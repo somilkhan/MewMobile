@@ -1,0 +1,60 @@
+01-02 07:13:51.097 D/AndroidRuntime( 8045): Shutting down VM
+01-02 07:13:51.404 D/EGL_emulation( 4776): app_time_stats: avg=262.77ms min=134.25ms max=384.17ms count=4
+01-02 07:13:52.440 D/EGL_emulation( 4776): app_time_stats: avg=232.38ms min=96.35ms max=315.44ms count=3
+01-02 07:13:52.729 D/CCodecBufferChannel( 4776): [c2.goldfish.h264.decoder#618] Ignoring stale input buffer done callback: last flush index = 1944, frameIndex = 1944
+01-02 07:13:53.521 D/EGL_emulation( 4776): app_time_stats: avg=183.33ms min=95.16ms max=236.42ms count=4
+01-02 07:13:54.526 D/EGL_emulation( 4776): app_time_stats: avg=321.89ms min=292.80ms max=347.16ms count=3
+01-02 07:13:55.560 D/EGL_emulation( 4776): app_time_stats: avg=344.00ms min=298.05ms max=414.70ms count=3
+01-02 07:13:56.987 D/EGL_emulation( 4776): app_time_stats: avg=314.13ms min=155.18ms max=468.46ms count=4
+01-02 07:13:58.192 D/EGL_emulation( 4776): app_time_stats: avg=256.89ms min=94.70ms max=443.81ms count=4
+01-02 07:13:59.721 D/EGL_emulation( 4776): app_time_stats: avg=380.69ms min=219.00ms max=541.59ms count=4
+01-02 07:14:00.080 D/EGL_emulation( 4243): app_time_stats: avg=3940.34ms min=336.97ms max=9920.54ms count=3
+01-02 07:14:00.791 I/OpenGLRenderer( 4776): Davey! duration=701ms; Flags=0, FrameTimelineVsyncId=101849, IntendedVsync=545623215025, Vsync=545773215019, InputEventId=0, HandleInputStart=545809718304, AnimationStart=545809721801, PerformTraversalsStart=545832300503, DrawStart=545832523479, FrameDeadline=546206548335, FrameInterval=545783791119, FrameStartTime=16666666, SyncQueued=545832945377, SyncStart=545999682789, IssueDrawCommandsStart=545999757178, SwapBuffers=546147360804, FrameCompleted=546491222513, DequeueBufferDuration=121386366, QueueBufferDuration=59842, GpuCompleted=546388000760, SwapBuffersCompleted=546491222513, DisplayPresentTime=0, CommandSubmissionCompleted=546147360804, 
+01-02 07:14:00.797 D/EGL_emulation( 4776): app_time_stats: avg=238.71ms min=208.84ms max=317.57ms count=4
+01-02 07:14:01.607 I/OpenGLRenderer( 4776): Davey! duration=715ms; Flags=0, FrameTimelineVsyncId=102033, IntendedVsync=546806548311, Vsync=547073214935, InputEventId=0, HandleInputStart=547084753027, AnimationStart=547084756183, PerformTraversalsStart=547188104082, DrawStart=547188320465, FrameDeadline=547323214957, FrameInterval=547080294539, FrameStartTime=16666664, SyncQueued=547188698712, SyncStart=547243172503, IssueDrawCommandsStart=547243240009, SwapBuffers=547380037526, FrameCompleted=547577019277, DequeueBufferDuration=178927323, QueueBufferDuration=105928, GpuCompleted=547574187638, SwapBuffersCompleted=547577019277, DisplayPresentTime=0, CommandSubmissionCompleted=547380037526, 
+01-02 07:14:01.939 D/EGL_emulation( 4776): app_time_stats: avg=201.28ms min=90.71ms max=325.05ms count=4
+01-02 07:14:02.969 D/EGL_emulation( 4776): app_time_stats: avg=343.20ms min=258.33ms max=457.65ms count=3
+01-02 07:14:03.893 D/AndroidRuntime( 8069): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 07:14:03.900 I/AndroidRuntime( 8069): Using default boot image
+01-02 07:14:03.900 I/AndroidRuntime( 8069): Leaving lock profiling enabled
+01-02 07:14:04.002 D/nativeloader( 8069): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 07:14:04.137 D/AndroidRuntime( 8069): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 07:14:04.281 D/EGL_emulation( 4776): app_time_stats: avg=243.88ms min=116.42ms max=352.62ms count=4
+01-02 07:14:05.491 D/EGL_emulation( 4776): app_time_stats: avg=269.53ms min=207.97ms max=352.57ms count=4
+01-02 07:14:06.656 D/EGL_emulation( 4776): app_time_stats: avg=259.76ms min=37.22ms max=543.09ms count=4
+01-02 07:14:06.908 D/AndroidRuntime( 8069): Shutting down VM
+01-02 07:14:07.816 D/EGL_emulation( 4776): app_time_stats: avg=247.81ms min=111.53ms max=381.43ms count=4
+01-02 07:14:08.042 D/CCodecBufferChannel( 4776): [c2.goldfish.h264.decoder#618] Discard frames from previous generation.
+01-02 07:14:08.043 D/CCodecBufferChannel( 4776): [c2.goldfish.h264.decoder#618] Ignoring stale input buffer done callback: last flush index = 2141, frameIndex = 2138
+01-02 07:14:08.179 D/CCodecBufferChannel( 4776): [c2.goldfish.h264.decoder#618] flushed work; ignored.
+01-02 07:14:08.179 D/CCodecBufferChannel( 4776): [c2.goldfish.h264.decoder#618] Discard frames from previous generation.
+01-02 07:14:08.340 D/CCodecBufferChannel( 4776): [c2.goldfish.h264.decoder#618] Ignoring stale input buffer done callback: last flush index = 2141, frameIndex = 2141
+01-02 07:14:09.502 D/EGL_emulation( 4776): app_time_stats: avg=393.59ms min=110.69ms max=823.73ms count=4
+01-02 07:14:09.673 D/CCodecBufferChannel( 4776): [c2.goldfish.h264.decoder#618] Discard frames from previous generation.
+01-02 07:14:09.737 D/CCodecBufferChannel( 4776): [c2.goldfish.h264.decoder#618] flushed work; ignored.
+01-02 07:14:09.737 D/CCodecBufferChannel( 4776): [c2.goldfish.h264.decoder#618] Discard frames from previous generation.
+01-02 07:14:10.024 I/OpenGLRenderer( 4776): Davey! duration=1008ms; Flags=0, FrameTimelineVsyncId=103496, IntendedVsync=554723214661, Vsync=554739881327, InputEventId=0, HandleInputStart=554751681126, AnimationStart=554751684292, PerformTraversalsStart=554776513898, DrawStart=554776738267, FrameDeadline=554906547987, FrameInterval=554751664956, FrameStartTime=16666666, SyncQueued=555493803151, SyncStart=555493883491, IssueDrawCommandsStart=555494348289, SwapBuffers=555558582570, FrameCompleted=555732054954, DequeueBufferDuration=39434, QueueBufferDuration=149399, GpuCompleted=555732054954, SwapBuffersCompleted=555564884761, DisplayPresentTime=0, CommandSubmissionCompleted=555558582570, 
+01-02 07:14:10.067 D/CCodecBufferChannel( 4776): [c2.goldfish.h264.decoder#618] Ignoring stale input buffer done callback: last flush index = 2169, frameIndex = 2169
+01-02 07:14:10.183 I/OpenGLRenderer( 4776): Davey! duration=1325ms; Flags=0, FrameTimelineVsyncId=103505, IntendedVsync=554756559092, Vsync=555589892292, InputEventId=0, HandleInputStart=555597468089, AnimationStart=555597471997, PerformTraversalsStart=555623223443, DrawStart=555623473160, FrameDeadline=555756547953, FrameInterval=555597219585, FrameStartTime=16666664, SyncQueued=555626042058, SyncStart=555626089026, IssueDrawCommandsStart=555626769918, SwapBuffers=555806642748, FrameCompleted=556082175504, DequeueBufferDuration=187551080, QueueBufferDuration=261418, GpuCompleted=556081645402, SwapBuffersCompleted=556082175504, DisplayPresentTime=0, CommandSubmissionCompleted=555806642748, 
+01-02 07:14:10.717 D/EGL_emulation( 4776): app_time_stats: avg=256.63ms min=168.67ms max=329.72ms count=4
+01-02 07:14:10.727 I/OpenGLRenderer( 4776): Davey! duration=708ms; Flags=0, FrameTimelineVsyncId=103555, IntendedVsync=555873220165, Vsync=556123220140, InputEventId=0, HandleInputStart=556131763912, AnimationStart=556131768150, PerformTraversalsStart=556167606528, DrawStart=556167967993, FrameDeadline=556406559005, FrameInterval=556130351334, FrameStartTime=16666665, SyncQueued=556168763549, SyncStart=556250932991, IssueDrawCommandsStart=556251093911, SwapBuffers=556487943120, FrameCompleted=556664360896, DequeueBufferDuration=3456, QueueBufferDuration=226644, GpuCompleted=556664360896, SwapBuffersCompleted=556517295260, DisplayPresentTime=0, CommandSubmissionCompleted=556487943120, 
+01-02 07:14:11.741 D/AndroidRuntime( 8099): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+01-02 07:14:11.797 D/EGL_emulation( 4776): app_time_stats: avg=357.64ms min=299.45ms max=408.76ms count=3
+01-02 07:14:12.005 W/OpenGLRenderer( 4776): Failed to choose config with EGL_SWAP_BEHAVIOR_PRESERVED, retrying without...
+01-02 07:14:12.007 I/AndroidRuntime( 8099): Using default boot image
+01-02 07:14:12.007 I/AndroidRuntime( 8099): Leaving lock profiling enabled
+01-02 07:14:12.179 D/nativeloader( 8099): InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+01-02 07:14:12.200 W/OpenGLRenderer( 4776): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+01-02 07:14:12.679 D/AndroidRuntime( 8099): Calling main entry com.android.commands.uiautomator.Launcher
+01-02 07:14:12.844 D/EGL_emulation( 4776): app_time_stats: avg=211.97ms min=191.03ms max=249.29ms count=4
+01-02 07:14:12.982 I/OpenGLRenderer( 4776): Davey! duration=901ms; Flags=0, FrameTimelineVsyncId=103742, IntendedVsync=557906547867, Vsync=558323214517, InputEventId=0, HandleInputStart=558374144512, AnimationStart=558374148650, PerformTraversalsStart=558384490153, DrawStart=558384721885, FrameDeadline=558556547841, FrameInterval=558334294067, FrameStartTime=16666666, SyncQueued=558385166756, SyncStart=558457329589, IssueDrawCommandsStart=558457997626, SwapBuffers=558620177261, FrameCompleted=558880578274, DequeueBufferDuration=2835, QueueBufferDuration=125725, GpuCompleted=558880578274, SwapBuffersCompleted=558706574005, DisplayPresentTime=0, CommandSubmissionCompleted=558620177261, 
+01-02 07:14:13.981 D/EGL_emulation( 4776): app_time_stats: avg=215.47ms min=83.41ms max=399.34ms count=4
+01-02 07:14:14.737 D/AndroidRuntime( 8099): Shutting down VM
+01-02 07:14:15.030 D/EGL_emulation( 4776): app_time_stats: avg=262.16ms min=220.13ms max=332.66ms count=4
+01-02 07:14:16.379 D/EGL_emulation( 4776): app_time_stats: avg=303.01ms min=142.41ms max=402.95ms count=4
+01-02 07:14:17.876 D/EGL_emulation( 4776): app_time_stats: avg=373.69ms min=142.76ms max=515.71ms count=4
+01-02 07:14:19.050 D/EGL_emulation( 4776): app_time_stats: avg=255.46ms min=106.71ms max=475.20ms count=4
+01-02 07:14:20.196 D/EGL_emulation( 4776): app_time_stats: avg=240.07ms min=118.80ms max=367.88ms count=4
+01-02 07:14:21.294 D/EGL_emulation( 4776): app_time_stats: avg=243.96ms min=146.41ms max=373.37ms count=4
+01-02 07:14:22.366 D/EGL_emulation( 4776): app_time_stats: avg=226.42ms min=119.75ms max=432.03ms count=4
+01-02 07:14:23.415 D/EGL_emulation( 4776): app_time_stats: avg=330.48ms min=231.60ms max=425.08ms count=3
