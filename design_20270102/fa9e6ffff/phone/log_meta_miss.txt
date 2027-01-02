@@ -1,0 +1,29 @@
+== meta_miss dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:17:34  gpu=-gpu guest
+ADDONS none
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+DRAG-TAP totop: a scroll drag left Home (details opened) #1
+01-02 04:01:00.446 D/MetaDetailsRepo(22897): load() called — type=movie id=cloudstream:78:https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmodnuvio-cs-api:27:com.megix.MoviesmodProviderhttps://moviesmod.ceo/download-frankenstein-2025-english-hindi-480p-720p-1080p/
+DRAG-TAP totop: a scroll drag left Home (details opened) #2
+01-02 04:01:00.446 D/MetaDetailsRepo(22897): load() called — type=movie id=cloudstream:78:https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#Moviesmodnuvio-cs-api:27:com.megix.MoviesmodProviderhttps://moviesmod.ceo/download-frankenstein-2025-english-hindi-480p-720p-1080p/
+01-02 04:01:25.493 D/MetaDetailsRepo(22897): load() called — type=movie id=cloudstream:79:https://raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json#CineStreamnuvio-cs-api:28:com.megix.CineStreamProvider{"id":"tt3850590","type":"movie"}
+SHELFCARD at 540 860 'Overview:_Three_strangers_Jayanthan,_Veena,_and_Shruthi_cross_paths_in'
+WRONG-SCREEN ms_c1 still on Home
+SHELFCARD at 540 68 'Thunderbolts*'
+WRONG-SCREEN ms_c2 still on Home
+SHELFCARD at 918 1288 'Dune:_Part_Three_(2026)_Dual_Audio_[Hindi-English]_Movie_480p_|_720p_|'
+SHELFCARD at 564 1982 'Sahan_(2026)_Hindi_Movie_480p_|_720p_|_1080p_WEB-DL_ESub'
+DET ms_c4 via=[text="via Bollyflix · CloudStream"] src=[text="Metadata: TMDB"] play=[text="Play"]
+HERO(dump <=3s after shot) ms_c4 [Sahan 1080x1436] | Sahan | [Back 53x53]
+MATCHED ms_c4 text="Metadata: TMDB"
+SHELFCARD at 841 2237 'Profile'
+DET ms_c5 via=[] src=[] play=[text="Playback"]
+HERO(dump <=3s after shot) ms_c5 [Bram 167x167] | Tester | Your viewing pulse, library signals, and profile actions. | Account | Account and sync status | Watch party | Join friends with a party code | Appearance | Themes, app icon, and language | Layout | Home, cards, details, streams, and navigation | Settings
+FALLBACK ms_c5 no source line, CloudStream data kept
+NOTFOUND shelfcard
+WRONG-SCREEN ms_c6 still on Home
+MISSCHECK fallback_titles=1 of 6 (REPRODUCED)
+ADDONS none
+CAT heroAutoScrollEnabled=true
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY FAIL chunk=meta_miss dev=phone commit=fa9e6ffff apk_run=53238465521 shots=112 zero_byte=0 failed=0 wrong_screen=4 anr=0 app_fatal=0 tool_fatal=0 not_found=3 drag_tap=2
