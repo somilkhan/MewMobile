@@ -1,0 +1,39 @@
+W=1600 H=2560 dens=Override density: 320
+== play dev=tablet size=1600x2560 dens=320 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:32  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 5.7 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 37.9 MB/s (4092 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 45.2 MB/s (4092 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.2 MB/s (4092 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 38.6 MB/s (4092 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+tapx 'Search' at 546 2480
+tq 'Search' at 1520 185
+shot pb_search (3091190B)
+rowcard 174 739 Dune:_Part_Three
+shot pb_details (1608691B)
+tq 'Play' at 828 2312
+shot pb_playing (1276903B)
+shot pb_after_seek (2000120B)
+NOTFOUND 'Sources'
+shot pb_sources (1262418B)
+shot pb_back_from_player (3248735B)
+shot pb_back2 (4420200B)
+shot pb_back3 (2515826B)
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PARTIAL chunk=play dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=136 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=1
+EXIT=0
