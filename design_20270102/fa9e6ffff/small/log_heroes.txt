@@ -1,0 +1,18 @@
+== heroes dev=small size=720x1280 dens=320 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:17:18  gpu=-gpu guest
+HERO(dump <=3s after shot) default_p1 [Krampus 387x149] | Movie | Comedy | 2015 | [IMDb 60x32] | 6.2 | [Overview: [𝟱 𝘄𝗶𝗻𝘀 & 𝟭𝟰 𝗻𝗼𝗺𝗶𝗻𝗮𝘁𝗶𝗼𝗻𝘀 𝘁𝗼𝘁𝗮𝗹] A boy who has a bad Christmas accidentally summ | OVERVIEW
+HERO(dump <=3s after shot) default_p2 [Furious 387x149] | Series | Crime | 2026 | [Overview: A determined FBI agent delves into a female killer's history while partnering w | OVERVIEW
+HERO(dump <=3s after shot) default_p3 Nayyi Navelli (2026) PrimeVideo: WEB-DL {Hindi DD5.1} Full Movie 480p [400MB] | 720p [1.1G | Movie | Comedy | 2026 | [Overview: A picture-perfect bride transforms a chaotic Meerut household into paradise. Bu | OVERVIEW
+HERO(dump <=3s after shot) default_p4 Hello Kadhal (2026) WEB-DL [Hindi (DD5.1) & Tamil] 480p | 720p | 1080p | 2160p 4K SDR [x26 | Movie | 2026 | [IMDb 60x32] | 7.1 | [Overview: Three strangers Jayanthan, Veena, and Shruthi cross paths in unexpected ways, s | OVERVIEW
+HERO(dump <=3s after shot) original_upstream_p1 Animal Control (Season 1-5) [E11 Added} {English With Subtitles} WeB-HD 720p [180MB] || 10 | Series • 2023 • 5 seasons
+HERO(dump <=3s after shot) original_upstream_p2 [The Hunting Wives 387x149] | Series • Drama • 2025 • 2 seasons
+HERO(dump <=3s after shot) original_upstream_p3 Hello Kadhal (2026) WEB-DL [Hindi (DD5.1) & Tamil] 480p | 720p | 1080p | 2160p 4K SDR [x26 | Movie • 2026
+HERO(dump <=3s after shot) original_upstream_p4 [Thunderbolts* 387x149] | Movie • Action • 2025
+HERO(dump <=3s after shot) default_full_meta_p1 [The Housemaid 387x149] | Movie | Drama | 2025 | [IMDb 60x32] | 6.7 | [Overview: [𝟭 𝘄𝗶𝗻 & 𝟭𝟭 𝗻𝗼𝗺𝗶𝗻𝗮𝘁𝗶𝗼𝗻𝘀 𝘁𝗼𝘁𝗮𝗹] Millie a struggling young woman becomes live-in  | OVERVIEW
+HERO(dump <=3s after shot) default_full_meta_p2 [Krampus 387x149] | Movie | Comedy | 2015 | [IMDb 60x32] | 6.2 | [Overview: [𝟱 𝘄𝗶𝗻𝘀 & 𝟭𝟰 𝗻𝗼𝗺𝗶𝗻𝗮𝘁𝗶𝗼𝗻𝘀 𝘁𝗼𝘁𝗮𝗹] A boy who has a bad Christmas accidentally summ | OVERVIEW
+HERO(dump <=3s after shot) default_full_meta_p3 [Furious 387x149] | Series | Crime | 2026 | 1 season | [Overview: A determined FBI agent delves into a female killer's history while partnering w | OVERVIEW
+HERO(dump <=3s after shot) poster_art_p1 [The Housemaid 537x208] | Drama  •  2025 | [𝟭 𝘄𝗶𝗻 & 𝟭𝟭 𝗻𝗼𝗺𝗶𝗻𝗮𝘁𝗶𝗼𝗻𝘀 𝘁𝗼𝘁𝗮𝗹] Millie a struggling young woman becomes live-in maid for a  | IMDb | 6.7/10
+HERO(dump <=3s after shot) poster_art_p2 [Krampus 537x208] | Comedy  •  2015 | [𝟱 𝘄𝗶𝗻𝘀 & 𝟭𝟰 𝗻𝗼𝗺𝗶𝗻𝗮𝘁𝗶𝗼𝗻𝘀 𝘁𝗼𝘁𝗮𝗹] A boy who has a bad Christmas accidentally summons a festi | IMDb | 6.2/10
+HERO(dump <=3s after shot) showcase_p1 [Mute preview 36x36] | Series | [The Hunting Wives 412x140] | Drama | 2025 | 2 seasons | [𝟮 𝘄𝗶𝗻𝘀 & 𝟱 𝗻𝗼𝗺𝗶𝗻𝗮𝘁𝗶𝗼𝗻𝘀 𝘁𝗼𝘁𝗮𝗹] Sophie O'Neil moves to deep East Texas and succumbs to soci | View Details | Save | [IMDb 60x30] | 6.8
+HERO(dump <=3s after shot) showcase_p2 [Mute preview 36x36] | Series | TANTARA | 2026 | 1 season | Friends from humble beginnings seize their chance in the glitz and glamour of Korea's 1970 | View Details | Save | [IMDb 60x30] | 8.3
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PASS chunk=heroes dev=small commit=fa9e6ffff apk_run=53238465521 shots=28 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
