@@ -1,0 +1,22 @@
+== a11y dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:18:03  gpu=-gpu guest
+PREFS before_migration {"hero": "split_spotlight", "details": "color_field", "nav": "minimal_underline", "cards": "caption_overlay", "ui": {"migrationLevel": 1}}
+HERO(dump <=3s after shot) mig_home [Krampus 162x709] | [Furious 562x843] | [CloudStream extensions. Home source: All extensions 385x126]
+content-desc="Search"
+content-desc="Library"
+content-desc="Profile"
+A11Y profile tab labelled
+PREFS before_studio {"hero": "split_spotlight", "details": "color_field", "nav": "classic", "cards": "caption_overlay", "ui": {"migrationLevel": 1}}
+PREFS after_studio {"hero": "peek_carousel", "details": "poster_split", "nav": null, "cards": "art_only", "ui": {"migrationLevel": 3}}
+PREFS before_pick {"hero": "marquee", "details": "classic", "nav": null, "cards": "classic", "ui": {"migrationLevel": 3}}
+picked: content-desc="Filmstrip, 8 of 8"
+PREFS before_restart {"hero": "peek_carousel", "details": null, "nav": null, "cards": null, "ui": {"migrationLevel": 3}}
+PREFS after_restart {"hero": "peek_carousel", "details": null, "nav": null, "cards": null, "ui": {"migrationLevel": 3}}
+HERO(dump <=3s after shot) persist_home_restart [Thunderbolts* 162x709] | [The Housemaid 162x709] | [Melbourne Mates (Hindi) 562x843] | [CloudStream extensions. Home source: All extensions 385x126]
+FONTSCALE 1.3
+HERO(dump <=3s after shot) font130_default [The Housemaid 591x227] | Movie | Drama | 2025 | [IMDb 79x42] | 6.7 | [Overview: [𝟭 𝘄𝗶𝗻 & 𝟭𝟭 𝗻𝗼𝗺𝗶𝗻𝗮𝘁𝗶𝗼𝗻𝘀 𝘁𝗼𝘁𝗮𝗹] Millie a struggling young woman becomes live-in  | OVERVIEW | [𝟭 𝘄𝗶𝗻 & 𝟭𝟭 𝗻𝗼𝗺𝗶𝗻𝗮𝘁𝗶𝗼𝗻𝘀 𝘁𝗼𝘁𝗮𝗹] Millie a struggling young woman becomes live-in maid for a  | View Details
+HERO(dump <=3s after shot) font130_marquee [Maxton Hall: The World Between Us 1080x1728] | Maxton Hall: The World Between Us | [CloudStream extensions. Home source: All extensions 456x126]
+HERO(dump <=3s after shot) font130_filmstrip [Krampus 1080x1474] | Krampus | 2015 · Movie · Comedy · IMDb 6.2 | [CloudStream extensions. Home source: All extensions 456x126]
+homecard2 tap 207 1249 Avengers:_Doomsday_(2026)_Dual_Audio_{Hindi-Englis
+HERO(dump <=3s after shot) font130_details_cinematic [Avengers: Doomsday 1080x607] | Avengers: Doomsday | 2026 | IMDb 6.5 | [Cinematic header content 53x53] | via Bollyflix · CloudStream | Play | [Back 53x53]
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY FAIL chunk=a11y dev=phone commit=fa9e6ffff apk_run=53238465521 shots=12 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0

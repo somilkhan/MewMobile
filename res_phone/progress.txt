@@ -77,3 +77,25 @@ SUMMARY PASS chunk=facts dev=phone commit=75e79eaa4 apk_run=53210502292 shots=10
 23:47:42 start end 
 SUMMARY PASS chunk=end dev=phone commit=75e79eaa4 apk_run=53210502292 shots=117 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 23:50:26 MATRIX-DONE phone
+02:57:44 apk 53238465521 in_progress/
+02:58:45 apk 53238465521 in_progress/
+02:59:45 apk 53238465521 in_progress/
+03:00:45 apk 53238465521 in_progress/
+03:01:46 apk 53238465521 in_progress/
+03:02:46 apk 53238465521 in_progress/
+03:03:46 apk 53238465521 in_progress/
+03:04:46 apk 53238465521 in_progress/
+03:05:47 apk 53238465521 in_progress/
+03:06:47 apk 53238465521 in_progress/
+03:07:47 apk 53238465521 in_progress/
+03:08:47 apk 53238465521 in_progress/
+03:09:48 apk 53238465521 in_progress/
+03:10:48 apk 53238465521 in_progress/
+03:11:48 apk 53238465521 in_progress/
+03:12:48 apk 53238465521 in_progress/
+03:13:49 apk 53238465521 in_progress/
+03:14:49 apk 53238465521 in_progress/
+03:15:49 apk 53238465521 in_progress/
+03:16:49 apk 53238465521 completed/success
+03:16:49 start a11y 
+SUMMARY FAIL chunk=a11y dev=phone commit=fa9e6ffff apk_run=53238465521 shots=12 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
