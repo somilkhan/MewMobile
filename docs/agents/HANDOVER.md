@@ -13,6 +13,7 @@ to commit messages, `docs/upstream-merges/` or a `notes/` branch. Last updated: 
 | `design/premium-surfaces` | #106 -> #105 | Studio engineer: details heroes, cards, rows, nav, Studio hub | Draft. Tested code head `75e79eaa4` (APK run 53210502292, host tests green); later commits are docs only |
 | `feature/cs3-addon-metadata` | #108 -> `enhanced` | CloudStream metadata engineer: opt-in add-on metadata for CS3 details + Home hero (issue #107) | Draft. Head `9ec1bd1da` (code `8833c9700`), Mew CloudStream Build 53210682038 green; device evidence `ci/emu-out3` `design_20270102/81f6828ca/phone/` (meta_off/meta_on/meta_set/meta_play3); not part of the design stack |
 | `upstream/sync-20270101` | #104 -> `enhanced` | Upstream sync | Draft |
+| `release/1.3.0` | (draft PR -> `enhanced` only after /root says review + tests passed) | CloudStream metadata engineer = 1.3.0 release integrator. Owns only merge commits, `iosApp/Configuration/Version.xcconfig`, the `CHANGELOG.md` 1.3.0 section and this file on this branch | Integration branch, see "Release 1.3.0" below. No APK build until /root says go |
 | `ci/remote-emulator` | - | Emulator harness workflow (`run.sh`); a push starts a session | Matrix mode, jobs `[ phone, phone2, small, tablet ]` |
 | `ci/emu-cmd3` | - | Harness commands: `plib.sh`, `hlib.sh`, `pass/*.sh`, `auto.sh`, `matrix.env`, ad-hoc `cmd.sh` | Current |
 | `ci/emu-out3` | - | Harness output: `design_<date>/<commit>/<device>/`, verdicts in `res_<device>/progress.txt` | Never merge |
@@ -54,6 +55,19 @@ Output: `ci/emu-out3` `design_20270102/75e79eaa4/{phone,small,tablet}/`.
   chunk can finish) or app FATAL. PARTIAL when a tap target was not found. Non-app FATALs (uiautomator's own NPE,
   e.g. the FATAL=1 in `ec5b577f5/phone/log_play.txt`, pid 27368 `AccessibilityNodeInfoDumper`) count as `tool_fatal`.
 - The play chunk's `BACK-NAV not at Home` trips on the Exit-app dialog opened by its last Back; `pb_back3` shows Home.
+
+## Release 1.3.0 (`release/1.3.0`)
+
+- Cut from `enhanced` `4d7aa5583`; merge order with `--no-ff` `merge:` commits: #104 `upstream/sync-20270101` (`03d953dcf`)
+  -> #106 `design/premium-surfaces` (`a05c3fd75`, contains #103 `4b0e285a7` and #105 `27fa31d3d`) -> #108
+  `feature/cs3-addon-metadata` (`9ec1bd1da`). Conflict resolutions are in the merge commit messages:
+  `HomeScreen.kt` (kept #104 sports row, then #106 Smart Shelves hook) and this file (kept #106 table).
+- Version: `iosApp/Configuration/Version.xcconfig` is the only source (Android `versionName`/`versionCode` read it
+  in `androidApp/build.gradle.kts`): 1.3.0 (169). `android-release.yml` needs a `## 1.3.0` CHANGELOG heading.
+- Studio cycle-3 fixes land by re-merging `origin/design/premium-surfaces` (merge commit, never force-push).
+  Premium hero/surface CHANGELOG lines and the TalkBack double-title known issue are updated from the final session.
+- One APK build of the final head only (`gh workflow run mew-cloudstream-build.yml --ref release/1.3.0 -f build_apk=true`);
+  pushes to `release/**` start no workflow. Meta chunks for the shared session: `ci/emu-cmd3` `pass/meta_*.sh`.
 
 ## Known gaps
 
