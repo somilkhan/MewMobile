@@ -30,3 +30,26 @@ SUMMARY FAIL chunk=details dev=phone commit=75e79eaa4 apk_run=53210502292 shots=
 23:53:29 start play 
 SUMMARY PASS chunk=play dev=phone commit=75e79eaa4 apk_run=53210502292 shots=142 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 00:00:02 MATRIX-DONE phone2
+02:56:54 apk 53238465521 in_progress/
+02:57:54 apk 53238465521 in_progress/
+02:58:54 apk 53238465521 in_progress/
+02:59:54 apk 53238465521 in_progress/
+03:00:55 apk 53238465521 in_progress/
+03:01:55 apk 53238465521 in_progress/
+03:02:55 apk 53238465521 in_progress/
+03:03:55 apk 53238465521 in_progress/
+03:04:56 apk 53238465521 in_progress/
+03:05:56 apk 53238465521 in_progress/
+03:06:56 apk 53238465521 in_progress/
+03:07:57 apk 53238465521 in_progress/
+03:08:57 apk 53238465521 in_progress/
+03:09:57 apk 53238465521 in_progress/
+03:10:57 apk 53238465521 in_progress/
+03:11:58 apk 53238465521 in_progress/
+03:12:58 apk 53238465521 in_progress/
+03:13:58 apk 53238465521 in_progress/
+03:14:58 apk 53238465521 in_progress/
+03:15:59 apk 53238465521 in_progress/
+03:16:59 apk 53238465521 completed/success
+03:16:59 start cards 
+SUMMARY PASS chunk=cards dev=phone commit=fa9e6ffff apk_run=53238465521 shots=18 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0

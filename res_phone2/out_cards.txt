@@ -1,71 +1,107 @@
+RELAUNCH emulator on -gpu guest
+REVIVE gpu=guest mem=4096 03:17:06
+BOOTED 03:17:48
 W=1080 H=2400 dens=Physical density: 420
-== cards dev=phone size=1080x2400 dens=420 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:54  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 7.8 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 60.5 MB/s (4033 bytes in 0.000s)
+art=18442567156
+total 271484
+drwxr-xr-x  2 runner runner      4096 Jan  2 03:17 .
+drwxrwxrwt 15 root   root        4096 Jan  2 03:17 ..
+-rw-r--r--  1 runner runner 277990146 Jan  2 03:15 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 14.6 MB/s (1002324 bytes in 0.065s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 41.5 MB/s (4033 bytes in 0.000s)
+restored uid=10192
+== cards dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:18:00  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 5.9 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 33.0 MB/s (3976 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 54.9 MB/s (4033 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 37.8 MB/s (3976 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 50.7 MB/s (4041 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 57.8 MB/s (3976 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot card_caption_overlay (2196112B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.4 MB/s (4035 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 44.4 MB/s (4041 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot card_meta_line (3131485B)
-shot card_meta_line_end (2534475B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 42.5 MB/s (4034 bytes in 0.000s)
+shot card_backdrop_title (2050809B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 32.8 MB/s (4036 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot card_art_only (2342176B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 33.2 MB/s (4033 bytes in 0.000s)
+shot card_meta_line (2233255B)
+shot card_meta_line_20s (2234008B)
+shot card_meta_line_end (2273896B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 29.4 MB/s (4035 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot card_classic (2989323B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 35.6 MB/s (4041 bytes in 0.000s)
+shot card_art_only (1829748B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 34.9 MB/s (4042 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot nav_expanding_home (3132272B)
+shot card_caption_overlay (2099750B)
+PREFS card_caption_overlay_stored {"hero": "classic", "details": null, "nav": "classic", "cards": "caption_overlay", "ui": {"migrationLevel": 1}}
+/tmp/es.xml: 1 file pushed, 0 skipped. 40.4 MB/s (4034 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot card_classic (2533544B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 28.7 MB/s (4034 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 56.9 MB/s (4042 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+shot nav_expanding_home (513825B)
 tq 'Search' at 469 2222
-shot nav_expanding_search_a0 (2440440B)
+shot nav_expanding_search_a0 (2424391B)
 tq 'Library' at 608 2222
-shot nav_expanding_library_a0 (97856B)
+shot nav_expanding_library_a0 (91732B)
 tq 'Home' at 211 2222
-shot nav_expanding_home_a0 (2485262B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 50.2 MB/s (4038 bytes in 0.000s)
+shot nav_expanding_home_a0 (2449129B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 34.1 MB/s (4039 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot nav_split_search (2944610B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 34.5 MB/s (4033 bytes in 0.000s)
+shot nav_split_search (2450424B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 40.7 MB/s (4034 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-homecard y=1499 tap=1769
-shot card_to_details_done (2508328B)
+homecard2 tap 207 1314 Avengers:_Doomsday_(2026)_Dual_Audio_{Hindi-Englis
+shot card_to_details_t1 (2173043B)
+shot card_to_details_t2 (23494B)
+shot card_to_details_t3 (22829B)
+shot card_to_details_done (22743B)
+homecard2 tap 207 1276 Avengers:_Doomsday_(2026)_Dual_Audio_{Hindi-Englis
+shot card_to_details_a0_t1 (2450647B)
+shot card_to_details_a0_done (22942B)
 FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
-SUMMARY PASS chunk=cards dev=phone commit=75e79eaa4 apk_run=53210502292 shots=62 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+SUMMARY PASS chunk=cards dev=phone commit=fa9e6ffff apk_run=53238465521 shots=18 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
 EXIT=0
