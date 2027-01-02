@@ -1,0 +1,23 @@
+== r_meta_swap dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0206:00:30  gpu=-gpu guest
+FIXTURE-UP {"id": "com.mew.fixture.a", "version": "1.0.0", "name": "Mew Fixture A", "description": "Mew device-
+ADDONS order='slow a' off=''
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+CAT heroAutoScrollEnabled=false
+SWAP anim watch t=104s 'Breaking Bad' raw=0
+SWAPCHECK pass=anim verdict=NO-SWAP samples=30 changes=0 first_change_t=-s from=[-] to=[-] view_details_dy_px=-1 continue_watching_dy_px=0
+SWAP anim NOT PROVEN
+01-02 06:43:45.944 W/CloudStreamAddonMeta(24739): CS add-on meta failed source=Mew Fixture A errorClass=IllegalStateException
+01-02 06:43:59.101 W/CloudStreamAddonMeta(24739): CS add-on meta failed source=Mew Fixture A errorClass=IllegalStateException
+ADDONS order='slow a' off=''
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+CAT heroAutoScrollEnabled=false
+SWAP reduced watch t=96s 'Breaking Bad' raw=0
+SWAPCHECK pass=reduced verdict=NO-SWAP samples=30 changes=0 first_change_t=-s from=[-] to=[-] view_details_dy_px=-1 continue_watching_dy_px=0
+SWAP reduced NOT PROVEN
+01-02 06:47:27.709 W/CloudStreamAddonMeta(26296): CS add-on meta failed source=Mew Fixture A errorClass=IllegalStateException
+01-02 06:47:44.160 W/CloudStreamAddonMeta(26296): CS add-on meta failed source=Mew Fixture A errorClass=IllegalStateException
+ADDONS none
+CAT heroAutoScrollEnabled=true
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PARTIAL chunk=r_meta_swap dev=phone commit=fa9e6ffff apk_run=53238465521 shots=33 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=2 drag_tap=0
