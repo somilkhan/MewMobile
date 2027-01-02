@@ -7,6 +7,8 @@ package com.nuvio.app.features.home
 // type is not trustworthy (many providers tag every main-page item as a movie). An unknown type drops the
 // label instead of defaulting to "Movie".
 
+import com.nuvio.app.features.details.mew.mewCertificationOrNull
+import com.nuvio.app.features.details.mew.mewCleanGenres
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import com.nuvio.app.core.ui.MewMetaFormat
 import com.nuvio.app.core.ui.LocalMewStudioPreview
 import com.nuvio.app.features.details.MetaDetails
@@ -108,10 +112,12 @@ internal fun mewHeroFactInput(item: MetaPreview, details: MetaDetails?): MewHero
         status = details?.status,
         lastAirDate = details?.lastAirDate,
     ),
-    genres = item.genres.ifEmpty { details?.genres.orEmpty() },
+    // X8/X9 (cycle 2), read-time layer of the sanitizer: parsers already clean new data, this also cleans
+    // cached/presented values (small/log_fs "2014 · Series · Comedy · Kitsu · IMDb 8.3").
+    genres = mewCleanGenres(item.genres).ifEmpty { mewCleanGenres(details?.genres.orEmpty()) },
     imdb = item.imdbRating?.takeIf(String::isNotBlank) ?: details?.imdbRating,
     detailsType = details?.type,
-    age = item.ageRating?.takeIf(String::isNotBlank) ?: details?.ageRating,
+    age = mewCertificationOrNull(item.ageRating) ?: mewCertificationOrNull(details?.ageRating),
     language = item.language?.takeIf(String::isNotBlank) ?: details?.language,
 )
 
@@ -121,20 +127,38 @@ internal fun mewHeroFactInput(item: MetaPreview, details: MetaDetails?): MewHero
  * row was empty on a CloudStream Home. Studio previews never fetch.
  */
 @Composable
-internal fun rememberMewHeroDetails(item: MetaPreview): MetaDetails? {
+internal fun rememberMewHeroDetails(item: MetaPreview): MetaDetails? = rememberMewDetails(item, gate = null)
+
+/**
+ * Meta line cards (review cycle 2: "fill the tokens for row items from the enrichment cache heroes use"):
+ * the same cache and lightweight lookup as the hero, but only for composed (visible) cards, at most
+ * [MEW_CARD_DETAILS_PARALLELISM] at a time and without the full-fetch fallback, so a row never fans out.
+ */
+@Composable
+internal fun rememberMewCardDetails(item: MetaPreview): MetaDetails? = rememberMewDetails(item, gate = MewCardDetailsGate)
+
+@Composable
+private fun rememberMewDetails(item: MetaPreview, gate: Semaphore?): MetaDetails? {
     val preview = LocalMewStudioPreview.current
     val key = "${item.type}:${item.id}"
     val state = remember(key) { mutableStateOf(MewHeroDetailsCache[key] ?: MetaDetailsRepository.peek(item.type, item.id)) }
     LaunchedEffect(key, preview) {
         if (preview || state.value != null) return@LaunchedEffect
         val timeoutMs = if (parseCloudStreamRouteId(item.id) != null) MEW_HERO_CLOUDSTREAM_DETAILS_TIMEOUT_MS else MEW_HERO_DETAILS_TIMEOUT_MS
-        state.value = mewHeroDetailsLookup(
-            lightweight = { withTimeoutOrNull(timeoutMs) { MetaDetailsRepository.fetchLightweight(item.type, item.id) } },
-            full = { MetaDetailsRepository.fetch(item.type, item.id) },
-        )?.also { MewHeroDetailsCache[key] = it }
+        val lookup: suspend () -> MetaDetails? = {
+            mewHeroDetailsLookup(
+                lightweight = { withTimeoutOrNull(timeoutMs) { MetaDetailsRepository.fetchLightweight(item.type, item.id) } },
+                full = { if (gate == null) MetaDetailsRepository.fetch(item.type, item.id) else null },
+            )
+        }
+        val found = MewHeroDetailsCache[key] ?: (if (gate == null) lookup() else gate.withPermit { MewHeroDetailsCache[key] ?: lookup() })
+        state.value = found?.also { MewHeroDetailsCache[key] = it }
     }
     return state.value
 }
+
+private const val MEW_CARD_DETAILS_PARALLELISM = 2
+private val MewCardDetailsGate = Semaphore(MEW_CARD_DETAILS_PARALLELISM)
 
 /**
  * Same lookup as Default's hero meta (`fetchLightweight`, which serves CloudStream routes through the

@@ -248,7 +248,10 @@ private fun NuvioThemeContent(
     CompositionLocalProvider(
         LocalDensity provides Density(
             density = density.density,
-            fontScale = 1f,
+            // Mew hook (design review X10, owner-delegated 2027-01-02): upstream pins fontScale = 1f, so
+            // the system font size never reached the app. Follow it, clamped at 130% so fixed-height
+            // upstream rows stay usable. Revert this single line to restore upstream's pin.
+            fontScale = mewClampedFontScale(density.fontScale),
         ),
         LocalNuvioThemeTokens provides tokens,
         LocalNuvioTypeScale provides NuvioTypeTokens,
@@ -266,3 +269,9 @@ private fun NuvioThemeContent(
         }
     }
 }
+
+/** Mew hook (X10): the system font scale, clamped to at most [MEW_MAX_FONT_SCALE]. */
+internal const val MEW_MAX_FONT_SCALE = 1.3f
+
+internal fun mewClampedFontScale(system: Float): Float =
+    if (system.isNaN() || system <= 0f) 1f else kotlin.math.min(system, MEW_MAX_FONT_SCALE)

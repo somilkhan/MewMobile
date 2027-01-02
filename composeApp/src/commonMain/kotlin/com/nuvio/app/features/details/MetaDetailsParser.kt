@@ -1,5 +1,7 @@
 package com.nuvio.app.features.details
 
+import com.nuvio.app.features.details.mew.mewCertificationOrNull
+import com.nuvio.app.features.details.mew.mewCleanGenres
 import com.nuvio.app.features.streams.StreamBehaviorHints
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.StreamProxyHeaders
@@ -48,7 +50,7 @@ internal object MetaDetailsParser {
             imdbRating = meta.string("imdbRating"),
             ageRating = meta.ageRating(),
             runtime = meta.string("runtime"),
-            genres = meta.stringList("genres"),
+            genres = mewCleanGenres(meta.stringList("genres")), // Mew hook: X9 source names are not genres
             director = meta.directors(links),
             writer = meta.writers(links),
             cast = meta.cast(links),
@@ -129,7 +131,8 @@ internal object MetaDetailsParser {
             appExtras?.string("certificationLocal"),
             appExtras?.string("certification"),
         ).firstNotNullOfOrNull { value ->
-            value?.trim()?.takeIf(String::isNotBlank)
+            // Mew hook (X8): "IMDB"/"Kitsu" in ageRating is a rating-source name, not a certification.
+            mewCertificationOrNull(value)
         }
     }
 

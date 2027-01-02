@@ -3,6 +3,8 @@ package com.nuvio.app.features.cloudstream
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MetaPerson
 import com.nuvio.app.features.details.MetaVideo
+import com.nuvio.app.features.details.mew.mewCertificationOrNull
+import com.nuvio.app.features.details.mew.mewCleanGenres
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.home.PosterShape
 import com.nuvio.app.features.streams.StreamBehaviorHints
@@ -105,10 +107,12 @@ fun CloudStreamLoadItem.toMetaDetails(requestedRouteId: String? = null): MetaDet
             val score = rating.coerceIn(0, 100) / 10.0
             if (score % 1.0 == 0.0) score.toInt().toString() else score.toString()
         },
-        genres = tags,
+        // Mew hook (X8, X9): CineStream sets contentRating to "IMDB"/"Kitsu" and some providers tag items
+        // with their own or a source name; neither is a certification or a genre.
+        genres = mewCleanGenres(tags, listOf(providerId.substringAfterLast('#'))),
         videos = videos,
         logo = logoUrl,
-        ageRating = contentRating,
+        ageRating = mewCertificationOrNull(contentRating),
         // Same shape as Cinemeta's runtime field ("142 min"), which the details UI already formats.
         runtime = durationMinutes?.let { "$it min" },
         cast = cast.map { member ->

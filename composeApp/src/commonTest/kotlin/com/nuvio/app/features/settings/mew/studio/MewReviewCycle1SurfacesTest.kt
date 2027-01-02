@@ -70,7 +70,7 @@ class MewReviewCycle1SurfacesTest {
         assertEquals(MewHeroStyle.PeekCarousel, migrated.hero.style)
         assertEquals(MewDetailsHeroStyle.PosterSplit, migrated.details.hero)
         assertEquals(MewNavStyle.ExpandingLabel, migrated.nav.style)
-        assertEquals(MewStudioMigrations.REVIEW_CYCLE_1, migrated.ui.migrationLevel)
+        assertEquals(MewStudioMigrations.CURRENT, migrated.ui.migrationLevel)
         assertFalse(MewStudioMigrations.needsMigration(migrated))
         assertEquals(migrated, MewStudioCodec.decode(MewStudioCodec.encode(migrated)))
 

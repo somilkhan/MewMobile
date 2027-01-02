@@ -739,6 +739,8 @@ object TmdbMetadataService {
         if (enrichment != null && settings.useDetails) {
             updated = updated.copy(
                 status = enrichment.status ?: updated.status,
+                // Mew hook: keep the last air date so an ended series can print "first–last" (hero + details).
+                lastAirDate = updated.lastAirDate?.takeIf { it.isNotBlank() } ?: enrichment.lastAirDate,
                 ageRating = enrichment.ageRating ?: updated.ageRating,
                 runtime = enrichment.runtimeMinutes?.formatRuntime() ?: updated.runtime,
                 country = enrichment.countries.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: updated.country,

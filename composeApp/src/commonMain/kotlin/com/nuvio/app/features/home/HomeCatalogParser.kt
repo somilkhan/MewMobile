@@ -56,9 +56,12 @@ internal object HomeCatalogParser {
                     releaseInfo = meta.string("releaseInfo"),
                     rawReleaseDate = meta.string("released"),
                     imdbRating = meta.string("imdbRating"),
-                    genres = meta.array("genres").mapNotNull { genre ->
-                        genre.jsonPrimitive.contentOrNull?.takeIf { it.isNotBlank() }
-                    },
+                    // Mew hook (X9): rating/metadata source names are not genres.
+                    genres = com.nuvio.app.features.details.mew.mewCleanGenres(
+                        meta.array("genres").mapNotNull { genre ->
+                            genre.jsonPrimitive.contentOrNull?.takeIf { it.isNotBlank() }
+                        },
+                    ),
                     landscapePoster = landscapePoster,
                     runtime = meta.string("runtime")?.trim()?.takeIf { it.isNotBlank() },
                     status = meta.string("status")?.trim()?.takeIf { it.isNotBlank() },

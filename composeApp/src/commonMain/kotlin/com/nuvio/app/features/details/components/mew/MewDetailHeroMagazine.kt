@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.nuvio.app.features.home.MewHeroKind
@@ -59,6 +60,7 @@ internal fun MewDetailHeroMagazine(args: MewDetailHeroArgs) {
             .fillMaxWidth()
             .mewReportHeight(args.onHeightChanged),
     ) {
+        val pageWidth = maxWidth
         val coverHeight = (maxWidth * 1.32f * args.look.heroHeight.factor).coerceAtMost(args.viewportHeight * 0.86f)
         Box(Modifier.fillMaxWidth().height(coverHeight)) {
             MewHeroBackdrop(args = args, parallax = 0.35f, imageUrl = args.meta.background ?: args.meta.poster)
@@ -88,7 +90,9 @@ internal fun MewDetailHeroMagazine(args: MewDetailHeroArgs) {
                 Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .padding(bottom = coverHeight * (1f - MewMagazineTitleBottom))
+                    // ≥600dp (review cycle 2): the title block is anchored 24dp above Play (the actions follow
+                    // the cover), instead of floating at 72% with ~700px of bare art and a gap above Play.
+                    .padding(bottom = mewMagazineTitleBottomPadding(pageWidth, coverHeight))
                     .padding(horizontal = args.horizontalPadding),
             ) {
                 val masthead = remember(args.meta.name) { MewDisplayTitle.clean(args.meta.name) }
@@ -129,6 +133,16 @@ internal fun MewDetailHeroMagazine(args: MewDetailHeroArgs) {
 /** Fraction of the cover height where the Magazine title block ends (review: 64–72%). */
 internal const val MewMagazineTitleBottom = 0.72f
 internal const val MewMagazineScrimStart = 0.45f
+
+/** Width from which the Magazine cover and the Mew actions use the tablet composition. */
+internal val MewDetailsWideBreakpoint = 600.dp
+
+/** Gap between the Magazine title block and Play on wide layouts. */
+internal val MewMagazineTitleToPlay = 24.dp
+
+/** Bottom padding of the Magazine title block: phone 28% of the cover; ≥600dp 24dp above Play. */
+internal fun mewMagazineTitleBottomPadding(width: Dp, coverHeight: Dp): Dp =
+    if (width >= MewDetailsWideBreakpoint) MewMagazineTitleToPlay else coverHeight * (1f - MewMagazineTitleBottom)
 
 /** `2026 · MOVIE · IMDb 6.5`: release (already normalised), type label, shared-formatter rating. */
 internal fun mewMagazineFactParts(release: String?, kindLabel: String?, imdb: String?): List<String> = listOfNotNull(

@@ -37,8 +37,9 @@ internal enum class MewCardStyle(override val id: String) : MewStableEnum {
 internal fun MewCardStyle.canonical(): MewCardStyle = when (this) {
     MewCardStyle.CaptionStrip -> MewCardStyle.MetaLine
     // Premium surfaces (2027-01): decorative or duplicate styles retired from the picker.
-    // Glass was a frosted, bordered panel with a colour glow and no job → Caption overlay.
-    MewCardStyle.Ambient -> MewCardStyle.CaptionOverlay
+    // Design review cycle 2: Caption overlay repeated the poster's painted title on every card (X5), and
+    // Glass (Ambient) mapped to it → Art only, which already carries the title as contentDescription.
+    MewCardStyle.CaptionOverlay, MewCardStyle.Ambient -> MewCardStyle.ArtOnly
     // Info card and Progress were landscape variants of Backdrop (synopsis card / play glyph on every card).
     MewCardStyle.InfoCard, MewCardStyle.Progress -> MewCardStyle.BackdropTitle
     else -> this

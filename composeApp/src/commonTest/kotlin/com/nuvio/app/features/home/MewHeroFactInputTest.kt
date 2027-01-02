@@ -41,6 +41,19 @@ class MewHeroFactInputTest {
     }
 
     @Test
+    fun sourceNamesNeverReachTheFactRow() {
+        // X8/X9 (cycle 2): small/log_fs.txt HERO "2014 · Series · Comedy · Kitsu · IMDb 8.3".
+        val dirty = bare.copy(genres = listOf("Kitsu", "Comedy"), ageRating = "Kitsu")
+        val input = mewHeroFactInput(dirty, details.copy(ageRating = "IMDB"))
+        assertEquals(listOf("Comedy"), input.genres)
+        assertNull(input.age)
+        val certified = mewHeroFactInput(bare.copy(ageRating = "IMDB"), details.copy(ageRating = "PG-13"))
+        assertEquals("PG-13", certified.age) // the certification from details wins over a source name
+        val sourceOnly = mewHeroFactInput(bare.copy(genres = listOf("Kitsu")), details)
+        assertEquals(listOf("Science Fiction", "Adventure"), sourceOnly.genres)
+    }
+
+    @Test
     fun previewValuesWinOverDetails() {
         val rich = bare.copy(releaseInfo = "2023", genres = listOf("Drama"), imdbRating = "7.0")
         val input = mewHeroFactInput(rich, details)
