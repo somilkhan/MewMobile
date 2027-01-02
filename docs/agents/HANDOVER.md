@@ -11,7 +11,7 @@ to commit messages, `docs/upstream-merges/` or a `notes/` branch. Last updated: 
 | `integrate/mew-studio-v2` | #103 -> `enhanced` | Studio engineer: Studio v2 hub, previews, Default hero parity, compare hold, metadata sanitizer, fontScale clamp | Draft. Head `0288d4b94` (cycle 3: `15db29686` a11y, `c71e24352` X8/X9 + Default parity, `0288d4b94` X10 clamp 1.3) |
 | `design/premium-heroes` | #105 -> #103 | Studio engineer: Home hero compositions, hero fact row | Draft. Head `a2797eadd` (X7 title order, Cinematic dots, titled thumbnail placeholders, read-time X8/X9) |
 | `design/premium-surfaces` | #106 -> #105 | Studio engineer: details heroes, cards, rows, nav, Studio hub | Draft. Cycle-3 code head `d98c9a31e` (merge `375f1970a`, cards `ad77c828b`, details `02c797f0a`, nav `d9b0c6814`, rows `1746c2249`, compile fix `d98c9a31e`) |
-| `release/1.3.0` | - | Integration branch for the one cycle-3 APK and emulator session (#106 + #108) | Metadata engineer re-merges #106 head, then /root approves the APK build |
+| `release/1.3.0` | - | Integration branch for the one cycle-3 APK and emulator session (#106 + #108) | Head `fa9e6ffff` (code `ed0f8900f`): cycle-3 APK run 53238465521 and emulator session 53238513791 |
 | `feature/cs3-addon-metadata` | #108 -> `enhanced` | CloudStream metadata engineer | Draft; not part of the design stack |
 | `upstream/sync-20270101` | #104 -> `enhanced` | Upstream sync | Draft |
 | `ci/remote-emulator` | - | Emulator harness workflow (`run.sh`); a push starts a session | Matrix mode, jobs `[ phone, phone2, small, tablet ]` |
@@ -25,12 +25,28 @@ Nothing in this stack is merged; merging and releases are the maintainer's call.
 ## Cycle 3 (VERDICTS_CYCLE2 "Cycle-3 list")
 
 - Previous evidence: `ci/emu-out3` `design_20270102/75e79eaa4/{phone,small,tablet}/` (APK run 53210502292).
-- Cycle-3 session: not run yet. One APK on `release/1.3.0`, one matrix session (phone, phone2, small, tablet, meta)
-  with the harness at `ci/emu-cmd3` `e77316645` (chunks in `matrix.env`; COMMIT/RUN set when the APK exists).
+- Cycle-3 session: done on `release/1.3.0` `fa9e6ffff` (code `ed0f8900f`), APK run 53238465521, emulator run
+  53238513791 (ci/remote-emulator `fbdd545aa`, harness `ci/emu-cmd3` `f1978aadd`, `-gpu guest`). Output is in
+  `ci/emu-out3` `design_20270102/fa9e6ffff/{phone,small,tablet}/` and `res_{phone,phone2,small,tablet,meta}/`.
+  The phone, phone2 and meta jobs all write to `phone/`. The run shows cancelled because the idle phone
+  ad-hoc loop was stopped after every job printed MATRIX-DONE.
+- Session verdicts: all ANR and app_fatal counts are 0. The design reviewer judges the screens; these are the harness verdicts only.
+  - a11y FAIL on phone and small: `font130_hub`. At 130%, tostudio tapped "Mew Studio" at y=2279 under the
+    floating nav, which opened Search (`wrong_font130_hub.png/.xml`). Tablet passed.
+  - cards FAIL on small: `card_to_details_t2`, `t3` and `a0_done` captured about 11 KB near-blank frames.
+    Also on small, METALINE-CHECK `card_meta_line_20s` FAIL (2 lines); `card_meta_line_end` PASS.
+  - details FAIL on tablet: `cs_classic` has no "CloudStream" source line (`wrong_cs_classic.xml`).
+  - play PARTIAL on phone and tablet: `NOTFOUND 'Sources'` in the player. Phone also logged `BACK-NAV not at Home`.
+    Tablet has tool_fatal=1 (a non-app FATAL).
+  - meta: meta_row2 and meta_swap PASS; meta_offon2, meta_prio and meta_miss FAIL; meta_play3 PARTIAL.
+    These belong to the metadata engineer.
+  - Everything else PASS.
 - Showcase tablet truncation: inherited. `StreamingShowcaseHeroPage` and `streamingShowcaseHeroHeight` are
   layout-identical to 1.1.0 (`4d7aa5583`); Mew only changed lambda reads, the image model, a11y and the X8 sanitizer.
-- Top 10 numerals: root cause not determined. `MewTopTen` logcat line (key, title, first row, mode, ranked) is in the
-  build, and `rows.sh` logs `TOPTEN` / `TOPTEN-CHECK` with a shot at the top of Home.
+- Top 10 numerals: rank mode `first_row` numbers `MewHomeRowOrder.firstCatalogKey`, the first rendered catalog row,
+  whatever it contains. In the session that row is the CloudStream "Home" row (`MewTopTen ... title="Home"
+  mode=first_row ranked=true looksRanked=false`, `phone/log_rows.txt`, `row_top10_row.png`). `mewLooksRanked`
+  is only logged, so a non-ranked provider row gets 1, 2, 3.
 - Removed: card Caption overlay and Glass (`caption_overlay`, `ambient`) -> Art only via `canonical()` and migration
   level 3 (`MewStudioMigrations.REVIEW_CYCLE_2`).
 
