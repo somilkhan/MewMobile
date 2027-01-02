@@ -66,3 +66,6 @@ SUMMARY FAIL chunk=meta_miss dev=phone commit=fa9e6ffff apk_run=53238465521 shot
 04:13:50 start meta_play3 
 SUMMARY PARTIAL chunk=meta_play3 dev=phone commit=fa9e6ffff apk_run=53238465521 shots=139 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=1 drag_tap=0
 04:18:52 MATRIX-DONE meta
+05:59:15 apk 53238465521 completed/success
+05:59:15 start r_meta_prio 
+SUMMARY FAIL chunk=r_meta_prio dev=phone commit=fa9e6ffff apk_run=53238465521 shots=7 zero_byte=0 failed=0 wrong_screen=4 anr=0 app_fatal=0 tool_fatal=0 not_found=9 drag_tap=0
