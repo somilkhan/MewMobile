@@ -78,3 +78,5 @@ SUMMARY PASS chunk=fs dev=small commit=75e79eaa4 apk_run=53210502292 shots=71 ze
 SUMMARY PASS chunk=dpair dev=small commit=75e79eaa4 apk_run=53210502292 shots=87 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
 00:14:46 start cards 
 SUMMARY PASS chunk=cards dev=small commit=75e79eaa4 apk_run=53210502292 shots=102 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+00:24:10 start rows 
+SUMMARY PASS chunk=rows dev=small commit=75e79eaa4 apk_run=53210502292 shots=114 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
