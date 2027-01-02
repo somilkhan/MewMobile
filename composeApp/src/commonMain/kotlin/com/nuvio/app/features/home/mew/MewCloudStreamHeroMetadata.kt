@@ -20,6 +20,8 @@ import com.nuvio.app.features.cloudstream.parseCloudStreamRouteId
 import com.nuvio.app.features.details.MetaDetails
 import com.nuvio.app.features.details.MewCloudStreamAddonMetadata
 import com.nuvio.app.features.details.MewCloudStreamAddonMetadataSettings
+import com.nuvio.app.features.details.mew.mewCertificationOrNull
+import com.nuvio.app.features.details.mew.mewCleanGenres
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
@@ -55,7 +57,7 @@ internal data class MewHeroPresentation(
     val genres: List<String> = emptyList(),
     val imdbRating: String? = null,
     // Default hero parity (studio review): the Default/Studio heroes read status, language and
-    // age rating from the item. Raw values; the hero side sanitizes (mewCertificationOrNull).
+    // age rating from the item. Stored raw; withHeroPresentation sanitizes (mewCertificationOrNull).
     val status: String? = null,
     val language: String? = null,
     val ageRating: String? = null,
@@ -91,11 +93,13 @@ internal fun MetaPreview.withHeroPresentation(presentation: MewHeroPresentation)
         banner = presentation.background ?: banner,
         description = presentation.description ?: description,
         releaseInfo = presentation.heroReleaseInfo(type) ?: releaseInfo,
-        genres = presentation.genres.ifEmpty { genres },
+        // X8/X9 (#103): one sanitizer for every hero reader, including upstream HomeHeroMetaRows, and for
+        // presentations cached before the parsers cleaned their input.
+        genres = mewCleanGenres(presentation.genres).ifEmpty { genres },
         imdbRating = presentation.imdbRating ?: imdbRating,
         status = presentation.status ?: status,
         language = presentation.language ?: language,
-        ageRating = presentation.ageRating ?: ageRating,
+        ageRating = mewCertificationOrNull(presentation.ageRating) ?: ageRating,
     )
 
 /**

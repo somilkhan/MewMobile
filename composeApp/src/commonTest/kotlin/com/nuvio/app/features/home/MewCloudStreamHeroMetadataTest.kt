@@ -153,6 +153,18 @@ class MewCloudStreamHeroMetadataTest {
     }
 
     @Test
+    fun presentationAgeRatingAndGenresGoThroughTheX8X9Sanitizer() {
+        val item = csItem.copy(ageRating = "UA", genres = listOf("Action"))
+        val dirty = presentation.copy(ageRating = "IMDB", genres = listOf("Drama", "Kitsu", "TMDB"))
+        val swapped = item.withHeroPresentation(dirty)
+        assertEquals("UA", swapped.ageRating) // source name is not a certification: item value kept
+        assertEquals(listOf("Drama"), swapped.genres)
+        assertEquals("PG-13", item.withHeroPresentation(dirty.copy(ageRating = "Rated PG-13")).ageRating)
+        val onlySources = item.withHeroPresentation(dirty.copy(genres = listOf("Kitsu")))
+        assertEquals(listOf("Action"), onlySources.genres)
+    }
+
+    @Test
     fun detailsFieldsReachPresentationAndBlankValuesAreDropped() {
         val meta = MetaDetails(
             id = "tt1", type = "series", name = "Dark", releaseInfo = "2017", lastAirDate = "2020-06-27",
