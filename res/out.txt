@@ -46,3 +46,4 @@ FATAL=1
 01-01 18:26:13.615 E/AndroidRuntime(27368): 	at com.android.uiautomator.core.AccessibilityNodeInfoDumper.dumpNodeRec(AccessibilityNodeInfoDumper.java:225)
 SUMMARY shots=122 zero_byte=0 failed=0 wrong_screen=0 anr_dismissed=0
 EXIT=0
+EXIT=0
