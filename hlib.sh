@@ -20,7 +20,7 @@ axdesc(){ dump; grep -oE "content-desc=\"[^\"]*$1[^\"]*\"" u.xml | head -${2:-5}
 summary(){ local z=$(find $O -name '*.png' -size 0 | wc -l) v=PASS; [ $((${SHOTFAIL:-0}+${WRONG:-0}+ANRS+${APPFATAL:-0}+z)) -gt 0 ] && v=FAIL
   # a missed tap (NOTFOUND) means part of the flow did not run: never report a clean PASS over it
   [ $v = PASS ] && [ ${MISS:-0} -gt 0 ] && v=PARTIAL
-  echo "SUMMARY $v chunk=$CH dev=$DEV commit=$COMMIT apk_run=$RUN shots=$(ls $O/*.png 2>/dev/null | wc -l) zero_byte=$z failed=${SHOTFAIL:-0} wrong_screen=${WRONG:-0} anr=$ANRS app_fatal=${APPFATAL:-0} tool_fatal=${TOOLFATAL:-0} not_found=${MISS:-0}"; }
+  echo "SUMMARY $v chunk=$CH dev=$DEV commit=$COMMIT apk_run=$RUN shots=$(ls $O/*.png 2>/dev/null | wc -l) zero_byte=$z failed=${SHOTFAIL:-0} wrong_screen=${WRONG:-0} anr=$ANRS app_fatal=${APPFATAL:-0} tool_fatal=${TOOLFATAL:-0} not_found=${MISS:-0} drag_tap=${DRAGTAP:-0}"; }
 # tapd PREFIX: tap the first node whose content-desc starts with PREFIX (e.g. the hero's "Open details for …")
 tapd(){ dump; local b=$(python3 - "$1" <<'P'
 import re,sys
@@ -31,3 +31,17 @@ for n in re.findall(r'<node [^>]*>',s):
     a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 P
 ); [ -n "$b" ] && { echo "tapd '$1' at $b"; adb shell input tap $b; } || { echo "NOTFOUND '$1'"; MISS=$((MISS+1)); }; }
+
+# size-relative list scrolling (lib.sh's scrollto/rowcard used phone pixels: on small 720x1280 the swipe from
+# y=1800 fell off screen, so the CineStream search row was never reached and play had no details to open)
+scrollto(){ for i in $(seq 1 ${2:-6}); do dump; grep -q -- "$1" u.xml && return 0; vdrag $((H*75/100)) $((H*38/100)) 400; sleep 2; done; dump; grep -q -- "$1" u.xml; }
+rowcard(){ scrollto "$1" 10; dump; hy=$(grep -o "text=\"$1\"[^>]*bounds=\"\[[0-9]*,[0-9]*" u.xml | grep -o "[0-9]*$"); [ -n "$hy" ] && [ "$hy" -gt $((H*50/100)) ] && { vdrag $hy $((H*20/100)) 800; sleep 2; dump; }; b=$(python3 - "$1" <<'P'
+import re,sys
+s=open('u.xml').read(); seen=False
+for n in re.findall(r'<node [^>]*>',s):
+  t=re.search(r' text="([^"]*)"',n).group(1); d=re.search(r'content-desc="([^"]*)"',n).group(1)
+  if t==sys.argv[1]: seen=True; continue
+  if seen and d:
+    a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2, d[:60].replace(' ','_')); break
+P
+); set -- $b; [ -n "$2" ] && { echo "rowcard $1 $2 $3"; adb shell input tap $1 $2; } || { echo "NOTFOUND row '$1'"; MISS=$((MISS+1)); }; }

@@ -37,7 +37,16 @@ unplayer(){ dump; if grep -qE 'content-desc="(Close player|Player buttons|Lock p
 totop(){ local k y py=; for k in 1 2 3 4 5 6 7 8; do dump; y=$(python3 -c "
 import re,sys
 s=open('u.xml').read(); m=re.search(r'text=\"Continue Watching\"[^>]*bounds=\"\[\d+,(\d+)\]',s); print(m.group(1) if m else -1)"); [ $k -ge 3 ] && [ "$y" -gt 0 ] && [ "$y" = "${py:-x}" ] && return 0; py=$y
-  vdrag $((H*30/100)) $((H*95/100)) 400; sleep 1; done; echo "TOTOP-unsure y=$y" >> $L; }
+  vdrag $((H*30/100)) $((H*95/100)) 400; sleep 1; dragguard totop; done; echo "TOTOP-unsure y=$y" >> $L; }
+# 75e79eaa4 tablet heroes2: under a 1.5 s main-thread stall the first scroll drag over the hero opened the
+# hero's details (MetaDetailsRepo load 26 ms after the drag ended; Back-only loading screen). Record it
+# (dragtap_N.png, counted in not_found and drag_tap) and go back, so a drag-induced click never passes silently.
+DRAGTAP=0
+dragguard(){ dump; grep -q 'Home source' u.xml && return 0; grep -q 'content-desc="Back"' u.xml || return 0
+  DRAGTAP=$((DRAGTAP+1)); MISS=$((MISS+1)); echo "DRAG-TAP $1: a scroll drag left Home (details opened) #$DRAGTAP" | tee -a $L
+  adb exec-out screencap -p > $O/dragtap_$DRAGTAP.png 2>/dev/null; cp u.xml $O/dragtap_$DRAGTAP.xml 2>/dev/null
+  adb logcat -d -v time | grep -aE "MetaDetailsRepo.*load\(\) called|ShellBackPreview.*finish" | tail -3 >> $L
+  adb shell input keyevent 4; sleep 3; }
 home0(){ adb shell am force-stop $P; launch 4; waitfor "Home source" 60 >/dev/null; sleep ${1:-8}; anr; unplayer; totop; sleep 1; }
 # hero text (meta rows) for the log: every text node in the top 55% of the screen
 herotxt(){ dump; python3 - "$1" $H <<'P' >> $L
