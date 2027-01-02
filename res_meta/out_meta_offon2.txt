@@ -1,0 +1,80 @@
+W=1080 H=2400 dens=Physical density: 420
+== meta_offon2 dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:17:34  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 8.4 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 31.6 MB/s (3828 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 47.9 MB/s (3828 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/mf.xml: 1 file pushed, 0 skipped. 2.0 MB/s (137 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+SHELFCARD at 207 2007 'Adhure_Hum_Adhure_Tum_(2026)_Hindi_Movie_480p_|_720p_|_1080p_|_2160p_H'
+WRONG-SCREEN oo_false_c1 missing /text="(Play|Resume|Watch now|Sources)/
+SRC oo_false_c1: 
+shot oo_false_c1_2 (1413514B)
+SHELFCARD at 238 2237 'Home'
+WRONG-SCREEN oo_false_c2 still on Home
+SRC oo_false_c2: 
+shot oo_false_c2_2 (2743452B)
+shot heroopen_oo_false_series_hero (1967711B)
+tq 'View Details' at 540 1356
+shot oo_false_series (1425306B)
+DET oo_false_series via=[text="via MoviesDrive · CloudStream"] src=[] play=[text="Play S1 E1"]
+SRC oo_false_series: 
+shot oo_false_eps (738767B)
+EPS false text="20 of 20 episodes"
+EPS false text="S1 E1"
+EPS false text="Episode 1"
+EPS false text="S1 E2"
+EPS false text="Episode 2"
+/tmp/mf.xml: 1 file pushed, 0 skipped. 1.9 MB/s (136 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+SHELFCARD at 207 2027 'Adhure_Hum_Adhure_Tum_(2026)_Hindi_Movie_480p_|_720p_|_1080p_|_2160p_H'
+WRONG-SCREEN oo_true_c1 missing /text="(Play|Resume|Watch now|Sources)/
+SRC oo_true_c1: text="Metadata: TMDB"
+shot oo_true_c1_2 (1769464B)
+SHELFCARD at 540 510 'Animal_Control'
+shot oo_true_c2 (1741733B)
+DET oo_true_c2 via=[text="via Moviesmod · CloudStream"] src=[text="Metadata: TMDB"] play=[text="Play S1 E1"]
+SRC oo_true_c2: text="Metadata: TMDB"
+shot oo_true_c2_2 (1741733B)
+shot heroopen_oo_true_series_hero (2243325B)
+tq 'View Details' at 540 1356
+shot oo_true_series (2089329B)
+DET oo_true_series via=[text="via VegaMovies · CloudStream"] src=[text="Metadata: TMDB"] play=[text="Play"]
+SRC oo_true_series: text="Metadata: TMDB"
+shot oo_true_eps (485281B)
+OFFON c1 off_via=None off_src=- | on_via=None on_src=- same_provider=False
+OFFON c2 off_via=None off_src=- | on_via=text="via Moviesmod · CloudStream" on_src=text="Metadata: TMDB" same_provider=False
+OFFON series off_via=text="via MoviesDrive · CloudStream" off_src=- | on_via=text="via VegaMovies · CloudStream" on_src=text="Metadata: TMDB" same_provider=False
+OFFON episodes off=[('20', '20')] on=[] same_count=False
+ADDONS none
+/tmp/cs.xml: 1 file pushed, 0 skipped. 4.7 MB/s (579 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+CAT heroAutoScrollEnabled=true
+/tmp/mf.xml: 1 file pushed, 0 skipped. 2.1 MB/s (137 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/data/data/com.mew.mobile.debug/cache/nuvio_file_cache/mew/cloudstream_hero_metadata.json
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY FAIL chunk=meta_offon2 dev=phone commit=fa9e6ffff apk_run=53238465521 shots=17 zero_byte=0 failed=0 wrong_screen=3 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
+EXIT=0
