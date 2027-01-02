@@ -121,3 +121,5 @@ SUMMARY FAIL chunk=cards dev=small commit=fa9e6ffff apk_run=53238465521 shots=55
 SUMMARY PASS chunk=rows dev=small commit=fa9e6ffff apk_run=53238465521 shots=79 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
 04:26:50 start details 
 SUMMARY PASS chunk=details dev=small commit=fa9e6ffff apk_run=53238465521 shots=97 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
+04:40:47 start play 
+SUMMARY PASS chunk=play dev=small commit=fa9e6ffff apk_run=53238465521 shots=105 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0

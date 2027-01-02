@@ -1,0 +1,31 @@
+== play dev=small size=720x1280 dens=320 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:17:18  gpu=-gpu guest
+play state: BUFFERING 0 s
+01-02 04:43:27.574 I/MewSourceFailover(16309): Source failed before the first frame, trying MoviesDrive (3/5)
+01-02 04:43:28.552 I/NuvioPlayerDiag(16309): prepare begin attempt=1 source=scheme=https,host=small-scene-4d61.dofico54787696.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+01-02 04:43:37.464 E/NuvioPlayerDiag(16309): error attempt=1 elapsedMs=8905 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Invali
+01-02 04:43:38.238 I/MewSourceFailover(16309): Source failed before the first frame, trying MoviesDrive (4/5)
+01-02 04:43:39.601 I/NuvioPlayerDiag(16309): prepare begin attempt=1 source=scheme=https,host=index.videocontentscdn.workers.dev,port=-1,loopback=false audioSource=false mime=video/x-matroska startPositionMs=0
+01-02 04:43:49.744 E/NuvioPlayerDiag(16309): error attempt=1 elapsedMs=10142 code=ERROR_CODE_IO_BAD_HTTP_STATUS cause=InvalidResponseCodeException positionMs=0 bufferedMs=0 durationMs=0 message=Source error causeChain=ExoPlaybackException:Source error -> Inval
+seekbar 20 1260 560
+after seek to 50%: BUFFERING 0 s
+'Sources' '' [288,53][1069,117]
+'Close' '' [1125,68][1200,101]
+'Dune: Part Two' '' [288,153][501,188]
+'' 'Refresh streams' [336,248][376,288]
+'All' '' [472,248][505,281]
+'CineStream · CS3' '' [601,248][835,281]
+'Bollyflix · CS3' '' [931,248][1111,281]
+'MoviesDrive · CS3' '' [1207,248][1232,281]
+'' 'More sources' [1178,250][1214,286]
+'MovieBlast(Multi Audio) · 720p' '' [332,428][744,461]
+'Playing' '' [776,422][852,466]
+'&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;' '' [332,556][1188,672]
+MINI/HDR '' 'Back' [44,104][84,144]
+MINI/HDR '' 'Pause' [520,964][568,1012]
+MINI/HDR '' 'Close mini player' [620,964][668,1012]
+state: BUFFERING 0 s
+MINI/HDR '' 'Pause' [520,964][568,1012]
+MINI/HDR '' 'Close mini player' [620,964][668,1012]
+BACK-NAV reached Home
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PASS chunk=play dev=small commit=fa9e6ffff apk_run=53238465521 shots=105 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
