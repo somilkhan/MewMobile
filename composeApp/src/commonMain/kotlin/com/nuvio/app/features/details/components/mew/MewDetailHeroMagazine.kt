@@ -60,6 +60,7 @@ internal fun MewDetailHeroMagazine(args: MewDetailHeroArgs) {
             .fillMaxWidth()
             .mewReportHeight(args.onHeightChanged),
     ) {
+        val pageWidth = maxWidth
         val coverHeight = (maxWidth * 1.32f * args.look.heroHeight.factor).coerceAtMost(args.viewportHeight * 0.86f)
         Box(Modifier.fillMaxWidth().height(coverHeight)) {
             MewHeroBackdrop(args = args, parallax = 0.35f, imageUrl = args.meta.background ?: args.meta.poster)
@@ -91,7 +92,7 @@ internal fun MewDetailHeroMagazine(args: MewDetailHeroArgs) {
                     .fillMaxWidth()
                     // ≥600dp (review cycle 2): the title block is anchored 24dp above Play (the actions follow
                     // the cover), instead of floating at 72% with ~700px of bare art and a gap above Play.
-                    .padding(bottom = mewMagazineTitleBottomPadding(maxWidth, coverHeight))
+                    .padding(bottom = mewMagazineTitleBottomPadding(pageWidth, coverHeight))
                     .padding(horizontal = args.horizontalPadding),
             ) {
                 val masthead = remember(args.meta.name) { MewDisplayTitle.clean(args.meta.name) }
