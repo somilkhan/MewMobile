@@ -1,0 +1,13 @@
+total 7276
+drwxr-xr-x 2 runner runner    4096 Jan  1 23:55 .
+drwxr-xr-x 3 runner runner    4096 Jan  1 23:55 ..
+-rw-r--r-- 1 runner runner 2446647 Jan  1 23:55 hero_a11y_t0.png
+-rw-r--r-- 1 runner runner 2660824 Jan  1 23:55 hero_a11y_t35.png
+-rw-r--r-- 1 runner runner    4814 Jan  1 23:55 log_meta_row.txt
+-rw-r--r-- 1 runner runner 1321813 Jan  1 23:55 logcat_meta_row.txt
+-rw-r--r-- 1 runner runner   17397 Jan  1 23:55 logcat_meta_row_key.txt
+-rw-r--r-- 1 runner runner    6288 Jan  1 23:55 out_meta_row.txt
+-rw-r--r-- 1 runner runner  322902 Jan  1 23:55 row_after_desc_tap.png
+-rw-r--r-- 1 runner runner  322902 Jan  1 23:55 row_after_title_tap.png
+-rw-r--r-- 1 runner runner  322902 Jan  1 23:55 settings_toggle_row_off.png
+cp: warning: behavior of -n is non-portable and may change in future; use --update=none instead
