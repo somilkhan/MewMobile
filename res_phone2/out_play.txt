@@ -1,39 +1,39 @@
 W=1080 H=2400 dens=Physical density: 420
-== play dev=phone size=1080x2400 dens=420 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:54  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 6.9 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 38.2 MB/s (4092 bytes in 0.000s)
+== play dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:18:00  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 5.9 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 26.6 MB/s (4093 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 43.8 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 34.7 MB/s (4093 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 46.5 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 43.4 MB/s (4093 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 38.2 MB/s (4092 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 32.3 MB/s (4093 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 tapx 'Search' at 358 2216
 tq 'Search' at 975 191
-shot pb_search (1836956B)
-rowcard 207 1062 Dune:_Part_Three
-shot pb_details (1430779B)
+shot pb_search (1805993B)
+rowcard 207 1010 Dune:_Part_Two
+shot pb_details (1743984B)
 tq 'Play' at 574 1614
-shot pb_playing (1921225B)
-shot pb_after_seek (101191B)
-tq 'Sources' at 1200 835
-shot pb_sources (942792B)
-shot pb_back_from_player (1530892B)
-shot pb_back2 (1148088B)
-shot pb_back3 (2076049B)
+shot pb_playing (2297426B)
+shot pb_after_seek (2298137B)
+NOTFOUND 'Sources'
+shot pb_sources (2297632B)
+shot pb_back_from_player (909331B)
+shot pb_back2 (1953172B)
+shot pb_back3 (1512373B)
 FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
-SUMMARY PASS chunk=play dev=phone commit=75e79eaa4 apk_run=53210502292 shots=142 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+SUMMARY PARTIAL chunk=play dev=phone commit=fa9e6ffff apk_run=53238465521 shots=132 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=1 drag_tap=0
 EXIT=0
