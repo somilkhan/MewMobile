@@ -1,6 +1,8 @@
 package com.nuvio.app.features.settings
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +28,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +43,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioTypeScale
+import kotlinx.coroutines.delay
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.nuvio_enhanced_subtitle_selector_enhanced
+import nuvio.composeapp.generated.resources.nuvio_enhanced_subtitle_selector_nuvio
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MewPlayerLivePreview(
@@ -46,6 +59,20 @@ internal fun MewPlayerLivePreview(
     val player = state.player
     val tokens = MaterialTheme.nuvio
     val primary = MaterialTheme.colorScheme.primary
+    // The status overlay only appears while player controls are hidden, so the preview cycles
+    // controls shown -> hidden when it is on (static under reduced motion).
+    val reducedMotion = com.nuvio.app.core.ui.LocalMewStudio.current.motion.isReduced
+    var controlsHidden by remember { mutableStateOf(false) }
+    LaunchedEffect(enhanced.playerStatusOverlayEnabled, reducedMotion) {
+        controlsHidden = false
+        if (!enhanced.playerStatusOverlayEnabled || reducedMotion) return@LaunchedEffect
+        while (true) {
+            delay(2600)
+            controlsHidden = true
+            delay(2200)
+            controlsHidden = false
+        }
+    }
 
     Box(
         modifier = modifier
@@ -60,7 +87,7 @@ internal fun MewPlayerLivePreview(
     ) {
         // Top-center status overlay pill
         AnimatedVisibility(
-            visible = enhanced.playerStatusOverlayEnabled,
+            visible = enhanced.playerStatusOverlayEnabled && controlsHidden,
             modifier = Modifier.align(Alignment.TopCenter),
         ) {
             Row(
@@ -83,9 +110,14 @@ internal fun MewPlayerLivePreview(
         }
 
         // Center-right style preview card showing Subtitle & Audio modal style
+        AnimatedVisibility(
+            visible = !controlsHidden,
+            modifier = Modifier.align(Alignment.Center),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
         Row(
             modifier = Modifier
-                .align(Alignment.Center)
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
@@ -93,21 +125,28 @@ internal fun MewPlayerLivePreview(
             SelectorStyleMiniCard(
                 icon = Icons.Rounded.Subtitles,
                 title = "Subtitles",
-                styleLabel = enhanced.subtitleSelectorStyle.name,
+                styleLabel = stringResource(enhanced.subtitleSelectorStyle.mewLabel()),
                 isEnhanced = enhanced.subtitleSelectorStyle == NuvioSubtitleSelectorStyle.Enhanced,
             )
             SelectorStyleMiniCard(
                 icon = Icons.Rounded.Audiotrack,
                 title = "Audio",
-                styleLabel = enhanced.audioSelectorStyle.name,
+                styleLabel = stringResource(enhanced.audioSelectorStyle.mewLabel()),
                 isEnhanced = enhanced.audioSelectorStyle == NuvioAudioSelectorStyle.Enhanced,
             )
         }
 
+        }
+
         // Bottom OSD bar + optional Next Episode button
+        AnimatedVisibility(
+            visible = !controlsHidden,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
         Column(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -171,6 +210,7 @@ internal fun MewPlayerLivePreview(
                 }
             }
         }
+        }
     }
 }
 
@@ -231,4 +271,15 @@ private fun SelectorStyleMiniCard(
             }
         }
     }
+}
+
+/** User-facing selector label (never the raw enum name): Mew / Standard. */
+internal fun NuvioSubtitleSelectorStyle.mewLabel(): StringResource = when (this) {
+    NuvioSubtitleSelectorStyle.Enhanced -> Res.string.nuvio_enhanced_subtitle_selector_enhanced
+    NuvioSubtitleSelectorStyle.Nuvio -> Res.string.nuvio_enhanced_subtitle_selector_nuvio
+}
+
+internal fun NuvioAudioSelectorStyle.mewLabel(): StringResource = when (this) {
+    NuvioAudioSelectorStyle.Enhanced -> Res.string.nuvio_enhanced_subtitle_selector_enhanced
+    NuvioAudioSelectorStyle.Nuvio -> Res.string.nuvio_enhanced_subtitle_selector_nuvio
 }

@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Mew: extra rows for Settings > Playback > Player. */
 @Composable
 internal fun MewPlaybackPlayerExtras(isTablet: Boolean, settings: PlayerSettingsUiState) {
-    SettingsSection(title = stringResource(Res.string.settings_nuvio_enhanced_title), isTablet = isTablet) {
+    SettingsSection(title = stringResource(Res.string.mew_settings_section_extras), isTablet = isTablet) {
         SettingsGroup(isTablet = isTablet) {
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_playback_remember_brightness),
@@ -58,7 +58,7 @@ internal fun MewPlaybackPlayerExtras(isTablet: Boolean, settings: PlayerSettings
 /** Mew: extra rows for Settings > Playback > Interface. */
 @Composable
 internal fun MewPlaybackInterfaceExtras(isTablet: Boolean, settings: PlayerSettingsUiState) {
-    SettingsSection(title = stringResource(Res.string.settings_nuvio_enhanced_title), isTablet = isTablet) {
+    SettingsSection(title = stringResource(Res.string.mew_settings_section_extras), isTablet = isTablet) {
         SettingsGroup(isTablet = isTablet) {
             SettingsSwitchRow(
                 title = stringResource(Res.string.settings_playback_player_liquid_glass),
@@ -79,7 +79,7 @@ internal fun MewPlaybackUpNextExtras(isTablet: Boolean, settings: PlayerSettings
 @Composable
 internal fun MewPlaybackSubtitleExtras(isTablet: Boolean, settings: PlayerSettingsUiState) {
     var showStartupModeDialog by remember { mutableStateOf(false) }
-    SettingsSection(title = stringResource(Res.string.settings_nuvio_enhanced_title), isTablet = isTablet) {
+    SettingsSection(title = stringResource(Res.string.mew_settings_section_extras), isTablet = isTablet) {
         SettingsGroup(isTablet = isTablet) {
             SettingsNavigationRow(
                 title = stringResource(Res.string.settings_playback_addon_subtitle_startup_mode),

@@ -1367,6 +1367,9 @@ fun MetaDetailsScreen(
                     }
 
                     val cinematicGlassEnabled = backgroundMode == MetaScreenBackgroundMode.Cinematic
+                    val mewDetails = com.nuvio.app.features.details.components.rememberMewDetails(meta, metaScreenSettingsUiState, cinematicDetailHeaderEnabled, mdbListSettings.isActive, useTabletLayout, isTabletLandscape, isTablet, contentMaxWidth, contentHorizontalPadding, screenHeight, detailScrollOffsetPx, heroStretchState, heroHeightPx, onBackdropLoaded, heroTrailerSourceUrl, heroTrailerSourceAudioUrl, heroTrailerReady, heroTrailerPlayWhenReady, heroTrailerMuted, onHeroTrailerReady, onHeroTrailerFinished, heroGradientColor ?: colorScheme.background) // Mew hook
+                    val cinematicDetailHeaderEnabled = mewDetails.cinematicOr(cinematicDetailHeaderEnabled) // Mew hook
+                    val metaScreenSettingsUiState = mewDetails.ordered(metaScreenSettingsUiState) // Mew hook
                     Box(modifier = Modifier.fillMaxSize()) {
                         Box(
                             Modifier
@@ -1376,6 +1379,8 @@ fun MetaDetailsScreen(
                         ) {
                             CompositionLocalProvider(
                                 LocalLiquidGlassBackdrop provides if (cinematicGlassEnabled) cinematicArtworkBackdrop else null,
+                                LocalMewDetailsRender provides mewDetails.render, // Mew hook
+                                com.nuvio.app.features.details.components.LocalMewDetailsProvenance provides cloudStreamProviderName, // Mew hook
                             ) {
                                 if (useTabletLayout && !cinematicDetailHeaderEnabled) {
                                     Box(
@@ -1417,6 +1422,7 @@ fun MetaDetailsScreen(
                                         )
                                     }
                                 }
+                                com.nuvio.app.features.details.components.MewFixedBackdropSlot(mewDetails) // Mew hook
                                 LazyColumn(
                                     state = listState,
                                     modifier = Modifier
@@ -1425,6 +1431,7 @@ fun MetaDetailsScreen(
                                         .zIndex(1f),
                                 ) {
                                     item(key = "detail-hero") {
+                                        if (com.nuvio.app.features.details.components.MewDetailHeroSlot(mewDetails)) return@item // Mew hook
                                         if (useTabletLayout && !cinematicDetailHeaderEnabled) {
                                             TabletDetailHero(
                                                 meta = meta,
@@ -1514,7 +1521,7 @@ fun MetaDetailsScreen(
                                         }
                                     }
 
-                                    if (cloudStreamProviderName != null) {
+                                    if (cloudStreamProviderName != null && mewDetails.hero == null) { // Mew hook: Mew actions print provenance under Play
                                         item(key = "detail-cloudstream-attribution") {
                                             Row(
                                                 modifier = Modifier
@@ -1708,6 +1715,7 @@ fun MetaDetailsScreen(
                                 }
                             }
                         }
+                        if (mewDetails.hero != null) com.nuvio.app.core.ui.MewStatusBarScrim(com.nuvio.app.core.ui.rememberMewStatusScrimVisible(listState).value, Modifier.align(Alignment.TopCenter)) // Mew hook: status-bar scrim (review X4)
 
                         DetailHeaderOverlay(
                             meta = meta,
@@ -2597,7 +2605,7 @@ private fun LazyListScope.configuredMetaSectionItems(
     ) {
         emittedItemCount += 1
         item(key = key) {
-            DetailSectionContainer(
+            MewDetailSectionContainer(sectionItems, meta.id, // Mew hook
                 horizontalPadding = contentHorizontalPadding,
                 contentMaxWidth = contentMaxWidth,
             ) {
@@ -2882,7 +2890,14 @@ private fun ConfiguredMetaSections(
     fun RenderSection(key: MetaScreenSectionKey, showHeader: Boolean = true) {
         when (key) {
             MetaScreenSectionKey.ACTIONS -> {
-                DetailActions(
+                if (!com.nuvio.app.features.details.components.MewDetailActionsSlot( // Mew hook
+                    metaId = meta.id, playLabel = playButtonLabel, playEnabled = isPrimaryPlayEnabled,
+                    isSaved = isSaved, isWatched = isWatched, shuffleEnabled = shuffleEnabled,
+                    onPlayClick = onPrimaryPlayClick, onPlayLongClick = if (showManualPlayOption) onPrimaryPlayLongClick else null,
+                    onShuffleClick = onShuffleClick, onWatchedClick = onWatchedClick, onSaveClick = onSaveClick,
+                    onSaveLongClick = onSaveLongClick, onDownloadClick = onDownloadClick,
+                    onPlayFromStartClick = onPlayFromStartClick, onPlayExternallyClick = onPlayExternallyClick, onRateClick = onRateClick,
+                )) DetailActions(
                     playLabel = playButtonLabel,
                     playEnabled = isPrimaryPlayEnabled,
                     isSaved = isSaved,
@@ -3025,7 +3040,7 @@ private fun ConfiguredMetaSections(
     }
 
     if (!settings.tabLayout) {
-        enabledItems.forEach { section -> RenderSection(section.key) }
+        enabledItems.forEach { section -> RenderSection(section.key, showHeader = !LocalMewSuppressSectionHeader.current) } // Mew hook
     } else {
         val processedGroups = mutableSetOf<Int>()
 

@@ -330,6 +330,7 @@ fun SettingsScreen(
         fun openPage(targetPage: SettingsPage) {
             if (!targetPage.isEnabledByPolicy()) return
             if (targetPage != SettingsPage.NuvioEnhanced) MewHubNotice.pendingPage = null
+            if (targetPage == SettingsPage.ContentDiscovery) MewHubReturn.sourcePage = null // Mew hook
             val externalNavigator = onNavigatePage
             if (externalNavigator == null) {
                 currentPage = targetPage.name
@@ -724,6 +725,7 @@ private fun MobileSettingsScreen(
             onReorder = ::moveSettingsListRow,
         ) {
             if (profileDrawsOwnChrome) {
+            } else if (showInternalHeader && page.isMewStudioPage) { stickyHeader { MewStudioStickyHeader(page, onBack = { onNavigateBack() }) } // Mew hook
             } else if (showInternalHeader) {
                 stickyHeader {
                     val previousPage = page.previousPage()

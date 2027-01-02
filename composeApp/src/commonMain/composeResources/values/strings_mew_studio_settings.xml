@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mew Studio unified hub (settings/mew). One entry: look, features, sources, presets, data, community. -->
+    <string name="mew_hub_group_look">Look &amp; style</string>
+    <string name="mew_hub_group_features">Features</string>
+    <string name="mew_hub_group_sources">Sources</string>
+    <string name="mew_hub_group_presets">Presets &amp; reset</string>
+    <string name="mew_hub_group_data">Your data</string>
+    <string name="mew_hub_group_community">Help &amp; community</string>
+    <string name="mew_hub_your_look">Your look</string>
+    <string name="mew_hub_look_default">Default MewMobile look</string>
+    <plurals name="mew_hub_look_changed">
+        <item quantity="one">%1$d area changed from default</item>
+        <item quantity="other">%1$d areas changed from default</item>
+    </plurals>
+    <string name="mew_hub_look_preset">%1$s preset</string>
+    <string name="mew_hub_presets_label">Presets</string>
+    <string name="mew_hub_preset_save">Save current</string>
+    <string name="mew_hub_preset_saved">Saved as %1$s</string>
+    <string name="mew_hub_preset_applied">%1$s applied</string>
+    <string name="mew_hub_user_look_name">My look %1$d</string>
+    <string name="mew_hub_reset_all">Reset look to default</string>
+    <string name="mew_hub_reset_all_desc">Every Studio page goes back to the default MewMobile look. Features and sources are kept; a snapshot is saved first.</string>
+    <string name="mew_hub_reset_confirm_title">Reset your look?</string>
+    <string name="mew_hub_reset_confirm_body">All Studio styles return to the default MewMobile look. Your features, sources and upstream settings stay as they are. You can undo or restore the snapshot later.</string>
+    <string name="mew_hub_reset_confirm">Reset</string>
+    <string name="mew_hub_cancel">Cancel</string>
+    <string name="mew_hub_reset_done">Look reset to default</string>
+    <string name="mew_hub_sources_cloudstream_desc">Repositories, providers and the CloudStream hub</string>
+    <string name="mew_hub_studio_changed">Changed</string>
+    <string name="mew_hub_your_looks">Your saved looks</string>
+    <string name="mew_hub_snapshots">Recent snapshots</string>
+    <string name="mew_hub_snapshot_name">Before reset %1$d</string>
+    <string name="mew_hub_saved_look_apply">Apply</string>
+    <string name="mew_hub_saved_look_delete">Delete %1$s</string>
+    <string name="mew_hub_saved_look_restored">%1$s restored</string>
+    <string name="mew_settings_section_extras">Mew extras</string>
+</resources>

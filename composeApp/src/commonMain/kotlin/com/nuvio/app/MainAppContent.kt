@@ -506,6 +506,7 @@ internal fun MainAppContent(
         }
     }
 
+    com.nuvio.app.core.ui.MewTabRequests.Effect(enabled = !useNativeNavigation || initialTab == AppScreenTab.Home, onTab = ::activateTab) // Mew hook
     val isSettingsPageRequestOwner = !useNativeNavigation || initialTab == AppScreenTab.Settings
     LaunchedEffect(appGateController, isSettingsPageRequestOwner) {
         if (!isSettingsPageRequestOwner) return@LaunchedEffect
@@ -1777,6 +1778,7 @@ internal fun MainAppContent(
                     LocalNativeNavigationBarHidden provides (currentRoute?.hidesNavigationBar == true),
                     LocalVerticalBarPadding provides if (drawsUnderVerticalBar) verticalBarPadding else PaddingValues(),
                     LocalLibraryMembershipLookup provides libraryMembershipLookup,
+                    com.nuvio.app.core.ui.LocalMewStudio provides com.nuvio.app.core.ui.rememberMewStudioResolved(), // Mew hook
                 ) {
                 NavDisplay(
                     backStack = navBackStack,

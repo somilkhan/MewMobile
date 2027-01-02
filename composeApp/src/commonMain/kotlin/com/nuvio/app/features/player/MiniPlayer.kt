@@ -136,7 +136,8 @@ object MiniPlayerController {
 }
 
 internal fun PlayerScreenRuntime.canHandOffToMiniPlayer(): Boolean =
-    MiniPlayerController.hostedRuntime === this && !isMiniPresentation
+    MiniPlayerController.hostedRuntime === this && !isMiniPresentation &&
+        mewCanHostMiniPlayer() // Mew hook
 
 internal fun PlayerScreenRuntime.handOffToMiniPlayer(): Boolean {
     if (!canHandOffToMiniPlayer()) return false
@@ -199,6 +200,7 @@ fun MiniPlayerHost(
             MiniPlayerController.close()
         }
     }
+    MewCloseFailedMiniPlayer(mini) // Mew hook
     key(route.launchId) {
         MiniPlayerFrame(
             route = route,
@@ -238,17 +240,19 @@ private fun MiniPlayerFrame(
         val bottomClearancePx = with(density) { MiniPlayerBottomClearance.toPx() }
         val minX = marginPx
         val maxX = (containerWidthPx - cardWidthPx - marginPx).coerceAtLeast(minX)
-        val minY = topInsetPx + marginPx
+        val minY = topInsetPx + marginPx + with(density) { MewMiniPlayerPlacement.HeaderClearance.toPx() } // Mew hook
         val maxY = (containerHeightPx - cardHeightPx - bottomInsetPx - bottomClearancePx).coerceAtLeast(minY)
         val offsetX = remember { Animatable(maxX) }
         val offsetY = remember { Animatable(maxY) }
         var dockedToEnd by remember { mutableStateOf(true) }
+        var userPlaced by remember { mutableStateOf(false) } // Mew hook
 
-        LaunchedEffect(minX, maxX, minY, maxY) {
+        LaunchedEffect(minX, maxX, minY, maxY, mini) {
+            if (!mini) userPlaced = false // Mew hook
             offsetX.updateBounds(minX, maxX)
             offsetY.updateBounds(minY, maxY)
             offsetX.snapTo(if (dockedToEnd) maxX else minX)
-            offsetY.snapTo(offsetY.value.coerceIn(minY, maxY))
+            offsetY.snapTo(MewMiniPlayerPlacement.resolveY(offsetY.value, minY, maxY, mini, userPlaced)) // Mew hook
         }
 
         val dragModifier = Modifier.pointerInput(minX, maxX, minY, maxY) {
@@ -263,6 +267,7 @@ private fun MiniPlayerFrame(
                 onDragCancel = dock,
             ) { change, dragAmount ->
                 change.consume()
+                userPlaced = true // Mew hook
                 scope.launch {
                     offsetX.snapTo(offsetX.value + dragAmount.x)
                     offsetY.snapTo(offsetY.value + dragAmount.y)

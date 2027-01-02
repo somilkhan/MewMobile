@@ -2,39 +2,72 @@
 
 Persistent, short state for the next agent. Update it when you stop with work open
 ([handover skill](../../.agents/skills/handover/SKILL.md)). Keep only current facts; move history
-to commit messages, `docs/upstream-merges/` or a `notes/` branch. Last updated: 2026-12-30.
+to commit messages, `docs/upstream-merges/` or a `notes/` branch. Last updated: 2027-01-02.
 
 ## Active branches and owners
 
-| Branch | Owner / purpose | Owns (paths) | State |
+| Branch | PR | Owner / purpose | State |
 | --- | --- | --- | --- |
-| `integrate/cloudstream-repair` | CloudStream repair (coordinator) | CloudStream runtime + surfaces | Active, 8 commits ahead of `enhanced` |
-| `integrate/cloudstream-hub` | CloudStream hub UI agent | `fullCommonMain/.../plugins/CloudStreamSettings*`, settings/home hub UI | Active |
-| `integrate/cloudstream-arch` | CloudStream architecture agent | `composeApp/**/cloudstream/**`, `MewCloudStream*` | Active |
-| `integrate/ai-engineering` | AI-engineering environment + upstream tooling | `AGENTS.md`, pointer files, `.agents/`, `docs/{adr,agents,architecture,upstream}`, `specs/`, `scripts/upstream/`, `scripts/check_repo_hygiene.py`, `upstream-sync.yml`, `repo-hygiene.yml` | Ready for review |
-| `upstream/sync-20261230` | Upstream cherry-picks (11 bug fixes) on `enhanced`; record in `docs/upstream-merges/upstream-sync-20261230.md` there | upstream-owned files only | Ready for review; not merged. Only CI failure is the pre-existing `CloudStreamMatchTest` also red on `enhanced` |
-| `upstream/verify-20261230` | CI-only: `upstream/sync-20261230` merged into `integrate/cloudstream-repair` @ `ef3b7140e` | none | Never merge; delete after review |
-| `notes/cloudstream-repair` | Transient repair logs/screenshots | `RECORD.md`, `reviews/` | Never merge |
+| `integrate/mew-studio-v2` | #103 -> `enhanced` | Studio engineer: Studio v2 hub, previews, Default hero parity, compare hold | Draft. Head `4b0e285a7`; Mew CloudStream Build 53194659922 and PR Full Debug 53194659940 green |
+| `design/premium-heroes` | #105 -> #103 | Studio engineer: Home hero compositions, hero fact row | Draft. Head `27fa31d3d` (hero details use `fetchLightweight` first, like Default) |
+| `design/premium-surfaces` | #106 -> #105 | Studio engineer: details heroes, cards, rows, nav, Studio hub | Draft. Tested code head `75e79eaa4` (APK run 53210502292, host tests green); later commits are docs only |
+| `feature/cs3-addon-metadata` | #108 -> `enhanced` | CloudStream metadata engineer | Draft; not part of the design stack |
+| `upstream/sync-20270101` | #104 -> `enhanced` | Upstream sync | Draft |
+| `ci/remote-emulator` | - | Emulator harness workflow (`run.sh`); a push starts a session | Matrix mode, jobs `[ phone, phone2, small, tablet ]` |
+| `ci/emu-cmd3` | - | Harness commands: `plib.sh`, `hlib.sh`, `pass/*.sh`, `auto.sh`, `matrix.env`, ad-hoc `cmd.sh` | Current |
+| `ci/emu-out3` | - | Harness output: `design_<date>/<commit>/<device>/`, verdicts in `res_<device>/progress.txt` | Never merge |
+| `notes/design-review` | - | Design reviewer verdicts (`docs/review/VERDICTS.md`) | Never merge |
 
-Protected/active CloudStream globs for upstream evaluation: `scripts/upstream/areas.json` (`protected`).
+Fix in the lowest branch that owns the code, then merge forward #103 -> #105 -> #106 with `merge:` commits.
+Nothing in this stack is merged; merging and releases are the maintainer's call.
 
-## Open decisions
+## Final matrix (75e79eaa4, APK run 53210502292, session 53210645461)
 
-- Merge `upstream/sync-20261230` into `enhanced` (maintainer).
-- Next upstream slice: see the open `upstream-sync` issue and
-  [docs/upstream/reports/latest.md](../upstream/reports/latest.md).
-- Deferred upstream work and reasons: [docs/upstream/decisions.tsv](../upstream/decisions.tsv).
+Output: `ci/emu-out3` `design_20270102/75e79eaa4/{phone,small,tablet}/`.
+
+- phone (jobs phone + phone2): studio, heroes, heroes2, heroes3, facts, end, fs, dpair, cards, rows, play PASS;
+  a11y PARTIAL (not_found=1); details FAIL wrong_screen=1 (`cs_magazine`: CloudStream details still loading at 90 s).
+- small: studio, heroes, heroes2, heroes3, facts, fs, dpair, cards, rows, details, end PASS; a11y PARTIAL (Studio
+  "Hero banner" pick not found: persistence only as stored value after force-stop); play PARTIAL (sources ERROR;
+  Play/Sources not found at 720x1280, so seek/mini player not exercised).
+- tablet: studio, a11y, heroes, heroes3, facts, fs, dpair, cards, rows, end PASS; heroes2 FAIL wrong_screen=1
+  (`hero_editorial`: screen with only Back, no FATAL/ANR, unexplained); details FAIL wrong_screen=3 (CloudStream
+  details loading >90 s; TMDB `tm_series_*` render); play PARTIAL (failover to source 2/5, played 88 s, mini player).
+
+## Emulator harness
+
+- Push `ci/remote-emulator` to start a session. With `MATRIX_DEV` set, each job clones `ci/emu-cmd3` once at
+  start (later pushes do not reach running matrix jobs), waits for the APK run in `matrix.env`, runs its chunks
+  (`PHONE_CHUNKS`, `PHONE2_CHUNKS`, `CHUNKS`) and pushes after each chunk with `pull --rebase`.
+- Only the phone job then polls `ci/emu-cmd3` for ad-hoc `cmd.sh` (900 s limit). `cmd.sh` runs with cwd
+  `/tmp/w/out/res`, and the loop's own push has no rebase, so it is rejected whenever matrix jobs pushed
+  meanwhile. Push from `cmd.sh` yourself: `cd /tmp/w/out`, commit only your paths, and
+  `git pull --rebase --autostash` before `git push` (a plain `pull --rebase` refused on the dirty `res/` tree and
+  the meta_row output had to be recovered from the runner's local commit).
+- Meta-only run (CloudStream metadata engineer): set `META_CHUNKS`, `META_COMMIT`, `META_RUN` in `matrix.env` and
+  the workflow device list to `[ meta ]`; restore the list afterwards.
+- Always `-gpu guest` (`plib.sh` relaunches on guest). `swiftshader_indirect` loses the emulator host under
+  Studio preview load (repro: `design_20270102/repro_e5cd3eb5b_marquee`; app PSS stable, no app FATAL).
+- Verdicts: `SUMMARY PASS|PARTIAL|FAIL chunk= dev= commit= apk_run= shots= zero_byte= failed= wrong_screen= anr=
+  app_fatal= tool_fatal= not_found=`. FAIL on any failed or incomplete PNG (missing IEND), wrong screen (uiautomator
+  pattern; `wrong_<name>.xml/.png` kept since `fa3597d4e`), ANR dialog (counted even though it is dismissed so the
+  chunk can finish) or app FATAL. PARTIAL when a tap target was not found. Non-app FATALs (uiautomator's own NPE,
+  e.g. the FATAL=1 in `ec5b577f5/phone/log_play.txt`, pid 27368 `AccessibilityNodeInfoDumper`) count as `tool_fatal`.
+- The play chunk's `BACK-NAV not at Home` trips on the Exit-app dialog opened by its last Back; `pb_back3` shows Home.
 
 ## Known gaps
 
-- `enhanced` host tests are red at `b1434f66e`: `CloudStreamMatchTest.doesNotSelectPrefixOnlyMovieForShortTitle`
-  (run 52638883597). Fixed on `integrate/cloudstream-repair`; until that merges, every branch cut
-  from `enhanced` (including scheduled `upstream/sync-*` branches) shows this one failure.
-- Upstream tracking issue: #99 (label `upstream-sync`). The validation dispatch used
-  `base_ref=integrate/ai-engineering`, so it also produced `upstream/sync-20261230-812ba940f`
-  and a draft PR into `integrate/ai-engineering`; close both once this branch is merged.
-
-- Scheduled `upstream-sync.yml` only runs from `enhanced`; until `integrate/ai-engineering` is
-  merged, the old workflow version is what the schedule runs.
-- `MEW_INTEGRATION.md` used to list `tools/upstream-merge/*.py` checks that were never committed;
-  the equivalents now are `scripts/upstream/postmerge_check.py` and the branding script.
+- CloudStream details have no status or language, so ONGOING / EN on heroes are covered by host tests only
+  (`MewDefaultHeroMetaRowsTest`). CloudStream details can take >90 s on the emulator (details FAILs above).
+- Fact row shows "IMDB · IMDb 7.4" when CloudStream's age field is "IMDB"; Default shows the same. Filter is a follow-up.
+- Playback sources are provider-side: on phone every source failed with `ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED`
+  (transfer.it); on tablet a later source played.
+- Pending (not in a build yet): hero backdrop images carry the title as contentDescription as well as the logo, so
+  TalkBack reads it twice. Fix on branch `fix/hero-backdrop-a11y` (`15db29686`, on #103 head; backdrops `null`, host test
+  `MewHeroBackdropA11yTest`; not built yet). Fold it into #103 with the next necessary code change, then merge forward.
+- The 3 s red `android-full-debug` on #103 (runs 53151181332, 53189670722) is a cancellation: push and
+  pull_request runs of one head share the `mew-cloudstream-<ref>-<bool>` concurrency group with
+  `cancel-in-progress`. Read the PR-event run.
+- PR bodies follow `.github/PULL_REQUEST_TEMPLATE.md`; type "Approved larger or directional change" refers to the
+  owner's direction and #65, with no separate approval issue.
+- Upstream tracking and deferred upstream work: [docs/upstream/decisions.tsv](../upstream/decisions.tsv).

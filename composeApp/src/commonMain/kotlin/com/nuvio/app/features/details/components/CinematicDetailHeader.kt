@@ -409,11 +409,11 @@ internal fun CinematicDetailHeader(
             .background(containerColor)
             .onSizeChanged { onHeightChanged(it.height) },
     ) {
-        val imageHeight = if (isTablet) {
+        val imageHeight = mewCinematicBandHeight(if (isTablet) { // Mew hook
             (maxWidth * 0.48f).coerceIn(320.dp, 560.dp)
         } else {
             (maxWidth * 0.5625f).coerceIn(210.dp, 430.dp)
-        }
+        }, maxWidth, meta) // Mew hook
         val horizontalPadding = if (isTablet) 32.dp else 18.dp
         val topChromeHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 56.dp
 
@@ -493,6 +493,7 @@ internal fun CinematicDetailHeader(
                             ),
                         ),
                 )
+                MewCinematicBandOverlay(meta, isTablet, containerColor) // Mew hook
                 if (trailerSourceUrl != null && !trailerFailed) {
                     Box(
                         modifier = Modifier
@@ -680,7 +681,7 @@ internal fun CinematicDetailHeader(
                             CinematicHeaderContentMode.Hidden -> Unit
                         }
 
-                        Text(
+                        if (!mewCinematicHidesTitle(meta)) Text( // Mew hook
                             text = meta.name,
                             style = if (isTablet) MaterialTheme.typography.displaySmall else MaterialTheme.typography.headlineLarge,
                             color = contentColor,
@@ -715,6 +716,7 @@ internal fun CinematicDetailHeader(
                                 }
                             }
                         }
+                        MewCinematicCredits(meta, contentColor) // Mew hook
                     }
 
                     if (shouldShowCinematicHeaderSettings(contentMode)) {

@@ -16,6 +16,7 @@ import com.nuvio.app.core.ui.PosterRowImagePrefetchEffect
 import com.nuvio.app.core.ui.rememberPosterCardStyleUiState
 import com.nuvio.app.features.home.HomeCatalogSection
 import com.nuvio.app.features.home.MetaPreview
+import com.nuvio.app.features.home.MewHomeStudioCatalogRow
 import com.nuvio.app.features.home.stableKey
 import com.nuvio.app.features.watching.application.WatchingState
 
@@ -72,6 +73,7 @@ private fun HomeCatalogRowSectionContent(
     onPosterClick: ((MetaPreview) -> Unit)?,
     onPosterLongClick: ((MetaPreview) -> Unit)?,
 ) {
+    if (MewHomeStudioCatalogRow(section, entries, watchedKeys, fullyWatchedSeriesKeys, modifier, sectionPadding, onViewAllClick, onPosterClick, onPosterLongClick)) return // Mew hook
     val posterCardStyle = rememberPosterCardStyleUiState()
     val rowState = rememberLazyListState()
     val prefetchTargets = remember(entries, posterCardStyle) {

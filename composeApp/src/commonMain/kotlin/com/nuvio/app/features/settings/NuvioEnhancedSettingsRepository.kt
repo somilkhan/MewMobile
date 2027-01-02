@@ -32,7 +32,7 @@ internal data class NuvioEnhancedSettingsUiState(
     val compactHeroMetadata: Boolean = true,
     val showHeroRatings: Boolean = true,
     val ratingsAboveMetadata: Boolean = false,
-    val showHeroOverview: Boolean = false,
+    val showHeroOverview: Boolean = true, // Mew hook: overview on by default, like the upstream hero
     val showHeroDetailsButton: Boolean = true,
     val originalNuvioHeroBannerEnabled: Boolean = false,
     val heroRefreshHapticsEnabled: Boolean = true,
@@ -133,7 +133,7 @@ internal enum class NuvioEnhancedFeature(
     SubtitleSyncMenu("subtitle_sync_menu_v3"),
     SubtitleSelectorStyle("subtitle_selector_style_v1"),
     AudioSelectorStyle("audio_selector_style_v1"),
-    NextEpisodeButton("next_episode_button_v1"),
+    NextEpisodeButton("next_episode_button_v1", showInEnhancedSettings = false),
     PlayerTimeOverlay("player_time_overlay_v3", showInEnhancedSettings = false),
     PersistentEpisodeShuffle("persistent_episode_shuffle_v3"),
     StatusBarVisibility("status_bar_visibility"),
@@ -186,7 +186,7 @@ private data class StoredNuvioEnhancedSettings(
     val compactHeroMetadata: Boolean = true,
     val showHeroRatings: Boolean = true,
     val ratingsAboveMetadata: Boolean = false,
-    val showHeroOverview: Boolean = false,
+    val showHeroOverview: Boolean = true, // Mew hook: overview on by default, like the upstream hero
     val showHeroDetailsButton: Boolean = true,
     val originalNuvioHeroBannerEnabled: Boolean = false,
     val heroRefreshHapticsEnabled: Boolean = true,
@@ -216,6 +216,8 @@ internal object NuvioEnhancedSettingsRepository {
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = true
+        // Mew: an unknown/renamed enum value falls back to that field's default instead of resetting every option.
+        coerceInputValues = true
     }
 
     private val _uiState = MutableStateFlow(NuvioEnhancedSettingsUiState())
@@ -239,7 +241,7 @@ internal object NuvioEnhancedSettingsRepository {
                     if (normalized.heroOverviewUserConfigured) {
                         normalized
                     } else {
-                        normalized.copy(showHeroOverview = false)
+                        normalized.copy(showHeroOverview = true) // Mew hook: untouched setting follows the new default
                     }
                 }
         } else {

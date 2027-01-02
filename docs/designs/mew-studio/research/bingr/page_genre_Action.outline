@@ -1,0 +1,483 @@
+  <body  .
+    <div  .
+    <div  .flex flex-col min-h-screen bg-black text-white overflow-x-clip
+      <aside  .group/sidebar hidden md:flex flex-col justify-center fixed left-0 top-0 bottom-0 z-50 w-[80px] hover:w-[240px] has-[:focus-visible]:w-[240px] transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
+        <div  .absolute left-0 top-0 bottom-0 w-[200px] bg-[linear-gradient(to_right,rgba(0,0,0,0.8)_0%,rgba(0,0,0,0.66)_18%,rgba(0,0,0,0.46)_36%,rgba(0,0,0,0.27)_54%,rgba(0,0,0,0.13)_70%,rgba(0,0,0,0.05)_85%,transparent_100%)] pointer-events-none z-[-2]
+        <div  .absolute left-0 top-0 bottom-0 w-[350px] lg:w-[450px] bg-gradient-to-r from-black/95 via-black/70 to-transparent opacity-0 group-hover/sidebar:opacity-100 group-has-[:focus-visible]/sidebar:opacity-100 transition-opacity duration-500 pointer-events-none z-[-1]
+        <div  .absolute top-8 left-0 w-[80px] flex justify-center z-[60]
+          <a aria-label=Bingr home href=/home .relative flex items-center justify-center transition-transform hover:scale-110
+          <img alt=Bingr Logo ph=None cls=object-contain drop-shadow-lg>
+        <nav aria-label=Main .flex flex-col gap-0.5 py-10 w-full z-10
+          <a style=--i:0 href=/home .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Home"
+          <a style=--i:1 href=/explore .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Search"
+          <a style=--i:2 href=/tv .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "TV"
+          <a style=--i:3 href=/anime .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Anime"
+          <a style=--i:4 href=/movies .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Movies"
+          <a style=--i:5 href=/arena .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Arena"
+          <a style=--i:6 href=/live-tv .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Sparks"
+          <a style=--i:7 href=/categories .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-[22px] h-[22px] text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "Categories"
+          <a style=--i:8 href=/space .group relative mx-3 flex items-center rounded-xl px-5 py-3.5 outline-none transition-colors duration-200 focus-visible:ring-1 focus-visible:ring-white/25
+            <span  .absolute -left-3 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full bg-white transition-all duration-300 opacity-0 scale-y-50
+            <span  .flex-shrink-0 flex items-center justify-center rounded-full transition-all duration-300 w-7 h-7 -ml-0.5 overflow-hidden text-[#8f98a2] group-hover:text-white group-hover:scale-110 group-focus-visible:text-white group-focus-visible:scale-110
+              <span  .flex w-full h-full items-center justify-center rounded-full bg-white/10 text-white border border-transparent group-hover:border-white/50 transition-all
+            <span  .ml-6 text-[15px] tracking-[-0.01em] whitespace-nowrap opacity-0 -translate-x-3 pointer-events-none transition-[opacity,translate,color] duration-200 group-hover/sidebar:opacity-100 group-hover/sidebar:translate-x-0 group-hover/sidebar:pointer-events-auto group
+              "My Space"
+      <div  .md:hidden
+      <template  .
+      <main  .min-h-screen px-4 md:pl-[100px] lg:pl-[120px] md:pr-8 lg:pr-16 pt-16 md:pt-20 pb-24
+        <div  .bg-white/10 animate-pulse rounded-md h-3 w-20 mb-4
+        <div  .bg-white/10 animate-pulse rounded-md h-10 w-56 mb-10
+        <div  .grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-x-3 gap-y-8
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+          <div  .
+            <div  .bg-white/10 animate-pulse w-full aspect-[2/3] rounded-lg
+            <div  .bg-white/10 animate-pulse rounded-md mt-2 h-3.5 w-3/4
+            <div  .bg-white/10 animate-pulse rounded-md mt-1.5 h-2.5 w-1/2
+      <footer  .site-footer w-full bg-black text-white/50 py-6 px-6 md:pl-[80px] lg:pl-[100px] mt-auto relative z-10
+        <div  .w-full h-px bg-gradient-to-r from-transparent via-white/20 to-transparent mb-5
+        <div  .flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-12 pr-0 md:pr-14
+          <p  .text-[11px] leading-[1.7] text-white/40 max-w-xl
+            "Bingr does not host, upload, or store any files. Titles shown here are indexed automatically from pu"
+          <div  .shrink-0 md:text-right
+            <p  .text-[11px] text-white/40
+              "©"
+              "2026"
+              "Bingr"
+              "· v"
+              "2.0.0"
+            <nav aria-label=Legal .mt-1.5 flex flex-wrap gap-x-2.5 text-[11px] text-white/40 md:justify-end
+              <a href=/help .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Get help"
+              <a href=/legal/terms .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Terms"
+              <a href=/legal/privacy .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Privacy"
+              <a href=/legal/dmca .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "DMCA"
+              <a href=https://bingr.fans .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "Official domains"
+              <a href=https://vidly.pro .underline decoration-white/15 underline-offset-2 transition-colors hover:text-white/70
+                "API"
+        <button aria-label=Back to top .hidden md:flex absolute right-6 top-1/2 -translate-y-1/2 w-9 h-9 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white/70 hover:text-white transition-colors duration-200
+      <button aria-label=Back to top .fixed bottom-24 right-4 z-[45] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#141419]/90 text-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.45)] outline-none will-change-[opacity,translate,scale] md:bottom-8 md:right-8 transitio
+      <button aria-label=Open chat .fixed bottom-[152px] right-4 z-[45] flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-[#141419]/90 text-white/80 shadow-[0_8px_24px_rgba(0,0,0,0.45)] outline-none md:bottom-[88px] md:right-8 transition-[opacity,transform,backgro
+    <div role=status .pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-[120] flex justify-center px-4 md:bottom-8
+    <template  .
+    <div  .psb-track
+      <div  .psb-thumb
+    <div  .
+      <main  .relative z-10 min-h-screen px-4 md:pl-[100px] lg:pl-[120px] md:pr-8 lg:pr-16 pt-16 md:pt-20 pb-24 md:pb-16
+        <header  .mb-8 md:mb-10
+          <a href=/categories .mb-3 inline-flex items-center gap-1 text-[12.5px] font-medium text-white/45 transition-colors hover:text-white/80
+            "Categories"
+          <h1  .text-[30px] md:text-[40px] font-bold leading-tight tracking-[-0.02em] text-white capitalize
+            "Action"
+        <div  .mb-8
+          <div role=tablist aria-label=Type .relative inline-flex items-center gap-7 border-b border-white/[0.1]
+            <span  .absolute left-0 -bottom-px h-[2px] rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.45)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] opacity-0
+            <button role=tab .relative pb-3 text-[15px] font-semibold tracking-[-0.01em] outline-none transition-colors duration-200 focus-visible:text-white text-white after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:rounded-full after:bg-white
+              "Movies"
+            <button role=tab .relative pb-3 text-[15px] font-semibold tracking-[-0.01em] outline-none transition-colors duration-200 focus-visible:text-white text-white/45 hover:text-white/80
+              "Series"
+        <div  .transition-opacity duration-200
+          <div  .grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-7 gap-x-3 gap-y-8
+            <a href=/movie/1003596 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Avengers: Doomsday ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Avengers: Doomsday"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "6.5"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/1170608 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Dune: Part Three ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Dune: Part Three"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "7.4"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/1300968 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=The Hunger Games: Sunrise on the Reaping ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "The Hunger Games: Sunrise on the Reaping"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "7.6"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/969681 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Spider-Man: Brand New Day ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Spider-Man: Brand New Day"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "8.4"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/1260649 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Jumanji: Open World ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Jumanji: Open World"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "6.9"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/1145110 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=King ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "King"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "5.7"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/1562642 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Ghost Soldier ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Ghost Soldier"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "7.6"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/1368337 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=The Odyssey ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "The Odyssey"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "8.0"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/299536 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Avengers: Infinity War ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Avengers: Infinity War"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "8.2"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2018"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/656908 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Ramayana: Rise of a Legend ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Ramayana: Rise of a Legend"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "7.4"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/27205 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Inception ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Inception"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "8.4"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2010"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/1003598 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Avengers: Secret Wars ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Avengers: Secret Wars"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .tabular-nums
+                  "2027"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/24428 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=The Avengers ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "The Avengers"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "8.1"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2012"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/299534 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Avengers: Endgame ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Avengers: Endgame"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "8.2"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2019"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/1726 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Iron Man ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Iron Man"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "7.7"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2008"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/155 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=The Dark Knight ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "The Dark Knight"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "8.5"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2008"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/1579433 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Mission: Cross 2 ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Mission: Cross 2"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "7.1"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2026"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/634649 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=Spider-Man: No Way Home ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "Spider-Man: No Way Home"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "7.9"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2021"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/120 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=The Lord of the Rings: The Fellowship of the Ring ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "The Lord of the Rings: The Fellowship of the Ring"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "8.5"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "2001"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+            <a href=/movie/603 .group/card relative flex-shrink-0 outline-none w-full md:w-full lg:w-full
+              <div  .relative rounded-lg overflow-hidden aspect-[2/3] bg-[#1a1c24] ring-1 ring-white/5 transition-all duration-300 group-hover/card:ring-white/20 group-hover/card:-translate-y-2 group-focus-visible/card:ring-white/60
+              <img alt=The Matrix ph=None cls=w-full h-full object-cover>
+              <div  .mt-2 truncate text-[14px] font-semibold text-white/90 tracking-tight
+                "The Matrix"
+              <div  .flex items-center mt-1 text-[11px] font-medium text-white/50 truncate
+                <span  .flex items-center text-white/70
+                  "8.3"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .tabular-nums
+                  "1999"
+                <span  .mx-1.5 text-white/30
+                  "·"
+                <span  .
+                  "Movie"
+        <div  .h-px

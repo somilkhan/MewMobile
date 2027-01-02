@@ -339,6 +339,62 @@ internal enum class SettingsPage(
         category = SettingsCategory.System,
         parentPage = NuvioEnhanced,
     ),
+    // Mew hook: Mew Studio category pages (DECISIONS D7, one block).
+    MewStudioRows(
+        titleRes = Res.string.mew_studio_page_rows,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
+    MewStudioNav(
+        titleRes = Res.string.mew_studio_page_nav,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
+    MewStudioSheets(
+        titleRes = Res.string.mew_studio_page_sheets,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
+    MewStudioPlayerLook(
+        titleRes = Res.string.mew_studio_page_player_look,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
+    MewStudioSearch(
+        titleRes = Res.string.mew_studio_page_search,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
+    MewStudioTypography(
+        titleRes = Res.string.mew_studio_page_typography,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
+    MewStudioMotion(
+        titleRes = Res.string.mew_studio_page_motion,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
+    MewStudioEffects(
+        titleRes = Res.string.mew_studio_page_effects,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
+    MewStudioComfort(
+        titleRes = Res.string.mew_studio_page_comfort,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
+    MewStudioMeta(
+        titleRes = Res.string.mew_studio_page_meta,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
+    MewStudioPresets(
+        titleRes = Res.string.mew_studio_page_presets,
+        category = SettingsCategory.System,
+        parentPage = NuvioEnhanced,
+    ),
     WebDav(
         titleRes = Res.string.compose_settings_page_webdav,
         category = SettingsCategory.Services,
@@ -384,7 +440,7 @@ internal enum class SettingsPage(
 internal val SettingsPage.opensInlineOnTablet: Boolean
     get() = parentPage != null
 
-internal fun SettingsPage.previousPage(): SettingsPage? = parentPage
+internal fun SettingsPage.previousPage(): SettingsPage? = MewHubReturn.parentFor(this) ?: parentPage // Mew hook
 
 /**
  * Where a deep link should land when its target cannot be opened.
@@ -480,5 +536,16 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.MewApp,
         SettingsPage.MewDownloads,
         SettingsPage.MewDiagnostics,
-        SettingsPage.MewBackup -> Icons.Default.Tune
+        SettingsPage.MewBackup,
+        SettingsPage.MewStudioRows,
+        SettingsPage.MewStudioNav,
+        SettingsPage.MewStudioSheets,
+        SettingsPage.MewStudioPlayerLook,
+        SettingsPage.MewStudioSearch,
+        SettingsPage.MewStudioTypography,
+        SettingsPage.MewStudioMotion,
+        SettingsPage.MewStudioEffects,
+        SettingsPage.MewStudioComfort,
+        SettingsPage.MewStudioMeta,
+        SettingsPage.MewStudioPresets -> Icons.Default.Tune
     }

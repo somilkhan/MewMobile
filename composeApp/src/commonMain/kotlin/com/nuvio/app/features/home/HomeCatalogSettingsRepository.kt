@@ -136,6 +136,8 @@ internal data class HomeCatalogSettingsSnapshot(
     val showCatalogType: Boolean,
     val hideUnreleasedContent: Boolean,
     val preferences: Map<String, HomeCatalogPreference>,
+    /** Mew hook: hero items load when the upstream hero is on OR a Mew Studio hero style is picked. */
+    val heroItemsEnabled: Boolean = heroEnabled,
 )
 
 @Serializable
@@ -288,6 +290,10 @@ object HomeCatalogSettingsRepository {
         val effectiveOrder = effectiveOrderIndex()
         return HomeCatalogSettingsSnapshot(
             heroEnabled = heroEnabled,
+            heroItemsEnabled = com.nuvio.app.features.settings.mewHeroItemsNeeded(
+                com.nuvio.app.features.settings.MewStudioSettingsRepository.uiState.value.hero.style,
+                heroEnabled,
+            ), // Mew hook
             heroStyle = heroStyle,
             showCatalogType = showCatalogType,
             hideUnreleasedContent = hideUnreleasedContent,
