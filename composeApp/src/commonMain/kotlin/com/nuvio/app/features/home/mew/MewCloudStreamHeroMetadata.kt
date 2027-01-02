@@ -54,6 +54,12 @@ internal data class MewHeroPresentation(
     val releaseInfo: String? = null,
     val genres: List<String> = emptyList(),
     val imdbRating: String? = null,
+    // Default hero parity (studio review): the Default/Studio heroes read status, language and
+    // age rating from the item. Raw values; the hero side sanitizes (mewCertificationOrNull).
+    val status: String? = null,
+    val language: String? = null,
+    val ageRating: String? = null,
+    val lastAirDate: String? = null,
     val source: String = "",
     val savedAtMs: Long = 0L,
 )
@@ -68,6 +74,10 @@ internal fun MetaDetails.toHeroPresentation(source: String, savedAtMs: Long): Me
         releaseInfo = releaseInfo?.takeIf { it.isNotBlank() },
         genres = genres,
         imdbRating = imdbRating?.takeIf { it.isNotBlank() },
+        status = status?.takeIf { it.isNotBlank() },
+        language = language?.takeIf { it.isNotBlank() },
+        ageRating = ageRating?.takeIf { it.isNotBlank() },
+        lastAirDate = lastAirDate?.takeIf { it.isNotBlank() },
         source = source,
         savedAtMs = savedAtMs,
     )
@@ -80,10 +90,34 @@ internal fun MetaPreview.withHeroPresentation(presentation: MewHeroPresentation)
         poster = presentation.poster ?: poster,
         banner = presentation.background ?: banner,
         description = presentation.description ?: description,
-        releaseInfo = presentation.releaseInfo ?: releaseInfo,
+        releaseInfo = presentation.heroReleaseInfo(type) ?: releaseInfo,
         genres = presentation.genres.ifEmpty { genres },
         imdbRating = presentation.imdbRating ?: imdbRating,
+        status = presentation.status ?: status,
+        language = presentation.language ?: language,
+        ageRating = presentation.ageRating ?: ageRating,
     )
+
+/**
+ * MetaPreview has no lastAirDate, so an ended series gets its range in releaseInfo in the
+ * Cinemeta form ("2019–2022", what add-on series already carry). Running or unknown-status
+ * series, movies and same-year runs keep the add-on releaseInfo unchanged.
+ */
+internal fun MewHeroPresentation.heroReleaseInfo(type: String): String? {
+    val raw = releaseInfo?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    if (type.trim().lowercase() !in HERO_SERIES_TYPES) return raw
+    val ended = status?.trim()?.lowercase()?.let { s ->
+        "returning" !in s && "in production" !in s && ("ended" in s || "canceled" in s || "cancelled" in s)
+    } == true
+    if (!ended) return raw
+    val start = HERO_YEAR.find(raw)?.value ?: return raw
+    if (HERO_YEAR.findAll(raw).count() > 1) return raw // already a range
+    val end = lastAirDate?.let { HERO_YEAR.find(it)?.value } ?: return raw
+    return if (end == start) start else "$start\u2013$end"
+}
+
+private val HERO_SERIES_TYPES = setOf("series", "tv", "show", "tvshow")
+private val HERO_YEAR = Regex("""\b(1[89]\d\d|2\d\d\d)\b""")
 
 /**
  * Pure list transform. OFF (or nothing cached) returns [items] itself, so the hero sees

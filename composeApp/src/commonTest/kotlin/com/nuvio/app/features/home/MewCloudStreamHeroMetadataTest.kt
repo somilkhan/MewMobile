@@ -136,4 +136,53 @@ class MewCloudStreamHeroMetadataTest {
         assertEquals("Oppenheimer.2023.1080p.WEB-DL", hero.name)
         assertEquals(csId, hero.id)
     }
+
+    @Test
+    fun presentationCarriesStatusLanguageAgeRatingAndItemValueWinsOnlyWhenMissing() {
+        val item = csItem.copy(status = "Ended", language = "hi", ageRating = "UA")
+        val full = presentation.copy(status = "Released", language = "en", ageRating = "R")
+        val swapped = item.withHeroPresentation(full)
+        assertEquals("Released", swapped.status)
+        assertEquals("en", swapped.language)
+        assertEquals("R", swapped.ageRating)
+        assertEquals(csId, swapped.id)
+        val partial = item.withHeroPresentation(presentation) // add-on lacks all three
+        assertEquals("Ended", partial.status)
+        assertEquals("hi", partial.language)
+        assertEquals("UA", partial.ageRating)
+    }
+
+    @Test
+    fun detailsFieldsReachPresentationAndBlankValuesAreDropped() {
+        val meta = MetaDetails(
+            id = "tt1", type = "series", name = "Dark", releaseInfo = "2017", lastAirDate = "2020-06-27",
+            status = "Ended", language = "de", ageRating = " ",
+        )
+        val p = meta.toHeroPresentation("TMDB", 1L)
+        assertEquals("Ended", p.status)
+        assertEquals("de", p.language)
+        assertEquals(null, p.ageRating)
+        assertEquals("2020-06-27", p.lastAirDate)
+    }
+
+    @Test
+    fun endedSeriesGetsYearRangeOtherwiseReleaseInfoUnchanged() {
+        val series = csItem.copy(type = "series")
+        val ended = presentation.copy(releaseInfo = "2017", status = "Ended", lastAirDate = "2020-06-27")
+        assertEquals("2017\u20132020", series.withHeroPresentation(ended).releaseInfo)
+        assertEquals("2017", series.withHeroPresentation(ended.copy(status = "Returning Series")).releaseInfo)
+        assertEquals("2017", series.withHeroPresentation(ended.copy(lastAirDate = "2017-12-01")).releaseInfo)
+        assertEquals("2017\u20132020", series.withHeroPresentation(ended.copy(releaseInfo = "2017\u20132020")).releaseInfo)
+        assertEquals("2017", csItem.withHeroPresentation(ended).releaseInfo) // movie: never a range
+    }
+
+    @Test
+    fun cacheWrittenBeforeNewFieldsStillDecodes() {
+        val json = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+        val old = """{"name":"Oppenheimer","genres":["Drama"],"source":"Cinemeta","savedAtMs":5}"""
+        val p = json.decodeFromString(MewHeroPresentation.serializer(), old)
+        assertEquals("Oppenheimer", p.name)
+        assertEquals(null, p.status)
+        assertEquals(null, p.lastAirDate)
+    }
 }
