@@ -59,6 +59,8 @@ import com.nuvio.app.core.ui.MewSpringToken
 import com.nuvio.app.core.ui.appIconPainter
 import com.nuvio.app.core.ui.mewMotion
 import com.nuvio.app.features.details.LocalMewDetailsRender
+import com.nuvio.app.features.settings.MewDetailsHeroStyle
+import androidx.compose.ui.unit.Dp
 import com.nuvio.app.features.home.MewCardProgressIndex
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import nuvio.composeapp.generated.resources.Res
@@ -148,20 +150,28 @@ internal fun MewDetailActionsSlot(
     val progressState by remember { WatchProgressRepository.uiState }.collectAsState()
     val progress = MewCardProgressIndex.of(progressState.entries)[metaId]?.fraction
 
+    val startAligned = LocalMewDetailsRender.current.hero == MewDetailsHeroStyle.Magazine
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val caps = mewDetailActionCaps(maxWidth)
+    // widthIn before fillMaxWidth: the old fillMaxWidth().widthIn(max = 560) could not shrink below the
+    // parent's min width, so Play ran ~1500px wide on tablet (review cycle 2, tablet/tm_series_magazine).
     Column(
         modifier = Modifier
+            .align(if (startAligned) Alignment.TopStart else Alignment.TopCenter)
+            .widthIn(max = caps.actions)
             .fillMaxWidth()
-            .widthIn(max = 560.dp)
             .padding(top = 4.dp, bottom = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = if (startAligned) Alignment.Start else Alignment.CenterHorizontally,
     ) {
-        MewPrimaryPlay(
-            label = if (playEnabled) playLabel else stringResource(Res.string.playback_unavailable),
-            enabled = playEnabled,
-            progress = progress,
-            onClick = onPlayClick,
-            onLongClick = onPlayLongClick,
-        )
+        Box(Modifier.widthIn(max = caps.play).fillMaxWidth()) {
+            MewPrimaryPlay(
+                label = if (playEnabled) playLabel else stringResource(Res.string.playback_unavailable),
+                enabled = playEnabled,
+                progress = progress,
+                onClick = onPlayClick,
+                onLongClick = onPlayLongClick,
+            )
+        }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             secondary.forEach { action -> MewSecondaryAction(action, Modifier.weight(1f)) }
@@ -177,8 +187,16 @@ internal fun MewDetailActionsSlot(
             )
         }
     }
+    }
     return true
 }
+
+/** Width caps for the Mew actions block: phone 560dp for both; ≥600dp Play 360dp and the actions 480dp. */
+internal data class MewDetailActionCaps(val play: Dp, val actions: Dp)
+
+internal fun mewDetailActionCaps(width: Dp): MewDetailActionCaps =
+    if (width >= MewDetailsWideBreakpoint) MewDetailActionCaps(play = 360.dp, actions = 480.dp)
+    else MewDetailActionCaps(play = 560.dp, actions = 560.dp)
 
 private class MewAction(
     val label: String,
