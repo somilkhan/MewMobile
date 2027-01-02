@@ -61,3 +61,4 @@ done
 # restart 2027-01-01T20:47:27Z
 # meta_play3 2027-01-01T22:23:43Z
 # final matrix 75e79eaa4 2027-01-01T22:38:51Z
+# cycle-3 retest r3 on release/1.3.0 fa9e6ffff, APK 53238465521, harness ci/emu-cmd3 560b01d 2027-01-02T05:54:55Z
