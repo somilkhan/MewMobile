@@ -98,6 +98,19 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val NavBarHeight = 60.dp
+
+/**
+ * Labelled pill (Split search, review cycle 2): 28dp icon + 16sp-line label in a ≥48dp item needs 64dp so
+ * descenders ("Library") are never clipped by the pill.
+ */
+internal val MewLabelledNavBarHeight = 64.dp
+
+/** Labelled items: at least 64dp wide and 48dp tall. */
+internal val MewLabelledNavItemMinWidth = 64.dp
+
+/** Short visible tab labels (full label stays the TalkBack name): "SportsHub" → "Sports". */
+internal fun mewNavShortLabel(label: String): String =
+    if (label.replace(" ", "").equals("SportsHub", ignoreCase = true)) "Sports" else label
 private val NavOrbSize = 56.dp
 internal val MewSplitNavOrbGap = 8.dp
 
@@ -130,7 +143,7 @@ internal fun MewHomeStudioNavHook(
     if (style == MewNavStyle.MinimalUnderline) {
         // Docked bar: edge to edge, sitting on the bottom edge; the inset becomes inner padding.
         val bottom = contentPadding.calculateBottomPadding()
-        val travel = with(density) { (NavBarHeight + bottom + 8.dp).toPx() }
+        val travel = with(density) { (MewLabelledNavBarHeight + bottom + 8.dp).toPx() }
         Box(modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
             DockedBar(items, Modifier.mewNavScrollBehaviour(behaviour, chrome) { travel }, bottomInset = bottom)
         }
@@ -143,7 +156,7 @@ internal fun MewHomeStudioNavHook(
         }
         return true
     }
-    val travel = with(density) { (NavBarHeight + contentPadding.calculateBottomPadding() + 8.dp).toPx() }
+    val travel = with(density) { (MewLabelledNavBarHeight + contentPadding.calculateBottomPadding() + 8.dp).toPx() }
     Box(
         modifier
             .fillMaxWidth()
@@ -211,7 +224,7 @@ private fun NavPill(
         modifier = modifier
             .widthIn(max = 420.dp)
             .fillMaxWidth()
-            .height(NavBarHeight)
+            .height(if (showLabels) MewLabelledNavBarHeight else NavBarHeight)
             .clip(shape)
             .background(navSurfaceColor())
             .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
@@ -260,6 +273,27 @@ private fun NavSlot(item: FloatingNavigationItem, modifier: Modifier, showLabel:
             // Profile switcher keeps its own click/long-press handling and popup. Its avatar has no text, so
             // the slot carries the tab label for TalkBack (a11y chunk 43eae108a: Expanding label exposed
             // content-desc "Search" and "Library" but nothing for Profile).
+            if (showLabel) {
+                // Review cycle 2: "Profile" label under the avatar like every other labelled tab; the whole
+                // ≥64×48dp item opens the profile tab, the avatar keeps its own click/long-press popup.
+                Column(
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .widthIn(min = MewLabelledNavItemMinWidth)
+                        .clip(RoundedCornerShape(24.dp))
+                        .clickable(role = Role.Tab, onClick = item.onClick)
+                        .semantics(mergeDescendants = true) {
+                            selected = item.selected
+                            contentDescription = item.label
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) { custom(item.onClick, tint) }
+                    MewNavLabel(item, tint)
+                }
+                return@Box
+            }
             Box(
                 Modifier
                     .size(48.dp)
@@ -274,7 +308,7 @@ private fun NavSlot(item: FloatingNavigationItem, modifier: Modifier, showLabel:
         Column(
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .widthIn(min = 48.dp)
+                .widthIn(min = if (showLabel) MewLabelledNavItemMinWidth else 48.dp)
                 .clip(RoundedCornerShape(24.dp))
                 .clickable(role = Role.Tab, onClick = item.onClick)
                 .semantics(mergeDescendants = true) {
@@ -293,21 +327,30 @@ private fun NavSlot(item: FloatingNavigationItem, modifier: Modifier, showLabel:
             ) {
                 NavItemIcon(item, tint)
             }
-            if (showLabel) {
-                Text(
-                    item.label,
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 11.sp,
-                        lineHeight = 14.sp,
-                        fontWeight = if (item.selected) FontWeight.SemiBold else FontWeight.Medium,
-                    ),
-                    color = tint,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            if (showLabel) MewNavLabel(item, tint)
         }
     }
+}
+
+/**
+ * Tab label: 11sp Medium on a 16sp line (review cycle 2; was 14sp and clipped descenders), one line, never
+ * ellipsized mid-word; the short form keeps "SportsHub" from being clipped on both sides.
+ */
+@Composable
+private fun MewNavLabel(item: FloatingNavigationItem, tint: Color) {
+    Text(
+        mewNavShortLabel(item.label),
+        style = MaterialTheme.typography.labelSmall.copy(
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
+            fontWeight = if (item.selected) FontWeight.SemiBold else FontWeight.Medium,
+        ),
+        color = tint,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Visible,
+        modifier = Modifier.clearAndSetSemantics { },
+    )
 }
 
 @Composable
