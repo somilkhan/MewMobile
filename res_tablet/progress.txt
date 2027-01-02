@@ -93,3 +93,4 @@ SUMMARY FAIL chunk=details dev=tablet commit=75e79eaa4 apk_run=53210502292 shots
 SUMMARY PARTIAL chunk=play dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=136 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=1
 00:33:39 start end 
 SUMMARY PASS chunk=end dev=tablet commit=75e79eaa4 apk_run=53210502292 shots=139 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+00:37:27 MATRIX-DONE tablet
