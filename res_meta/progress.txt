@@ -57,3 +57,5 @@ SUMMARY FAIL chunk=meta_play3 dev=phone commit=81f6828ca apk_run=53191984909 sho
 SUMMARY PASS chunk=meta_row2 dev=phone commit=fa9e6ffff apk_run=53238465521 shots=4 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
 03:19:49 start meta_offon2 
 SUMMARY FAIL chunk=meta_offon2 dev=phone commit=fa9e6ffff apk_run=53238465521 shots=17 zero_byte=0 failed=0 wrong_screen=3 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
+03:34:19 start meta_swap 
+SUMMARY PASS chunk=meta_swap dev=phone commit=fa9e6ffff apk_run=53238465521 shots=17 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
