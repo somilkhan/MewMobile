@@ -1,0 +1,29 @@
+== r_play2 dev=tablet size=1600x2560 dens=320 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0206:28:59  gpu=-gpu guest
+LOADED after 4s
+PLAYCHECK first t0=[BUFFERING 0 s] t6=[BUFFERING 0 s]
+PLAYCHECK-VERDICT NOT-PLAYED [0, 0]
+PLAYCHECK retry t0=[BUFFERING 0 s] t6=[BUFFERING 0 s]
+PLAYCHECK-VERDICT NOT-PLAYED [0, 0]
+SOURCES direct try=1 at 1280 1024
+PANEL text="Sources"
+PANEL text="Close"
+PANEL text="Dune: Part Two"
+PANEL content-desc="Refresh streams"
+PANEL text="All"
+PANEL text="CineStream · CS3"
+PANEL text="Bollyflix · CS3"
+PANEL text="MoviesDrive · CS3"
+PANEL content-desc="More sources"
+PANEL text="MovieBlast(Multi Audio) · 720p"
+PANEL text="Playing"
+PANEL text="&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;&#120313;&#120310;&#120325;[&#120279;&#120310;&#120319;&#120306;&#120304;&#120321;]] &#10;WEB-DL ☁️ | 10bit &#127912; | Hindi &#127470;&#127475; | English &#127482;&#127480; | Dual Audio &#127767; | 1.1GB &#128190; · 720p"
+PANEL text="&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;&#120313;&#120310;&#120325;[&#120279;&#120310;&#120319;&#120306;&#120304;&#120321;]] &#10;WEB-DL ☁️ | 10bit &#127912; | Hindi &#127470;&#127475; | English &#127482;&#127480; | Dual Audio &#127767; | 2.24GB &#128190; · 1080p"
+PANEL text="&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;&#120313;&#120310;&#120325;[&#120279;&#120310;&#120319;&#120306;&#120304;&#120321;]] &#10;WEB-DL ☁️ | Hindi &#127470;&#127475; | English &#127482;&#127480; | 9.36GB &#128190; · 1080p"
+PANEL text="&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;&#120313;&#120310;&#120325;[&#120279;&#120310;&#120319;&#120306;&#120304;&#120321;]] &#10;WEB-DL ☁️ | Hindi &#127470;&#127475; | English &#127482;&#127480; | Dual Audio &#127767; | 1.47GB &#128190; · 720p"
+PANEL text="&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;&#120313;&#120310;&#120325;[&#120279;&#120310;&#120319;&#120306;&#120304;&#120321;]] &#10;WEB-DL ☁️ | Hindi &#127470;&#127475; | English &#127482;&#127480; | Dual Audio &#127767; | 3.51GB &#128190; · 1080p"
+PANEL text="&#120277;&#120316;&#120313;&#120313;&#120326;&#120307;&#120313;&#120310;&#120325; [&#120282;&#120279;&#120281;&#120313;&#120310;&#120325;[&#120279;&#120310;&#120319;&#120306;&#120304;&#120321;]] &#10;WEB-DL ☁️ | Hindi &#127470;&#127475; | English &#127482;&#127480; | Dual Audio &#127767; | 546.33MB &#128190; · 480p"
+SOURCES-OPENED panel title present
+BACK-NAV reached Home after 1 more Back
+PLAYBACK NOT VERIFIED (no PLAYED verdict)
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PARTIAL chunk=r_play2 dev=tablet commit=fa9e6ffff apk_run=53238465521 shots=20 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=1 drag_tap=0
