@@ -64,3 +64,24 @@ Reviewer: the independent design reviewer (I did not build these designs). Scope
    - Overviews carry Unicode math-bold award prefixes ("𝗪𝗼𝗻 𝟯 𝗢𝘀𝗰𝗮𝗿𝘀…", phone/default_p1). TalkBack reads these character by character, so normalise them to plain text (UX-1).
    - Tablet Default hero `default_p4` has no art or placeholder while loading.
 8. Small `card_backdrop_title`: re-shoot with rows in view.
+
+## Verdicts: r3 retests (fa9e6ffff, `{phone_r3,small_r3,tablet_r3}/`)
+
+Logs: every r3 `log_r_*.txt` header carries `commit=fa9e6ffff apk_run=53238465521`. Every chunk is SUMMARY PASS with app_fatal=0, except small `r_cards`, which shows failed=2. Those are the superseded `r3_card_to_details_t2/t3` spinner attempt, so I excluded them and used `r3b_*` (`r_cards2`, a warmed card reopened) instead. Frame identity was checked with md5 and a pixel diff below the status bar.
+
+| Item | Device(s) | Screenshot(s) | Verdict | Skill + rule | Note |
+|--|--|--|--|--|--|
+| **Card → details** (navigation and end state) | phone, small, tablet | phone_r3/r3_card_to_details_t1, t2, t3, done, r3_card_warm; small_r3/r3b_card_to_details_t1, t2, t3, done; tablet_r3/r3_card_to_details_t1, t2, t3, done | **Accept** | critique-rubric CR-1 Visibility of status; android A-inset | The tap on the Avengers: Doomsday card (King on small `r3_`) opens the correct details page on every device, with no CloudStream spinner: "LOADED after 4s" on the warm reopen. The details show the title, the "via Bollyflix · CloudStream" badge, Play and the labelled actions. |
+| **Card → details** (the transition itself) | phone, small, tablet | phone_r3/r3_card_to_details_t1 (Home) → t2 (md5 `b0224a29` = t3 = done); small_r3/r3b_t1 (Home) → t2 (`23581d7c` = t3 = done); tablet_r3/t1 (Home) → t2 (pixel diff vs done = 0 below the status bar) | **Not evidenced** (non-blocking) | apple-design AP-14; impeccable animate | On all three devices, frame t1 is still Home and t2 is already the settled details page, so no mid-transition frame exists. The result is neither a defect nor a pass. To close it, record the transition with `screenrecord` (or 16ms frame capture) and check: no layout jump, the card→header continuity, and a duration ≤ 400ms. |
+| **Card → details, reduced motion** | phone, small, tablet | phone_r3/r3_card_to_details_a0_t1 → a0_done; small_r3/r3_card_to_details_a0_t1 → a0_done; tablet_r3/r3_card_to_details_a0_t1 → a0_done | **Accept** (end state) / motion **Not evidenced** | apple-design AP-14 "gentler, non-vestibular equivalent" | With animator 0, details open to the same settled layout as the animated run (phone `a0_done` matches `done` in composition). No frame shows a stuck or half-drawn state. Whether the a0 path is a cross-fade or a hard cut can't be seen from stills; it needs the same recording as the row above. |
+| **130% Studio hub** | phone, small | phone_r3/r3_font130_hub, r3_font130_hub_2; small_r3/r3_font130_hub, r3_font130_hub_2; FONTSCALE 1.3 and NAVCLEAR in */log_r_a11y | **Accept** | android A-sp, A-130; A-48 | This is the correct screen (Mew Studio, not Discover). Text visibly scales. The "Mew Studio" row clears the floating nav (NAVCLEAR: y=2113 < navtop=2174 on phone, y=855 < 1108 on small). Rows wrap to 2–3 lines with no clipped labels ("Details page / Classic detail header"), and "New" chips and "Mark all seen" are intact. Non-blocking: on small the "Your look" card title ellipsizes to "Default MewMobile l…" (allow 3 lines). The preview tile again shows a raw release name ("Animal Control (Season 1-5) [E1…"); see follow-up 2. |
+| **Tablet Classic details** | tablet | tablet_r3/r3_cs_classic, r3_cs_classic_2; VIA line in tablet_r3/log_r_details | **Accept** (inherited) | adapt.native AD; critique-rubric CR-4 | This is the upstream Classic layout: full-bleed art, the title, `2026 · IMDb 6.5`, the overview, a capped Play and the icon actions. After one scroll, the "via Bollyflix · CloudStream" badge sits under the actions, above "Movie Details". It's the same as upstream and is not a Mew regression. Non-blocking: on phone Classic the badge sits directly under the title (phone_r3/r3_card_to_details_done), so the two placements are inconsistent, but the layout is upstream. |
+
+### Release blockers (final, r3 included)
+
+- None. No fa9e6ffff or r3 screenshot shows a broken flow or a 1.3.0 regression.
+
+### Additional non-blocking follow-ups (r3)
+
+9. Record card→details with `screenrecord`, animated and at animator 0, to close the transition and reduced-motion motion checks.
+10. Small hub at 130%: the "Your look" title ellipsis.
