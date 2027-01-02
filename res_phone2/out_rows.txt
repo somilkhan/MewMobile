@@ -1,68 +1,82 @@
 W=1080 H=2400 dens=Physical density: 420
-== rows dev=phone size=1080x2400 dens=420 commit=75e79eaa4 apk_run=53210502292 versionName=1.2.0 lastUpdateTime=2027-01-0123:01:54  gpu=-gpu guest
-/tmp/cs.xml: 1 file pushed, 0 skipped. 5.9 MB/s (579 bytes in 0.000s)
-/tmp/es.xml: 1 file pushed, 0 skipped. 42.7 MB/s (4033 bytes in 0.000s)
+== rows dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:18:00  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 6.3 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 35.9 MB/s (4034 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 63.7 MB/s (4033 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 30.9 MB/s (4034 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 35.9 MB/s (4033 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 31.2 MB/s (4034 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-/tmp/es.xml: 1 file pushed, 0 skipped. 43.0 MB/s (4041 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 43.3 MB/s (4042 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_spotlight_first (1950134B)
-shot row_spotlight_first_end (1999518B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 40.0 MB/s (4037 bytes in 0.000s)
+shot row_spotlight_first (2008670B)
+shot row_spotlight_first_end (1544787B)
+shot row_spotlight_first_scrollup (1807861B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 35.3 MB/s (4038 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_centre_peek (2423830B)
-shot row_centre_peek_end (2062441B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 53.3 MB/s (4038 bytes in 0.000s)
+shot row_centre_peek (1707891B)
+shot row_centre_peek_rest (1551839B)
+shot row_centre_peek_snapped (1822070B)
+shot row_centre_peek_end (1271662B)
+shot row_centre_peek_scrollup (1451157B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 41.5 MB/s (4039 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_two_row_grid (2631490B)
-shot row_two_row_grid_end (2350239B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 47.4 MB/s (4039 bytes in 0.000s)
+shot row_two_row_grid (2122079B)
+shot row_two_row_grid_end (2792124B)
+shot row_two_row_grid_scrollup (2688437B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 43.4 MB/s (4031 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_expand_on_tap (2339507B)
-shot row_expand_on_tap_end (2500520B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 66.9 MB/s (4030 bytes in 0.000s)
+shot row_wall (2497617B)
+shot row_wall_end (2900029B)
+shot row_wall_scrollup (2474505B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 45.7 MB/s (4040 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_wall (2659649B)
-shot row_wall_end (2559921B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 32.4 MB/s (4039 bytes in 0.000s)
+shot row_expand_on_tap (1144775B)
+shot row_expand_on_tap_before (2333268B)
+homecard2 tap 207 1285 Avengers:_Doomsday_(2026)_Dual_Audio_{Hindi-Englis
+shot row_expand_on_tap_expanded (2054343B)
+shot row_expand_on_tap_expanded_2 (2054343B)
+shot row_expand_on_tap_a0_before (2224172B)
+homecard2 tap 207 1637 Avengers:_Doomsday_(2026)_Dual_Audio_{Hindi-Englis
+shot row_expand_on_tap_a0_expanded (1838663B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 29.1 MB/s (4040 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
-shot row_top10 (2997402B)
-shot row_top10_end (2658134B)
-/tmp/es.xml: 1 file pushed, 0 skipped. 52.4 MB/s (4033 bytes in 0.000s)
+shot row_top10_top (553614B)
+shot row_top10 (1943291B)
+shot row_top10_row (1986877B)
+shot row_top10_end (2619240B)
+/tmp/es.xml: 1 file pushed, 0 skipped. 65.3 MB/s (4034 bytes in 0.000s)
 SELinux: Loaded file context from:
 		/system/etc/selinux/plat_file_contexts
 		/system_ext/etc/selinux/system_ext_file_contexts
 		/vendor/etc/selinux/vendor_file_contexts
 FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
-SUMMARY PASS chunk=rows dev=phone commit=75e79eaa4 apk_run=53210502292 shots=86 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0
+SUMMARY PASS chunk=rows dev=phone commit=fa9e6ffff apk_run=53238465521 shots=59 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
 EXIT=0
