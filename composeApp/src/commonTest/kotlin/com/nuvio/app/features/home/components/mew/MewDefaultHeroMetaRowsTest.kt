@@ -73,10 +73,65 @@ class MewDefaultHeroMetaRowsTest {
         assertFalse(mewHeroReleaseLabel("2026-", null, null)!!.endsWith("-"))
     }
 
+    // Review cycle 2 (75e79eaa4 phone/default_full_meta_p2): the season count was a third grey line below
+    // 4.5:1 over bright art. It now sits in row 1 after the year, and Compact hero metadata still hides it.
     @Test
-    fun seasonCountOnlyWhenCompactMetadataIsOff() {
-        assertEquals(emptyList(), mewDefaultHeroExtras(true, listOf("Crime", "Drama"), "1 season"))
-        assertEquals(listOf("Drama", "1 season"), mewDefaultHeroExtras(false, listOf("Crime", "Drama"), "1 season"))
+    fun seasonCountMovesIntoRowOneOnlyWhenCompactMetadataIsOff() {
+        assertEquals(null, mewDefaultHeroRowOneSeasons(true, "2 seasons"))
+        assertEquals("2 seasons", mewDefaultHeroRowOneSeasons(false, "2 seasons"))
+        assertEquals(null, mewDefaultHeroRowOneSeasons(false, null))
+        assertEquals(null, mewDefaultHeroRowOneSeasons(false, "  "))
+    }
+
+    // Review cycle 2: Bosch read "2015" and never showed ENDED / the language because the add-on meta has
+    // no status, language or last air date; the TMDB enrichment now fills exactly those gaps.
+    @Test
+    fun tmdbFallbackFillsStatusLanguageAndLastAirDateOnly() {
+        val base = MetaDetails(
+            id = "tt3502248", type = "series", name = "Bosch", releaseInfo = "2014",
+            description = "Detective", imdbRating = "8.5", ageRating = "TV-MA",
+        )
+        val enriched = base.copy(
+            name = "Bosch (TMDB)", description = "TMDB text", imdbRating = "8.0",
+            status = "Ended", language = "en", lastAirDate = "2021-06-25", ageRating = "TV-14",
+        )
+        val merged = mewMergeHeroFallback(base, enriched, needsOverview = false, needsRating = false, fillFacts = true)
+        assertEquals("Ended", merged.status)
+        assertEquals("en", merged.language)
+        assertEquals("2021-06-25", merged.lastAirDate)
+        assertEquals("Bosch", merged.name)
+        assertEquals("Detective", merged.description)
+        assertEquals("8.5", merged.imdbRating)
+        assertEquals("TV-MA", merged.ageRating)
+        val rows = mewDefaultHeroRowsItem(
+            MetaPreview(id = base.id, type = "series", name = "Bosch", releaseInfo = "2014"),
+            merged, "series", listOf("Crime"), merged.releaseInfo, merged.imdbRating,
+        )
+        assertEquals("2014–2021", rows.releaseInfo)
+        assertEquals("Ended", rows.status)
+        assertEquals("en", rows.language)
+    }
+
+    @Test
+    fun tmdbFallbackKeepsOwnFactsAndRespectsDetailsSetting() {
+        val base = MetaDetails(id = "tt1", type = "series", name = "A", status = "Returning Series", language = "ko")
+        val enriched = base.copy(status = "Ended", language = "en", lastAirDate = "2020-01-01")
+        val kept = mewMergeHeroFallback(base, enriched, needsOverview = false, needsRating = false, fillFacts = true)
+        assertEquals("Returning Series", kept.status)
+        assertEquals("ko", kept.language)
+        val off = mewMergeHeroFallback(
+            base.copy(status = null, language = null), enriched,
+            needsOverview = false, needsRating = false, fillFacts = false,
+        )
+        assertEquals(null, off.status)
+        assertEquals(null, off.language)
+        assertEquals(null, off.lastAirDate)
+    }
+
+    @Test
+    fun ongoingSeriesPrintsStartYearAndEndedPrintsRange() {
+        assertEquals("2026", mewHeroReleaseLabel("2026", "Returning Series", "2026-05-01"))
+        assertEquals("2008–2013", mewHeroReleaseLabel("2008", "Ended", "2013-09-29"))
     }
 
     @Test
@@ -118,5 +173,17 @@ class MewDefaultHeroMetaRowsTest {
         assertEquals(listOf("2026", "IMDb 7.3"), mewUntypedHeroFacts(rows, showImdb = true))
         assertEquals(listOf("2026"), mewUntypedHeroFacts(rows, showImdb = false))
         assertTrue(mewUntypedHeroFacts(rows, showImdb = true).none { it.equals("Movie", ignoreCase = true) })
+    }
+
+    // X8 at read time: #108's CloudStream hero presentation and cached previews carry the raw value.
+    @Test
+    fun rowsItemDropsSourceNameAgeRatingAndGenre() {
+        val raw = friscoKing.copy(ageRating = "IMDB", genres = listOf("Kitsu", "Comedy"))
+        val rows = mewDefaultHeroRowsItem(raw, null, "series", emptyList(), "2014", "8.3")
+        assertEquals(null, rows.ageRating)
+        assertEquals(listOf("Comedy"), rows.genres)
+        val details = MetaDetails(id = raw.id, type = "series", name = raw.name, ageRating = "TV-14")
+        assertEquals("TV-14", mewDefaultHeroRowsItem(raw, details, "series", emptyList(), "2014", "8.3").ageRating)
+        assertEquals("2017–2020", mewHeroReleaseLabel("2017–2020", "Ended", null))
     }
 }

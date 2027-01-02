@@ -931,7 +931,7 @@ private fun StreamingShowcaseHeroPage(
     }
     val awardLabel = detailMeta?.awards?.trim()?.takeIf { it.isNotBlank() }
     val runtimeLabel = formatRuntimeForDisplay(detailMeta?.runtime)
-    val ageRatingLabel = detailMeta?.ageRating?.trim()?.takeIf { it.isNotBlank() }
+    val ageRatingLabel = com.nuvio.app.features.details.mew.mewCertificationOrNull(detailMeta?.ageRating) // X8
     val seasonCountLabel = heroSeasonCountLabel(detailMeta)
     val detailsAction = onItemClick ?: onPlayClick
     val videoPreviewSupported = AppFeaturePolicy.heroTrailerPlaybackSupported &&
@@ -2000,7 +2000,7 @@ private fun PosterArtHeroPage(
         .take(1)
     val displayRelease = detailMeta?.releaseInfo?.takeIf { it.isNotBlank() } ?: item.releaseInfo
     val runtimeLabel = formatRuntimeForDisplay(detailMeta?.runtime)
-    val ageRatingLabel = detailMeta?.ageRating?.trim()?.takeIf { it.isNotBlank() }
+    val ageRatingLabel = com.nuvio.app.features.details.mew.mewCertificationOrNull(detailMeta?.ageRating) // X8
     val seasonCountLabel = heroSeasonCountLabel(detailMeta)
     val metadataLine = buildList {
         addAll(displayGenres)
@@ -2613,6 +2613,7 @@ private fun HeroContentBlock(
                     isTablet = layout.isTablet,
                     showImdbRating = metaRowsShowImdb,
                     showMdbListRatings = false,
+                    mewRowOneExtra = mewDefaultHeroRowOneSeasons(compactMetadata, seasonCountLabel),
                 )
             } else {
                 // Type not known yet (CloudStream item before its details load): upstream's rows always lead
@@ -2630,23 +2631,6 @@ private fun HeroContentBlock(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-            }
-            val extras = mewDefaultHeroExtras(
-                compactMetadata = compactMetadata,
-                genres = displayGenres,
-                seasonCountLabel = seasonCountLabel,
-            )
-            if (extras.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = extras.joinToString(" · "),
-                    modifier = Modifier.fillMaxWidth(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.72f),
-                    textAlign = if (layout.isTablet) TextAlign.Start else TextAlign.Center,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
         }
 
@@ -2931,27 +2915,78 @@ private suspend fun MetaDetails.withHeroMetadataFallback(item: MetaPreview): Met
         ?.toDoubleOrNull()
         ?.let { it > 0.0 } != true &&
         externalRatings.none { rating -> rating.source.equals(PROVIDER_IMDB, ignoreCase = true) && rating.value > 0.0 }
-    if (!needsOverview && !needsRating) return this
+    // Owner parity (review cycle 2): Default's second row is [age | STATUS] · IMDb · LANGUAGE, and an ended
+    // series prints "first–last". The add-on meta often lacks status/language/lastAirDate, so the TMDB
+    // enrichment fills them when TMDB "details" enrichment is on (the existing metadata setting).
+    val needsFacts = status.isNullOrBlank() || language.isNullOrBlank() ||
+        (lastAirDate.isNullOrBlank() && mewHeroKindIsSeries(type))
 
     TmdbSettingsRepository.ensureLoaded()
     val tmdbSettings = TmdbSettingsRepository.snapshot()
-    if (tmdbSettings.apiKey.isBlank()) return this
+    val fillFacts = needsFacts && tmdbSettings.useDetails
+    if (!needsOverview && !needsRating && !fillFacts) return this
+    if (tmdbSettings.apiKey.isBlank()) return also { it.logMissingHeroFacts(item, "no TMDB key") }
 
     val heroSettings = tmdbSettings.copy(
         enabled = true,
         useBasicInfo = true,
+        useDetails = fillFacts,
     )
 
-    return withTimeoutOrNull(HERO_TMDB_OVERVIEW_TIMEOUT_MS) {
+    val enriched = withTimeoutOrNull(HERO_TMDB_OVERVIEW_TIMEOUT_MS) {
         TmdbMetadataService.enrichMeta(
             meta = this@withHeroMetadataFallback,
             fallbackItemId = item.id,
             settings = heroSettings,
         )
-    }?.takeIf { enriched ->
-        (needsOverview && !enriched.description.isNullOrBlank()) ||
-            (needsRating && enriched.imdbRating?.toDoubleOrNull()?.let { it > 0.0 } == true)
-    } ?: this
+    } ?: return also { it.logMissingHeroFacts(item, "TMDB timeout or no match") }
+    return mewMergeHeroFallback(
+        base = this,
+        enriched = enriched,
+        needsOverview = needsOverview,
+        needsRating = needsRating,
+        fillFacts = fillFacts,
+    ).also { it.logMissingHeroFacts(item, "after TMDB") }
+}
+
+private val mewHeroFactsLog = co.touchlab.kermit.Logger.withTag("MewHeroFacts")
+
+/** One logcat line per hero item whose source has no status or language, so a missing fact is provable. */
+private fun MetaDetails.logMissingHeroFacts(item: MetaPreview, stage: String) {
+    if (!status.isNullOrBlank() && !language.isNullOrBlank()) return
+    val source = if (parseCloudStreamRouteId(item.id) != null) "cloudstream" else "addon"
+    mewHeroFactsLog.i {
+        "source lacks facts title=\"${item.name}\" source=$source stage=$stage " +
+            "status=${status ?: "missing"} language=${language ?: "missing"} lastAirDate=${lastAirDate ?: "missing"}"
+    }
+}
+
+private fun mewHeroKindIsSeries(type: String?): Boolean =
+    type?.trim()?.lowercase() in setOf("series", "tv", "show", "tvseries", "anime")
+
+/**
+ * The hero keeps its own values and takes from the TMDB enrichment only what it was missing: overview and
+ * IMDb score (as before), then status, language and last air date (owner parity).
+ */
+internal fun mewMergeHeroFallback(
+    base: MetaDetails,
+    enriched: MetaDetails,
+    needsOverview: Boolean,
+    needsRating: Boolean,
+    fillFacts: Boolean,
+): MetaDetails {
+    val enrichedRating = enriched.imdbRating?.takeIf { it.toDoubleOrNull()?.let { r -> r > 0.0 } == true }
+    return base.copy(
+        description = base.description.takeUnless { needsOverview }
+            ?: enriched.description?.takeIf(String::isNotBlank) ?: base.description,
+        imdbRating = base.imdbRating.takeUnless { needsRating } ?: enrichedRating ?: base.imdbRating,
+        status = base.status?.takeIf(String::isNotBlank)
+            ?: enriched.status?.takeIf { fillFacts && it.isNotBlank() },
+        language = base.language?.takeIf(String::isNotBlank)
+            ?: enriched.language?.takeIf { fillFacts && it.isNotBlank() },
+        lastAirDate = base.lastAirDate?.takeIf(String::isNotBlank)
+            ?: enriched.lastAirDate?.takeIf { fillFacts && it.isNotBlank() },
+    )
 }
 
 @Composable
@@ -3137,26 +3172,25 @@ internal fun mewDefaultHeroRowsItem(
     val status = item.status?.takeIf { it.isNotBlank() } ?: detailMeta?.status?.takeIf { it.isNotBlank() }
     return item.copy(
         type = displayType,
-        genres = displayGenres.ifEmpty { item.genres },
+        genres = com.nuvio.app.features.details.mew.mewCleanGenres(displayGenres.ifEmpty { item.genres }),
         releaseInfo = mewHeroReleaseLabel(displayRelease, status, detailMeta?.lastAirDate),
         imdbRating = rawImdbRating,
         runtime = item.runtime?.takeIf { it.isNotBlank() } ?: detailMeta?.runtime,
         status = status,
-        ageRating = item.ageRating?.takeIf { it.isNotBlank() } ?: detailMeta?.ageRating?.takeIf { it.isNotBlank() },
+        // X8: read-time guard as well, because #108's hero presentation and cached items carry raw values.
+        ageRating = com.nuvio.app.features.details.mew.mewCertificationOrNull(item.ageRating)
+            ?: com.nuvio.app.features.details.mew.mewCertificationOrNull(detailMeta?.ageRating),
         language = item.language?.takeIf { it.isNotBlank() } ?: detailMeta?.language?.takeIf { it.isNotBlank() },
     )
 }
 
-/** Mew-only extras under the upstream rows: only when Compact hero metadata is off. */
-internal fun mewDefaultHeroExtras(
-    compactMetadata: Boolean,
-    genres: List<String>,
-    seasonCountLabel: String?,
-): List<String> = if (compactMetadata) {
-    emptyList()
-} else {
-    listOfNotNull(genres.getOrNull(1), seasonCountLabel)
-}
+/**
+ * Season count for the Default hero (review cycle 2): it sits in row 1 after the year
+ * ("Series • Drama • 2016 • 2 seasons", as upstream Original does) instead of a third grey line that fell
+ * below 4.5:1 over bright art. Still controlled by Compact hero metadata: on = no season count.
+ */
+internal fun mewDefaultHeroRowOneSeasons(compactMetadata: Boolean, seasonCountLabel: String?): String? =
+    seasonCountLabel?.trim()?.takeIf { !compactMetadata && it.isNotEmpty() }
 
 private val mewHeroYearRange = Regex("""^\s*(\d{4})\s*[-–—]\s*(\d{4})?\s*[-–—]*\s*$""")
 private val mewEndedStatuses = setOf("ended", "canceled", "cancelled", "finished", "completed")
