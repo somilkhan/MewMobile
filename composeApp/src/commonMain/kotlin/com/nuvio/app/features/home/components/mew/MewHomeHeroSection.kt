@@ -540,7 +540,7 @@ internal fun MewHomeHeroSection(
                                     detailMeta = layerDetailMeta,
                                     allowPreviewFallback = true,
                                 ),
-                                contentDescription = layerItem.name,
+                                contentDescription = null, // Mew a11y: backdrop is decorative; the title/logo node carries the name
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .heroPageLayerZIndex(pagerState, layerPage)
@@ -1061,7 +1061,7 @@ private fun StreamingShowcaseHeroPage(
         AsyncImage(
             onError = HighResArtwork::onLoadError,
             model = artworkUrl,
-            contentDescription = title,
+            contentDescription = null, // Mew a11y: backdrop is decorative; the title/logo node carries the name
             modifier = Modifier
                 .fillMaxSize()
                 .heroStretchZoom(stretchPx)
@@ -2079,7 +2079,7 @@ private fun PosterArtHeroPage(
         AsyncImage(
             onError = HighResArtwork::onLoadError,
             model = artworkUrl,
-            contentDescription = title,
+            contentDescription = null, // Mew a11y: backdrop is decorative; the title/logo node carries the name
             modifier = Modifier
                 .fillMaxSize()
                 .heroStretchZoom(stretchPx)
