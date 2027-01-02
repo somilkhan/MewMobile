@@ -113,3 +113,5 @@ SUMMARY PASS chunk=facts dev=phone commit=fa9e6ffff apk_run=53238465521 shots=75
 SUMMARY PASS chunk=r_a11y dev=phone commit=fa9e6ffff apk_run=53238465521 shots=2 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
 06:03:42 start r_cards 
 SUMMARY PASS chunk=r_cards dev=phone commit=fa9e6ffff apk_run=53238465521 shots=9 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=0 drag_tap=0
+06:08:57 start r_play 
+SUMMARY PARTIAL chunk=r_play dev=phone commit=fa9e6ffff apk_run=53238465521 shots=16 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=2 drag_tap=0
