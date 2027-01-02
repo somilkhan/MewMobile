@@ -1,0 +1,37 @@
+== r_meta_offon dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0206:00:30  gpu=-gpu guest
+FIXTURE-UP {"id": "com.mew.fixture.a", "version": "1.0.0", "name": "Mew Fixture A", "description": "Mew device-
+ADDONS order='a' off=''
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+NOTFOUND shelfcard 
+NOTFOUND shelfcard (no Home shelf header)
+SHELFCARD at 207 1237 'Avengers:_Doomsday_(2026)_WEBRip_[Hindi-Tamil-Telugu_(LiNE)_&amp;_Engl'
+DET oo3_false_c1 via=[text="via MoviesDrive · CloudStream"] src=[] play=[text="Play"]
+HERO(dump <=3s after shot) oo3_false_c1 [Avengers: Doomsday 1080x1436] | Avengers: Doomsday | [Back 53x53]
+LOADED after 4s
+SRC oo3_false_c1: 
+SHELFCARD at 564 1323 'King_(2026)_Hindi_Movie_480p_|_720p_|_1080p_HDTC'
+DET oo3_false_c2 via=[text="via Bollyflix · CloudStream"] src=[] play=[text="Play"]
+HERO(dump <=3s after shot) oo3_false_c2 [King 1080x1436] | King | [Back 53x53]
+LOADED after 4s
+SRC oo3_false_c2: 
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+NOTFOUND shelfcard desc='Avengers: Doomsday (2026) WEBRip [Hindi-'
+NOTFOUND shelfcard desc='Avengers: Doomsday (2026) WEBRip [Hindi-'
+NOTFOUND shelfcard desc='Avengers: Doomsday (2026) WEBRip [Hindi-'
+WRONG-SCREEN oo3_true_c1 still on Home
+NOT-LOADED 120s
+SRC oo3_true_c1: 
+NOTFOUND shelfcard desc='King (2026) Hindi Movie 480p | 720p | 10'
+NOTFOUND shelfcard desc='King (2026) Hindi Movie 480p | 720p | 10'
+SHELFCARD at 564 1491 'King_(2026)_Hindi_Movie_480p_|_720p_|_1080p_HDTC'
+DET oo3_true_c2 via=[text="via Bollyflix · CloudStream"] src=[text="Metadata: Mew Fixture A"] play=[text="Play"]
+HERO(dump <=3s after shot) oo3_true_c2 [King 1080x1436] | [King logo 592x210] | [Back 53x53]
+LOADED after 4s
+SRC oo3_true_c2: text="Metadata: Mew Fixture A"
+OFFON3 c1 off=('text="via MoviesDrive · CloudStream"', '') on=None src_off=[['']] src_on=[['']] MISMATCH
+OFFON3 c2 off=('text="via Bollyflix · CloudStream"', '') on=('text="via Bollyflix · CloudStream"', 'text="Metadata: Mew Fixture A"') src_off=[['']] src_on=[['text="Metadata: Mew Fixture A"']] OK
+ADDONS none
+CAT heroAutoScrollEnabled=true
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY FAIL chunk=r_meta_offon dev=phone commit=fa9e6ffff apk_run=53238465521 shots=30 zero_byte=0 failed=0 wrong_screen=1 anr=0 app_fatal=0 tool_fatal=0 not_found=8 drag_tap=0
