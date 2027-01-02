@@ -1,0 +1,50 @@
+RELAUNCH emulator on -gpu guest
+REVIVE gpu=guest mem=4096 06:29:06
+BOOTED 06:29:55
+W=1080 H=2400 dens=Physical density: 420
+art=18442567156
+total 271484
+drwxr-xr-x  2 runner runner      4096 Jan  2 06:30 .
+drwxrwxrwt 15 root   root        4096 Jan  2 06:30 ..
+-rw-r--r--  1 runner runner 277990146 Jan  2 03:15 androidApp-full-debug.apk
+Performing Streamed Install
+Success
+package:com.mew.mobile.debug
+/tmp/w/out/backup/mewdata.tgz: 1 file pushed, 0 skipped. 27.3 MB/s (1002324 bytes in 0.035s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+restored uid=10192
+== r_play2 dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0206:30:22  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 7.1 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 22.6 MB/s (3887 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 33.6 MB/s (3887 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 39.5 MB/s (3887 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 32.8 MB/s (3887 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+tapx 'Search' at 358 2216
+tq 'Search' at 975 191
+rowcard 207 1176 Dune:_Part_Three
+tq 'Play' at 574 1614
+shot r3b_pb_playing (1690473B)
+shot r3b_pb_back_from_player (1257519B)
+shot r3b_pb_back_home (1357118B)
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY PARTIAL chunk=r_play2 dev=phone commit=fa9e6ffff apk_run=53238465521 shots=26 zero_byte=0 failed=0 wrong_screen=0 anr=0 app_fatal=0 tool_fatal=0 not_found=1 drag_tap=0
+EXIT=0
