@@ -1,0 +1,155 @@
+W=1080 H=2400 dens=Physical density: 420
+== meta_prio dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:17:34  gpu=-gpu guest
+/tmp/cs.xml: 1 file pushed, 0 skipped. 8.5 MB/s (579 bytes in 0.000s)
+/tmp/es.xml: 1 file pushed, 0 skipped. 43.8 MB/s (3828 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/tmp/es.xml: 1 file pushed, 0 skipped. 41.7 MB/s (3828 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+FIXTURE-UP {"id": "com.mew.fixture.a", "version": "1.0.0", "name": "Mew Fixture A", "description": "Mew device-
+/tmp/ad.xml: 1 file pushed, 0 skipped. 5.8 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+ADDONS order='a b' off=''
+/tmp/mf.xml: 1 file pushed, 0 skipped. 2.2 MB/s (136 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+SHELFCARD at 540 851 'Overview:_A_picture-perfect_bride_transforms_a_chaotic_Meerut_househol'
+WRONG-SCREEN pr_P1 still on Home
+PRIO P1 card=1 src=[]
+shot pr_P1 (2473389B)
+/tmp/ad.xml: 1 file pushed, 0 skipped. 3.7 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+ADDONS order='a b' off=''
+/tmp/mf.xml: 1 file pushed, 0 skipped. 1.8 MB/s (136 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/data/data/com.mew.mobile.debug/cache/nuvio_file_cache/mew/cloudstream_hero_metadata.json
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+SHELFCARD at 540 666 'Furious'
+WRONG-SCREEN pr_P1 still on Home
+PRIO P1 card=2 src=[]
+shot pr_P1 (2853208B)
+/tmp/ad.xml: 1 file pushed, 0 skipped. 4.2 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+ADDONS order='a b' off=''
+/tmp/mf.xml: 1 file pushed, 0 skipped. 2.6 MB/s (136 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/data/data/com.mew.mobile.debug/cache/nuvio_file_cache/mew/cloudstream_hero_metadata.json
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+SHELFCARD at 918 1276 'Dune:_Part_Three_(2026)_Dual_Audio_[Hindi-English]_Movie_480p_|_720p_|'
+WRONG-SCREEN pr_P1 missing /text="(Play|Resume|Watch now|Sources)/
+PRIO P1 card=3 src=[text="Metadata: Mew Fixture A"]
+shot pr_P1 (1408620B)
+PRIO card=3 (first shelf poster the fixture add-on answered for)
+/tmp/ad.xml: 1 file pushed, 0 skipped. 3.4 MB/s (350 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+ADDONS order='b a' off=''
+/tmp/mf.xml: 1 file pushed, 0 skipped. 1.4 MB/s (136 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/data/data/com.mew.mobile.debug/cache/nuvio_file_cache/mew/cloudstream_hero_metadata.json
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+NOTFOUND shelfcard
+WRONG-SCREEN pr_P2 still on Home
+PRIO P2 card=3 src=[]
+shot pr_P2 (2590872B)
+/tmp/ad.xml: 1 file pushed, 0 skipped. 3.9 MB/s (351 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+ADDONS order='a b' off='a=false'
+/tmp/mf.xml: 1 file pushed, 0 skipped. 1.4 MB/s (136 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/data/data/com.mew.mobile.debug/cache/nuvio_file_cache/mew/cloudstream_hero_metadata.json
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+NOTFOUND shelfcard
+WRONG-SCREEN pr_P3 still on Home
+PRIO P3 card=3 src=[]
+shot pr_P3 (2414492B)
+/tmp/ad.xml: 1 file pushed, 0 skipped. 6.2 MB/s (443 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+ADDONS order='dead slow a' off=''
+/tmp/mf.xml: 1 file pushed, 0 skipped. 1.9 MB/s (136 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/data/data/com.mew.mobile.debug/cache/nuvio_file_cache/mew/cloudstream_hero_metadata.json
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+NOTFOUND shelfcard
+WRONG-SCREEN pr_F1 still on Home
+PRIO F1 card=3 src=[]
+shot pr_F1 (2886189B)
+/tmp/ad.xml: 1 file pushed, 0 skipped. 1.7 MB/s (275 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+ADDONS order='dead' off=''
+/tmp/mf.xml: 1 file pushed, 0 skipped. 1.3 MB/s (136 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/data/data/com.mew.mobile.debug/cache/nuvio_file_cache/mew/cloudstream_hero_metadata.json
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+SHELFCARD at 918 1331 'Dune:_Part_Three_(2026)_Dual_Audio_[Hindi-English]_Movie_480p_|_720p_|'
+WRONG-SCREEN pr_F2 missing /text="(Play|Resume|Watch now|Sources)/
+PRIO F2 card=3 src=[text="Metadata: TMDB"]
+shot pr_F2 (1018297B)
+PRIOCHECK P1 expected=[Mew Fixture A] got=[Mew Fixture A] OK asked_in_order=['Mew Fixture A:200', 'Mew Fixture A:502', 'Mew Fixture B:502']
+PRIOCHECK P2 expected=[Mew Fixture B] got=[] MISMATCH asked_in_order=['Mew Fixture B:502', 'Mew Fixture B:200', 'Mew Fixture A:502']
+PRIOCHECK P3 expected=[Mew Fixture B] got=[] MISMATCH asked_in_order=['Mew Fixture B:502', 'Mew Fixture B:200']
+PRIOCHECK F1 expected=[Mew Fixture A] got=[] MISMATCH asked_in_order=['Mew Fixture Dead:500', 'Mew Fixture A:200', 'Mew Fixture Slow:200', 'Mew Fixture A:502', 'Mew Fixture Slow:502']
+PRIOCHECK F2 expected=[TMDB] got=[TMDB] OK asked_in_order=['Mew Fixture Dead:500']
+ADDONS none
+/tmp/cs.xml: 1 file pushed, 0 skipped. 7.3 MB/s (579 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+CAT heroAutoScrollEnabled=true
+/tmp/mf.xml: 1 file pushed, 0 skipped. 1.8 MB/s (137 bytes in 0.000s)
+SELinux: Loaded file context from:
+		/system/etc/selinux/plat_file_contexts
+		/system_ext/etc/selinux/system_ext_file_contexts
+		/vendor/etc/selinux/vendor_file_contexts
+/data/data/com.mew.mobile.debug/cache/nuvio_file_cache/mew/cloudstream_hero_metadata.json
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY FAIL chunk=meta_prio dev=phone commit=fa9e6ffff apk_run=53238465521 shots=54 zero_byte=0 failed=0 wrong_screen=7 anr=0 app_fatal=0 tool_fatal=0 not_found=3 drag_tap=0
+EXIT=0

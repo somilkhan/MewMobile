@@ -1,0 +1,58 @@
+== meta_prio dev=phone size=1080x2400 dens=420 commit=fa9e6ffff apk_run=53238465521 versionName=1.3.0 lastUpdateTime=2027-01-0203:17:34  gpu=-gpu guest
+FIXTURE-UP {"id": "com.mew.fixture.a", "version": "1.0.0", "name": "Mew Fixture A", "description": "Mew device-
+ADDONS order='a b' off=''
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+SHELFCARD at 540 851 'Overview:_A_picture-perfect_bride_transforms_a_chaotic_Meerut_househol'
+WRONG-SCREEN pr_P1 still on Home
+PRIO P1 card=1 src=[]
+ADDONS order='a b' off=''
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+SHELFCARD at 540 666 'Furious'
+WRONG-SCREEN pr_P1 still on Home
+PRIO P1 card=2 src=[]
+ADDONS order='a b' off=''
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+SHELFCARD at 918 1276 'Dune:_Part_Three_(2026)_Dual_Audio_[Hindi-English]_Movie_480p_|_720p_|'
+PRIO P1 card=3 src=[text="Metadata: Mew Fixture A"]
+PRIO card=3 (first shelf poster the fixture add-on answered for)
+ADDONS order='b a' off=''
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+NOTFOUND shelfcard
+WRONG-SCREEN pr_P2 still on Home
+PRIO P2 card=3 src=[]
+ADDONS order='a b' off='a=false'
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+NOTFOUND shelfcard
+WRONG-SCREEN pr_P3 still on Home
+PRIO P3 card=3 src=[]
+ADDONS order='dead slow a' off=''
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+NOTFOUND shelfcard
+WRONG-SCREEN pr_F1 still on Home
+PRIO F1 card=3 src=[]
+ADDONS order='dead' off=''
+PREFS mew_cs_addon_metadata_enabled" value="true" 
+SHELFCARD at 918 1331 'Dune:_Part_Three_(2026)_Dual_Audio_[Hindi-English]_Movie_480p_|_720p_|'
+PRIO F2 card=3 src=[text="Metadata: TMDB"]
+01-02 03:57:54.291 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:57:54.763 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:57:56.113 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:57:56.135 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:57:56.179 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:58:00.493 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:58:01.809 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:58:03.130 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:58:06.030 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:58:07.632 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:58:16.801 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+01-02 03:59:26.079 W/CloudStreamAddonMeta(21718): CS add-on meta failed source=Mew Fixture Dead errorClass=IllegalStateException
+PRIOCHECK P1 expected=[Mew Fixture A] got=[Mew Fixture A] OK asked_in_order=['Mew Fixture A:200', 'Mew Fixture A:502', 'Mew Fixture B:502']
+PRIOCHECK P2 expected=[Mew Fixture B] got=[] MISMATCH asked_in_order=['Mew Fixture B:502', 'Mew Fixture B:200', 'Mew Fixture A:502']
+PRIOCHECK P3 expected=[Mew Fixture B] got=[] MISMATCH asked_in_order=['Mew Fixture B:502', 'Mew Fixture B:200']
+PRIOCHECK F1 expected=[Mew Fixture A] got=[] MISMATCH asked_in_order=['Mew Fixture Dead:500', 'Mew Fixture A:200', 'Mew Fixture Slow:200', 'Mew Fixture A:502', 'Mew Fixture Slow:502']
+PRIOCHECK F2 expected=[TMDB] got=[TMDB] OK asked_in_order=['Mew Fixture Dead:500']
+ADDONS none
+CAT heroAutoScrollEnabled=true
+PREFS mew_cs_addon_metadata_enabled" value="false" 
+FATAL app=0 other=0 (other = non-app processes, e.g. uiautomator)
+SUMMARY FAIL chunk=meta_prio dev=phone commit=fa9e6ffff apk_run=53238465521 shots=54 zero_byte=0 failed=0 wrong_screen=7 anr=0 app_fatal=0 tool_fatal=0 not_found=3 drag_tap=0
